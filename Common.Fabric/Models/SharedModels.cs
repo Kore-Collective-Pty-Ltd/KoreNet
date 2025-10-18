@@ -18,6 +18,7 @@ namespace Common.Fabric.Models
         public List<string> Signatures { get; set; } = new();
         public List<string> Errors { get; set; } = new();
         public string ErrorMessage { get; set; } = string.Empty;
+        public string NewState { get; set; } = string.Empty;
     }
 
     public class EscrowReleaseRequest
@@ -48,6 +49,8 @@ namespace Common.Fabric.Models
         public bool AllConditionsMet { get; set; }
         public List<ConditionEvaluation> ConditionResults { get; set; } = new();
         public DateTime EvaluatedAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+        public string RecommendedAction { get; set; } = string.Empty;
     }
 
     public class EscrowCondition
@@ -56,6 +59,13 @@ namespace Common.Fabric.Models
         public string ConditionType { get; set; } = string.Empty;
         public string ConditionData { get; set; } = string.Empty;
         public bool IsMet { get; set; }
+        public string Type { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public bool IsRequired { get; set; } = true;
+        public DateTime? Deadline { get; set; }
+        public Dictionary<string, object> Parameters { get; set; } = new();
+        public string OracleDataSource { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
     }
 
     public class ConditionEvaluation
@@ -63,6 +73,10 @@ namespace Common.Fabric.Models
         public string ConditionId { get; set; } = string.Empty;
         public bool IsMet { get; set; }
         public string Reason { get; set; } = string.Empty;
+        public string Result { get; set; } = string.Empty;
+        public DateTime EvaluatedAt { get; set; }
+        public Dictionary<string, object> EvaluationData { get; set; } = new();
+        public string OracleResponse { get; set; } = string.Empty;
     }
 
     public class ReconciliationResult
@@ -75,6 +89,16 @@ namespace Common.Fabric.Models
         public List<string> Discrepancies { get; set; } = new();
         public DateTime ReconciledAt { get; set; }
         public string ErrorMessage { get; set; } = string.Empty;
+        public string PaymentId { get; set; } = string.Empty;
+        public string SettlementId { get; set; } = string.Empty;
+        public decimal ReconciledAmount { get; set; }
+        public decimal DiscrepancyAmount { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public DateTime ProcessedAt { get; set; }
+        public decimal TotalAmount { get; set; }
+        public int ReconciledTransactions { get; set; }
+        public int UnreconciledTransactions { get; set; }
+        public bool IsReconciled { get; set; }
     }
 
     public class SettlementReconciliationResult
