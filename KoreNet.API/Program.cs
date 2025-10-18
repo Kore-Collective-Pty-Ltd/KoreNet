@@ -780,10 +780,16 @@ app.Use(async (context, next) =>
             logger.LogInformation($"Timestamp: {lickTs}");
             logger.LogInformation($"Client signature: {lickSig}");
             
-            var secret = context.RequestServices.GetRequiredService<IConfiguration>()["LICK:HmacKey"]
-                         ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
-                         ?? Environment.GetEnvironmentVariable("JWT_SECRET")
-                         ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+            var secret = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                         ?? context.RequestServices.GetRequiredService<IConfiguration>()["LICK:HmacKey"];
+            
+            if (string.IsNullOrWhiteSpace(secret))
+            {
+                logger.LogError("LICK HMAC key not configured. Set KORE_LICK_HMAC_KEY environment variable.");
+                context.Response.StatusCode = 500;
+                await context.Response.WriteAsync("LICK authentication error: HMAC key not configured");
+                return;
+            }
             
             logger.LogInformation($"Secret length: {secret.Length} chars");
             logger.LogInformation($"Secret starts: {secret.Substring(0, Math.Min(10, secret.Length))}...");
@@ -808,13 +814,8 @@ app.Use(async (context, next) =>
             logger.LogInformation($"Signatures match: {Common.Fabric.Security.LickHmac.EqualsSig(expectedHex, lickSig)}");
             logger.LogInformation("=== LICK DEBUG END ===");
 
-            var bypassLick = Environment.GetEnvironmentVariable("LICK_BYPASS_VALIDATION") == "true";
-            if (Common.Fabric.Security.LickHmac.EqualsSig(expectedHex, lickSig) || bypassLick)
+            if (Common.Fabric.Security.LickHmac.EqualsSig(expectedHex, lickSig))
             {
-                if (bypassLick)
-                {
-                    logger.LogWarning("LICK authentication bypassed via LICK_BYPASS_VALIDATION");
-                }
                 context.Items["LICKAuthenticated"] = true;
                 context.Items["LICKTimestamp"] = lickTs;
                 await next();
