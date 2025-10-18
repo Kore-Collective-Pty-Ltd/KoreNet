@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="SentinelMobileApp.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:SentinelMobileApp.Views"
+    Title="SentinelMobileApp">
+
+    <ShellContent
+        Title="Home"
+        ContentTemplate="{DataTemplate local:MainPage}"
+        Route="MainPage" />
+
+    <ShellContent
+        Title="Personas"
+        ContentTemplate="{DataTemplate local:PersonaPage}"
+        Route="PersonaPage" />
+
+    <ShellContent
+        Title="Vault"
+        ContentTemplate="{DataTemplate local:VaultPage}"
+        Route="VaultPage" />
+
+    <ShellContent
+        Title="Deploy"
+        ContentTemplate="{DataTemplate local:DeployPage}"
+        Route="DeployPage" />
+
+    <ShellContent
+        Title="KRPT Approvals"
+        ContentTemplate="{DataTemplate local:KrptApprovalsPage}"
+        Route="KrptApprovalsPage" />
+
+</Shell>
