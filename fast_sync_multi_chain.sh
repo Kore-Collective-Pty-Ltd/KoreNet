@@ -88,6 +88,65 @@ register_with_korechain() {
         }" 2>/dev/null || log "[$chain_name] KoreChain registration failed (continuing anyway)"
 }
 
+register_with_validator() {
+    local chain_name=$1
+    local node_endpoint=$2
+    local validator_service="http://${chain_name,,}-validator.korenet-validators.svc.cluster.local:8080"
+    
+    log "[$chain_name] Registering with chain-specific validator..."
+    curl -X POST "$validator_service/api/v1/register" \
+        -H "Content-Type: application/json" \
+        -d "{
+            \"nodeEndpoint\": \"$node_endpoint\",
+            \"syncMode\": \"fast\",
+            \"timestamp\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"
+        }" 2>/dev/null || log "[$chain_name] Validator registration failed (continuing anyway)"
+}
+
+register_with_bridges() {
+    local chain_name=$1
+    local node_endpoint=$2
+    
+    log "[$chain_name] Registering with cross-chain bridges..."
+    
+    local bridges=()
+    case "$chain_name" in
+        "Bitcoin")
+            bridges=("bitcoin-ethereum" "bitcoin-bsc" "bitcoin-tron")
+            ;;
+        "Ethereum")
+            bridges=("bitcoin-ethereum" "ethereum-bsc" "ethereum-tron" "ethereum-polygon" "ethereum-avalanche" "ethereum-arbitrum")
+            ;;
+        "BSC")
+            bridges=("ethereum-bsc" "bitcoin-bsc" "bsc-polygon")
+            ;;
+        "Tron")
+            bridges=("ethereum-tron" "bitcoin-tron" "tron-polygon")
+            ;;
+        "Polygon")
+            bridges=("ethereum-polygon" "bsc-polygon" "tron-polygon" "polygon-avalanche")
+            ;;
+        "Avalanche")
+            bridges=("ethereum-avalanche" "polygon-avalanche" "avalanche-arbitrum")
+            ;;
+        "Arbitrum")
+            bridges=("ethereum-arbitrum" "avalanche-arbitrum")
+            ;;
+    esac
+    
+    for bridge in "${bridges[@]}"; do
+        local bridge_service="http://${bridge}-bridge.korenet-bridges.svc.cluster.local:8080"
+        log "[$chain_name] Registering with $bridge bridge..."
+        curl -X POST "$bridge_service/api/v1/node/register" \
+            -H "Content-Type: application/json" \
+            -d "{
+                \"chainName\": \"$chain_name\",
+                \"nodeEndpoint\": \"$node_endpoint\",
+                \"timestamp\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"
+            }" 2>/dev/null || true
+    done
+}
+
 
 download_btc_snapshot() {
     log "[BTC] Downloading Bitcoin snapshot..."
@@ -129,6 +188,8 @@ discover_btc_peers() {
     done
     
     register_with_korechain "Bitcoin" "http://localhost:$BTC_RPC_PORT"
+    register_with_validator "Bitcoin" "http://localhost:$BTC_RPC_PORT"
+    register_with_bridges "Bitcoin" "http://localhost:$BTC_RPC_PORT"
 }
 
 
@@ -161,6 +222,8 @@ add_eth_peers() {
     done
     
     register_with_korechain "Ethereum" "http://localhost:8545"
+    register_with_validator "Ethereum" "http://localhost:8545"
+    register_with_bridges "Ethereum" "http://localhost:8545"
 }
 
 
@@ -206,6 +269,8 @@ add_bsc_peers() {
     done
     
     register_with_korechain "BSC" "http://localhost:8575"
+    register_with_validator "BSC" "http://localhost:8575"
+    register_with_bridges "BSC" "http://localhost:8575"
 }
 
 
@@ -243,6 +308,8 @@ start_polygon_node() {
     log "[POLYGON] Polygon node started (PID: $POLYGON_PID)"
     
     register_with_korechain "Polygon" "http://localhost:8585"
+    register_with_validator "Polygon" "http://localhost:8585"
+    register_with_bridges "Polygon" "http://localhost:8585"
 }
 
 
@@ -276,6 +343,8 @@ start_avalanche_node() {
     log "[AVAX] Avalanche node started (PID: $AVAX_PID)"
     
     register_with_korechain "Avalanche" "http://localhost:9650"
+    register_with_validator "Avalanche" "http://localhost:9650"
+    register_with_bridges "Avalanche" "http://localhost:9650"
 }
 
 
@@ -307,6 +376,8 @@ start_arbitrum_node() {
     log "[ARB] Arbitrum node started (PID: $ARB_PID)"
     
     register_with_korechain "Arbitrum" "http://localhost:8595"
+    register_with_validator "Arbitrum" "http://localhost:8595"
+    register_with_bridges "Arbitrum" "http://localhost:8595"
 }
 
 
@@ -339,6 +410,8 @@ start_tron_node() {
     log "[TRON] Tron node started (PID: $TRON_PID)"
     
     register_with_korechain "Tron" "http://localhost:8090"
+    register_with_validator "Tron" "http://localhost:8090"
+    register_with_bridges "Tron" "http://localhost:8090"
 }
 
 
