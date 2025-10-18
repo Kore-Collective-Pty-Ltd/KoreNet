@@ -1,0 +1,50 @@
+{
+  "transfer_id": "d23fdd04-3267-43b1-90bc-788ec053086a",
+  "transaction_hash": "FAILED",
+  "idempotency_key": "KORE-BTC-OVEX-20251018160440",
+  "timestamp": "2025-10-18T16:04:46.286852+00:00",
+  "source": {
+    "type": "vault",
+    "vault_id": "kore-ai-fidelity-vault",
+    "vault_name": "Kore AI Fidelity Vault",
+    "bitcoin_node": "bitcoin-core-69db899b5b-gqt27",
+    "namespace": "blockchain"
+  },
+  "destination": {
+    "type": "exchange",
+    "exchange": "OVEX",
+    "address": "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS",
+    "email": "bryan@korecollective.co.za"
+  },
+  "amount": {
+    "btc": 50.0,
+    "cryptocurrency": "BTC"
+  },
+  "status": "FAILED",
+  "operator": "bryan@korechain.cloud",
+  "execution_method": "Bitcoin Core RPC (kubectl exec)",
+  "node_status": {
+    "success": true,
+    "synced": false,
+    "blocks": 330769,
+    "data": {
+      "chain": "main",
+      "blocks": 330769,
+      "headers": 919673,
+      "bestblockhash": "00000000000000001a6fb353cac84abb087d25a692f4b3f9889ff8b581d8ec72",
+      "difficulty": 40300030327.8914,
+      "time": 1416433755,
+      "mediantime": 1416431207,
+      "verificationprogress": 0.04958497948470729,
+      "initialblockdownload": true,
+      "chainwork": "00000000000000000000000000000000000000000002d875f1c37c7e32913cfa",
+      "size_on_disk": 30102435212,
+      "pruned": false,
+      "warnings": ""
+    }
+  },
+  "result": {
+    "success": false,
+    "error": "expected str, bytes or os.PathLike object, not bool"
+  }
+}
