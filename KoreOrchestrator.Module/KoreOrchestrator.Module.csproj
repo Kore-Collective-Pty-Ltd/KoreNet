@@ -35,7 +35,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
-    <ProjectReference Include="../LICK.Module/LICK.Module.csproj" />
+    <ProjectReference Include="../ULL.Module/ULL.Module.csproj" />
   </ItemGroup>
 
 </Project>
