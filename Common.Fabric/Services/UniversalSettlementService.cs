@@ -7,6 +7,8 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.ULL;
 using Common.Fabric.Compliance;
+using Common.Fabric.Security;
+using Common.Fabric.Models;
 
 namespace Common.Fabric.Services
 {
@@ -342,7 +344,7 @@ namespace Common.Fabric.Services
                     BlockchainStatus = blockchainStatus.Status,
                     ComplianceStatus = complianceRecords.Status,
                     ReconciledAt = DateTime.UtcNow,
-                    Discrepancies = new List<string>()
+                    Discrepancies = new List<SettlementDiscrepancy>()
                 };
             }
             catch (Exception ex)
@@ -528,31 +530,6 @@ namespace Common.Fabric.Services
         public string ErrorMessage { get; set; } = string.Empty;
     }
 
-    public class EscrowReleaseRequest
-    {
-        public string EscrowId { get; set; } = string.Empty;
-        public decimal Amount { get; set; }
-        public string Currency { get; set; } = string.Empty;
-        public string BeneficiaryAccount { get; set; } = string.Empty;
-        public List<string> SignerIds { get; set; } = new();
-        public List<LickSignature> Signatures { get; set; } = new();
-        public int RequiredSignatures { get; set; } = 2;
-    }
-
-    public class EscrowReleaseResult
-    {
-        public bool Success { get; set; }
-        public string EscrowId { get; set; } = string.Empty;
-        public string ReleaseCode { get; set; } = string.Empty;
-        public string SettlementId { get; set; } = string.Empty;
-        public string TransactionHash { get; set; } = string.Empty;
-        public decimal ReleasedAmount { get; set; }
-        public string ReleasedCurrency { get; set; } = string.Empty;
-        public DateTime ReleasedAt { get; set; }
-        public List<string> Signatures { get; set; } = new();
-        public string ErrorMessage { get; set; } = string.Empty;
-    }
-
     public class SettlementStatus
     {
         public string SettlementId { get; set; } = string.Empty;
@@ -588,18 +565,6 @@ namespace Common.Fabric.Services
         public int FailedSettlements { get; set; }
         public List<SettlementResult> SettlementResults { get; set; } = new();
         public DateTime SettledAt { get; set; }
-        public string ErrorMessage { get; set; } = string.Empty;
-    }
-
-    public class SettlementReconciliationResult
-    {
-        public bool Success { get; set; }
-        public string SettlementId { get; set; } = string.Empty;
-        public string ULLStatus { get; set; } = string.Empty;
-        public string BlockchainStatus { get; set; } = string.Empty;
-        public string ComplianceStatus { get; set; } = string.Empty;
-        public DateTime ReconciledAt { get; set; }
-        public List<string> Discrepancies { get; set; } = new();
         public string ErrorMessage { get; set; } = string.Empty;
     }
 
