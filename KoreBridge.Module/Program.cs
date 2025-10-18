@@ -1,5 +1,4 @@
 using KoreBridge.Module.Services;
-using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Common.Fabric.KoreChain;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
@@ -9,18 +8,6 @@ using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
 
 var builder = WebApplication.CreateBuilder(args);
-
-builder.WebHost.ConfigureKestrel(options =>
-{
-    options.ListenAnyIP(5008, listenOptions =>
-    {
-        listenOptions.Protocols = HttpProtocols.Http2;
-    });
-    options.ListenAnyIP(8008, listenOptions =>
-    {
-        listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
-    });
-});
 
 builder.Services.AddGrpc();
 builder.Services.AddControllers();
