@@ -1768,7 +1768,7 @@
           "Common.Fabric": "[1.0.0, )",
           "Google.Protobuf": "(, )",
           "Grpc.AspNetCore": "(, )",
-          "Microsoft.Extensions.Configuration": "(, )",
+          "Microsoft.Extensions.Configuration": "[9.0.9, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "(, )"
         }
       }
