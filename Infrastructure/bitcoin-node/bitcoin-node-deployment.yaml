@@ -44,6 +44,10 @@ spec:
           - "-dbcache=32768"
           - "-maxmempool=16384"
           - "-maxconnections=250"
+          - "-assumevalid=1"
+          - "-par=16"
+          - "-checkblocks=6"
+          - "-checklevel=0"
         ports:
         - containerPort: 8332
           name: rpc
