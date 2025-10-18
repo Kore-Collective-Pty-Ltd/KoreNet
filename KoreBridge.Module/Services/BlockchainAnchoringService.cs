@@ -53,7 +53,6 @@ public class BlockchainAnchoringService : IBlockchainAnchoringService
     private static readonly Dictionary<string, string> ChainExplorerUrls = new()
     {
         ["ethereum"] = "https://etherscan.io/tx/",
-        ["tron"] = "https://tronscan.org/#/transaction/",
         ["polygon"] = "https://polygonscan.com/tx/",
         ["bsc"] = "https://bscscan.com/tx/",
         ["avalanche"] = "https://snowtrace.io/tx/",
@@ -66,7 +65,37 @@ public class BlockchainAnchoringService : IBlockchainAnchoringService
         ["cronos"] = "https://cronoscan.com/tx/",
         ["gnosis"] = "https://gnosisscan.io/tx/",
         ["aurora"] = "https://aurorascan.dev/tx/",
-        ["harmony"] = "https://explorer.harmony.one/tx/"
+        ["harmony"] = "https://explorer.harmony.one/tx/",
+        ["linea"] = "https://lineascan.build/tx/",
+        ["scroll"] = "https://scrollscan.com/tx/",
+        ["zksync"] = "https://explorer.zksync.io/tx/",
+        ["mantle"] = "https://explorer.mantle.xyz/tx/",
+        ["metis"] = "https://andromeda-explorer.metis.io/tx/",
+        ["kava"] = "https://explorer.kava.io/tx/",
+        ["klaytn"] = "https://scope.klaytn.com/tx/",
+        
+        ["tron"] = "https://tronscan.org/#/transaction/",
+        ["solana"] = "https://solscan.io/tx/",
+        ["bitcoin"] = "https://blockchair.com/bitcoin/transaction/",
+        ["cardano"] = "https://cardanoscan.io/transaction/",
+        ["polkadot"] = "https://polkadot.subscan.io/extrinsic/",
+        ["cosmos"] = "https://www.mintscan.io/cosmos/txs/",
+        ["near"] = "https://explorer.near.org/transactions/",
+        ["algorand"] = "https://algoexplorer.io/tx/",
+        ["stellar"] = "https://stellarchain.io/tx/",
+        ["ripple"] = "https://xrpscan.com/tx/",
+        ["hedera"] = "https://hashscan.io/mainnet/transaction/",
+        ["aptos"] = "https://explorer.aptoslabs.com/txn/",
+        ["sui"] = "https://suiscan.xyz/mainnet/tx/",
+        ["ton"] = "https://tonscan.org/tx/",
+        ["flow"] = "https://flowscan.org/transaction/",
+        
+        ["zkevm"] = "https://zkevm.polygonscan.com/tx/",
+        ["starknet"] = "https://starkscan.co/tx/",
+        ["immutablex"] = "https://immutascan.io/tx/",
+        ["loopring"] = "https://explorer.loopring.io/tx/",
+        
+        ["korechain"] = "https://explorer.korechain.io/tx/"
     };
 
     public BlockchainAnchoringService(
