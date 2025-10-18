@@ -1,0 +1,191 @@
+{
+  "registry": {
+    "version": "1.0.0",
+    "lastUpdated": "2025-10-18T22:04:30Z",
+    "totalUsers": 3
+  },
+  "users": [
+    {
+      "id": 1,
+      "name": "Bryan Maiden",
+      "email": "bryan@korenet.cloud",
+      "accessLevel": "SUPER_ADMIN_ELEVATED",
+      "roles": [
+        "superadmin",
+        "korevault.read",
+        "korevault.write",
+        "vaultas.read",
+        "vaultas.write",
+        "paylockx.read",
+        "paylockx.write",
+        "transfers.read",
+        "transfers.write",
+        "escrow.read",
+        "escrow.write",
+        "settlement.read",
+        "settlement.write",
+        "blockchain.read",
+        "blockchain.write",
+        "oracle.read",
+        "oracle.write",
+        "router.read",
+        "router.write",
+        "lick.admin",
+        "lick.sign",
+        "lick.verify",
+        "orchestrator.admin",
+        "persona.execute",
+        "bridge.admin",
+        "quantum.admin",
+        "fabric.admin",
+        "mesh.admin"
+      ],
+      "systems": ["KoreNet", "Vaultas", "PayLockX"],
+      "certificates": {
+        "pfx": "bryan-maiden-superadmin.pfx",
+        "crt": "bryan-maiden-superadmin.crt",
+        "key": "bryan-maiden-superadmin.key",
+        "metadata": "bryan-maiden-superadmin-metadata.json",
+        "azureKeyVault": "koreconfigsa",
+        "k8sSecret": "bryan-maiden-superadmin-cert"
+      },
+      "authentication": {
+        "jwtTokens": "bryan-maiden-jwt-tokens.json",
+        "lickKey": "stored-in-metadata",
+        "azureKeyVault": "koreconfigsa"
+      },
+      "status": "active",
+      "createdAt": "2025-10-18T21:45:00Z"
+    },
+    {
+      "id": 2,
+      "name": "Corne Kotze",
+      "email": "corne@korenet.cloud",
+      "accessLevel": "DEVELOPER_SUPERADMIN_ELEVATED",
+      "roles": [
+        "developer",
+        "superadmin",
+        "korevault.read",
+        "korevault.write",
+        "vaultas.read",
+        "vaultas.write",
+        "paylockx.read",
+        "paylockx.write",
+        "transfers.read",
+        "transfers.write",
+        "escrow.read",
+        "escrow.write",
+        "settlement.read",
+        "settlement.write",
+        "blockchain.read",
+        "blockchain.write",
+        "oracle.read",
+        "oracle.write",
+        "router.read",
+        "router.write",
+        "lick.admin",
+        "lick.sign",
+        "lick.verify",
+        "lick.developer",
+        "orchestrator.admin",
+        "persona.execute",
+        "bridge.admin",
+        "quantum.admin",
+        "fabric.admin",
+        "mesh.admin"
+      ],
+      "systems": ["KoreNet", "Vaultas", "PayLockX"],
+      "certificates": {
+        "pfx": "corne-kotze-developer-superadmin.pfx",
+        "crt": "corne-kotze-developer-superadmin.crt",
+        "key": "corne-kotze-developer-superadmin.key",
+        "metadata": "corne-kotze-developer-superadmin-metadata.json",
+        "azureKeyVault": "koreconfigsa",
+        "k8sSecret": "corne-kotze-developer-superadmin-cert"
+      },
+      "authentication": {
+        "jwtTokens": "corne-kotze-jwt-tokens.json",
+        "lickKey": "stored-in-metadata",
+        "azureKeyVault": "koreconfigsa"
+      },
+      "status": "active",
+      "createdAt": "2025-10-18T21:50:00Z"
+    },
+    {
+      "id": 3,
+      "name": "Thabiso Mokoena",
+      "email": "thabiso@korenet.cloud",
+      "accessLevel": "SUPER_ADMIN_ELEVATED",
+      "roles": [
+        "superadmin",
+        "korevault.read",
+        "korevault.write",
+        "vaultas.read",
+        "vaultas.write",
+        "paylockx.read",
+        "paylockx.write",
+        "transfers.read",
+        "transfers.write",
+        "escrow.read",
+        "escrow.write",
+        "settlement.read",
+        "settlement.write",
+        "blockchain.read",
+        "blockchain.write",
+        "oracle.read",
+        "oracle.write",
+        "router.read",
+        "router.write",
+        "lick.admin",
+        "lick.sign",
+        "lick.verify",
+        "orchestrator.admin",
+        "persona.execute",
+        "bridge.admin",
+        "quantum.admin",
+        "fabric.admin",
+        "mesh.admin"
+      ],
+      "systems": ["KoreNet", "Vaultas", "PayLockX"],
+      "certificates": {
+        "pfx": "thabiso-mokoena-superadmin.pfx",
+        "crt": "thabiso-mokoena-superadmin.crt",
+        "key": "thabiso-mokoena-superadmin.key",
+        "metadata": "thabiso-mokoena-superadmin-metadata.json",
+        "azureKeyVault": "koreconfigsa",
+        "k8sSecret": "thabiso-mokoena-superadmin-cert"
+      },
+      "authentication": {
+        "jwtTokens": "thabiso-mokoena-jwt-tokens.json",
+        "lickKey": "stored-in-metadata",
+        "azureKeyVault": "koreconfigsa"
+      },
+      "status": "active",
+      "createdAt": "2025-10-18T22:04:00Z"
+    }
+  ],
+  "azureKeyVault": {
+    "name": "koreconfigsa",
+    "location": "South Africa North",
+    "secrets": [
+      "bryan-maiden-superadmin-pfx",
+      "bryan-maiden-superadmin-metadata",
+      "bryan-maiden-jwt-tokens",
+      "corne-kotze-developer-superadmin-pfx",
+      "corne-kotze-developer-superadmin-metadata",
+      "corne-kotze-jwt-tokens",
+      "thabiso-mokoena-superadmin-pfx",
+      "thabiso-mokoena-superadmin-metadata",
+      "thabiso-mokoena-jwt-tokens"
+    ]
+  },
+  "kubernetes": {
+    "cluster": "akskoreneet",
+    "namespace": "korenet",
+    "secrets": [
+      "bryan-maiden-superadmin-cert",
+      "corne-kotze-developer-superadmin-cert",
+      "thabiso-mokoena-superadmin-cert"
+    ]
+  }
+}
