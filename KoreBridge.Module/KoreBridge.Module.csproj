@@ -29,6 +29,7 @@
   <ItemGroup>
     <Protobuf Include="Protos/common_messages.proto" GrpcServices="None" />
     <Protobuf Include="Protos/cross_chain_bridge.proto" GrpcServices="Server" />
+    <Protobuf Include="Protos/korebridge.proto" GrpcServices="Server" />
   </ItemGroup>
 
 </Project>
