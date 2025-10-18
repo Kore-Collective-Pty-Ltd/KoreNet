@@ -68,10 +68,10 @@ spec:
             - -rpcuser=bryanadmin
             - -rpcpassword=S!exy123!@#
             - getblockchaininfo
-          initialDelaySeconds: 300
-          periodSeconds: 60
-          timeoutSeconds: 30
-          failureThreshold: 5
+          initialDelaySeconds: 600
+          periodSeconds: 120
+          timeoutSeconds: 60
+          failureThreshold: 10
         readinessProbe:
           exec:
             command:
@@ -79,10 +79,10 @@ spec:
             - -rpcuser=bryanadmin
             - -rpcpassword=S!exy123!@#
             - getblockchaininfo
-          initialDelaySeconds: 180
-          periodSeconds: 30
-          timeoutSeconds: 15
-          failureThreshold: 5
+          initialDelaySeconds: 600
+          periodSeconds: 120
+          timeoutSeconds: 60
+          failureThreshold: 10
       volumes:
       - name: bitcoin-data
         persistentVolumeClaim:
