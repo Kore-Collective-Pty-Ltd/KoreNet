@@ -4,6 +4,7 @@ using Common.Fabric.KoreChain;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Common.Fabric.Security;
+using Common.Fabric.Compliance;
 using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
 
@@ -63,6 +64,7 @@ builder.Services.AddHttpClient<IKoreChainClient, KoreChainHttpClient>()
 builder.Services.AddSingleton<IAuditTrail, Common.Fabric.Audit.AuditTrail>();
 builder.Services.AddSingleton<IStructuredLogger, Common.Fabric.Logging.StructuredLogger>();
 builder.Services.AddSingleton<IEncryptionService, Common.Fabric.Security.EncryptionService>();
+builder.Services.AddSingleton<IRegulatoryComplianceService, Common.Fabric.Compliance.RegulatoryComplianceService>();
 
 // Military-Grade Security
 builder.Services.AddSingleton<IMilitaryGradeSecurity, MilitaryGradeSecurity>();
@@ -76,7 +78,12 @@ var rabbitMqHost = builder.Configuration["MessageBus:RabbitMQ:Host"] ?? "rabbitm
 var rabbitMqPort = builder.Configuration.GetValue<int>("MessageBus:RabbitMQ:Port", 5672);
 builder.Services.AddSingleton<Common.Fabric.Messaging.IMessageBus>(sp =>
 {
-    return new Common.Fabric.Messaging.RabbitMqMessageBus(rabbitMqHost, rabbitMqPort);
+    return new Common.Fabric.Messaging.MessageBus(
+        builder.Configuration,
+        sp.GetRequiredService<IEncryptionService>(),
+        sp.GetRequiredService<IAuditTrail>(),
+        sp.GetRequiredService<IRegulatoryComplianceService>()
+    );
 });
 
 var redisConnection = builder.Configuration["Redis:ConnectionString"] ?? "redis.korenet.svc.cluster.local:6379";
@@ -87,7 +94,7 @@ builder.Services.AddStackExchangeRedisCache(options =>
 
 var app = builder.Build();
 
-app.MapGrpcService<CrossChainBridgeService>();
+// app.MapGrpcService<CrossChainBridgeService>();
 app.MapControllers();
 
 app.MapGet("/health", () => new
