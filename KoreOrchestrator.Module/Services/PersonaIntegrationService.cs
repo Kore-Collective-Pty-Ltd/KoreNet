@@ -24,6 +24,13 @@ public class PersonaIntegrationService : IPersonaIntegrationService
         
         _personaEndpoints = new Dictionary<PersonaType, string>
         {
+            [PersonaType.Benjii] = _configuration["Personas:Benjii:Endpoint"] ?? "http://benjii.korenet.svc:50051",
+            [PersonaType.AI] = _configuration["Personas:AI:Endpoint"] ?? "http://ai.korenet.svc:50051",
+            [PersonaType.SniffSniff] = _configuration["Personas:SniffSniff:Endpoint"] ?? "http://sniffsniff.korenet.svc:50051",
+            [PersonaType.MASS] = _configuration["Personas:MASS:Endpoint"] ?? "http://mass.korenet.svc:50051",
+            [PersonaType.Sentinel] = _configuration["Personas:Sentinel:Endpoint"] ?? "http://sentinel.korenet.svc:50051",
+            [PersonaType.Hummingbird] = _configuration["Personas:Hummingbird:Endpoint"] ?? "http://hummingbird.korenet.svc:50051",
+            
             [PersonaType.KoreDoctor] = _configuration["Personas:KoreDoctor:Endpoint"] ?? "http://koredoctor.korenet.svc:5008",
             [PersonaType.KoreOracle] = _configuration["Personas:KoreOracle:Endpoint"] ?? "http://koreoracle.korenet.svc:50051",
             [PersonaType.KorePulse] = _configuration["Personas:KorePulse:Endpoint"] ?? "http://korepulse.korenet.svc:5004",
@@ -32,10 +39,54 @@ public class PersonaIntegrationService : IPersonaIntegrationService
             [PersonaType.KoreGuard] = _configuration["Personas:KoreGuard:Endpoint"] ?? "http://koreguard.korenet.svc:50051",
             [PersonaType.KoreSettlement] = _configuration["Personas:KoreSettlement:Endpoint"] ?? "http://koresettlement.korenet.svc:50051",
             [PersonaType.KoreBridge] = _configuration["Personas:KoreBridge:Endpoint"] ?? "http://korebridge.korenet.svc:5008",
+            [PersonaType.KoreNation] = _configuration["Personas:KoreNation:Endpoint"] ?? "http://korenation.korenet.svc:50051",
+            [PersonaType.KoreHQ] = _configuration["Personas:KoreHQ:Endpoint"] ?? "http://korehq.korenet.svc:50051",
+            [PersonaType.OneKore] = _configuration["Personas:OneKore:Endpoint"] ?? "http://onekore.korenet.svc:50051",
+            [PersonaType.Supersonic] = _configuration["Personas:Supersonic:Endpoint"] ?? "http://supersonic.korenet.svc:50051",
+            [PersonaType.KoreID] = _configuration["Personas:KoreID:Endpoint"] ?? "http://koreid.korenet.svc:50051",
+            [PersonaType.KoreIdentity] = _configuration["Personas:KoreIdentity:Endpoint"] ?? "http://koreidentity.korenet.svc:50051",
+            [PersonaType.KorePayX] = _configuration["Personas:KorePayX:Endpoint"] ?? "http://korepayx.korenet.svc:50051",
+            [PersonaType.KorePay] = _configuration["Personas:KorePay:Endpoint"] ?? "http://korepay.korenet.svc:50051",
+            [PersonaType.KoreLedger] = _configuration["Personas:KoreLedger:Endpoint"] ?? "http://koreledger.korenet.svc:50051",
+            [PersonaType.KoreNow] = _configuration["Personas:KoreNow:Endpoint"] ?? "http://korenow.korenet.svc:50051",
             [PersonaType.Morrison] = _configuration["Personas:Morrison:Endpoint"] ?? "http://morrison.korenet.svc:5017",
             [PersonaType.KoreMesh] = _configuration["Personas:KoreMesh:Endpoint"] ?? "http://koremesh.korenet.svc:50051",
             [PersonaType.KoreTunnel] = _configuration["Personas:KoreTunnel:Endpoint"] ?? "http://koretunnel.korenet.svc:50051",
-            [PersonaType.KoreVaultDAO] = _configuration["Personas:KoreVaultDAO:Endpoint"] ?? "http://korevaultdao.korenet.svc:50051"
+            [PersonaType.KoreVaultDAO] = _configuration["Personas:KoreVaultDAO:Endpoint"] ?? "http://korevaultdao.korenet.svc:50051",
+            
+            [PersonaType.ULL] = _configuration["Personas:ULL:Endpoint"] ?? "http://ull.korenet.svc:50051",
+            [PersonaType.UniversalSettlement] = _configuration["Personas:UniversalSettlement:Endpoint"] ?? "http://universalsettlement.korenet.svc:50051",
+            [PersonaType.UniversalVisibility] = _configuration["Personas:UniversalVisibility:Endpoint"] ?? "http://universalvisibility.korenet.svc:50051",
+            [PersonaType.KIP] = _configuration["Personas:KIP:Endpoint"] ?? "http://kip.korenet.svc:50051",
+            [PersonaType.UPayGateway] = _configuration["Personas:UPayGateway:Endpoint"] ?? "http://upaygateway.korenet.svc:50051",
+            [PersonaType.UFR] = _configuration["Personas:UFR:Endpoint"] ?? "http://ufr.korenet.svc:50051",
+            [PersonaType.UPR] = _configuration["Personas:UPR:Endpoint"] ?? "http://upr.korenet.svc:50051",
+            
+            [PersonaType.Quest] = _configuration["Personas:Quest:Endpoint"] ?? "http://quest.korenet.svc:50051",
+            [PersonaType.Vale] = _configuration["Personas:Vale:Endpoint"] ?? "http://vale.korenet.svc:50051",
+            [PersonaType.SaharaSands] = _configuration["Personas:SaharaSands:Endpoint"] ?? "http://saharasands.korenet.svc:50051",
+            [PersonaType.GetBack] = _configuration["Personas:GetBack:Endpoint"] ?? "http://getback.korenet.svc:50051",
+            [PersonaType.AfriCommodityNexus] = _configuration["Personas:AfriCommodityNexus:Endpoint"] ?? "http://africommoditynexus.korenet.svc:50051",
+            [PersonaType.RRR] = _configuration["Personas:RRR:Endpoint"] ?? "http://rrr.korenet.svc:50051",
+            [PersonaType.Stablecoins] = _configuration["Personas:Stablecoins:Endpoint"] ?? "http://stablecoins.korenet.svc:50051",
+            
+            [PersonaType.Symbolic] = _configuration["Personas:Symbolic:Endpoint"] ?? "http://symbolic.korenet.svc:50051",
+            [PersonaType.Passport] = _configuration["Personas:Passport:Endpoint"] ?? "http://passport.korenet.svc:50051",
+            [PersonaType.KoreUp] = _configuration["Personas:KoreUp:Endpoint"] ?? "http://koreup.korenet.svc:50051",
+            
+            [PersonaType.CBDCBridge] = _configuration["Personas:CBDCBridge:Endpoint"] ?? "http://cbdcbridge.korenet.svc:50051",
+            [PersonaType.ValeLiquidityBridge] = _configuration["Personas:ValeLiquidityBridge:Endpoint"] ?? "http://valeliquiditybridge.korenet.svc:50051",
+            [PersonaType.QuantumBridge] = _configuration["Personas:QuantumBridge:Endpoint"] ?? "http://quantumbridge.korenet.svc:50051",
+            [PersonaType.BarclaysSupernode] = _configuration["Personas:BarclaysSupernode:Endpoint"] ?? "http://barclayssupernode.korenet.svc:50051",
+            [PersonaType.CrossChainBridge] = _configuration["Personas:CrossChainBridge:Endpoint"] ?? "http://crosschainbridge.korenet.svc:50051",
+            [PersonaType.AtomicSwap] = _configuration["Personas:AtomicSwap:Endpoint"] ?? "http://atomicswap.korenet.svc:50051",
+            
+            [PersonaType.OpenBanking] = _configuration["Personas:OpenBanking:Endpoint"] ?? "http://openbanking.korenet.svc:50051",
+            [PersonaType.QuantumSecurity] = _configuration["Personas:QuantumSecurity:Endpoint"] ?? "http://quantumsecurity.korenet.svc:50051",
+            [PersonaType.Watchdog] = _configuration["Personas:Watchdog:Endpoint"] ?? "http://watchdog.korenet.svc:50051",
+            [PersonaType.ApiKoreMesh] = _configuration["Personas:ApiKoreMesh:Endpoint"] ?? "http://apikoremesh.korenet.svc:50051",
+            [PersonaType.GlobalMesh] = _configuration["Personas:GlobalMesh:Endpoint"] ?? "http://globalmesh.korenet.svc:50051",
+            [PersonaType.QuantumHandshake] = _configuration["Personas:QuantumHandshake:Endpoint"] ?? "http://quantumhandshake.korenet.svc:50051"
         };
     }
 
@@ -101,45 +152,67 @@ public class PersonaIntegrationService : IPersonaIntegrationService
     {
         var result = new Dictionary<string, object>();
 
-        switch (persona)
+        result = persona switch
         {
-            case PersonaType.KoreDoctor:
-                result = await ExecuteKoreDoctorAsync(endpoint, parameters, cancellationToken);
-                break;
-            case PersonaType.KoreOracle:
-                result = await ExecuteKoreOracleAsync(endpoint, parameters, cancellationToken);
-                break;
-            case PersonaType.KorePulse:
-                result = await ExecuteKorePulseAsync(endpoint, parameters, cancellationToken);
-                break;
-            case PersonaType.KoreRouter:
-                result = await ExecuteKoreRouterAsync(endpoint, parameters, cancellationToken);
-                break;
-            case PersonaType.KoreValues:
-                result = await ExecuteKoreValuesAsync(endpoint, parameters, cancellationToken);
-                break;
-            case PersonaType.KoreGuard:
-                result = await ExecuteKoreGuardAsync(endpoint, parameters, cancellationToken);
-                break;
-            case PersonaType.KoreSettlement:
-                result = await ExecuteKoreSettlementAsync(endpoint, parameters, cancellationToken);
-                break;
-            case PersonaType.KoreBridge:
-                result = await ExecuteKoreBridgeAsync(endpoint, parameters, cancellationToken);
-                break;
-            case PersonaType.Morrison:
-                result = await ExecuteMorrisonAsync(endpoint, parameters, cancellationToken);
-                break;
-            case PersonaType.KoreMesh:
-                result = await ExecuteKoreMeshAsync(endpoint, parameters, cancellationToken);
-                break;
-            case PersonaType.KoreTunnel:
-                result = await ExecuteKoreTunnelAsync(endpoint, parameters, cancellationToken);
-                break;
-            case PersonaType.KoreVaultDAO:
-                result = await ExecuteKoreVaultDAOAsync(endpoint, parameters, cancellationToken);
-                break;
-        }
+            PersonaType.Benjii => await ExecuteBenjiiAsync(endpoint, parameters, cancellationToken),
+            PersonaType.AI => await ExecuteAIAsync(endpoint, parameters, cancellationToken),
+            PersonaType.SniffSniff => await ExecuteSniffSniffAsync(endpoint, parameters, cancellationToken),
+            PersonaType.MASS => await ExecuteMASSAsync(endpoint, parameters, cancellationToken),
+            PersonaType.Sentinel => await ExecuteSentinelAsync(endpoint, parameters, cancellationToken),
+            PersonaType.Hummingbird => await ExecuteHummingbirdAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KoreDoctor => await ExecuteKoreDoctorAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KoreOracle => await ExecuteKoreOracleAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KorePulse => await ExecuteKorePulseAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KoreRouter => await ExecuteKoreRouterAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KoreValues => await ExecuteKoreValuesAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KoreGuard => await ExecuteKoreGuardAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KoreSettlement => await ExecuteKoreSettlementAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KoreBridge => await ExecuteKoreBridgeAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KoreNation => await ExecuteKoreNationAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KoreHQ => await ExecuteKoreHQAsync(endpoint, parameters, cancellationToken),
+            PersonaType.OneKore => await ExecuteOneKoreAsync(endpoint, parameters, cancellationToken),
+            PersonaType.Supersonic => await ExecuteSupersonicAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KoreID => await ExecuteKoreIDAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KoreIdentity => await ExecuteKoreIdentityAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KorePayX => await ExecuteKorePayXAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KorePay => await ExecuteKorePayAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KoreLedger => await ExecuteKoreLedgerAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KoreNow => await ExecuteKoreNowAsync(endpoint, parameters, cancellationToken),
+            PersonaType.Morrison => await ExecuteMorrisonAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KoreMesh => await ExecuteKoreMeshAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KoreTunnel => await ExecuteKoreTunnelAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KoreVaultDAO => await ExecuteKoreVaultDAOAsync(endpoint, parameters, cancellationToken),
+            PersonaType.ULL => await ExecuteULLAsync(endpoint, parameters, cancellationToken),
+            PersonaType.UniversalSettlement => await ExecuteUniversalSettlementAsync(endpoint, parameters, cancellationToken),
+            PersonaType.UniversalVisibility => await ExecuteUniversalVisibilityAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KIP => await ExecuteKIPAsync(endpoint, parameters, cancellationToken),
+            PersonaType.UPayGateway => await ExecuteUPayGatewayAsync(endpoint, parameters, cancellationToken),
+            PersonaType.UFR => await ExecuteUFRAsync(endpoint, parameters, cancellationToken),
+            PersonaType.UPR => await ExecuteUPRAsync(endpoint, parameters, cancellationToken),
+            PersonaType.Quest => await ExecuteQuestAsync(endpoint, parameters, cancellationToken),
+            PersonaType.Vale => await ExecuteValeAsync(endpoint, parameters, cancellationToken),
+            PersonaType.SaharaSands => await ExecuteSaharaSandsAsync(endpoint, parameters, cancellationToken),
+            PersonaType.GetBack => await ExecuteGetBackAsync(endpoint, parameters, cancellationToken),
+            PersonaType.AfriCommodityNexus => await ExecuteAfriCommodityNexusAsync(endpoint, parameters, cancellationToken),
+            PersonaType.RRR => await ExecuteRRRAsync(endpoint, parameters, cancellationToken),
+            PersonaType.Stablecoins => await ExecuteStablecoinsAsync(endpoint, parameters, cancellationToken),
+            PersonaType.Symbolic => await ExecuteSymbolicAsync(endpoint, parameters, cancellationToken),
+            PersonaType.Passport => await ExecutePassportAsync(endpoint, parameters, cancellationToken),
+            PersonaType.KoreUp => await ExecuteKoreUpAsync(endpoint, parameters, cancellationToken),
+            PersonaType.CBDCBridge => await ExecuteCBDCBridgeAsync(endpoint, parameters, cancellationToken),
+            PersonaType.ValeLiquidityBridge => await ExecuteValeLiquidityBridgeAsync(endpoint, parameters, cancellationToken),
+            PersonaType.QuantumBridge => await ExecuteQuantumBridgeAsync(endpoint, parameters, cancellationToken),
+            PersonaType.BarclaysSupernode => await ExecuteBarclaysSupernodeAsync(endpoint, parameters, cancellationToken),
+            PersonaType.CrossChainBridge => await ExecuteCrossChainBridgeAsync(endpoint, parameters, cancellationToken),
+            PersonaType.AtomicSwap => await ExecuteAtomicSwapAsync(endpoint, parameters, cancellationToken),
+            PersonaType.OpenBanking => await ExecuteOpenBankingAsync(endpoint, parameters, cancellationToken),
+            PersonaType.QuantumSecurity => await ExecuteQuantumSecurityAsync(endpoint, parameters, cancellationToken),
+            PersonaType.Watchdog => await ExecuteWatchdogAsync(endpoint, parameters, cancellationToken),
+            PersonaType.ApiKoreMesh => await ExecuteApiKoreMeshAsync(endpoint, parameters, cancellationToken),
+            PersonaType.GlobalMesh => await ExecuteGlobalMeshAsync(endpoint, parameters, cancellationToken),
+            PersonaType.QuantumHandshake => await ExecuteQuantumHandshakeAsync(endpoint, parameters, cancellationToken),
+            _ => new Dictionary<string, object> { ["error"] = $"Unknown persona type: {persona}" }
+        };
 
         return result;
     }
