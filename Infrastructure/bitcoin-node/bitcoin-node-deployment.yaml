@@ -15,6 +15,11 @@ spec:
       labels:
         app: bitcoin-node
     spec:
+      tolerations:
+      - key: dedicated
+        operator: Equal
+        value: bitcoin-core
+        effect: NoSchedule
       securityContext:
         fsGroup: 1000
         runAsUser: 1000
@@ -36,8 +41,8 @@ spec:
           - "-txindex=1"
           - "-daemon=0"
           - "-printtoconsole=1"
-          - "-dbcache=8192"
-          - "-maxmempool=4096"
+          - "-dbcache=32768"
+          - "-maxmempool=16384"
           - "-maxconnections=250"
         ports:
         - containerPort: 8332
@@ -48,11 +53,11 @@ spec:
           protocol: TCP
         resources:
           requests:
-            cpu: "2"
-            memory: 4Gi
-          limits:
-            cpu: "8"
+            cpu: "4"
             memory: 16Gi
+          limits:
+            cpu: "16"
+            memory: 64Gi
         volumeMounts:
         - name: bitcoin-data
           mountPath: /home/bitcoin/.bitcoin
@@ -63,10 +68,10 @@ spec:
             - -rpcuser=bryanadmin
             - -rpcpassword=S!exy123!@#
             - getblockchaininfo
-          initialDelaySeconds: 120
-          periodSeconds: 30
-          timeoutSeconds: 10
-          failureThreshold: 3
+          initialDelaySeconds: 300
+          periodSeconds: 60
+          timeoutSeconds: 30
+          failureThreshold: 5
         readinessProbe:
           exec:
             command:
@@ -74,10 +79,10 @@ spec:
             - -rpcuser=bryanadmin
             - -rpcpassword=S!exy123!@#
             - getblockchaininfo
-          initialDelaySeconds: 60
-          periodSeconds: 10
-          timeoutSeconds: 5
-          failureThreshold: 3
+          initialDelaySeconds: 180
+          periodSeconds: 30
+          timeoutSeconds: 15
+          failureThreshold: 5
       volumes:
       - name: bitcoin-data
         persistentVolumeClaim:
