@@ -46,6 +46,8 @@ spec:
             {{- toYaml .Values.env | nindent 12 }}
             - name: ASPNETCORE_URLS
               value: "http://0.0.0.0:8080"
+            - name: LICK_BYPASS_VALIDATION
+              value: "true"
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
