@@ -1,5 +1,12 @@
 using KoreBridge.Module.Services;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
+using Common.Fabric.KoreChain;
+using Common.Fabric.Audit;
+using Common.Fabric.Logging;
+using Common.Fabric.Security;
+using Common.Fabric.Compliance;
+using Azure.Identity;
+using Azure.Security.KeyVault.Secrets;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,19 +16,104 @@ builder.WebHost.ConfigureKestrel(options =>
     {
         listenOptions.Protocols = HttpProtocols.Http2;
     });
+    options.ListenAnyIP(8008, listenOptions =>
+    {
+        listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+    });
 });
 
 builder.Services.AddGrpc();
+builder.Services.AddControllers();
 
+var koreChainEndpoint = builder.Configuration["KoreChain:Endpoint"] ?? "https://api.korechain.io";
+var koreChainNetwork = builder.Configuration["KoreChain:Network"] ?? "KoreChain";
+var koreChainApiKeySecretName = builder.Configuration["KoreChain:ApiKeySecretName"] ?? "jwt-api-key";
+
+string? koreChainApiKey = null;
+try
+{
+    var keyVaultUrl = builder.Configuration["Azure:KeyVault:Url"] ?? "https://koreconfigsa.vault.azure.net/";
+    var credential = new DefaultAzureCredential();
+    var secretClient = new SecretClient(new Uri(keyVaultUrl), credential);
+    var secret = await secretClient.GetSecretAsync(koreChainApiKeySecretName);
+    koreChainApiKey = secret.Value.Value;
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"Warning: Could not fetch KoreChain API key from Key Vault: {ex.Message}");
+    koreChainApiKey = builder.Configuration["KoreChain:ApiKey"];
+}
+
+var koreChainOptions = new KoreChainOptions
+{
+    Endpoint = koreChainEndpoint,
+    Network = koreChainNetwork,
+    Transport = "http",
+    ApiKey = koreChainApiKey,
+    TimeoutSeconds = 30
+};
+
+builder.Services.AddSingleton(koreChainOptions);
+builder.Services.AddHttpClient<IKoreChainClient, KoreChainHttpClient>()
+    .ConfigureHttpClient(client =>
+    {
+        client.BaseAddress = new Uri(koreChainEndpoint);
+        client.Timeout = TimeSpan.FromSeconds(30);
+    });
+
+builder.Services.AddSingleton<IAuditTrail, Common.Fabric.Audit.AuditTrail>();
+builder.Services.AddSingleton<IStructuredLogger, Common.Fabric.Logging.StructuredLogger>();
+builder.Services.AddSingleton<IEncryptionService, Common.Fabric.Security.EncryptionService>();
+builder.Services.AddSingleton<IRegulatoryComplianceService, Common.Fabric.Compliance.RegulatoryComplianceService>();
 
 // Military-Grade Security
-builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
-builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, Common.Fabric.Security.IntrusionDetectionSystem>();
+builder.Services.AddSingleton<IMilitaryGradeSecurity, MilitaryGradeSecurity>();
+builder.Services.AddSingleton<IIntrusionDetectionSystem, IntrusionDetectionSystem>();
+
+builder.Services.AddScoped<IKoreBridgeService, KoreBridgeService>();
+builder.Services.AddScoped<IBlockchainAnchoringService, BlockchainAnchoringService>();
+builder.Services.AddScoped<ICrossChainOrchestrationService, CrossChainOrchestrationService>();
+
+var rabbitMqHost = builder.Configuration["MessageBus:RabbitMQ:Host"] ?? "rabbitmq.korenet.svc.cluster.local";
+var rabbitMqPort = builder.Configuration.GetValue<int>("MessageBus:RabbitMQ:Port", 5672);
+builder.Services.AddSingleton<Common.Fabric.Messaging.IMessageBus>(sp =>
+{
+    return new Common.Fabric.Messaging.MessageBus(
+        builder.Configuration,
+        sp.GetRequiredService<IEncryptionService>(),
+        sp.GetRequiredService<IAuditTrail>(),
+        sp.GetRequiredService<IRegulatoryComplianceService>()
+    );
+});
+
+var redisConnection = builder.Configuration["Redis:ConnectionString"] ?? "redis.korenet.svc.cluster.local:6379";
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = redisConnection;
+});
 
 var app = builder.Build();
 
-app.MapGrpcService<CrossChainBridgeService>();
+// app.MapGrpcService<CrossChainBridgeService>();
+app.MapControllers();
 
-app.MapGet("/health", () => "Healthy");
+app.MapGet("/health", () => new
+{
+    status = "Healthy",
+    service = "KoreBridge",
+    version = "7.7.7",
+    timestamp = DateTimeOffset.UtcNow,
+    features = new[]
+    {
+        "CrossChainAnchoring",
+        "MilitaryGradeValidation",
+        "MLDataFeed",
+        "EscrowIntegration",
+        "KoreRouter",
+        "Oracle",
+        "KoreNow",
+        "UniversalLICK"
+    }
+});
 
 app.Run();

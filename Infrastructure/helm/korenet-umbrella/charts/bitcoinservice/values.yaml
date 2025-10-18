@@ -1,67 +1,551 @@
-enabled: true
-replicaCount: 1
+replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/bitcoinservice
-  tag: "7.7.7"
+  repository: korenetsacr.azurecr.io/korenet/bitcoin-service
   pullPolicy: Always
+  tag: "7.7.7"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext:
+  runAsUser: 1001
+  runAsGroup: 1001
+  fsGroup: 1001
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+  seccompProfile:
+    type: RuntimeDefault
 
 service:
   type: ClusterIP
-  http:
-    port: 80
-    targetPort: 8080
-  grpc:
-    port: 50051
-    targetPort: 50051
+  port: 80
+  targetPort: 8080
 
 ingress:
   enabled: true
-  className: nginx
+  className: "nginx"
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+    nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
   hosts:
-    - host: bitcoinservice.korenet.cloud
+    - host: btc.korenet.cloud
       paths:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenetcloud
+    - secretName: korenet-api-tls
       hosts:
-        - bitcoinservice.korenet.cloud
-
-env:
-  - name: ASPNETCORE_ENVIRONMENT
-    value: "Production"
-  - name: ORCHESTRATION_LEVEL
-    value: "Military"
-  - name: CATEGORY
-    value: "blockchain"
-  - name: SENTINEL_ENABLED
-    value: "true"
-  - name: SNIFFSNIFF_ENABLED
-    value: "true"
-  - name: HUMMINGBIRD_ENABLED
-    value: "true"
-  - name: KOREAI_ENABLED
-    value: "true"
-  - name: DEVINAI_ENABLED
-    value: "true"
-  - name: MICROSOFT_FABRIC_ENABLED
-    value: "true"
-  - name: EVENTGRID_ENABLED
-    value: "true"
-  - name: SIGNALR_ENABLED
-    value: "true"
-  - name: NVIDIA_FOUNDRY_PROJECT
-    value: "nvidia"
+        - btc.korenet.cloud
 
 resources:
   limits:
-    cpu: 1000m
-    memory: 1Gi
+    cpu: 8000m
+    memory: 16Gi
   requests:
-    cpu: 100m
-    memory: 256Mi
+    cpu: 4000m
+    memory: 8Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+env:
+  - name: NODE_ENV
+    value: "production"
+  - name: PORT
+    value: "8080"
+  - name: LOG_LEVEL
+    value: "info"
+  - name: BITCOIN_NODE_HOST
+    value: "bitcoin-node"
+  - name: BITCOIN_NODE_PORT
+    value: "8332"
+  - name: BITCOIN_RPC_USER
+    valueFrom:
+      secretKeyRef:
+        name: bitcoin-credentials
+        key: rpc-user
+  - name: BITCOIN_RPC_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: bitcoin-credentials
+        key: rpc-password
+  - name: DATABASE_URL
+    valueFrom:
+      secretKeyRef:
+        name: postgresql-credentials
+        key: database-url
+  - name: JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: bitcoin-service-secrets
+        key: jwt-secret
+  - name: CHAINALYSIS_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: compliance-api-keys
+        key: chainalysis-key
+        optional: true
+  - name: ELLIPTIC_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: compliance-api-keys
+        key: elliptic-key
+        optional: true
+  - name: BITGO_ACCESS_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: external-api-keys
+        key: bitgo-token
+        optional: true
+  - name: BLOCKCYPHER_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: external-api-keys
+        key: blockcypher-token
+        optional: true
+  - name: FIREBLOCKS_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: external-api-keys
+        key: fireblocks-key
+        optional: true
+  - name: ALLOWED_ORIGINS
+    value: "https://api.korenet.cloud,https://vault.korenet.cloud"
+  - name: RATE_LIMIT_MAX
+    value: "100"
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 30
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+networkPolicy:
+  enabled: true
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: korenet
+      ports:
+        - protocol: TCP
+          port: 8080
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    - to: []
+      ports:
+        - protocol: TCP
+          port: 8332
+        - protocol: TCP
+          port: 5432
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 80
+
+militaryGradeSecurity:
+  enabled: true
+  zeroTrust:
+    enabled: true
+    verifyAllConnections: true
+    mTLS: true
+  encryption:
+    atRest: true
+    inTransit: true
+    algorithm: "AES-256-GCM"
+  intrusionDetection:
+    enabled: true
+    realTimeMonitoring: true
+    anomalyDetection: true
+  accessControl:
+    multiFactorAuth: true
+    roleBasedAccess: true
+    leastPrivilege: true
+  auditLogging:
+    enabled: true
+    immutable: true
+    realTimeAlerts: true
+
+aiIntegration:
+  enabled: true
+  personas:
+    koreAI: true
+    devinAI: true
+    sentinel: true
+    sniffSniff: true
+    hummingbird: true
+  fraudDetection:
+    enabled: true
+    mlModel: "KoreGuard"
+    realTimeScoring: true
+    threshold: 0.6
+  transactionAnalysis:
+    enabled: true
+    patternRecognition: true
+    velocityChecking: true
+    amountDeviation: true
+  predictiveAnalytics:
+    enabled: true
+    blockchainSync: true
+    networkOptimization: true
+    resourcePrediction: true
+  autoHealing:
+    enabled: true
+    koreDoctorIntegration: true
+    selfDiagnostics: true
+    automaticRecovery: true
+  nvidiaFoundry:
+    enabled: true
+    azureFoundryProject: "nvidia"
+    mlFunctionality: true
+    aiFunctionality: true
+    gpuAcceleration: true
+
+orchestration:
+  enabled: true
+  paymentLayers:
+    layer0AccountValidation: true
+    layer1SettlementPosting: true
+    layer2LedgerPosting: true
+    layer3MergeReconcile: true
+    layer4PaymentExecution: true
+    layer5ProductIntegration: true
+  workflowAutomation:
+    enabled: true
+    automaticRetry: true
+    failoverSupport: true
+  loadBalancing:
+    enabled: true
+    algorithm: "round-robin"
+    healthChecks: true
+  deployment:
+    enabled: true
+    blueGreen: true
+    canary: true
+    rollback: true
+
+monitoring:
+  enabled: true
+  korePulse:
+    enabled: true
+    metricsEndpoint: "/metrics"
+    healthEndpoint: "/health"
+  prometheus:
+    enabled: true
+    scrapeInterval: "15s"
+  openTelemetry:
+    enabled: true
+    tracing: true
+    sentinelTracer: true
+  alerting:
+    enabled: true
+    criticalThreshold: 0.8
+    warningThreshold: 0.6
+  expert:
+    enabled: true
+    worldExpert: true
+    master: true
+    enterprise: true
+
+integration:
+  enabled: true
+  fabricData:
+    enabled: true
+    grpcEndpoint: "fabric-data.korenet.svc.cluster.local:50051"
+    protocol: "grpc"
+  koreGuard:
+    enabled: true
+    fraudDetection: true
+    aiScoring: true
+  koreDoctor:
+    enabled: true
+    autoHealing: true
+    treatmentProtocols: true
+  koreSettlement:
+    enabled: true
+    multiRail: true
+    realTimeSettlement: true
+  koreBridge:
+    enabled: true
+    crossChain: true
+    atomicSwaps: true
+  koreVault:
+    enabled: true
+    payLockX: true
+    multiSignature: true
+  koreChainValidators:
+    enabled: true
+    validationLayers: 5
+    blockchainSupport: 60
+  lickSigning:
+    enabled: true
+    hmacSha256: true
+    azureKeyVault: true
+
+validation:
+  enabled: true
+  blockchainValidation:
+    syntaxLayer: true
+    semanticLayer: true
+    cryptographicLayer: true
+    economicLayer: true
+    consensusLayer: true
+  transactionValidation:
+    enabled: true
+    addressValidation: true
+    amountValidation: true
+    signatureValidation: true
+  complianceValidation:
+    enabled: true
+    baselIII: true
+    fatfTravelRule: true
+    ofacSanctions: true
+    sarbCompliance: true
+  networkValidation:
+    enabled: true
+    peerValidation: true
+    blockValidation: true
+    mempoolValidation: true
+
+crossModuleIntegration:
+  enabled: true
+  serviceDiscovery:
+    enabled: true
+    kubernetesNative: true
+  messageBus:
+    enabled: true
+    rabbitmq: true
+    endpoint: "rabbitmq.korenet.svc.cluster.local:5672"
+  dataSync:
+    enabled: true
+    realTime: true
+    eventDriven: true
+  apiGateway:
+    enabled: true
+    korenetApi: true
+    endpoint: "korenet-api.korenet.svc.cluster.local:8080"
+
+escrowSmartContracts:
+  enabled: true
+  masterEscrowController:
+    enabled: true
+    atomicOperations: true
+    rollbackSupport: true
+  escrowLayers:
+    accountValidationEscrow: true
+    sarbSettlementEscrow: true
+    crossBorderEscrow: true
+    ledgerPostingEscrow: true
+    reconciliationEscrow: true
+    paymentExecutionEscrow: true
+    productSyncEscrow: true
+  smartContractFeatures:
+    multiSignature: true
+    timelock: true
+    conditionalRelease: true
+    automaticSettlement: true
+  blockchainIntegration:
+    ethereum: true
+    bitcoin: true
+    tron: true
+    polygon: true
+    bsc: true
+
+universalIntegration:
+  enabled: true
+  koreRouter:
+    enabled: true
+    endpoint: "korerouter.korenet.svc.cluster.local:8080"
+    transactionRouting: true
+    pathOptimization: true
+    multiRailSupport: true
+    loadBalancing: true
+    failoverRouting: true
+  koreNow:
+    enabled: true
+    endpoint: "korenow.korenet.svc.cluster.local:8080"
+    instantSettlement: true
+    realTimeProcessing: true
+    pushNotifications: true
+    liveUpdates: true
+  koreID:
+    enabled: true
+    endpoint: "koreid.korenet.svc.cluster.local:5002"
+    protocol: "grpc"
+    identityGeneration: true
+    koreIdTypes:
+      vault: true
+      transaction: true
+      entity: true
+      biometric: true
+      sovereign: true
+    validation: true
+    displayIdFormat: true
+  koreOracle:
+    enabled: true
+    endpoint: "koreoracle.korenet.svc.cluster.local:8080"
+    priceFeeds: true
+    blockchainData: true
+    marketData: true
+    mlPredictions: true
+    realTimeUpdates: true
+    cryptoPrices: true
+    fiatRates: true
+  universalSettlement:
+    enabled: true
+    multiRail: true
+    crossBorder: true
+    instantSettlement: true
+  universalVisibility:
+    enabled: true
+    realTimeTracking: true
+    auditTrail: true
+    dashboards: true
+  universalLICK:
+    enabled: true
+    hmacAuthentication: true
+    azureKeyVault: true
+    interServiceAuth: true
+  universalPaymentGateway:
+    enabled: true
+    multiCurrency: true
+    multiRail: true
+    compliance: true
+  universalReconciler:
+    enabled: true
+    automaticReconciliation: true
+    discrepancyDetection: true
+    auditTrail: true
+  koreValues:
+    enabled: true
+    endpoint: "korevalues.korenet.svc.cluster.local:5003"
+    protocol: "grpc"
+    assetValuation: true
+    portfolioTracking: true
+  koreLedger:
+    enabled: true
+    endpoint: "koreledger.korenet.svc.cluster.local:8080"
+    doubleEntryBookkeeping: true
+    auditTrail: true
+    immutableRecords: true
+  koreCompliance:
+    enabled: true
+    endpoint: "korecompliance.korenet.svc.cluster.local:8080"
+    regulatoryChecks: true
+    complianceCertificates: true
+    automaticReporting: true
+  koreGovernance:
+    enabled: true
+    endpoint: "koregovernance.korenet.svc.cluster.local:8080"
+    policyEnforcement: true
+    votingMechanisms: true
+    proposalManagement: true
+  koreTreasury:
+    enabled: true
+    endpoint: "koretreasury.korenet.svc.cluster.local:8080"
+    treasuryManagement: true
+    pidCodeValidation: true
+    sovereignCollateral: true
+  koreNation:
+    enabled: true
+    endpoint: "korenation.korenet.svc.cluster.local:8080"
+    nationalRegistry: true
+    citizenIdentity: true
+    sovereignOperations: true
+  sentinel:
+    enabled: true
+    endpoint: "sentinel.korenet.svc.cluster.local:8080"
+    triggerHandling: true
+    eventMonitoring: true
+    alerting: true
+  globalMesh:
+    enabled: true
+    endpoint: "globalmesh.korenet.svc.cluster.local:8080"
+    meshNetworking: true
+    distributedCoordination: true
+    crossRegionSync: true
+
+enterpriseFeatures:
+  enabled: true
+  advanced:
+    enabled: true
+    advancedAnalytics: true
+    advancedSecurity: true
+    advancedMonitoring: true
+  expert:
+    enabled: true
+    expertMode: true
+    expertAnalysis: true
+    expertRecommendations: true
+  master:
+    enabled: true
+    masterControl: true
+    masterOrchestration: true
+    masterVisibility: true
+  worldExpert:
+    enabled: true
+    globalBestPractices: true
+    industryLeading: true
+    innovationLeader: true
+  military:
+    enabled: true
+    militaryGrade: true
+    defenseSystems: true
+    tacticalOperations: true
+  crossLevel:
+    enabled: true
+    crossLevelIntegration: true
+    crossLevelSecurity: true
+    crossLevelCompliance: true
