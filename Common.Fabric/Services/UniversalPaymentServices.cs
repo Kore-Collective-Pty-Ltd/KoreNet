@@ -150,7 +150,7 @@ namespace Common.Fabric.Services
     /// </summary>
     public interface IUniversalPaymentReconcilerService
     {
-        Task<ReconciliationResult> ReconcilePaymentAsync(string paymentId, CancellationToken ct = default);
+        Task<PaymentReconciliationResult> ReconcilePaymentAsync(string paymentId, CancellationToken ct = default);
         Task<BatchReconciliationResult> ReconcileBatchAsync(List<string> paymentIds, CancellationToken ct = default);
         Task<DiscrepancyReport> GenerateDiscrepancyReportAsync(DateTime startDate, DateTime endDate, CancellationToken ct = default);
     }
@@ -171,7 +171,7 @@ namespace Common.Fabric.Services
             _settlementService = settlementService;
         }
 
-        public async Task<ReconciliationResult> ReconcilePaymentAsync(
+        public async Task<PaymentReconciliationResult> ReconcilePaymentAsync(
             string paymentId, 
             CancellationToken ct = default)
         {
@@ -184,7 +184,7 @@ namespace Common.Fabric.Services
 
                 await _auditTrail.LogAsync("UniversalPaymentReconciled", new { paymentId, reconciliationResult.Success });
 
-                return new ReconciliationResult
+                return new PaymentReconciliationResult
                 {
                     Success = reconciliationResult.Success,
                     PaymentId = paymentId,
@@ -198,7 +198,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to reconcile payment {PaymentId}", paymentId);
-                return new ReconciliationResult
+                return new PaymentReconciliationResult
                 {
                     Success = false,
                     PaymentId = paymentId,
@@ -312,7 +312,7 @@ namespace Common.Fabric.Services
         public DateTime LastUpdated { get; set; }
     }
 
-    public class ReconciliationResult
+    public class PaymentReconciliationResult
     {
         public bool Success { get; set; }
         public string PaymentId { get; set; } = string.Empty;
