@@ -1,0 +1,99 @@
+using System;
+using System.Collections.Generic;
+
+namespace Common.Fabric.Models
+{
+    public class EscrowReleaseResult
+    {
+        public bool Success { get; set; }
+        public string EscrowId { get; set; } = string.Empty;
+        public string ReleaseCode { get; set; } = string.Empty;
+        public string SettlementId { get; set; } = string.Empty;
+        public string TransactionId { get; set; } = string.Empty;
+        public string TransactionHash { get; set; } = string.Empty;
+        public decimal ReleasedAmount { get; set; }
+        public string ReleasedCurrency { get; set; } = string.Empty;
+        public string ReleaseType { get; set; } = string.Empty;
+        public DateTime ReleasedAt { get; set; }
+        public List<string> Signatures { get; set; } = new();
+        public List<string> Errors { get; set; } = new();
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class EscrowReleaseRequest
+    {
+        public string EscrowId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public List<string> SignerIds { get; set; } = new();
+        public List<LickSignature> Signatures { get; set; } = new();
+        public int RequiredSignatures { get; set; } = 2;
+    }
+
+    public class EscrowCreationResult
+    {
+        public string EscrowId { get; set; } = string.Empty;
+        public string SmartContractAddress { get; set; } = string.Empty;
+        public decimal LockedAmount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; }
+        public bool Success { get; set; }
+        public List<string> Errors { get; set; } = new();
+    }
+
+    public class EscrowConditionResult
+    {
+        public string EscrowId { get; set; } = string.Empty;
+        public bool AllConditionsMet { get; set; }
+        public List<ConditionEvaluation> ConditionResults { get; set; } = new();
+        public DateTime EvaluatedAt { get; set; }
+    }
+
+    public class EscrowCondition
+    {
+        public string ConditionId { get; set; } = string.Empty;
+        public string ConditionType { get; set; } = string.Empty;
+        public string ConditionData { get; set; } = string.Empty;
+        public bool IsMet { get; set; }
+    }
+
+    public class ConditionEvaluation
+    {
+        public string ConditionId { get; set; } = string.Empty;
+        public bool IsMet { get; set; }
+        public string Reason { get; set; } = string.Empty;
+    }
+
+    public class ReconciliationResult
+    {
+        public bool Success { get; set; }
+        public string ReconciliationId { get; set; } = string.Empty;
+        public int TotalTransactions { get; set; }
+        public int MatchedTransactions { get; set; }
+        public int UnmatchedTransactions { get; set; }
+        public List<string> Discrepancies { get; set; } = new();
+        public DateTime ReconciledAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class SettlementReconciliationResult
+    {
+        public bool Success { get; set; }
+        public string SettlementId { get; set; } = string.Empty;
+        public string ULLStatus { get; set; } = string.Empty;
+        public string BlockchainStatus { get; set; } = string.Empty;
+        public string ComplianceStatus { get; set; } = string.Empty;
+        public DateTime ReconciledAt { get; set; }
+        public List<string> Discrepancies { get; set; } = new();
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class LickSignature
+    {
+        public string Payload { get; set; } = string.Empty;
+        public string Signature { get; set; } = string.Empty;
+        public string SignerId { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+    }
+}

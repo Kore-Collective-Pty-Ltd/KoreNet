@@ -1,13 +1,23 @@
 using System;
+using Common.Fabric.Models;
 using System.Collections.Generic;
+using Common.Fabric.Models;
 using System.Linq;
+using Common.Fabric.Models;
 using System.Security.Cryptography;
+using Common.Fabric.Models;
 using System.Text;
+using Common.Fabric.Models;
 using System.Threading;
+using Common.Fabric.Models;
 using System.Threading.Tasks;
+using Common.Fabric.Models;
 using Microsoft.Extensions.Logging;
+using Common.Fabric.Models;
 using Common.Fabric.Security;
+using Common.Fabric.Models;
 using Common.Fabric.Audit;
+using Common.Fabric.Models;
 
 namespace Common.Fabric.Services
 {
@@ -425,11 +435,4 @@ namespace Common.Fabric.Services
         public string ErrorMessage { get; set; } = string.Empty;
     }
 
-    public class LickSignature
-    {
-        public string Payload { get; set; } = string.Empty;
-        public string Signature { get; set; } = string.Empty;
-        public string SignerId { get; set; } = string.Empty;
-        public string Timestamp { get; set; } = string.Empty;
-    }
 }
