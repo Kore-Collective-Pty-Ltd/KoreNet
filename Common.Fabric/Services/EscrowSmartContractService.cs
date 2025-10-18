@@ -227,7 +227,7 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Releasing escrow {EscrowId}", escrowId);
 
-                var settlementRequest = new EscrowReleaseRequest
+                var settlementRequest = new SettlementEscrowReleaseRequest
                 {
                     EscrowId = escrowId,
                     SignerIds = new List<string> { "system-release-authority" },
