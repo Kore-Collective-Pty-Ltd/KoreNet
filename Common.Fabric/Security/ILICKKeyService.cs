@@ -1,14 +1,19 @@
-using System.Threading;
+using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
+using Azure.Security.KeyVault.Keys;
 
 namespace Common.Fabric.Security
 {
-    public interface ILickKeyService
+    public interface ILICKKeyService
     {
-        Task<string> GetLickKeyAsync(string signerId, CancellationToken ct = default);
-        Task<bool> ValidateLickSignatureAsync(string payload, string signature, string signerId, CancellationToken ct = default);
-        Task<string> GetCurrentKeyIdAsync(string keyName, CancellationToken ct = default);
-        Task StoreLickKeyAsync(string keyId, string key, CancellationToken ct = default);
-        Task SetActiveKeyAsync(string keyName, string keyId, CancellationToken ct = default);
+        Task<string> CreateLICKKeyAsync(string keyName, int keySize = 4096, bool hardwareProtected = true);
+        Task<bool> ValidateLICKSignatureAsync(string keyId, string data, string signature);
+        Task<string> SignWithLICKKeyAsync(string keyId, string data);
+        Task<KeyVaultKey> GetLICKKeyAsync(string keyId);
+        Task<bool> RotateLICKKeyAsync(string keyId);
+        Task<List<string>> ListLICKKeysAsync();
+        Task<string> GenerateSignature(string data, string keyId);
+        Task<bool> ValidateKeyIntegrity(string keyId);
     }
 }
