@@ -36,13 +36,36 @@ OPERATOR = "bryan@korechain.cloud"
 IDEMPOTENCY_KEY = f"KORE-BTC-OVEX-PROD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
 
+def canonicalize_json(body: dict) -> str:
+    """Canonicalize JSON with camelCase property names to match .NET format"""
+    def camel_case_keys(obj):
+        if isinstance(obj, dict):
+            return {
+                key[0].lower() + key[1:] if key else key: camel_case_keys(value)
+                for key, value in obj.items()
+            }
+        elif isinstance(obj, list):
+            return [camel_case_keys(item) for item in obj]
+        return obj
+    
+    camel_cased = camel_case_keys(body)
+    return json.dumps(camel_cased, separators=(',', ':'), ensure_ascii=False)
+
+
 def generate_universal_lick_signature(body: dict, timestamp: int) -> str:
-    """Generate Universal LICK HMAC-SHA256 signature"""
-    secret = base64.b64decode(UNIVERSAL_LICK_SECRET)
-    body_json = json.dumps(body, separators=(',', ':'))
-    message = f"{body_json}{timestamp}".encode()
-    signature = hmac.new(secret, message, hashlib.sha256).digest()
-    return base64.b64encode(signature).decode()
+    """Generate Universal LICK HMAC-SHA256 signature matching .NET API format"""
+    try:
+        secret_bytes = base64.b64decode(UNIVERSAL_LICK_SECRET)
+    except:
+        secret_bytes = UNIVERSAL_LICK_SECRET.encode('utf-8')
+    
+    canonical_json = canonicalize_json(body)
+    message = f"{canonical_json}\n{timestamp}".encode('utf-8')
+    
+    signature_bytes = hmac.new(secret_bytes, message, hashlib.sha256).digest()
+    signature_hex = signature_bytes.hex().lower()
+    
+    return signature_hex
 
 
 def get_universal_lick_headers(body: dict) -> dict:
