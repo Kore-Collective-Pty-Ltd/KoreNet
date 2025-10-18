@@ -35,17 +35,17 @@ namespace KoreChain.Validators.Services
             _encryption = encryption;
 
             var nodeUrl = _configuration["KoreChain:Validators:Polygon:NodeUrl"] ?? "https://polygon-rpc.com";
-            var privateKey = _configuration["KoreChain:Validators:Polygon:PrivateKey"];
+            // var privateKey = _configuration["KoreChain:Validators:Polygon:PrivateKey"];
 
-            if (!string.IsNullOrEmpty(privateKey))
-            {
-                var account = new Account(privateKey);
-                _web3 = new Web3(account, nodeUrl);
-            }
-            else
-            {
+            // if (!string.IsNullOrEmpty(privateKey))
+            // {
+            //     var account = new Account(privateKey);
+            //     _web3 = new Web3(account, nodeUrl);
+            // }
+            // else
+            // {
                 _web3 = new Web3(nodeUrl);
-            }
+            // }
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreatePolygonTransactionAsync(string toAddress, double amount, string currency)
