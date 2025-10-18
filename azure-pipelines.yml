@@ -1,0 +1,12 @@
+# Azure Pipelines YAML for KoreNet
+# Adjust pool, steps, and triggers as needed for your stack
+trigger:
+  - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+- checkout: self
+- script: echo "Replace this step with your build/test commands."
+  displayName: 'Run a one-line script'
