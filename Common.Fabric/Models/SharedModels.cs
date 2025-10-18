@@ -33,6 +33,9 @@ namespace Common.Fabric.Models
         public List<string> AuthorizedSigners { get; set; } = new();
         public List<LickSignature> Signatures { get; set; } = new();
         public int RequiredSignatures { get; set; } = 2;
+        public string ReleaseType { get; set; } = string.Empty;
+        public string Reason { get; set; } = string.Empty;
+        public List<string> AuthorizedSigners { get; set; } = new();
     }
 
     public class EscrowCreationResult
@@ -50,7 +53,13 @@ namespace Common.Fabric.Models
         public DateTime CreatedAt { get; set; }
         public bool Success { get; set; }
         public List<string> Errors { get; set; } = new();
+        public string Status { get; set; } = string.Empty;
+        public List<string> ConditionIds { get; set; } = new();
         public string ErrorMessage { get; set; } = string.Empty;
+        public string Chain { get; set; } = string.Empty;
+        public string ContractAddress { get; set; } = string.Empty;
+        public string TransactionHash { get; set; } = string.Empty;
+        public List<string> ConditionHashes { get; set; } = new();
     }
 
     public class EscrowConditionResult
@@ -66,6 +75,11 @@ namespace Common.Fabric.Models
         public DateTime EvaluatedAt { get; set; }
         public string ErrorMessage { get; set; } = string.Empty;
         public string RecommendedAction { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public string ConditionHash { get; set; } = string.Empty;
+        public string TransactionHash { get; set; } = string.Empty;
+        public DateTime VerifiedAt { get; set; }
+        public string NewState { get; set; } = string.Empty;
     }
 
     public class EscrowCondition
@@ -101,7 +115,7 @@ namespace Common.Fabric.Models
         public int TotalTransactions { get; set; }
         public int MatchedTransactions { get; set; }
         public int UnmatchedTransactions { get; set; }
-        public List<string> Discrepancies { get; set; } = new();
+        public List<Services.ReconciliationDiscrepancy> Discrepancies { get; set; } = new();
         public DateTime ReconciledAt { get; set; }
         public string ErrorMessage { get; set; } = string.Empty;
         public string PaymentId { get; set; } = string.Empty;
@@ -132,6 +146,12 @@ namespace Common.Fabric.Models
         public DateTime ReconciledAt { get; set; }
         public List<Services.SettlementDiscrepancy> Discrepancies { get; set; } = new();
         public string ErrorMessage { get; set; } = string.Empty;
+        public string Region { get; set; } = string.Empty;
+        public DateTime FromDate { get; set; }
+        public DateTime ToDate { get; set; }
+        public int PendingSettlements { get; set; }
+        public int CompletedSettlements { get; set; }
+        public int FailedSettlements { get; set; }
     }
 
     public class LickSignature
