@@ -17,7 +17,7 @@ namespace Common.Fabric
         public static IServiceCollection AddCommonFabric(this IServiceCollection services, IConfiguration config)
         {
             services.AddScoped<IEncryptionService, EncryptionService>();
-            services.AddScoped<ILICKKeyService, LICKKeyService>();
+            services.AddScoped<ILickKeyService, LickKeyService>();
 
             services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
             services.AddScoped<IRegulatoryComplianceService, RegulatoryComplianceService>();
