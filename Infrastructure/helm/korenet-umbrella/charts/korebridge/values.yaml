@@ -7,9 +7,10 @@ replicaCount: 2
 
 service:
   type: ClusterIP
-  port: 80
-  grpcPort: 50051
-  signalrPort: 8080
+  port: 8008
+  grpcPort: 5008
+  targetPort: 8008
+  grpcTargetPort: 5008
 
 ingress:
   enabled: true
@@ -46,9 +47,29 @@ autoscaling:
 
 env:
   ASPNETCORE_ENVIRONMENT: "Production"
-  ASPNETCORE_URLS: "http://+:80;http://+:50051;http://+:8080"
+  ASPNETCORE_URLS: "http://+:8008;http://+:5008"
+  KoreChain__Endpoint: "https://api.korechain.io"
+  KoreChain__Network: "KoreChain"
+  KoreChain__Transport: "http"
+  KoreChain__TimeoutSeconds: "30"
+  KoreChain__ApiKeySecretName: "jwt-api-key"
+  Azure__KeyVault__Url: "https://koreconfigsa.vault.azure.net/"
+  MessageBus__RabbitMQ__Host: "rabbitmq.korenet.svc.cluster.local"
+  MessageBus__RabbitMQ__Port: "5672"
+  Redis__ConnectionString: "redis.korenet.svc.cluster.local:6379"
+  BLOCKCHAIN_MODE: "PRODUCTION"
+  BRIDGE_MODE: "production"
+  ENABLE_ESCROW: "true"
+  ENABLE_ORACLE: "true"
+  ENABLE_ROUTER: "true"
+  ENABLE_KORENOW: "true"
+  ENABLE_UNIVERSAL_LICK: "true"
+  ENABLE_ML_FEED: "true"
+  ENABLE_MILITARY_VALIDATION: "true"
 
 serviceAccount:
   create: true
   automount: true
   name: ""
+  annotations:
+    azure.workload.identity/client-id: ""
