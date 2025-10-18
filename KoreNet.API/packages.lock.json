@@ -2570,6 +2570,7 @@
           "Microsoft.Extensions.DependencyInjection": "(, )",
           "Microsoft.Extensions.Hosting": "(, )",
           "Microsoft.Extensions.Logging": "(, )",
+          "Nethereum.Accounts": "(, )",
           "Nethereum.Contracts": "(, )",
           "Nethereum.RPC": "(, )",
           "Nethereum.Util": "(, )",
