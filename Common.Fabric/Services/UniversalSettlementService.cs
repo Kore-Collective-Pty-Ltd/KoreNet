@@ -344,7 +344,7 @@ namespace Common.Fabric.Services
                     BlockchainStatus = blockchainStatus.Status,
                     ComplianceStatus = complianceRecords.Status,
                     ReconciledAt = DateTime.UtcNow,
-                    Discrepancies = new List<string>()
+                    Discrepancies = new List<Services.SettlementDiscrepancy>()
                 };
             }
             catch (Exception ex)
