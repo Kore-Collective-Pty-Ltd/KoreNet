@@ -9,6 +9,8 @@ import os
 import sys
 import json
 import requests
+import hmac
+import base64
 from datetime import datetime, timezone
 from typing import Dict, Any
 import uuid
@@ -25,11 +27,39 @@ SARAH_KORESAFE_ADDRESS = "bc1qmftcg9svzhrrewc4zhfva244hxyvn0q0ggryav"
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 
+UNIVERSAL_LICK_SECRET = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="  # From Azure Key Vault koreconfigsa
+
 BTC_SERVICE_BASE = f"{KORENET_API_BASE}/btc"
 VAULT_API_BASE = f"{KORENET_API_BASE}/vault"
 
 OPERATOR = "bryan@korechain.cloud"
 IDEMPOTENCY_KEY = f"KORE-BTC-OVEX-PROD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+
+
+def generate_universal_lick_signature(body: dict, timestamp: int) -> str:
+    """Generate Universal LICK HMAC-SHA256 signature"""
+    secret = base64.b64decode(UNIVERSAL_LICK_SECRET)
+    body_json = json.dumps(body, separators=(',', ':'))
+    message = f"{body_json}{timestamp}".encode()
+    signature = hmac.new(secret, message, hashlib.sha256).digest()
+    return base64.b64encode(signature).decode()
+
+
+def get_universal_lick_headers(body: dict) -> dict:
+    """Generate Universal LICK authentication headers"""
+    timestamp = int(datetime.now(timezone.utc).timestamp())
+    signature = generate_universal_lick_signature(body, timestamp)
+    
+    return {
+        "Authorization": f"Bearer {KORENET_PROD_TOKEN}",
+        "Content-Type": "application/json",
+        "x-lick-ts": str(timestamp),
+        "x-lick-sig": signature,
+        "x-sentinel-trace": str(uuid.uuid4()),
+        "x-krpt-route": "universal",
+        "idempotency_key": str(uuid.uuid4()),
+        "audit_tags": "bitcoin,ovex,production"
+    }
 
 
 def log_section(title: str):
@@ -43,10 +73,8 @@ def check_btc_node_status() -> Dict[str, Any]:
     """Check Bitcoin node health and sync status"""
     try:
         url = f"{BTC_SERVICE_BASE}/node/status"
-        headers = {
-            "Authorization": f"Bearer {KORENET_PROD_TOKEN}",
-            "Content-Type": "application/json"
-        }
+        body = {}
+        headers = get_universal_lick_headers(body)
         
         response = requests.get(url, headers=headers, timeout=30)
         
@@ -76,10 +104,6 @@ def release_vault_funds(vault_name: str, amount_btc: float, destination_address:
     """Release BTC from vault to destination address"""
     try:
         url = f"{VAULT_API_BASE}/release"
-        headers = {
-            "Authorization": f"Bearer {KORENET_PROD_TOKEN}",
-            "Content-Type": "application/json"
-        }
         
         payload = {
             "vaultName": vault_name,
@@ -92,6 +116,7 @@ def release_vault_funds(vault_name: str, amount_btc: float, destination_address:
             "operator": OPERATOR
         }
         
+        headers = get_universal_lick_headers(payload)
         response = requests.post(url, json=payload, headers=headers, timeout=60)
         
         if response.status_code in [200, 201]:
@@ -110,10 +135,6 @@ def send_btc_transaction(from_account: str, to_address: str, amount_btc: float, 
     """Send BTC transaction via KoreNet BTC Service"""
     try:
         url = f"{BTC_SERVICE_BASE}/send"
-        headers = {
-            "Authorization": f"Bearer {KORENET_PROD_TOKEN}",
-            "Content-Type": "application/json"
-        }
         
         payload = {
             "fromAccount": from_account,
@@ -123,6 +144,7 @@ def send_btc_transaction(from_account: str, to_address: str, amount_btc: float, 
             "idempotencyKey": f"{IDEMPOTENCY_KEY}-{from_account}"
         }
         
+        headers = get_universal_lick_headers(payload)
         response = requests.post(url, json=payload, headers=headers, timeout=120)
         
         if response.status_code in [200, 201]:
