@@ -157,33 +157,30 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
     {
         try
         {
-            await _structuredLogger.LogAsync("CrossChainOrchestration.Start", new
+            await _structuredLogger.LogInformationAsync("CrossChainOrchestration.Start", new
             {
                 request.KoreId,
                 request.SourceChain,
                 request.DestinationChain,
                 request.Amount,
                 request.Currency
-            }, LogLevel.Information);
-
-            await _militarySecurity.ValidateRequestAsync(new Dictionary<string, object>
-            {
-                ["koreId"] = request.KoreId,
-                ["sourceChain"] = request.SourceChain,
-                ["destinationChain"] = request.DestinationChain,
-                ["amount"] = request.Amount
             });
 
-            var intrusionCheck = await _intrusionDetection.AnalyzeAsync(new Dictionary<string, object>
-            {
-                ["operation"] = "cross_chain_transfer",
-                ["koreId"] = request.KoreId,
-                ["chains"] = $"{request.SourceChain}->{request.DestinationChain}"
-            });
+            await _militarySecurity.LogSecurityEventAsync(
+                "CrossChainTransferValidation",
+                $"KoreId: {request.KoreId}, {request.SourceChain}->{request.DestinationChain}, Amount: {request.Amount}",
+                Common.Fabric.Security.SecurityLevel.High
+            );
 
-            if (!intrusionCheck.IsSafe)
+            var intrusionAllowed = await _intrusionDetection.AnalyzeRequestAsync(
+                request.KoreId ?? "unknown",
+                $"/crosschain/transfer/{request.SourceChain}/{request.DestinationChain}",
+                "KoreNet-CrossChain/1.0"
+            );
+
+            if (!intrusionAllowed)
             {
-                throw new SecurityException($"Intrusion detected: {intrusionCheck.ThreatLevel}");
+                throw new SecurityException($"Intrusion detected for KoreId: {request.KoreId}");
             }
 
             UniversalLickResult? lickResult = null;
@@ -300,11 +297,11 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
     {
         try
         {
-            await _structuredLogger.LogAsync("MilitaryValidation.Start", new
+            await _structuredLogger.LogInformationAsync("MilitaryValidation.Start", new
             {
                 transactionHash,
                 chain
-            }, LogLevel.Information);
+            });
 
             var validationLayers = new List<string>
             {
@@ -376,11 +373,11 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
     {
         try
         {
-            await _structuredLogger.LogAsync("CrossChainMonitoring.Start", new
+            await _structuredLogger.LogInformationAsync("CrossChainMonitoring.Start", new
             {
                 koreId,
                 chains = string.Join(",", chains)
-            }, LogLevel.Information);
+            });
 
             var chainStatuses = new Dictionary<string, ChainStatus>();
 
