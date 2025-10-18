@@ -93,7 +93,7 @@ public class BlockchainAnchoringService : IBlockchainAnchoringService
     {
         try
         {
-            await _structuredLogger.LogAsync("BlockchainAnchoring.Start", new
+            await _structuredLogger.LogInformationAsync("BlockchainAnchoring.Start", new
             {
                 koreId,
                 transactionHash,
@@ -101,7 +101,7 @@ public class BlockchainAnchoringService : IBlockchainAnchoringService
                 destinationChain,
                 amount,
                 currency
-            }, LogLevel.Information);
+            });
 
             var uetr = GenerateUetr(koreId, transactionHash);
             
@@ -143,12 +143,12 @@ public class BlockchainAnchoringService : IBlockchainAnchoringService
                 pid
             });
 
-            await _structuredLogger.LogAsync("BlockchainAnchoring.Complete", new
+            await _structuredLogger.LogInformationAsync("BlockchainAnchoring.Complete", new
             {
                 koreId,
                 anchorHash = anchorResult.AnchorHash,
                 txId = anchorResult.TxId
-            }, LogLevel.Information);
+            });
 
             return new AnchoringResult(
                 Success: true,
@@ -190,12 +190,12 @@ public class BlockchainAnchoringService : IBlockchainAnchoringService
     {
         try
         {
-            await _structuredLogger.LogAsync("BlockchainBroadcast.Start", new
+            await _structuredLogger.LogInformationAsync("BlockchainBroadcast.Start", new
             {
                 koreId,
                 transactionHash,
                 targetChains = string.Join(",", targetChains)
-            }, LogLevel.Information);
+            });
 
             var chainResults = new Dictionary<string, bool>();
 
@@ -244,13 +244,13 @@ public class BlockchainAnchoringService : IBlockchainAnchoringService
 
             var overallSuccess = chainResults.Values.Any(s => s);
 
-            await _structuredLogger.LogAsync("BlockchainBroadcast.Complete", new
+            await _structuredLogger.LogInformationAsync("BlockchainBroadcast.Complete", new
             {
                 koreId,
                 transactionHash,
                 successfulChains = chainResults.Count(kvp => kvp.Value),
                 totalChains = chainResults.Count
-            }, LogLevel.Information);
+            });
 
             return new BroadcastResult(
                 Success: overallSuccess,
