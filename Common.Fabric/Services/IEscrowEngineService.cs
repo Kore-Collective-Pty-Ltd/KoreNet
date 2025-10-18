@@ -1,9 +1,7 @@
 using System;
 using Common.Fabric.Models;
 using System.Collections.Generic;
-using Common.Fabric.Models;
 using System.Threading.Tasks;
-using Common.Fabric.Models;
 
 namespace Common.Fabric.Services
 {
