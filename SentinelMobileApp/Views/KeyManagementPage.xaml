@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="SentinelMobileApp.Views.KeyManagementPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             Title="Key Management">
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="20">
+            
+            <Frame BackgroundColor="LightBlue" Padding="15" CornerRadius="10">
+                <Label Text="🔐 Build Key Management" 
+                       FontSize="24" 
+                       FontAttributes="Bold" 
+                       HorizontalOptions="Center" />
+            </Frame>
+
+            <Frame BackgroundColor="White" Padding="15" CornerRadius="10" HasShadow="True">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Current Build Variant" FontSize="18" FontAttributes="Bold" />
+                    <Label x:Name="BuildVariantLabel" 
+                           Text="Loading..." 
+                           FontSize="16" 
+                           TextColor="Blue" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame BackgroundColor="White" Padding="15" CornerRadius="10" HasShadow="True">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Enter Build Key" FontSize="18" FontAttributes="Bold" />
+                    <Entry x:Name="BuildKeyEntry" 
+                           Placeholder="Enter your build key" 
+                           IsPassword="True" 
+                           FontSize="16" />
+                    <Button x:Name="ValidateKeyButton" 
+                            Text="🔍 Validate Key" 
+                            BackgroundColor="Green" 
+                            TextColor="White" 
+                            Clicked="OnValidateKeyClicked" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame BackgroundColor="White" Padding="15" CornerRadius="10" HasShadow="True">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Store New Build Key" FontSize="18" FontAttributes="Bold" />
+                    <Entry x:Name="NewBuildKeyEntry" 
+                           Placeholder="Enter new build key" 
+                           IsPassword="True" 
+                           FontSize="16" />
+                    <Picker x:Name="VariantPicker" Title="Select Build Variant">
+                        <Picker.Items>
+                            <x:String>FullBuild</x:String>
+                            <x:String>RestrictedBuild</x:String>
+                        </Picker.Items>
+                    </Picker>
+                    <Button x:Name="StoreKeyButton" 
+                            Text="💾 Store Key" 
+                            BackgroundColor="Blue" 
+                            TextColor="White" 
+                            Clicked="OnStoreKeyClicked" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame BackgroundColor="White" Padding="15" CornerRadius="10" HasShadow="True">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Key Management Status" FontSize="18" FontAttributes="Bold" />
+                    <Label x:Name="StatusLabel" 
+                           Text="Ready for key operations" 
+                           FontSize="14" 
+                           TextColor="Gray" />
+                </VerticalStackLayout>
+            </Frame>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
