@@ -17,11 +17,24 @@ builder.WebHost.ConfigureKestrel(options =>
     {
         listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
     });
+    
+    options.ConfigureHttpsDefaults(httpsOptions =>
+    {
+        httpsOptions.ClientCertificateMode = Microsoft.AspNetCore.Server.Kestrel.Https.ClientCertificateMode.AllowCertificate;
+        httpsOptions.CheckCertificateRevocation = false;
+    });
 });
 
 builder.Services.AddGrpc();
 builder.Services.AddControllers();
 builder.Services.AddSignalR().AddMessagePackProtocol();
+
+builder.Services.AddAuthentication()
+    .AddCertificate(options =>
+    {
+        options.AllowedCertificateTypes = Microsoft.AspNetCore.Authentication.Certificate.CertificateTypes.All;
+        options.RevocationMode = System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck;
+    });
 
 var koreChainEndpoint = builder.Configuration["KoreChain:Endpoint"] ?? "https://api.korechain.io";
 var koreChainNetwork = builder.Configuration["KoreChain:Network"] ?? "KoreChain";
@@ -102,6 +115,9 @@ if (!string.IsNullOrEmpty(eventGridEndpoint) && !string.IsNullOrEmpty(eventGridK
 
 var app = builder.Build();
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 // app.MapGrpcService<CrossChainBridgeService>();
 app.MapControllers();
 app.MapHub<CrossChainHub>("/hubs/crosschain");
@@ -119,6 +135,12 @@ app.MapGet("/health", () => new
         "gRPC",
         "SignalR",
         "WebSockets"
+    },
+    security = new[]
+    {
+        "TLS",
+        "mTLS",
+        "ClientCertificateAuth"
     },
     integrations = new[]
     {
