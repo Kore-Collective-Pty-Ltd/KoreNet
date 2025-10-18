@@ -1,4 +1,5 @@
 using System;
+using Common.Fabric.Models;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -25,17 +26,6 @@ namespace Common.Fabric.Services
         public List<string> TransactionTypes { get; set; } = new();
     }
 
-    public class ReconciliationResult
-    {
-        public bool IsReconciled { get; set; }
-        public int TotalTransactions { get; set; }
-        public int ReconciledTransactions { get; set; }
-        public int UnreconciledTransactions { get; set; }
-        public List<ReconciliationDiscrepancy> Discrepancies { get; set; } = new();
-        public decimal TotalAmount { get; set; }
-        public decimal ReconciledAmount { get; set; }
-        public DateTime ProcessedAt { get; set; }
-    }
 
     public class BalanceReconciliationResult
     {
@@ -48,16 +38,6 @@ namespace Common.Fabric.Services
         public List<BalanceDiscrepancy> Discrepancies { get; set; } = new();
     }
 
-    public class SettlementReconciliationResult
-    {
-        public string Region { get; set; } = string.Empty;
-        public DateTime FromDate { get; set; }
-        public DateTime ToDate { get; set; }
-        public int PendingSettlements { get; set; }
-        public int CompletedSettlements { get; set; }
-        public int FailedSettlements { get; set; }
-        public List<SettlementDiscrepancy> Discrepancies { get; set; } = new();
-    }
 
     public class ReconciliationDiscrepancy
     {
