@@ -6,11 +6,22 @@ using Common.Fabric.Security;
 using Common.Fabric.Compliance;
 using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
+using Azure.Messaging.EventGrid;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.ConfigureEndpointDefaults(listenOptions =>
+    {
+        listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+    });
+});
+
 builder.Services.AddGrpc();
 builder.Services.AddControllers();
+builder.Services.AddSignalR().AddMessagePackProtocol();
 
 var koreChainEndpoint = builder.Configuration["KoreChain:Endpoint"] ?? "https://api.korechain.io";
 var koreChainNetwork = builder.Configuration["KoreChain:Network"] ?? "KoreChain";
@@ -79,10 +90,21 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.Configuration = redisConnection;
 });
 
+var eventGridEndpoint = builder.Configuration["Azure:EventGrid:Endpoint"];
+var eventGridKey = builder.Configuration["Azure:EventGrid:Key"];
+if (!string.IsNullOrEmpty(eventGridEndpoint) && !string.IsNullOrEmpty(eventGridKey))
+{
+    builder.Services.AddSingleton(sp => new EventGridPublisherClient(
+        new Uri(eventGridEndpoint),
+        new Azure.AzureKeyCredential(eventGridKey)
+    ));
+}
+
 var app = builder.Build();
 
 // app.MapGrpcService<CrossChainBridgeService>();
 app.MapControllers();
+app.MapHub<CrossChainHub>("/hubs/crosschain");
 
 app.MapGet("/health", () => new
 {
@@ -90,6 +112,21 @@ app.MapGet("/health", () => new
     service = "KoreBridge",
     version = "7.7.7",
     timestamp = DateTimeOffset.UtcNow,
+    protocols = new[]
+    {
+        "HTTP/1.1",
+        "HTTP/2",
+        "gRPC",
+        "SignalR",
+        "WebSockets"
+    },
+    integrations = new[]
+    {
+        "RabbitMQ",
+        "Redis",
+        "EventGrid",
+        "MicrosoftFabric"
+    },
     features = new[]
     {
         "CrossChainAnchoring",
@@ -99,8 +136,11 @@ app.MapGet("/health", () => new
         "KoreRouter",
         "Oracle",
         "KoreNow",
-        "UniversalLICK"
-    }
+        "UniversalLICK",
+        "RealtimeNotifications",
+        "EventDrivenArchitecture"
+    },
+    blockchainExplorers = 41
 });
 
 app.Run();
