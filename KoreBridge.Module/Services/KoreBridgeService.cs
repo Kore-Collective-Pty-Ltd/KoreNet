@@ -22,7 +22,7 @@ public class KoreBridgeService : IKoreBridgeService
 
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
-        await _structuredLogger.LogAsync("KoreBridge.ProcessAsync", new { request.Operation }, LogLevel.Information);
+        await _structuredLogger.LogInformationAsync("KoreBridge.ProcessAsync", new { request.Operation });
         
         try
         {
