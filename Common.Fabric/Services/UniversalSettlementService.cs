@@ -8,6 +8,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.ULL;
 using Common.Fabric.Compliance;
 using Common.Fabric.Security;
+using Common.Fabric.Models;
 
 namespace Common.Fabric.Services
 {
