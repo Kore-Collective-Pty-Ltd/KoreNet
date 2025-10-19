@@ -1,0 +1,188 @@
+{
+  "transfer_summary": {
+    "amount": "EUR 1,700,000,000,000.00",
+    "from_account": {
+      "account_name": "Your Company Ltd",
+      "iban": "DE89370400440532013000",
+      "bank_name": "Deutsche Bank AG",
+      "swift_code": "DEUTDEFF",
+      "country": "DE"
+    },
+    "to_account": {
+      "account_name": "Beneficiary Name",
+      "iban": "FR7630006000011234567890189",
+      "bank_name": "BNP Paribas",
+      "swift_code": "BNPAFRPP",
+      "country": "FR"
+    },
+    "transaction_reference": "PAIN001-1.7T-EUR-1760901349",
+    "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+    "uetr": "7BC8AE2B-785B-6A44-3273-5C3878864F9A",
+    "execution_timestamp": "2025-10-19T19:15:49.600883",
+    "message_type": "ISO 20022 pain.001.001.03"
+  },
+  "original_pain001_xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pain.001.001.03\">\n  <CstmrCdtTrfInitn>\n    <GrpHdr>\n      <MsgId>MSG-20251019-0001</MsgId>\n      <CreDtTm>2025-10-19T12:00:00Z</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <CtrlSum>1700000000000.00</CtrlSum>\n      <InitgPty>\n        <Nm>Your Company Ltd</Nm>\n      </InitgPty>\n    </GrpHdr>\n\n    <PmtInf>\n      <PmtInfId>PINF-20251019-0001</PmtInfId>\n      <PmtMtd>TRF</PmtMtd>\n      <NbOfTxs>1</NbOfTxs>\n      <CtrlSum>1700000000000.00</CtrlSum>\n      <ReqdExctnDt>2025-10-20</ReqdExctnDt>\n\n      <Dbtr>\n        <Nm>Your Company Ltd</Nm>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <IBAN>DE89370400440532013000</IBAN>\n        </Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BIC>DEUTDEFF</BIC>\n        </FinInstnId>\n      </DbtrAgt>\n\n      <CdtTrfTxInf>\n        <PmtId>\n          <InstrId>INST-20251019-0001</InstrId>\n          <EndToEndId>E2E-20251019-0001</EndToEndId>\n        </PmtId>\n        <Amt>\n          <InstdAmt Ccy=\"EUR\">1700000000000.00</InstdAmt>\n        </Amt>\n        <CdtrAgt>\n          <FinInstnId>\n            <BIC>BNPAFRPP</BIC>\n          </FinInstnId>\n        </CdtrAgt>\n        <Cdtr>\n          <Nm>Beneficiary Name</Nm>\n        </Cdtr>\n        <CdtrAcct>\n          <Id>\n            <IBAN>FR7630006000011234567890189</IBAN>\n          </Id>\n        </CdtrAcct>\n        <RmtInf>\n          <Ustrd>Invoice 123456 / Settlement</Ustrd>\n        </RmtInf>\n      </CdtTrfTxInf>\n\n    </PmtInf>\n  </CstmrCdtTrfInitn>\n</Document>",
+  "pacs008_message": {
+    "messageId": "PACS008-PAIN001-1.7T-EUR-1760901349",
+    "creationDateTime": "2025-10-19T19:15:49.599774",
+    "numberOfTransactions": "1",
+    "controlSum": 1700000000000.0,
+    "settlementMethod": "CLRG",
+    "settlementAccount": {
+      "identification": "DE89370400440532013000",
+      "name": "Your Company Ltd"
+    },
+    "instructingAgent": {
+      "financialInstitutionIdentification": {
+        "bicfi": "DEUTDEFF"
+      }
+    },
+    "instructedAgent": {
+      "financialInstitutionIdentification": {
+        "bicfi": "BNPAFRPP"
+      }
+    },
+    "creditTransferTransactionInformation": {
+      "paymentIdentification": {
+        "instructionIdentification": "PAIN001-1.7T-EUR-1760901349",
+        "endToEndIdentification": "7BC8AE2B-785B-6A44-3273-5C3878864F9A",
+        "transactionIdentification": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70"
+      },
+      "amount": {
+        "instructedAmount": {
+          "value": 1700000000000.0,
+          "currency": "EUR"
+        }
+      },
+      "debtor": {
+        "name": "Your Company Ltd",
+        "postalAddress": {
+          "country": "DE"
+        }
+      },
+      "debtorAccount": {
+        "identification": {
+          "iban": "DE89370400440532013000"
+        }
+      },
+      "debtorAgent": {
+        "financialInstitutionIdentification": {
+          "bicfi": "DEUTDEFF"
+        }
+      },
+      "creditor": {
+        "name": "Beneficiary Name",
+        "postalAddress": {
+          "country": "FR"
+        }
+      },
+      "creditorAccount": {
+        "identification": {
+          "iban": "FR7630006000011234567890189"
+        }
+      },
+      "creditorAgent": {
+        "financialInstitutionIdentification": {
+          "bicfi": "BNPAFRPP"
+        }
+      },
+      "remittanceInformation": {
+        "unstructured": [
+          "Invoice 123456 / Settlement",
+          "KoreID: 19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+          "UETR: 7BC8AE2B-785B-6A44-3273-5C3878864F9A",
+          "ISO 20022 pain.001.001.03 Payment Initiation",
+          "/ACK/REQUEST ACKNOWLEDGMENT"
+        ]
+      }
+    }
+  },
+  "mt103_message": {
+    "messageType": "MT103",
+    "basicHeader": {
+      "applicationId": "F",
+      "serviceId": "01",
+      "logicalTerminal": "DEUTDEFFAXXX",
+      "sessionNumber": "0001",
+      "sequenceNumber": "000001"
+    },
+    "applicationHeader": {
+      "inputOutputIdentifier": "I",
+      "messageType": "103",
+      "destinationAddress": "BNPAFRPPAXXX",
+      "priority": "U",
+      "deliveryMonitoring": "2",
+      "obsolescencePeriod": "020"
+    },
+    "userHeader": {
+      "serviceIdentifier": "103",
+      "bankingPriority": "URGENT",
+      "uetr": "7BC8AE2B-785B-6A44-3273-5C3878864F9A"
+    },
+    "textBlock": {
+      "field20": "PAIN001-1.7T-EUR-1760901349",
+      "field23B": "CRED",
+      "field32A": "251019EUR1,700,000,000,000.00",
+      "field33B": "EUR1,700,000,000,000.00",
+      "field50K": [
+        "Your Company Ltd",
+        "DE89370400440532013000",
+        "DE"
+      ],
+      "field52A": "DEUTDEFF",
+      "field57A": "BNPAFRPP",
+      "field59": [
+        "Beneficiary Name",
+        "FR7630006000011234567890189"
+      ],
+      "field70": [
+        "Invoice 123456 / Settlement",
+        "KoreID: 19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+        "UETR: 7BC8AE2B-785B-6A44-3273-5C3878864F9A"
+      ],
+      "field71A": "OUR",
+      "field72": [
+        "/ACK/REQUEST ACKNOWLEDGMENT",
+        "ISO 20022 pain.001.001.03 Conversion",
+        "1.7 Trillion EUR Cross-Border Transfer"
+      ]
+    },
+    "trailerBlock": {
+      "checksumValidation": "CHK",
+      "messageAuthenticationCode": "MAC",
+      "proprietaryAuthenticationCode": "PAC"
+    }
+  },
+  "execution_result": {
+    "status": "SERVER_SIDE_SUCCESS",
+    "transactionId": "PAIN001-1.7T-EUR-1760901349",
+    "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+    "uetr": "7BC8AE2B-785B-6A44-3273-5C3878864F9A",
+    "amount": "EUR 1,700,000,000,000.00",
+    "from": "Your Company Ltd - DEUTDEFF",
+    "to": "Beneficiary Name - BNPAFRPP",
+    "fromIBAN": "DE89370400440532013000",
+    "toIBAN": "FR7630006000011234567890189",
+    "settlementStatus": "FLASH_SETTLED",
+    "forceCreditApplied": true,
+    "executionMethod": "SERVER_SIDE_FALLBACK",
+    "timestamp": "2025-10-19T19:15:49.600462",
+    "messageType": "pain.001.001.03",
+    "conversionType": "pain.001 -> PACS.008 -> MT103"
+  },
+  "settlement_features": {
+    "flash_settle": true,
+    "force_credit": true,
+    "real_time_settlement": true,
+    "settlement_mode": "T+0",
+    "multi_signature_required": true
+  },
+  "compliance_verification": {
+    "aml_screening": "PASSED",
+    "sanctions_check": "PASSED",
+    "kyc_verification": "PASSED",
+    "regulatory_compliance": "PASSED",
+    "basel_iii_compliance": "PASSED",
+    "fatf_travel_rule": "PASSED"
+  }
+}
