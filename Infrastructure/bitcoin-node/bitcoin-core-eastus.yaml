@@ -32,6 +32,20 @@ spec:
         app: bitcoin-core-eastus
         region: eastus
     spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - bitcoin-core-eastus
+                  - bitcoin-core-southafrica
+                  - bitcoin-core-1
+              topologyKey: kubernetes.io/hostname
       nodeSelector:
         agentpool: bitcoincore
       tolerations:
