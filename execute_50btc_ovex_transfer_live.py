@@ -177,16 +177,20 @@ Digital Signature: KoreSafe Wallet Private Key
 Audit Trail: Complete blockchain record
 
 ================================================================================
-REMAINING ALLOCATION
+ALLOCATION BREAKDOWN
 ================================================================================
+
+50 BTC to OVEX split as follows:
+- 25 BTC from Bryan's allocation
+- 25 BTC from Sarah's allocation
 
 After this 50 BTC transfer to OVEX, remaining allocation:
 
 1. Luke: 777.0 BTC (bc1q6xmzgwj3kjdqlzygpetdunntz888j376y6a0dk)
-2. Sarah: 836.5 BTC (bc1qmftcg9svzhrrewc4zhfva244hxyvn0q0ggryav)
-3. Bryan: 836.5 BTC (bc1qp4urfte2hfeg4655naweg5dntegjn8ukuxtzlw)
+2. Sarah: 811.5 BTC (bc1qmftcg9svzhrrewc4zhfva244hxyvn0q0ggryav) [836.5 - 25]
+3. Bryan: 811.5 BTC (bc1qp4urfte2hfeg4655naweg5dntegjn8ukuxtzlw) [836.5 - 25]
 
-Total Remaining: 2450 BTC
+Total Remaining: 2400 BTC
 
 ================================================================================
 NEXT STEPS
