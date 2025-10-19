@@ -1,0 +1,73 @@
+{
+  "release_notes_metadata": {
+    "document_title": "Fund Release Confirmation - Deutsche Bank AG",
+    "document_id": "RELEASE-20251019_191549-19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+    "generation_timestamp": "2025-10-19T19:15:49.603261",
+    "letterhead": "Deutsche Bank AG / Kore Collective",
+    "formatting_style": "HSBC Hong Kong Institutional Banking"
+  },
+  "release_details": {
+    "amount": "EUR 1,700,000,000,000.00",
+    "from_bank": "Deutsche Bank AG",
+    "to_bank": "BNP Paribas",
+    "from_account": "DE89370400440532013000",
+    "to_account": "FR7630006000011234567890189",
+    "transaction_ref": "PAIN001-1.7T-EUR-1760901349",
+    "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+    "release_timestamp": "2025-10-19T19:15:49.603268"
+  },
+  "digital_signatures": {
+    "bw_maiden_governor": {
+      "name": "BW Maiden Governor",
+      "role": "Primary Authority",
+      "signature": "DIGITAL_SIGNATURE_BW_MAIDEN",
+      "timestamp": "2025-10-19T19:15:49.603270"
+    },
+    "kore_society_sovereign_dao": {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Institutional Authority",
+      "signature": "DIGITAL_SIGNATURE_KORE_DAO",
+      "timestamp": "2025-10-19T19:15:49.603271"
+    },
+    "general_benjii": {
+      "name": "General Benjii",
+      "role": "Secondary Authority",
+      "signature": "DIGITAL_SIGNATURE_GENERAL_BENJII",
+      "timestamp": "2025-10-19T19:15:49.603273"
+    },
+    "notary_public": {
+      "name": "Notary Public",
+      "role": "Legal Notarization",
+      "signature": "DIGITAL_SIGNATURE_NOTARY",
+      "timestamp": "2025-10-19T19:15:49.603274",
+      "notary_seal": "SEAL-AED2C61D16914840"
+    }
+  },
+  "blockchain_anchoring": {
+    "chain": "Ethereum",
+    "transaction_hash": "0xa8d3cad51efa4a899f2bf8b0bc2251f14ba7d1f4f6d04e4d862d331fc5bace6a",
+    "block_number": 18501349,
+    "timestamp": "2025-10-19T19:15:49.603299"
+  },
+  "compliance_certification": {
+    "certificate_number": "CC-20251019-d859a1b9-20fa-4d1f-a13f-51bee30f7216",
+    "issued_by": "KoreNet Compliance Engine",
+    "frameworks": [
+      "Basel III",
+      "FATF",
+      "OFAC",
+      "SARB"
+    ],
+    "compliance_status": "FULLY_COMPLIANT"
+  },
+  "release_workflow_status": {
+    "fund_release": "COMPLETED",
+    "vault_pairing_dissolution": "COMPLETED",
+    "master_vault_sync": "COMPLETED",
+    "ull_broadcast": "COMPLETED",
+    "pairing_reinstatement": "COMPLETED",
+    "settlement_confirmation": "COMPLETED",
+    "documentation_generation": "COMPLETED",
+    "final_ull_sync": "COMPLETED"
+  }
+}
