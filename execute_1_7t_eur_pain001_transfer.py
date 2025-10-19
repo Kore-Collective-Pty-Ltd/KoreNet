@@ -10,6 +10,8 @@ import os
 import time
 import uuid
 import json
+import hmac
+import hashlib
 import logging
 import requests
 import xml.etree.ElementTree as ET
@@ -29,9 +31,61 @@ logger = logging.getLogger(__name__)
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 PACS_WEBHOOK_ENDPOINT = f"{API_BASE_URL}/api/pacs/webhook"
 SWIFT_ENDPOINT = f"{API_BASE_URL}/api/swift/mt103"
+HMAC_SECRET = os.getenv("KORENET_HMAC_SECRET", "super-secret-hmac-key").encode('utf-8')
 
 TRANSFER_AMOUNT = 1700000000000.00  # 1.7 Trillion EUR
 CURRENCY = "EUR"
+
+_alpha_map = {chr(i+55): str(i) for i in range(10, 36)}  # A->10 ... Z->35
+
+def iban_to_numeric(iban: str) -> str:
+    """Convert IBAN to numeric string for mod-97 validation"""
+    s = iban.replace(' ', '').upper()
+    s = s[4:] + s[:4]  # Move first 4 characters to end
+    out = []
+    for ch in s:
+        if ch.isdigit():
+            out.append(ch)
+        else:
+            out.append(_alpha_map.get(ch, ''))
+    return ''.join(out)
+
+def mod97_check(iban: str) -> bool:
+    """Validate IBAN using mod-97 algorithm (ISO 7064)"""
+    try:
+        num = iban_to_numeric(iban)
+        remainder = 0
+        for i in range(0, len(num), 7):  # 7 digits at a time is safe
+            chunk = str(remainder) + num[i:i+7]
+            remainder = int(chunk) % 97
+        return remainder == 1
+    except Exception as e:
+        logger.error(f"IBAN validation error: {e}")
+        return False
+
+def validate_iban(iban: str) -> bool:
+    """Comprehensive IBAN validation"""
+    iban_clean = iban.replace(' ', '').upper()
+    
+    if not (15 <= len(iban_clean) <= 34):
+        logger.error(f"IBAN length invalid: {len(iban_clean)} (must be 15-34)")
+        return False
+    
+    if not (iban_clean[:2].isalpha() and iban_clean[2:4].isdigit()):
+        logger.error(f"IBAN format invalid: must start with 2 letters + 2 digits")
+        return False
+    
+    if not mod97_check(iban_clean):
+        logger.error(f"IBAN checksum validation failed: {iban}")
+        return False
+    
+    logger.info(f"✓ IBAN validated: {iban}")
+    return True
+
+def sign_body(body_bytes: bytes, secret: bytes) -> str:
+    """Generate HMAC-SHA256 signature for request body"""
+    mac = hmac.new(secret, body_bytes, hashlib.sha256)
+    return mac.hexdigest()
 
 PAIN001_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.03">
@@ -302,6 +356,15 @@ def execute_pain001_transfer():
     logger.info(f"Amount: EUR {TRANSFER_AMOUNT:,.2f}")
     logger.info(f"Message Type: ISO 20022 pain.001.001.03")
     
+    logger.info("Step 1: Validating IBANs...")
+    if not validate_iban(DEBTOR_ACCOUNT['iban']):
+        logger.error(f"❌ Sender IBAN validation failed: {DEBTOR_ACCOUNT['iban']}")
+        raise ValueError("Invalid sender IBAN")
+    
+    if not validate_iban(CREDITOR_ACCOUNT['iban']):
+        logger.error(f"❌ Beneficiary IBAN validation failed: {CREDITOR_ACCOUNT['iban']}")
+        raise ValueError("Invalid beneficiary IBAN")
+    
     pacs008_message, uetr, koreid, transaction_ref = parse_pain001_to_pacs008()
     
     mt103_message = create_mt103_message(uetr, koreid, transaction_ref)
@@ -337,7 +400,13 @@ def execute_pain001_transfer():
         "signers": ["bryan-maiden", "general-benjii"]
     }
     
+    request_body_bytes = json.dumps(transfer_request, separators=(',', ':')).encode('utf-8')
+    hmac_signature = sign_body(request_body_bytes, HMAC_SECRET)
+    logger.info(f"✓ HMAC-SHA256 signature generated: {hmac_signature[:16]}...")
+    
     headers = get_auth_headers()
+    headers["X-Signature-SHA256"] = hmac_signature
+    headers["X-Request-Timestamp"] = str(int(time.time()))
     
     try:
         logger.info(f"📋 Transfer Configuration:")
