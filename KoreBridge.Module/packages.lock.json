@@ -31,25 +31,9 @@
       },
       "Google.Protobuf": {
         "type": "Direct",
-        "requested": "(, )",
-        "resolved": "3.0.0",
-        "contentHash": "dR2aOri7pW74e1mKgA7/+ocXnfDIW5fb+FrexPsxA9xx8EijQQp7ps09llRoF+M3D75GFVhusjlIMQ5We+ow/w==",
-        "dependencies": {
-          "System.Collections": "4.0.11",
-          "System.Diagnostics.Debug": "4.0.11",
-          "System.Globalization": "4.0.11",
-          "System.IO": "4.1.0",
-          "System.Linq": "4.1.0",
-          "System.Linq.Expressions": "4.1.0",
-          "System.ObjectModel": "4.0.12",
-          "System.Reflection": "4.1.0",
-          "System.Reflection.Extensions": "4.0.1",
-          "System.Runtime": "4.1.0",
-          "System.Runtime.Extensions": "4.1.0",
-          "System.Text.Encoding": "4.0.11",
-          "System.Text.RegularExpressions": "4.1.0",
-          "System.Threading": "4.0.11"
-        }
+        "requested": "[3.32.1, )",
+        "resolved": "3.32.1",
+        "contentHash": "HbFFRNU46e1E+qhGvwCDAO2EZ80WADqlkNqlOBYvGi7SNxwMPkTrReZgCg9/TrXwLO/n0za+AIiT2IplzqrjZw=="
       },
       "Grpc.AspNetCore": {
         "type": "Direct",
@@ -64,9 +48,9 @@
       },
       "Grpc.Tools": {
         "type": "Direct",
-        "requested": "(, )",
-        "resolved": "0.5.0",
-        "contentHash": "MGoMgqVrBquWvATom64wfrLfSUWuU12aJboKWQ5oDFM6WELszB6llxNUVVgDZxK8ZYeu0ncmmnsXt/oOGlC/qA=="
+        "requested": "[2.62.0, )",
+        "resolved": "2.62.0",
+        "contentHash": "tVU0hseOI3tYI9Z62++01EAUBNsKMQfZfeuZyW9Qa3z1D7IqtQKoU2u+3426uIPCTzVVi8qBgsszThyKam9NQA=="
       },
       "Microsoft.AspNetCore.Mvc.Core": {
         "type": "Direct",
