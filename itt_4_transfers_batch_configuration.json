@@ -1,0 +1,205 @@
+{
+  "batch_id": "ITT-BATCH-20251019054306",
+  "batch_timestamp": "2025-10-19T05:43:06.258637+00:00Z",
+  "total_transfers": 4,
+  "transfers": [
+    {
+      "transfer_id": "EMIRATES-50M-USD-20251019054306",
+      "workflow_type": "ITT_SWIFT_COMPREHENSIVE",
+      "timestamp": "2025-10-19T05:43:06.258529+00:00Z",
+      "mode": "PRODUCTION_LIVE",
+      "transaction_identifiers": {
+        "uetr": "27feb1c584445faabdc40470b6c2d4e61491",
+        "trn": "EMIRATES-50M-20251019054306",
+        "pid": "PID-1158FE377B31",
+        "koreid": "KORE-EMIR-20251019054306"
+      },
+      "source": {
+        "vault_id": "KORE-AI-FIDELITY-VAULT",
+        "vault_type": "sovereign",
+        "available_balance_usd": 2500000000.0,
+        "release_amount": 50000000.0
+      },
+      "destination": {
+        "beneficiary_name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+        "bank_name": "Emirates Islamic Bank",
+        "bank_swift": "MEBLAEAD",
+        "account_number": "3708501517102",
+        "bank_address": "Dubai, United Arab Emirates",
+        "country": "AE"
+      },
+      "amount": {
+        "value": 50000000.0,
+        "currency": "USD",
+        "settlement_type": "T+0"
+      },
+      "itt_workflow": {
+        "phases": [
+          "initiation",
+          "approval_dao",
+          "vault_operations",
+          "compliance_validation",
+          "pairing_dissolution",
+          "swift_message_generation",
+          "settlement_execution",
+          "blockchain_anchoring",
+          "ledger_synchronization",
+          "kip_documentation",
+          "pairing_reinstatement",
+          "notification_archival"
+        ],
+        "approval_required": true,
+        "auto_clear_compliance": true,
+        "multi_signature_count": 4
+      },
+      "messaging": {
+        "swift_mt103": true,
+        "pacs_008": true,
+        "remittance_advice": true,
+        "payment_slip": true
+      }
+    },
+    {
+      "transfer_id": "BRILEY-50009-ZAR-KORENOW-20251019054306",
+      "workflow_type": "ITT_KORENOW_PRODUCTION",
+      "timestamp": "2025-10-19T05:43:06.258569+00:00Z",
+      "mode": "PRODUCTION_LIVE",
+      "transaction_identifiers": {
+        "uetr": "5e83c31f7dd9617d9731346354a9bdd2a965",
+        "trn": "BRILEY-KORENOW-20251019054306",
+        "pid": "PID-464A883B9CF4",
+        "koreid": "KORE-BRIL-20251019054306"
+      },
+      "source": {
+        "vault_id": "KORE-AI-FIDELITY-VAULT",
+        "vault_type": "sovereign",
+        "available_balance_zar": 9005000000.0,
+        "release_amount": 50009.0
+      },
+      "destination": {
+        "beneficiary_name": "B Riley",
+        "delivery_method": "KORENOW",
+        "account_identifier": "briley@korenet.vip",
+        "country": "ZA"
+      },
+      "amount": {
+        "value": 50009.0,
+        "currency": "ZAR",
+        "settlement_type": "INSTANT"
+      },
+      "itt_workflow": {
+        "phases": [
+          "initiation",
+          "vault_operations",
+          "compliance_validation",
+          "korenow_instant_settlement",
+          "blockchain_anchoring",
+          "ledger_synchronization",
+          "kip_documentation",
+          "notification_archival"
+        ],
+        "korenow_production": true
+      }
+    },
+    {
+      "transfer_id": "BWMAIDEN-50009-ZAR-FNB-E2E-20251019054306",
+      "workflow_type": "ITT_E2E_COMPREHENSIVE",
+      "timestamp": "2025-10-19T05:43:06.258592+00:00Z",
+      "mode": "PRODUCTION_LIVE",
+      "transaction_identifiers": {
+        "uetr": "21933f941be949f700658aa545174d6a30d0",
+        "trn": "BWMAIDEN-FNB-20251019054306",
+        "pid": "PID-0E2806E10841",
+        "koreid": "KORE-BWMA-20251019054306"
+      },
+      "source": {
+        "vault_id": "KORE-AI-FIDELITY-VAULT",
+        "vault_type": "sovereign",
+        "available_balance_zar": 9005000000.0,
+        "release_amount": 50009.0
+      },
+      "destination": {
+        "beneficiary_name": "BW Maiden",
+        "bank_name": "First National Bank",
+        "bank_swift": "FIRNZAJJ",
+        "account_number": "63042640359",
+        "branch_code": "250655",
+        "country": "ZA"
+      },
+      "amount": {
+        "value": 50009.0,
+        "currency": "ZAR",
+        "settlement_type": "T+0"
+      },
+      "itt_workflow": {
+        "phases": [
+          "initiation",
+          "vault_operations",
+          "compliance_validation",
+          "pairing_dissolution",
+          "swift_pacs_generation",
+          "e2e_settlement",
+          "blockchain_anchoring",
+          "ledger_synchronization",
+          "kip_documentation",
+          "pairing_reinstatement",
+          "notification_archival"
+        ],
+        "e2e_integration": true
+      }
+    },
+    {
+      "transfer_id": "KORECOLLECTIVE-50009-ZAR-CAPITEC-E2E-20251019054306",
+      "workflow_type": "ITT_E2E_COMPREHENSIVE",
+      "timestamp": "2025-10-19T05:43:06.258617+00:00Z",
+      "mode": "PRODUCTION_LIVE",
+      "transaction_identifiers": {
+        "uetr": "6fbb2d8c6ad7281fe59ea1d9ea7b607375ec",
+        "trn": "KORECOLLECTIVE-CAPITEC-20251019054306",
+        "pid": "PID-FD2E63A69D24",
+        "koreid": "KORE-KORE-20251019054306"
+      },
+      "source": {
+        "vault_id": "KORE-AI-FIDELITY-VAULT",
+        "vault_type": "sovereign",
+        "available_balance_zar": 9005000000.0,
+        "release_amount": 50009.0
+      },
+      "destination": {
+        "beneficiary_name": "Kore Collective Pty Ltd",
+        "bank_name": "Capitec Bank Business",
+        "bank_swift": "CABLZAJJ",
+        "account_number": "1560706447",
+        "account_type": "BUSINESS",
+        "country": "ZA"
+      },
+      "amount": {
+        "value": 50009.0,
+        "currency": "ZAR",
+        "settlement_type": "T+0"
+      },
+      "itt_workflow": {
+        "phases": [
+          "initiation",
+          "vault_operations",
+          "compliance_validation",
+          "pairing_dissolution",
+          "swift_pacs_generation",
+          "e2e_settlement",
+          "blockchain_anchoring",
+          "ledger_synchronization",
+          "kip_documentation",
+          "pairing_reinstatement",
+          "notification_archival"
+        ],
+        "e2e_integration": true
+      }
+    }
+  ],
+  "total_amounts": {
+    "USD": 50000000.0,
+    "ZAR": 150027.0
+  },
+  "workflow_type": "ITT_COMPREHENSIVE_BATCH",
+  "execution_mode": "PRODUCTION_LIVE"
+}
