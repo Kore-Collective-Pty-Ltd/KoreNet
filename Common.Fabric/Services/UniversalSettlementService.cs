@@ -8,7 +8,6 @@ using Common.Fabric.Audit;
 using Common.Fabric.ULL;
 using Common.Fabric.Compliance;
 using Common.Fabric.Security;
-using Common.Fabric.Models;
 
 namespace Common.Fabric.Services
 {
@@ -17,10 +16,10 @@ namespace Common.Fabric.Services
     public interface IUniversalSettlementService
     {
         Task<SettlementResult> InitiateSettlementAsync(SettlementRequest request, CancellationToken ct = default);
-        Task<EscrowReleaseResult> ReleaseEscrowFundsAsync(EscrowReleaseRequest request, CancellationToken ct = default);
+        Task<SettlementEscrowReleaseResult> ReleaseEscrowFundsAsync(SettlementEscrowReleaseRequest request, CancellationToken ct = default);
         Task<SettlementStatus> GetSettlementStatusAsync(string settlementId, CancellationToken ct = default);
         Task<MultiPartySettlementResult> ExecuteMultiPartySettlementAsync(MultiPartySettlementRequest request, CancellationToken ct = default);
-        Task<SettlementReconciliationResult> ReconcileSettlementAsync(string settlementId, CancellationToken ct = default);
+        Task<UniversalSettlementReconciliationResult> ReconcileSettlementAsync(string settlementId, CancellationToken ct = default);
         Task<ULLBroadcastResult> BroadcastToULLAsync(string settlementId, CancellationToken ct = default);
     }
 
@@ -144,8 +143,8 @@ namespace Common.Fabric.Services
             }
         }
 
-        public async Task<EscrowReleaseResult> ReleaseEscrowFundsAsync(
-            EscrowReleaseRequest request, 
+        public async Task<SettlementEscrowReleaseResult> ReleaseEscrowFundsAsync(
+            SettlementEscrowReleaseRequest request, 
             CancellationToken ct = default)
         {
             try
@@ -160,7 +159,7 @@ namespace Common.Fabric.Services
                 
                 if (!isAuthenticated)
                 {
-                    return new EscrowReleaseResult
+                    return new SettlementEscrowReleaseResult
                     {
                         Success = false,
                         EscrowId = request.EscrowId,
@@ -219,7 +218,7 @@ namespace Common.Fabric.Services
                     settlementResult.TransactionHash
                 });
 
-                return new EscrowReleaseResult
+                return new SettlementEscrowReleaseResult
                 {
                     Success = settlementResult.Success,
                     EscrowId = request.EscrowId,
@@ -236,7 +235,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to release escrow funds for {EscrowId}", request.EscrowId);
-                return new EscrowReleaseResult
+                return new SettlementEscrowReleaseResult
                 {
                     Success = false,
                     EscrowId = request.EscrowId,
@@ -318,7 +317,7 @@ namespace Common.Fabric.Services
             }
         }
 
-        public async Task<SettlementReconciliationResult> ReconcileSettlementAsync(
+        public async Task<UniversalSettlementReconciliationResult> ReconcileSettlementAsync(
             string settlementId, 
             CancellationToken ct = default)
         {
@@ -336,7 +335,7 @@ namespace Common.Fabric.Services
                                   blockchainStatus.IsConfirmed && 
                                   complianceRecords.IsValid;
 
-                return new SettlementReconciliationResult
+                return new UniversalSettlementReconciliationResult
                 {
                     Success = isReconciled,
                     SettlementId = settlementId,
@@ -344,13 +343,13 @@ namespace Common.Fabric.Services
                     BlockchainStatus = blockchainStatus.Status,
                     ComplianceStatus = complianceRecords.Status,
                     ReconciledAt = DateTime.UtcNow,
-                    Discrepancies = new List<SettlementDiscrepancy>()
+                    Discrepancies = new List<string>()
                 };
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to reconcile settlement {SettlementId}", settlementId);
-                return new SettlementReconciliationResult
+                return new UniversalSettlementReconciliationResult
                 {
                     Success = false,
                     SettlementId = settlementId,
@@ -530,6 +529,31 @@ namespace Common.Fabric.Services
         public string ErrorMessage { get; set; } = string.Empty;
     }
 
+    public class SettlementEscrowReleaseRequest
+    {
+        public string EscrowId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public List<string> SignerIds { get; set; } = new();
+        public List<LickSignature> Signatures { get; set; } = new();
+        public int RequiredSignatures { get; set; } = 2;
+    }
+
+    public class SettlementEscrowReleaseResult
+    {
+        public bool Success { get; set; }
+        public string EscrowId { get; set; } = string.Empty;
+        public string ReleaseCode { get; set; } = string.Empty;
+        public string SettlementId { get; set; } = string.Empty;
+        public string TransactionHash { get; set; } = string.Empty;
+        public decimal ReleasedAmount { get; set; }
+        public string ReleasedCurrency { get; set; } = string.Empty;
+        public DateTime ReleasedAt { get; set; }
+        public List<string> Signatures { get; set; } = new();
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
     public class SettlementStatus
     {
         public string SettlementId { get; set; } = string.Empty;
@@ -565,6 +589,18 @@ namespace Common.Fabric.Services
         public int FailedSettlements { get; set; }
         public List<SettlementResult> SettlementResults { get; set; } = new();
         public DateTime SettledAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class UniversalSettlementReconciliationResult
+    {
+        public bool Success { get; set; }
+        public string SettlementId { get; set; } = string.Empty;
+        public string ULLStatus { get; set; } = string.Empty;
+        public string BlockchainStatus { get; set; } = string.Empty;
+        public string ComplianceStatus { get; set; } = string.Empty;
+        public DateTime ReconciledAt { get; set; }
+        public List<string> Discrepancies { get; set; } = new();
         public string ErrorMessage { get; set; } = string.Empty;
     }
 
