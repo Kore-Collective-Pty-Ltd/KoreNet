@@ -94,7 +94,8 @@ builder.Services.AddStackExchangeRedisCache(options =>
 
 var app = builder.Build();
 
-// app.MapGrpcService<CrossChainBridgeService>();
+app.MapGrpcService<CrossChainBridgeService>();
+app.MapGrpcService<KoreBridgeGrpcService>();
 app.MapControllers();
 
 app.MapGet("/health", () => new
