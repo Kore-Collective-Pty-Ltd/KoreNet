@@ -56,6 +56,19 @@
           "System.Threading": "4.0.11"
         }
       },
+      "Nethereum.Accounts": {
+        "type": "Direct",
+        "requested": "(, )",
+        "resolved": "2.3.0",
+        "contentHash": "taI3cBXvm6XlTbEE8L/CPVxYUihv1XgexZtU6CTaN3z9TyHYDG57+qEEWiod8fYJYypruMoWR4cBi5hvRE6FOg==",
+        "dependencies": {
+          "NETStandard.Library": "1.6.1",
+          "Nethereum.KeyStore": "2.3.0",
+          "Nethereum.RPC": "2.3.0",
+          "Nethereum.Signer": "2.3.0",
+          "Nethereum.Util": "2.3.0"
+        }
+      },
       "Nethereum.Contracts": {
         "type": "Direct",
         "requested": "(, )",
@@ -454,11 +467,11 @@
       },
       "Nethereum.Hex": {
         "type": "Transitive",
-        "resolved": "2.0.0",
-        "contentHash": "+VR36pgVkKheaWdLK3YAQwdUuweWSaBqW/D9qm1j/8ASganuJ/OYTveiMNJRpUvdZG2jINXvrxiX5eeO5HN7lw==",
+        "resolved": "2.3.0",
+        "contentHash": "6JdVV4D2muOOOEw+cnDDGkW4oUWgFllgxom7WPxdwCwelyNhR76erDORz5QeGVlHp3+DopNCBkz1e1prRHWd0w==",
         "dependencies": {
           "NETStandard.Library": "1.6.1",
-          "Newtonsoft.Json": "9.0.1"
+          "Newtonsoft.Json": "10.0.3"
         }
       },
       "Nethereum.JsonRpc.Client": {
@@ -469,6 +482,37 @@
           "EdjCase.JsonRpc.Client": "1.0.5",
           "NETStandard.Library": "1.6.0",
           "Newtonsoft.Json": "9.0.1"
+        }
+      },
+      "Nethereum.KeyStore": {
+        "type": "Transitive",
+        "resolved": "2.3.0",
+        "contentHash": "XJUehfyg6pHIX4OVZ/VVSI8R2exd/OZSKbMLSlY+t60AGHziMq/k6C1w7MHEjH1wmCFzDXv/WoTr9OlPV0u8fg==",
+        "dependencies": {
+          "NETStandard.Library": "1.6.1",
+          "Nethereum.Hex": "2.3.0",
+          "Portable.BouncyCastle": "1.8.1.1"
+        }
+      },
+      "Nethereum.RLP": {
+        "type": "Transitive",
+        "resolved": "2.3.0",
+        "contentHash": "mCCqjCBnC9jBWrlMRet/XpoOrDLIbqQdclv4r0I2ZxzALfEJJ0JovyFzneEqmOCHaducZ9qM2WBGJQ8xSPblyg==",
+        "dependencies": {
+          "NETStandard.Library": "1.6.1",
+          "Nethereum.Hex": "2.3.0"
+        }
+      },
+      "Nethereum.Signer": {
+        "type": "Transitive",
+        "resolved": "2.3.0",
+        "contentHash": "LCpA0dH9IduxGMLlqEhT+Ot8/P5WFHyp8WiadOfiRCDcPU26BIqriG2uZTxuvUNWjzoH/wvLGHc3JLyZfWfliA==",
+        "dependencies": {
+          "NETStandard.Library": "1.6.1",
+          "Nethereum.Hex": "2.3.0",
+          "Nethereum.RLP": "2.3.0",
+          "Nethereum.Util": "2.3.0",
+          "Portable.BouncyCastle": "1.8.1.1"
         }
       },
       "NETStandard.Library": {
