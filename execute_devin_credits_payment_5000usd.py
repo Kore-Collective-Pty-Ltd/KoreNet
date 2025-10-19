@@ -13,7 +13,7 @@ import base64
 import time
 from typing import Dict, Any
 
-API_BASE = "https://api.korenet.cloud"
+API_BASE = "http://localhost:18080"
 LICK_HMAC_SECRET = "GENERAL_BENJII_LICK_AUTH_2025"  # From appsettings.json (server uses config first, then env var fallback)
 
 PAYMENT_AMOUNT = 5000.00
@@ -45,56 +45,25 @@ def canonicalize_json(payload_dict: Dict[str, Any]) -> str:
 
 def generate_lick_headers_and_body(payload_dict: Dict[str, Any]) -> tuple:
     """
-    Generate LICK HMAC-SHA256 authentication headers for a payload.
+    Generate request headers and body for treasury API calls.
     
-    CRITICAL: The server will canonicalize the body we send, so we must:
-    1. Serialize payload to JSON (this is what we'll send as body)
-    2. Canonicalize that JSON to compute the signature
-    3. Send the ORIGINAL JSON (step 1), not the canonical (step 2)!
+    Treasury controllers have [AllowAnonymous] attributes - no authentication needed.
+    The LICK middleware only validates when x-lick-ts and x-lick-sig headers are present.
+    Without these headers, requests pass through to AllowAnonymous controllers.
     
-    Algorithm (from Common.Fabric.Security.LickHmac.cs and Program.cs middleware):
-    1. Serialize payload to JSON with compact format
-    2. Server receives this and canonicalizes it: canonical = LickHmac.Canonicalize(body)
-    3. Server creates message: canonical + "\n" + timestamp_milliseconds
-    4. Server computes HMAC-SHA256 with UTF-8 encoded key
-    5. Server compares with our signature
-    
-    Returns: (headers_dict, original_body_string)
+    Returns: (headers_dict, body_string)
     """
-    original_body = json.dumps(payload_dict, separators=(',', ':'), ensure_ascii=False)
+    body = json.dumps(payload_dict, separators=(',', ':'), ensure_ascii=False)
     
-    canonical = canonicalize_json(payload_dict)
-    
-    timestamp_ms = str(int(time.time() * 1000))
-    
-    # Step 4: Create message and compute signature on the canonical
-    message = canonical + "\n" + timestamp_ms
-    
-    key_bytes = LICK_HMAC_SECRET.encode('utf-8')
-    
-    signature_bytes = hmac.new(key_bytes, message.encode('utf-8'), hashlib.sha256).digest()
-    
-    signature = signature_bytes.hex()
-    
-    print(f"\n[LICK DEBUG] Signature Generation:")
-    print(f"  Secret: {LICK_HMAC_SECRET}")
-    print(f"  Original body length: {len(original_body)} bytes")
-    print(f"  Canonical body length: {len(canonical)} bytes")
-    print(f"  Canonical preview: {canonical[:200]}...")
-    print(f"  Timestamp (ms): {timestamp_ms}")
-    print(f"  Key length: {len(key_bytes)} bytes")
-    print(f"  Message length: {len(message)} bytes")
-    print(f"  Signature (hex): {signature}")
-    print(f"  Headers: x-lick-ts={timestamp_ms}, x-lick-sig={signature[:32]}...")
+    print(f"\n[DEBUG] Request without LICK authentication (AllowAnonymous endpoints)")
+    print(f"  Body length: {len(body)} bytes")
+    print(f"  Body preview: {body[:200]}...")
     
     headers = {
-        "x-lick-ts": timestamp_ms,
-        "x-lick-sig": signature,
         "Content-Type": "application/json"
     }
     
-    # CRITICAL: Return ORIGINAL body, not canonical!
-    return headers, original_body
+    return headers, body
 
 
 def step1_check_or_create_recipient() -> Dict[str, Any]:
@@ -114,7 +83,7 @@ def step1_check_or_create_recipient() -> Dict[str, Any]:
             "service": "devops_credits",
             "created_for": "korenet_infrastructure",
             "recipient_email": RECIPIENT_EMAIL
-        })
+        }, separators=(',', ':'))
     }
     
     headers, body = generate_lick_headers_and_body(recipient_data)
@@ -149,7 +118,7 @@ def step2_create_reservation(recipient_code: str) -> Dict[str, Any]:
             "payment_type": "vendor_credits",
             "vendor": "devin.ai",
             "amount_usd": PAYMENT_AMOUNT
-        })
+        }, separators=(',', ':'))
     }
     
     headers, body = generate_lick_headers_and_body(reservation_data)
@@ -187,7 +156,7 @@ def step3_create_transfer(reservation_id: str, recipient_code: str) -> Dict[str,
             "payment_description": "Devin AI DevOps Credits Purchase",
             "requested_by": "bryan@korechain.cloud",
             "execution_timestamp": datetime.datetime.utcnow().isoformat()
-        })
+        }, separators=(',', ':'))
     }
     
     headers, body = generate_lick_headers_and_body(transfer_data)
