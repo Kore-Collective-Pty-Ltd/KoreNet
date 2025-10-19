@@ -1,0 +1,7 @@
+{
+  "from_wallet": "KS841f46a78f38c4bf",
+  "to_address": "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS",
+  "amount_btc": 0.001,
+  "purpose": "Ovex deposit test",
+  "network": "Bitcoin Mainnet"
+}
