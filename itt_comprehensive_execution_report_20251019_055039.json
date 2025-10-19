@@ -1,0 +1,284 @@
+{
+  "batch_id": "ITT-BATCH-20251019054306",
+  "execution_mode": "PRODUCTION_DUAL_SIGNED_ITT",
+  "execution_timestamp": "2025-10-19T05:50:39.615780+00:00Z",
+  "signers": [
+    {
+      "name": "Bryan Maiden",
+      "email": "bryan@korechain.cloud",
+      "role": "Operator & Primary Signer",
+      "signature_key": "bryan_signature_key"
+    },
+    {
+      "name": "General Benjii",
+      "email": "benjii@korechain.cloud",
+      "role": "Secondary Signer & Validator",
+      "signature_key": "benjii_signature_key"
+    }
+  ],
+  "total_transfers": 4,
+  "results": [
+    {
+      "transfer_id": "EMIRATES-50M-USD-20251019054306",
+      "beneficiary": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+      "amount": "USD 50,000,000.00",
+      "workflow": "ITT_SWIFT_COMPREHENSIVE",
+      "status": "EXECUTED",
+      "phases_completed": 12,
+      "signatures": {
+        "bryan_maiden": "9661db38d7e46cba13573b78f582b1aea08783ff360c6b46bf4695ed70f47fc3",
+        "general_benjii": "7200f1a702de07e47f814fad953256f42a8601ce31941f0eb42639f486ec6f11"
+      },
+      "timestamp": "2025-10-19T05:50:39.613252+00:00Z"
+    },
+    {
+      "transfer_id": "BRILEY-50009-ZAR-KORENOW-20251019054306",
+      "beneficiary": "B Riley",
+      "amount": "ZAR 50,009.00",
+      "workflow": "ITT_KORENOW_PRODUCTION",
+      "status": "EXECUTED",
+      "phases_completed": 8,
+      "signatures": {
+        "bryan_maiden": "10fdd2a3ad8d0684284c3431ee9d8973a000aff009b155605fac590047159779",
+        "general_benjii": "feeeb26c242cfc6005892875d68962af565f6e5eca1c67b473c21029eee1264c"
+      },
+      "timestamp": "2025-10-19T05:50:39.614002+00:00Z"
+    },
+    {
+      "transfer_id": "BWMAIDEN-50009-ZAR-FNB-E2E-20251019054306",
+      "beneficiary": "BW Maiden",
+      "amount": "ZAR 50,009.00",
+      "workflow": "ITT_E2E_COMPREHENSIVE",
+      "status": "EXECUTED",
+      "phases_completed": 11,
+      "signatures": {
+        "bryan_maiden": "073c3ee5fb95141590b61d087678b9f2c9ad00acd13656bc830e37bc54cc5522",
+        "general_benjii": "cd96ad2fc21d3e6c4fdeeb06b293fbbf997e47edd8d294f1ac63304bda19c660"
+      },
+      "timestamp": "2025-10-19T05:50:39.614854+00:00Z"
+    },
+    {
+      "transfer_id": "KORECOLLECTIVE-50009-ZAR-CAPITEC-E2E-20251019054306",
+      "beneficiary": "Kore Collective Pty Ltd",
+      "amount": "ZAR 50,009.00",
+      "workflow": "ITT_E2E_COMPREHENSIVE",
+      "status": "EXECUTED",
+      "phases_completed": 11,
+      "signatures": {
+        "bryan_maiden": "f175511eda90b67c7a4aa6abd66388b0686098fe61c4b39411f4dcd57e7ef775",
+        "general_benjii": "006d51697370d385e041a204f5dbf8354273b65930a88e75b69b8455cd5ee260"
+      },
+      "timestamp": "2025-10-19T05:50:39.615745+00:00Z"
+    }
+  ],
+  "transaction_data": [
+    {
+      "transfer_id": "EMIRATES-50M-USD-20251019054306",
+      "identifiers": {
+        "uetr": "27feb1c584445faabdc40470b6c2d4e61491",
+        "trn": "EMIRATES-50M-20251019054306",
+        "pid": "PID-1158FE377B31",
+        "koreid": "KORE-EMIR-20251019054306"
+      },
+      "beneficiary": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+      "bank": "Emirates Islamic Bank",
+      "swift_bic": "MEBLAEAD",
+      "account": "3708501517102",
+      "amount": {
+        "value": 50000000.0,
+        "currency": "USD",
+        "settlement_type": "T+0"
+      },
+      "signatures": {
+        "base_signature": "9ef596cbf98f4270ada2722fc57d701a6836177060ca13d6db67c3872357461d",
+        "signers": [
+          {
+            "name": "Bryan Maiden",
+            "email": "bryan@korechain.cloud",
+            "role": "Operator & Primary Signer",
+            "signature": "9661db38d7e46cba13573b78f582b1aea08783ff360c6b46bf4695ed70f47fc3",
+            "timestamp": "2025-10-19T05:50:39.612574+00:00Z"
+          },
+          {
+            "name": "General Benjii",
+            "email": "benjii@korechain.cloud",
+            "role": "Secondary Signer & Validator",
+            "signature": "7200f1a702de07e47f814fad953256f42a8601ce31941f0eb42639f486ec6f11",
+            "timestamp": "2025-10-19T05:50:39.612579+00:00Z"
+          }
+        ]
+      },
+      "workflow_phases": [
+        "initiation",
+        "approval_dao",
+        "vault_operations",
+        "compliance_validation",
+        "pairing_dissolution",
+        "swift_message_generation",
+        "settlement_execution",
+        "blockchain_anchoring",
+        "ledger_synchronization",
+        "kip_documentation",
+        "pairing_reinstatement",
+        "notification_archival"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "transfer_id": "BRILEY-50009-ZAR-KORENOW-20251019054306",
+      "identifiers": {
+        "uetr": "5e83c31f7dd9617d9731346354a9bdd2a965",
+        "trn": "BRILEY-KORENOW-20251019054306",
+        "pid": "PID-464A883B9CF4",
+        "koreid": "KORE-BRIL-20251019054306"
+      },
+      "beneficiary": "B Riley",
+      "bank": "KORENOW",
+      "swift_bic": "N/A",
+      "account": "briley@korenet.vip",
+      "amount": {
+        "value": 50009.0,
+        "currency": "ZAR",
+        "settlement_type": "INSTANT"
+      },
+      "signatures": {
+        "base_signature": "1feb7652d20630367de42515ae6b327d900344a8e21595ef4606a751c8cd0e9a",
+        "signers": [
+          {
+            "name": "Bryan Maiden",
+            "email": "bryan@korechain.cloud",
+            "role": "Operator & Primary Signer",
+            "signature": "10fdd2a3ad8d0684284c3431ee9d8973a000aff009b155605fac590047159779",
+            "timestamp": "2025-10-19T05:50:39.613470+00:00Z"
+          },
+          {
+            "name": "General Benjii",
+            "email": "benjii@korechain.cloud",
+            "role": "Secondary Signer & Validator",
+            "signature": "feeeb26c242cfc6005892875d68962af565f6e5eca1c67b473c21029eee1264c",
+            "timestamp": "2025-10-19T05:50:39.613475+00:00Z"
+          }
+        ]
+      },
+      "workflow_phases": [
+        "initiation",
+        "vault_operations",
+        "compliance_validation",
+        "korenow_instant_settlement",
+        "blockchain_anchoring",
+        "ledger_synchronization",
+        "kip_documentation",
+        "notification_archival"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "transfer_id": "BWMAIDEN-50009-ZAR-FNB-E2E-20251019054306",
+      "identifiers": {
+        "uetr": "21933f941be949f700658aa545174d6a30d0",
+        "trn": "BWMAIDEN-FNB-20251019054306",
+        "pid": "PID-0E2806E10841",
+        "koreid": "KORE-BWMA-20251019054306"
+      },
+      "beneficiary": "BW Maiden",
+      "bank": "First National Bank",
+      "swift_bic": "FIRNZAJJ",
+      "account": "63042640359",
+      "amount": {
+        "value": 50009.0,
+        "currency": "ZAR",
+        "settlement_type": "T+0"
+      },
+      "signatures": {
+        "base_signature": "6d4c73613edb88fdcb378f0cb7b48168e8c4ff6ea4aac459422ecbcf62d7d276",
+        "signers": [
+          {
+            "name": "Bryan Maiden",
+            "email": "bryan@korechain.cloud",
+            "role": "Operator & Primary Signer",
+            "signature": "073c3ee5fb95141590b61d087678b9f2c9ad00acd13656bc830e37bc54cc5522",
+            "timestamp": "2025-10-19T05:50:39.614182+00:00Z"
+          },
+          {
+            "name": "General Benjii",
+            "email": "benjii@korechain.cloud",
+            "role": "Secondary Signer & Validator",
+            "signature": "cd96ad2fc21d3e6c4fdeeb06b293fbbf997e47edd8d294f1ac63304bda19c660",
+            "timestamp": "2025-10-19T05:50:39.614186+00:00Z"
+          }
+        ]
+      },
+      "workflow_phases": [
+        "initiation",
+        "vault_operations",
+        "compliance_validation",
+        "pairing_dissolution",
+        "swift_pacs_generation",
+        "e2e_settlement",
+        "blockchain_anchoring",
+        "ledger_synchronization",
+        "kip_documentation",
+        "pairing_reinstatement",
+        "notification_archival"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "transfer_id": "KORECOLLECTIVE-50009-ZAR-CAPITEC-E2E-20251019054306",
+      "identifiers": {
+        "uetr": "6fbb2d8c6ad7281fe59ea1d9ea7b607375ec",
+        "trn": "KORECOLLECTIVE-CAPITEC-20251019054306",
+        "pid": "PID-FD2E63A69D24",
+        "koreid": "KORE-KORE-20251019054306"
+      },
+      "beneficiary": "Kore Collective Pty Ltd",
+      "bank": "Capitec Bank Business",
+      "swift_bic": "CABLZAJJ",
+      "account": "1560706447",
+      "amount": {
+        "value": 50009.0,
+        "currency": "ZAR",
+        "settlement_type": "T+0"
+      },
+      "signatures": {
+        "base_signature": "ca749a5b51f0a46685ad168f0a750368561fb9b710c5abc49e0480699f6a2408",
+        "signers": [
+          {
+            "name": "Bryan Maiden",
+            "email": "bryan@korechain.cloud",
+            "role": "Operator & Primary Signer",
+            "signature": "f175511eda90b67c7a4aa6abd66388b0686098fe61c4b39411f4dcd57e7ef775",
+            "timestamp": "2025-10-19T05:50:39.615049+00:00Z"
+          },
+          {
+            "name": "General Benjii",
+            "email": "benjii@korechain.cloud",
+            "role": "Secondary Signer & Validator",
+            "signature": "006d51697370d385e041a204f5dbf8354273b65930a88e75b69b8455cd5ee260",
+            "timestamp": "2025-10-19T05:50:39.615053+00:00Z"
+          }
+        ]
+      },
+      "workflow_phases": [
+        "initiation",
+        "vault_operations",
+        "compliance_validation",
+        "pairing_dissolution",
+        "swift_pacs_generation",
+        "e2e_settlement",
+        "blockchain_anchoring",
+        "ledger_synchronization",
+        "kip_documentation",
+        "pairing_reinstatement",
+        "notification_archival"
+      ],
+      "status": "COMPLETED"
+    }
+  ],
+  "summary": {
+    "successful": 4,
+    "failed": 0,
+    "total_amount_usd": 50000000.0,
+    "total_amount_zar": 150027.0
+  }
+}
