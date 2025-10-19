@@ -41,13 +41,19 @@ spec:
           - "-txindex=1"
           - "-daemon=0"
           - "-printtoconsole=1"
-          - "-dbcache=32768"
-          - "-maxmempool=16384"
-          - "-maxconnections=250"
+          - "-dbcache=65536"
+          - "-maxmempool=32768"
+          - "-maxconnections=500"
           - "-assumevalid=1"
-          - "-par=16"
-          - "-checkblocks=6"
+          - "-par=32"
+          - "-checkblocks=0"
           - "-checklevel=0"
+          - "-maxsigcachesize=2048"
+          - "-maxscriptcachesize=2048"
+          - "-blocksonly=0"
+          - "-maxorphantx=1000"
+          - "-maxuploadtarget=0"
+          - "-prune=0"
         ports:
         - containerPort: 8332
           name: rpc
@@ -57,11 +63,11 @@ spec:
           protocol: TCP
         resources:
           requests:
-            cpu: "4"
-            memory: 16Gi
+            cpu: "8"
+            memory: 32Gi
           limits:
-            cpu: "16"
-            memory: 64Gi
+            cpu: "32"
+            memory: 128Gi
         volumeMounts:
         - name: bitcoin-data
           mountPath: /home/bitcoin/.bitcoin
