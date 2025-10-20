@@ -1,0 +1,129 @@
+using Common.Fabric;
+using Common.Fabric.Security;
+using KoreSwiftNet.Module.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new() { 
+        Title = "KoreSwiftNet Gateway API", 
+        Version = "7.7.7",
+        Description = "SwiftNet Gateway for ISO20022 payment processing with comprehensive KoreNet integration"
+    });
+});
+
+builder.Services.AddCommonFabricServices(builder.Configuration);
+
+builder.Services.AddScoped<ISwiftNetGatewayService, SwiftNetGatewayService>();
+
+builder.Services.AddHttpClient("SwiftNet", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+    client.DefaultRequestHeaders.Add("Accept", "application/xml");
+});
+
+var jwtSecret = builder.Configuration["JWT:SecretKey"] ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+var jwtIssuer = builder.Configuration["JWT:Issuer"] ?? "korenet.cloud";
+var jwtAudience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud";
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtIssuer,
+            ValidAudience = jwtAudience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
+        };
+    });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("SwiftNetAccess", policy =>
+        policy.RequireAuthenticatedUser()
+              .RequireRole("swiftnet.write", "transfers.write", "admin"));
+});
+
+builder.Services.AddOpenTelemetry()
+    .WithTracing(tracerProviderBuilder =>
+    {
+        tracerProviderBuilder
+            .AddSource("KoreSwiftNet.Module")
+            .SetResourceBuilder(ResourceBuilder.CreateDefault()
+                .AddService("KoreSwiftNet.Module", serviceVersion: "7.7.7"))
+            .AddAspNetCoreInstrumentation()
+            .AddHttpClientInstrumentation()
+            .AddOtlpExporter();
+    });
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
+builder.Services.AddGrpc();
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreSwiftNet Gateway API v7.7.7");
+    });
+}
+
+app.UseCors("AllowAll");
+
+app.UseMiddleware<ZeroTrustMiddleware>();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.MapGet("/", () => new
+{
+    service = "KoreSwiftNet.Module",
+    version = "7.7.7",
+    status = "operational",
+    capabilities = new[]
+    {
+        "ISO20022 pain.001 processing",
+        "ISO20022 pacs.008 processing",
+        "IBAN validation (mod-97)",
+        "SWIFT Block 3 UETR injection",
+        "HMAC-SHA256 message signing",
+        "Multi-layer transaction tracing",
+        "KoreNet ecosystem integration",
+        "Regulatory compliance validation"
+    }
+});
+
+app.MapGet("/health", () => Results.Ok(new
+{
+    status = "healthy",
+    service = "KoreSwiftNet.Module",
+    version = "7.7.7",
+    timestamp = DateTime.UtcNow
+}));
+
+app.Run();
