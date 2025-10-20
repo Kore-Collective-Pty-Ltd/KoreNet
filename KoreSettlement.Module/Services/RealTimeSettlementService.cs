@@ -3,8 +3,8 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using KoreSettlement.Module.Protos;
-using KoreRouter.Module.Protos;
-using KoreGuard.Module.Protos;
+// using KoreRouter.Module.Protos;  // Commented out - proto generation issues
+// using KoreGuard.Module.Protos;   // Commented out - proto generation issues
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;

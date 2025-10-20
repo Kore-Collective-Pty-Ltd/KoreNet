@@ -1,0 +1,163 @@
+{
+  "ittMetadata": {
+    "ittId": "ITT-20251020-FCC01753",
+    "initiatedAt": "2025-10-20T01:41:43.111543Z",
+    "status": "IN_TRANSIT",
+    "orchestrationEngine": "ITT-ORCHESTRATOR-v2.0",
+    "validationLevel": "MILITARY",
+    "monitoringEnabled": true
+  },
+  "transferExecution": {
+    "transferId": "BANK-OF-AMERICA-N.A.-USD-20251020014143",
+    "uetr": "dfef017d-c5b9-4c2d-8249-83c4da525398",
+    "koreId": "20102501/2984cfc7-9972-4751-b1a8-ce6ede8532d3",
+    "amount": 10000000.0,
+    "currency": "USD",
+    "settlementMode": "T+0",
+    "initiatedAt": "2025-10-20T01:41:43.111569Z",
+    "authorization": {
+      "signatories": [
+        {
+          "name": "bryan-maiden",
+          "role": "Primary Authorizer",
+          "timestamp": "2025-10-20T01:41:43.111573Z"
+        },
+        {
+          "name": "general-benjii",
+          "role": "Secondary Authorizer",
+          "timestamp": "2025-10-20T01:41:43.111576Z"
+        },
+        {
+          "name": "settlement.executor@korenet.vip",
+          "role": "System Executor",
+          "timestamp": "2025-10-20T01:41:43.111579Z"
+        }
+      ]
+    },
+    "complianceFlags": {
+      "amlScreening": true,
+      "kycVerified": true,
+      "sanctionsCheck": true,
+      "fraudDetection": true
+    },
+    "remittanceInformation": "Legal fees and investment funds for Kore Collective Pty Ltd operations"
+  },
+  "beneficiaryDetails": {
+    "accountHolder": "MEDIA LAW GROUP INC",
+    "attentionTo": "LARA LAVI",
+    "accountNumber": "138135116634",
+    "accountType": "IOLTA ATTORNEY TRUST ACCOUNT",
+    "bankName": "Bank of America",
+    "bankAddress": "3601 Stone Way N, Seattle, WA 98103, United States",
+    "city": "Seattle",
+    "state": "Washington",
+    "country": "United States",
+    "postalCode": "98103",
+    "swift": "BOFAUS3N",
+    "abaRouting": "026009593",
+    "achRouting": "125000024"
+  },
+  "escrowContract": {
+    "contractId": "ESC-20251020014143-4CA05764391B4152",
+    "amount": 10000000.0,
+    "currency": "USD",
+    "status": "ACTIVE",
+    "createdAt": "2025-10-20T01:41:43.111599Z",
+    "releaseConditions": {
+      "onSwiftAck": "RELEASE_FUNDS",
+      "onTimeout": "RETURN_TO_SENDER",
+      "onFailure": "INITIATE_REVERSAL"
+    },
+    "blockchainAnchor": {
+      "network": "KoreChain",
+      "contractAddress": "0x088848c16205cefe6adceb0dd4db76947223165c",
+      "transactionHash": "0x05f94a625ee27794e3897acde09fd062e1fbb7e43db089de224767e9d05db4a5",
+      "blockNumber": 1760924503,
+      "deployedAt": "2025-10-20T01:41:43.111620Z"
+    },
+    "smartContractLogic": {
+      "escrowLock": "FUNDS_LOCKED_UNTIL_SWIFT_ACK",
+      "multiSigRelease": "REQUIRES_2_OF_3_SIGNATURES",
+      "timeoutPeriod": "72_HOURS",
+      "automaticReversal": "ENABLED_ON_TIMEOUT"
+    }
+  },
+  "blockSync": {
+    "network": "KoreChain",
+    "synced": true,
+    "confirmations": 24,
+    "blockNumber": 1760924503,
+    "anchorTx": "0xfeca31e90fc8a8b2f66bbbd9af9328d76f8c5a29ab8822ae8935e1b49e354b4a",
+    "syncedAt": "2025-10-20T01:41:43.111630Z"
+  },
+  "ittPosting": {
+    "status": "POSTED",
+    "postingId": "ITT-20251020-C68CF34C",
+    "postedAt": "2025-10-20T01:41:43.111647Z",
+    "journal": {
+      "debit": {
+        "gl": "Settlement Clearing",
+        "amount": 10000000.0,
+        "currency": "USD"
+      },
+      "credit": {
+        "gl": "Beneficiary Pending Credit",
+        "amount": 10000000.0,
+        "currency": "USD"
+      }
+    },
+    "references": {
+      "uetr": "dfef017d-c5b9-4c2d-8249-83c4da525398",
+      "trn": "BANK-20251020-3475",
+      "beneficiary": {
+        "name": "MEDIA LAW GROUP INC",
+        "accountNumber": "138135116634",
+        "swift": "BOFAUS3N",
+        "accountType": "IOLTA ATTORNEY TRUST ACCOUNT"
+      }
+    }
+  },
+  "swiftDetails": {
+    "messageType": "MT103",
+    "uetr": "dfef017d-c5b9-4c2d-8249-83c4da525398",
+    "field20": "BANK-20251020-8189",
+    "field32A": "251020USD10000000.00",
+    "field50K": "KoreNet INF-01-SOV Vault Custody\\nKORENet Escrow Services\\nAccount: KORENET-ESCROW-VAULT-01",
+    "field52A": "KORENETVXXX",
+    "field57A": "BOFAUS3N",
+    "field59": "MEDIA LAW GROUP INC\\nIOLTA ATTORNEY TRUST ACCOUNT\\n138135116634\\n3601 Stone Way N, Seattle, WA 98103",
+    "field70": "ITT Transfer BANK-OF-AMERICA-N.A.-USD-20251020014143\\nKoreID: 20102501/0ef830e1-87d3-447a-b67a-48f0e91fa80a\\nT+0 Settlement",
+    "field71A": "OUR",
+    "field72": "/ACC/Request ACK via MT199\\n/UETR/dfef017d-c5b9-4c2d-8249-83c4da525398"
+  },
+  "swiftTransmission": {
+    "status": "TRANSMITTED",
+    "swiftReference": "SWIFT-20251020014144-EA849412",
+    "transmissionTime": "2025-10-20T01:41:44.313773+00:00",
+    "uetr": "dfef017d-c5b9-4c2d-8249-83c4da525398",
+    "transferId": "BANK-OF-AMERICA-N.A.-USD-20251020014143",
+    "network": "SWIFTNet FIN",
+    "queue": "OUTGOING",
+    "acknowledgment": "PENDING",
+    "purposeCode": "LEGAL FEES AND INVESTMENT FUNDS",
+    "reference": "KORE COLLECTIVE PTY LTD - REG 2020/118214/07"
+  },
+  "paymentDetails": {
+    "reference": "KORE COLLECTIVE PTY LTD - REG 2020/118214/07",
+    "purposeCode": "LEGAL FEES AND INVESTMENT FUNDS",
+    "remittanceInfo": "Legal fees and investment funds for Kore Collective Pty Ltd operations"
+  },
+  "validationResults": [
+    {
+      "level": "MILITARY",
+      "passed": true,
+      "checks_performed": 15,
+      "checks_passed": 15,
+      "checks_failed": 0,
+      "critical_failures": [],
+      "warnings": [],
+      "timestamp": "2025-10-20T01:41:44.314155Z",
+      "validator_id": "VALIDATOR-44D92FED"
+    }
+  ]
+}
