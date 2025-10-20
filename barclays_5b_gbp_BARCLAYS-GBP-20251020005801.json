@@ -1,0 +1,196 @@
+{
+  "transferExecution": {
+    "transferId": "BARCLAYS-GBP-20251020005801",
+    "koreId": "20102500/6db382b3-4552-4789-8542-7ee79cdfd903",
+    "uetr": "071a7e89-3617-4ea9-b568-96a6f2d508ca",
+    "trn": "BARCLAYS-20251020-769C",
+    "amount": 5000000000.0,
+    "currency": "GBP",
+    "beneficiary": {
+      "accountHolder": "FOUNDATION THE ONE AND ONLY STAR",
+      "accountNumber": "BARCLAYS-SUISSE-FOUNDATION-5B",
+      "iban": "CH6108735628900000402",
+      "swift": "BARCCHGG",
+      "bankName": "Barclays Bank Suisse SA",
+      "bankAddress": "Geneva, Switzerland",
+      "currency": "GBP",
+      "amount": 5000000000.0
+    },
+    "settlementMode": "T0",
+    "flashSettle": true,
+    "realTimeSettlement": true,
+    "paymentRail": "SWIFT",
+    "messageType": "MT103",
+    "signers": [
+      "bryan-maiden",
+      "general-benjii"
+    ],
+    "approvedExecution": true,
+    "reference": "Barclays Suisse Foundation 5B GBP T+0 Settlement - BARCLAYS-GBP-20251020005801",
+    "executionTime": "2025-10-20T00:58:01.547995Z",
+    "escrowContract": {
+      "contractId": "ESC-20251020005801-F00CB826E415D659",
+      "contractType": "PAYMENT_ESCROW",
+      "status": "ACTIVE",
+      "creationTimestamp": "2025-10-20T00:58:01.548026Z",
+      "transferId": "BARCLAYS-GBP-20251020005801",
+      "uetr": "071a7e89-3617-4ea9-b568-96a6f2d508ca",
+      "escrowDetails": {
+        "amount": 5000000000.0,
+        "currency": "GBP",
+        "beneficiarySwift": "BARCCHGG",
+        "escrowHolder": "KoreNet Escrow Service",
+        "escrowAccount": "KORENET-ESCROW-VAULT-01",
+        "releaseConditions": [
+          "SWIFT MT103 acknowledgment received",
+          "Beneficiary bank confirmation received",
+          "T+0 settlement completed",
+          "Compliance checks passed"
+        ],
+        "autoReleaseEnabled": true,
+        "releaseTimeout": "24 hours"
+      },
+      "smartContractLogic": {
+        "onSwiftAck": "RELEASE_FUNDS",
+        "onTimeout": "RETURN_TO_SENDER",
+        "onFailure": "INITIATE_REVERSAL"
+      },
+      "blockchainAnchor": {
+        "network": "KoreChain",
+        "contractAddress": "0x86fb0b40391a6209cb6b8681a5d8347153063dd2",
+        "transactionHash": "0xed58e2f92dd722cd8f93db92d0e57fd424d609b27f7d1d2aabd2bb1043e12213",
+        "blockNumber": 1760921881
+      },
+      "signatures": {
+        "primaryAuthority": "General Benjii",
+        "secondaryAuthority": "BW Maiden",
+        "systemAuthority": "escrow.executor@korenet.vip"
+      },
+      "complianceFlags": {
+        "amlScreening": true,
+        "kycVerification": true,
+        "sanctionsCheck": true,
+        "regulatoryCompliance": true
+      }
+    },
+    "complianceChecks": {
+      "amlScreening": true,
+      "kycVerification": true,
+      "sanctionsCheck": true
+    }
+  },
+  "beneficiaryDetails": {
+    "accountHolder": "Foundation Star Fresh Exports",
+    "accountNumber": "BARCLAYS-SUISSE-FOUNDATION-5B",
+    "iban": "CH9300767000U12345678",
+    "swift": "BARCCHGG",
+    "bankName": "Barclays Bank Suisse SA",
+    "bankAddress": "Geneva, Switzerland",
+    "currency": "GBP",
+    "amount": 5000000000.0
+  },
+  "escrowContract": {
+    "contractId": "ESC-20251020005801-F00CB826E415D659",
+    "contractType": "PAYMENT_ESCROW",
+    "status": "ACTIVE",
+    "creationTimestamp": "2025-10-20T00:58:01.548026Z",
+    "transferId": "BARCLAYS-GBP-20251020005801",
+    "uetr": "071a7e89-3617-4ea9-b568-96a6f2d508ca",
+    "escrowDetails": {
+      "amount": 5000000000.0,
+      "currency": "GBP",
+      "beneficiarySwift": "BARCCHGG",
+      "escrowHolder": "KoreNet Escrow Service",
+      "escrowAccount": "KORENET-ESCROW-VAULT-01",
+      "releaseConditions": [
+        "SWIFT MT103 acknowledgment received",
+        "Beneficiary bank confirmation received",
+        "T+0 settlement completed",
+        "Compliance checks passed"
+      ],
+      "autoReleaseEnabled": true,
+      "releaseTimeout": "24 hours"
+    },
+    "smartContractLogic": {
+      "onSwiftAck": "RELEASE_FUNDS",
+      "onTimeout": "RETURN_TO_SENDER",
+      "onFailure": "INITIATE_REVERSAL"
+    },
+    "blockchainAnchor": {
+      "network": "KoreChain",
+      "contractAddress": "0x86fb0b40391a6209cb6b8681a5d8347153063dd2",
+      "transactionHash": "0xed58e2f92dd722cd8f93db92d0e57fd424d609b27f7d1d2aabd2bb1043e12213",
+      "blockNumber": 1760921881
+    },
+    "signatures": {
+      "primaryAuthority": "General Benjii",
+      "secondaryAuthority": "BW Maiden",
+      "systemAuthority": "escrow.executor@korenet.vip"
+    },
+    "complianceFlags": {
+      "amlScreening": true,
+      "kycVerification": true,
+      "sanctionsCheck": true,
+      "regulatoryCompliance": true
+    }
+  },
+  "swiftDetails": {
+    "messageType": "MT103",
+    "field20": "BARCLAYS-20251020-769C",
+    "field32A": "251020GBP5000000000.00",
+    "field50K": "KoreNet INF-01-SOV Vault Custody\\nKoreNet Primary Settlement Node",
+    "field52A": "KORENETVXXX",
+    "field57A": "BARCCHGG",
+    "field59": "FOUNDATION THE ONE AND ONLY STAR\\nCH6108735628900000402",
+    "field70": "Barclays Suisse Foundation 5B GBP T+0\\n20102500/6db382b3-4552-4789-8542-7ee79cdfd903\\n/ACK/REQUEST ACKNOWLEDGMENT",
+    "field71A": "OUR",
+    "field72": "/ACK/REQUEST ACKNOWLEDGMENT",
+    "uetr": "071a7e89-3617-4ea9-b568-96a6f2d508ca"
+  },
+  "status": "EXECUTED",
+  "executionTimestamp": "2025-10-20T00:58:01.547995Z",
+  "blockSync": {
+    "network": "KoreChain",
+    "synced": true,
+    "confirmations": 24,
+    "blockNumber": 1760921881,
+    "anchorTx": "0xed58e2f92dd722cd8f93db92d0e57fd424d609b27f7d1d2aabd2bb1043e12213",
+    "syncedAt": "2025-10-20T00:59:20.377288Z"
+  },
+  "ittPosting": {
+    "status": "POSTED",
+    "postingId": "ITT-20251020-576797E6",
+    "postedAt": "2025-10-20T00:59:20.377300Z",
+    "journal": {
+      "debit": {
+        "gl": "Settlement Clearing",
+        "amount": 5000000000.0,
+        "currency": "GBP"
+      },
+      "credit": {
+        "gl": "Beneficiary Pending Credit",
+        "amount": 5000000000.0,
+        "currency": "GBP"
+      }
+    },
+    "references": {
+      "uetr": "071a7e89-3617-4ea9-b568-96a6f2d508ca",
+      "trn": "BARCLAYS-20251020-769C",
+      "beneficiary": {
+        "name": "FOUNDATION THE ONE AND ONLY STAR",
+        "accountNumber": "BARCLAYS-SUISSE-FOUNDATION-5B",
+        "swift": "BARCCHGG"
+      }
+    }
+  },
+  "swiftTransmission": {
+    "status": "TRANSMITTED",
+    "swiftReference": "SWIFT-20251020011025-EBF510DF",
+    "transmissionTime": "2025-10-20T01:10:25.863086Z",
+    "uetr": "071a7e89-3617-4ea9-b568-96a6f2d508ca",
+    "transferId": "BARCLAYS-GBP-20251020005801",
+    "network": "SWIFTNet FIN",
+    "queue": "OUTGOING",
+    "acknowledgment": "PENDING"
+  }
+}
