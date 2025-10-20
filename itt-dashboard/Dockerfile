@@ -1,0 +1,19 @@
+FROM nginx:alpine
+
+# Copy the dashboard HTML
+COPY itt_dashboard.html /usr/share/nginx/html/index.html
+COPY itt_dashboard_integration.py /app/
+COPY update_itt_dashboard_all_transfers.py /app/
+
+# Install Python for dashboard updates
+RUN apk add --no-cache python3 py3-pip
+
+# Create update script
+RUN echo '#!/bin/sh' > /usr/local/bin/update-dashboard.sh && \
+    echo 'cd /app && python3 update_itt_dashboard_all_transfers.py' >> /usr/local/bin/update-dashboard.sh && \
+    echo 'cp itt_dashboard.html /usr/share/nginx/html/index.html' >> /usr/local/bin/update-dashboard.sh && \
+    chmod +x /usr/local/bin/update-dashboard.sh
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]
