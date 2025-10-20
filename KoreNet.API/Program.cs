@@ -795,6 +795,8 @@ app.Use(async (context, next) =>
 {
     var lickTs = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var lickSig = context.Request.Headers["x-lick-sig"].FirstOrDefault();
+    var lickNonce = context.Request.Headers["x-lick-nonce"].FirstOrDefault();
+    var lickSigner = context.Request.Headers["x-lick-signer"].FirstOrDefault();
 
     if (!string.IsNullOrEmpty(lickTs) && !string.IsNullOrEmpty(lickSig))
     {
@@ -823,55 +825,38 @@ app.Use(async (context, next) =>
                 return;
             }
 
-            var canonical = Common.Fabric.Security.LickHmac.Canonicalize(body);
-            
             var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
-            logger.LogInformation("=== LICK DEBUG START ===");
+            logger.LogInformation("=== UNIVERSAL LICK DEBUG START ===");
             logger.LogInformation($"Raw body length: {body.Length} bytes");
             logger.LogInformation($"Raw body (first 200 chars): {(body.Length > 200 ? body.Substring(0, 200) : body)}");
-            logger.LogInformation($"Canonical: {canonical}");
-            logger.LogInformation($"Canonical bytes (hex): {BitConverter.ToString(Encoding.UTF8.GetBytes(canonical)).Replace("-", "")}");
             logger.LogInformation($"Timestamp: {lickTs}");
+            logger.LogInformation($"Nonce: {lickNonce ?? "N/A"}");
+            logger.LogInformation($"Signer: {lickSigner ?? "default"}");
             logger.LogInformation($"Client signature: {lickSig}");
             
-            var secret = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
-                         ?? context.RequestServices.GetRequiredService<IConfiguration>()["LICK:HmacKey"];
+            var signerId = lickSigner ?? "bryan-maiden";
+            var lickKeyService = context.RequestServices.GetRequiredService<Common.Fabric.Security.ILickKeyService>();
             
-            if (string.IsNullOrWhiteSpace(secret))
+            bool isValid;
+            if (!string.IsNullOrEmpty(lickNonce))
             {
-                logger.LogError("LICK HMAC key not configured. Set KORE_LICK_HMAC_KEY environment variable.");
-                context.Response.StatusCode = 500;
-                await context.Response.WriteAsync("LICK authentication error: HMAC key not configured");
-                return;
+                isValid = await lickKeyService.ValidateUniversalLickSignatureAsync(body, lickSig, lickTs, lickNonce, signerId, CancellationToken.None);
+                logger.LogInformation($"Universal LICK validation (with nonce): {isValid}");
+            }
+            else
+            {
+                isValid = await lickKeyService.ValidateLickSignatureAsync(body, lickSig, signerId, CancellationToken.None);
+                logger.LogInformation($"Standard LICK validation (no nonce): {isValid}");
             }
             
-            logger.LogInformation($"Secret length: {secret.Length} chars");
-            logger.LogInformation($"Secret starts: {secret.Substring(0, Math.Min(10, secret.Length))}...");
-            logger.LogInformation($"Secret ends: ...{secret.Substring(Math.Max(0, secret.Length - 10))}");
+            logger.LogInformation("=== UNIVERSAL LICK DEBUG END ===");
 
-            byte[] keyBytes;
-            bool usedBase64 = false;
-            try
-            {
-                keyBytes = Convert.FromBase64String(secret);
-                usedBase64 = true;
-                logger.LogInformation("Key decoded as Base64");
-            }
-            catch
-            {
-                keyBytes = Encoding.UTF8.GetBytes(secret);
-                logger.LogInformation("Key used as UTF-8");
-            }
-
-            var expectedHex = Common.Fabric.Security.LickHmac.ComputeHexHmac(canonical, lickTs, keyBytes);
-            logger.LogInformation($"Expected signature: {expectedHex}");
-            logger.LogInformation($"Signatures match: {Common.Fabric.Security.LickHmac.EqualsSig(expectedHex, lickSig)}");
-            logger.LogInformation("=== LICK DEBUG END ===");
-
-            if (Common.Fabric.Security.LickHmac.EqualsSig(expectedHex, lickSig))
+            if (isValid)
             {
                 context.Items["LICKAuthenticated"] = true;
                 context.Items["LICKTimestamp"] = lickTs;
+                context.Items["LICKSigner"] = signerId;
+                context.Items["LICKNonce"] = lickNonce;
                 await next();
                 return;
             }
