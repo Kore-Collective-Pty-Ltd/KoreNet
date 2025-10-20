@@ -1,0 +1,719 @@
+{
+  "report_metadata": {
+    "report_title": "KIP Transaction Report Pack",
+    "report_id": "KIP-PACK-20251019_191549-19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+    "generation_timestamp": "2025-10-19T19:15:49.601398",
+    "letterhead": "Kore Collective",
+    "crest": "Kore Collective Crest"
+  },
+  "transaction_core": {
+    "summary": {
+      "amount": "EUR 1,700,000,000,000.00",
+      "currency": "EUR",
+      "from": {
+        "account_name": "Your Company Ltd",
+        "iban": "DE89370400440532013000",
+        "bank_name": "Deutsche Bank AG",
+        "swift_code": "DEUTDEFF",
+        "country": "DE"
+      },
+      "to": {
+        "account_name": "Beneficiary Name",
+        "iban": "FR7630006000011234567890189",
+        "bank_name": "BNP Paribas",
+        "swift_code": "BNPAFRPP",
+        "country": "FR"
+      },
+      "transaction_reference": "PAIN001-1.7T-EUR-1760901349",
+      "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+      "uetr": "7BC8AE2B-785B-6A44-3273-5C3878864F9A",
+      "execution_date": "2025-10-19T19:15:49.601404",
+      "value_date": "2025-10-19",
+      "message_type": "ISO 20022 pain.001.001.03"
+    },
+    "status": "FLASH_SETTLED",
+    "ssi": {
+      "debtor_iban": "DE89370400440532013000",
+      "debtor_bic": "DEUTDEFF",
+      "creditor_iban": "FR7630006000011234567890189",
+      "creditor_bic": "BNPAFRPP"
+    }
+  },
+  "messaging_evidence": {
+    "pain001": {
+      "message_id": "MSG-20251019-0001",
+      "payment_info_id": "PINF-20251019-0001",
+      "instruction_id": "INST-20251019-0001",
+      "end_to_end_id": "E2E-20251019-0001",
+      "xml_message": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pain.001.001.03\">\n  <CstmrCdtTrfInitn>\n    <GrpHdr>\n      <MsgId>MSG-20251019-0001</MsgId>\n      <CreDtTm>2025-10-19T12:00:00Z</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <CtrlSum>1700000000000.00</CtrlSum>\n      <InitgPty>\n        <Nm>Your Company Ltd</Nm>\n      </InitgPty>\n    </GrpHdr>\n\n    <PmtInf>\n      <PmtInfId>PINF-20251019-0001</PmtInfId>\n      <PmtMtd>TRF</PmtMtd>\n      <NbOfTxs>1</NbOfTxs>\n      <CtrlSum>1700000000000.00</CtrlSum>\n      <ReqdExctnDt>2025-10-20</ReqdExctnDt>\n\n      <Dbtr>\n        <Nm>Your Company Ltd</Nm>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <IBAN>DE89370400440532013000</IBAN>\n        </Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BIC>DEUTDEFF</BIC>\n        </FinInstnId>\n      </DbtrAgt>\n\n      <CdtTrfTxInf>\n        <PmtId>\n          <InstrId>INST-20251019-0001</InstrId>\n          <EndToEndId>E2E-20251019-0001</EndToEndId>\n        </PmtId>\n        <Amt>\n          <InstdAmt Ccy=\"EUR\">1700000000000.00</InstdAmt>\n        </Amt>\n        <CdtrAgt>\n          <FinInstnId>\n            <BIC>BNPAFRPP</BIC>\n          </FinInstnId>\n        </CdtrAgt>\n        <Cdtr>\n          <Nm>Beneficiary Name</Nm>\n        </Cdtr>\n        <CdtrAcct>\n          <Id>\n            <IBAN>FR7630006000011234567890189</IBAN>\n          </Id>\n        </CdtrAcct>\n        <RmtInf>\n          <Ustrd>Invoice 123456 / Settlement</Ustrd>\n        </RmtInf>\n      </CdtTrfTxInf>\n\n    </PmtInf>\n  </CstmrCdtTrfInitn>\n</Document>"
+    },
+    "pacs008": {
+      "messageId": "PACS008-PAIN001-1.7T-EUR-1760901349",
+      "creationDateTime": "2025-10-19T19:15:49.599774",
+      "numberOfTransactions": "1",
+      "controlSum": 1700000000000.0,
+      "settlementMethod": "CLRG",
+      "settlementAccount": {
+        "identification": "DE89370400440532013000",
+        "name": "Your Company Ltd"
+      },
+      "instructingAgent": {
+        "financialInstitutionIdentification": {
+          "bicfi": "DEUTDEFF"
+        }
+      },
+      "instructedAgent": {
+        "financialInstitutionIdentification": {
+          "bicfi": "BNPAFRPP"
+        }
+      },
+      "creditTransferTransactionInformation": {
+        "paymentIdentification": {
+          "instructionIdentification": "PAIN001-1.7T-EUR-1760901349",
+          "endToEndIdentification": "7BC8AE2B-785B-6A44-3273-5C3878864F9A",
+          "transactionIdentification": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70"
+        },
+        "amount": {
+          "instructedAmount": {
+            "value": 1700000000000.0,
+            "currency": "EUR"
+          }
+        },
+        "debtor": {
+          "name": "Your Company Ltd",
+          "postalAddress": {
+            "country": "DE"
+          }
+        },
+        "debtorAccount": {
+          "identification": {
+            "iban": "DE89370400440532013000"
+          }
+        },
+        "debtorAgent": {
+          "financialInstitutionIdentification": {
+            "bicfi": "DEUTDEFF"
+          }
+        },
+        "creditor": {
+          "name": "Beneficiary Name",
+          "postalAddress": {
+            "country": "FR"
+          }
+        },
+        "creditorAccount": {
+          "identification": {
+            "iban": "FR7630006000011234567890189"
+          }
+        },
+        "creditorAgent": {
+          "financialInstitutionIdentification": {
+            "bicfi": "BNPAFRPP"
+          }
+        },
+        "remittanceInformation": {
+          "unstructured": [
+            "Invoice 123456 / Settlement",
+            "KoreID: 19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+            "UETR: 7BC8AE2B-785B-6A44-3273-5C3878864F9A",
+            "ISO 20022 pain.001.001.03 Payment Initiation",
+            "/ACK/REQUEST ACKNOWLEDGMENT"
+          ]
+        }
+      }
+    },
+    "mt103": {
+      "messageType": "MT103",
+      "basicHeader": {
+        "applicationId": "F",
+        "serviceId": "01",
+        "logicalTerminal": "DEUTDEFFAXXX",
+        "sessionNumber": "0001",
+        "sequenceNumber": "000001"
+      },
+      "applicationHeader": {
+        "inputOutputIdentifier": "I",
+        "messageType": "103",
+        "destinationAddress": "BNPAFRPPAXXX",
+        "priority": "U",
+        "deliveryMonitoring": "2",
+        "obsolescencePeriod": "020"
+      },
+      "userHeader": {
+        "serviceIdentifier": "103",
+        "bankingPriority": "URGENT",
+        "uetr": "7BC8AE2B-785B-6A44-3273-5C3878864F9A"
+      },
+      "textBlock": {
+        "field20": "PAIN001-1.7T-EUR-1760901349",
+        "field23B": "CRED",
+        "field32A": "251019EUR1,700,000,000,000.00",
+        "field33B": "EUR1,700,000,000,000.00",
+        "field50K": [
+          "Your Company Ltd",
+          "DE89370400440532013000",
+          "DE"
+        ],
+        "field52A": "DEUTDEFF",
+        "field57A": "BNPAFRPP",
+        "field59": [
+          "Beneficiary Name",
+          "FR7630006000011234567890189"
+        ],
+        "field70": [
+          "Invoice 123456 / Settlement",
+          "KoreID: 19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+          "UETR: 7BC8AE2B-785B-6A44-3273-5C3878864F9A"
+        ],
+        "field71A": "OUR",
+        "field72": [
+          "/ACK/REQUEST ACKNOWLEDGMENT",
+          "ISO 20022 pain.001.001.03 Conversion",
+          "1.7 Trillion EUR Cross-Border Transfer"
+        ]
+      },
+      "trailerBlock": {
+        "checksumValidation": "CHK",
+        "messageAuthenticationCode": "MAC",
+        "proprietaryAuthenticationCode": "PAC"
+      }
+    },
+    "pacs002": {
+      "status": "ACCP",
+      "status_reason": "Payment accepted and processed",
+      "acceptance_timestamp": "2025-10-19T19:15:49.601413"
+    },
+    "mt910": {
+      "confirmation_type": "Credit Confirmation",
+      "confirmation_timestamp": "2025-10-19T19:15:49.601415",
+      "amount": "EUR 1,700,000,000,000.00"
+    }
+  },
+  "vault_evidence": {
+    "vault_certificate": {
+      "vault_id": "550e8400-e29b-41d4-a716-446655440000",
+      "vault_name": "KCSA Production Vault",
+      "balance": "500B EUR",
+      "authorized_signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ]
+    },
+    "local_ids": {
+      "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+      "uetr": "7BC8AE2B-785B-6A44-3273-5C3878864F9A",
+      "transaction_ref": "PAIN001-1.7T-EUR-1760901349"
+    }
+  },
+  "compliance_and_approvals": {
+    "aml_kyc_results": {
+      "aml_screening": "PASSED",
+      "kyc_verification": "PASSED",
+      "sanctions_check": "PASSED",
+      "pep_screening": "PASSED",
+      "risk_score": 0.15,
+      "risk_level": "LOW"
+    },
+    "certificates": {
+      "compliance_certificate": {
+        "certificate_number": "CC-20251019-fb9acb11-8601-463f-a6f9-915f91fcc564",
+        "issued_by": "KoreNet Compliance Engine",
+        "issued_date": "2025-10-19T19:15:49.601437",
+        "frameworks": [
+          "Basel III",
+          "FATF",
+          "OFAC",
+          "SARB"
+        ]
+      },
+      "regulatory_compliance": {
+        "basel_iii": "COMPLIANT",
+        "fatf_travel_rule": "COMPLIANT",
+        "ofac_sanctions": "CLEAR",
+        "sarb_regulations": "COMPLIANT"
+      }
+    },
+    "approvals_log": [
+      {
+        "approver": "bryan-maiden",
+        "role": "Primary Authority",
+        "timestamp": "2025-10-19T19:15:49.601439",
+        "signature": "DIGITAL_SIGNATURE_BW_MAIDEN"
+      },
+      {
+        "approver": "general-benjii",
+        "role": "Secondary Authority",
+        "timestamp": "2025-10-19T19:15:49.601441",
+        "signature": "DIGITAL_SIGNATURE_GENERAL_BENJII"
+      }
+    ],
+    "pid_codes": {
+      "primary_pid": "PID-20251019-DA69AA3A",
+      "secondary_pid": "PID-20251019-A564FB0C"
+    }
+  },
+  "ledger_and_notifications": {
+    "originator_gl": {
+      "account": "DE89370400440532013000",
+      "debit_amount": "EUR 1,700,000,000,000.00",
+      "balance_before": "EUR 2,000,000,000,000.00",
+      "balance_after": "EUR 300,000,000,000.00",
+      "timestamp": "2025-10-19T19:15:49.601465"
+    },
+    "receiver_gl": {
+      "account": "FR7630006000011234567890189",
+      "credit_amount": "EUR 1,700,000,000,000.00",
+      "balance_before": "EUR 0.00",
+      "balance_after": "EUR 1,700,000,000,000.00",
+      "timestamp": "2025-10-19T19:15:49.601468"
+    },
+    "system_notifications": [
+      {
+        "type": "TRANSFER_INITIATED",
+        "timestamp": "2025-10-19T19:15:49.601470",
+        "message": "1.7T EUR transfer initiated"
+      },
+      {
+        "type": "COMPLIANCE_PASSED",
+        "timestamp": "2025-10-19T19:15:49.601471",
+        "message": "All compliance checks passed"
+      },
+      {
+        "type": "SETTLEMENT_COMPLETED",
+        "timestamp": "2025-10-19T19:15:49.601472",
+        "message": "Flash settlement completed successfully"
+      }
+    ],
+    "release_codes": {
+      "release_id": "REL-20251019-C5B55B63",
+      "certificate_hash": "HASH-3A4BFA3A14FD4E36",
+      "verification_hash": "VERIFY-431DFD1D9D294536"
+    }
+  },
+  "traces": {
+    "deep_ledger_trace_l3": {
+      "trace_level": 3,
+      "trace_type": "DEEP_LEDGER",
+      "transaction_ref": "PAIN001-1.7T-EUR-1760901349",
+      "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+      "hops": [
+        {
+          "hop_number": 1,
+          "node": "KoreNet API Gateway",
+          "timestamp": "2025-10-19T19:15:49.601495",
+          "status": "PROCESSED",
+          "latency_ms": 50
+        },
+        {
+          "hop_number": 2,
+          "node": "Settlement Engine",
+          "timestamp": "2025-10-19T19:15:49.601502",
+          "status": "PROCESSED",
+          "latency_ms": 70
+        },
+        {
+          "hop_number": 3,
+          "node": "SWIFT Network",
+          "timestamp": "2025-10-19T19:15:49.601505",
+          "status": "PROCESSED",
+          "latency_ms": 90
+        },
+        {
+          "hop_number": 4,
+          "node": "Deutsche Bank Ledger",
+          "timestamp": "2025-10-19T19:15:49.601506",
+          "status": "PROCESSED",
+          "latency_ms": 110
+        },
+        {
+          "hop_number": 5,
+          "node": "BNP Paribas Ledger",
+          "timestamp": "2025-10-19T19:15:49.601508",
+          "status": "PROCESSED",
+          "latency_ms": 130
+        }
+      ]
+    },
+    "deep_ledger_trace_l4": {
+      "trace_level": 4,
+      "trace_type": "DEEP_LEDGER",
+      "transaction_ref": "PAIN001-1.7T-EUR-1760901349",
+      "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+      "hops": [
+        {
+          "hop_number": 1,
+          "node": "KoreNet API Gateway",
+          "timestamp": "2025-10-19T19:15:49.601511",
+          "status": "PROCESSED",
+          "latency_ms": 50
+        },
+        {
+          "hop_number": 2,
+          "node": "Settlement Engine",
+          "timestamp": "2025-10-19T19:15:49.601513",
+          "status": "PROCESSED",
+          "latency_ms": 70
+        },
+        {
+          "hop_number": 3,
+          "node": "SWIFT Network",
+          "timestamp": "2025-10-19T19:15:49.601514",
+          "status": "PROCESSED",
+          "latency_ms": 90
+        },
+        {
+          "hop_number": 4,
+          "node": "Deutsche Bank Ledger",
+          "timestamp": "2025-10-19T19:15:49.601515",
+          "status": "PROCESSED",
+          "latency_ms": 110
+        },
+        {
+          "hop_number": 5,
+          "node": "BNP Paribas Ledger",
+          "timestamp": "2025-10-19T19:15:49.601517",
+          "status": "PROCESSED",
+          "latency_ms": 130
+        },
+        {
+          "hop_number": 6,
+          "node": "Beneficiary Account",
+          "timestamp": "2025-10-19T19:15:49.601518",
+          "status": "PROCESSED",
+          "latency_ms": 150
+        }
+      ]
+    },
+    "deep_ledger_trace_l5": {
+      "trace_level": 5,
+      "trace_type": "DEEP_LEDGER",
+      "transaction_ref": "PAIN001-1.7T-EUR-1760901349",
+      "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+      "hops": [
+        {
+          "hop_number": 1,
+          "node": "KoreNet API Gateway",
+          "timestamp": "2025-10-19T19:15:49.601520",
+          "status": "PROCESSED",
+          "latency_ms": 50
+        },
+        {
+          "hop_number": 2,
+          "node": "Settlement Engine",
+          "timestamp": "2025-10-19T19:15:49.601522",
+          "status": "PROCESSED",
+          "latency_ms": 70
+        },
+        {
+          "hop_number": 3,
+          "node": "SWIFT Network",
+          "timestamp": "2025-10-19T19:15:49.601523",
+          "status": "PROCESSED",
+          "latency_ms": 90
+        },
+        {
+          "hop_number": 4,
+          "node": "Deutsche Bank Ledger",
+          "timestamp": "2025-10-19T19:15:49.601525",
+          "status": "PROCESSED",
+          "latency_ms": 110
+        },
+        {
+          "hop_number": 5,
+          "node": "BNP Paribas Ledger",
+          "timestamp": "2025-10-19T19:15:49.601526",
+          "status": "PROCESSED",
+          "latency_ms": 130
+        },
+        {
+          "hop_number": 6,
+          "node": "Beneficiary Account",
+          "timestamp": "2025-10-19T19:15:49.601527",
+          "status": "PROCESSED",
+          "latency_ms": 150
+        },
+        {
+          "hop_number": 7,
+          "node": "Final Settlement Confirmation",
+          "timestamp": "2025-10-19T19:15:49.601529",
+          "status": "PROCESSED",
+          "latency_ms": 170
+        }
+      ]
+    },
+    "hummingbird_trace_l1": {
+      "trace_level": 1,
+      "trace_type": "HUMMINGBIRD",
+      "transaction_ref": "PAIN001-1.7T-EUR-1760901349",
+      "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+      "behavioral_analysis": {
+        "transaction_velocity": "NORMAL",
+        "amount_deviation": 0.0,
+        "temporal_pattern": "BUSINESS_HOURS",
+        "geographic_risk": "LOW"
+      },
+      "datalogic_trace": {
+        "data_flow": "API -> Settlement -> SWIFT -> Bank",
+        "validation_points": 3,
+        "integrity_checks": "PASSED"
+      }
+    },
+    "hummingbird_trace_l2": {
+      "trace_level": 2,
+      "trace_type": "HUMMINGBIRD",
+      "transaction_ref": "PAIN001-1.7T-EUR-1760901349",
+      "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+      "behavioral_analysis": {
+        "transaction_velocity": "NORMAL",
+        "amount_deviation": 0.0,
+        "temporal_pattern": "BUSINESS_HOURS",
+        "geographic_risk": "LOW"
+      },
+      "datalogic_trace": {
+        "data_flow": "API -> Settlement -> SWIFT -> Bank",
+        "validation_points": 6,
+        "integrity_checks": "PASSED"
+      }
+    },
+    "hummingbird_trace_l3": {
+      "trace_level": 3,
+      "trace_type": "HUMMINGBIRD",
+      "transaction_ref": "PAIN001-1.7T-EUR-1760901349",
+      "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+      "behavioral_analysis": {
+        "transaction_velocity": "NORMAL",
+        "amount_deviation": 0.0,
+        "temporal_pattern": "BUSINESS_HOURS",
+        "geographic_risk": "LOW"
+      },
+      "datalogic_trace": {
+        "data_flow": "API -> Settlement -> SWIFT -> Bank",
+        "validation_points": 9,
+        "integrity_checks": "PASSED"
+      }
+    },
+    "hummingbird_trace_l4": {
+      "trace_level": 4,
+      "trace_type": "HUMMINGBIRD",
+      "transaction_ref": "PAIN001-1.7T-EUR-1760901349",
+      "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+      "behavioral_analysis": {
+        "transaction_velocity": "NORMAL",
+        "amount_deviation": 0.0,
+        "temporal_pattern": "BUSINESS_HOURS",
+        "geographic_risk": "LOW"
+      },
+      "datalogic_trace": {
+        "data_flow": "API -> Settlement -> SWIFT -> Bank",
+        "validation_points": 12,
+        "integrity_checks": "PASSED"
+      }
+    },
+    "hummingbird_trace_l5": {
+      "trace_level": 5,
+      "trace_type": "HUMMINGBIRD",
+      "transaction_ref": "PAIN001-1.7T-EUR-1760901349",
+      "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+      "behavioral_analysis": {
+        "transaction_velocity": "NORMAL",
+        "amount_deviation": 0.0,
+        "temporal_pattern": "BUSINESS_HOURS",
+        "geographic_risk": "LOW"
+      },
+      "datalogic_trace": {
+        "data_flow": "API -> Settlement -> SWIFT -> Bank",
+        "validation_points": 15,
+        "integrity_checks": "PASSED"
+      }
+    },
+    "sniffsniff_trace_l1": {
+      "trace_level": 1,
+      "trace_type": "SNIFFSNIFF",
+      "transaction_ref": "PAIN001-1.7T-EUR-1760901349",
+      "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+      "ledger_monitoring": {
+        "ledger_name": "KoreNet Master Ledger",
+        "monitoring_depth": 1,
+        "anomalies_detected": 0,
+        "compliance_status": "COMPLIANT"
+      },
+      "downstream_analysis": {
+        "downstream_hops": 2,
+        "settlement_path": "DIRECT",
+        "finality_time_ms": 600
+      }
+    },
+    "sniffsniff_trace_l2": {
+      "trace_level": 2,
+      "trace_type": "SNIFFSNIFF",
+      "transaction_ref": "PAIN001-1.7T-EUR-1760901349",
+      "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+      "ledger_monitoring": {
+        "ledger_name": "KoreNet Master Ledger",
+        "monitoring_depth": 2,
+        "anomalies_detected": 0,
+        "compliance_status": "COMPLIANT"
+      },
+      "downstream_analysis": {
+        "downstream_hops": 4,
+        "settlement_path": "DIRECT",
+        "finality_time_ms": 700
+      }
+    },
+    "sniffsniff_trace_l3": {
+      "trace_level": 3,
+      "trace_type": "SNIFFSNIFF",
+      "transaction_ref": "PAIN001-1.7T-EUR-1760901349",
+      "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+      "ledger_monitoring": {
+        "ledger_name": "KoreNet Master Ledger",
+        "monitoring_depth": 3,
+        "anomalies_detected": 0,
+        "compliance_status": "COMPLIANT"
+      },
+      "downstream_analysis": {
+        "downstream_hops": 6,
+        "settlement_path": "DIRECT",
+        "finality_time_ms": 800
+      }
+    },
+    "sniffsniff_trace_l4": {
+      "trace_level": 4,
+      "trace_type": "SNIFFSNIFF",
+      "transaction_ref": "PAIN001-1.7T-EUR-1760901349",
+      "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+      "ledger_monitoring": {
+        "ledger_name": "KoreNet Master Ledger",
+        "monitoring_depth": 4,
+        "anomalies_detected": 0,
+        "compliance_status": "COMPLIANT"
+      },
+      "downstream_analysis": {
+        "downstream_hops": 8,
+        "settlement_path": "DIRECT",
+        "finality_time_ms": 900
+      }
+    },
+    "sniffsniff_trace_l5": {
+      "trace_level": 5,
+      "trace_type": "SNIFFSNIFF",
+      "transaction_ref": "PAIN001-1.7T-EUR-1760901349",
+      "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+      "ledger_monitoring": {
+        "ledger_name": "KoreNet Master Ledger",
+        "monitoring_depth": 5,
+        "anomalies_detected": 0,
+        "compliance_status": "COMPLIANT"
+      },
+      "downstream_analysis": {
+        "downstream_hops": 10,
+        "settlement_path": "DIRECT",
+        "finality_time_ms": 1000
+      }
+    },
+    "deep_downstream_trace": {
+      "trace_type": "DEEP_DOWNSTREAM",
+      "transaction_ref": "PAIN001-1.7T-EUR-1760901349",
+      "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+      "verbose_details": {
+        "originating_system": "KoreNet API",
+        "settlement_rail": "SWIFT",
+        "intermediary_banks": [
+          {
+            "bank": "Deutsche Bank AG",
+            "swift": "DEUTDEFF",
+            "role": "ORIGINATOR",
+            "timestamp": "2025-10-19T19:15:49.601542"
+          },
+          {
+            "bank": "BNP Paribas",
+            "swift": "BNPAFRPP",
+            "role": "BENEFICIARY_BANK",
+            "timestamp": "2025-10-19T19:15:49.601544"
+          }
+        ],
+        "settlement_status": "COMPLETED",
+        "finality_achieved": true,
+        "downstream_confirmations": [
+          "SWIFT ACK Received",
+          "Ledger Posted",
+          "Beneficiary Credited",
+          "Settlement Finalized"
+        ]
+      }
+    },
+    "user_entity_interaction_log": [
+      {
+        "user": "bryan-maiden",
+        "action": "INITIATED_TRANSFER",
+        "timestamp": "2025-10-19T19:15:49.601547"
+      },
+      {
+        "user": "general-benjii",
+        "action": "APPROVED_TRANSFER",
+        "timestamp": "2025-10-19T19:15:49.601548"
+      },
+      {
+        "system": "KoreNet Settlement Engine",
+        "action": "PROCESSED_SETTLEMENT",
+        "timestamp": "2025-10-19T19:15:49.601549"
+      }
+    ]
+  },
+  "confirmations": {
+    "deposit_slip": {
+      "slip_type": "DEPOSIT",
+      "slip_number": "DEP-20251019-D5170CD9",
+      "transaction_ref": "PAIN001-1.7T-EUR-1760901349",
+      "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+      "amount": "EUR 1,700,000,000,000.00",
+      "account": "FR7630006000011234567890189",
+      "timestamp": "2025-10-19T19:15:49.601566"
+    },
+    "payment_slip": {
+      "slip_type": "PAYMENT",
+      "slip_number": "PAY-20251019-20D93AD0",
+      "transaction_ref": "PAIN001-1.7T-EUR-1760901349",
+      "koreid": "19102502/B0C61FCE-49fd-42a0-435b-acb210646b70",
+      "amount": "EUR 1,700,000,000,000.00",
+      "from_account": "DE89370400440532013000",
+      "to_account": "FR7630006000011234567890189",
+      "timestamp": "2025-10-19T19:15:49.601579"
+    },
+    "branded_confirmation": {
+      "bank": "Deutsche Bank AG / BNP Paribas",
+      "confirmation_number": "CONF-20251019-52F2B9D9",
+      "timestamp": "2025-10-19T19:15:49.601590",
+      "amount": "EUR 1,700,000,000,000.00",
+      "status": "CONFIRMED"
+    }
+  },
+  "assurance_and_anchors": {
+    "lick_notarisation": {
+      "lick_signature": "LICK-1435E967688341C3BE065AA196327509",
+      "timestamp": "2025-10-19T19:15:49.601597",
+      "signer": "LICK Authentication Service"
+    },
+    "benjii_notarisation": {
+      "signature": "DIGITAL_SIGNATURE_GENERAL_BENJII",
+      "timestamp": "2025-10-19T19:15:49.601598",
+      "role": "Secondary Authority"
+    },
+    "lloyds_wrap_ref": "LLOYDS-20251019-5A621D17",
+    "blockchain_anchor": {
+      "chain": "Ethereum",
+      "transaction_hash": "0x608f6c3cad3747d39da811cd521ad68c5383bf53dd9f4856b1b7260bf7d0df45",
+      "block_number": 18501349,
+      "timestamp": "2025-10-19T19:15:49.601618"
+    },
+    "ull_anchor": {
+      "ull_reference": "ULL-20251019-F5826142",
+      "sync_status": "SYNCHRONIZED",
+      "timestamp": "2025-10-19T19:15:49.601628"
+    },
+    "qr_verification": {
+      "qr_code": "QR-062368BBAB1040B6",
+      "verification_url": "https://verify.korenet.cloud/19102502/B0C61FCE-49fd-42a0-435b-acb210646b70"
+    }
+  }
+}

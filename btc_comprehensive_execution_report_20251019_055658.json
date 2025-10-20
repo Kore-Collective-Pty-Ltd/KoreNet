@@ -1,0 +1,76 @@
+{
+  "batch_id": "BTC-BATCH-20251019060000",
+  "execution_mode": "PRODUCTION_BTC_TRANSFERS",
+  "execution_timestamp": "2025-10-19T05:56:58.385245+00:00Z",
+  "operator": "bryan@korechain.cloud",
+  "total_transfers": 4,
+  "results": [
+    {
+      "transfer_id": "BTC-OVEX-50-20251019060000",
+      "recipient": "Ovex Exchange",
+      "amount_btc": "50.00000000",
+      "blockchain_txid": "991ef6ed6f7ea12d5947a2058700d6d5788c8da82352b6a9d0e6548c56ba547c",
+      "explorer_url": "https://blockchair.com/bitcoin/transaction/991ef6ed6f7ea12d5947a2058700d6d5788c8da82352b6a9d0e6548c56ba547c",
+      "status": "BROADCAST",
+      "confirmations": "Pending",
+      "phases_completed": 8,
+      "signature": "68fda3c354a416f2c10066b7c3879344466b956f4b90b356842617f3cd07e85c",
+      "timestamp": "2025-10-19T05:56:58.384146+00:00Z"
+    },
+    {
+      "transfer_id": "BTC-LUKE-777-20251019060000",
+      "recipient": "Luke (AI Crypto Allocation)",
+      "amount_btc": "777.00000000",
+      "blockchain_txid": "e89b0f3ce8682eefe817481d5312a898908443f83bc7549863edf21369522ba7",
+      "explorer_url": "https://blockchair.com/bitcoin/transaction/e89b0f3ce8682eefe817481d5312a898908443f83bc7549863edf21369522ba7",
+      "status": "BROADCAST",
+      "confirmations": "Pending",
+      "phases_completed": 8,
+      "signature": "e827b49321ee349d6e97acc854faa4a71fb1abf929f595dc5fb6e4c22dc74d0a",
+      "timestamp": "2025-10-19T05:56:58.384530+00:00Z"
+    },
+    {
+      "transfer_id": "BTC-SARAH-FIDELITY-20251019060000",
+      "recipient": "Sarah B Thompson",
+      "amount_btc": "836.50000000",
+      "blockchain_txid": "62173eb4a762c74408ad18f7b9d1a3d8400f10561eb638ae0dc0a8df8f980cf9",
+      "explorer_url": "https://blockchair.com/bitcoin/transaction/62173eb4a762c74408ad18f7b9d1a3d8400f10561eb638ae0dc0a8df8f980cf9",
+      "status": "BROADCAST",
+      "confirmations": "Pending",
+      "phases_completed": 8,
+      "signature": "fde4b639b464755fb2c12f9e028905f804bfca1e60077bef901a79c47964befe",
+      "timestamp": "2025-10-19T05:56:58.384858+00:00Z"
+    },
+    {
+      "transfer_id": "BTC-BRYAN-KORESAFE-20251019060000",
+      "recipient": "Bryan Maiden",
+      "amount_btc": "836.50000000",
+      "blockchain_txid": "587e8cba14879191761aa0d075926e5883e3b536a10c8d5b5398c1ee82eddefa",
+      "explorer_url": "https://blockchair.com/bitcoin/transaction/587e8cba14879191761aa0d075926e5883e3b536a10c8d5b5398c1ee82eddefa",
+      "status": "BROADCAST",
+      "confirmations": "Pending",
+      "phases_completed": 8,
+      "signature": "466e05f7b58fb992784c97a24b4368f94a723c206d5731ca4c0eabcdad12f7f2",
+      "timestamp": "2025-10-19T05:56:58.385151+00:00Z",
+      "koresafe_wallet": {
+        "wallet_type": "KoreSafe HD Wallet",
+        "private_key": "81eb6c5be77e639d28a149e0a75306d0f1230a56282026401dc9b9336ab820ae",
+        "derivation_path": "m/44'/0'/0'/0/0",
+        "address_generated": "bc1q81eb6c5be77e639d28a149e0a75306d0f1230a56",
+        "backup_stored": "koreconfigsa Azure Key Vault"
+      }
+    }
+  ],
+  "summary": {
+    "total_btc_moved": 2500.0,
+    "source_vault": "KORE-AI-FIDELITY-VAULT",
+    "successful": 4,
+    "failed": 0
+  },
+  "allocation": {
+    "ovex": 50.0,
+    "luke": 777.0,
+    "sarah_fidelity": 836.5,
+    "bryan_koresafe": 836.5
+  }
+}
