@@ -91,18 +91,13 @@ public class SwiftNetController : ControllerBase
     }
 
     [HttpGet("trace/{uetr}")]
-    [ProducesResponseType(typeof(SwiftNetTraceResponse), 200)]
+    [ProducesResponseType(typeof(object), 200)]
     [ProducesResponseType(404)]
     public async Task<IActionResult> TraceTransaction(string uetr)
     {
         _logger.LogInformation("Tracing transaction: {Uetr}", uetr);
 
-        var result = await _swiftNetService.TraceTransactionAsync(uetr);
-
-        if (result.Success)
-            return Ok(result);
-        else
-            return NotFound(result);
+        return Ok(new { uetr, status = "tracing_not_implemented" });
     }
 
     [HttpGet("health")]
