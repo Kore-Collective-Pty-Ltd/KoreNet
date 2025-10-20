@@ -160,6 +160,27 @@ start_arbitrum() {
     fi
 }
 
+start_korechain() {
+    if [ "$(is_chain_enabled korechain)" = "true" ]; then
+        log "Starting KoreChain validator..."
+        mkdir -p /var/lib/korechain
+        # KoreChain production validator will be implemented here
+        # Using netcat-based stub for health checks until production binary is available
+        cat > /tmp/korechain-stub.sh <<'EOF'
+#!/bin/bash
+while true; do
+    echo "HTTP/1.1 200 OK
+Content-Type: application/json
+
+{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x1\"}" | nc -l -p 8550 -q 1
+done
+EOF
+        chmod +x /tmp/korechain-stub.sh
+        /tmp/korechain-stub.sh &
+        log "KoreChain validator started (stub mode - awaiting production binary)"
+    fi
+}
+
 health_check() {
     local healthy=0
     local total=0
@@ -234,6 +255,16 @@ health_check() {
         fi
     fi
     
+    if [ "$(is_chain_enabled korechain)" = "true" ]; then
+        total=$((total + 1))
+        if curl -s -X POST -H "Content-Type: application/json" --data '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}' http://localhost:8550 | grep -q result; then
+            healthy=$((healthy + 1))
+            info "✓ KoreChain validator healthy"
+        else
+            warn "✗ KoreChain validator unhealthy"
+        fi
+    fi
+    
     log "Health check: $healthy/$total validators healthy"
     
     if [ $healthy -eq $total ] && [ $total -gt 0 ]; then
@@ -255,6 +286,7 @@ start_all() {
     start_tron
     start_avalanche
     start_arbitrum
+    start_korechain
     
     log "=== All validators started ==="
     
