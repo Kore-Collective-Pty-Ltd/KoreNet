@@ -51,6 +51,12 @@ spec:
           value: "supersonic"
         - name: MULTICHAIN_FAST_SYNC
           value: "enabled"
+        - name: PARALLEL_VALIDATION
+          value: "true"
+        - name: CACHE_SIZE_MB
+          value: "8192"
+        - name: MAX_CONNECTIONS
+          value: "1000"
         ports:
         - containerPort: 80
           name: http
@@ -60,11 +66,11 @@ spec:
           protocol: TCP
         resources:
           requests:
-            cpu: "500m"
-            memory: "1Gi"
+            cpu: "200m"
+            memory: "512Mi"
           limits:
-            cpu: "2000m"
-            memory: "4Gi"
+            cpu: "1000m"
+            memory: "2Gi"
         livenessProbe:
           httpGet:
             path: /health
