@@ -1,0 +1,62 @@
+{
+  "transferExecution": {
+    "transferId": "EMIRATES-20251020004718",
+    "koreId": "20102500/0589b9d0-33db-406e-8831-1908768178e7",
+    "uetr": "692e1fa2-5537-4509-a336-dedcc905ef80",
+    "trn": "EMIRATES-20251020-F789",
+    "amount": 50000000.0,
+    "currency": "USDT",
+    "settlementCurrency": "USD",
+    "beneficiary": {
+      "accountHolder": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+      "accountNumber": "3708501517102",
+      "iban": "AE100340003708501517102",
+      "swift": "MEBLAEAD",
+      "bankName": "Emirates Islamic Bank",
+      "bankAddress": "Dubai, United Arab Emirates",
+      "currency": "USD",
+      "amount": 50000000.0
+    },
+    "settlementMode": "T0",
+    "flashSettle": true,
+    "realTimeSettlement": true,
+    "paymentRail": "SWIFT",
+    "messageType": "MT103",
+    "signers": [
+      "bryan-maiden",
+      "general-benjii"
+    ],
+    "approvedExecution": true,
+    "reference": "Emirates Islamic 50M USDT T+0 Settlement - EMIRATES-20251020004718",
+    "executionTime": "2025-10-20T00:47:18.558154Z",
+    "complianceChecks": {
+      "amlScreening": true,
+      "kycVerification": true,
+      "sanctionsCheck": true
+    }
+  },
+  "beneficiaryDetails": {
+    "accountHolder": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+    "accountNumber": "3708501517102",
+    "iban": "AE100340003708501517102",
+    "swift": "MEBLAEAD",
+    "bankName": "Emirates Islamic Bank",
+    "bankAddress": "Dubai, United Arab Emirates",
+    "currency": "USD",
+    "amount": 50000000.0
+  },
+  "swiftDetails": {
+    "messageType": "MT103",
+    "field20": "EMIRATES-20251020-F789",
+    "field32A": "251020USD50000000.00",
+    "field50K": "KoreNet INF-01-SOV Vault Custody\\nKoreNet Primary Settlement Node",
+    "field52A": "KORENETVXXX",
+    "field57A": "MEBLAEAD",
+    "field59": "KHADIJA ISLAM PERFUME TRADING L.L.C\\nAE100340003708501517102",
+    "field70": "Emirates Islamic 50M USDT T+0\\n20102500/0589b9d0-33db-406e-8831-1908768178e7",
+    "field71A": "OUR",
+    "uetr": "692e1fa2-5537-4509-a336-dedcc905ef80"
+  },
+  "status": "EXECUTED",
+  "executionTimestamp": "2025-10-20T00:47:18.558154Z"
+}
