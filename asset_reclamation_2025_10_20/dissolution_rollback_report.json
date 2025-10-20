@@ -1,0 +1,49 @@
+{
+  "rollback_timestamp": "2025-10-20T13:08:42.278001+00:00",
+  "total_transactions": 2,
+  "total_amount_reclaimed": 700528000000.0,
+  "currency": "USD",
+  "rollback_results": [
+    {
+      "rollback_kore_id": "KORE-ROLLBACK-20251020-93990D5E",
+      "rollback_transfer_id": "c38ea76d-0fcc-439c-9df4-5537d7faef77",
+      "original_kore_id": "KORE-TXN-20251017-F01757C0",
+      "original_transfer_id": "ff5dc741-0220-49ff-999c-101285ddbe6b",
+      "amount": 220528000000.0,
+      "currency": "USD",
+      "original_source": "Bank of America Treasury Account",
+      "original_beneficiary": "FEDERATED FINANCIAL SERVICES INC",
+      "reclamation_target": "KoreNet Treasury Vault",
+      "rollback_hash": "375b6c2f5d20a9d84d876935863f9884b62906eefa8c2dce1da2533124deb9c8",
+      "lick_signature": "d4011b31855cc2bf7a72d4949f5a5766e322f2db394e1656b9a36e5229b7259b",
+      "lick_timestamp": "1760965722277",
+      "debit_reversed": true,
+      "credit_applied": true,
+      "master_vault_synced": true,
+      "ull_broadcast": "CONFIRMED",
+      "governance_recorded": true,
+      "status": "RECLAMATION_SUCCESSFUL"
+    },
+    {
+      "rollback_kore_id": "KORE-ROLLBACK-20251020-EFA92346",
+      "rollback_transfer_id": "3d7d4298-cff7-4cf0-a214-8c6bc83f7a8a",
+      "original_kore_id": "KORE-DISSOLUTION-480B-USD",
+      "original_transfer_id": "5faf59c5-539f-45e7-8985-4eaac49ac643",
+      "amount": 480000000000.0,
+      "currency": "USD",
+      "original_source": "KoreNet Master Vault",
+      "original_beneficiary": "DISSOLUTION BENEFICIARY",
+      "reclamation_target": "KoreNet Master Vault",
+      "rollback_hash": "539e23c19d0b99695676ae7a08dcd2ccce31403cf30740c9547b9e7777abb9a1",
+      "lick_signature": "0dc8146a8999f4fd2b0b5d0d81db6abf96d95ad15c14b205c31d0692dfa34a7b",
+      "lick_timestamp": "1760965722277",
+      "debit_reversed": true,
+      "credit_applied": true,
+      "master_vault_synced": true,
+      "ull_broadcast": "CONFIRMED",
+      "governance_recorded": true,
+      "status": "RECLAMATION_SUCCESSFUL"
+    }
+  ],
+  "overall_status": "ALL_RECLAMATIONS_SUCCESSFUL"
+}
