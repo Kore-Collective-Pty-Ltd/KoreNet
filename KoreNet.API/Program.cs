@@ -812,12 +812,14 @@ app.Use(async (context, next) =>
                 context.Request.Body.Position = 0;
             }
 
-            if (!long.TryParse(lickTs, out var tsMs))
+            if (!long.TryParse(lickTs, out var ts))
             {
                 context.Response.StatusCode = 401;
                 await context.Response.WriteAsync("LICK authentication failed");
                 return;
             }
+            
+            var tsMs = ts < 10000000000 ? ts * 1000 : ts;
             var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             var skew = Math.Abs(nowMs - tsMs);
             if (skew > 120000)
