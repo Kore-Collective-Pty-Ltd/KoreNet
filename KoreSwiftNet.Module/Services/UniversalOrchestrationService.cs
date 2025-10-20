@@ -37,20 +37,17 @@ public interface IUniversalOrchestrationService
 public class UniversalOrchestrationService : IUniversalOrchestrationService
 {
     private readonly ILogger<UniversalOrchestrationService> _logger;
-    private readonly IMessageBusService _messageBus;
+    private readonly IMessageBus _messageBus;
     private readonly IConfiguration _configuration;
-    private readonly IHttpClientFactory _httpClientFactory;
 
     public UniversalOrchestrationService(
         ILogger<UniversalOrchestrationService> logger,
-        IMessageBusService messageBus,
-        IConfiguration configuration,
-        IHttpClientFactory httpClientFactory)
+        IMessageBus messageBus,
+        IConfiguration configuration)
     {
         _logger = logger;
         _messageBus = messageBus;
         _configuration = configuration;
-        _httpClientFactory = httpClientFactory;
     }
 
     public async Task<OrchestrationResult> OrchestrateCrossModuleIntegrationAsync(
