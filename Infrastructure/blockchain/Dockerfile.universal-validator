@@ -34,10 +34,10 @@ RUN add-apt-repository -y ppa:ethereum/ethereum \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Polygon (Bor + Heimdall)
-RUN wget https://github.com/0xPolygon/bor/releases/download/v1.3.5/bor-v1.3.5-linux-amd64.tar.gz \
-    && tar -xzf bor-v1.3.5-linux-amd64.tar.gz \
+RUN wget https://github.com/0xPolygon/bor/releases/download/v2.3.3/bor-v2.3.3-linux-amd64.tar.gz \
+    && tar -xzf bor-v2.3.3-linux-amd64.tar.gz \
     && mv bor /usr/local/bin/ \
-    && rm bor-v1.3.5-linux-amd64.tar.gz
+    && rm bor-v2.3.3-linux-amd64.tar.gz
 
 # Install Avalanche
 RUN wget https://github.com/ava-labs/avalanchego/releases/download/v1.11.11/avalanchego-linux-amd64-v1.11.11.tar.gz \
