@@ -2686,6 +2686,7 @@
         "type": "Project",
         "dependencies": {
           "Common.Fabric": "[1.0.0, )",
+          "Microsoft.AspNetCore.OpenApi": "[9.*, )",
           "Microsoft.Extensions.Configuration": "(, )",
           "Microsoft.Extensions.DependencyInjection": "(, )",
           "Microsoft.Extensions.Hosting": "(, )",
@@ -2694,7 +2695,8 @@
           "Nethereum.RPC": "[4.*, )",
           "Nethereum.Util": "[4.*, )",
           "Nethereum.Web3": "[4.*, )",
-          "Newtonsoft.Json": "[13.*, )"
+          "Newtonsoft.Json": "[13.*, )",
+          "Swashbuckle.AspNetCore": "[6.*, )"
         }
       },
       "korenet.data": {
