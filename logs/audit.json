@@ -1,0 +1,83 @@
+{
+  "events": [
+    {
+      "timestamp": "2025-10-13T08:19:27.557150Z",
+      "event_type": "DLL_REGISTRATION",
+      "message": "Module registered: controlcenter",
+      "metadata": {
+        "module": "controlcenter",
+        "path": "/home/ubuntu/repos/KoreOps/bin/controlcenter.dll"
+      }
+    },
+    {
+      "timestamp": "2025-10-13T08:19:27.560377Z",
+      "event_type": "VAULT_SYNC",
+      "message": "DLL synced to KoreVault modules",
+      "metadata": {
+        "source": "/home/ubuntu/repos/KoreOps/bin/controlcenter.dll",
+        "destination": "/home/ubuntu/repos/KoreVault/modules/controlcenter.dll"
+      }
+    },
+    {
+      "timestamp": "2025-10-13T08:19:27.595015Z",
+      "event_type": "SERVICE_RESTART",
+      "message": "Services restarted: koreops-core, koreops-api",
+      "metadata": {
+        "services": [
+          "koreops-core",
+          "koreops-api"
+        ]
+      }
+    },
+    {
+      "timestamp": "2025-10-13T08:19:27.595615Z",
+      "event_type": "AUTO_REPAIR_COMPLETE",
+      "message": "ControlCenter DLL auto-repair complete",
+      "metadata": {
+        "patch_version": "2.3.8",
+        "audit_id": "KOPS-AUTO-CCDLL-238",
+        "dll_hash": "cf1cb23a1aa95f38171c71a9ce4326fe7f3e09d33d5a29942b870463d280afd7"
+      }
+    },
+    {
+      "timestamp": "2025-10-13T08:24:35.454807Z",
+      "event_type": "DLL_REGISTRATION",
+      "message": "Module registered: controlcenter",
+      "metadata": {
+        "module": "controlcenter",
+        "path": "/home/ubuntu/repos/KoreOps/bin/controlcenter.dll"
+      }
+    },
+    {
+      "timestamp": "2025-10-13T08:24:35.458261Z",
+      "event_type": "VAULT_SYNC",
+      "message": "DLL synced to KoreVault modules",
+      "metadata": {
+        "source": "/home/ubuntu/repos/KoreOps/bin/controlcenter.dll",
+        "destination": "/home/ubuntu/repos/KoreVault/modules/controlcenter.dll"
+      }
+    },
+    {
+      "timestamp": "2025-10-13T08:24:35.495523Z",
+      "event_type": "SERVICE_RESTART",
+      "message": "Services restarted: koreops-core, koreops-api",
+      "metadata": {
+        "services": [
+          "koreops-core",
+          "koreops-api"
+        ]
+      }
+    },
+    {
+      "timestamp": "2025-10-13T08:24:35.496189Z",
+      "event_type": "AUTO_REPAIR_COMPLETE",
+      "message": "ControlCenter DLL auto-repair complete",
+      "metadata": {
+        "patch_version": "2.3.8",
+        "audit_id": "KOPS-AUTO-CCDLL-238",
+        "dll_hash": "cf1cb23a1aa95f38171c71a9ce4326fe7f3e09d33d5a29942b870463d280afd7"
+      }
+    }
+  ],
+  "version": "2.3.8"
+}
