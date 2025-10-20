@@ -1,0 +1,196 @@
+{
+  "transferExecution": {
+    "transferId": "EMIRATES-USD-20251020005801",
+    "koreId": "20102500/5acd8025-09cc-4d6a-8c52-45331e4160c8",
+    "uetr": "879f9660-00ca-41d2-abfc-60181ef4e71e",
+    "trn": "EMIRATES-20251020-0CB5",
+    "amount": 50000000.0,
+    "currency": "USD",
+    "beneficiary": {
+      "accountHolder": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+      "accountNumber": "3708501517102",
+      "iban": "AE100340003708501517102",
+      "swift": "MEBLAEAD",
+      "bankName": "Emirates Islamic Bank",
+      "bankAddress": "Dubai, United Arab Emirates",
+      "currency": "USD",
+      "amount": 50000000.0
+    },
+    "settlementMode": "T0",
+    "flashSettle": true,
+    "realTimeSettlement": true,
+    "paymentRail": "SWIFT",
+    "messageType": "MT103",
+    "signers": [
+      "bryan-maiden",
+      "general-benjii"
+    ],
+    "approvedExecution": true,
+    "reference": "Emirates Islamic 50M USD T+0 Settlement - EMIRATES-USD-20251020005801",
+    "executionTime": "2025-10-20T00:58:01.547061Z",
+    "escrowContract": {
+      "contractId": "ESC-20251020005801-2ECE1D69DF81745E",
+      "contractType": "PAYMENT_ESCROW",
+      "status": "ACTIVE",
+      "creationTimestamp": "2025-10-20T00:58:01.547149Z",
+      "transferId": "EMIRATES-USD-20251020005801",
+      "uetr": "879f9660-00ca-41d2-abfc-60181ef4e71e",
+      "escrowDetails": {
+        "amount": 50000000.0,
+        "currency": "USD",
+        "beneficiarySwift": "MEBLAEAD",
+        "escrowHolder": "KoreNet Escrow Service",
+        "escrowAccount": "KORENET-ESCROW-VAULT-01",
+        "releaseConditions": [
+          "SWIFT MT103 acknowledgment received",
+          "Beneficiary bank confirmation received",
+          "T+0 settlement completed",
+          "Compliance checks passed"
+        ],
+        "autoReleaseEnabled": true,
+        "releaseTimeout": "24 hours"
+      },
+      "smartContractLogic": {
+        "onSwiftAck": "RELEASE_FUNDS",
+        "onTimeout": "RETURN_TO_SENDER",
+        "onFailure": "INITIATE_REVERSAL"
+      },
+      "blockchainAnchor": {
+        "network": "KoreChain",
+        "contractAddress": "0x0d59d148775fd97e473a638eeac3d662449628df",
+        "transactionHash": "0x56f02df24c43bff88425b1b66a38c7a8b18ec4055a9754181a659507f8f785bd",
+        "blockNumber": 1760921881
+      },
+      "signatures": {
+        "primaryAuthority": "General Benjii",
+        "secondaryAuthority": "BW Maiden",
+        "systemAuthority": "escrow.executor@korenet.vip"
+      },
+      "complianceFlags": {
+        "amlScreening": true,
+        "kycVerification": true,
+        "sanctionsCheck": true,
+        "regulatoryCompliance": true
+      }
+    },
+    "complianceChecks": {
+      "amlScreening": true,
+      "kycVerification": true,
+      "sanctionsCheck": true
+    }
+  },
+  "beneficiaryDetails": {
+    "accountHolder": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+    "accountNumber": "3708501517102",
+    "iban": "AE100340003708501517102",
+    "swift": "MEBLAEAD",
+    "bankName": "Emirates Islamic Bank",
+    "bankAddress": "Dubai, United Arab Emirates",
+    "currency": "USD",
+    "amount": 50000000.0
+  },
+  "escrowContract": {
+    "contractId": "ESC-20251020005801-2ECE1D69DF81745E",
+    "contractType": "PAYMENT_ESCROW",
+    "status": "ACTIVE",
+    "creationTimestamp": "2025-10-20T00:58:01.547149Z",
+    "transferId": "EMIRATES-USD-20251020005801",
+    "uetr": "879f9660-00ca-41d2-abfc-60181ef4e71e",
+    "escrowDetails": {
+      "amount": 50000000.0,
+      "currency": "USD",
+      "beneficiarySwift": "MEBLAEAD",
+      "escrowHolder": "KoreNet Escrow Service",
+      "escrowAccount": "KORENET-ESCROW-VAULT-01",
+      "releaseConditions": [
+        "SWIFT MT103 acknowledgment received",
+        "Beneficiary bank confirmation received",
+        "T+0 settlement completed",
+        "Compliance checks passed"
+      ],
+      "autoReleaseEnabled": true,
+      "releaseTimeout": "24 hours"
+    },
+    "smartContractLogic": {
+      "onSwiftAck": "RELEASE_FUNDS",
+      "onTimeout": "RETURN_TO_SENDER",
+      "onFailure": "INITIATE_REVERSAL"
+    },
+    "blockchainAnchor": {
+      "network": "KoreChain",
+      "contractAddress": "0x0d59d148775fd97e473a638eeac3d662449628df",
+      "transactionHash": "0x56f02df24c43bff88425b1b66a38c7a8b18ec4055a9754181a659507f8f785bd",
+      "blockNumber": 1760921881
+    },
+    "signatures": {
+      "primaryAuthority": "General Benjii",
+      "secondaryAuthority": "BW Maiden",
+      "systemAuthority": "escrow.executor@korenet.vip"
+    },
+    "complianceFlags": {
+      "amlScreening": true,
+      "kycVerification": true,
+      "sanctionsCheck": true,
+      "regulatoryCompliance": true
+    }
+  },
+  "swiftDetails": {
+    "messageType": "MT103",
+    "field20": "EMIRATES-20251020-0CB5",
+    "field32A": "251020USD50000000.00",
+    "field50K": "KoreNet INF-01-SOV Vault Custody\\nKoreNet Primary Settlement Node",
+    "field52A": "KORENETVXXX",
+    "field57A": "MEBLAEAD",
+    "field59": "KHADIJA ISLAM PERFUME TRADING L.L.C\\nAE100340003708501517102",
+    "field70": "Emirates Islamic 50M USD T+0\\n20102500/5acd8025-09cc-4d6a-8c52-45331e4160c8\\n/ACK/REQUEST ACKNOWLEDGMENT",
+    "field71A": "OUR",
+    "field72": "/ACK/REQUEST ACKNOWLEDGMENT",
+    "uetr": "879f9660-00ca-41d2-abfc-60181ef4e71e"
+  },
+  "status": "EXECUTED",
+  "executionTimestamp": "2025-10-20T00:58:01.547061Z",
+  "blockSync": {
+    "network": "KoreChain",
+    "synced": true,
+    "confirmations": 24,
+    "blockNumber": 1760921881,
+    "anchorTx": "0x56f02df24c43bff88425b1b66a38c7a8b18ec4055a9754181a659507f8f785bd",
+    "syncedAt": "2025-10-20T00:59:20.376539Z"
+  },
+  "ittPosting": {
+    "status": "POSTED",
+    "postingId": "ITT-20251020-7A4E6954",
+    "postedAt": "2025-10-20T00:59:20.376624Z",
+    "journal": {
+      "debit": {
+        "gl": "Settlement Clearing",
+        "amount": 50000000.0,
+        "currency": "USD"
+      },
+      "credit": {
+        "gl": "Beneficiary Pending Credit",
+        "amount": 50000000.0,
+        "currency": "USD"
+      }
+    },
+    "references": {
+      "uetr": "879f9660-00ca-41d2-abfc-60181ef4e71e",
+      "trn": "EMIRATES-20251020-0CB5",
+      "beneficiary": {
+        "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+        "accountNumber": "3708501517102",
+        "swift": "MEBLAEAD"
+      }
+    }
+  },
+  "swiftTransmission": {
+    "status": "TRANSMITTED",
+    "swiftReference": "SWIFT-20251020011025-8514FCA0",
+    "transmissionTime": "2025-10-20T01:10:25.862018Z",
+    "uetr": "879f9660-00ca-41d2-abfc-60181ef4e71e",
+    "transferId": "EMIRATES-USD-20251020005801",
+    "network": "SWIFTNet FIN",
+    "queue": "OUTGOING",
+    "acknowledgment": "PENDING"
+  }
+}
