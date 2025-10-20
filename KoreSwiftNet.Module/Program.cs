@@ -20,9 +20,10 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-builder.Services.AddCommonFabricServices(builder.Configuration);
+builder.Services.AddCommonFabric(builder.Configuration);
 
 builder.Services.AddScoped<ISwiftNetGatewayService, SwiftNetGatewayService>();
+builder.Services.AddScoped<IUniversalOrchestrationService, UniversalOrchestrationService>();
 
 builder.Services.AddHttpClient("SwiftNet", client =>
 {
@@ -64,7 +65,6 @@ builder.Services.AddOpenTelemetry()
             .SetResourceBuilder(ResourceBuilder.CreateDefault()
                 .AddService("KoreSwiftNet.Module", serviceVersion: "7.7.7"))
             .AddAspNetCoreInstrumentation()
-            .AddHttpClientInstrumentation()
             .AddOtlpExporter();
     });
 
