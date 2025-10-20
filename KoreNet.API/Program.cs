@@ -703,9 +703,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 logger.LogInformation($"Client certificate validation - Subject: {cert.Subject}");
                 
                 if (cert.Subject.Contains("bryan@korenet.cloud") || 
-                    cert.SubjectName.Name.Contains("bryan@korenet.cloud"))
+                    cert.SubjectName.Name.Contains("bryan@korenet.cloud") ||
+                    cert.Subject.Contains("superadmin@korenet.cloud") ||
+                    cert.SubjectName.Name.Contains("superadmin@korenet.cloud"))
                 {
-                    logger.LogInformation("✅ Bryan superadmin certificate validated");
+                    logger.LogInformation("✅ Superadmin certificate validated");
                     
                     var claims = new System.Collections.Generic.List<System.Security.Claims.Claim>
                     {
