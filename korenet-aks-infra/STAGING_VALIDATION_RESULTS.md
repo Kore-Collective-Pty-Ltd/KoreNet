@@ -482,6 +482,158 @@ az network nsg rule create \
 
 The NGINX Ingress Controller is working correctly for internal cluster traffic. External access requires NSG rule configuration, which is intentionally not configured for staging to maintain security. The staging environment is now ready for deploying KoreNet services with Ingress resources.
 
+## KoreNet Application Services Deployment
+
+### ✅ ACR Authentication Configuration
+
+**Action**: Configured Azure Container Registry (korenetsacr) access for staging cluster  
+**Method**: Created Kubernetes docker-registry secret using Azure Service Principal credentials  
+**Secret Name**: `acr-secret`  
+**Status**: ✅ **SUCCESSFUL**
+
+**Commands Executed**:
+```bash
+az login --service-principal -u $CLIENT_ID -p $CLIENT_SECRET --tenant $TENANT_ID
+ACR_PASSWORD=$(az acr credential show --name korenetsacr --query "passwords[0].value" -o tsv)
+kubectl create secret docker-registry acr-secret \
+  --docker-server=korenetsacr.azurecr.io \
+  --docker-username=korenetsacr \
+  --docker-password=$ACR_PASSWORD \
+  --namespace=default
+```
+
+**Result**: Staging cluster can now pull images from `korenetsacr.azurecr.io`
+
+### ⚠️ KoreNet API Deployment
+
+**Deployment Method**: Simplified Kubernetes manifest (Deployment + Service + Ingress)  
+**Image**: `korenetsacr.azurecr.io/korenet/api:7.7.7`  
+**Replicas**: 1  
+**Resources**: 256Mi memory request, 512Mi limit; 100m CPU request, 500m limit
+
+**Deployment Status**: ✅ **DEPLOYED** (pod running but not ready)
+
+**Pod Status**:
+```
+NAME                           READY   STATUS    RESTARTS   AGE
+korenet-api-79f5f47d99-46rfd   0/1     Running   0          76s
+```
+
+**Issue Identified**: ❌ **Database Connection Failure**
+
+**Error Log**:
+```
+Npgsql.NpgsqlException (0x80004005): Exception while connecting
+   at Npgsql.PoolingDataSource.<Get>g__RentAsync|33_0
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync
+   at KoreNet.API.Services.ULLSchedulerHostedService.ExecuteAsync
+```
+
+**Root Cause**: KoreNet API requires database configuration (connection string, credentials) which was not provided in the simplified deployment manifest. The API is attempting to connect to PostgreSQL for ULL (Universal Liquidity Layer) scheduler operations but failing due to missing configuration.
+
+**Service Configuration**:
+- Service Type: ClusterIP
+- Port: 8080
+- Ingress Host: `api.staging.local`
+
+### ⚠️ Fabric.Data Deployment
+
+**Deployment Method**: Simplified Kubernetes manifest (Deployment + Service + Ingress)  
+**Image**: `korenetsacr.azurecr.io/fabric-data:7.7.7`  
+**Replicas**: 1  
+**Resources**: 256Mi memory request, 512Mi limit; 100m CPU request, 500m limit
+
+**Deployment Status**: ✅ **DEPLOYED** (pod running but not ready)
+
+**Pod Status**:
+```
+NAME                           READY   STATUS    RESTARTS   AGE
+fabric-data-678ccd7f7-8dkcb    0/1     Running   0          68s
+```
+
+**Application Logs**: ✅ **APPLICATION STARTED SUCCESSFULLY**
+```
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://[::]:5001
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Staging
+```
+
+**Issue Identified**: ❌ **Port Configuration Mismatch**
+
+**Problem**: 
+- Application is listening on port **5001** (as shown in logs)
+- Service and health checks are configured for port **8080**
+- Readiness probe failing: `http-get http://:8080/health` returns connection refused
+
+**Connectivity Test**:
+```bash
+curl -I http://fabric-data.default.svc.cluster.local:8080/health
+# Result: curl: (7) Failed to connect to fabric-data.default.svc.cluster.local port 8080
+```
+
+**Root Cause**: The deployment manifest specified port 8080 for HTTP and 50051 for gRPC, but the application is actually listening on port 5001. This is a configuration mismatch between the Helm chart values (which specify port 8080) and the actual application behavior (which listens on port 5001 by default).
+
+**Service Configuration**:
+- Service Type: ClusterIP
+- Ports: 50051 (gRPC), 8080 (HTTP - misconfigured)
+- Ingress Host: `fabric.staging.local`
+- Ingress Backend Protocol: GRPC with HTTP/2 enabled
+
+### Summary: Application Deployment Results
+
+| Service | Deployment | Pod Status | Application Status | Issue |
+|---------|------------|------------|-------------------|-------|
+| KoreNet API | ✅ Deployed | Running (0/1) | ❌ Failing | Database connection required |
+| Fabric.Data | ✅ Deployed | Running (0/1) | ✅ Started | Port mismatch (5001 vs 8080) |
+
+**Key Findings**:
+
+1. **ACR Integration Works**: Successfully configured image pull secrets and pulled images from `korenetsacr.azurecr.io`
+
+2. **Container Images Exist**: Both `korenet/api:7.7.7` and `fabric-data:7.7.7` images are available in ACR and can be pulled
+
+3. **Configuration Complexity**: Production KoreNet services require significant configuration:
+   - Database connection strings (PostgreSQL)
+   - Redis connection strings
+   - RabbitMQ connection strings
+   - JWT secrets
+   - LICK authentication keys
+   - Azure Key Vault integration
+   - Service discovery endpoints
+
+4. **Port Configuration**: Fabric.Data has a port configuration mismatch that needs to be resolved by either:
+   - Updating the deployment manifest to use port 5001
+   - Or configuring the application to listen on port 8080
+
+5. **Health Endpoints**: Both services expect `/health` endpoints for readiness probes, but these require the services to be fully configured and connected to dependencies
+
+### Recommendations for Full Application Deployment
+
+**Short-term (Staging Validation)**:
+1. Create ConfigMaps with minimal staging configuration
+2. Update Fabric.Data deployment to use correct port (5001)
+3. Configure KoreNet API with PostgreSQL connection string pointing to the deployed PostgreSQL instance
+4. Add Redis and RabbitMQ connection strings (or deploy without these features for basic testing)
+5. Create minimal secrets for JWT and LICK authentication
+
+**Medium-term (Production Readiness)**:
+1. Use Helm charts instead of simplified manifests for proper configuration management
+2. Integrate with Azure Key Vault for secrets management
+3. Deploy full infrastructure stack (PostgreSQL, Redis, RabbitMQ, monitoring)
+4. Configure proper resource limits based on load testing
+5. Set up horizontal pod autoscaling
+6. Configure proper health checks and liveness probes
+
+**Long-term (Production Migration)**:
+1. Follow the gradual Terraform adoption strategy outlined in `PRODUCTION_MIGRATION_STRATEGY.md`
+2. Migrate existing production workloads incrementally
+3. Implement blue-green deployment strategy
+4. Set up comprehensive monitoring and alerting
+5. Document runbooks for common operations
+
 ## Conclusion
 
 The KoreNet staging environment has been successfully deployed and validated using Terraform. Despite vCPU quota constraints limiting the cluster to 6 nodes (instead of planned 26), the staging environment is fully operational and ready for application workload testing.
@@ -496,23 +648,31 @@ The KoreNet staging environment has been successfully deployed and validated usi
 - ✅ DNS zone configured
 - ✅ NGINX Ingress Controller deployed and operational
 - ✅ Ingress routing validated (internal HTTP 200 OK)
+- ✅ ACR authentication configured (image pull secrets working)
+- ✅ KoreNet API and Fabric.Data deployed (pods running)
+- ✅ Container images validated (7.7.7 images exist in ACR)
 
 **Outstanding Items**:
 - ⚠️ vCPU quota constraints (9 node pools not deployed)
 - ⚠️ RabbitMQ deployment failed (Bitnami image issue)
 - ⚠️ External access requires NSG rule configuration
 - ⚠️ Managed HSM not activated (manual step required)
-- ⚠️ KoreNet application services not yet deployed
+- ⚠️ KoreNet API requires database configuration (connection string missing)
+- ⚠️ Fabric.Data port mismatch (listening on 5001, configured for 8080)
+- ⚠️ Application services not fully operational (readiness probes failing)
 
 **Overall Assessment**: ✅ **STAGING ENVIRONMENT READY FOR APPLICATION TESTING**
 
 The staging environment successfully demonstrates that the Terraform approach is viable for KoreNet infrastructure management. The minimal 6-node cluster is sufficient for validating application deployments, testing configurations, and building team expertise with Terraform before proceeding with production migration.
 
 **Next Steps**: 
-1. Deploy sample KoreNet services (API, Fabric.Data) to validate application workloads
-2. Configure NSG rules for external access (if needed for testing)
-3. Test end-to-end gRPC connectivity between services
-4. Activate Managed HSM for production-ready key management
+1. Fix Fabric.Data port configuration (update to port 5001 or configure app for 8080)
+2. Configure KoreNet API database connection (PostgreSQL connection string)
+3. Create ConfigMaps and Secrets for minimal staging configuration
+4. Test end-to-end gRPC connectivity between services once both are operational
+5. Configure NSG rules for external access (if needed for testing)
+6. Activate Managed HSM for production-ready key management
+7. Consider using Helm charts for proper configuration management
 
 ---
 
