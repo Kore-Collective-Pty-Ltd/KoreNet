@@ -1,18 +1,12 @@
 resource "azurerm_key_vault_managed_hardware_security_module" "main" {
-  name                = "mhsm-${var.environment}"
-  resource_group_name = var.resource_group_name
-  location            = var.location
-  sku_name            = "Standard_B1"
-  tenant_id           = var.tenant_id
-  purge_protection_enabled = true
+  name                       = "mhsm-${var.environment}"
+  resource_group_name        = var.resource_group_name
+  location                   = var.location
+  sku_name                   = "Standard_B1"
+  tenant_id                  = var.tenant_id
+  admin_object_ids           = ["555cfef1-9469-4c5a-87b2-d50fa89f876a"]
+  purge_protection_enabled   = true
   soft_delete_retention_days = 90
-
-  network_acls {
-    default_action = "Deny"
-    bypass         = "AzureServices"
-    ip_rules       = [] # Add specific IPs if needed
-    virtual_network_subnet_ids = [var.hsm_subnet_id]
-  }
 
   tags = {
     environment = var.environment
