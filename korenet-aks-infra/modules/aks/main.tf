@@ -22,7 +22,6 @@ resource "azurerm_kubernetes_cluster" "aks" {
   }
 
   azure_active_directory_role_based_access_control {
-    managed                = true
     admin_group_object_ids = ["555cfef1-9469-4c5a-87b2-d50fa89f876a"]
     azure_rbac_enabled     = true
   }
@@ -67,10 +66,7 @@ resource "azurerm_kubernetes_cluster_node_pool" "node_pools" {
   name                  = each.key
   kubernetes_cluster_id = azurerm_kubernetes_cluster.aks.id
   vm_size               = each.value.vm_size
-  node_count            = each.value.enable_auto_scaling ? null : each.value.node_count
-  min_count             = each.value.enable_auto_scaling ? each.value.min_count : null
-  max_count             = each.value.enable_auto_scaling ? each.value.max_count : null
-  enable_auto_scaling   = each.value.enable_auto_scaling
+  node_count            = each.value.node_count
   zones                 = each.value.zones
   vnet_subnet_id        = var.aks_subnet_id
   os_disk_size_gb       = 128
