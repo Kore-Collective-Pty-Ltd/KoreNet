@@ -1,0 +1,14 @@
+{
+  "vault_id": "ABSA-SOVEREIGN-PERPETUAL-20251021125401",
+  "kore_id": "21102501/f1c476c7-5a12-4617-a8ff-eeae35f6bbe0",
+  "new_account": "1761051241",
+  "local_bank_id": "ABSA-REF-20251021-21854B61",
+  "files": {
+    "certificate": "ABSA_Sovereign_Perpetual_Vault_Certificate_20251021_125401.pdf",
+    "ledger": "ABSA_Sovereign_Vault_30Day_Ledger_20251021_125401.pdf",
+    "absa_certificate": "ABSA_Issued_Vault_Certificate_20251021_125401.pdf",
+    "sssi": "ABSA_Vault_SSSI_Documentation_20251021_125401.pdf",
+    "blockscreen": "ABSA_Sovereign_Vault_Blockscreen_20251021_125401.png",
+    "consolidated": "ABSA_Sovereign_Vault_Complete_Documentation_20251021_125401.pdf"
+  }
+}
