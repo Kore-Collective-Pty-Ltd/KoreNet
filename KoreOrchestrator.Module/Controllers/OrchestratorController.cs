@@ -68,4 +68,125 @@ public class OrchestratorController : ControllerBase
     {
         return Ok(new { status = "healthy", timestamp = DateTime.UtcNow });
     }
+
+    [HttpPost("payment")]
+    public async Task<ActionResult<OrchestrationResponse>> OrchestratePayment(
+        [FromBody] PaymentOrchestrationRequest request,
+        CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Orchestrating payment with military-grade validation");
+
+        try
+        {
+            var orchestrationRequest = new OrchestrationRequest
+            {
+                RequestId = Guid.NewGuid().ToString(),
+                UserId = User.Identity?.Name ?? "system",
+                Level = AccessLevel.Military,
+                EnableBlockchainIntegration = true,
+                EnableCrossLevelIntegration = true,
+                Parameters = new Dictionary<string, object>
+                {
+                    ["payment_request"] = request.PaymentRequest,
+                    ["orchestration_mode"] = "comprehensive",
+                    ["validation_level"] = "military_grade",
+                    ["compliance_checks"] = new[] { "AML", "KYC", "sanctions" },
+                    ["routing_strategy"] = "optimal"
+                }
+            };
+
+            var response = await _orchestrator.ExecuteOrchestrationAsync(orchestrationRequest, cancellationToken);
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Payment orchestration failed");
+            return StatusCode(500, new { error = ex.Message });
+        }
+    }
+
+    [HttpPost("vault")]
+    public async Task<ActionResult<OrchestrationResponse>> OrchestrateVault(
+        [FromBody] VaultOrchestrationRequest request,
+        CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Orchestrating vault operation with multi-sig support");
+
+        try
+        {
+            var orchestrationRequest = new OrchestrationRequest
+            {
+                RequestId = Guid.NewGuid().ToString(),
+                UserId = User.Identity?.Name ?? "system",
+                Level = AccessLevel.Military,
+                VaultId = request.VaultOperation.GetValueOrDefault("vault_id")?.ToString(),
+                EnableBlockchainIntegration = true,
+                Parameters = new Dictionary<string, object>
+                {
+                    ["vault_operation"] = request.VaultOperation,
+                    ["orchestration_mode"] = "secure",
+                    ["multi_sig_required"] = true,
+                    ["audit_trail"] = true
+                }
+            };
+
+            var response = await _orchestrator.ExecuteOrchestrationAsync(orchestrationRequest, cancellationToken);
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Vault orchestration failed");
+            return StatusCode(500, new { error = ex.Message });
+        }
+    }
+
+    [HttpPost("blockchain")]
+    public async Task<ActionResult<OrchestrationResponse>> OrchestrateBlockchain(
+        [FromBody] BlockchainOrchestrationRequest request,
+        CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Orchestrating blockchain transaction with consensus validation");
+
+        try
+        {
+            var orchestrationRequest = new OrchestrationRequest
+            {
+                RequestId = Guid.NewGuid().ToString(),
+                UserId = User.Identity?.Name ?? "system",
+                Level = AccessLevel.Military,
+                EnableBlockchainIntegration = true,
+                EscrowContractAddress = request.BlockchainRequest.GetValueOrDefault("escrow_contract")?.ToString(),
+                Parameters = new Dictionary<string, object>
+                {
+                    ["blockchain_request"] = request.BlockchainRequest,
+                    ["orchestration_mode"] = "comprehensive",
+                    ["consensus_required"] = true,
+                    ["smart_contract_validation"] = true
+                }
+            };
+
+            var response = await _orchestrator.ExecuteOrchestrationAsync(orchestrationRequest, cancellationToken);
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Blockchain orchestration failed");
+            return StatusCode(500, new { error = ex.Message });
+        }
+    }
+}
+
+public class PaymentOrchestrationRequest
+{
+    public Dictionary<string, object> PaymentRequest { get; set; } = new();
+}
+
+public class VaultOrchestrationRequest
+{
+    public Dictionary<string, object> VaultOperation { get; set; } = new();
+}
+
+public class BlockchainOrchestrationRequest
+{
+    public Dictionary<string, object> BlockchainRequest { get; set; } = new();
 }
