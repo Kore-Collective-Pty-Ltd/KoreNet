@@ -128,6 +128,30 @@ builder.Services.AddScoped<ILloydsInsuranceService, LloydsInsuranceService>();
 builder.Services.AddScoped<IPdfCertificateService, PdfCertificateService>();
 builder.Services.AddScoped<ISwiftMessageService, SwiftMessageService>();
 
+builder.Services.AddScoped<IISO20022ValidationService, ISO20022ValidationService>();
+builder.Services.AddScoped<IISO20022DataEnrichmentService, ISO20022DataEnrichmentService>();
+builder.Services.AddScoped<ISwiftGpiTrackerService, SwiftGpiTrackerService>();
+builder.Services.AddScoped<ISwiftErrorMapperService, SwiftErrorMapperService>();
+builder.Services.AddScoped<IISO20022OrchestratorService, ISO20022OrchestratorService>();
+
+builder.Services.AddHttpClient("SWIFTRef", client =>
+{
+    var swiftRefUrl = builder.Configuration["ISO20022:DataEnrichment:SWIFTRefApiUrl"];
+    if (!string.IsNullOrWhiteSpace(swiftRefUrl))
+    {
+        client.BaseAddress = new Uri(swiftRefUrl);
+    }
+});
+
+builder.Services.AddHttpClient("SwiftGpi", client =>
+{
+    var gpiUrl = builder.Configuration["SwiftGpi:ApiUrl"];
+    if (!string.IsNullOrWhiteSpace(gpiUrl))
+    {
+        client.BaseAddress = new Uri(gpiUrl);
+    }
+});
+
 builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
 builder.Services.AddKoreVaultMasterServices();
