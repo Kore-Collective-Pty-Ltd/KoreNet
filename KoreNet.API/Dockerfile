@@ -36,27 +36,27 @@ COPY . .
 
 # Build modules with proto files first to generate base classes
 WORKDIR "/src/Stablecoin.Module"
-RUN dotnet build "Stablecoin.Module.csproj" -c Release --no-restore
+RUN dotnet build "Stablecoin.Module.csproj" -c Release
 
 WORKDIR "/src/LICK.Module"
-RUN dotnet build "LICK.Module.csproj" -c Release --no-restore
+RUN dotnet build "LICK.Module.csproj" -c Release
 
 WORKDIR "/src/KoreSettlement.Module"
-RUN dotnet build "KoreSettlement.Module.csproj" -c Release --no-restore
+RUN dotnet build "KoreSettlement.Module.csproj" -c Release
 
 WORKDIR "/src/Morrison.Module"
-RUN dotnet build "Morrison.Module.csproj" -c Release --no-restore
+RUN dotnet build "Morrison.Module.csproj" -c Release
 
 WORKDIR "/src/Fabric.Data"
-RUN dotnet build "Fabric.Data.csproj" -c Release --no-restore
+RUN dotnet build "Fabric.Data.csproj" -c Release
 
 # Build Common.Fabric
 WORKDIR "/src/Common.Fabric"
-RUN dotnet build "Common.Fabric.csproj" -c Release --no-restore
+RUN dotnet build "Common.Fabric.csproj" -c Release
 
 # Finally build the API
 WORKDIR "/src/KoreNet.API"
-RUN dotnet build "KoreNet.API.csproj" -c Release -o /app/build --no-restore
+RUN dotnet build "KoreNet.API.csproj" -c Release -o /app/build
 
 FROM build AS publish
 RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish
