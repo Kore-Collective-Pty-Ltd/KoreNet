@@ -613,16 +613,22 @@ builder.Services.AddHostedService<KoreNet.API.Services.TransactionEventListenerS
 builder.Services.AddScoped(provider =>
 {
     var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
-    var httpHandler = new HttpClientHandler
+    var httpHandler = new SocketsHttpHandler
     {
-        ServerCertificateCustomValidationCallback =
-            HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+        ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true,
+        PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5),
+        KeepAlivePingDelay = TimeSpan.FromSeconds(30),
+        KeepAlivePingTimeout = TimeSpan.FromSeconds(10),
+        EnableMultipleHttp2Connections = true,
+        ConnectTimeout = TimeSpan.FromSeconds(10)
     };
 
 
     var channel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions
     {
         HttpHandler = httpHandler,
+        MaxReceiveMessageSize = 50 * 1024 * 1024,
+        MaxSendMessageSize = 50 * 1024 * 1024,
         ThrowOperationCanceledOnCancellation = true
     });
     return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
