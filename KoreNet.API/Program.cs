@@ -855,7 +855,7 @@ app.Use(async (context, next) =>
             }
             else
             {
-                isValid = await lickKeyService.ValidateLickSignatureAsync(body, lickSig, signerId, CancellationToken.None);
+                isValid = await lickKeyService.ValidateLickSignatureAsync(body, lickSig, lickTs, signerId, CancellationToken.None);
                 logger.LogInformation($"Standard LICK validation (no nonce): {isValid}");
             }
             
