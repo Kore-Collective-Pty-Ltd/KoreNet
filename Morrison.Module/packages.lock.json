@@ -2031,7 +2031,7 @@
           "Azure.Identity": "(, )",
           "Azure.Security.KeyVault.Keys": "(, )",
           "Common.Fabric": "[1.0.0, )",
-          "Google.Protobuf": "(, )",
+          "Google.Protobuf": "[3.*, )",
           "Grpc.AspNetCore": "(, )",
           "Microsoft.Extensions.Configuration": "[9.0.9, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "(, )"
