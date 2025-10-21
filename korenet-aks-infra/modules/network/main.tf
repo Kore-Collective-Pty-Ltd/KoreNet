@@ -11,8 +11,8 @@ resource "azurerm_subnet" "aks_subnet" {
   virtual_network_name = azurerm_virtual_network.vnet.name
   address_prefixes     = var.subnet_prefixes
 
-  enforce_private_link_endpoint_network_policies = true
-  enforce_private_link_service_network_policies  = true
+  private_endpoint_network_policies             = "Enabled"
+  private_link_service_network_policies_enabled = true
 }
 
 resource "azurerm_network_security_group" "aks_nsg" {
