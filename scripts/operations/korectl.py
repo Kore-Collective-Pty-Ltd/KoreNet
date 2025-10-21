@@ -182,6 +182,40 @@ class KoreNetAPI:
         }
         
         return self._make_request("POST", "/escrow/trigger-release", payload)
+    
+    def orchestrate_payment(self, payment_data: Dict[str, Any]) -> Dict[str, Any]:
+        """Orchestrate payment through PaymentsOrchestrationService"""
+        payload = {
+            "payment_request": payment_data,
+            "orchestration_mode": "comprehensive",
+            "validation_level": "military_grade",
+            "compliance_checks": ["AML", "KYC", "sanctions"],
+            "routing_strategy": "optimal"
+        }
+        
+        return self._make_request("POST", "/orchestration/payment", payload)
+    
+    def orchestrate_vault_operation(self, vault_operation: Dict[str, Any]) -> Dict[str, Any]:
+        """Orchestrate vault operation through VaultsOrchestrationService"""
+        payload = {
+            "vault_operation": vault_operation,
+            "orchestration_mode": "secure",
+            "multi_sig_required": True,
+            "audit_trail": True
+        }
+        
+        return self._make_request("POST", "/orchestration/vault", payload)
+    
+    def orchestrate_blockchain_tx(self, blockchain_data: Dict[str, Any]) -> Dict[str, Any]:
+        """Orchestrate blockchain transaction through BlockchainOrchestrationService"""
+        payload = {
+            "blockchain_request": blockchain_data,
+            "orchestration_mode": "comprehensive",
+            "consensus_required": True,
+            "smart_contract_validation": True
+        }
+        
+        return self._make_request("POST", "/orchestration/blockchain", payload)
 
 def cmd_resubmit(args, api: KoreNetAPI):
     """Resubmit command handler"""
@@ -253,6 +287,42 @@ def cmd_escrow_release(args, api: KoreNetAPI):
     print(json.dumps(result, indent=2))
     return 0
 
+def cmd_orchestrate_payment(args, api: KoreNetAPI):
+    """Orchestrate payment command handler"""
+    print(f"Orchestrating payment from file: {args.file}")
+    
+    with open(args.file, 'r') as f:
+        payment_data = json.load(f)
+    
+    result = api.orchestrate_payment(payment_data)
+    
+    print(json.dumps(result, indent=2))
+    return 0
+
+def cmd_orchestrate_vault(args, api: KoreNetAPI):
+    """Orchestrate vault operation command handler"""
+    print(f"Orchestrating vault operation from file: {args.file}")
+    
+    with open(args.file, 'r') as f:
+        vault_operation = json.load(f)
+    
+    result = api.orchestrate_vault_operation(vault_operation)
+    
+    print(json.dumps(result, indent=2))
+    return 0
+
+def cmd_orchestrate_blockchain(args, api: KoreNetAPI):
+    """Orchestrate blockchain transaction command handler"""
+    print(f"Orchestrating blockchain transaction from file: {args.file}")
+    
+    with open(args.file, 'r') as f:
+        blockchain_data = json.load(f)
+    
+    result = api.orchestrate_blockchain_tx(blockchain_data)
+    
+    print(json.dumps(result, indent=2))
+    return 0
+
 def main():
     parser = argparse.ArgumentParser(
         description="korectl - KoreNet Control CLI (Production)",
@@ -289,6 +359,18 @@ def main():
     escrow_parser.add_argument('--settlement-id', required=True, help='Settlement ID')
     escrow_parser.add_argument('--koreids', required=True, help='Comma-separated KoreIDs')
     
+    orchestrate_parser = subparsers.add_parser('orchestrate', help='Orchestration operations')
+    orchestrate_subparsers = orchestrate_parser.add_subparsers(dest='orchestrate_command')
+    
+    payment_orch_parser = orchestrate_subparsers.add_parser('payment', help='Orchestrate payment')
+    payment_orch_parser.add_argument('--file', required=True, help='Payment data JSON file')
+    
+    vault_orch_parser = orchestrate_subparsers.add_parser('vault', help='Orchestrate vault operation')
+    vault_orch_parser.add_argument('--file', required=True, help='Vault operation JSON file')
+    
+    blockchain_orch_parser = orchestrate_subparsers.add_parser('blockchain', help='Orchestrate blockchain transaction')
+    blockchain_orch_parser.add_argument('--file', required=True, help='Blockchain data JSON file')
+    
     args = parser.parse_args()
     
     if not args.command:
@@ -318,6 +400,13 @@ def main():
             return cmd_sync_ull(args, api)
         elif args.command == 'escrow-release':
             return cmd_escrow_release(args, api)
+        elif args.command == 'orchestrate':
+            if args.orchestrate_command == 'payment':
+                return cmd_orchestrate_payment(args, api)
+            elif args.orchestrate_command == 'vault':
+                return cmd_orchestrate_vault(args, api)
+            elif args.orchestrate_command == 'blockchain':
+                return cmd_orchestrate_blockchain(args, api)
         else:
             print(f"Unknown command: {args.command}")
             return 1
