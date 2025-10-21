@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Common.Fabric.Security;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
+using System;
 using System.Net;
 
 var builder = WebApplication.CreateBuilder(args);
