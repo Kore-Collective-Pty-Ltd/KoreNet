@@ -27,6 +27,16 @@ builder.Services.Configure<KestrelServerOptions>(options =>
     {
         listenOptions.Protocols = HttpProtocols.Http2;
     });
+    
+    options.ListenAnyIP(443, listenOptions =>
+    {
+        listenOptions.Protocols = HttpProtocols.Http2;
+    });
+    
+    options.Limits.MinRequestBodyDataRate = null;
+    options.Limits.MinResponseDataRate = null;
+    options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(2);
+    options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
 });
 
 var app = builder.Build();
