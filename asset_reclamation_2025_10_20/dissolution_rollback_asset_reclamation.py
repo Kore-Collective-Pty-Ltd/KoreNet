@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 DISSOLUTION ROLLBACK - ASSET RECLAMATION
-Rollback $220B BofA Treasury and $480B Dissolution Transactions
+Rollback $220B BofA Treasury and $480M Dissolution Transactions
 Using Universal LICK Authentication
 """
 
@@ -25,14 +25,14 @@ TRANSACTIONS_TO_ROLLBACK = [
         "dissolution_type": "LICK Dissolution Rollback"
     },
     {
-        "original_kore_id": "KORE-DISSOLUTION-480B-USD",
+        "original_kore_id": "KORE-DISSOLUTION-480M-USD",
         "original_transfer_id": str(uuid.uuid4()),
-        "amount": 480000000000.00,
+        "amount": 480000000.00,
         "currency": "USD",
         "original_beneficiary": "DISSOLUTION BENEFICIARY",
         "original_source": "KoreNet Master Vault",
         "reclamation_target": "KoreNet Master Vault",
-        "reference": "Asset Reclamation - 480B Dissolution Rollback",
+        "reference": "Asset Reclamation - 480M Dissolution Rollback",
         "dissolution_type": "LICK Dissolution Rollback"
     }
 ]
