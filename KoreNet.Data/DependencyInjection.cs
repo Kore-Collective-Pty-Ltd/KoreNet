@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using KoreNet.Data.Handlers;
 using System;
+using Fabric.Data.Protos;
 using static Fabric.Data.Protos.FabricData;
 using Grpc.Net.Client;
 using System.Net.Http;

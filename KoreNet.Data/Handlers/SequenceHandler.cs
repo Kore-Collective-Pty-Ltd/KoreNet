@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using Fabric.Data.Protos;
 using static Fabric.Data.Protos.FabricData;
+
 namespace KoreNet.Data.Handlers
 {
     public interface ISequenceHandler
