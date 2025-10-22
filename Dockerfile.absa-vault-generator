@@ -1,0 +1,31 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements
+COPY requirements.txt* ./
+
+# Install Python dependencies
+RUN pip install --no-cache-dir \
+    reportlab \
+    pillow \
+    qrcode \
+    requests \
+    python-dateutil
+
+# Copy the vault generator script
+COPY create_absa_sovereign_perpetual_vault_kore_collective.py ./
+
+# Create output directory
+RUN mkdir -p /app/output
+
+# Expose port for API (if we add FastAPI later)
+EXPOSE 8000
+
+# Run the script
+CMD ["python", "create_absa_sovereign_perpetual_vault_kore_collective.py"]
