@@ -1,0 +1,39 @@
+{
+  "timestamp": "2025-09-14T08:55:09.107687",
+  "transaction_id": "FNB-DIXON-20B-1757840109",
+  "koreid": "14092502/01140001-840c-0a1b-03e8-00010da3517e",
+  "uetr": "c6e96336-9c6b-4725-857d-41b4a0492e9e",
+  "amount": 20000000000.0,
+  "currency": "ZAR",
+  "source_account": "63172234460",
+  "beneficiary": {
+    "accountNumber": "6304 2640 359",
+    "branchCode": "250 655",
+    "reference": "BLC-001",
+    "bankName": "First National Bank \u2013 Hatfield",
+    "accountHolder": "Dixon Attorneys",
+    "swiftCode": "FIRNZAJJ"
+  },
+  "workflow_steps": {
+    "webhook_settlement": {
+      "status": "FAILED",
+      "result": null
+    },
+    "release_codes": {
+      "status": "SUCCESS",
+      "result": {
+        "bank": "First National Bank",
+        "swift": "FIRNZAJJ",
+        "release_codes": 7,
+        "confirmation_codes": 3,
+        "operational_codes": 3,
+        "transaction_id": "FNB-DIXON-20B-1757840109",
+        "koreid": "14092502/01140001-840c-0a1b-03e8-00010da3517e",
+        "uetr": "c6e96336-9c6b-4725-857d-41b4a0492e9e"
+      }
+    }
+  },
+  "overall_status": "PARTIAL_SUCCESS",
+  "success_count": 1,
+  "total_steps": 2
+}

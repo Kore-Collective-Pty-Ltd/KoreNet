@@ -73,13 +73,13 @@ env:
   - name: ASPNETCORE_URLS
     value: "http://+:8081"
   - name: MessageBus__Host
-    value: "rabbitmq.korenet.svc.cluster.local"
+    value: "rabbitmq.default.svc.cluster.local"
   - name: MessageBus__Port
     value: "5672"
   - name: MessageBus__Username
     value: "korenet"
   - name: Redis__Host
-    value: "redis-master.korenet.svc.cluster.local"
+    value: "redis-master.default.svc.cluster.local"
   - name: Redis__Port
     value: "6379"
   - name: PolicyEngine__Enabled

@@ -1,0 +1,87 @@
+{
+  "overall_status": "PARTIAL_SUCCESS",
+  "success_rate": "3/5",
+  "workflow_results": {
+    "fnb_signoff": {
+      "status": "SUCCESS",
+      "response": {
+        "success": true,
+        "message": "Force execution completed for all approved payments",
+        "totalExecuted": 0,
+        "authorizedBy": [
+          "bryan.maiden@korenet.vip",
+          "general.benjii@korenet.vip"
+        ],
+        "executedPayments": [],
+        "timestamp": "2025-09-14T09:04:06.3859685Z"
+      },
+      "status_code": 200,
+      "operation": "FNB Core Banking Sign-off"
+    },
+    "vault_release": {
+      "status": "SUCCESS",
+      "response": {
+        "success": true,
+        "message": "Automatic approval processing completed",
+        "totalProcessed": 0,
+        "successfulApprovals": 0,
+        "failedApprovals": 0,
+        "authorizedApprovers": [
+          "bryan.maiden@korenet.vip",
+          "general.benjii@korenet.vip"
+        ],
+        "processedApprovals": [],
+        "timestamp": "2025-09-14T09:04:08.5130692Z"
+      },
+      "status_code": 200,
+      "operation": "Vault Fund Release"
+    },
+    "dixon_transfer": {
+      "status": "FAILED",
+      "error": "HTTP 401: ",
+      "status_code": 401,
+      "operation": "Dixon Force Credit Transfer"
+    },
+    "ull_broadcast": {
+      "status": "FAILED",
+      "error": "HTTP 405: ",
+      "status_code": 405,
+      "operation": "ULL Broadcast"
+    },
+    "release_codes": {
+      "status": "SUCCESS",
+      "codes": {
+        "bank": "First National Bank",
+        "swift_code": "FIRNZAJJ",
+        "vault_id": "fnb-20b-drawdown-20250829-0001",
+        "unused_release_codes": [
+          "REL_FNB_DIXON_20B_20250914_090429_001",
+          "REL_FNB_DIXON_20B_20250914_090429_002",
+          "REL_FNB_DIXON_20B_20250914_090429_003",
+          "FNB_DIXON_CONF_20250914_090429_A1B2C3",
+          "FNB_DIXON_CONF_20250914_090429_D4E5F6",
+          "FNB_DIXON_SETTLE_20250914_090429_G7H8I9",
+          "FNB_DIXON_SETTLE_20250914_090429_J0K1L2"
+        ],
+        "confirmation_codes": [
+          "CONF_FNB_DIXON_20250914_090429_M3N4O5",
+          "CONF_FNB_DIXON_20250914_090429_P6Q7R8",
+          "CONF_FNB_DIXON_20250914_090429_S9T0U1"
+        ],
+        "operational_codes": [
+          "FNB_DIXON_OP_20250914_090429_V2W3X4",
+          "FNB_DIXON_OP_20250914_090429_Y5Z6A7",
+          "FNB_DIXON_OP_20250914_090429_B8C9D0"
+        ],
+        "transactionId": "FNB-DIXON-20B-1757840669",
+        "amount": 20000000000.0,
+        "currency": "ZAR",
+        "sourceAccount": "63172234460",
+        "destinationAccount": "6304 2640 359",
+        "reference": "BLC-001",
+        "timestamp": "2025-09-14T09:04:29.099374"
+      }
+    }
+  },
+  "timestamp": "2025-09-14T09:04:29.099997"
+}

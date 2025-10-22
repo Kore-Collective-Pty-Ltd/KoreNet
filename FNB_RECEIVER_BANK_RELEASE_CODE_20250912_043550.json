@@ -1,0 +1,52 @@
+{
+  "receiver_bank_details": {
+    "bank_name": "First National Bank",
+    "swift_code": "FIRNZAJJ",
+    "branch_code": "250655",
+    "clearing_code": "250655",
+    "account_number": "63172234460",
+    "account_name": "FNB 20B Drawdown Vault"
+  },
+  "receiver_release_codes": {
+    "receiver_release_id": "REC_REL_CACACC5A9531",
+    "receiver_confirmation_code": "FNB_CONF_20250912_AA6014F4",
+    "receiver_settlement_ref": "FNB_SETTLE_7E4B1BCB51",
+    "receiver_clearing_ref": "FNB_CLR_20250912043550",
+    "receiver_nostro_ref": "FNB_NOSTRO_F499E7B8",
+    "receiver_ledger_id": "FNB_LEDGER_6EA6AD4A6866"
+  },
+  "credit_confirmation": {
+    "credit_reference": "CR_20250912_D62F8CC7",
+    "credit_confirmation_id": "86d9c57a-d8cd-4ef3-8ec8-eb750b3e7b94",
+    "credit_amount": "ZAR 20,000,000,000.00",
+    "credit_status": "CONFIRMED",
+    "credit_timestamp": "2025-09-12T04:35:50.917185",
+    "value_date": "2025-09-12"
+  },
+  "regulatory_receiver_codes": {
+    "fnb_aml_ref": "FNB_AML_13CDE1B41C60",
+    "fnb_kyc_ref": "FNB_KYC_1EF508538826",
+    "fnb_compliance_ref": "FNB_COMP_20250912_57DF3CEE",
+    "fnb_sarb_ref": "FNB_SARB_20250912_BD46978A"
+  },
+  "swift_receiver_codes": {
+    "mt103_receiver_ref": "FNB250912039EDACB",
+    "pacs008_receiver_ref": "PACS_FNB_80B1BEC3B23A",
+    "receiver_uetr": "ba758d8e-ac9c-49c8-b018-fa1bf6adf7dd",
+    "receiver_instruction_id": "FNB_INST_3E4DE6F0",
+    "receiver_end_to_end_id": "FNB_E2E_421654C32D"
+  },
+  "operational_receiver_codes": {
+    "receiver_processing_id": "FNB_PROC_1038cae2",
+    "receiver_validation_id": "FNB_VAL_C17684A0AA",
+    "receiver_audit_id": "FNB_AUDIT_20250912_C1DB53",
+    "receiver_trace_id": "FNB_TRACE_1839DD611CC5"
+  },
+  "metadata": {
+    "generation_timestamp": "2025-09-12T04:35:50.917185",
+    "generation_date": "12 September 2025",
+    "generation_time": "04:35:50 UTC",
+    "receiver_bank_system": "FNB Core Banking v8.2",
+    "generator_id": "FNB_GEN_cbd2a7a9"
+  }
+}
