@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Enterprise.Orchestration.Module;
 
 namespace Enterprise.Orchestration.Module.Services;
 
