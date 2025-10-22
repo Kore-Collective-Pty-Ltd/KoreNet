@@ -104,6 +104,7 @@ builder.Services.AddScoped<KoreNet.API.Services.ISentinelTracerService, KoreNet.
 builder.Services.AddScoped<KoreNet.API.Services.ILickOrchestrationService, KoreNet.API.Services.LickOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILickSignatureService, KoreNet.API.Services.LickSignatureService>();
 builder.Services.AddScoped<KoreNet.API.Services.LickFundDissolutionService>();
+builder.Services.AddScoped<KoreNet.API.Services.ILickUniversalOrchestrator, KoreNet.API.Services.LickUniversalOrchestrator>();
 
 builder.Services.AddFabricData(builder.Configuration);
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
@@ -127,6 +128,30 @@ builder.Services.AddScoped<IBinanceRegistryService, BinanceRegistryService>();
 builder.Services.AddScoped<ILloydsInsuranceService, LloydsInsuranceService>();
 builder.Services.AddScoped<IPdfCertificateService, PdfCertificateService>();
 builder.Services.AddScoped<ISwiftMessageService, SwiftMessageService>();
+
+builder.Services.AddScoped<IISO20022ValidationService, ISO20022ValidationService>();
+builder.Services.AddScoped<IISO20022DataEnrichmentService, ISO20022DataEnrichmentService>();
+builder.Services.AddScoped<ISwiftGpiTrackerService, SwiftGpiTrackerService>();
+builder.Services.AddScoped<ISwiftErrorMapperService, SwiftErrorMapperService>();
+builder.Services.AddScoped<IISO20022OrchestratorService, ISO20022OrchestratorService>();
+
+builder.Services.AddHttpClient("SWIFTRef", client =>
+{
+    var swiftRefUrl = builder.Configuration["ISO20022:DataEnrichment:SWIFTRefApiUrl"];
+    if (!string.IsNullOrWhiteSpace(swiftRefUrl))
+    {
+        client.BaseAddress = new Uri(swiftRefUrl);
+    }
+});
+
+builder.Services.AddHttpClient("SwiftGpi", client =>
+{
+    var gpiUrl = builder.Configuration["SwiftGpi:ApiUrl"];
+    if (!string.IsNullOrWhiteSpace(gpiUrl))
+    {
+        client.BaseAddress = new Uri(gpiUrl);
+    }
+});
 
 builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
