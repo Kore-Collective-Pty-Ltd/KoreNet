@@ -9,7 +9,7 @@ namespace Common.Fabric.Services
 {
     public interface IUtxoAccountReconciliationService
     {
-        Task<ReconciliationResult> ReconcileUtxoToAccountAsync(UtxoReconciliationRequest request);
+        Task<UtxoReconciliationResult> ReconcileUtxoToAccountAsync(UtxoReconciliationRequest request);
         Task<AccountState> GetAccountStateAsync(string accountId);
         Task<UtxoState> GetUtxoStateAsync(string txid, int outputIndex);
         Task<bool> MarkUtxoAsSpentAsync(string txid, int outputIndex, string spendingTxid);
@@ -42,7 +42,7 @@ namespace Common.Fabric.Services
             _pendingReconciliations = new Dictionary<string, PendingReconciliation>();
         }
 
-        public async Task<ReconciliationResult> ReconcileUtxoToAccountAsync(UtxoReconciliationRequest request)
+        public async Task<UtxoReconciliationResult> ReconcileUtxoToAccountAsync(UtxoReconciliationRequest request)
         {
             var reconciliationId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
             var startTime = DateTime.UtcNow;
@@ -98,7 +98,7 @@ namespace Common.Fabric.Services
                         "UTXO {TxId}:{OutputIndex} has insufficient confirmations ({Current}/{Required}). Creating pending reconciliation {ReconciliationId}",
                         request.BitcoinTxId, request.OutputIndex, request.Confirmations, 3, reconciliationId);
 
-                    return new ReconciliationResult
+                    return new UtxoReconciliationResult
                     {
                         ReconciliationId = reconciliationId,
                         Status = ReconciliationStatus.PendingConfirmations,
@@ -116,7 +116,7 @@ namespace Common.Fabric.Services
                         "UTXO {TxId}:{OutputIndex} is already spent in transaction {SpendingTxId}",
                         request.BitcoinTxId, request.OutputIndex, utxoState.SpendingTxId);
 
-                    return new ReconciliationResult
+                    return new UtxoReconciliationResult
                     {
                         ReconciliationId = reconciliationId,
                         Status = ReconciliationStatus.Failed,
@@ -152,7 +152,7 @@ namespace Common.Fabric.Services
                         "Failed to credit account {AccountId} with amount {Amount}",
                         request.TargetAccountId, request.Amount);
 
-                    return new ReconciliationResult
+                    return new UtxoReconciliationResult
                     {
                         ReconciliationId = reconciliationId,
                         Status = ReconciliationStatus.Failed,
@@ -183,7 +183,7 @@ namespace Common.Fabric.Services
                     "Successfully reconciled UTXO {TxId}:{OutputIndex} to account {AccountId}. New balance: {Balance}",
                     request.BitcoinTxId, request.OutputIndex, request.TargetAccountId, accountState?.Balance ?? 0);
 
-                return new ReconciliationResult
+                return new UtxoReconciliationResult
                 {
                     ReconciliationId = reconciliationId,
                     Status = ReconciliationStatus.Completed,
@@ -208,7 +208,7 @@ namespace Common.Fabric.Services
                     processingTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds
                 });
 
-                return new ReconciliationResult
+                return new UtxoReconciliationResult
                 {
                     ReconciliationId = reconciliationId,
                     Status = ReconciliationStatus.Failed,
@@ -370,7 +370,7 @@ namespace Common.Fabric.Services
         public string Uetr { get; set; } = string.Empty;
     }
 
-    public class ReconciliationResult
+    public class UtxoReconciliationResult
     {
         public string ReconciliationId { get; set; } = string.Empty;
         public ReconciliationStatus Status { get; set; }
