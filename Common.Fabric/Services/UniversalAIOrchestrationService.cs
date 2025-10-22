@@ -8,21 +8,21 @@ public class UniversalAIOrchestrationService
 {
     private readonly ILogger<UniversalAIOrchestrationService> _logger;
     private readonly KoreIdService _koreIdService;
-    private readonly LickAuthenticationService _lickAuthService;
+    // private readonly LickAuthenticationService _lickAuthService;
     
     public UniversalAIOrchestrationService(
         ILogger<UniversalAIOrchestrationService> logger,
-        KoreIdService koreIdService,
-        LickAuthenticationService lickAuthService)
+        KoreIdService koreIdService)
+        // LickAuthenticationService lickAuthService)
     {
         _logger = logger;
         _koreIdService = koreIdService;
-        _lickAuthService = lickAuthService;
+        // _lickAuthService = lickAuthService;
     }
 
     public async Task<AIOrchestrationResult> OrchestrateAsync(AIOrchestrationRequest request)
     {
-        var orchestrationId = _koreIdService.GenerateKoreId(EntityType.Transaction);
+        var orchestrationId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
         _logger.LogInformation($"[UNIVERSAL-AI-ORCHESTRATION] Starting orchestration {orchestrationId} for {request.TargetModules.Count} modules");
 
         var result = new AIOrchestrationResult
@@ -487,7 +487,7 @@ public class UniversalAIOrchestrationService
 
     public async Task<CrossModuleIntegrationResult> IntegrateCrossModuleAsync(CrossModuleIntegrationRequest request)
     {
-        var integrationId = _koreIdService.GenerateKoreId(EntityType.Transaction);
+        var integrationId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
         _logger.LogInformation($"[CROSS-MODULE-INTEGRATION] Starting integration {integrationId} between {request.SourceModule} and {request.TargetModule}");
 
         var result = new CrossModuleIntegrationResult
@@ -569,7 +569,7 @@ public class UniversalAIOrchestrationService
 
     public async Task<MilitaryGradeValidationResult> ValidateMilitaryGradeAsync(MilitaryGradeValidationRequest request)
     {
-        var validationId = _koreIdService.GenerateKoreId(EntityType.Transaction);
+        var validationId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
         _logger.LogInformation($"[MILITARY-GRADE-VALIDATION] Starting validation {validationId}");
 
         var result = new MilitaryGradeValidationResult
