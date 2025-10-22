@@ -3,17 +3,15 @@ syntax = "proto3";
 package kore.vaultdao;
 option csharp_namespace = "Kore.VaultDAO";
 
-import "common/common_messages.proto";
-
 message AssetTokenizationRequest {
   string asset_id = 1;
   string owner_id = 2;
-  AssetMetadata metadata = 3;
+  string metadata_json = 3;
   int64 timestamp = 4;
 }
 
 message AssetTokenizationResponse {
-  TokenizationStatus status = 1;
+  string status = 1;
   string token_id = 2;
   string message = 3;
 }

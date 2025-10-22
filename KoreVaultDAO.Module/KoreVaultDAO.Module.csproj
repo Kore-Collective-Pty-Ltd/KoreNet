@@ -30,7 +30,6 @@
 
   <ItemGroup>
     <Protobuf Include="Protos\korevaultdao.proto" GrpcServices="Server" />
-    <Protobuf Include="..\protos\common\common_messages.proto" GrpcServices="None" Link="Protos\common_messages.proto" />
     <Protobuf Include="Protos\asset_tokenization.proto" GrpcServices="Server" />
   </ItemGroup>
 
