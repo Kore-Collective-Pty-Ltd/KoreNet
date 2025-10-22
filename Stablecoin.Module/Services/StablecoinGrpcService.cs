@@ -1,8 +1,9 @@
 using Grpc.Core;
+using static Stablecoin.Module.StablecoinService;
 
 namespace Stablecoin.Module.Services;
 
-public class StablecoinGrpcService : StablecoinService.StablecoinServiceBase
+public class StablecoinGrpcService : StablecoinServiceBase
 {
     private readonly IStablecoinService _service;
 
