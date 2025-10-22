@@ -46,6 +46,11 @@ spec:
             {{- toYaml .Values.env | nindent 12 }}
             - name: ASPNETCORE_URLS
               value: "http://0.0.0.0:8080"
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORE_LICK_HMAC_KEY
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:

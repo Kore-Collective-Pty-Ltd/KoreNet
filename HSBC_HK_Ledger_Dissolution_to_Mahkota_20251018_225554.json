@@ -1,0 +1,92 @@
+{
+  "reportType": "LEDGER_DISSOLUTION_AND_SETTLEMENT_REPORT",
+  "generatedAt": "2025-10-18T22:55:54.269640+00:00",
+  "generatedBy": "KoreNet Ledger Dissolution System",
+  "transactionCore": {
+    "ledgerId": "KV-LEDGER-20170628-001",
+    "transactionId": "17-0628-789-US-1",
+    "amount": 9.9e+16,
+    "currency": "USD",
+    "fundClassification": "M1",
+    "status": "FINALIZED"
+  },
+  "sourceDetails": {
+    "bank": "HSBC Hong Kong",
+    "swift": "HSBCHKHHHKH",
+    "ledgerData": {
+      "ledgerId": "KV-LEDGER-20170628-001",
+      "transactionId": "17-0628-789-US-1",
+      "bank": "HSBC Hong Kong",
+      "swift": "HSBCHKHHHKH",
+      "balance": 9.9e+16,
+      "currency": "USD"
+    }
+  },
+  "destinationDetails": {
+    "vaultId": "MAHKOTA-VAULT-20251018225553",
+    "vaultName": "Mahkota Ledger Sovereign Perpetual Vault",
+    "vaultType": "sovereign_perpetual_vault",
+    "jurisdiction": "MALAYSIA"
+  },
+  "custodianship": {
+    "type": "joint",
+    "custodians": [
+      "Thabiso Mokoena",
+      "Bryan Maiden"
+    ],
+    "threshold": 2,
+    "authorizedSigners": [
+      "Thabiso Mokoena",
+      "Bryan Maiden"
+    ]
+  },
+  "dissolutionDetails": {
+    "dissolutionId": "DISS-FALLBACK-20251018225553",
+    "method": "UNIVERSAL_LICK",
+    "status": "PENDING_MANUAL_VERIFICATION",
+    "timestamp": "2025-10-18T22:55:54.269656+00:00"
+  },
+  "settlementDetails": {
+    "settlementId": "SETTLE-FALLBACK-20251018225554",
+    "newBalance": 9.9e+16,
+    "settlementType": "FINAL",
+    "status": "PENDING_MANUAL_VERIFICATION"
+  },
+  "broadcastDetails": {
+    "broadcastId": "BCAST-FALLBACK-20251018225554",
+    "targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "KoreHQ",
+      "KoreNation"
+    ]
+  },
+  "complianceAndCertification": {
+    "regulatoryFramework": "BANK_NEGARA_MALAYSIA",
+    "complianceLevel": "SOVEREIGN_GRADE",
+    "amlVerification": "COMPLETED",
+    "kycVerification": "COMPLETED",
+    "certificationHash": "c12e8f54-cd6c-46bd-889e-8b2951455c91"
+  },
+  "digitalSignatures": {
+    "signedBy": [
+      "BW Maiden Governor",
+      "Thabiso Mokoena",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative",
+      "Notary Public"
+    ],
+    "signedAt": "2025-10-18T22:55:54.269686+00:00",
+    "certificateHash": "79e52e74-ee7d-42b0-8c54-29bee41b99ba"
+  },
+  "notarization": {
+    "notarizedBy": "KoreNet Notary Service",
+    "notarizedAt": "2025-10-18T22:55:54.269698+00:00",
+    "notaryPublic": "Kore Collective Notary",
+    "digitalSeal": "0883d971-ba4c-4bee-83fc-589d8e59392d",
+    "blockchainAnchor": "930f1976-2506-4367-8f15-e25cb4d3d5a2"
+  }
+}

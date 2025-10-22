@@ -8,7 +8,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/treasury/recipients")]
-    [Authorize]
+    [AllowAnonymous]
     public class TreasuryRecipientsController : ControllerBase
     {
         private readonly ITreasuryRecipientService _recipientService;

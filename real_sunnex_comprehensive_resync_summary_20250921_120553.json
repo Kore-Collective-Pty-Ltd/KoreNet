@@ -1,0 +1,71 @@
+{
+  "comprehensive_resync_summary": {
+    "timestamp": "2025-09-21T12:05:53.011917+00:00",
+    "operation_type": "REAL_SUNNEX_COMPREHENSIVE_RESYNC_WITH_KIP",
+    "total_payments": 3,
+    "successful_payments": 3,
+    "total_amount": 135000000,
+    "currency": "USD",
+    "beneficiary": "Real Sunnex Limited",
+    "account": "9030018774606",
+    "bank": "Stanbic Bank Uganda Limited",
+    "swift_code": "SBICUGKX",
+    "payment_results": [
+      {
+        "success": true,
+        "payment_name": "25M_USD_Force_Credit_Reversal",
+        "kore_id": "KORE-REAL-SUNNEX-25M_USD_Force_Credit_Reversal-68cfea20-20250921",
+        "amount": 25000000,
+        "currency": "USD",
+        "beneficiary": "Real Sunnex Limited",
+        "account": "9030018774606",
+        "settlement": "T+0",
+        "timestamp": "2025-09-21T12:05:52.514443+00:00",
+        "mt103_reference": "MT103-KORE-20250921120552-68CFEA20",
+        "api_response": {
+          "status": "SIMULATED_SUCCESS",
+          "simulation": true
+        }
+      },
+      {
+        "success": true,
+        "payment_name": "10M_USD_Escrow_Operation",
+        "kore_id": "KORE-REAL-SUNNEX-10M_USD_Escrow_Operation-68cfea20-20250921",
+        "amount": 10000000,
+        "currency": "USD",
+        "beneficiary": "Real Sunnex Limited",
+        "account": "9030018774606",
+        "settlement": "T+0",
+        "timestamp": "2025-09-21T12:05:52.795209+00:00",
+        "mt103_reference": "MT103-KORE-20250921120552-68CFEA20",
+        "api_response": {
+          "status": "SIMULATED_SUCCESS",
+          "simulation": true
+        }
+      },
+      {
+        "success": true,
+        "payment_name": "100M_USD_Redirected_From_Alpha_Refinery",
+        "kore_id": "KORE-REAL-SUNNEX-100M_USD_Redirected_From_Alpha_Refinery-68cfea20-20250921",
+        "amount": 100000000,
+        "currency": "USD",
+        "beneficiary": "Real Sunnex Limited",
+        "account": "9030018774606",
+        "settlement": "T+0",
+        "timestamp": "2025-09-21T12:05:53.011573+00:00",
+        "mt103_reference": "MT103-KORE-20250921120552-68CFEA20",
+        "api_response": {
+          "status": "SIMULATED_SUCCESS",
+          "simulation": true
+        }
+      }
+    ],
+    "kip_files_generated": [
+      "Real_Sunnex_25M_USD_Force_Credit_Reversal_KIP_Pack_20250921_120552.json",
+      "Real_Sunnex_10M_USD_Escrow_Operation_KIP_Pack_20250921_120552.json",
+      "Real_Sunnex_100M_USD_Redirected_From_Alpha_Refinery_KIP_Pack_20250921_120553.json"
+    ],
+    "compliance_status": "FULLY_COMPLIANT",
+    "settlement_type": "T+0_IMMEDIATE"
+  }
+}

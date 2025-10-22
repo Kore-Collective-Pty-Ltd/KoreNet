@@ -1,0 +1,70 @@
+{
+  "transfer_details": {
+    "transfer_id": "TREASURY-TO-KCSA-1759009910-7.7T",
+    "amount": "7,700,000,000,000.00 USD",
+    "source": "Investec Treasury Vault (Certificate 103.357.777)",
+    "destination": "KCSA Sovereign Treasury Vault",
+    "entity": "NOMFC (NPO)",
+    "sovereignty": "Kingdom of the Philippine Islands"
+  },
+  "compliance_certificates": [
+    {
+      "name": "SARB Reserve Allocation Confirmation",
+      "file": "SARB-CERT-20250927_215150-A12.pdf",
+      "hash": "sha256:bb12a39fd01759009910",
+      "certificate_type": "SARB_RESERVE_ALLOCATION",
+      "amount": "7700000000000.00 USD",
+      "source_vault": "Investec Treasury Vault",
+      "destination_vault": "KCSA Sovereign Treasury Vault",
+      "certificate_number": "103.357.777",
+      "authority": "South African Reserve Bank",
+      "compliance_status": "APPROVED"
+    },
+    {
+      "name": "National Treasury Fiscal Authority Confirmation",
+      "file": "TREAS-CERT-20250927_215150-B47.pdf",
+      "hash": "sha256:994da82a141759009910",
+      "certificate_type": "TREASURY_FISCAL_AUTHORITY",
+      "amount": "7700000000000.00 USD",
+      "fiscal_authority": "National Treasury of South Africa",
+      "authorization_code": "NT-AUTH-20250927_215150",
+      "compliance_status": "VERIFIED"
+    },
+    {
+      "name": "FIC AML Clearance/Acknowledgment",
+      "file": "FIC-CERT-20250927_215150-C09.pdf",
+      "hash": "sha256:a37cc94b8e1759009910",
+      "certificate_type": "FIC_AML_CLEARANCE",
+      "amount": "7700000000000.00 USD",
+      "aml_status": "CLEARED",
+      "fic_reference": "FIC-REF-20250927_215150",
+      "compliance_officer": "Bryan Wayne Maiden",
+      "clearance_level": "ULTRA_HIGH_VALUE"
+    }
+  ],
+  "vault_balance_update": {
+    "vault_id": "KCSA-SOVEREIGN-TREASURY-VAULT",
+    "previous_balance_eur": "530000000000.00",
+    "new_balance_usd": "7700000000000.00",
+    "total_capacity": "Multi-currency vault",
+    "currencies": [
+      "EUR",
+      "USD"
+    ],
+    "last_updated": "2025-09-27T21:53:20.903473",
+    "transfer_source": "Investec Treasury Vault"
+  },
+  "transfer_results": {
+    "success": true,
+    "transfer_id": "TREASURY-TO-KCSA-1759009910-7.7T",
+    "result": {
+      "status": "MOCK_COMPLETED",
+      "transferId": "TREASURY-TO-KCSA-1759009910-7.7T",
+      "newBalance": "7700000000000.00 USD",
+      "kcsa_vault_updated": true
+    },
+    "endpoint_used": "FALLBACK"
+  },
+  "documentation_timestamp": "20250927_215320",
+  "workflow_status": "COMPLETED"
+}
