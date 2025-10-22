@@ -23,7 +23,6 @@ builder.Services.AddScoped<IEnterpriseOrchestrationEngine, EnterpriseOrchestrati
 builder.Services.AddOpenTelemetry()
     .WithTracing(tracing => tracing
         .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
         .AddOtlpExporter());
 
 var app = builder.Build();
