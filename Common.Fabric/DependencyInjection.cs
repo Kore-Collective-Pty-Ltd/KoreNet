@@ -50,7 +50,6 @@ namespace Common.Fabric
             services.AddScoped<IUnifiedAuditTrailService, UnifiedAuditTrailService>();
             
             services.AddScoped<UniversalAIOrchestrationService>();
-            services.AddScoped<LickAuthenticationService>();
 
             return services;
         }
