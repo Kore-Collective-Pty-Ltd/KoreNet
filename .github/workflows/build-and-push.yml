@@ -515,7 +515,7 @@ jobs:
           fi
 
   deployment-summary:
-    needs: build-push-deploy
+    needs: [discover-and-set-matrix, build-push-deploy]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
@@ -528,7 +528,8 @@ jobs:
           SUMMARY_FILE=deployment_summary.txt
           echo "KoreNet Deployment Summary" > $SUMMARY_FILE
           echo "=========================" >> $SUMMARY_FILE
-          for SERVICE in ${{ fromJSON(needs.discover-and-set-matrix.outputs.matrix_json) }}; do
+          MATRIX_JSON='${{ needs.discover-and-set-matrix.outputs.matrix_json }}'
+          echo "$MATRIX_JSON" | jq -r '.[]' | while read SERVICE; do
             echo "- Service: $SERVICE, Version: 7.7.7" >> $SUMMARY_FILE
           done
           cat $SUMMARY_FILE
