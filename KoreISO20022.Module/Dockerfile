@@ -1,0 +1,21 @@
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+WORKDIR /app
+EXPOSE 8080
+EXPOSE 8081
+
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+COPY ["KoreISO20022.Module/KoreISO20022.Module.csproj", "KoreISO20022.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+RUN dotnet restore "KoreISO20022.Module/KoreISO20022.Module.csproj"
+COPY . .
+WORKDIR "/src/KoreISO20022.Module"
+RUN dotnet build "KoreISO20022.Module.csproj" -c Release -o /app/build
+
+FROM build AS publish
+RUN dotnet publish "KoreISO20022.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+ENTRYPOINT ["dotnet", "KoreISO20022.Module.dll"]
