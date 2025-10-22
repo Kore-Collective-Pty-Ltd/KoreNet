@@ -28,4 +28,7 @@
     <Protobuf Include="Protos\koretunnel.proto" GrpcServices="Server" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="Generated/**/*.cs" />
+  </ItemGroup>
 </Project>
