@@ -62,20 +62,23 @@ jobs:
             exit 0
           fi
           
-          # Check if all changes are documentation files
-          DOCS_ONLY=true
+          # Check if all changes are documentation or workflow files (no code changes)
+          SKIP_BUILD=true
           while IFS= read -r f; do
             [[ -n "$f" ]] || continue
-            # Skip if file is not a documentation file
-            if [[ ! "$f" =~ \.(md|txt|pdf|png|jpg|jpeg|gif|svg)$ ]] && [[ ! "$f" =~ ^docs/ ]] && [[ ! "$f" =~ ^bsuki_advanced_integration/ ]]; then
-              DOCS_ONLY=false
+            # Skip build if file is documentation, workflow, or CI config
+            if [[ ! "$f" =~ \.(md|txt|pdf|png|jpg|jpeg|gif|svg|yml|yaml)$ ]] && \
+               [[ ! "$f" =~ ^docs/ ]] && \
+               [[ ! "$f" =~ ^bsuki_advanced_integration/ ]] && \
+               [[ ! "$f" =~ ^\.github/ ]]; then
+              SKIP_BUILD=false
               break
             fi
           done <<< "${CHANGED}"
           
-          if [[ "$DOCS_ONLY" == "true" ]]; then
+          if [[ "$SKIP_BUILD" == "true" ]]; then
             echo "skip_build=true" >> $GITHUB_OUTPUT
-            echo "Only documentation files changed, skipping build/deploy steps"
+            echo "Only documentation/workflow files changed, skipping build/deploy steps"
           else
             echo "skip_build=false" >> $GITHUB_OUTPUT
           fi
