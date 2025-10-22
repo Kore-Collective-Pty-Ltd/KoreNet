@@ -49,13 +49,12 @@
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
     <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
-    <!-- Temporarily disabled due to build errors - these modules need fixes -->
-    <!-- <ProjectReference Include="../LICK.Module/LICK.Module.csproj" /> -->
-    <!-- <ProjectReference Include="../KoreSettlement.Module/KoreSettlement.Module.csproj" /> -->
-    <!-- <ProjectReference Include="../Stablecoin.Module/Stablecoin.Module.csproj" /> -->
-    <!-- <ProjectReference Include="../Morrison.Module/Morrison.Module.csproj" /> -->
-    <!-- <ProjectReference Include="../KoreVaultDAO.Module/KoreVaultDAO.Module.csproj" /> -->
-    <!-- <ProjectReference Include="../KoreTunnel.Module/KoreTunnel.Module.csproj" /> -->
+    <ProjectReference Include="../LICK.Module/LICK.Module.csproj" />
+    <ProjectReference Include="../KoreSettlement.Module/KoreSettlement.Module.csproj" />
+    <ProjectReference Include="../Stablecoin.Module/Stablecoin.Module.csproj" />
+    <ProjectReference Include="../Morrison.Module/Morrison.Module.csproj" />
+    <ProjectReference Include="../KoreVaultDAO.Module/KoreVaultDAO.Module.csproj" />
+    <ProjectReference Include="../KoreTunnel.Module/KoreTunnel.Module.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.9">
