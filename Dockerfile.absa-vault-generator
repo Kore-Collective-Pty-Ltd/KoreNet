@@ -16,16 +16,20 @@ RUN pip install --no-cache-dir \
     pillow \
     qrcode \
     requests \
-    python-dateutil
+    python-dateutil \
+    fastapi \
+    uvicorn[standard] \
+    pydantic
 
-# Copy the vault generator script
+# Copy the vault generator script and API wrapper
 COPY create_absa_sovereign_perpetual_vault_kore_collective.py ./
+COPY absa_vault_api.py ./
 
 # Create output directory
 RUN mkdir -p /app/output
 
-# Expose port for API (if we add FastAPI later)
+# Expose port for API
 EXPOSE 8000
 
-# Run the script
-CMD ["python", "create_absa_sovereign_perpetual_vault_kore_collective.py"]
+# Run the FastAPI service
+CMD ["uvicorn", "absa_vault_api:app", "--host", "0.0.0.0", "--port", "8000"]
