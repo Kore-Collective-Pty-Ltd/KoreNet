@@ -102,3 +102,13 @@ PRODUCTION_MT199_*.pdf
 *.tfstate
 *.tfstate.backup
 .terraform.lock.hcl
+
+# AKS Client Certificates - NEVER commit private keys!
+.aks-certificates/
+*.key
+*.crt
+*.csr
+*.p12
+*.pem
+*.pfx
+kubeconfig-*.yaml
