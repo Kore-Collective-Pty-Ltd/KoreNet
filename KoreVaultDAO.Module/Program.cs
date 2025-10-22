@@ -36,7 +36,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-// app.MapGrpcService<KoreVaultDAOGrpcService>();
+app.MapGrpcService<KoreVaultDAOGrpcService>();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreVaultDAO", version = "7.7.7" }));
 
