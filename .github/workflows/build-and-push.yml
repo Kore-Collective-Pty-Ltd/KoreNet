@@ -47,7 +47,41 @@ jobs:
         with:
           fetch-depth: 2
 
+      - name: Check if only documentation changed
+        id: docs-check
+        run: |
+          set -euo pipefail
+          if git rev-parse HEAD^ >/dev/null 2>&1; then
+            CHANGED="$(git diff --name-only HEAD^ HEAD || true)"
+          else
+            CHANGED=""
+          fi
+          
+          if [[ -z "${CHANGED}" ]]; then
+            echo "skip_build=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          
+          # Check if all changes are documentation files
+          DOCS_ONLY=true
+          while IFS= read -r f; do
+            [[ -n "$f" ]] || continue
+            # Skip if file is not a documentation file
+            if [[ ! "$f" =~ \.(md|txt|pdf|png|jpg|jpeg|gif|svg)$ ]] && [[ ! "$f" =~ ^docs/ ]] && [[ ! "$f" =~ ^bsuki_advanced_integration/ ]]; then
+              DOCS_ONLY=false
+              break
+            fi
+          done <<< "${CHANGED}"
+          
+          if [[ "$DOCS_ONLY" == "true" ]]; then
+            echo "skip_build=true" >> $GITHUB_OUTPUT
+            echo "Only documentation files changed, skipping build/deploy steps"
+          else
+            echo "skip_build=false" >> $GITHUB_OUTPUT
+          fi
+
       - name: Fail on unresolved merge conflict markers
+        if: steps.docs-check.outputs.skip_build == 'false'
         run: |
           set -euo pipefail
           if [[ "${{ github.event_name }}" == "pull_request" ]]; then
@@ -81,11 +115,13 @@ jobs:
           fi
 
       - name: Setup .NET
+        if: steps.docs-check.outputs.skip_build == 'false'
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '9.0.x'
 
       - name: Azure Login
+        if: steps.docs-check.outputs.skip_build == 'false'
         uses: azure/login@v2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
@@ -93,6 +129,7 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Login to Azure Container Registry
+        if: steps.docs-check.outputs.skip_build == 'false'
         uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
@@ -100,12 +137,14 @@ jobs:
           password: ${{ secrets.ACR_PASSWORD }}
 
       - name: Set container version
+        if: steps.docs-check.outputs.skip_build == 'false'
         id: chart-version
         run: |
           VERSION="7.7.7"
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
       - name: Build Docker Image
+        if: steps.docs-check.outputs.skip_build == 'false'
         run: |
           SERVICE=${{ matrix.service }}
           VERSION=${{ steps.chart-version.outputs.version }}
@@ -350,18 +389,22 @@ jobs:
             vuln-${{ matrix.service }}.json
 
       - name: Setup kubectl
+        if: steps.docs-check.outputs.skip_build == 'false'
         uses: azure/setup-kubectl@v3
 
       - name: Set up Helm
+        if: steps.docs-check.outputs.skip_build == 'false'
         uses: azure/setup-helm@v3
         with:
           version: '3.12.0'
 
       - name: Get AKS credentials
+        if: steps.docs-check.outputs.skip_build == 'false'
         run: |
           az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
 
       - name: Check chart type and skip library charts
+        if: steps.docs-check.outputs.skip_build == 'false'
         id: chart-check
         run: |
           RELEASE=${{ matrix.service }}
@@ -384,7 +427,7 @@ jobs:
           fi
 
       - name: Clean up existing resources
-        if: steps.chart-check.outputs.skip_deployment == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && steps.chart-check.outputs.skip_deployment == 'false'
         run: |
           NAMESPACE=korenet
           RELEASE=${{ matrix.service }}
@@ -408,7 +451,7 @@ jobs:
           kubectl get ingress --namespace $NAMESPACE | grep $RELEASE || echo "No conflicting ingress found"
 
       - name: Build Helm Dependencies
-        if: steps.chart-check.outputs.skip_deployment == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && steps.chart-check.outputs.skip_deployment == 'false'
         run: |
           NAMESPACE=korenet
           RELEASE=${{ matrix.service }}
@@ -429,7 +472,7 @@ jobs:
           fi
 
       - name: Helm Upgrade/Install
-        if: steps.chart-check.outputs.skip_deployment == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && steps.chart-check.outputs.skip_deployment == 'false'
         run: |
           NAMESPACE=korenet
           RELEASE=${{ matrix.service }}
