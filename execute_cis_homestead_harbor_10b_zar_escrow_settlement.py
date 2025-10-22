@@ -214,7 +214,7 @@ def extend_escrow_to_beneficiary():
     try:
         logger.info("Executing escrow extension...")
         response = requests.post(
-            f"{API_BASE_URL}/escrow/extend",
+            f"{API_BASE_URL}/escrow/orchestrate",
             json=escrow_payload,
             headers=headers,
             timeout=120,
@@ -307,7 +307,7 @@ def move_funds_to_escrow(escrow_data):
     try:
         logger.info("Executing fund movement to escrow...")
         response = requests.post(
-            f"{API_BASE_URL}/escrow/fund",
+            f"{API_BASE_URL}/escrow/orchestrate",
             json=fund_payload,
             headers=headers,
             timeout=120,
