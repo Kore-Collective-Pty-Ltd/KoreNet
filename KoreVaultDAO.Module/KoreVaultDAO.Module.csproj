@@ -33,4 +33,7 @@
     <Protobuf Include="Protos\asset_tokenization.proto" GrpcServices="Server" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="Generated/**/*.cs" />
+  </ItemGroup>
 </Project>
