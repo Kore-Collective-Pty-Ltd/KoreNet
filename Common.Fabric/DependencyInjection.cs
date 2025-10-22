@@ -48,6 +48,9 @@ namespace Common.Fabric
             services.AddScoped<IUtxoAccountReconciliationService, UtxoAccountReconciliationService>();
             services.AddScoped<IDualLayerValidatorService, DualLayerValidatorService>();
             services.AddScoped<IUnifiedAuditTrailService, UnifiedAuditTrailService>();
+            
+            services.AddScoped<UniversalAIOrchestrationService>();
+            services.AddScoped<LickAuthenticationService>();
 
             return services;
         }
