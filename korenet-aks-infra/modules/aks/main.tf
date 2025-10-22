@@ -1,21 +1,20 @@
 resource "azurerm_kubernetes_cluster" "aks" {
-  name                = "${var.aks_name}-${var.environment}"
+  name                = var.aks_name
   location            = var.location
   resource_group_name = var.resource_group_name
   dns_prefix          = "korenet-${var.environment}"
-  kubernetes_version  = "1.28" # Use latest stable version
+  kubernetes_version  = "1.28"
   sku_tier            = var.aks_sku_tier
 
   default_node_pool {
-    name                 = "systempool"
-    vm_size              = var.node_pools.systempool.vm_size
-    node_count           = var.node_pools.systempool.node_count
-    availability_zones   = var.node_pools.systempool.zones
-    vnet_subnet_id       = var.aks_subnet_id
-    enable_auto_scaling  = false
-    os_disk_size_gb      = 50
-    type                 = "VirtualMachineScaleSets"
-    node_labels          = var.node_pools.systempool.labels
+    name               = "systempool"
+    vm_size            = var.node_pools.systempool.vm_size
+    node_count         = var.node_pools.systempool.node_count
+    zones              = var.node_pools.systempool.zones
+    vnet_subnet_id     = var.aks_subnet_id
+    os_disk_size_gb    = 50
+    type               = "VirtualMachineScaleSets"
+    node_labels        = var.node_pools.systempool.labels
   }
 
   identity {
@@ -32,7 +31,9 @@ resource "azurerm_kubernetes_cluster" "aks" {
     log_analytics_workspace_id = azurerm_log_analytics_workspace.aks.id
   }
 
-  api_server_authorized_ip_ranges = var.admin_authorized_ip_ranges
+  api_server_access_profile {
+    authorized_ip_ranges = var.admin_authorized_ip_ranges
+  }
 
   network_profile {
     network_plugin    = "azure"
@@ -61,9 +62,8 @@ resource "azurerm_kubernetes_cluster_node_pool" "node_pools" {
   kubernetes_cluster_id = azurerm_kubernetes_cluster.aks.id
   vm_size               = each.value.vm_size
   node_count            = each.value.node_count
-  availability_zones    = each.value.zones
+  zones                 = each.value.zones
   vnet_subnet_id        = var.aks_subnet_id
-  enable_auto_scaling   = false
   os_disk_size_gb       = 100
   mode                  = "User"
   node_labels           = each.value.labels
@@ -77,7 +77,7 @@ resource "azurerm_kubernetes_cluster_node_pool" "node_pools" {
 }
 
 resource "azurerm_log_analytics_workspace" "aks" {
-  name                = "logs-${var.aks_name}-${var.environment}"
+  name                = "logs-${var.aks_name}"
   location            = var.location
   resource_group_name = var.resource_group_name
   sku                 = "PerGB2018"

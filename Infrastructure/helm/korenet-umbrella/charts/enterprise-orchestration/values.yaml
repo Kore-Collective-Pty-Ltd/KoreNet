@@ -1,8 +1,8 @@
 enabled: true
-replicaCount: 1
+replicaCount: 3
 
 image:
-  repository: korenetsacr.azurecr.io/enterprise-orchestration
+  repository: korenetsacr.azurecr.io/korenet/enterprise-orchestration
   tag: "7.7.7"
   pullPolicy: Always
 
@@ -19,18 +19,18 @@ ingress:
   enabled: true
   className: nginx
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
   hosts:
-    - host: enterprise-orchestration.korenet.cloud
+    - host: orchestration.korenet.cloud
       paths:
         - path: /
           pathType: Prefix
   tls:
     - secretName: korenetcloud
       hosts:
-        - enterprise-orchestration.korenet.cloud
+        - orchestration.korenet.cloud
 
 env:
   - name: ASPNETCORE_ENVIRONMENT
@@ -39,6 +39,36 @@ env:
     value: "Military"
   - name: CATEGORY
     value: "orchestration"
+  - name: AI_ENABLED
+    value: "true"
+  - name: ML_ENABLED
+    value: "true"
+  - name: NVIDIA_AI_FOUNDRY_ENABLED
+    value: "true"
+  - name: SYMBOLIC_AI_ENABLED
+    value: "true"
+  - name: KOREPULSE_INTEGRATION
+    value: "true"
+  - name: KOREID_INTEGRATION
+    value: "true"
+  - name: KOREROUTER_INTEGRATION
+    value: "true"
+  - name: KOREBRIDGE_INTEGRATION
+    value: "true"
+  - name: ESCROW_INTEGRATION
+    value: "true"
+  - name: SMARTCONTRACTS_INTEGRATION
+    value: "true"
+  - name: KOREPASSPORT_INTEGRATION
+    value: "true"
+  - name: KORENOW_INTEGRATION
+    value: "true"
+  - name: CROSS_MODULE_INTEGRATION
+    value: "true"
+  - name: MILITARY_GRADE_VALIDATION
+    value: "true"
+  - name: QUANTUM_RESISTANT
+    value: "true"
   - name: SENTINEL_ENABLED
     value: "true"
   - name: SNIFFSNIFF_ENABLED
@@ -57,11 +87,15 @@ env:
     value: "true"
   - name: NVIDIA_FOUNDRY_PROJECT
     value: "nvidia"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+  - name: BRIDGE_MODE
+    value: "production"
 
 resources:
   limits:
-    cpu: 1000m
-    memory: 1Gi
+    cpu: 2000m
+    memory: 4Gi
   requests:
-    cpu: 100m
-    memory: 256Mi
+    cpu: 1000m
+    memory: 2Gi
