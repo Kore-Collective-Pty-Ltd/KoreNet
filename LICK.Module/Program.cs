@@ -36,7 +36,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<LICKGrpcService>();
+// app.MapGrpcService<LICKGrpcService>();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "LICK", version = "7.7.7" }));
 

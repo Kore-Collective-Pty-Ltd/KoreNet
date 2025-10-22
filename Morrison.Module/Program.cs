@@ -36,7 +36,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<MorrisonGrpcService>();
+// app.MapGrpcService<MorrisonGrpcService>();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "Morrison", version = "7.7.7" }));
 
