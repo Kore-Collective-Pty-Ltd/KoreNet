@@ -10,9 +10,9 @@ Components:
 - BridgeRelayMonitor: Monitors health and performance of bridge relay nodes
 """
 
-from .txid_uetr_mapper import TXIDUETRMapper
-from .json_iso_mapper import JSONToISO20022Mapper
 from .bridge_relay_monitor import BridgeRelayMonitor
+from .json_iso_mapper import JSONToISO20022Mapper
+from .txid_uetr_mapper import TXIDUETRMapper
 
-__all__ = ['TXIDUETRMapper', 'JSONToISO20022Mapper', 'BridgeRelayMonitor']
-__version__ = '1.0.0'
+__all__ = ["TXIDUETRMapper", "JSONToISO20022Mapper", "BridgeRelayMonitor"]
+__version__ = "1.0.0"
