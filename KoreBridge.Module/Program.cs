@@ -86,6 +86,11 @@ builder.Services.AddScoped<IKoreBridgeService, KoreBridgeService>();
 builder.Services.AddScoped<IBlockchainAnchoringService, BlockchainAnchoringService>();
 builder.Services.AddScoped<ICrossChainOrchestrationService, CrossChainOrchestrationService>();
 
+Common.Fabric.DependencyInjection.AddCommonFabric(builder.Services, builder.Configuration);
+builder.Services.AddHostedService<BitcoinFiatBridgeRelayService>();
+builder.Services.AddScoped<IBitcoinFiatBridgeRelayService>(sp => 
+    sp.GetServices<IHostedService>().OfType<BitcoinFiatBridgeRelayService>().First());
+
 var rabbitMqHost = builder.Configuration["MessageBus:RabbitMQ:Host"] ?? "rabbitmq.korenet.svc.cluster.local";
 var rabbitMqPort = builder.Configuration.GetValue<int>("MessageBus:RabbitMQ:Port", 5672);
 builder.Services.AddSingleton<Common.Fabric.Messaging.IMessageBus>(sp =>
