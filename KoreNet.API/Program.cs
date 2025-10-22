@@ -1,7 +1,7 @@
 using KoreNet.API.Services;
 using Fabric.Data.Repositories;
 using Common.Fabric.Payments;
-using LICK.Module.Services;
+// using LICK.Module.Services; // Excluded - module not available
 using KoreNet.API.Handlers;
 using Common.Fabric.ULL;
 using Common.Fabric;
