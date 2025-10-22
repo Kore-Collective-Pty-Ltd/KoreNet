@@ -50,6 +50,16 @@ namespace Common.Fabric
             services.AddScoped<IUnifiedAuditTrailService, UnifiedAuditTrailService>();
             
             services.AddScoped<UniversalAIOrchestrationService>();
+            
+            services.AddScoped<ISentinelPersonaService, SentinelPersonaService>();
+            services.AddScoped<ISniffSniffService, SniffSniffService>();
+            services.AddScoped<IHummingbirdService, HummingbirdService>();
+            services.AddScoped<IKoreAIService, KoreAIService>();
+            services.AddScoped<IDevinAIService, DevinAIService>();
+            services.AddScoped<IMicrosoftFabricService, MicrosoftFabricService>();
+            services.AddScoped<IAzureEventGridService, AzureEventGridService>();
+            services.AddScoped<ISignalRService, SignalRService>();
+            services.AddScoped<INvidiaAIFoundryService, NvidiaAIFoundryService>();
 
             return services;
         }
