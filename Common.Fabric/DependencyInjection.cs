@@ -17,7 +17,7 @@ namespace Common.Fabric
         public static IServiceCollection AddCommonFabric(this IServiceCollection services, IConfiguration config)
         {
             services.AddScoped<IEncryptionService, EncryptionService>();
-            services.AddScoped<ILICKKeyService, LICKKeyService>();
+            services.AddScoped<ILickKeyService, LickKeyService>();
 
             services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
             services.AddScoped<IRegulatoryComplianceService, RegulatoryComplianceService>();
@@ -43,6 +43,14 @@ namespace Common.Fabric
             services.AddScoped<IUniversalPaymentGatewayService, UniversalPaymentGatewayService>();
             services.AddScoped<IUniversalPaymentReconcilerService, UniversalPaymentReconcilerService>();
             services.AddScoped<IEscrowSmartContractService, EscrowSmartContractService>();
+
+            services.AddScoped<IIso20022MessageMapper, Iso20022MessageMapper>();
+            services.AddScoped<IUtxoAccountReconciliationService, UtxoAccountReconciliationService>();
+            services.AddScoped<IDualLayerValidatorService, DualLayerValidatorService>();
+            services.AddScoped<IUnifiedAuditTrailService, UnifiedAuditTrailService>();
+            
+            services.AddScoped<UniversalAIOrchestrationService>();
+            services.AddScoped<LickAuthenticationService>();
 
             return services;
         }

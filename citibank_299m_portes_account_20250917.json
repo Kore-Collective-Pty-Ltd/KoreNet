@@ -1,0 +1,118 @@
+{
+  "beneficiaries": [
+    {
+      "transaction_id": "CITIBANK-299M-PORTES-ACCOUNT-20250917020640",
+      "uetr": "619A31C9-44A3-47D3-9421-18E68BFA5153",
+      "beneficiary_name": "CITIBANK PORTES ACCOUNT",
+      "account_number": "3200709000",
+      "amount": 299000000.00,
+      "currency": "USD",
+      "bank_name": "CITIBANK NA",
+      "swift": "CITIUS33XXX",
+      "kore_id": "KORE-CITIBANK-299M-PORTES-20250917",
+      "trn": "TRN-CITIBANK-299M-PORTES-20250917",
+      "reference": "CITIBANK 299M USD PAYMENT TO CITIBANK PORTES ACCOUNT",
+      "address": "New York, NY, USA"
+    }
+  ],
+  "status": "COMPLETED_SUCCESS",
+  "settlement_mode": "T+0_IMMEDIATE",
+  "execution_timestamp": "2025-09-17T02:06:40.000000+00:00Z",
+  "vault_id": "citibank-portes-account-299m-vault-001",
+  "vault_source": "CITIBANK_PORTES_VAULT",
+  "vault_information": {
+    "vault_id": "citibank-portes-account-299m-vault-001",
+    "vault_local_bank_id": "CITIUS33XXX003",
+    "vault_aba_routing": "021000089",
+    "vault_swift_code": "CITIUS33XXX",
+    "vault_branch_code": "003",
+    "bank_name": "Citibank NA",
+    "certificate_type": "PORTES_VAULT",
+    "status": "ACTIVE",
+    "balance_before": "USD 600,000,000.00",
+    "balance_after": "USD 301,000,000.00",
+    "balance_hash": "citibank_balance_hash_portes_299m_20250917",
+    "certificate_reference": "CITIBANK-CERT-PORTES-299M",
+    "certificate_hash": "cert_hash_citibank_portes_299m"
+  },
+  "settlement_details": {
+    "ledger_area": "PORTES_ACCOUNT",
+    "bank_system": "CITIBANK_CORE_BANKING",
+    "location_code": "CITIUS33XXX003",
+    "internal_reference": "CITIBANK-INT-PORTES-299M",
+    "settlement_reference": "SETT-PORTES-299M",
+    "correspondent_bank": "FEDERAL_RESERVE_BANK",
+    "correspondent_swift": "FRNYUS33XXX",
+    "clearing_reference": "CLR-PORTES-299M",
+    "bank_trace_id": "CITIBANK-TRACE-PORTES-299M"
+  },
+  "ledger_information": {
+    "last_entry_hash": "ledger_hash_citibank_portes_299m_entry_5",
+    "verification_status": "VERIFIED",
+    "entries_count": "5",
+    "verification_timestamp": "2025-09-17T02:06:40.000000+00:00Z",
+    "anchor_hash": "anchor_hash_citibank_portes_299m"
+  },
+  "compliance_information": {
+    "aml_reference": "AML-REF-CITIBANK-PORTES-299M",
+    "kyc_certificate_id": "KYC-CERT-CITIBANK-PORTES-299M",
+    "sanctions_reference": "SANC-CITIBANK-PORTES-299M",
+    "compliance_officer": "General Benjii",
+    "approval_timestamp": "2025-09-17T02:06:40.000000+00:00Z",
+    "certificate_hash": "compliance_hash_citibank_portes_299m"
+  },
+  "blockchain_anchoring": {
+    "anchor_hash": "blockchain_anchor_citibank_portes_299m_20250917",
+    "transaction_hash": "tx_hash_citibank_portes_299m",
+    "verification_code": "VER-CITI-PORTES-299M"
+  },
+  "lloyds_wrap_information": {
+    "policy_number": "LLOYDS-CITIBANK-PORTES-299M",
+    "secure_code": "SEC-CITI-PORTES-299M",
+    "policy_type": "PORTES_TRANSFER_WRAP",
+    "status": "ACTIVE",
+    "verification_code": "VER-CITI-PORTES-299M"
+  },
+  "receiving_bank_tracking": {
+    "receiving_bank_name": "Citibank NA",
+    "receiving_bank_swift": "CITIUS33XXX",
+    "receiving_bank_local_id": "CITIUS33XXX003",
+    "receiving_account_number": "3200709000",
+    "receiving_account_name": "CITIBANK PORTES ACCOUNT",
+    "correspondent_chain": [
+      {
+        "bank_name": "Federal Reserve Bank",
+        "swift_code": "FRNYUS33XXX",
+        "role": "correspondent_bank"
+      }
+    ],
+    "fund_location": {
+      "current_ledger": "PORTES_ACCOUNT_LEDGER",
+      "ledger_area": "CITIBANK_PORTES",
+      "fund_status": "SETTLED_AND_AVAILABLE"
+    }
+  },
+  "artifacts": {
+    "mt103": "SWIFT MT103 message for Citibank 299M USD payment to Portes Account",
+    "pacs008": "PACS.008 ISO 20022 message for Citibank Portes Account transfer",
+    "pacs002_ack": "PACS.002 acknowledgment for Citibank Portes Account transfer",
+    "mt910_credit_advice": "MT910 credit advice for Citibank Portes Account",
+    "vault_certificates": "Citibank Portes vault certificate",
+    "notifications_table": "System notifications for Citibank 299M USD Portes Account transfer",
+    "ledgers_originator": "Originator ledger entries with hashes for Citibank transfer",
+    "ledgers_receiver": "Citibank receiver ledger entries with verification hashes",
+    "compliance_aml_kyc": "AML/KYC compliance documentation for Citibank Portes Account",
+    "release_codes": "Release codes and approval documentation",
+    "deposit_slip": "Citibank deposit slip for Portes Account",
+    "payment_confirmation": "Payment confirmation for Citibank 299M USD Portes Account",
+    "deep_ledger_traces_L3_L5": "Deep ledger traces L3-L5 for Citibank transfer",
+    "hummingbird_sniff_traces_L1_L6": "Hummingbird and SniffSniff traces L1-L6",
+    "downstream_trace": "Downstream trace analysis for Citibank transfer",
+    "lloyds_wrap": "Lloyd's wrap policy copy for Citibank transfer",
+    "notarisation_lick_benji_bw": "Digital notarisation by LICK + Benjii for Citibank",
+    "korechain_ull_anchor": "KoreChain ULL blockchain anchor for Citibank transfer"
+  },
+  "ull_sync": "SYNCHRONIZED",
+  "investec_excluded": false,
+  "beneficiary_count": 1
+}

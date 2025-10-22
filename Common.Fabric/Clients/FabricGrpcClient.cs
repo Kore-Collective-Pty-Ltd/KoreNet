@@ -1,4 +1,5 @@
 using System;
+using System.Net.Http;
 using System.Threading.Tasks;
 using Grpc.Net.Client;
 
@@ -12,7 +13,23 @@ namespace Common.Fabric.Clients
         public FabricGrpcClient(string address)
         {
             _address = address;
-            _channel = GrpcChannel.ForAddress(address);
+            
+            var httpHandler = new SocketsHttpHandler
+            {
+                PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5),
+                KeepAlivePingDelay = TimeSpan.FromSeconds(30),
+                KeepAlivePingTimeout = TimeSpan.FromSeconds(10),
+                EnableMultipleHttp2Connections = true,
+                ConnectTimeout = TimeSpan.FromSeconds(10)
+            };
+            
+            _channel = GrpcChannel.ForAddress(address, new GrpcChannelOptions
+            {
+                HttpHandler = httpHandler,
+                MaxReceiveMessageSize = 50 * 1024 * 1024,
+                MaxSendMessageSize = 50 * 1024 * 1024,
+                ThrowOperationCanceledOnCancellation = true
+            });
         }
 
         public async Task<bool> NotifyDeploymentAsync(string deploymentId, string status, long timestamp, string source)

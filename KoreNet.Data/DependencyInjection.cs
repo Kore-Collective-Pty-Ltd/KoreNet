@@ -22,7 +22,6 @@ namespace KoreNet.Data
                 var channel = GrpcChannel.ForAddress(fabricEndpoint, new GrpcChannelOptions
                 {
                     HttpHandler = httpHandler,
-                    HttpVersion = System.Net.HttpVersion.Version20,
                     ThrowOperationCanceledOnCancellation = true
                 });
                 return new FabricDataClient(channel);
