@@ -8,7 +8,7 @@
 **Operation Type**: Dissolution Rollback - Asset Reclamation  
 **Execution Date**: October 20, 2025  
 **Execution Timestamp**: 2025-10-20T13:08:42.278001+00:00  
-**Total Amount Reclaimed**: USD $700,528,000,000.00  
+**Total Amount Reclaimed**: USD $221,008,000,000.00  
 **Authentication Method**: Universal LICK HMAC-SHA256  
 **Overall Status**: ✅ ALL RECLAMATIONS SUCCESSFUL  
 
@@ -20,7 +20,7 @@ This document provides comprehensive evidence and documentation for the complete
 
 ### Total Reclamation Overview
 - **Number of Transactions Rolled Back**: 2
-- **Total USD Amount Reclaimed**: $700,528,000,000.00
+- **Total USD Amount Reclaimed**: $221,008,000,000.00
 - **Authentication**: Universal LICK Digital Signatures
 - **Master Vault Sync**: ✅ Complete
 - **ULL Broadcast**: ✅ Complete to All Systems
@@ -110,14 +110,14 @@ This document provides comprehensive evidence and documentation for the complete
 
 ---
 
-## ROLLBACK TRANSACTION 2: 480B DISSOLUTION
+## ROLLBACK TRANSACTION 2: 480M DISSOLUTION
 
 ### Original Transaction Details
 | Field | Value |
 |-------|-------|
-| **Original KoreID** | KORE-DISSOLUTION-480B-USD |
+| **Original KoreID** | KORE-DISSOLUTION-480M-USD |
 | **Original Transfer ID** | 5faf59c5-539f-45e7-8985-4eaac49ac643 |
-| **Original Amount** | USD $480,000,000,000.00 |
+| **Original Amount** | USD $480,000,000.00 |
 | **Original Currency** | USD |
 | **Original Source** | KoreNet Master Vault |
 | **Original Beneficiary** | DISSOLUTION BENEFICIARY |
@@ -127,10 +127,10 @@ This document provides comprehensive evidence and documentation for the complete
 |-------|-------|
 | **Rollback KoreID** | KORE-ROLLBACK-20251020-EFA92346 |
 | **Rollback Transfer ID** | 3d7d4298-cff7-4cf0-a214-8c6bc83f7a8a |
-| **Rollback Amount** | USD $480,000,000,000.00 |
+| **Rollback Amount** | USD $480,000,000.00 |
 | **Reclamation Target** | KoreNet Master Vault |
 | **Rollback Type** | LICK Dissolution Rollback |
-| **Reference** | Asset Reclamation - 480B Dissolution Rollback |
+| **Reference** | Asset Reclamation - 480M Dissolution Rollback |
 
 ### Universal LICK Authentication
 | Component | Value |
@@ -145,13 +145,13 @@ This document provides comprehensive evidence and documentation for the complete
 
 #### Step 1: Reverse Original Debit ✅
 - **Target**: DISSOLUTION BENEFICIARY
-- **Amount**: USD $480,000,000,000.00
+- **Amount**: USD $480,000,000.00
 - **Status**: REVERSED
 - **Effect**: Original debit entry completely reversed
 
 #### Step 2: Credit Reclamation Target ✅
 - **Target**: KoreNet Master Vault
-- **Amount**: USD $480,000,000,000.00
+- **Amount**: USD $480,000,000.00
 - **Status**: CREDITED
 - **Effect**: Full amount returned to master vault
 
@@ -183,7 +183,7 @@ This document provides comprehensive evidence and documentation for the complete
 - **Status**: COMPLETE
 
 ### Reclamation Confirmation - Transaction 2
-- **Reclaimed Amount**: USD $480,000,000,000.00
+- **Reclaimed Amount**: USD $480,000,000.00
 - **Reclamation Target**: KoreNet Master Vault
 - **Original Transaction Effect**: REVERSED AS IF IT NEVER HAPPENED
 - **Documentation**: COMPLETE WITH FULL PAPERWORK
