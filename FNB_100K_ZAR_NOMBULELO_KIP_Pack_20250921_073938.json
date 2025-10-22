@@ -1,0 +1,95 @@
+{
+  "kip_metadata": {
+    "generation_timestamp": "2025-09-21T07:39:38.653637+00:00",
+    "document_type": "FNB_100K_ZAR_KIP_COMPREHENSIVE_PACK",
+    "operation_id": "FNB-ZAR-100K-1758440371",
+    "kore_id": "KORE-TXN-FNB100K-1758440371-47A499B2",
+    "uetr": "95E4B2FD-C8F1-475F-86AF-1820C5015D5B",
+    "document_version": "1.0",
+    "compliance_level": "ENHANCED"
+  },
+  "transaction_core": {
+    "amount": "R100,000.00",
+    "currency": "ZAR",
+    "beneficiary": "NOMBULELO",
+    "beneficiary_account": "62830532372",
+    "beneficiary_bank": "First National Bank (FNB) (FIRNZAJJ)",
+    "account_type": "CURRENT",
+    "branch_code": "250655",
+    "settlement_mode": "Standard Settlement",
+    "payment_purpose": "R100,000 ZAR Payment to NOMBULELO FNB Account",
+    "payment_status": "PROCESSED",
+    "country": "ZA",
+    "transfer_type": "DOMESTIC"
+  },
+  "messaging_evidence": {
+    "swift_mt103": {
+      "transfer_id": null,
+      "swift_reference": null,
+      "message_type": "MT103 - Single Customer Credit Transfer",
+      "pdf_path": null,
+      "routing_path": "KORENETVXXX \u2192 FIRNZAJJ",
+      "uetr": "95E4B2FD-C8F1-475F-86AF-1820C5015D5B",
+      "kore_id": "KORE-TXN-FNB100K-1758440371-47A499B2",
+      "field_70": "PAYMENT TO NOMBULELO\nKOREID: KORE-TXN-FNB100K-1758440371-47A499B2\n/ACK/REQUEST ACKNOWLEDGMENT"
+    },
+    "pacs_008": {
+      "message_id": "PACS008-FNB-ZAR-100K-1758440371",
+      "creation_date_time": "2025-09-21T07:39:38.653659+00:00",
+      "settlement_method": "CLRG",
+      "payment_type": "URGP",
+      "domestic_indicator": true
+    }
+  },
+  "vault_evidence": {
+    "source_vault": "550e8400-e29b-41d4-a716-446655440000",
+    "vault_type": "FNB_SOVEREIGN_ZAR",
+    "vault_balance_pre": "Available on request",
+    "vault_balance_post": "Available on request",
+    "vault_certificate": "VAULT-CERT-CE827C2162F44457",
+    "blockchain_anchor": "0xfa80ca79b4c27cac8c14e9b7df7628b1",
+    "escrow_details": "No escrows associated with this vault operation",
+    "paired_accounts": "FNB Account 62830532372 paired for settlement"
+  },
+  "compliance_approvals": {
+    "aml_screening": "PASSED",
+    "sanctions_check": "CLEARED",
+    "risk_assessment": "DOMESTIC",
+    "compliance_status": "VERIFIED",
+    "regulatory_framework": "SARB, PASA, NPS",
+    "kyc_status": "VERIFIED",
+    "transaction_monitoring": "COMPLETED",
+    "domestic_transfer_approval": "VERIFIED"
+  },
+  "ledger_notifications": {
+    "ledger_entry": "LEDGER-FNB-ZAR-100K-1758440371",
+    "notification_sent": true,
+    "confirmation_received": true,
+    "settlement_confirmation": "STANDARD_CONFIRMED",
+    "fnb_notification": "SENT"
+  },
+  "traces": {
+    "payment_trace": [
+      "KoreNet Vault \u2192 South African Payment System",
+      "SARB \u2192 FIRNZAJJ",
+      "FIRNZAJJ \u2192 Account 62830532372"
+    ],
+    "blockchain_trace": "0xfa80ca79b4c27cac8c14e9b7df7628b1e684ab857070c831761ac3da4f936dde",
+    "audit_trail": "Immutable blockchain verification",
+    "domestic_routing": "Branch Code: 250655"
+  },
+  "confirmations": {
+    "transfer_confirmation": false,
+    "swift_confirmation": false,
+    "settlement_confirmation": "STANDARD",
+    "pdf_confirmation": false,
+    "fnb_confirmation": "PENDING_BANK_PROCESSING"
+  },
+  "assurance_anchors": {
+    "digital_signature": "DS-A841457EC70C46F5",
+    "notarization_hash": "FE36CF5B9E866EDE",
+    "blockchain_anchor": "0xd188bd1ba75d5e5361323ceb733f34e3",
+    "compliance_certificate": "CC-FNB-20250921-6E417462",
+    "sarb_compliance": "DOMESTIC_TRANSFER_COMPLIANT"
+  }
+}

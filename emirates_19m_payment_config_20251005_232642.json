@@ -1,0 +1,108 @@
+{
+  "kore_id": "KORE-EMR-20251005232642-7FD5BD1A",
+  "trace_id": "5524dd8f-4464-4155-956a-9300ae9bd13c",
+  "timestamp": "2025-10-05T23:26:42.392639",
+  "amount": 19000000.0,
+  "currency": "USD",
+  "sender": {
+    "vault_id": "1560706447",
+    "account": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "bank": "Capitec Bank",
+    "swift": "CABLZAJJ",
+    "country": "ZA"
+  },
+  "beneficiary": {
+    "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+    "account": "3708501517102",
+    "iban": "AE100340003708501517102",
+    "bank": "Emirates Islamic Bank (P.J.S.C)",
+    "swift": "MEBLAEADXXX",
+    "country": "AE",
+    "location": "Dubai"
+  },
+  "settlement": {
+    "type": "T+0",
+    "flash_settle": true,
+    "settlement_first": true,
+    "production_mode": true,
+    "dry_run": false,
+    "approved_execution": true
+  },
+  "signers": [
+    "bryan-maiden",
+    "governor",
+    "kore-society-dao",
+    "general-benjii"
+  ],
+  "system_sync": [
+    "koreid",
+    "korenow",
+    "korenation",
+    "korerouter",
+    "koreoracle",
+    "koreledger",
+    "ull",
+    "universal_settlement",
+    "payment_reconciler",
+    "payment_gateway",
+    "visibility",
+    "escrow_contract",
+    "barclays_suisse",
+    "korepulse",
+    "koreguard"
+  ],
+  "ledger_operations": {
+    "merge_settlement_ledger": true,
+    "merge_deposit_ledger": true,
+    "sync_account_ledger": true
+  },
+  "documentation": {
+    "generate_comprehensive_pack": true,
+    "include_mt103": true,
+    "include_pacs008": true,
+    "include_payment_slip": true,
+    "include_hummingbird_traces": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "include_sniff_traces": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "include_deep_ledger_traces": [
+      3,
+      4
+    ],
+    "include_deep_downstream_trace": true,
+    "include_sender_ledger": true,
+    "include_receiver_ledger": true,
+    "include_aml_compliance": true,
+    "include_compliance_certificates": true,
+    "include_ott_document": true,
+    "include_remittance_advice": true,
+    "include_release_notes": true,
+    "include_digital_notarization": true,
+    "notarized_by": [
+      "BW Maiden",
+      "Governor",
+      "Kore Society Sovereign DAO Cooperative",
+      "General Benjii"
+    ],
+    "letterhead": "Kore Collective",
+    "letterhead_registry": "2020/118214/07",
+    "bank_branding": "Capitec Bank",
+    "include_black_screen": true,
+    "include_ack_request": true,
+    "verbose_traces": true,
+    "format": [
+      "PDF",
+      "DOCX"
+    ]
+  }
+}

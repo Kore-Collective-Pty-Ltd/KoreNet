@@ -540,7 +540,7 @@ class ComprehensiveCardResyncProduction:
                 "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-BW",
                 "amount": 1000000,
                 "currency": "ZAR",
-                "targetAccount": "63153136273"
+                "targetAccount": "63143136273"
             }
             
             headers = self.get_lick_headers(bw_pairing_request)
@@ -1202,7 +1202,7 @@ class ComprehensiveCardResyncProduction:
                 {"account_number": "1560706447", "bank": "Capitec Business"},
                 {"account_number": "GB13TRWI23080192461400", "bank": "Wise UK"},
                 {"account_number": "BE29TRWI23080192461401", "bank": "Wise Belgium - SARAH"},
-                {"account_number": "63153136273", "bank": "FNB - BW MAIDEN"},
+                {"account_number": "63143136273", "bank": "FNB - BW MAIDEN"},
                 {"account_number": "62424051332", "bank": "FNB - E JOUBERT"}
             ]
             

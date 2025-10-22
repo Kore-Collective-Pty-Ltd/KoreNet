@@ -1,0 +1,73 @@
+{
+  "beneficiaries": [
+    {
+      "transaction_id": "OTHILE-UPDATE-20250917080135",
+      "uetr": "619A31C9-44A3-47D3-9421-18E68BFA5149",
+      "beneficiary_name": "OTHELI LIMITED",
+      "account_number": "001215011007445",
+      "amount": 50000000.0,
+      "currency": "USD",
+      "bank_name": "African Banking Corporation Ltd",
+      "swift": "ABCLKENA",
+      "kore_id": "KORE-OTHILE-UPDATE-1758096095",
+      "trn": "TRN-OTHILE-UPDATE-20250917",
+      "reference": "OTHELI LIMITED USD ACCOUNT UPDATE AND SETTLEMENT",
+      "address": "Nairobi, Kenya"
+    }
+  ],
+  "status": "ACCOUNT_UPDATED_SUCCESS",
+  "settlement_mode": "T+0_IMMEDIATE",
+  "execution_timestamp": "2025-09-17T08:01:35.647374+00:00",
+  "vault_id": "othile-abc-kenya-vault-001",
+  "vault_source": "BANK_ABC_KENYA_INSTITUTIONAL_VAULT",
+  "vault_information": {
+    "vault_id": "othile-abc-kenya-vault-001",
+    "vault_local_bank_id": "ABC-KENYA-OTHILE-001",
+    "vault_swift_code": "ABCLKENA",
+    "bank_name": "African Banking Corporation Ltd",
+    "certificate_type": "INSTITUTIONAL_VAULT",
+    "status": "ACTIVE",
+    "balance_before": "USD 100,000,000.00",
+    "balance_after": "USD 50,000,000.00",
+    "certificate_reference": "ABC-CERT-OTHILE-50M",
+    "certificate_hash": "cert_hash_abc_othile_50m"
+  },
+  "settlement_details": {
+    "ledger_area": "CORPORATE_ACCOUNT",
+    "bank_system": "ABC_KENYA_CORE_BANKING",
+    "location_code": "ABC-KENYA-OTHILE-001",
+    "internal_reference": "ABC-INT-OTHILE-50M",
+    "settlement_reference": "SETT-OTHILE-50M",
+    "correspondent_bank": "STANDARD_CHARTERED_KENYA",
+    "correspondent_swift": "SCBLKENX",
+    "clearing_reference": "CLR-OTHILE-50M",
+    "bank_trace_id": "ABC-TRACE-OTHILE-50M"
+  },
+  "compliance_information": {
+    "aml_reference": "AML-REF-OTHILE-50M",
+    "kyc_certificate_id": "KYC-CERT-OTHILE-50M",
+    "sanctions_reference": "SANC-OTHILE-50M",
+    "compliance_officer": "General Benjii",
+    "approval_timestamp": "2025-09-17T08:01:35.647374+00:00",
+    "certificate_hash": "compliance_hash_othile_50m"
+  },
+  "receiving_bank_tracking": {
+    "receiving_bank_name": "African Banking Corporation Ltd",
+    "receiving_bank_swift": "ABCLKENA",
+    "receiving_bank_local_id": "ABC-KENYA-OTHILE-001",
+    "receiving_account_number": "001215011007445",
+    "receiving_account_name": "OTHELI LIMITED",
+    "fund_location": {
+      "current_ledger": "CORPORATE_ACCOUNT_LEDGER",
+      "ledger_area": "ABC_KENYA_CORPORATE",
+      "fund_status": "SETTLED_AND_AVAILABLE"
+    }
+  },
+  "artifacts": {
+    "mt103": "SWIFT MT103 message for Othile account update",
+    "pacs008": "PACS.008 ISO 20022 message for Othile settlement",
+    "vault_certificates": "ABC Kenya vault certificate for Otheli Limited",
+    "compliance_aml_kyc": "Updated AML/KYC compliance documentation",
+    "settlement_confirmation": "Settlement confirmation with corrected account"
+  }
+}

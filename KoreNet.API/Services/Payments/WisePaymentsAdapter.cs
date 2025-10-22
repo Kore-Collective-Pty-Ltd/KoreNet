@@ -23,14 +23,21 @@ namespace KoreNet.API.Services.Payments
         {
             if (request.Method == PaymentMethod.WiseGbp)
             {
-                var wiseReq = new KoreNet.API.Models.WiseBeneficiaryRequest
+                // var wiseReq = new KoreNet.API.Models.WiseBeneficiaryRequest
+                var wiseReq = new WiseBusinessTransferRequest
                 {
                     Amount = (decimal)request.Amount,
                     Currency = request.Currency,
                     Reference = request.Description ?? "Wise GBP transfer"
                 };
 
-                var res = await _wiseBusinessService.TransferToBeneficiaryAsync(wiseReq, ct);
+                var wiseBeneficiaryReq = new WiseBeneficiaryRequest
+                {
+                    Amount = wiseReq.Amount,
+                    Currency = wiseReq.Currency,
+                    Reference = wiseReq.Reference
+                };
+                var res = await _wiseBusinessService.TransferToBeneficiaryAsync(wiseBeneficiaryReq, ct);
                 if (res.Success)
                 {
                     return new PaymentResult(true, res.TransferId ?? string.Empty, "Wise GBP transfer initiated", "Wise", res.TransferId);
