@@ -5,6 +5,7 @@ EXPOSE 80 443 50051
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 COPY . .
+WORKDIR /src/Common.Fabric
 RUN dotnet restore "Common.Fabric.csproj"
 RUN dotnet build "Common.Fabric.csproj" -c Release -o /app/build
 
