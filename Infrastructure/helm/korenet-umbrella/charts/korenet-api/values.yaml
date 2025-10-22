@@ -174,9 +174,9 @@ env:
     value: "flash-20250830-230121"
 
   - name: GrpcServices__FabricData
-    value: "http://fabric-data.korenet.svc.cluster.local:50051"
+    value: "http://fabric-data.default.svc.cluster.local:50051"
   - name: MessageBus__Host
-    value: "rabbitmq.korenet.svc.cluster.local"
+    value: "rabbitmq.default.svc.cluster.local"
   - name: MessageBus__Port
     value: "5672"
   - name: PolicyEngine__Enabled

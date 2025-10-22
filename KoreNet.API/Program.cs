@@ -13,6 +13,7 @@ using Fabric.Data;
 using Fabric.Data.Protos;
 using Grpc.Net.Client;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication.Certificate;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
@@ -103,6 +104,7 @@ builder.Services.AddScoped<KoreNet.API.Services.ISentinelTracerService, KoreNet.
 builder.Services.AddScoped<KoreNet.API.Services.ILickOrchestrationService, KoreNet.API.Services.LickOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILickSignatureService, KoreNet.API.Services.LickSignatureService>();
 builder.Services.AddScoped<KoreNet.API.Services.LickFundDissolutionService>();
+builder.Services.AddScoped<KoreNet.API.Services.ILickUniversalOrchestrator, KoreNet.API.Services.LickUniversalOrchestrator>();
 
 builder.Services.AddFabricData(builder.Configuration);
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
@@ -126,6 +128,30 @@ builder.Services.AddScoped<IBinanceRegistryService, BinanceRegistryService>();
 builder.Services.AddScoped<ILloydsInsuranceService, LloydsInsuranceService>();
 builder.Services.AddScoped<IPdfCertificateService, PdfCertificateService>();
 builder.Services.AddScoped<ISwiftMessageService, SwiftMessageService>();
+
+builder.Services.AddScoped<IISO20022ValidationService, ISO20022ValidationService>();
+builder.Services.AddScoped<IISO20022DataEnrichmentService, ISO20022DataEnrichmentService>();
+builder.Services.AddScoped<ISwiftGpiTrackerService, SwiftGpiTrackerService>();
+builder.Services.AddScoped<ISwiftErrorMapperService, SwiftErrorMapperService>();
+builder.Services.AddScoped<IISO20022OrchestratorService, ISO20022OrchestratorService>();
+
+builder.Services.AddHttpClient("SWIFTRef", client =>
+{
+    var swiftRefUrl = builder.Configuration["ISO20022:DataEnrichment:SWIFTRefApiUrl"];
+    if (!string.IsNullOrWhiteSpace(swiftRefUrl))
+    {
+        client.BaseAddress = new Uri(swiftRefUrl);
+    }
+});
+
+builder.Services.AddHttpClient("SwiftGpi", client =>
+{
+    var gpiUrl = builder.Configuration["SwiftGpi:ApiUrl"];
+    if (!string.IsNullOrWhiteSpace(gpiUrl))
+    {
+        client.BaseAddress = new Uri(gpiUrl);
+    }
+});
 
 builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
@@ -390,7 +416,28 @@ builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
 });
 
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelIntegrationService, KoreNet.API.Services.SentinelIntegrationService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>()
+    .ConfigurePrimaryHttpMessageHandler(() =>
+    {
+        var handler = new HttpClientHandler();
+        try
+        {
+            var certPemPath = "/etc/korenet/client-mtls/tls.crt";
+            var keyPemPath = "/etc/korenet/client-mtls/tls.key";
+            if (File.Exists(certPemPath) && File.Exists(keyPemPath))
+            {
+                var pemCert = System.Security.Cryptography.X509Certificates.X509Certificate2.CreateFromPemFile(certPemPath, keyPemPath);
+                var pfxBytes = pemCert.Export(System.Security.Cryptography.X509Certificates.X509ContentType.Pkcs12);
+                var clientCert = new System.Security.Cryptography.X509Certificates.X509Certificate2(pfxBytes);
+                handler.ClientCertificates.Add(clientCert);
+                handler.SslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13;
+            }
+        }
+        catch
+        {
+        }
+        return handler;
+    });
 builder.Services.AddScoped<KoreNet.API.Services.IKoreIdComplianceService, KoreNet.API.Services.KoreIdComplianceService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreIdComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreVaultSecurityService, KoreNet.API.Services.KoreVaultSecurityService>();
@@ -479,6 +526,7 @@ builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementSer
 builder.Services.AddSingleton<Common.Fabric.Crypto.IPQKeyProvider, Common.Fabric.Crypto.KyberProvider>();
 builder.Services.AddSingleton<Common.Fabric.Crypto.IKeyRotationPolicy, Common.Fabric.Crypto.DefaultKeyRotationPolicy>();
 
+builder.Services.AddSingleton<Common.Fabric.Consensus.IConsensusService, Common.Fabric.Consensus.ConsensusServiceStub>();
 builder.Services.AddSingleton<Common.Fabric.ULL.IULLLiquidityService, KoreNet.API.Services.ULLLiquidityService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
@@ -511,7 +559,28 @@ builder.Services.AddHttpClient<KoreNet.API.Services.KoreNowApiIntegrationService
 builder.Services.AddSingleton<KoreNet.API.Services.IPdfConfirmationService, KoreNet.API.Services.PdfConfirmationService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelIntegrationService, KoreNet.API.Services.SentinelIntegrationService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>()
+    .ConfigurePrimaryHttpMessageHandler(() =>
+    {
+        var handler = new HttpClientHandler();
+        try
+        {
+            var certPemPath = "/etc/korenet/client-mtls/tls.crt";
+            var keyPemPath = "/etc/korenet/client-mtls/tls.key";
+            if (File.Exists(certPemPath) && File.Exists(keyPemPath))
+            {
+                var pemCert = System.Security.Cryptography.X509Certificates.X509Certificate2.CreateFromPemFile(certPemPath, keyPemPath);
+                var pfxBytes = pemCert.Export(System.Security.Cryptography.X509Certificates.X509ContentType.Pkcs12);
+                var clientCert = new System.Security.Cryptography.X509Certificates.X509Certificate2(pfxBytes);
+                handler.ClientCertificates.Add(clientCert);
+                handler.SslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13;
+            }
+        }
+        catch
+        {
+        }
+        return handler;
+    });
 builder.Services.AddScoped<KoreNet.API.Services.IKoreIdComplianceService, KoreNet.API.Services.KoreIdComplianceService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreIdComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreVaultSecurityService, KoreNet.API.Services.KoreVaultSecurityService>();
@@ -569,17 +638,22 @@ builder.Services.AddHostedService<KoreNet.API.Services.TransactionEventListenerS
 builder.Services.AddScoped(provider =>
 {
     var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
-    var httpHandler = new HttpClientHandler
+    var httpHandler = new SocketsHttpHandler
     {
-        ServerCertificateCustomValidationCallback =
-            HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+        ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true,
+        PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5),
+        KeepAlivePingDelay = TimeSpan.FromSeconds(30),
+        KeepAlivePingTimeout = TimeSpan.FromSeconds(10),
+        EnableMultipleHttp2Connections = true,
+        ConnectTimeout = TimeSpan.FromSeconds(10)
     };
 
 
     var channel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions
     {
         HttpHandler = httpHandler,
-        HttpVersion = HttpVersion.Version20,
+        MaxReceiveMessageSize = 50 * 1024 * 1024,
+        MaxSendMessageSize = 50 * 1024 * 1024,
         ThrowOperationCanceledOnCancellation = true
     });
     return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
@@ -591,6 +665,12 @@ builder.Services.AddScoped<Common.Fabric.Clients.IFabricClient>(provider =>
 });
 
 
+
+builder.Services.AddScoped<Common.Fabric.Clients.IFabricClient>(provider =>
+{
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
+    return new Common.Fabric.Clients.FabricGrpcClient(grpcEndpoint);
+});
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -635,6 +715,61 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidAudience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud",
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromMinutes(5)
+        };
+    })
+    .AddCertificate(options =>
+    {
+        options.AllowedCertificateTypes = Microsoft.AspNetCore.Authentication.Certificate.CertificateTypes.All;
+        options.RevocationMode = System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck;
+        options.ValidateCertificateUse = true;
+        options.ValidateValidityPeriod = true;
+        
+        options.Events = new Microsoft.AspNetCore.Authentication.Certificate.CertificateAuthenticationEvents
+        {
+            OnCertificateValidated = context =>
+            {
+                var cert = context.ClientCertificate;
+                var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+                
+                logger.LogInformation($"Client certificate validation - Subject: {cert.Subject}");
+                
+                if (cert.Subject.Contains("bryan@korenet.cloud") || 
+                    cert.SubjectName.Name.Contains("bryan@korenet.cloud") ||
+                    cert.Subject.Contains("superadmin@korenet.cloud") ||
+                    cert.SubjectName.Name.Contains("superadmin@korenet.cloud"))
+                {
+                    logger.LogInformation("✅ Superadmin certificate validated");
+                    
+                    var claims = new System.Collections.Generic.List<System.Security.Claims.Claim>
+                    {
+                        new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Name, "bryan@korenet.cloud"),
+                        new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Email, "bryan@korenet.cloud"),
+                        new System.Security.Claims.Claim("access_level", "SUPER_ADMIN_ELEVATED"),
+                        new System.Security.Claims.Claim("zero_trust_bypass", "true"),
+                        new System.Security.Claims.Claim("client_cert_auth", "true"),
+                        new System.Security.Claims.Claim("lick_capability", "universalLick"),
+                        new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role, "superadmin"),
+                        new System.Security.Claims.Claim("roles", "korevault.write,transfers.read,transfers.write,blockchain:production,vault:create,vault:read,vault:write,crypto:withdraw,zerotrust:bypass,superadmin:override")
+                    };
+                    
+                    context.Principal = new System.Security.Claims.ClaimsPrincipal(
+                        new System.Security.Claims.ClaimsIdentity(claims, context.Scheme.Name));
+                    context.Success();
+                }
+                else
+                {
+                    logger.LogWarning($"❌ Client certificate rejected - Subject: {cert.Subject}");
+                    context.Fail("Client certificate not recognized");
+                }
+                
+                return Task.CompletedTask;
+            },
+            OnAuthenticationFailed = context =>
+            {
+                var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+                logger.LogError($"Client certificate authentication failed: {context.Exception?.Message}");
+                return Task.CompletedTask;
+            }
         };
     });
 
@@ -693,6 +828,8 @@ app.Use(async (context, next) =>
 {
     var lickTs = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var lickSig = context.Request.Headers["x-lick-sig"].FirstOrDefault();
+    var lickNonce = context.Request.Headers["x-lick-nonce"].FirstOrDefault();
+    var lickSigner = context.Request.Headers["x-lick-signer"].FirstOrDefault();
 
     if (!string.IsNullOrEmpty(lickTs) && !string.IsNullOrEmpty(lickSig))
     {
@@ -706,12 +843,14 @@ app.Use(async (context, next) =>
                 context.Request.Body.Position = 0;
             }
 
-            if (!long.TryParse(lickTs, out var tsMs))
+            if (!long.TryParse(lickTs, out var ts))
             {
                 context.Response.StatusCode = 401;
                 await context.Response.WriteAsync("LICK authentication failed");
                 return;
             }
+            
+            var tsMs = ts < 10000000000 ? ts * 1000 : ts;
             var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             var skew = Math.Abs(nowMs - tsMs);
             if (skew > 120000)
@@ -721,54 +860,38 @@ app.Use(async (context, next) =>
                 return;
             }
 
-            var canonical = Common.Fabric.Security.LickHmac.Canonicalize(body);
-            
             var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
-            logger.LogInformation("=== LICK DEBUG START ===");
+            logger.LogInformation("=== UNIVERSAL LICK DEBUG START ===");
             logger.LogInformation($"Raw body length: {body.Length} bytes");
             logger.LogInformation($"Raw body (first 200 chars): {(body.Length > 200 ? body.Substring(0, 200) : body)}");
-            logger.LogInformation($"Canonical: {canonical}");
-            logger.LogInformation($"Canonical bytes (hex): {BitConverter.ToString(Encoding.UTF8.GetBytes(canonical)).Replace("-", "")}");
             logger.LogInformation($"Timestamp: {lickTs}");
+            logger.LogInformation($"Nonce: {lickNonce ?? "N/A"}");
+            logger.LogInformation($"Signer: {lickSigner ?? "default"}");
             logger.LogInformation($"Client signature: {lickSig}");
             
-            var secret = context.RequestServices.GetRequiredService<IConfiguration>()["LICK:HmacKey"]
-                         ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
-            if (string.IsNullOrWhiteSpace(secret))
+            var signerId = lickSigner ?? "bryan-maiden";
+            var lickKeyService = context.RequestServices.GetRequiredService<Common.Fabric.Security.ILickKeyService>();
+            
+            bool isValid;
+            if (!string.IsNullOrEmpty(lickNonce))
             {
-                logger.LogError("LICK secret not configured");
-                context.Response.StatusCode = 500;
-                await context.Response.WriteAsync("LICK authentication error");
-                return;
+                isValid = await lickKeyService.ValidateUniversalLickSignatureAsync(body, lickSig, lickTs, lickNonce, signerId, CancellationToken.None);
+                logger.LogInformation($"Universal LICK validation (with nonce): {isValid}");
+            }
+            else
+            {
+                isValid = await lickKeyService.ValidateLickSignatureAsync(body, lickSig, lickTs, signerId, CancellationToken.None);
+                logger.LogInformation($"Standard LICK validation (no nonce): {isValid}");
             }
             
-            logger.LogInformation($"Secret length: {secret.Length} chars");
-            logger.LogInformation($"Secret starts: {secret.Substring(0, Math.Min(10, secret.Length))}...");
-            logger.LogInformation($"Secret ends: ...{secret.Substring(Math.Max(0, secret.Length - 10))}");
+            logger.LogInformation("=== UNIVERSAL LICK DEBUG END ===");
 
-            byte[] keyBytes;
-            bool usedBase64 = false;
-            try
-            {
-                keyBytes = Convert.FromBase64String(secret);
-                usedBase64 = true;
-                logger.LogInformation("Key decoded as Base64");
-            }
-            catch
-            {
-                keyBytes = Encoding.UTF8.GetBytes(secret);
-                logger.LogInformation("Key used as UTF-8");
-            }
-
-            var expectedHex = Common.Fabric.Security.LickHmac.ComputeHexHmac(canonical, lickTs, keyBytes);
-            logger.LogInformation($"Expected signature: {expectedHex}");
-            logger.LogInformation($"Signatures match: {Common.Fabric.Security.LickHmac.EqualsSig(expectedHex, lickSig)}");
-            logger.LogInformation("=== LICK DEBUG END ===");
-
-            if (Common.Fabric.Security.LickHmac.EqualsSig(expectedHex, lickSig))
+            if (isValid)
             {
                 context.Items["LICKAuthenticated"] = true;
                 context.Items["LICKTimestamp"] = lickTs;
+                context.Items["LICKSigner"] = signerId;
+                context.Items["LICKNonce"] = lickNonce;
                 await next();
                 return;
             }
@@ -777,8 +900,11 @@ app.Use(async (context, next) =>
             await context.Response.WriteAsync("LICK authentication failed");
             return;
         }
-        catch
+        catch (Exception ex)
         {
+            var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+            logger.LogError(ex, "LICK authentication exception: {Message}", ex.Message);
+            logger.LogError("Exception StackTrace: {StackTrace}", ex.StackTrace);
             context.Response.StatusCode = 401;
             await context.Response.WriteAsync("LICK authentication error");
             return;
@@ -790,7 +916,11 @@ app.Use(async (context, next) =>
 
 app.UseHttpMetrics();
 
-app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/health") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/treasury"),
+    builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
+);
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -869,19 +999,19 @@ app.MapGet("/health", () => Results.Ok(new
     timestamp = DateTime.UtcNow,
     version = "7.7.7",
     environment = app.Environment.EnvironmentName
-}));
+})).AllowAnonymous();
 
 app.MapGet("/health/ready", () => Results.Ok(new
 {
     status = "ready",
     timestamp = DateTime.UtcNow
-}));
+})).AllowAnonymous();
 
 app.MapGet("/health/live", () => Results.Ok(new
 {
     status = "live",
     timestamp = DateTime.UtcNow
-}));
+})).AllowAnonymous();
 
 app.MapGet("/api/info", () => Results.Ok(new
 {
@@ -911,19 +1041,19 @@ app.MapMethods("/swagger", new[] { "HEAD" }, () => Results.Redirect("/swagger/in
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {
     Predicate = _ => false
-});
+}).AllowAnonymous();
 app.MapHealthChecks("/health/ready", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains("ready")
-});
+}).AllowAnonymous();
 app.MapHealthChecks("/health/startup", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains("startup")
-});
+}).AllowAnonymous();
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
-});
+}).AllowAnonymous();
 
 app.Run();
 

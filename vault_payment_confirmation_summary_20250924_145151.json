@@ -1,0 +1,139 @@
+{
+  "generation_timestamp": "2025-09-24T14:51:51.425022",
+  "generated_files": {
+    "uganda_vault_certificate": "Uganda_RealSunnex_Stanbic_20250924_145151.pdf",
+    "fnb_liquidity_certificate": "FNB_Liquidity_R100k_20250924_145151.pdf",
+    "master_covering_letter": "Master_Covering_Letter_20250924_145151.pdf"
+  },
+  "vault_pacs008_data": {
+    "messageHeader": {
+      "messageId": "PACS008-20250924145151",
+      "creationDateTime": "2025-09-24T14:51:51.343933",
+      "numberOfTransactions": 1,
+      "settlementMethod": "CLRG",
+      "clearingSystem": "RTGS"
+    },
+    "creditTransferInfo": {
+      "paymentId": {
+        "instructionId": "24092501/01140001-9786-0a1b-03e8-000103f65b4a",
+        "endToEndId": "ABA925E3-B91D-C64A-5F77-2A785FCD921A"
+      },
+      "interbankSettlementAmount": {
+        "currency": "EUR",
+        "amount": "160000000.00"
+      },
+      "interbankSettlementDate": "2025-09-24",
+      "debtorAgent": {
+        "financialInstitutionId": {
+          "bicfi": "SASFZAJJ"
+        }
+      },
+      "creditorAgent": {
+        "financialInstitutionId": {
+          "bicfi": "SBICUGKX"
+        }
+      },
+      "debtor": {
+        "name": "KoreNet Vault Infrastructure",
+        "postalAddress": {
+          "country": "ZA"
+        }
+      },
+      "creditor": {
+        "name": "Stanbic Uganda",
+        "postalAddress": {
+          "country": "UG"
+        }
+      },
+      "creditorAccount": {
+        "id": {
+          "other": "9030018774606"
+        }
+      },
+      "remittanceInformation": {
+        "unstructured": "KoreID: 24092501/01140001-9786-0a1b-03e8-000103f65b4a, UETR: ABA925E3-B91D-C64A-5F77-2A785FCD921A, Vault Operation"
+      }
+    },
+    "processingStatus": {
+      "status": "COMPLETED",
+      "transactionId": "TXN-20250924-C4798086",
+      "routingPath": "KoreNet Primary Settlement Node",
+      "processingTime": "T+0 Settlement",
+      "requiredApprovals": 2
+    },
+    "complianceInfo": {
+      "koreid": "24092501/01140001-9786-0a1b-03e8-000103f65b4a",
+      "amlScreening": "PASSED",
+      "kycVerification": "PASSED",
+      "sanctionsCheck": "PASSED",
+      "riskAssessment": "INSTITUTIONAL",
+      "auditTrail": "COMPLETE"
+    }
+  },
+  "fnb_pacs008_data": {
+    "messageHeader": {
+      "messageId": "PACS008-20250924145151",
+      "creationDateTime": "2025-09-24T14:51:51.387937",
+      "numberOfTransactions": 1,
+      "settlementMethod": "CLRG",
+      "clearingSystem": "RTGS"
+    },
+    "creditTransferInfo": {
+      "paymentId": {
+        "instructionId": "24092502/01140001-7106-0a1b-03e8-0001025d624a",
+        "endToEndId": "A3207530-B90D-69B5-65E8-32AA25E32A6F"
+      },
+      "interbankSettlementAmount": {
+        "currency": "ZAR",
+        "amount": "100000.00"
+      },
+      "interbankSettlementDate": "2025-09-24",
+      "debtorAgent": {
+        "financialInstitutionId": {
+          "bicfi": "SASFZAJJ"
+        }
+      },
+      "creditorAgent": {
+        "financialInstitutionId": {
+          "bicfi": "FIRNZAJJ"
+        }
+      },
+      "debtor": {
+        "name": "Pilanehurst Asset Managers",
+        "postalAddress": {
+          "country": "ZA"
+        }
+      },
+      "creditor": {
+        "name": "BW Maiden",
+        "postalAddress": {
+          "country": "ZA"
+        }
+      },
+      "creditorAccount": {
+        "id": {
+          "other": "FNB-MAIDEN-ACCOUNT"
+        }
+      },
+      "remittanceInformation": {
+        "unstructured": "KoreID: 24092502/01140001-7106-0a1b-03e8-0001025d624a, UETR: A3207530-B90D-69B5-65E8-32AA25E32A6F, Vault Operation"
+      }
+    },
+    "processingStatus": {
+      "status": "COMPLETED",
+      "transactionId": "TXN-20250924-1E21F40E",
+      "routingPath": "KoreNet Primary Settlement Node",
+      "processingTime": "T+0 Settlement",
+      "requiredApprovals": 2
+    },
+    "complianceInfo": {
+      "koreid": "24092502/01140001-7106-0a1b-03e8-0001025d624a",
+      "amlScreening": "PASSED",
+      "kycVerification": "PASSED",
+      "sanctionsCheck": "PASSED",
+      "riskAssessment": "INSTITUTIONAL",
+      "auditTrail": "COMPLETE"
+    }
+  },
+  "total_files": 3
+}

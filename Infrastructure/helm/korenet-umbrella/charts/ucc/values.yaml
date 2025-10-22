@@ -1,15 +1,19 @@
+enabled: true
+replicaCount: 1
+
 image:
   repository: korenetsacr.azurecr.io/ucc
   tag: "7.7.7"
   pullPolicy: Always
 
-replicaCount: 2
-
 service:
   type: ClusterIP
-  port: 80
-  grpcPort: 50051
-  signalrPort: 8080
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
 
 ingress:
   enabled: true
@@ -17,9 +21,7 @@ ingress:
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/enable-grpc: "true"
   hosts:
     - host: ucc.korenet.cloud
       paths:
@@ -30,20 +32,36 @@ ingress:
       hosts:
         - ucc.korenet.cloud
 
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ORCHESTRATION_LEVEL
+    value: "Military"
+  - name: CATEGORY
+    value: "financial"
+  - name: SENTINEL_ENABLED
+    value: "true"
+  - name: SNIFFSNIFF_ENABLED
+    value: "true"
+  - name: HUMMINGBIRD_ENABLED
+    value: "true"
+  - name: KOREAI_ENABLED
+    value: "true"
+  - name: DEVINAI_ENABLED
+    value: "true"
+  - name: MICROSOFT_FABRIC_ENABLED
+    value: "true"
+  - name: EVENTGRID_ENABLED
+    value: "true"
+  - name: SIGNALR_ENABLED
+    value: "true"
+  - name: NVIDIA_FOUNDRY_PROJECT
+    value: "nvidia"
+
 resources:
   limits:
-    cpu: 2000m
-    memory: 2Gi
+    cpu: 1000m
+    memory: 1Gi
   requests:
-    cpu: 200m
+    cpu: 100m
     memory: 256Mi
-
-autoscaling:
-  enabled: true
-  minReplicas: 2
-  maxReplicas: 10
-  targetCPUUtilizationPercentage: 75
-
-env:
-  ASPNETCORE_ENVIRONMENT: "Production"
-  ASPNETCORE_URLS: "http://+:80;http://+:50051;http://+:8080"
