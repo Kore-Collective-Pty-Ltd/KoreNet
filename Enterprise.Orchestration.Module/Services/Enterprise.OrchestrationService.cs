@@ -22,7 +22,7 @@ public class EnterpriseOrchestrationService : IEnterpriseOrchestrationService
 
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
-        await _structuredLogger.LogAsync("Enterprise.Orchestration.ProcessAsync", new { request.Operation }, LogLevel.Information);
+        await _structuredLogger.LogInformationAsync("Enterprise.Orchestration.ProcessAsync", new { request.Operation });
         
         try
         {
