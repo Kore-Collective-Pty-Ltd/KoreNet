@@ -85,7 +85,7 @@ spec:
   tls:
   - hosts:
     - verify.korenet.cloud
-    secretName: wildcard-korenet-cloud
+    secretName: korenetcloud-wildcard
   rules:
   - host: verify.korenet.cloud
     http:
