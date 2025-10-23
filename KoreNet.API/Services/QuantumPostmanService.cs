@@ -156,9 +156,9 @@ namespace KoreNet.API.Services
             {
                 TransactionId = request.TransactionId,
                 IsCompliant = overallCompliance,
-                JurisdictionResults = jurisdictionResults,
+                JurisdictionResults = jurisdictionResults.ToDictionary(j => j.Jurisdiction, j => (object)j),
                 ComplianceScore = jurisdictionResults.Average(j => j.ComplianceScore),
-                Timestamp = DateTime.UtcNow.ToString("O")
+                Timestamp = DateTime.UtcNow
             };
         }
 
