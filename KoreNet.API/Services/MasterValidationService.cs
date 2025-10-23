@@ -37,7 +37,7 @@ namespace KoreNet.API.Services
                 Jurisdiction = jurisdiction,
                 Timestamp = DateTime.UtcNow,
                 IsCompliant = true,
-                Checks = new List<ComplianceCheck>()
+                Checks = new List<Models.ComplianceCheck>()
             };
 
             result.Checks.Add(new Models.ComplianceCheck
