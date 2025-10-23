@@ -7,26 +7,31 @@ using System.Threading.Tasks;
 using Fabric.Data.Protos;
 using Grpc.Core;
 using Fabric.Data.Data.Models;
+using Fabric.Data.Data;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Services;
+using Microsoft.EntityFrameworkCore;
 
 namespace Fabric.Data.Services
 {
     public class CardOperationsGrpcService : CardOperations.CardOperationsBase
     {
+        private readonly FabricDbContext _dbContext;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<CardOperationsGrpcService> _logger;
         private readonly IKoreIdService _koreIdService;
 
         public CardOperationsGrpcService(
+            FabricDbContext dbContext,
             IEncryptionService encryption,
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
             ILogger<CardOperationsGrpcService> logger = null)
         {
+            _dbContext = dbContext;
             _encryption = encryption;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
@@ -104,6 +109,9 @@ namespace Fabric.Data.Services
                     AuditTrail = $"Card ****{cardLast4} paired with vault {request.VaultId} as {(request.PrimaryFundingSource ? "primary" : "secondary")} funding source"
                 };
 
+                _dbContext.CardRecords.Add(cardRecord);
+                _dbContext.CardVaultPairings.Add(pairingRecord);
+                await _dbContext.SaveChangesAsync();
 
                 await _auditTrail.LogAsync("PairCardWithVault", new
                 {
@@ -143,11 +151,38 @@ namespace Fabric.Data.Services
                 var cardNumberHash = HashCardNumber(request.CardNumber);
                 var cardLast4 = GetCardLast4(request.CardNumber);
 
+                var cardRecord = await _dbContext.CardRecords
+                    .FirstOrDefaultAsync(c => c.CardNumberHash == cardNumberHash);
+
+                if (cardRecord == null)
+                {
+                    return new DissolveCardVaultLinkResponse
+                    {
+                        Success = false,
+                        Error = $"Card ****{cardLast4} not found in database"
+                    };
+                }
+
+                var pairings = await _dbContext.CardVaultPairings
+                    .Where(p => p.CardId == cardRecord.Id && p.VaultId == request.VaultId)
+                    .ToListAsync();
+
+                if (pairings.Any())
+                {
+                    _dbContext.CardVaultPairings.RemoveRange(pairings);
+                    cardRecord.VaultId = null;
+                    cardRecord.IsPrimaryFunding = false;
+                    cardRecord.LastModified = DateTime.UtcNow;
+                    cardRecord.AuditTrail += $"\n{DateTime.UtcNow:O}: Unlinked from vault {request.VaultId}. Reason: {request.Reason}";
+                    await _dbContext.SaveChangesAsync();
+                }
 
                 await _auditTrail.LogAsync("DissolveCardVaultLink", new
                 {
+                    cardId = cardRecord.Id,
                     cardLast4,
                     vaultId = request.VaultId,
+                    pairingsRemoved = pairings.Count,
                     reason = request.Reason,
                     auditTags = request.AuditTags,
                     idempotencyKey = request.IdempotencyKey
@@ -156,7 +191,7 @@ namespace Fabric.Data.Services
                 return new DissolveCardVaultLinkResponse
                 {
                     Success = true,
-                    Message = $"Card ****{cardLast4} successfully unlinked from vault {request.VaultId}"
+                    Message = $"Card ****{cardLast4} successfully unlinked from vault {request.VaultId} ({pairings.Count} pairing(s) removed)"
                 };
             }
             catch (Exception ex)
@@ -237,7 +272,24 @@ namespace Fabric.Data.Services
                 var blockchainAnchorHash = await _encryption.GenerateHashAsync(anchorData);
                 transaction.BlockchainAnchorHash = blockchainAnchorHash;
 
+                var cardRecord = await _dbContext.CardRecords
+                    .FirstOrDefaultAsync(c => c.CardNumberHash == cardNumberHash);
 
+                if (cardRecord != null)
+                {
+                    transaction.CardId = cardRecord.Id;
+                    
+                    if (!request.DryRun && request.SettlementImmediate)
+                    {
+                        cardRecord.Balance += request.Amount;
+                        cardRecord.AvailableBalance += request.Amount;
+                        cardRecord.LastModified = DateTime.UtcNow;
+                        cardRecord.AuditTrail += $"\n{DateTime.UtcNow:O}: Loaded {request.Amount} {request.Currency} via {request.SettlementType} settlement";
+                    }
+                }
+
+                _dbContext.CardTransactions.Add(transaction);
+                await _dbContext.SaveChangesAsync();
 
                 await _auditTrail.LogAsync("LoadCardWithSettlement", new
                 {
@@ -426,17 +478,28 @@ namespace Fabric.Data.Services
                 var cardNumberHash = HashCardNumber(request.CardNumber);
                 var cardLast4 = GetCardLast4(request.CardNumber);
 
+                var cardRecord = await _dbContext.CardRecords
+                    .FirstOrDefaultAsync(c => c.CardNumberHash == cardNumberHash);
+
+                if (cardRecord == null)
+                {
+                    return new GetCardDetailsResponse
+                    {
+                        Success = false,
+                        Error = $"Card ****{cardLast4} not found in database"
+                    };
+                }
 
                 return new GetCardDetailsResponse
                 {
                     Success = true,
-                    CardLast4 = cardLast4,
-                    CardNetwork = "Visa",
-                    VaultId = "MOCK_VAULT_ID",
-                    Balance = 0,
-                    Currency = "ZAR",
-                    IsActive = true,
-                    IsLocked = false
+                    CardLast4 = cardRecord.CardLast4,
+                    CardNetwork = cardRecord.CardNetwork,
+                    VaultId = cardRecord.VaultId ?? "",
+                    Balance = cardRecord.Balance,
+                    Currency = cardRecord.Currency,
+                    IsActive = cardRecord.IsActive,
+                    IsLocked = cardRecord.IsLocked
                 };
             }
             catch (Exception ex)
@@ -451,15 +514,27 @@ namespace Fabric.Data.Services
             try
             {
                 var cardNumberHash = HashCardNumber(request.CardNumber);
+                var cardLast4 = GetCardLast4(request.CardNumber);
 
+                var cardRecord = await _dbContext.CardRecords
+                    .FirstOrDefaultAsync(c => c.CardNumberHash == cardNumberHash);
+
+                if (cardRecord == null)
+                {
+                    return new GetCardBalanceResponse
+                    {
+                        Success = false,
+                        Error = $"Card ****{cardLast4} not found in database"
+                    };
+                }
 
                 return new GetCardBalanceResponse
                 {
                     Success = true,
-                    Balance = 0,
-                    Currency = "ZAR",
-                    AvailableBalance = 0,
-                    PendingBalance = 0
+                    Balance = cardRecord.Balance,
+                    Currency = cardRecord.Currency,
+                    AvailableBalance = cardRecord.AvailableBalance,
+                    PendingBalance = cardRecord.PendingBalance
                 };
             }
             catch (Exception ex)
