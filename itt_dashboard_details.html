@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ITT Transfer Details - Military-Grade Orchestration</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .header {
+            background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+        }
+        .back-button {
+            display: inline-block;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .back-button:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .status-banner {
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .status-in-transit {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-settled {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .section h2 {
+            margin: 0 0 20px 0;
+            color: #003366;
+            border-bottom: 2px solid #0066cc;
+            padding-bottom: 10px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .info-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .info-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        .info-value {
+            font-size: 16px;
+            color: #003366;
+            font-weight: bold;
+            word-break: break-all;
+        }
+        .workflow-timeline {
+            position: relative;
+            padding-left: 40px;
+        }
+        .workflow-step {
+            position: relative;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid #0066cc;
+        }
+        .workflow-step::before {
+            content: '';
+            position: absolute;
+            left: -28px;
+            top: 20px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #0066cc;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px #0066cc;
+        }
+        .workflow-step.completed::before {
+            background: #28a745;
+            box-shadow: 0 0 0 2px #28a745;
+        }
+        .workflow-step.pending::before {
+            background: #ffc107;
+            box-shadow: 0 0 0 2px #ffc107;
+        }
+        .workflow-step.failed::before {
+            background: #dc3545;
+            box-shadow: 0 0 0 2px #dc3545;
+        }
+        .workflow-step-title {
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 5px;
+        }
+        .workflow-step-time {
+            font-size: 12px;
+            color: #666;
+        }
+        .workflow-step-details {
+            font-size: 14px;
+            color: #555;
+            margin-top: 10px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .action-button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .action-button.primary {
+            background: #0066cc;
+            color: white;
+        }
+        .action-button.primary:hover {
+            background: #0052a3;
+        }
+        .action-button.secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .action-button.secondary:hover {
+            background: #5a6268;
+        }
+        .action-button.danger {
+            background: #dc3545;
+            color: white;
+        }
+        .action-button.danger:hover {
+            background: #c82333;
+        }
+        .action-button.success {
+            background: #28a745;
+            color: white;
+        }
+        .action-button.success:hover {
+            background: #218838;
+        }
+        .compliance-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        .compliance-pass {
+            background: #d4edda;
+            color: #155724;
+        }
+        .compliance-fail {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .blockchain-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+        .blockchain-info h3 {
+            margin: 0 0 15px 0;
+        }
+        .blockchain-detail {
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        .blockchain-detail strong {
+            display: inline-block;
+            width: 150px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-button">← Back to Dashboard</a>
+        <h1>🔍 Transfer Details</h1>
+        <p id="transfer-id">Loading transfer details...</p>
+    </div>
+
+    <div id="status-banner" class="status-banner status-in-transit">
+        ⏳ IN TRANSIT
+    </div>
+
+    <!-- Transfer Overview -->
+    <div class="section">
+        <h2>📋 Transfer Overview</h2>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">ITT ID</div>
+                <div class="info-value" id="itt-id">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Amount</div>
+                <div class="info-value" id="amount">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Currency</div>
+                <div class="info-value" id="currency">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Settlement Mode</div>
+                <div class="info-value" id="settlement-mode">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">UETR</div>
+                <div class="info-value" id="uetr">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Kore ID</div>
+                <div class="info-value" id="kore-id">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Initiated At</div>
+                <div class="info-value" id="initiated-at">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Validation Level</div>
+                <div class="info-value" id="validation-level">-</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Beneficiary Details -->
+    <div class="section">
+        <h2>👤 Beneficiary Details</h2>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">Account Holder</div>
+                <div class="info-value" id="account-holder">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Bank Name</div>
+                <div class="info-value" id="bank-name">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Account Number</div>
+                <div class="info-value" id="account-number">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">SWIFT Code</div>
+                <div class="info-value" id="swift-code">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Bank Address</div>
+                <div class="info-value" id="bank-address">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">ABA Routing</div>
+                <div class="info-value" id="aba-routing">-</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workflow Timeline -->
+    <div class="section">
+        <h2>📊 Workflow Timeline</h2>
+        <div class="workflow-timeline" id="workflow-timeline">
+            <!-- Timeline steps will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Payment Details -->
+    <div class="section">
+        <h2>💰 Payment Details</h2>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">SWIFT Reference</div>
+                <div class="info-value" id="swift-reference">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Remittance Info</div>
+                <div class="info-value" id="remittance-info">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Escrow Contract ID</div>
+                <div class="info-value" id="escrow-contract-id">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Escrow Status</div>
+                <div class="info-value" id="escrow-status">-</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compliance & Authorization -->
+    <div class="section">
+        <h2>✅ Compliance & Authorization</h2>
+        <div style="margin-bottom: 20px;">
+            <h3 style="font-size: 16px; color: #666; margin-bottom: 10px;">Compliance Checks</h3>
+            <div id="compliance-badges">
+                <!-- Compliance badges will be populated by JavaScript -->
+            </div>
+        </div>
+        <div>
+            <h3 style="font-size: 16px; color: #666; margin-bottom: 10px;">Authorized Signatories</h3>
+            <div id="signatories-list">
+                <!-- Signatories will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Settlement Information -->
+    <div class="section">
+        <h2>🏦 Settlement Information</h2>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">Settlement Status</div>
+                <div class="info-value" id="settlement-status">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Expected Settlement</div>
+                <div class="info-value" id="expected-settlement">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Nostro Account</div>
+                <div class="info-value" id="nostro-account">-</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Clearing System</div>
+                <div class="info-value" id="clearing-system">-</div>
+            </div>
+        </div>
+
+        <!-- Blockchain Anchor -->
+        <div class="blockchain-info">
+            <h3>⛓️ Blockchain Anchor</h3>
+            <div class="blockchain-detail">
+                <strong>Network:</strong> <span id="blockchain-network">-</span>
+            </div>
+            <div class="blockchain-detail">
+                <strong>Contract Address:</strong> <span id="contract-address">-</span>
+            </div>
+            <div class="blockchain-detail">
+                <strong>Transaction Hash:</strong> <span id="transaction-hash">-</span>
+            </div>
+            <div class="blockchain-detail">
+                <strong>Block Number:</strong> <span id="block-number">-</span>
+            </div>
+            <div class="blockchain-detail">
+                <strong>Confirmations:</strong> <span id="confirmations">-</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Available Actions -->
+    <div class="section">
+        <h2>⚡ Available Actions</h2>
+        <div class="action-buttons">
+            <button class="action-button primary" onclick="viewSwiftMessage()">📄 View SWIFT Message</button>
+            <button class="action-button primary" onclick="downloadReportingPack()">📦 Download Reporting Pack</button>
+            <button class="action-button secondary" onclick="viewBlockchainExplorer()">🔗 View on Blockchain</button>
+            <button class="action-button secondary" onclick="exportAuditTrail()">📋 Export Audit Trail</button>
+            <button class="action-button success" onclick="forceSettlement()">💸 Force Settlement</button>
+            <button class="action-button danger" onclick="initiateReversal()">↩️ Initiate Reversal</button>
+            <button class="action-button secondary" onclick="contactSupport()">💬 Contact Support</button>
+            <button class="action-button primary" onclick="refreshStatus()">🔄 Refresh Status</button>
+        </div>
+    </div>
+
+    <script>
+        // Mock data - in production this would come from API
+        const transferData = {
+            ittMetadata: {
+                ittId: "ITT-20251020-FCC01753",
+                initiatedAt: "2025-10-20T01:41:43.111543Z",
+                status: "IN_TRANSIT",
+                validationLevel: "MILITARY"
+            },
+            transferExecution: {
+                transferId: "BANK-OF-AMERICA-N.A.-USD-20251020014143",
+                uetr: "dfef017d-c5b9-4c2d-8249-83c4da525398",
+                koreId: "20102501/2984cfc7-9972-4751-b1a8-ce6ede8532d3",
+                amount: 10000000.00,
+                currency: "USD",
+                settlementMode: "T+0",
+                initiatedAt: "2025-10-20T01:41:43.111569Z",
+                remittanceInformation: "Legal fees and investment funds for Kore Collective Pty Ltd operations",
+                authorization: {
+                    signatories: [
+                        { name: "bryan-maiden", role: "Primary Authorizer", timestamp: "2025-10-20T01:41:43Z" },
+                        { name: "general-benjii", role: "Secondary Authorizer", timestamp: "2025-10-20T01:41:43Z" },
+                        { name: "settlement.executor@korenet.vip", role: "System Executor", timestamp: "2025-10-20T01:41:43Z" }
+                    ]
+                },
+                complianceFlags: {
+                    amlScreening: true,
+                    kycVerified: true,
+                    sanctionsCheck: true,
+                    fraudDetection: true
+                }
+            },
+            beneficiaryDetails: {
+                accountHolder: "MEDIA LAW GROUP INC",
+                bankName: "Bank of America",
+                accountNumber: "138135116634",
+                swift: "BOFAUS3N",
+                bankAddress: "3601 Stone Way N, Seattle, WA 98103, United States",
+                abaRouting: "026009593"
+            },
+            escrowContract: {
+                contractId: "ESC-20251020014143-4CA05764391B4152",
+                status: "ACTIVE",
+                blockchainAnchor: {
+                    network: "KoreChain",
+                    contractAddress: "0x088848c16205cefe6adceb0dd4db76947223165c",
+                    transactionHash: "0x05f94a625ee27794e3897acde09fd062e1fbb7e43db089de224767e9d05db4a5",
+                    blockNumber: 1760924503
+                }
+            },
+            blockSync: {
+                confirmations: 24
+            },
+            swiftTransmission: {
+                swiftReference: "SWIFT-20251020014144-EA849412"
+            }
+        };
+
+        // Populate page with data
+        function populateDetails() {
+            // Header
+            document.getElementById('transfer-id').textContent = transferData.transferExecution.transferId;
+            
+            // Status banner
+            const statusBanner = document.getElementById('status-banner');
+            const status = transferData.ittMetadata.status;
+            statusBanner.textContent = `${getStatusIcon(status)} ${status.replace('_', ' ')}`;
+            statusBanner.className = `status-banner status-${status.toLowerCase().replace('_', '-')}`;
+            
+            // Transfer Overview
+            document.getElementById('itt-id').textContent = transferData.ittMetadata.ittId;
+            document.getElementById('amount').textContent = `${transferData.transferExecution.amount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('currency').textContent = transferData.transferExecution.currency;
+            document.getElementById('settlement-mode').textContent = transferData.transferExecution.settlementMode;
+            document.getElementById('uetr').textContent = transferData.transferExecution.uetr;
+            document.getElementById('kore-id').textContent = transferData.transferExecution.koreId;
+            document.getElementById('initiated-at').textContent = new Date(transferData.transferExecution.initiatedAt).toLocaleString();
+            document.getElementById('validation-level').textContent = transferData.ittMetadata.validationLevel;
+            
+            // Beneficiary Details
+            document.getElementById('account-holder').textContent = transferData.beneficiaryDetails.accountHolder;
+            document.getElementById('bank-name').textContent = transferData.beneficiaryDetails.bankName;
+            document.getElementById('account-number').textContent = transferData.beneficiaryDetails.accountNumber;
+            document.getElementById('swift-code').textContent = transferData.beneficiaryDetails.swift;
+            document.getElementById('bank-address').textContent = transferData.beneficiaryDetails.bankAddress;
+            document.getElementById('aba-routing').textContent = transferData.beneficiaryDetails.abaRouting;
+            
+            // Payment Details
+            document.getElementById('swift-reference').textContent = transferData.swiftTransmission?.swiftReference || 'PENDING';
+            document.getElementById('remittance-info').textContent = transferData.transferExecution.remittanceInformation;
+            document.getElementById('escrow-contract-id').textContent = transferData.escrowContract.contractId;
+            document.getElementById('escrow-status').textContent = transferData.escrowContract.status;
+            
+            // Settlement Information
+            document.getElementById('settlement-status').textContent = status;
+            document.getElementById('expected-settlement').textContent = transferData.transferExecution.settlementMode;
+            document.getElementById('nostro-account').textContent = 'INVESTEC-NOSTRO-MARJORIE-20B';
+            document.getElementById('clearing-system').textContent = 'SWIFT/KoreChain Hybrid';
+            
+            // Blockchain
+            document.getElementById('blockchain-network').textContent = transferData.escrowContract.blockchainAnchor.network;
+            document.getElementById('contract-address').textContent = transferData.escrowContract.blockchainAnchor.contractAddress;
+            document.getElementById('transaction-hash').textContent = transferData.escrowContract.blockchainAnchor.transactionHash;
+            document.getElementById('block-number').textContent = transferData.escrowContract.blockchainAnchor.blockNumber.toLocaleString();
+            document.getElementById('confirmations').textContent = transferData.blockSync.confirmations;
+            
+            // Compliance Badges
+            const complianceContainer = document.getElementById('compliance-badges');
+            const compliance = transferData.transferExecution.complianceFlags;
+            complianceContainer.innerHTML = `
+                <span class="compliance-badge ${compliance.amlScreening ? 'compliance-pass' : 'compliance-fail'}">
+                    ${compliance.amlScreening ? '✓' : '✗'} AML Screening
+                </span>
+                <span class="compliance-badge ${compliance.kycVerified ? 'compliance-pass' : 'compliance-fail'}">
+                    ${compliance.kycVerified ? '✓' : '✗'} KYC Verified
+                </span>
+                <span class="compliance-badge ${compliance.sanctionsCheck ? 'compliance-pass' : 'compliance-fail'}">
+                    ${compliance.sanctionsCheck ? '✓' : '✗'} Sanctions Check
+                </span>
+                <span class="compliance-badge ${compliance.fraudDetection ? 'compliance-pass' : 'compliance-fail'}">
+                    ${compliance.fraudDetection ? '✓' : '✗'} Fraud Detection
+                </span>
+            `;
+            
+            // Signatories
+            const signatoriesContainer = document.getElementById('signatories-list');
+            signatoriesContainer.innerHTML = transferData.transferExecution.authorization.signatories.map(sig => `
+                <div class="info-item" style="margin-bottom: 10px;">
+                    <div class="info-label">${sig.role}</div>
+                    <div class="info-value">${sig.name}</div>
+                    <div style="font-size: 12px; color: #666; margin-top: 5px;">
+                        ${new Date(sig.timestamp).toLocaleString()}
+                    </div>
+                </div>
+            `).join('');
+            
+            // Workflow Timeline
+            populateWorkflowTimeline();
+        }
+
+        function populateWorkflowTimeline() {
+            const timeline = document.getElementById('workflow-timeline');
+            const steps = [
+                { title: 'Transfer Initiated', status: 'completed', time: transferData.transferExecution.initiatedAt, details: 'Transfer request created and validated' },
+                { title: 'Compliance Checks', status: 'completed', time: transferData.transferExecution.initiatedAt, details: 'AML, KYC, Sanctions, and Fraud checks passed' },
+                { title: 'Authorization', status: 'completed', time: transferData.transferExecution.initiatedAt, details: '3 signatories approved the transfer' },
+                { title: 'Escrow Contract Deployed', status: 'completed', time: transferData.escrowContract.blockchainAnchor.deployedAt || transferData.transferExecution.initiatedAt, details: `Smart contract deployed on ${transferData.escrowContract.blockchainAnchor.network}` },
+                { title: 'SWIFT Transmission', status: 'completed', time: transferData.transferExecution.initiatedAt, details: `SWIFT message sent: ${transferData.swiftTransmission?.swiftReference || 'PENDING'}` },
+                { title: 'Blockchain Confirmation', status: 'completed', time: transferData.transferExecution.initiatedAt, details: `${transferData.blockSync.confirmations} confirmations received` },
+                { title: 'Awaiting Settlement', status: 'pending', time: null, details: 'Waiting for final settlement confirmation' },
+                { title: 'Settlement Complete', status: 'pending', time: null, details: 'Final settlement and fund release' }
+            ];
+            
+            timeline.innerHTML = steps.map(step => `
+                <div class="workflow-step ${step.status}">
+                    <div class="workflow-step-title">${step.title}</div>
+                    ${step.time ? `<div class="workflow-step-time">${new Date(step.time).toLocaleString()}</div>` : '<div class="workflow-step-time">Pending</div>'}
+                    <div class="workflow-step-details">${step.details}</div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusIcon(status) {
+            const icons = {
+                'IN_TRANSIT': '⏳',
+                'SETTLED': '✅',
+                'FAILED': '❌',
+                'PENDING': '⏸️'
+            };
+            return icons[status] || '📋';
+        }
+
+        // Action button handlers
+        function viewSwiftMessage() {
+            alert('Opening SWIFT MT103 message viewer...');
+        }
+
+        function downloadReportingPack() {
+            alert('Downloading comprehensive ITT reporting pack...');
+        }
+
+        function viewBlockchainExplorer() {
+            const txHash = transferData.escrowContract.blockchainAnchor.transactionHash;
+            alert(`Opening blockchain explorer for transaction: ${txHash}`);
+        }
+
+        function exportAuditTrail() {
+            alert('Exporting complete audit trail...');
+        }
+
+        function forceSettlement() {
+            if (confirm('Are you sure you want to force settlement? This action requires multi-signature approval.')) {
+                alert('Force settlement initiated. Awaiting additional signatures...');
+            }
+        }
+
+        function initiateReversal() {
+            if (confirm('Are you sure you want to initiate a reversal? This action is irreversible.')) {
+                alert('Reversal process initiated. Escrow contract will return funds to sender...');
+            }
+        }
+
+        function contactSupport() {
+            alert('Opening support ticket system...');
+        }
+
+        function refreshStatus() {
+            alert('Refreshing transfer status from blockchain and SWIFT network...');
+            location.reload();
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', populateDetails);
+    </script>
+</body>
+</html>
