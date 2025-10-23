@@ -219,6 +219,84 @@
             display: inline-block;
             width: 150px;
         }
+        .chat-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #0066cc;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 24px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            cursor: pointer;
+            z-index: 10001;
+            font-weight: bold;
+        }
+        .chat-sidebar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 420px;
+            height: 100vh;
+            background: #ffffff;
+            box-shadow: -4px 0 12px rgba(0,0,0,0.15);
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            border-left: 4px solid #0066cc;
+        }
+        .chat-sidebar.open {
+            transform: translateX(0);
+        }
+        .chat-header {
+            background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+            color: white;
+            padding: 16px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chat-header h3 { margin: 0; font-size: 16px; }
+        .chat-body { display: flex; flex: 1; overflow: hidden; }
+        .persona-list {
+            width: 150px;
+            border-right: 1px solid #e9ecef;
+            background: #f8f9fa;
+            padding: 10px;
+            overflow-y: auto;
+        }
+        .persona-item {
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            font-size: 13px;
+            color: #003366;
+        }
+        .persona-item.active { background: #e8f2ff; border-color: #0066cc; font-weight: bold; }
+        .chat-panel { flex: 1; display: flex; flex-direction: column; }
+        .chat-messages {
+            flex: 1;
+            padding: 12px;
+            overflow-y: auto;
+            background: #fafafa;
+            display: flex;
+            flex-direction: column;
+        }
+        .msg { margin-bottom: 10px; max-width: 85%; padding: 10px 12px; border-radius: 8px; }
+        .msg.user { background: #d1ecf1; color: #0c5460; align-self: flex-end; }
+        .msg.ai { background: #e2e3e5; color: #383d41; align-self: flex-start; }
+        .msg .meta { display: block; font-size: 11px; color: #666; margin-top: 6px; }
+        .chat-input { display: flex; gap: 8px; padding: 10px; border-top: 1px solid #e9ecef; }
+        .chat-input input { flex: 1; padding: 10px; border: 1px solid #ced4da; border-radius: 6px; }
+        .chat-input button { padding: 10px 14px; background: #0066cc; color: white; border: none; border-radius: 6px; cursor: pointer; }
+        .suggested-prompts { padding: 8px 12px; border-top: 1px dashed #e0e0e0; background: #fff; }
+        .suggested-prompts button { margin: 4px 6px 0 0; background: #f1f3f5; border: 1px solid #dee2e6; border-radius: 12px; padding: 6px 10px; cursor: pointer; font-size: 12px; }
     </style>
 </head>
 <body>
@@ -396,15 +474,48 @@
     <!-- Available Actions -->
     <div class="section">
         <h2>⚡ Available Actions</h2>
+        
+        <h3 style="font-size: 16px; color: #666; margin-bottom: 10px; margin-top: 20px;">📄 Documentation & Reporting</h3>
         <div class="action-buttons">
-            <button class="action-button primary" onclick="viewSwiftMessage()">📄 View SWIFT Message</button>
-            <button class="action-button primary" onclick="downloadReportingPack()">📦 Download Reporting Pack</button>
+            <button class="action-button primary" onclick="viewSwiftMessage()">📄 View SWIFT MT103</button>
+            <button class="action-button primary" onclick="downloadReportingPack()">📦 Download ITT Pack</button>
+            <button class="action-button primary" onclick="downloadPACS008()">📋 Download PACS.008</button>
+            <button class="action-button secondary" onclick="exportAuditTrail()">📊 Export Audit Trail</button>
+            <button class="action-button secondary" onclick="generateComplianceCert()">✅ Compliance Certificate</button>
+        </div>
+
+        <h3 style="font-size: 16px; color: #666; margin-bottom: 10px; margin-top: 20px;">⛓️ Blockchain & Escrow</h3>
+        <div class="action-buttons">
             <button class="action-button secondary" onclick="viewBlockchainExplorer()">🔗 View on Blockchain</button>
-            <button class="action-button secondary" onclick="exportAuditTrail()">📋 Export Audit Trail</button>
+            <button class="action-button primary" onclick="nudgeEscrow()">👉 Nudge Escrow Contract</button>
             <button class="action-button success" onclick="forceSettlement()">💸 Force Settlement</button>
+            <button class="action-button primary" onclick="checkEscrowStatus()">🔍 Check Escrow Status</button>
+            <button class="action-button secondary" onclick="verifyBlockchainAnchor()">⚓ Verify Blockchain Anchor</button>
+        </div>
+
+        <h3 style="font-size: 16px; color: #666; margin-bottom: 10px; margin-top: 20px;">🔧 Diagnostics & Troubleshooting</h3>
+        <div class="action-buttons">
+            <button class="action-button secondary" onclick="diagnoseIssues()">🔍 Diagnose Issues</button>
+            <button class="action-button danger" onclick="escalateToSupport()">🚨 Escalate to Support</button>
+            <button class="action-button primary" onclick="runHealthCheck()">💊 Run Health Check</button>
+            <button class="action-button secondary" onclick="viewSystemLogs()">📜 View System Logs</button>
+            <button class="action-button primary" onclick="testConnectivity()">🌐 Test Connectivity</button>
+        </div>
+
+        <h3 style="font-size: 16px; color: #666; margin-bottom: 10px; margin-top: 20px;">⚠️ Critical Actions</h3>
+        <div class="action-buttons">
+            <button class="action-button danger" onclick="overrideAuth()">🔓 Override Authorization</button>
             <button class="action-button danger" onclick="initiateReversal()">↩️ Initiate Reversal</button>
-            <button class="action-button secondary" onclick="contactSupport()">💬 Contact Support</button>
+            <button class="action-button danger" onclick="emergencyHalt()">🛑 Emergency Halt</button>
+            <button class="action-button success" onclick="manualRelease()">✅ Manual Release</button>
+        </div>
+
+        <h3 style="font-size: 16px; color: #666; margin-bottom: 10px; margin-top: 20px;">🔄 Status & Monitoring</h3>
+        <div class="action-buttons">
             <button class="action-button primary" onclick="refreshStatus()">🔄 Refresh Status</button>
+            <button class="action-button secondary" onclick="subscribeUpdates()">🔔 Subscribe to Updates</button>
+            <button class="action-button secondary" onclick="viewTimeline()">📅 View Full Timeline</button>
+            <button class="action-button primary" onclick="contactSupport()">💬 Contact Support</button>
         </div>
     </div>
 
@@ -580,47 +691,635 @@
             return icons[status] || '📋';
         }
 
-        // Action button handlers
-        function viewSwiftMessage() {
-            alert('Opening SWIFT MT103 message viewer...');
+        // API Configuration
+        const API_BASE_URL = 'https://api.korenet.cloud/api/v1';
+        
+        // Helper function for API calls
+        async function apiCall(endpoint, method = 'GET', body = null) {
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-sentinel-trace': generateUUID(),
+                        'x-krpt-route': 'itt-dashboard'
+                    }
+                };
+                
+                if (body) {
+                    options.body = JSON.stringify(body);
+                }
+                
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, options);
+                
+                if (!response.ok) {
+                    throw new Error(`API error: ${response.status} ${response.statusText}`);
+                }
+                
+                return await response.json();
+            } catch (error) {
+                console.error('API call failed:', error);
+                showNotification(`API Error: ${error.message}`, 'error');
+                throw error;
+            }
+        }
+        
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+        
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 25px;
+                background: ${type === 'error' ? '#dc3545' : type === 'success' ? '#28a745' : '#0066cc'};
+                color: white;
+                border-radius: 5px;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+                z-index: 10000;
+                font-weight: bold;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
         }
 
-        function downloadReportingPack() {
-            alert('Downloading comprehensive ITT reporting pack...');
+        // Action button handlers - Documentation & Reporting
+        async function viewSwiftMessage() {
+            showNotification('Loading SWIFT MT103 message...', 'info');
+            try {
+                const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/swift-message`);
+                window.open(`data:text/plain;charset=utf-8,${encodeURIComponent(data.mt103Message)}`, '_blank');
+            } catch (error) {
+                console.error('Failed to load SWIFT message:', error);
+            }
         }
 
+        async function downloadReportingPack() {
+            showNotification('Generating comprehensive ITT reporting pack...', 'info');
+            try {
+                const response = await fetch(`${API_BASE_URL}/transfers/${transferData.transferExecution.uetr}/reporting-pack`, {
+                    method: 'GET',
+                    headers: {
+                        'x-sentinel-trace': generateUUID()
+                    }
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `ITT_Pack_${transferData.ittMetadata.ittId}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    showNotification('Reporting pack downloaded successfully!', 'success');
+                } else {
+                    throw new Error('Failed to generate reporting pack');
+                }
+            } catch (error) {
+                console.error('Failed to download reporting pack:', error);
+            }
+        }
+
+        async function downloadPACS008() {
+            showNotification('Downloading PACS.008 message...', 'info');
+            try {
+                const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/pacs008`);
+                const blob = new Blob([data.pacs008Xml], { type: 'application/xml' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `PACS008_${transferData.ittMetadata.ittId}.xml`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                showNotification('PACS.008 downloaded successfully!', 'success');
+            } catch (error) {
+                console.error('Failed to download PACS.008:', error);
+            }
+        }
+
+        async function exportAuditTrail() {
+            showNotification('Exporting complete audit trail...', 'info');
+            try {
+                const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/audit-trail`);
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Audit_Trail_${transferData.ittMetadata.ittId}.json`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                showNotification('Audit trail exported successfully!', 'success');
+            } catch (error) {
+                console.error('Failed to export audit trail:', error);
+            }
+        }
+
+        async function generateComplianceCert() {
+            showNotification('Generating compliance certificate...', 'info');
+            try {
+                const response = await fetch(`${API_BASE_URL}/transfers/${transferData.transferExecution.uetr}/compliance-certificate`, {
+                    method: 'GET',
+                    headers: {
+                        'x-sentinel-trace': generateUUID()
+                    }
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `Compliance_Certificate_${transferData.ittMetadata.ittId}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    showNotification('Compliance certificate generated!', 'success');
+                } else {
+                    throw new Error('Failed to generate compliance certificate');
+                }
+            } catch (error) {
+                console.error('Failed to generate compliance certificate:', error);
+            }
+        }
+
+        // Blockchain & Escrow Actions
         function viewBlockchainExplorer() {
             const txHash = transferData.escrowContract.blockchainAnchor.transactionHash;
-            alert(`Opening blockchain explorer for transaction: ${txHash}`);
+            const network = transferData.escrowContract.blockchainAnchor.network;
+            const explorerUrl = `https://explorer.korenet.cloud/tx/${txHash}`;
+            window.open(explorerUrl, '_blank');
+            showNotification('Opening blockchain explorer...', 'info');
         }
 
-        function exportAuditTrail() {
-            alert('Exporting complete audit trail...');
+        async function nudgeEscrow() {
+            if (confirm('Send a nudge to the escrow smart contract to check settlement status?')) {
+                showNotification('Nudging escrow contract...', 'info');
+                try {
+                    const data = await apiCall(`/escrow/${transferData.escrowContract.contractId}/nudge`, 'POST', {
+                        action: 'check_settlement',
+                        ittId: transferData.ittMetadata.ittId
+                    });
+                    showNotification(`Escrow nudged: ${data.message}`, 'success');
+                } catch (error) {
+                    console.error('Failed to nudge escrow:', error);
+                }
+            }
         }
 
-        function forceSettlement() {
+        async function forceSettlement() {
             if (confirm('Are you sure you want to force settlement? This action requires multi-signature approval.')) {
-                alert('Force settlement initiated. Awaiting additional signatures...');
+                showNotification('Initiating force settlement...', 'info');
+                try {
+                    const data = await apiCall(`/escrow/${transferData.escrowContract.contractId}/force-settle`, 'POST', {
+                        ittId: transferData.ittMetadata.ittId,
+                        uetr: transferData.transferExecution.uetr,
+                        superadminOverride: true,
+                        signers: ['bryan-maiden', 'general-benjii']
+                    });
+                    showNotification('Force settlement initiated! Awaiting blockchain confirmation...', 'success');
+                    setTimeout(() => location.reload(), 3000);
+                } catch (error) {
+                    console.error('Failed to force settlement:', error);
+                }
             }
         }
 
-        function initiateReversal() {
-            if (confirm('Are you sure you want to initiate a reversal? This action is irreversible.')) {
-                alert('Reversal process initiated. Escrow contract will return funds to sender...');
+        async function checkEscrowStatus() {
+            showNotification('Checking escrow contract status...', 'info');
+            try {
+                const data = await apiCall(`/escrow/${transferData.escrowContract.contractId}/status`);
+                alert(`Escrow Status:\n\nContract ID: ${data.contractId}\nStatus: ${data.status}\nBalance: ${data.balance} ${transferData.transferExecution.currency}\nLocked: ${data.locked}\nSettlement Ready: ${data.settlementReady}\nLast Updated: ${new Date(data.lastUpdated).toLocaleString()}`);
+            } catch (error) {
+                console.error('Failed to check escrow status:', error);
             }
         }
 
+        async function verifyBlockchainAnchor() {
+            showNotification('Verifying blockchain anchor...', 'info');
+            try {
+                const data = await apiCall(`/blockchain/verify/${transferData.escrowContract.blockchainAnchor.transactionHash}`);
+                alert(`Blockchain Verification:\n\nTransaction Hash: ${data.txHash}\nBlock Number: ${data.blockNumber}\nConfirmations: ${data.confirmations}\nStatus: ${data.status}\nTimestamp: ${new Date(data.timestamp * 1000).toLocaleString()}\nVerified: ${data.verified ? 'YES' : 'NO'}`);
+            } catch (error) {
+                console.error('Failed to verify blockchain anchor:', error);
+            }
+        }
+
+        // Diagnostics & Troubleshooting
+        async function diagnoseIssues() {
+            showNotification('Running comprehensive diagnostics...', 'info');
+            try {
+                const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/diagnose`, 'POST');
+                
+                let report = `Diagnostic Report for ${transferData.ittMetadata.ittId}\n\n`;
+                report += `Overall Status: ${data.overallStatus}\n\n`;
+                report += `Issues Found: ${data.issues.length}\n`;
+                
+                if (data.issues.length > 0) {
+                    report += `\nDetailed Issues:\n`;
+                    data.issues.forEach((issue, idx) => {
+                        report += `\n${idx + 1}. ${issue.severity.toUpperCase()}: ${issue.description}\n`;
+                        report += `   Component: ${issue.component}\n`;
+                        report += `   Recommendation: ${issue.recommendation}\n`;
+                    });
+                } else {
+                    report += `\nNo issues detected. Transfer is operating normally.`;
+                }
+                
+                report += `\n\nChecks Performed:\n`;
+                data.checks.forEach(check => {
+                    report += `- ${check.name}: ${check.passed ? '✓ PASS' : '✗ FAIL'}\n`;
+                });
+                
+                alert(report);
+                
+                if (data.issues.length > 0) {
+                    if (confirm('Issues detected. Would you like to escalate to support?')) {
+                        escalateToSupport(data);
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to run diagnostics:', error);
+            }
+        }
+
+        async function escalateToSupport(diagnosticData = null) {
+            showNotification('Escalating to support team...', 'info');
+            try {
+                const escalationData = {
+                    ittId: transferData.ittMetadata.ittId,
+                    uetr: transferData.transferExecution.uetr,
+                    priority: 'HIGH',
+                    category: 'SETTLEMENT_ISSUE',
+                    description: 'User-initiated escalation from ITT Dashboard',
+                    diagnosticData: diagnosticData,
+                    timestamp: new Date().toISOString()
+                };
+                
+                const data = await apiCall('/support/escalate', 'POST', escalationData);
+                showNotification(`Support ticket created: ${data.ticketId}`, 'success');
+                alert(`Support Escalation Created\n\nTicket ID: ${data.ticketId}\nPriority: HIGH\nEstimated Response: ${data.estimatedResponse}\n\nA support engineer will contact you shortly.`);
+            } catch (error) {
+                console.error('Failed to escalate to support:', error);
+            }
+        }
+
+        async function runHealthCheck() {
+            showNotification('Running health check...', 'info');
+            try {
+                const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/health-check`);
+                
+                let report = `Health Check Report\n\n`;
+                report += `Transfer Health: ${data.healthScore}/100\n\n`;
+                report += `Components:\n`;
+                report += `- SWIFT Network: ${data.components.swift.status} (${data.components.swift.latency}ms)\n`;
+                report += `- Blockchain: ${data.components.blockchain.status} (${data.components.blockchain.confirmations} confirmations)\n`;
+                report += `- Escrow Contract: ${data.components.escrow.status}\n`;
+                report += `- Compliance: ${data.components.compliance.status}\n`;
+                report += `- Settlement: ${data.components.settlement.status}\n`;
+                
+                alert(report);
+            } catch (error) {
+                console.error('Failed to run health check:', error);
+            }
+        }
+
+        async function viewSystemLogs() {
+            showNotification('Loading system logs...', 'info');
+            try {
+                const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/logs`);
+                
+                let logs = `System Logs for ${transferData.ittMetadata.ittId}\n\n`;
+                data.logs.forEach(log => {
+                    logs += `[${new Date(log.timestamp).toLocaleString()}] ${log.level.toUpperCase()}: ${log.message}\n`;
+                });
+                
+                const blob = new Blob([logs], { type: 'text/plain' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `System_Logs_${transferData.ittMetadata.ittId}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                showNotification('System logs downloaded!', 'success');
+            } catch (error) {
+                console.error('Failed to view system logs:', error);
+            }
+        }
+
+        async function testConnectivity() {
+            showNotification('Testing connectivity to all systems...', 'info');
+            try {
+                const data = await apiCall('/system/connectivity-test', 'POST', {
+                    ittId: transferData.ittMetadata.ittId
+                });
+                
+                let report = `Connectivity Test Results\n\n`;
+                report += `SWIFT Network: ${data.swift.connected ? '✓ Connected' : '✗ Disconnected'} (${data.swift.latency}ms)\n`;
+                report += `Blockchain RPC: ${data.blockchain.connected ? '✓ Connected' : '✗ Disconnected'} (${data.blockchain.latency}ms)\n`;
+                report += `Escrow Contract: ${data.escrow.reachable ? '✓ Reachable' : '✗ Unreachable'}\n`;
+                report += `Vault API: ${data.vault.connected ? '✓ Connected' : '✗ Disconnected'} (${data.vault.latency}ms)\n`;
+                report += `Compliance Service: ${data.compliance.connected ? '✓ Connected' : '✗ Disconnected'}\n`;
+                
+                alert(report);
+            } catch (error) {
+                console.error('Failed to test connectivity:', error);
+            }
+        }
+
+        // Critical Actions
+        async function overrideAuth() {
+            const password = prompt('Enter superadmin password to override authorization:');
+            if (!password) return;
+            
+            if (confirm('⚠️ WARNING: This will bypass all authorization checks and force the transfer to proceed. Are you absolutely sure?')) {
+                showNotification('Overriding authorization...', 'info');
+                try {
+                    const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/override-auth`, 'POST', {
+                        superadminPassword: password,
+                        reason: 'Manual override from ITT Dashboard',
+                        overriddenBy: 'bryan-maiden'
+                    });
+                    showNotification('Authorization overridden! Transfer proceeding...', 'success');
+                    setTimeout(() => location.reload(), 2000);
+                } catch (error) {
+                    console.error('Failed to override authorization:', error);
+                }
+            }
+        }
+
+        async function initiateReversal() {
+            if (confirm('⚠️ Are you sure you want to initiate a reversal? This action is irreversible and will return funds to the sender.')) {
+                const reason = prompt('Enter reason for reversal:');
+                if (!reason) return;
+                
+                showNotification('Initiating reversal...', 'info');
+                try {
+                    const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/reverse`, 'POST', {
+                        reason: reason,
+                        initiatedBy: 'bryan-maiden',
+                        ittId: transferData.ittMetadata.ittId
+                    });
+                    showNotification('Reversal initiated! Escrow contract will return funds to sender...', 'success');
+                    setTimeout(() => location.reload(), 3000);
+                } catch (error) {
+                    console.error('Failed to initiate reversal:', error);
+                }
+            }
+        }
+
+        async function emergencyHalt() {
+            if (confirm('🛑 EMERGENCY HALT: This will immediately freeze the transfer and prevent any further processing. Continue?')) {
+                showNotification('Executing emergency halt...', 'info');
+                try {
+                    const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/emergency-halt`, 'POST', {
+                        haltedBy: 'bryan-maiden',
+                        timestamp: new Date().toISOString()
+                    });
+                    showNotification('Transfer halted! All processing stopped.', 'success');
+                    setTimeout(() => location.reload(), 2000);
+                } catch (error) {
+                    console.error('Failed to execute emergency halt:', error);
+                }
+            }
+        }
+
+        async function manualRelease() {
+            if (confirm('Manually release funds from escrow? This requires multi-signature approval.')) {
+                showNotification('Initiating manual release...', 'info');
+                try {
+                    const data = await apiCall(`/escrow/${transferData.escrowContract.contractId}/manual-release`, 'POST', {
+                        ittId: transferData.ittMetadata.ittId,
+                        releasedBy: 'bryan-maiden',
+                        signers: ['bryan-maiden', 'general-benjii']
+                    });
+                    showNotification('Manual release initiated! Awaiting signatures...', 'success');
+                    setTimeout(() => location.reload(), 3000);
+                } catch (error) {
+                    console.error('Failed to initiate manual release:', error);
+                }
+            }
+        }
+
+        // Status & Monitoring
         function contactSupport() {
-            alert('Opening support ticket system...');
+            window.open('mailto:support@korenet.cloud?subject=ITT Support Request: ' + transferData.ittMetadata.ittId, '_blank');
+            showNotification('Opening email client...', 'info');
         }
 
         function refreshStatus() {
-            alert('Refreshing transfer status from blockchain and SWIFT network...');
+            showNotification('Refreshing transfer status from blockchain and SWIFT network...', 'info');
             location.reload();
         }
 
+        async function subscribeUpdates() {
+            showNotification('Subscribing to real-time updates...', 'info');
+            try {
+                const data = await apiCall(`/transfers/${transferData.transferExecution.uetr}/subscribe`, 'POST', {
+                    channels: ['email', 'webhook'],
+                    email: 'bryan@korechain.cloud'
+                });
+                showNotification('Subscribed to updates! You will receive notifications.', 'success');
+            } catch (error) {
+                console.error('Failed to subscribe to updates:', error);
+            }
+        }
+
+        function viewTimeline() {
+            document.querySelector('.workflow-timeline').scrollIntoView({ behavior: 'smooth' });
+            showNotification('Scrolling to timeline...', 'info');
+        }
+
+        // Chat Sidebar Management
+        const personas = [
+            { id: 'diagnostic', name: '🔍 Diagnostic AI', role: 'System Diagnostics', prompts: ['Run full diagnostic', 'Check connectivity', 'Analyze errors'] },
+            { id: 'compliance', name: '✅ Compliance AI', role: 'Regulatory Compliance', prompts: ['Check AML status', 'Verify KYC', 'Review sanctions'] },
+            { id: 'settlement', name: '💸 Settlement AI', role: 'Settlement Operations', prompts: ['Force settlement', 'Check escrow', 'Release funds'] },
+            { id: 'blockchain', name: '⛓️ Blockchain AI', role: 'Blockchain Operations', prompts: ['Verify anchor', 'Check confirmations', 'Nudge contract'] },
+            { id: 'swift', name: '📄 SWIFT AI', role: 'SWIFT Operations', prompts: ['View MT103', 'Check transmission', 'Generate PACS.008'] },
+            { id: 'support', name: '💬 Support AI', role: 'Technical Support', prompts: ['Escalate issue', 'Create ticket', 'Contact team'] },
+            { id: 'bryan', name: '👤 Bryan Maiden', role: 'Primary Authorizer', prompts: ['Override auth', 'Approve transfer', 'Emergency halt'] },
+            { id: 'benjii', name: '👤 General Benjii', role: 'Secondary Authorizer', prompts: ['Co-sign transfer', 'Review approval', 'Verify compliance'] }
+        ];
+        
+        let currentPersona = 'diagnostic';
+        let chatHistory = {};
+        
+        personas.forEach(p => chatHistory[p.id] = []);
+        
+        function toggleChat() {
+            const sidebar = document.getElementById('chat-sidebar');
+            sidebar.classList.toggle('open');
+        }
+        
+        function switchPersona(personaId) {
+            currentPersona = personaId;
+            document.querySelectorAll('.persona-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-persona="${personaId}"]`).classList.add('active');
+            
+            const persona = personas.find(p => p.id === personaId);
+            document.getElementById('chat-title').textContent = persona.name;
+            
+            renderMessages();
+            renderSuggestedPrompts();
+        }
+        
+        function renderMessages() {
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = '';
+            
+            const messages = chatHistory[currentPersona];
+            if (messages.length === 0) {
+                const persona = personas.find(p => p.id === currentPersona);
+                container.innerHTML = `<div class="msg ai">Hello! I'm ${persona.name}, your ${persona.role} assistant for this transfer. How can I help you?</div>`;
+            } else {
+                messages.forEach(msg => {
+                    const div = document.createElement('div');
+                    div.className = `msg ${msg.type}`;
+                    div.innerHTML = `${msg.text}<span class="meta">${new Date(msg.timestamp).toLocaleTimeString()}</span>`;
+                    container.appendChild(div);
+                });
+            }
+            
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function renderSuggestedPrompts() {
+            const persona = personas.find(p => p.id === currentPersona);
+            const container = document.getElementById('suggested-prompts');
+            container.innerHTML = '';
+            
+            persona.prompts.forEach(prompt => {
+                const btn = document.createElement('button');
+                btn.textContent = prompt;
+                btn.onclick = () => sendMessage(prompt);
+                container.appendChild(btn);
+            });
+        }
+        
+        async function sendMessage(text = null) {
+            const input = document.getElementById('chat-input');
+            const message = text || input.value.trim();
+            
+            if (!message) return;
+            
+            chatHistory[currentPersona].push({
+                type: 'user',
+                text: message,
+                timestamp: new Date().toISOString()
+            });
+            
+            renderMessages();
+            input.value = '';
+            
+            showNotification('Processing request...', 'info');
+            
+            try {
+                const response = await apiCall('/ai/chat', 'POST', {
+                    personaId: currentPersona,
+                    message: message,
+                    context: {
+                        ittId: transferData.ittMetadata.ittId,
+                        uetr: transferData.transferExecution.uetr,
+                        status: transferData.ittMetadata.status
+                    }
+                });
+                
+                chatHistory[currentPersona].push({
+                    type: 'ai',
+                    text: response.message,
+                    timestamp: new Date().toISOString()
+                });
+                
+                renderMessages();
+                
+                if (response.action) {
+                    executeAIAction(response.action);
+                }
+            } catch (error) {
+                chatHistory[currentPersona].push({
+                    type: 'ai',
+                    text: 'I apologize, but I encountered an error processing your request. Please try again or contact support.',
+                    timestamp: new Date().toISOString()
+                });
+                renderMessages();
+            }
+        }
+        
+        function executeAIAction(action) {
+            switch(action.type) {
+                case 'diagnose':
+                    diagnoseIssues();
+                    break;
+                case 'force_settlement':
+                    forceSettlement();
+                    break;
+                case 'check_escrow':
+                    checkEscrowStatus();
+                    break;
+                case 'view_swift':
+                    viewSwiftMessage();
+                    break;
+                case 'escalate':
+                    escalateToSupport();
+                    break;
+                default:
+                    console.log('Unknown action:', action);
+            }
+        }
+
         // Initialize page
-        document.addEventListener('DOMContentLoaded', populateDetails);
+        document.addEventListener('DOMContentLoaded', () => {
+            populateDetails();
+            renderMessages();
+            renderSuggestedPrompts();
+        });
     </script>
+
+    <!-- Chat Sidebar -->
+    <button class="chat-toggle" onclick="toggleChat()">💬 AI Assistant</button>
+    
+    <div id="chat-sidebar" class="chat-sidebar">
+        <div class="chat-header">
+            <h3 id="chat-title">🔍 Diagnostic AI</h3>
+            <button onclick="toggleChat()" style="background: none; border: none; color: white; font-size: 20px; cursor: pointer;">×</button>
+        </div>
+        <div class="chat-body">
+            <div class="persona-list">
+                <div class="persona-item active" data-persona="diagnostic" onclick="switchPersona('diagnostic')">🔍 Diagnostic</div>
+                <div class="persona-item" data-persona="compliance" onclick="switchPersona('compliance')">✅ Compliance</div>
+                <div class="persona-item" data-persona="settlement" onclick="switchPersona('settlement')">💸 Settlement</div>
+                <div class="persona-item" data-persona="blockchain" onclick="switchPersona('blockchain')">⛓️ Blockchain</div>
+                <div class="persona-item" data-persona="swift" onclick="switchPersona('swift')">📄 SWIFT</div>
+                <div class="persona-item" data-persona="support" onclick="switchPersona('support')">💬 Support</div>
+                <div class="persona-item" data-persona="bryan" onclick="switchPersona('bryan')">👤 Bryan</div>
+                <div class="persona-item" data-persona="benjii" onclick="switchPersona('benjii')">👤 Benjii</div>
+            </div>
+            <div class="chat-panel">
+                <div id="chat-messages" class="chat-messages"></div>
+                <div id="suggested-prompts" class="suggested-prompts"></div>
+                <div class="chat-input">
+                    <input type="text" id="chat-input" placeholder="Type your message..." onkeypress="if(event.key==='Enter') sendMessage()">
+                    <button onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
