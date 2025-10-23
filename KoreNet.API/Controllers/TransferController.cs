@@ -617,7 +617,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 60000000.0,
+                    Amount = 60000000.0M,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH",
 
@@ -836,7 +836,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 60000000.0,
+                    Amount = 60000000.0M,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH",
                     ComplianceChecks = { 
@@ -1128,7 +1128,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 60000000.0,
+                    Amount = 60000000.0M,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH",
                     ComplianceChecks = { 
@@ -2246,7 +2246,7 @@ namespace KoreNet.API.Controllers
                     var settlementRequest = new SettlementRequest
                     {
                         TransactionKoreId = transferId,
-                        Amount = (double)request.Amount,
+                        Amount = request.Amount,
                         SettlementRail = "SWIFT",
                         Priority = "HIGH"
                     };
@@ -4724,7 +4724,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = (double)request.CallAmount,
+                    Amount = request.CallAmount,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH"
                 };
