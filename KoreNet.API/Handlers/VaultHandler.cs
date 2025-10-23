@@ -373,7 +373,7 @@ namespace KoreNet.API.Handlers
             }
 
             var validSignatures = 0;
-            var lickKeyService = _serviceProvider.GetService<Common.Fabric.Security.ILICKKeyService>();
+            // var lickKeyService = _serviceProvider.GetService<Common.Fabric.Security.ILICKKeyService>();
 
             foreach (var signer in signers)
             {
