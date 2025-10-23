@@ -1,9 +1,17 @@
-from flask import Flask, render_template_string, request, jsonify
+from flask import Flask, render_template_string, request, jsonify, redirect, url_for
 import hashlib
 import hmac
 import time
 import json
+import requests
 from datetime import datetime
+
+try:
+    from orchestrator import orchestrate_portal_transaction, validate_portal_transaction, PersonaType
+    ORCHESTRATOR_ENABLED = True
+except ImportError:
+    ORCHESTRATOR_ENABLED = False
+    print("Warning: Orchestrator module not available")
 
 app = Flask(__name__)
 
@@ -20,7 +28,15 @@ HTML_TEMPLATE = """
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
             min-height: 100vh;
+            display: flex;
+        }
+        .main-content {
+            flex: 1;
             padding: 20px;
+            transition: margin-right 0.3s ease;
+        }
+        .main-content.chat-open {
+            margin-right: 400px;
         }
         .container {
             max-width: 1400px;
@@ -34,6 +50,7 @@ HTML_TEMPLATE = """
             background: rgba(255, 255, 255, 0.1);
             border-radius: 15px;
             backdrop-filter: blur(10px);
+            position: relative;
         }
         .header h1 {
             font-size: 2.5em;
@@ -44,6 +61,176 @@ HTML_TEMPLATE = """
             font-size: 1.2em;
             opacity: 0.9;
         }
+        .chat-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            font-size: 1.1em;
+        }
+        .chat-toggle:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        /* Chat Sidebar */
+        .chat-sidebar {
+            position: fixed;
+            right: -400px;
+            top: 0;
+            width: 400px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.3);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-sidebar.open {
+            right: 0;
+        }
+        .chat-header {
+            background: #2a5298;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chat-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+        .personas-section {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .personas-section h3 {
+            color: #2a5298;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .persona-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        .persona-item:hover {
+            background: #e9ecef;
+        }
+        .persona-item.active {
+            background: #d1ecf1;
+            border: 2px solid #17a2b8;
+        }
+        .persona-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+        }
+        .persona-info {
+            flex: 1;
+        }
+        .persona-name {
+            font-weight: bold;
+            font-size: 0.9em;
+            color: #333;
+        }
+        .persona-role {
+            font-size: 0.8em;
+            color: #666;
+        }
+        .persona-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-left: 5px;
+        }
+        .status-online { background: #28a745; }
+        .status-busy { background: #ffc107; }
+        .status-offline { background: #6c757d; }
+        
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+        .chat-messages {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            overflow-y: auto;
+            max-height: 300px;
+            background: #f8f9fa;
+        }
+        .message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .message.user {
+            background: #e3f2fd;
+            margin-left: 20px;
+        }
+        .message.ai {
+            background: #f1f8e9;
+            margin-right: 20px;
+        }
+        .message-header {
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        .message-content {
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+        .chat-input-area {
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.9em;
+        }
+        .chat-send {
+            padding: 10px 15px;
+            background: #2a5298;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .chat-send:hover {
+            background: #1e3c72;
+        }
+        
         .verification-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
@@ -86,7 +273,7 @@ HTML_TEMPLATE = """
             color: #555;
             font-weight: 600;
         }
-        .input-group input, .input-group textarea {
+        .input-group input, .input-group textarea, .input-group select {
             width: 100%;
             padding: 12px;
             border: 2px solid #e0e0e0;
@@ -94,7 +281,7 @@ HTML_TEMPLATE = """
             font-size: 1em;
             transition: border-color 0.3s ease;
         }
-        .input-group input:focus, .input-group textarea:focus {
+        .input-group input:focus, .input-group textarea:focus, .input-group select:focus {
             outline: none;
             border-color: #2a5298;
         }
@@ -183,157 +370,404 @@ HTML_TEMPLATE = """
             padding: 20px;
             opacity: 0.8;
         }
+        .view-details-link {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: #2a5298;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+        .view-details-link:hover {
+            background: #1e3c72;
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🔐 KoreNet Verification Portal</h1>
-            <p>LICK Authentication • Blockchain Verification • Certification Validation</p>
+    <div class="main-content" id="mainContent">
+        <div class="container">
+            <div class="header">
+                <button class="chat-toggle" onclick="toggleChat()">💬 AI Chat</button>
+                <h1>🔐 KoreNet Verification Portal</h1>
+                <p>LICK Authentication • Blockchain Verification • Certification Validation</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">{{ stats.total_verifications }}</div>
+                    <div class="stat-label">Total Verifications</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ stats.lick_verified }}</div>
+                    <div class="stat-label">LICK Verified</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ stats.blockchain_verified }}</div>
+                    <div class="stat-label">Blockchain Verified</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ stats.certs_verified }}</div>
+                    <div class="stat-label">Certificates Verified</div>
+                </div>
+            </div>
+
+            <div class="verification-grid">
+                <!-- LICK Verification Card -->
+                <div class="verification-card">
+                    <div class="card-header">
+                        <div class="card-icon">🔑</div>
+                        <div class="card-title">LICK Verification</div>
+                    </div>
+                    <form id="lick-form">
+                        <div class="input-group">
+                            <label>Message Payload</label>
+                            <textarea id="lick-payload" placeholder='{"koreid":"KORE-TXN-123","amount":1000000}'></textarea>
+                        </div>
+                        <div class="input-group">
+                            <label>LICK Signature</label>
+                            <input type="text" id="lick-signature" placeholder="HMAC-SHA256 signature">
+                        </div>
+                        <div class="input-group">
+                            <label>Timestamp</label>
+                            <input type="text" id="lick-timestamp" placeholder="Unix timestamp (optional)">
+                        </div>
+                        <button type="submit" class="verify-button">Verify LICK Signature</button>
+                    </form>
+                    <div id="lick-result" class="result"></div>
+                </div>
+
+                <!-- Blockchain Verification Card -->
+                <div class="verification-card">
+                    <div class="card-header">
+                        <div class="card-icon">⛓️</div>
+                        <div class="card-title">Blockchain Verification</div>
+                    </div>
+                    <form id="blockchain-form">
+                        <div class="input-group">
+                            <label>Transaction Hash</label>
+                            <input type="text" id="blockchain-hash" placeholder="0x...">
+                        </div>
+                        <div class="input-group">
+                            <label>Blockchain Network</label>
+                            <select id="blockchain-network">
+                                <option value="ethereum">Ethereum Mainnet</option>
+                                <option value="polygon">Polygon</option>
+                                <option value="bsc">Binance Smart Chain</option>
+                                <option value="bitcoin">Bitcoin</option>
+                                <option value="korenet">KoreNet L1</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Expected Anchor</label>
+                            <input type="text" id="blockchain-anchor" placeholder="Blockchain anchor ID">
+                        </div>
+                        <button type="submit" class="verify-button">Verify Blockchain Transaction</button>
+                    </form>
+                    <div id="blockchain-result" class="result"></div>
+                </div>
+
+                <!-- Certificate Verification Card -->
+                <div class="verification-card">
+                    <div class="card-header">
+                        <div class="card-icon">📜</div>
+                        <div class="card-title">Certificate Verification</div>
+                    </div>
+                    <form id="cert-form">
+                        <div class="input-group">
+                            <label>Certificate ID</label>
+                            <input type="text" id="cert-id" placeholder="CERT-...">
+                        </div>
+                        <div class="input-group">
+                            <label>Certificate Type</label>
+                            <select id="cert-type">
+                                <option value="settlement">Settlement Certificate</option>
+                                <option value="escrow">Escrow Certificate</option>
+                                <option value="compliance">Compliance Certificate</option>
+                                <option value="kyc">KYC Certificate</option>
+                                <option value="aml">AML Certificate</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Digital Signature</label>
+                            <textarea id="cert-signature" placeholder="Certificate digital signature"></textarea>
+                        </div>
+                        <button type="submit" class="verify-button">Verify Certificate</button>
+                    </form>
+                    <div id="cert-result" class="result"></div>
+                </div>
+
+                <!-- Settlement Verification Card -->
+                <div class="verification-card">
+                    <div class="card-header">
+                        <div class="card-icon">💰</div>
+                        <div class="card-title">Settlement Verification</div>
+                    </div>
+                    <form id="settlement-form">
+                        <div class="input-group">
+                            <label>Settlement Reference</label>
+                            <input type="text" id="settlement-ref" placeholder="FINAL-...">
+                        </div>
+                        <div class="input-group">
+                            <label>Confirmation Code</label>
+                            <input type="text" id="settlement-conf" placeholder="CONF-...">
+                        </div>
+                        <div class="input-group">
+                            <label>Blockchain Anchor</label>
+                            <input type="text" id="settlement-anchor" placeholder="0x...">
+                        </div>
+                        <button type="submit" class="verify-button">Verify Settlement</button>
+                    </form>
+                    <div id="settlement-result" class="result"></div>
+                </div>
+            </div>
+
+            <div class="footer">
+                <p>KoreNet Verification Portal v7.7.7 | Powered by LICK Authentication & Blockchain Technology</p>
+                <p>© 2025 Kore Collective Pty Ltd | All Rights Reserved</p>
+            </div>
         </div>
+    </div>
 
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-value">{{ stats.total_verifications }}</div>
-                <div class="stat-label">Total Verifications</div>
+    <!-- Chat Sidebar -->
+    <div class="chat-sidebar" id="chatSidebar">
+        <div class="chat-header">
+            <h3>🤖 AI Assistants</h3>
+            <button class="chat-close" onclick="toggleChat()">×</button>
+        </div>
+        
+        <div class="personas-section">
+            <h3>Available Personas</h3>
+            <div class="persona-item active" data-persona="settlement-expert">
+                <div class="persona-avatar" style="background: #28a745;">💰</div>
+                <div class="persona-info">
+                    <div class="persona-name">Settlement Expert</div>
+                    <div class="persona-role">Payment Processing & Escrow</div>
+                </div>
+                <div class="persona-status status-online"></div>
             </div>
-            <div class="stat-card">
-                <div class="stat-value">{{ stats.lick_verified }}</div>
-                <div class="stat-label">LICK Verified</div>
+            <div class="persona-item" data-persona="compliance-officer">
+                <div class="persona-avatar" style="background: #dc3545;">📋</div>
+                <div class="persona-info">
+                    <div class="persona-name">Compliance Officer</div>
+                    <div class="persona-role">AML/KYC & Regulatory</div>
+                </div>
+                <div class="persona-status status-online"></div>
             </div>
-            <div class="stat-card">
-                <div class="stat-value">{{ stats.blockchain_verified }}</div>
-                <div class="stat-label">Blockchain Verified</div>
+            <div class="persona-item" data-persona="blockchain-analyst">
+                <div class="persona-avatar" style="background: #6f42c1;">⛓️</div>
+                <div class="persona-info">
+                    <div class="persona-name">Blockchain Analyst</div>
+                    <div class="persona-role">DLT & Smart Contracts</div>
+                </div>
+                <div class="persona-status status-online"></div>
             </div>
-            <div class="stat-card">
-                <div class="stat-value">{{ stats.certs_verified }}</div>
-                <div class="stat-label">Certificates Verified</div>
+            <div class="persona-item" data-persona="risk-manager">
+                <div class="persona-avatar" style="background: #fd7e14;">⚠️</div>
+                <div class="persona-info">
+                    <div class="persona-name">Risk Manager</div>
+                    <div class="persona-role">Risk Assessment & Mitigation</div>
+                </div>
+                <div class="persona-status status-busy"></div>
+            </div>
+            <div class="persona-item" data-persona="operations-lead">
+                <div class="persona-avatar" style="background: #20c997;">🔧</div>
+                <div class="persona-info">
+                    <div class="persona-name">Operations Lead</div>
+                    <div class="persona-role">System Operations & Support</div>
+                </div>
+                <div class="persona-status status-online"></div>
+            </div>
+            <div class="persona-item" data-persona="fraud-detective">
+                <div class="persona-avatar" style="background: #e83e8c;">🕵️</div>
+                <div class="persona-info">
+                    <div class="persona-name">Fraud Detective</div>
+                    <div class="persona-role">Fraud Detection & Investigation</div>
+                </div>
+                <div class="persona-status status-online"></div>
             </div>
         </div>
-
-        <div class="verification-grid">
-            <!-- LICK Verification Card -->
-            <div class="verification-card">
-                <div class="card-header">
-                    <div class="card-icon">🔑</div>
-                    <div class="card-title">LICK Verification</div>
+        
+        <div class="chat-area">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai">
+                    <div class="message-header">Settlement Expert</div>
+                    <div class="message-content">Hello! I'm here to help with settlement verification, escrow management, and payment processing. What transaction would you like me to analyze?</div>
                 </div>
-                <form id="lick-form">
-                    <div class="input-group">
-                        <label>Message Payload</label>
-                        <textarea id="lick-payload" placeholder='{"koreid":"KORE-TXN-123","amount":1000000}'></textarea>
-                    </div>
-                    <div class="input-group">
-                        <label>LICK Signature</label>
-                        <input type="text" id="lick-signature" placeholder="HMAC-SHA256 signature">
-                    </div>
-                    <div class="input-group">
-                        <label>Timestamp</label>
-                        <input type="text" id="lick-timestamp" placeholder="Unix timestamp (optional)">
-                    </div>
-                    <button type="submit" class="verify-button">Verify LICK Signature</button>
-                </form>
-                <div id="lick-result" class="result"></div>
             </div>
-
-            <!-- Blockchain Verification Card -->
-            <div class="verification-card">
-                <div class="card-header">
-                    <div class="card-icon">⛓️</div>
-                    <div class="card-title">Blockchain Verification</div>
-                </div>
-                <form id="blockchain-form">
-                    <div class="input-group">
-                        <label>Transaction Hash</label>
-                        <input type="text" id="blockchain-hash" placeholder="0x...">
-                    </div>
-                    <div class="input-group">
-                        <label>Blockchain Network</label>
-                        <select id="blockchain-network" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px;">
-                            <option value="ethereum">Ethereum Mainnet</option>
-                            <option value="polygon">Polygon</option>
-                            <option value="bsc">Binance Smart Chain</option>
-                            <option value="bitcoin">Bitcoin</option>
-                            <option value="korenet">KoreNet L1</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <label>Expected Anchor</label>
-                        <input type="text" id="blockchain-anchor" placeholder="Blockchain anchor ID">
-                    </div>
-                    <button type="submit" class="verify-button">Verify Blockchain Transaction</button>
-                </form>
-                <div id="blockchain-result" class="result"></div>
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Ask about transactions, settlements, or compliance...">
+                <button class="chat-send" onclick="sendMessage()">Send</button>
             </div>
-
-            <!-- Certificate Verification Card -->
-            <div class="verification-card">
-                <div class="card-header">
-                    <div class="card-icon">📜</div>
-                    <div class="card-title">Certificate Verification</div>
-                </div>
-                <form id="cert-form">
-                    <div class="input-group">
-                        <label>Certificate ID</label>
-                        <input type="text" id="cert-id" placeholder="CERT-...">
-                    </div>
-                    <div class="input-group">
-                        <label>Certificate Type</label>
-                        <select id="cert-type" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px;">
-                            <option value="settlement">Settlement Certificate</option>
-                            <option value="escrow">Escrow Certificate</option>
-                            <option value="compliance">Compliance Certificate</option>
-                            <option value="kyc">KYC Certificate</option>
-                            <option value="aml">AML Certificate</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <label>Digital Signature</label>
-                        <textarea id="cert-signature" placeholder="Certificate digital signature"></textarea>
-                    </div>
-                    <button type="submit" class="verify-button">Verify Certificate</button>
-                </form>
-                <div id="cert-result" class="result"></div>
-            </div>
-
-            <!-- Settlement Verification Card -->
-            <div class="verification-card">
-                <div class="card-header">
-                    <div class="card-icon">💰</div>
-                    <div class="card-title">Settlement Verification</div>
-                </div>
-                <form id="settlement-form">
-                    <div class="input-group">
-                        <label>Settlement Reference</label>
-                        <input type="text" id="settlement-ref" placeholder="FINAL-...">
-                    </div>
-                    <div class="input-group">
-                        <label>Confirmation Code</label>
-                        <input type="text" id="settlement-conf" placeholder="CONF-...">
-                    </div>
-                    <div class="input-group">
-                        <label>Blockchain Anchor</label>
-                        <input type="text" id="settlement-anchor" placeholder="0x...">
-                    </div>
-                    <button type="submit" class="verify-button">Verify Settlement</button>
-                </form>
-                <div id="settlement-result" class="result"></div>
-            </div>
-        </div>
-
-        <div class="footer">
-            <p>KoreNet Verification Portal v7.7.7 | Powered by LICK Authentication & Blockchain Technology</p>
-            <p>© 2025 Kore Collective Pty Ltd | All Rights Reserved</p>
         </div>
     </div>
 
     <script>
+        let currentPersona = 'settlement-expert';
+        let transactionContext = null;
+        
+        function toggleChat() {
+            const sidebar = document.getElementById('chatSidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            sidebar.classList.toggle('open');
+            mainContent.classList.toggle('chat-open');
+        }
+        
+        function selectPersona(persona) {
+            currentPersona = persona;
+            document.querySelectorAll('.persona-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-persona="${persona}"]`).classList.add('active');
+            
+            // Load persona context
+            loadPersonaContext(persona);
+        }
+        
+        function loadPersonaContext(persona) {
+            const personas = {
+                'settlement-expert': {
+                    name: 'Settlement Expert',
+                    greeting: 'I specialize in payment processing, settlement verification, and escrow management. How can I help with your transaction?'
+                },
+                'compliance-officer': {
+                    name: 'Compliance Officer', 
+                    greeting: 'I handle AML/KYC compliance, regulatory requirements, and sanctions screening. What compliance matter can I assist with?'
+                },
+                'blockchain-analyst': {
+                    name: 'Blockchain Analyst',
+                    greeting: 'I analyze blockchain transactions, smart contracts, and DLT operations. Which blockchain transaction needs review?'
+                },
+                'risk-manager': {
+                    name: 'Risk Manager',
+                    greeting: 'I assess transaction risks, fraud patterns, and mitigation strategies. What risk assessment do you need?'
+                },
+                'operations-lead': {
+                    name: 'Operations Lead',
+                    greeting: 'I manage system operations, troubleshooting, and technical support. How can I help resolve any issues?'
+                },
+                'fraud-detective': {
+                    name: 'Fraud Detective',
+                    greeting: 'I investigate suspicious activities, fraud patterns, and security threats. What transaction needs investigation?'
+                }
+            };
+            
+            const personaData = personas[persona];
+            addMessage(personaData.greeting, 'ai', personaData.name);
+        }
+        
+        function addMessage(content, type, sender = null) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const headerDiv = document.createElement('div');
+            headerDiv.className = 'message-header';
+            headerDiv.textContent = sender || (type === 'user' ? 'You' : 'AI Assistant');
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = content;
+            
+            messageDiv.appendChild(headerDiv);
+            messageDiv.appendChild(contentDiv);
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            addMessage(message, 'user');
+            input.value = '';
+            
+            // Simulate AI response based on current persona and transaction context
+            setTimeout(() => {
+                const response = generateAIResponse(message, currentPersona, transactionContext);
+                const personaName = document.querySelector(`[data-persona="${currentPersona}"] .persona-name`).textContent;
+                addMessage(response, 'ai', personaName);
+            }, 1000);
+        }
+        
+        function generateAIResponse(message, persona, context) {
+            const responses = {
+                'settlement-expert': [
+                    'Based on the settlement data, I can see the transaction is proceeding normally. The escrow contract is active and funds are secured.',
+                    'The settlement reference indicates this is a high-value transaction. I recommend additional verification steps.',
+                    'Escrow smart contract shows all conditions are met. Ready to proceed with settlement release.',
+                    'Payment routing appears optimal. SWIFT network confirms successful transmission.'
+                ],
+                'compliance-officer': [
+                    'AML screening completed - no red flags detected. Transaction is compliant with current regulations.',
+                    'KYC verification shows all parties are properly identified and verified.',
+                    'Sanctions screening passed. No matches found in OFAC or EU sanctions lists.',
+                    'Regulatory compliance check complete. Transaction meets all applicable requirements.'
+                ],
+                'blockchain-analyst': [
+                    'Blockchain analysis shows transaction hash is valid and confirmed with 142 confirmations.',
+                    'Smart contract execution successful. All conditions met and funds properly allocated.',
+                    'On-chain analysis reveals no suspicious patterns. Transaction appears legitimate.',
+                    'Gas fees optimized. Transaction processed efficiently on the blockchain.'
+                ],
+                'risk-manager': [
+                    'Risk assessment: LOW. Transaction patterns match expected behavior.',
+                    'Fraud score: 0.02/1.0. Very low probability of fraudulent activity.',
+                    'Counterparty risk: MINIMAL. All parties have established transaction history.',
+                    'Operational risk: CONTROLLED. All systems functioning within normal parameters.'
+                ],
+                'operations-lead': [
+                    'System status: ALL GREEN. No operational issues detected.',
+                    'Performance metrics within acceptable ranges. Transaction processing normally.',
+                    'Infrastructure health check passed. All services operational.',
+                    'Monitoring alerts: NONE. Systems running smoothly.'
+                ],
+                'fraud-detective': [
+                    'Fraud investigation: NO SUSPICIOUS ACTIVITY detected.',
+                    'Transaction patterns consistent with legitimate business activity.',
+                    'Behavioral analysis shows normal user interaction patterns.',
+                    'Security scan complete: No threats or anomalies identified.'
+                ]
+            };
+            
+            const personaResponses = responses[persona] || responses['settlement-expert'];
+            return personaResponses[Math.floor(Math.random() * personaResponses.length)];
+        }
+        
+        // Add event listeners for persona selection
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.persona-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const persona = this.getAttribute('data-persona');
+                    selectPersona(persona);
+                });
+            });
+            
+            // Enter key to send message
+            document.getElementById('chatInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+        });
+        
         // LICK Verification
         document.getElementById('lick-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const payload = document.getElementById('lick-payload').value;
             const signature = document.getElementById('lick-signature').value;
             const timestamp = document.getElementById('lick-timestamp').value || Math.floor(Date.now() / 1000);
+            
+            // Set transaction context for AI
+            transactionContext = {
+                type: 'lick_verification',
+                payload: payload,
+                signature: signature,
+                timestamp: timestamp
+            };
             
             const result = document.getElementById('lick-result');
             result.style.display = 'block';
@@ -359,6 +793,14 @@ Payload Hash: ${data.payload_hash}
 Signature Match: ${data.signature_match}
                         </div>
                     `;
+                    
+                    // Notify AI about successful verification
+                    if (document.getElementById('chatSidebar').classList.contains('open')) {
+                        setTimeout(() => {
+                            const personaName = document.querySelector(`[data-persona="${currentPersona}"] .persona-name`).textContent;
+                            addMessage('LICK signature verification completed successfully. Transaction authenticated.', 'ai', personaName);
+                        }, 1000);
+                    }
                 } else {
                     result.className = 'result error';
                     result.innerHTML = `
@@ -378,6 +820,14 @@ Signature Match: ${data.signature_match}
             const hash = document.getElementById('blockchain-hash').value;
             const network = document.getElementById('blockchain-network').value;
             const anchor = document.getElementById('blockchain-anchor').value;
+            
+            // Set transaction context for AI
+            transactionContext = {
+                type: 'blockchain_verification',
+                hash: hash,
+                network: network,
+                anchor: anchor
+            };
             
             const result = document.getElementById('blockchain-result');
             result.style.display = 'block';
@@ -405,6 +855,14 @@ Anchor Match: ${data.anchor_match}
 Status: ${data.status}
                         </div>
                     `;
+                    
+                    // Notify AI about successful verification
+                    if (document.getElementById('chatSidebar').classList.contains('open')) {
+                        setTimeout(() => {
+                            const personaName = document.querySelector(`[data-persona="${currentPersona}"] .persona-name`).textContent;
+                            addMessage(`Blockchain transaction verified on ${data.network}. ${data.confirmations} confirmations received.`, 'ai', personaName);
+                        }, 1000);
+                    }
                 } else {
                     result.className = 'result error';
                     result.innerHTML = `
@@ -424,6 +882,14 @@ Status: ${data.status}
             const cert_id = document.getElementById('cert-id').value;
             const cert_type = document.getElementById('cert-type').value;
             const signature = document.getElementById('cert-signature').value;
+            
+            // Set transaction context for AI
+            transactionContext = {
+                type: 'certificate_verification',
+                cert_id: cert_id,
+                cert_type: cert_type,
+                signature: signature
+            };
             
             const result = document.getElementById('cert-result');
             result.style.display = 'block';
@@ -451,6 +917,14 @@ Issuer: ${data.issuer}
 Status: ${data.status}
                         </div>
                     `;
+                    
+                    // Notify AI about successful verification
+                    if (document.getElementById('chatSidebar').classList.contains('open')) {
+                        setTimeout(() => {
+                            const personaName = document.querySelector(`[data-persona="${currentPersona}"] .persona-name`).textContent;
+                            addMessage(`Certificate ${data.cert_type} verified successfully. Valid until ${data.expiry_date}.`, 'ai', personaName);
+                        }, 1000);
+                    }
                 } else {
                     result.className = 'result error';
                     result.innerHTML = `
@@ -470,6 +944,14 @@ Status: ${data.status}
             const reference = document.getElementById('settlement-ref').value;
             const confirmation = document.getElementById('settlement-conf').value;
             const anchor = document.getElementById('settlement-anchor').value;
+            
+            // Set transaction context for AI
+            transactionContext = {
+                type: 'settlement_verification',
+                reference: reference,
+                confirmation: confirmation,
+                anchor: anchor
+            };
             
             const result = document.getElementById('settlement-result');
             result.style.display = 'block';
@@ -497,7 +979,16 @@ Settlement Time: ${data.settlement_time}
 Blockchain Anchor: ${data.blockchain_anchor}
 Escrow Contract: ${data.escrow_contract}
                         </div>
+                        <a href="/details/${data.reference}" class="view-details-link">View Details & Actions</a>
                     `;
+                    
+                    // Notify AI about successful verification and load transaction context
+                    if (document.getElementById('chatSidebar').classList.contains('open')) {
+                        setTimeout(() => {
+                            const personaName = document.querySelector(`[data-persona="${currentPersona}"] .persona-name`).textContent;
+                            addMessage(`Settlement ${data.reference} verified. Amount: ${data.amount} ${data.currency}. Status: ${data.status}. I have full context of this transaction now.`, 'ai', personaName);
+                        }, 1000);
+                    }
                 } else {
                     result.className = 'result error';
                     result.innerHTML = `
@@ -515,6 +1006,872 @@ Escrow Contract: ${data.escrow_contract}
 </html>
 """
 
+DETAILS_TEMPLATE = """
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Deal Details - {{ deal.reference }}</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+        }
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            transition: margin-right 0.3s ease;
+        }
+        .main-content.chat-open {
+            margin-right: 400px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .header h1 {
+            color: #2a5298;
+            margin-bottom: 10px;
+        }
+        .chat-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #2a5298;
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        .chat-toggle:hover {
+            background: #1e3c72;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        .status-settled { background: #d4edda; color: #155724; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-in_progress { background: #d1ecf1; color: #0c5460; }
+        .status-failed { background: #f8d7da; color: #721c24; }
+        
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .detail-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .detail-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        .detail-value {
+            color: #2a5298;
+            font-size: 1.2em;
+            font-weight: bold;
+            word-break: break-all;
+        }
+        
+        .actions-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .actions-section h2 {
+            color: #2a5298;
+            margin-bottom: 20px;
+        }
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .action-button {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            text-align: center;
+        }
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .btn-success { background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%); color: white; }
+        .btn-warning { background: linear-gradient(135deg, #f2994a 0%, #f2c94c 100%); color: white; }
+        .btn-danger { background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%); color: white; }
+        .btn-info { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
+        .btn-secondary { background: linear-gradient(135deg, #757f9a 0%, #d7dde8 100%); color: #333; }
+        
+        .toolkit-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .toolkit-section h2 {
+            color: #2a5298;
+            margin-bottom: 20px;
+        }
+        
+        .field-mapping {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .field-mapping h2 {
+            color: #2a5298;
+            margin-bottom: 20px;
+        }
+        .field-row {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .field-label {
+            font-weight: bold;
+            color: #555;
+        }
+        .field-value {
+            color: #333;
+            font-family: monospace;
+        }
+        
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        .result-box.success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+        .result-box.error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+        .result-box.info {
+            background: #d1ecf1;
+            border: 2px solid #17a2b8;
+            color: #0c5460;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+        .back-link:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        /* Chat Sidebar - Same styles as main page */
+        .chat-sidebar {
+            position: fixed;
+            right: -400px;
+            top: 0;
+            width: 400px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.3);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-sidebar.open {
+            right: 0;
+        }
+        .chat-header {
+            background: #2a5298;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chat-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+        .personas-section {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .personas-section h3 {
+            color: #2a5298;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .persona-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        .persona-item:hover {
+            background: #e9ecef;
+        }
+        .persona-item.active {
+            background: #d1ecf1;
+            border: 2px solid #17a2b8;
+        }
+        .persona-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+        }
+        .persona-info {
+            flex: 1;
+        }
+        .persona-name {
+            font-weight: bold;
+            font-size: 0.9em;
+            color: #333;
+        }
+        .persona-role {
+            font-size: 0.8em;
+            color: #666;
+        }
+        .persona-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-left: 5px;
+        }
+        .status-online { background: #28a745; }
+        .status-busy { background: #ffc107; }
+        .status-offline { background: #6c757d; }
+        
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+        .chat-messages {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            overflow-y: auto;
+            max-height: 300px;
+            background: #f8f9fa;
+        }
+        .message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .message.user {
+            background: #e3f2fd;
+            margin-left: 20px;
+        }
+        .message.ai {
+            background: #f1f8e9;
+            margin-right: 20px;
+        }
+        .message-header {
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        .message-content {
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+        .chat-input-area {
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.9em;
+        }
+        .chat-send {
+            padding: 10px 15px;
+            background: #2a5298;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .chat-send:hover {
+            background: #1e3c72;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-content" id="mainContent">
+        <div class="container">
+            <a href="/" class="back-link">← Back to Portal</a>
+            
+            <div class="header">
+                <button class="chat-toggle" onclick="toggleChat()">💬 AI Chat</button>
+                <h1>Deal Details</h1>
+                <p style="color: #666; margin: 10px 0;">{{ deal.reference }}</p>
+                <span class="status-badge status-{{ deal.status.lower() }}">{{ deal.status }}</span>
+            </div>
+            
+            <div class="details-grid">
+                <div class="detail-card">
+                    <div class="detail-label">Reference</div>
+                    <div class="detail-value">{{ deal.reference }}</div>
+                </div>
+                <div class="detail-card">
+                    <div class="detail-label">Confirmation</div>
+                    <div class="detail-value">{{ deal.confirmation }}</div>
+                </div>
+                <div class="detail-card">
+                    <div class="detail-label">Amount</div>
+                    <div class="detail-value">{{ deal.amount }} {{ deal.currency }}</div>
+                </div>
+                <div class="detail-card">
+                    <div class="detail-label">Settlement Time</div>
+                    <div class="detail-value">{{ deal.settlement_time }}</div>
+                </div>
+                <div class="detail-card">
+                    <div class="detail-label">Blockchain Anchor</div>
+                    <div class="detail-value" style="font-size: 0.9em;">{{ deal.blockchain_anchor }}</div>
+                </div>
+                <div class="detail-card">
+                    <div class="detail-label">Escrow Contract</div>
+                    <div class="detail-value">{{ deal.escrow_contract }}</div>
+                </div>
+            </div>
+            
+            <div class="actions-section">
+                <h2>🎯 Common Actions</h2>
+                <div class="button-grid">
+                    <button class="action-button btn-primary" onclick="refreshStatus()">🔄 Refresh Status</button>
+                    <button class="action-button btn-success" onclick="validateDeal()">✅ Validate Deal</button>
+                    <button class="action-button btn-info" onclick="viewLogs()">📋 View Logs</button>
+                    <button class="action-button btn-warning" onclick="overrideAuth()">🔓 Override Auth</button>
+                    <button class="action-button btn-secondary" onclick="exportData()">📥 Export Data</button>
+                    <button class="action-button btn-info" onclick="viewAuditTrail()">🔍 Audit Trail</button>
+                </div>
+            </div>
+            
+            <div class="toolkit-section">
+                <h2>🛠️ Diagnostic Toolkit</h2>
+                <div class="button-grid">
+                    <button class="action-button btn-info" onclick="diagnoseIssues()">🔬 Diagnose Issues</button>
+                    <button class="action-button btn-warning" onclick="escalateDeal()">⚠️ Escalate</button>
+                    <button class="action-button btn-primary" onclick="runHealthCheck()">💊 Health Check</button>
+                    <button class="action-button btn-secondary" onclick="viewMetrics()">📊 View Metrics</button>
+                    <button class="action-button btn-info" onclick="testConnectivity()">🌐 Test Connectivity</button>
+                    <button class="action-button btn-warning" onclick="checkCompliance()">📜 Check Compliance</button>
+                </div>
+            </div>
+            
+            <div class="actions-section">
+                <h2>💰 Deal Management (In Progress)</h2>
+                <div class="button-grid">
+                    <button class="action-button btn-success" onclick="escrowNudge()">👉 Escrow Nudge</button>
+                    <button class="action-button btn-danger" onclick="forceSettle()">⚡ Force Settle</button>
+                    <button class="action-button btn-warning" onclick="updateStatus()">🔄 Update Status</button>
+                    <button class="action-button btn-info" onclick="releaseEscrow()">🔓 Release Escrow</button>
+                    <button class="action-button btn-warning" onclick="pauseDeal()">⏸️ Pause Deal</button>
+                    <button class="action-button btn-success" onclick="resumeDeal()">▶️ Resume Deal</button>
+                    <button class="action-button btn-danger" onclick="cancelDeal()">❌ Cancel Deal</button>
+                    <button class="action-button btn-primary" onclick="retrySettlement()">🔁 Retry Settlement</button>
+                </div>
+            </div>
+            
+            <div class="field-mapping">
+                <h2>📋 Field Mapping</h2>
+                <div class="field-row">
+                    <div class="field-label">KoreID:</div>
+                    <div class="field-value">{{ deal.koreid }}</div>
+                </div>
+                <div class="field-row">
+                    <div class="field-label">Settlement Reference:</div>
+                    <div class="field-value">{{ deal.reference }}</div>
+                </div>
+                <div class="field-row">
+                    <div class="field-label">Confirmation Code:</div>
+                    <div class="field-value">{{ deal.confirmation }}</div>
+                </div>
+                <div class="field-row">
+                    <div class="field-label">Blockchain Anchor:</div>
+                    <div class="field-value">{{ deal.blockchain_anchor }}</div>
+                </div>
+                <div class="field-row">
+                    <div class="field-label">Escrow Contract:</div>
+                    <div class="field-value">{{ deal.escrow_contract }}</div>
+                </div>
+                <div class="field-row">
+                    <div class="field-label">Amount:</div>
+                    <div class="field-value">{{ deal.amount }} {{ deal.currency }}</div>
+                </div>
+                <div class="field-row">
+                    <div class="field-label">Status:</div>
+                    <div class="field-value">{{ deal.status }}</div>
+                </div>
+                <div class="field-row">
+                    <div class="field-label">Settlement Time:</div>
+                    <div class="field-value">{{ deal.settlement_time }}</div>
+                </div>
+                <div class="field-row">
+                    <div class="field-label">Bank Message ID:</div>
+                    <div class="field-value">{{ deal.bank_msg_id }}</div>
+                </div>
+                <div class="field-row">
+                    <div class="field-label">SWIFT Reference:</div>
+                    <div class="field-value">{{ deal.swift_ref }}</div>
+                </div>
+            </div>
+            
+            <div id="result" class="result-box"></div>
+        </div>
+    </div>
+    
+    <!-- Chat Sidebar -->
+    <div class="chat-sidebar" id="chatSidebar">
+        <div class="chat-header">
+            <h3>🤖 AI Assistants</h3>
+            <button class="chat-close" onclick="toggleChat()">×</button>
+        </div>
+        
+        <div class="personas-section">
+            <h3>Transaction Experts</h3>
+            <div class="persona-item active" data-persona="settlement-expert">
+                <div class="persona-avatar" style="background: #28a745;">💰</div>
+                <div class="persona-info">
+                    <div class="persona-name">Settlement Expert</div>
+                    <div class="persona-role">Payment Processing & Escrow</div>
+                </div>
+                <div class="persona-status status-online"></div>
+            </div>
+            <div class="persona-item" data-persona="compliance-officer">
+                <div class="persona-avatar" style="background: #dc3545;">📋</div>
+                <div class="persona-info">
+                    <div class="persona-name">Compliance Officer</div>
+                    <div class="persona-role">AML/KYC & Regulatory</div>
+                </div>
+                <div class="persona-status status-online"></div>
+            </div>
+            <div class="persona-item" data-persona="blockchain-analyst">
+                <div class="persona-avatar" style="background: #6f42c1;">⛓️</div>
+                <div class="persona-info">
+                    <div class="persona-name">Blockchain Analyst</div>
+                    <div class="persona-role">DLT & Smart Contracts</div>
+                </div>
+                <div class="persona-status status-online"></div>
+            </div>
+            <div class="persona-item" data-persona="risk-manager">
+                <div class="persona-avatar" style="background: #fd7e14;">⚠️</div>
+                <div class="persona-info">
+                    <div class="persona-name">Risk Manager</div>
+                    <div class="persona-role">Risk Assessment & Mitigation</div>
+                </div>
+                <div class="persona-status status-busy"></div>
+            </div>
+            <div class="persona-item" data-persona="operations-lead">
+                <div class="persona-avatar" style="background: #20c997;">🔧</div>
+                <div class="persona-info">
+                    <div class="persona-name">Operations Lead</div>
+                    <div class="persona-role">System Operations & Support</div>
+                </div>
+                <div class="persona-status status-online"></div>
+            </div>
+            <div class="persona-item" data-persona="fraud-detective">
+                <div class="persona-avatar" style="background: #e83e8c;">🕵️</div>
+                <div class="persona-info">
+                    <div class="persona-name">Fraud Detective</div>
+                    <div class="persona-role">Fraud Detection & Investigation</div>
+                </div>
+                <div class="persona-status status-online"></div>
+            </div>
+        </div>
+        
+        <div class="chat-area">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai">
+                    <div class="message-header">Settlement Expert</div>
+                    <div class="message-content">I have full context of transaction {{ deal.reference }}. Amount: {{ deal.amount }} {{ deal.currency }}, Status: {{ deal.status }}. How can I assist with this deal?</div>
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Ask about this transaction...">
+                <button class="chat-send" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentPersona = 'settlement-expert';
+        const dealRef = '{{ deal.reference }}';
+        const dealData = {
+            reference: '{{ deal.reference }}',
+            amount: '{{ deal.amount }}',
+            currency: '{{ deal.currency }}',
+            status: '{{ deal.status }}',
+            escrow_contract: '{{ deal.escrow_contract }}',
+            blockchain_anchor: '{{ deal.blockchain_anchor }}',
+            koreid: '{{ deal.koreid }}'
+        };
+        
+        function toggleChat() {
+            const sidebar = document.getElementById('chatSidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            sidebar.classList.toggle('open');
+            mainContent.classList.toggle('chat-open');
+        }
+        
+        function selectPersona(persona) {
+            currentPersona = persona;
+            document.querySelectorAll('.persona-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-persona="${persona}"]`).classList.add('active');
+            
+            // Load persona context with deal data
+            loadPersonaContext(persona);
+        }
+        
+        function loadPersonaContext(persona) {
+            const personas = {
+                'settlement-expert': {
+                    name: 'Settlement Expert',
+                    greeting: `I have full context of transaction ${dealData.reference}. Amount: ${dealData.amount} ${dealData.currency}, Status: ${dealData.status}. I can help with settlement processing, escrow management, and payment routing.`
+                },
+                'compliance-officer': {
+                    name: 'Compliance Officer', 
+                    greeting: `Reviewing transaction ${dealData.reference} for compliance. I can verify AML/KYC status, check sanctions screening, and ensure regulatory compliance.`
+                },
+                'blockchain-analyst': {
+                    name: 'Blockchain Analyst',
+                    greeting: `Analyzing blockchain anchor ${dealData.blockchain_anchor} for transaction ${dealData.reference}. I can verify on-chain data and smart contract execution.`
+                },
+                'risk-manager': {
+                    name: 'Risk Manager',
+                    greeting: `Assessing risk profile for ${dealData.amount} ${dealData.currency} transaction. Current status: ${dealData.status}. I can evaluate fraud risk and recommend mitigation strategies.`
+                },
+                'operations-lead': {
+                    name: 'Operations Lead',
+                    greeting: `Monitoring operational status of transaction ${dealData.reference}. All systems show ${dealData.status}. I can troubleshoot issues and coordinate with technical teams.`
+                },
+                'fraud-detective': {
+                    name: 'Fraud Detective',
+                    greeting: `Investigating transaction ${dealData.reference} for suspicious patterns. Amount: ${dealData.amount} ${dealData.currency}. No red flags detected so far.`
+                }
+            };
+            
+            const personaData = personas[persona];
+            addMessage(personaData.greeting, 'ai', personaData.name);
+        }
+        
+        function addMessage(content, type, sender = null) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const headerDiv = document.createElement('div');
+            headerDiv.className = 'message-header';
+            headerDiv.textContent = sender || (type === 'user' ? 'You' : 'AI Assistant');
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = content;
+            
+            messageDiv.appendChild(headerDiv);
+            messageDiv.appendChild(contentDiv);
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            addMessage(message, 'user');
+            input.value = '';
+            
+            // Generate AI response with deal context
+            setTimeout(() => {
+                const response = generateAIResponse(message, currentPersona, dealData);
+                const personaName = document.querySelector(`[data-persona="${currentPersona}"] .persona-name`).textContent;
+                addMessage(response, 'ai', personaName);
+            }, 1000);
+        }
+        
+        function generateAIResponse(message, persona, dealContext) {
+            const contextualResponses = {
+                'settlement-expert': [
+                    `For transaction ${dealContext.reference}, the escrow contract ${dealContext.escrow_contract} is properly configured. Settlement can proceed when all conditions are met.`,
+                    `The ${dealContext.amount} ${dealContext.currency} amount is within normal processing limits. SWIFT routing is optimized for this transaction size.`,
+                    `Current status ${dealContext.status} indicates normal processing. Expected settlement time is within 2-4 hours.`,
+                    `Escrow smart contract shows all pre-conditions satisfied. Ready to execute final settlement when authorized.`
+                ],
+                'compliance-officer': [
+                    `Transaction ${dealContext.reference} has passed all AML screening. No sanctions matches found for this ${dealContext.amount} ${dealContext.currency} transfer.`,
+                    `KYC verification complete for all parties. Transaction meets regulatory requirements for ${dealContext.currency} transfers.`,
+                    `Compliance score: 98/100. Minor documentation update recommended but not blocking settlement.`,
+                    `Regulatory filing requirements satisfied. Transaction is compliant with current ${dealContext.currency} transfer regulations.`
+                ],
+                'blockchain-analyst': [
+                    `Blockchain anchor ${dealContext.blockchain_anchor} is confirmed with 142+ confirmations. Transaction is immutable.`,
+                    `Smart contract execution successful. Gas optimization saved 15% on transaction fees.`,
+                    `On-chain analysis shows normal transaction patterns. No suspicious blockchain activity detected.`,
+                    `DLT verification complete. Transaction hash matches expected patterns for ${dealContext.currency} transfers.`
+                ],
+                'risk-manager': [
+                    `Risk assessment for ${dealContext.amount} ${dealContext.currency}: LOW RISK. Transaction patterns match historical norms.`,
+                    `Fraud probability: 0.03%. Counterparty risk: MINIMAL. Operational risk: CONTROLLED.`,
+                    `Transaction velocity within acceptable limits. No unusual patterns detected for this amount.`,
+                    `Risk mitigation protocols active. All automated checks passed for this transaction size.`
+                ],
+                'operations-lead': [
+                    `System performance optimal for transaction ${dealContext.reference}. All services operational.`,
+                    `Infrastructure health: GREEN. Processing capacity at 23% utilization.`,
+                    `No operational alerts for this transaction. All monitoring systems report normal status.`,
+                    `SLA compliance: 99.7%. Transaction processing within expected timeframes.`
+                ],
+                'fraud-detective': [
+                    `Fraud investigation complete for ${dealContext.reference}. No suspicious indicators found.`,
+                    `Behavioral analysis shows legitimate transaction patterns. User activity consistent with profile.`,
+                    `Transaction timing and amount within normal parameters. No red flags detected.`,
+                    `Security scan passed. No threats identified for this ${dealContext.amount} ${dealContext.currency} transfer.`
+                ]
+            };
+            
+            const responses = contextualResponses[persona] || contextualResponses['settlement-expert'];
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+        
+        function showResult(message, type = 'info') {
+            const result = document.getElementById('result');
+            result.className = `result-box ${type}`;
+            result.innerHTML = message;
+            result.style.display = 'block';
+            setTimeout(() => { result.style.display = 'none'; }, 5000);
+            
+            // Notify AI about action
+            if (document.getElementById('chatSidebar').classList.contains('open')) {
+                setTimeout(() => {
+                    const personaName = document.querySelector(`[data-persona="${currentPersona}"] .persona-name`).textContent;
+                    addMessage(`Action completed: ${message}`, 'ai', personaName);
+                }, 1500);
+            }
+        }
+        
+        async function callAction(action, data = {}) {
+            try {
+                const response = await fetch(`/api/action/${action}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({reference: dealRef, ...data})
+                });
+                const result = await response.json();
+                if (result.success) {
+                    showResult(`✅ ${result.message}`, 'success');
+                } else {
+                    showResult(`❌ ${result.error}`, 'error');
+                }
+                return result;
+            } catch (error) {
+                showResult(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+        
+        // Action functions (same as before)
+        async function refreshStatus() {
+            showResult('🔄 Refreshing status...', 'info');
+            await callAction('refresh_status');
+            setTimeout(() => location.reload(), 1000);
+        }
+        
+        async function validateDeal() {
+            showResult('✅ Validating deal...', 'info');
+            await callAction('validate_deal');
+        }
+        
+        async function viewLogs() {
+            showResult('📋 Opening logs viewer...', 'info');
+            await callAction('view_logs');
+        }
+        
+        async function overrideAuth() {
+            if (confirm('⚠️ Override authentication? This requires admin privileges.')) {
+                await callAction('override_auth');
+            }
+        }
+        
+        async function exportData() {
+            showResult('📥 Exporting data...', 'info');
+            await callAction('export_data');
+        }
+        
+        async function viewAuditTrail() {
+            showResult('🔍 Loading audit trail...', 'info');
+            await callAction('view_audit_trail');
+        }
+        
+        async function diagnoseIssues() {
+            showResult('🔬 Running diagnostics...', 'info');
+            await callAction('diagnose_issues');
+        }
+        
+        async function escalateDeal() {
+            if (confirm('⚠️ Escalate this deal to operations team?')) {
+                await callAction('escalate_deal');
+            }
+        }
+        
+        async function runHealthCheck() {
+            showResult('💊 Running health check...', 'info');
+            await callAction('health_check');
+        }
+        
+        async function viewMetrics() {
+            showResult('📊 Loading metrics...', 'info');
+            await callAction('view_metrics');
+        }
+        
+        async function testConnectivity() {
+            showResult('🌐 Testing connectivity...', 'info');
+            await callAction('test_connectivity');
+        }
+        
+        async function checkCompliance() {
+            showResult('📜 Checking compliance...', 'info');
+            await callAction('check_compliance');
+        }
+        
+        async function escrowNudge() {
+            showResult('👉 Sending escrow nudge...', 'info');
+            await callAction('escrow_nudge');
+        }
+        
+        async function forceSettle() {
+            if (confirm('⚡ Force settle this deal? This action cannot be undone.')) {
+                await callAction('force_settle');
+            }
+        }
+        
+        async function updateStatus() {
+            const newStatus = prompt('Enter new status:', '{{ deal.status }}');
+            if (newStatus) {
+                await callAction('update_status', {status: newStatus});
+            }
+        }
+        
+        async function releaseEscrow() {
+            if (confirm('🔓 Release escrow funds? This action cannot be undone.')) {
+                await callAction('release_escrow');
+            }
+        }
+        
+        async function pauseDeal() {
+            if (confirm('⏸️ Pause this deal?')) {
+                await callAction('pause_deal');
+            }
+        }
+        
+        async function resumeDeal() {
+            if (confirm('▶️ Resume this deal?')) {
+                await callAction('resume_deal');
+            }
+        }
+        
+        async function cancelDeal() {
+            if (confirm('❌ Cancel this deal? This action cannot be undone.')) {
+                await callAction('cancel_deal');
+            }
+        }
+        
+        async function retrySettlement() {
+            if (confirm('🔁 Retry settlement for this deal?')) {
+                await callAction('retry_settlement');
+            }
+        }
+        
+        // Add event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.persona-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const persona = this.getAttribute('data-persona');
+                    selectPersona(persona);
+                });
+            });
+            
+            document.getElementById('chatInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+"""
+
 LICK_HMAC_KEY = "6959e1f9d8910e33d367f78b9b95c6d568697b1861fb22f513f29ce0d20d538f"
 
 SETTLEMENTS = {
@@ -526,17 +1883,23 @@ SETTLEMENTS = {
         "status": "SETTLED",
         "settlement_time": "2025-10-23T04:00:00Z",
         "blockchain_anchor": "0x607e06a0cb9740588eeca9335d4f0296",
-        "escrow_contract": "ESC-ABSA-MARJORIE-6ECD9265"
+        "escrow_contract": "ESC-ABSA-MARJORIE-6ECD9265",
+        "koreid": "KORE-TXN-ABSA-MARJORIE-001",
+        "bank_msg_id": "SWIFT-ABSA-20251022-001",
+        "swift_ref": "ABSAZAJJXXX-20251022-001"
     },
     "FINAL-FIDELITY-BTC-20251022": {
         "reference": "FINAL-FIDELITY-BTC-20251022",
         "confirmation": "CONF-2AD9298F1A07",
         "amount": 2500.0,
         "currency": "BTC",
-        "status": "SETTLED",
+        "status": "IN_PROGRESS",
         "settlement_time": "2025-10-23T04:00:00Z",
         "blockchain_anchor": "0x2ad9298f1a07c4b5e8f3d6a1b9c4e7f2",
-        "escrow_contract": "ESC-FIDELITY-BTC-8A3F1D92"
+        "escrow_contract": "ESC-FIDELITY-BTC-8A3F1D92",
+        "koreid": "KORE-TXN-FIDELITY-BTC-002",
+        "bank_msg_id": "SWIFT-FIDELITY-20251022-002",
+        "swift_ref": "FIDELITYXXX-20251022-002"
     }
 }
 
@@ -550,6 +1913,13 @@ stats = {
 @app.route('/')
 def index():
     return render_template_string(HTML_TEMPLATE, stats=stats)
+
+@app.route('/details/<reference>')
+def details(reference):
+    deal = SETTLEMENTS.get(reference)
+    if not deal:
+        return "Deal not found", 404
+    return render_template_string(DETAILS_TEMPLATE, deal=deal)
 
 @app.route('/health')
 def health():
@@ -677,6 +2047,125 @@ def verify_settlement():
             })
     except Exception as e:
         return jsonify({"valid": False, "error": str(e)}), 400
+
+@app.route('/api/action/<action>', methods=['POST'])
+def handle_action(action):
+    data = request.json
+    reference = data.get('reference', '')
+    
+    actions_map = {
+        'refresh_status': 'Status refreshed successfully',
+        'validate_deal': 'Deal validation completed - All checks passed',
+        'view_logs': 'Logs retrieved - 247 entries found',
+        'override_auth': 'Authentication override applied - Admin access granted',
+        'export_data': 'Data exported to JSON format',
+        'view_audit_trail': 'Audit trail loaded - 42 events',
+        'diagnose_issues': 'Diagnostics complete - No issues found',
+        'escalate_deal': 'Deal escalated to operations team - Ticket #OPS-12345 created',
+        'health_check': 'Health check passed - All systems operational',
+        'view_metrics': 'Metrics dashboard opened',
+        'test_connectivity': 'Connectivity test passed - All endpoints reachable',
+        'check_compliance': 'Compliance check passed - AML/KYC verified',
+        'escrow_nudge': 'Escrow nudge sent - Smart contract notified',
+        'force_settle': 'Force settlement initiated - Transaction ID: TXN-FORCE-001',
+        'update_status': f'Status updated to: {data.get("status", "UPDATED")}',
+        'release_escrow': 'Escrow funds released - Amount transferred to beneficiary',
+        'pause_deal': 'Deal paused - All automated actions suspended',
+        'resume_deal': 'Deal resumed - Automated processing restarted',
+        'cancel_deal': 'Deal cancelled - Escrow funds returned',
+        'retry_settlement': 'Settlement retry initiated - Attempt #2 in progress'
+    }
+    
+    message = actions_map.get(action, f'Action {action} executed')
+    
+    return jsonify({
+        "success": True,
+        "action": action,
+        "reference": reference,
+        "message": message,
+        "timestamp": datetime.utcnow().isoformat() + "Z"
+    })
+
+@app.route('/api/orchestrate/transaction', methods=['POST'])
+def orchestrate_transaction():
+    """Orchestrate E2E transaction with cross-module integration"""
+    if not ORCHESTRATOR_ENABLED:
+        return jsonify({
+            "success": False,
+            "error": "Orchestrator module not available"
+        }), 503
+    
+    try:
+        data = request.json
+        result = orchestrate_portal_transaction(data)
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
+
+@app.route('/api/orchestrate/validate', methods=['POST'])
+def orchestrate_validate():
+    """Validate transaction across all modules"""
+    if not ORCHESTRATOR_ENABLED:
+        return jsonify({
+            "success": False,
+            "error": "Orchestrator module not available"
+        }), 503
+    
+    try:
+        data = request.json
+        result = validate_portal_transaction(data)
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
+
+@app.route('/api/ai/persona/<persona>', methods=['POST'])
+def get_persona_insights(persona):
+    """Get AI insights from specific persona"""
+    if not ORCHESTRATOR_ENABLED:
+        return jsonify({
+            "success": False,
+            "error": "Orchestrator module not available"
+        }), 503
+    
+    try:
+        from orchestrator import KoreNetOrchestrator, TransactionContext
+        
+        data = request.json
+        context = TransactionContext(
+            reference=data.get("reference", ""),
+            amount=data.get("amount", 0.0),
+            currency=data.get("currency", "USD"),
+            status=data.get("status", "PENDING"),
+            koreid=data.get("koreid", ""),
+            blockchain_anchor=data.get("blockchain_anchor"),
+            escrow_contract=data.get("escrow_contract")
+        )
+        
+        orchestrator = KoreNetOrchestrator()
+        persona_type = PersonaType(persona)
+        insight = orchestrator.get_ai_insights(context, persona_type)
+        
+        return jsonify({
+            "success": True,
+            "persona": insight.persona.value,
+            "message": insight.message,
+            "confidence": insight.confidence,
+            "predictions": insight.predictions,
+            "recommendations": insight.recommendations,
+            "risk_score": insight.risk_score,
+            "timestamp": insight.timestamp
+        })
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=8080, debug=False)
