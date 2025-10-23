@@ -61,6 +61,8 @@ namespace Common.Fabric
             services.AddScoped<ISignalRService, SignalRService>();
             services.AddScoped<INvidiaAIFoundryService, NvidiaAIFoundryService>();
 
+            // services.AddScoped<LickAuthenticationService>();
+
             return services;
         }
     }
