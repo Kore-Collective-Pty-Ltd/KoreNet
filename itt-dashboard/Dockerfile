@@ -1,7 +1,8 @@
 FROM nginx:alpine
 
-# Copy the dashboard HTML
+# Copy the dashboard HTML files
 COPY itt_dashboard.html /usr/share/nginx/html/index.html
+COPY itt_dashboard_details.html /usr/share/nginx/html/itt-dashboard/details.html
 COPY itt_dashboard_integration.py /app/
 COPY update_itt_dashboard_all_transfers.py /app/
 
