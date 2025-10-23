@@ -191,6 +191,24 @@ namespace KorePerformance.Benchmarking.Benchmarks
             _logs.Add($"{eventType}: {System.Text.Json.JsonSerializer.Serialize(eventData)}");
             return Task.CompletedTask;
         }
+
+        public Task LogSecurityEventAsync(string eventType, string userId, object details)
+        {
+            _logs.Add($"Security: {eventType} - User: {userId}");
+            return Task.CompletedTask;
+        }
+
+        public Task LogVaultOperationAsync(string vaultId, string operation, object details)
+        {
+            _logs.Add($"Vault: {vaultId} - {operation}");
+            return Task.CompletedTask;
+        }
+
+        public Task LogComplianceEventAsync(string complianceType, object data)
+        {
+            _logs.Add($"Compliance: {complianceType}");
+            return Task.CompletedTask;
+        }
     }
 
     internal class AesEncryptionService : IEncryptionService
@@ -203,6 +221,24 @@ namespace KorePerformance.Benchmarking.Benchmarks
         public Task<string> DecryptAsync(string ciphertext)
         {
             return Task.FromResult(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(ciphertext)));
+        }
+
+        public Task<bool> ValidateSignatureAsync(string signature)
+        {
+            return Task.FromResult(true);
+        }
+
+        public Task<string> GenerateHashAsync(string data)
+        {
+            using var sha256 = System.Security.Cryptography.SHA256.Create();
+            var hash = sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(data));
+            return Task.FromResult(Convert.ToBase64String(hash));
+        }
+
+        public Task<string> CreateMerkleRootAsync(string[] hashes)
+        {
+            var combined = string.Join("", hashes);
+            return GenerateHashAsync(combined);
         }
     }
 }
