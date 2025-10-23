@@ -343,6 +343,7 @@ namespace KoreNet.API.Services
     {
         public string ModuleName { get; set; } = string.Empty;
         public bool IsHealthy { get; set; }
+        public bool Enabled { get; set; }
         public string Status { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
         public string? Endpoint { get; set; }
