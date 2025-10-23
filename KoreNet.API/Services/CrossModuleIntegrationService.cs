@@ -20,6 +20,7 @@ namespace KoreNet.API.Services
         Task<Dictionary<string, object>> ExecuteModuleOperationAsync(string moduleName, string operation, Dictionary<string, object> parameters, CancellationToken ct = default);
         Task<List<string>> GetAvailableModulesAsync(CancellationToken ct = default);
         Task<Dictionary<string, object>> GetModuleStatusAsync(string moduleName, CancellationToken ct = default);
+        Task<Dictionary<string, object>> ExecuteIntegrationAsync(string integrationId, Dictionary<string, object> parameters, CancellationToken ct = default);
     }
 
     public class CrossModuleIntegrationService : ICrossModuleIntegrationService
@@ -312,6 +313,19 @@ namespace KoreNet.API.Services
                 ["LastHealthCheck"] = DateTime.UtcNow,
                 ["Endpoints"] = module?.Endpoint ?? "N/A"
             });
+        }
+
+        public async Task<Dictionary<string, object>> ExecuteIntegrationAsync(string integrationId, Dictionary<string, object> parameters, CancellationToken ct = default)
+        {
+            await Task.Delay(50, ct);
+            
+            return new Dictionary<string, object>
+            {
+                ["IntegrationId"] = integrationId,
+                ["Status"] = "completed",
+                ["ExecutedAt"] = DateTime.UtcNow,
+                ["Result"] = "success"
+            };
         }
     }
 
