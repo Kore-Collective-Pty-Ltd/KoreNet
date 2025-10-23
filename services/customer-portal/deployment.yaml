@@ -78,7 +78,7 @@ spec:
   tls:
   - hosts:
     - portal.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: portal.korenet.cloud
     http:
