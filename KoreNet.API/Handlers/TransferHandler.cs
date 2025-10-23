@@ -2335,7 +2335,7 @@ namespace KoreNet.API.Handlers
                     PdfPath = pdfPath
                 };
             }
-            var wiseServiceRequest = new KoreNet.API.Models.WiseBeneficiaryRequest
+            var wiseServiceRequest = new KoreNet.API.Services.WiseBeneficiaryRequest
             {
                 AccountHolder = request.AccountHolder,
                 Iban = request.Iban,
