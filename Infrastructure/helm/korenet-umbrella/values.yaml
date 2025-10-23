@@ -29,6 +29,15 @@ global:
     encryptionKey: S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=
   paylockx:
     apiKey: your-paylockx-api-key
+    maxConcurrentThreads: 50
+    lickConfiguration:
+      keySize: 4096
+      hardwareProtected: true
+      fipsCompliance: 140-3
+    auditConfiguration:
+      enableBlockchainAnchoring: true
+      auditRetentionDays: 2555
+      blockchainNetwork: EthereumMainnet
   azure:
     vaultUri: https://koreconfigsa.vault.azure.net
     managedHSMUri: https://korenet-managed-hsm.azure.net
@@ -41,6 +50,8 @@ global:
   domains:
     sahara: sahara.korenet.cloud
     rrr: rrr.korenet.cloud
+    api: api.korenet.cloud
+    hooks: hooks.korenet.cloud
   messageBus:
     host: rabbitmq.korenet.svc.cluster.local
     port: 5672
