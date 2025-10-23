@@ -19,11 +19,15 @@ builder.WebHost.ConfigureKestrel(options =>
         listenOptions.Protocols = HttpProtocols.Http2;
     });
     
-    options.ListenAnyIP(8443, listenOptions =>
+    var certPath = Environment.GetEnvironmentVariable("ASPNETCORE_Kestrel__Certificates__Default__Path");
+    if (!string.IsNullOrEmpty(certPath) && File.Exists(certPath))
     {
-        listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
-        listenOptions.UseHttps();
-    });
+        options.ListenAnyIP(8443, listenOptions =>
+        {
+            listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+            listenOptions.UseHttps();
+        });
+    }
     
     options.ListenAnyIP(9090, listenOptions =>
     {
