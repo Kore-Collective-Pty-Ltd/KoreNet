@@ -59,6 +59,10 @@ spec:
         version: 7.7.7
     spec:
       serviceAccountName: regional-universal-sa
+      volumes:
+      - name: validator-config
+        configMap:
+          name: validator-config
       containers:
       - name: validator
         image: korenetsacr.azurecr.io/universal-validator:7.7.7
@@ -93,6 +97,8 @@ spec:
         volumeMounts:
         - name: validator-data
           mountPath: /data
+        - name: validator-config
+          mountPath: /etc/validator
   volumeClaimTemplates:
   - metadata:
       name: validator-data
@@ -540,11 +546,11 @@ spec:
           value: "enabled"
         resources:
           requests:
+            memory: "4Gi"
+            cpu: "1000m"
+          limits:
             memory: "16Gi"
             cpu: "4000m"
-          limits:
-            memory: "32Gi"
-            cpu: "8000m"
         volumeMounts:
         - name: blockchain-data
           mountPath: /data
@@ -607,11 +613,11 @@ spec:
           value: "enabled"
         resources:
           requests:
-            memory: "64Gi"
-            cpu: "16000m"
+            memory: "4Gi"
+            cpu: "1000m"
           limits:
-            memory: "128Gi"
-            cpu: "32000m"
+            memory: "16Gi"
+            cpu: "4000m"
         volumeMounts:
         - name: bitcoin-data
           mountPath: /data/bitcoin
