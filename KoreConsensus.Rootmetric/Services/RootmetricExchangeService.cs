@@ -34,6 +34,30 @@ namespace KoreConsensus.Rootmetric.Services
             InitializeValidatorNetwork();
         }
 
+        public async Task<bool> CheckConsensusAsync(Block block)
+        {
+            try
+            {
+                var proof = await GenerateRootmetricProofAsync(block);
+                var isValid = await ValidateRootmetricProofAsync(block, proof);
+                
+                if (!isValid)
+                    return false;
+
+                var quorumReached = await CheckValidatorQuorumAsync(block, proof);
+                if (!quorumReached)
+                    return false;
+
+                var signaturesValid = await VerifyValidatorSignaturesAsync(block, proof);
+                return signaturesValid;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Consensus check failed for block {BlockHash}", block.BlockHash);
+                return false;
+            }
+        }
+
         public async Task<ValidationResult> ValidateConsensusAsync(Block block)
         {
             var result = new ValidationResult();
