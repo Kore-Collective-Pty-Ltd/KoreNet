@@ -4,16 +4,16 @@ namespace KoreNet.API.Services
 {
     public interface IAiFraudDetectionService
     {
-        Task<FraudDetectionResult> AnalyzeTransactionAsync(FraudAnalysisRequest request);
+        Task<AiFraudDetectionResult> AnalyzeTransactionAsync(FraudAnalysisRequest request);
         Task<bool> ValidateTransactionPatternAsync(string transactionId);
         Task<RiskScore> CalculateRiskScoreAsync(string accountId);
     }
 
     public class AiFraudDetectionService : IAiFraudDetectionService
     {
-        public async Task<FraudDetectionResult> AnalyzeTransactionAsync(FraudAnalysisRequest request)
+        public async Task<AiFraudDetectionResult> AnalyzeTransactionAsync(FraudAnalysisRequest request)
         {
-            return await Task.FromResult(new FraudDetectionResult { IsFraudulent = false, RiskScore = 0.1m });
+            return await Task.FromResult(new AiFraudDetectionResult { IsFraudulent = false, RiskScore = 0.1m });
         }
 
         public async Task<bool> ValidateTransactionPatternAsync(string transactionId)
@@ -33,6 +33,13 @@ namespace KoreNet.API.Services
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
+    }
+
+    public class AiFraudDetectionResult
+    {
+        public bool IsFraudulent { get; set; }
+        public decimal RiskScore { get; set; }
+        public string[] Reasons { get; set; } = Array.Empty<string>();
     }
 
     public class RiskScore
