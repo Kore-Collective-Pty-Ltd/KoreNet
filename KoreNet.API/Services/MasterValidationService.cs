@@ -40,44 +40,39 @@ namespace KoreNet.API.Services
                 Checks = new List<ComplianceCheck>()
             };
 
-            result.Checks.Add(new ComplianceCheck
+            result.Checks.Add(new Models.ComplianceCheck
             {
-                CheckName = "AML Compliance",
+                CheckType = "AML Compliance",
                 Status = "Passed",
-                Details = "All AML requirements met",
-                Severity = "Critical"
+                Message = "All AML requirements met"
             });
 
-            result.Checks.Add(new ComplianceCheck
+            result.Checks.Add(new Models.ComplianceCheck
             {
-                CheckName = "KYC Verification",
+                CheckType = "KYC Verification",
                 Status = "Passed",
-                Details = "Identity verified and documented",
-                Severity = "Critical"
+                Message = "Identity verified and documented",
             });
 
-            result.Checks.Add(new ComplianceCheck
+            result.Checks.Add(new Models.ComplianceCheck
             {
-                CheckName = "Sanctions Screening",
+                CheckType = "Sanctions Screening",
                 Status = "Passed",
-                Details = "No matches in sanctions lists",
-                Severity = "Critical"
+                Message = "No matches in sanctions lists",
             });
 
-            result.Checks.Add(new ComplianceCheck
+            result.Checks.Add(new Models.ComplianceCheck
             {
-                CheckName = "PEP Screening",
+                CheckType = "PEP Screening",
                 Status = "Passed",
-                Details = "Not identified as PEP",
-                Severity = "High"
+                Message = "Not identified as PEP",
             });
 
-            result.Checks.Add(new ComplianceCheck
+            result.Checks.Add(new Models.ComplianceCheck
             {
-                CheckName = "Transaction Limits",
+                CheckType = "Transaction Limits",
                 Status = "Passed",
-                Details = "Within regulatory limits",
-                Severity = "Medium"
+                Message = "Within regulatory limits",
             });
 
             return await Task.FromResult(result);
@@ -98,7 +93,6 @@ namespace KoreNet.API.Services
             result.Findings.Add(new AuditFinding
             {
                 Category = "Access Control",
-                Severity = "Low",
                 Finding = "2 service accounts without MFA",
                 Recommendation = "Enable MFA for all accounts"
             });
@@ -106,7 +100,6 @@ namespace KoreNet.API.Services
             result.Findings.Add(new AuditFinding
             {
                 Category = "Data Protection",
-                Severity = "Info",
                 Finding = "All data encrypted at rest and in transit",
                 Recommendation = "Continue current practices"
             });
@@ -114,7 +107,6 @@ namespace KoreNet.API.Services
             result.Findings.Add(new AuditFinding
             {
                 Category = "Audit Trail",
-                Severity = "Info",
                 Finding = "Comprehensive audit logging enabled",
                 Recommendation = "Maintain for regulatory compliance"
             });
