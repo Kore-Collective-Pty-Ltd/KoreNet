@@ -2,13 +2,13 @@
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
-  name: {{ include "chart.fullname" . }}
+  name: {{ include "korepulse.fullname" . }}
   labels:
-    {{- include "chart.labels" . | nindent 4 }}
+    {{- include "korepulse.labels" . | nindent 4 }}
 spec:
   selector:
     matchLabels:
-      {{- include "chart.selectorLabels" . | nindent 6 }}
+      {{- include "korepulse.selectorLabels" . | nindent 6 }}
   endpoints:
   - port: metrics
     interval: 30s
