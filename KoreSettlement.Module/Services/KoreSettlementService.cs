@@ -34,14 +34,14 @@ public class KoreSettlementService : IKoreSettlementService
                 ["timestamp"] = DateTime.UtcNow
             };
 
-            await _auditTrail.RecordAsync("KoreSettlement.Operation", new { request.Operation, Success = true });
+            await _auditTrail.LogAsync("KoreSettlement.Operation", new { request.Operation, Success = true });
             
             return new ServiceResult(true, "Operation completed successfully", result);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing operation {Operation}", request.Operation);
-            await _auditTrail.RecordAsync("KoreSettlement.Error", new { request.Operation, Error = ex.Message });
+            await _auditTrail.LogAsync("KoreSettlement.Error", new { request.Operation, Error = ex.Message });
             return new ServiceResult(false, ex.Message, new Dictionary<string, object>());
         }
     }
