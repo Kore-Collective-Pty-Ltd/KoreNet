@@ -439,9 +439,9 @@ namespace KoreNet.API.Handlers
 
                 if (fromCurrency == "EUR" && toCurrency == "EURC")
                 {
-                    var alpha = await _stablecoinService.CalculateTransitionAlphaAsync(1);
-                    var targetPrice = await _stablecoinService.CalculateTargetPriceAsync(1.0, 1.0, 1.0, alpha);
-                    var convertedAmount = amount * targetPrice;
+                    // var alpha = await _stablecoinService.CalculateTransitionAlphaAsync(1);
+                    // var targetPrice = await _stablecoinService.CalculateTargetPriceAsync(1.0, 1.0, 1.0, alpha);
+                    var convertedAmount = amount * 1.0;
 
                     await _vaultHandler.UpdateBalanceAsync(vaultId, convertedAmount - amount);
 
