@@ -1,14 +1,14 @@
 {/*
 Expand the name of the chart.
 */}
-{{- define "cryptohostservice.module.name" -}}
+{{- define "korechain-validators.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {/*
 Create a default fully qualified app name.
 */}
-{{- define "cryptohostservice.module.fullname" -}}
+{{- define "korechain-validators.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -24,16 +24,16 @@ Create a default fully qualified app name.
 {/*
 Create chart name and version as used by the chart label.
 */}
-{{- define "cryptohostservice.module.chart" -}}
+{{- define "korechain-validators.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {/*
 Common labels
 */}
-{{- define "cryptohostservice.module.labels" -}}
-helm.sh/chart: {{ include "cryptohostservice.module.chart" . }}
-{{ include "cryptohostservice.module.selectorLabels" . }}
+{{- define "korechain-validators.labels" -}}
+helm.sh/chart: {{ include "korechain-validators.chart" . }}
+{{ include "korechain-validators.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
@@ -43,17 +43,17 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {/*
 Selector labels
 */}
-{{- define "cryptohostservice.module.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "cryptohostservice.module.name" . }}
+{{- define "korechain-validators.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "korechain-validators.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {/*
 Create the name of the service account to use
 */}
-{{- define "cryptohostservice.module.serviceAccountName" -}}
+{{- define "korechain-validators.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "cryptohostservice.module.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "korechain-validators.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
