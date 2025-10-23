@@ -44,6 +44,11 @@ ingress:
   - secretName: korenetcloud
     hosts:
     - quantum-handshake.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "quantum-handshake.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 500m

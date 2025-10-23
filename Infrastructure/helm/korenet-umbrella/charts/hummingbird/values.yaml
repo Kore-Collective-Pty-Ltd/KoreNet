@@ -44,6 +44,11 @@ ingress:
   - secretName: korenetcloud
     hosts:
     - hummingbird.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "hummingbird.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 500m
@@ -87,6 +92,5 @@ env:
   value: korenet.cloud
 - name: JWT__Audience
   value: api.korenet.cloud
-
 metrics:
   enabled: false

@@ -53,6 +53,11 @@ ingress:
     hosts:
     - swiftnet.korenet.cloud
     - iso20022.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "koreswiftnet.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 1000m

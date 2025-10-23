@@ -29,6 +29,11 @@ ingress:
   - secretName: korenetcloud
     hosts:
     - lickcli.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "lickcli.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 2000m

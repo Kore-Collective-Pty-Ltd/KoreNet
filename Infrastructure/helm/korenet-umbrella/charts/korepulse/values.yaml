@@ -44,6 +44,11 @@ ingress:
   - secretName: korenet-api-tls
     hosts:
     - korepulse.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "korepulse.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 500m

@@ -28,6 +28,11 @@ ingress:
   - secretName: korenetcloud
     hosts:
     - korechain-listener.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "korechain-listener.fullname" . }}'
+      port:
+        number: 8080
 env:
 - name: NETWORKS
   value: ethereum,tron,bsc,solana
