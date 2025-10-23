@@ -22,6 +22,13 @@ namespace Common.Fabric.Services
         string ExtractTimestampFromKoreId(string koreId);
         string GenerateKoreIdWithCustomPrefix(string prefix);
         bool IsKoreIdExpired(string koreId, TimeSpan maxAge);
+        
+        string GenerateCardKoreId();
+        string GeneratePairingKoreId();
+        string GenerateSettlementKoreId();
+        string GenerateRegistrationKoreId();
+        string GenerateSyncKoreId();
+        string GenerateBroadcastKoreId();
     }
 
     public class KoreIdService : IKoreIdService
@@ -255,6 +262,36 @@ namespace Common.Fabric.Services
             var random = new Random();
             return new string(Enumerable.Repeat(chars, length)
                 .Select(s => s[random.Next(s.Length)]).ToArray());
+        }
+
+        public string GenerateCardKoreId()
+        {
+            return GenerateTypedKoreId("CRD");
+        }
+
+        public string GeneratePairingKoreId()
+        {
+            return GenerateTypedKoreId("PAR");
+        }
+
+        public string GenerateSettlementKoreId()
+        {
+            return GenerateTypedKoreId("STL");
+        }
+
+        public string GenerateRegistrationKoreId()
+        {
+            return GenerateTypedKoreId("REG");
+        }
+
+        public string GenerateSyncKoreId()
+        {
+            return GenerateTypedKoreId("SYN");
+        }
+
+        public string GenerateBroadcastKoreId()
+        {
+            return GenerateTypedKoreId("BRD");
         }
     }
 
