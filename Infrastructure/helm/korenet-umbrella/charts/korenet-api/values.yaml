@@ -77,6 +77,11 @@ ingress:
     - api.korecollective.co.za
     - auth.korenet.cloud
     - fabric.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "korenet-api.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 1000m

@@ -32,6 +32,11 @@ ingress:
   - secretName: korenet-api-tls
     hosts:
     - ledger.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "koreledger.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 300m

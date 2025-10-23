@@ -23,6 +23,11 @@ ingress:
   - secretName: extensions-tls
     hosts:
     - extensions.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "extensions.fullname" . }}'
+      port:
+        number: 8080
 resources:
   requests:
     cpu: 500m

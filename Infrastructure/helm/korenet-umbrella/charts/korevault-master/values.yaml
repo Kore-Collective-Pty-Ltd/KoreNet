@@ -29,6 +29,11 @@ ingress:
   - secretName: wildcardcloudcert
     hosts:
     - korevault.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "korevault-master.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 1000m

@@ -54,6 +54,11 @@ ingress:
   - secretName: korenet-api-tls
     hosts:
     - quest.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "unify.fullname" . }}'
+      port:
+        number: 8080
 env:
 - name: ASPNETCORE_ENVIRONMENT
   value: Production

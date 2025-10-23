@@ -46,6 +46,11 @@ ingress:
   - secretName: korenet-api-tls
     hosts:
     - koreoracle.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "koreoracle.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 500m
