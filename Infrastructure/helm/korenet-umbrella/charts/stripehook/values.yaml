@@ -54,6 +54,11 @@ ingress:
     hosts:
     - stripe.korenet.cloud
     - hooks.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "stripehook.fullname" . }}'
+      port:
+        number: 8080
 resources:
   requests:
     cpu: 100m

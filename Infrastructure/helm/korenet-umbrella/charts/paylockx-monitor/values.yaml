@@ -28,6 +28,11 @@ ingress:
   - secretName: korenetcloud
     hosts:
     - monitor.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "paylockx-monitor.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 200m

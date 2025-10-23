@@ -29,6 +29,11 @@ ingress:
   - secretName: korenetcloud
     hosts:
     - orchestrator.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "koreorchestrator.fullname" . }}'
+      port:
+        number: 8080
 resources:
   requests:
     memory: 512Mi

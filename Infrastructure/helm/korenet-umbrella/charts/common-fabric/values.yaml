@@ -57,3 +57,8 @@ ingress:
   tls:
     enabled: true
     secretName: korenet-wildcard-cloud-tls
+  backend:
+    service:
+      name: '{{ include "common-fabric.fullname" . }}'
+      port:
+        number: 8080

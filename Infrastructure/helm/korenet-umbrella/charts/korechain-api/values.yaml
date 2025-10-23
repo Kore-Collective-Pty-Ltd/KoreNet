@@ -28,6 +28,11 @@ ingress:
   - secretName: korenetcloud
     hosts:
     - korechain-api.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "korechain-api.fullname" . }}'
+      port:
+        number: 8080
 env:
 - name: LEDGER_SERVICE
   value: korevault-ledger:50051
