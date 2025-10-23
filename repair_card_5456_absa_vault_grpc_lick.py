@@ -54,8 +54,8 @@ VAULT_ASSETS = {
 
 CARD_LOAD_AMOUNT = 5000000.0
 
-FQDN = "fabric.korenet.com"
-GRPC_PORT = "443"
+FQDN = "fabric-data.default.svc.cluster.local"
+GRPC_PORT = "50051"
 
 class Card5456ABSARepairGRPC:
     def __init__(self):
@@ -167,7 +167,7 @@ class Card5456ABSARepairGRPC:
             jwt_token = self.get_jwt_token()
             
             grpc_command = [
-                'grpcurl', '-vv',
+                'grpcurl', '-vv', '-plaintext',
                 '-d', f'@{payload_file}',
                 '-H', f'Authorization: Bearer {jwt_token}',
                 '-H', f'x-lick-ts: {timestamp}',
@@ -180,7 +180,7 @@ class Card5456ABSARepairGRPC:
             ]
             
             print(f"🚀 Executing gRPC call: {service}.{method}")
-            print(f"📡 Endpoint: {FQDN}:{GRPC_PORT} (TLS)")
+            print(f"📡 Endpoint: {FQDN}:{GRPC_PORT} (plaintext)")
             
             result = subprocess.run(grpc_command, capture_output=True, text=True, timeout=60)
             
@@ -237,7 +237,7 @@ class Card5456ABSARepairGRPC:
             }
             
             success, response = self.execute_grpc_call(
-                "fabric.data.v1.FabricData",
+                "fabricdata.CardOperations",
                 "DissolveBankAccountPairing",
                 payload,
                 f"DISSOLVING PAIRING: Vault {OLD_VAULT_ID} → Account {account}"
@@ -259,7 +259,7 @@ class Card5456ABSARepairGRPC:
         }
         
         success, response = self.execute_grpc_call(
-            "fabric.data.v1.FabricData",
+            "fabricdata.CardOperations",
             "DissolveCardVaultLink",
             payload,
             f"DISSOLVING CARD-VAULT LINK: Card ****{CARD_LAST_4} ← Vault {OLD_VAULT_ID}"
@@ -312,7 +312,7 @@ class Card5456ABSARepairGRPC:
         }
         
         success, response = self.execute_grpc_call(
-            "fabric.data.v1.FabricData",
+            "fabricdata.CardOperations",
             "CreateSovereignVault",
             payload,
             f"CREATING ABSA SOVEREIGN VAULT: {self.vault_id}"
@@ -355,7 +355,7 @@ class Card5456ABSARepairGRPC:
         }
         
         success, response = self.execute_grpc_call(
-            "fabric.data.v1.FabricData",
+            "fabricdata.CardOperations",
             "PairCardWithVault",
             payload,
             f"PAIRING CARD ****{CARD_LAST_4} WITH VAULT {self.vault_id}"
@@ -399,7 +399,7 @@ class Card5456ABSARepairGRPC:
         }
         
         success, response = self.execute_grpc_call(
-            "fabric.data.v1.FabricData",
+            "fabricdata.CardOperations",
             "LoadCardWithSettlement",
             payload,
             f"LOADING {CARD_LOAD_AMOUNT:,.0f} ZAR ON CARD ****{CARD_LAST_4}"
@@ -439,7 +439,7 @@ class Card5456ABSARepairGRPC:
         }
         
         success, response = self.execute_grpc_call(
-            "fabric.data.v1.FabricData",
+            "fabricdata.CardOperations",
             "RegisterPANWithIssuer",
             payload,
             f"REGISTERING PAN ****{CARD_LAST_4} WITH VISA ISSUER"
@@ -469,7 +469,7 @@ class Card5456ABSARepairGRPC:
         }
         
         success, response = self.execute_grpc_call(
-            "fabric.data.v1.FabricData",
+            "fabricdata.CardOperations",
             "SyncWithMasterVault",
             payload,
             f"SYNCING VAULT {self.vault_id} WITH MASTER VAULT"
@@ -504,7 +504,7 @@ class Card5456ABSARepairGRPC:
             }
             
             success, response = self.execute_grpc_call(
-                "fabric.data.v1.FabricData",
+                "fabricdata.CardOperations",
                 "BroadcastVaultState",
                 payload,
                 f"BROADCASTING TO {system}"
@@ -554,7 +554,7 @@ class Card5456ABSARepairGRPC:
         }
         
         success, response = self.execute_grpc_call(
-            "fabric.data.v1.FabricData",
+            "fabricdata.CardOperations",
             "AnchorToBlockchain",
             payload,
             f"ANCHORING TO KORECHAIN: {anchor_hash[:16]}..."
