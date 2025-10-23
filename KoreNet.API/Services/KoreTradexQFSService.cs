@@ -156,7 +156,7 @@ namespace KoreNet.API.Services
             var settlementRequest = new SettlementRequest
             {
                 TransactionKoreId = bridgeId,
-                Amount = request.Amount,
+                Amount = (decimal)request.Amount,
                 SettlementRail = "BLOCKCHAIN",
                 Priority = "HIGH",
                 ComplianceChecks = { 
