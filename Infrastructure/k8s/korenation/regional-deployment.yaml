@@ -68,6 +68,21 @@ spec:
           name: http
         - containerPort: 50051
           name: grpc
+        env:
+        - name: SUPERSONIC_SYNC
+          value: "enabled"
+        - name: MULTI_CHAIN_SYNC
+          value: "fast"
+        - name: PARALLEL_SYNC
+          value: "true"
+        - name: SYNC_WORKERS
+          value: "16"
+        - name: FAST_SYNC_MODE
+          value: "aggressive"
+        - name: SNAPSHOT_SYNC
+          value: "enabled"
+        - name: WARP_SYNC
+          value: "enabled"
         resources:
           requests:
             memory: "4Gi"
@@ -117,6 +132,21 @@ spec:
           name: http
         - containerPort: 50051
           name: grpc
+        env:
+        - name: SUPERSONIC_SYNC
+          value: "enabled"
+        - name: MULTI_CHAIN_SYNC
+          value: "fast"
+        - name: PARALLEL_SYNC
+          value: "true"
+        - name: SYNC_WORKERS
+          value: "16"
+        - name: FAST_SYNC_MODE
+          value: "aggressive"
+        - name: SNAPSHOT_SYNC
+          value: "enabled"
+        - name: WARP_SYNC
+          value: "enabled"
         resources:
           requests:
             memory: "2Gi"
@@ -154,6 +184,17 @@ spec:
           name: http
         - containerPort: 50051
           name: grpc
+        env:
+        - name: SUPERSONIC_SYNC
+          value: "enabled"
+        - name: MULTI_CHAIN_SYNC
+          value: "fast"
+        - name: PARALLEL_SYNC
+          value: "true"
+        - name: SYNC_WORKERS
+          value: "16"
+        - name: FAST_SYNC_MODE
+          value: "aggressive"
         resources:
           requests:
             memory: "2Gi"
@@ -191,6 +232,17 @@ spec:
           name: http
         - containerPort: 50051
           name: grpc
+        env:
+        - name: SUPERSONIC_SYNC
+          value: "enabled"
+        - name: MULTI_CHAIN_SYNC
+          value: "fast"
+        - name: PARALLEL_SYNC
+          value: "true"
+        - name: SYNC_WORKERS
+          value: "16"
+        - name: FAST_SYNC_MODE
+          value: "aggressive"
         resources:
           requests:
             memory: "2Gi"
@@ -228,6 +280,17 @@ spec:
           name: http
         - containerPort: 50051
           name: grpc
+        env:
+        - name: SUPERSONIC_SYNC
+          value: "enabled"
+        - name: MULTI_CHAIN_SYNC
+          value: "fast"
+        - name: PARALLEL_SYNC
+          value: "true"
+        - name: SYNC_WORKERS
+          value: "16"
+        - name: FAST_SYNC_MODE
+          value: "aggressive"
         resources:
           requests:
             memory: "2Gi"
@@ -265,6 +328,17 @@ spec:
           name: http
         - containerPort: 50051
           name: grpc
+        env:
+        - name: SUPERSONIC_SYNC
+          value: "enabled"
+        - name: MULTI_CHAIN_SYNC
+          value: "fast"
+        - name: PARALLEL_SYNC
+          value: "true"
+        - name: SYNC_WORKERS
+          value: "16"
+        - name: FAST_SYNC_MODE
+          value: "aggressive"
         resources:
           requests:
             memory: "2Gi"
@@ -302,6 +376,17 @@ spec:
           name: http
         - containerPort: 50051
           name: grpc
+        env:
+        - name: SUPERSONIC_SYNC
+          value: "enabled"
+        - name: MULTI_CHAIN_SYNC
+          value: "fast"
+        - name: PARALLEL_SYNC
+          value: "true"
+        - name: SYNC_WORKERS
+          value: "16"
+        - name: FAST_SYNC_MODE
+          value: "aggressive"
         resources:
           requests:
             memory: "4Gi"
@@ -339,6 +424,17 @@ spec:
           name: http
         - containerPort: 50051
           name: grpc
+        env:
+        - name: SUPERSONIC_SYNC
+          value: "enabled"
+        - name: MULTI_CHAIN_SYNC
+          value: "fast"
+        - name: PARALLEL_SYNC
+          value: "true"
+        - name: SYNC_WORKERS
+          value: "16"
+        - name: FAST_SYNC_MODE
+          value: "aggressive"
         resources:
           requests:
             memory: "4Gi"
@@ -376,6 +472,17 @@ spec:
           name: http
         - containerPort: 50051
           name: grpc
+        env:
+        - name: SUPERSONIC_SYNC
+          value: "enabled"
+        - name: MULTI_CHAIN_SYNC
+          value: "fast"
+        - name: PARALLEL_SYNC
+          value: "true"
+        - name: SYNC_WORKERS
+          value: "16"
+        - name: FAST_SYNC_MODE
+          value: "aggressive"
         resources:
           requests:
             memory: "8Gi"
