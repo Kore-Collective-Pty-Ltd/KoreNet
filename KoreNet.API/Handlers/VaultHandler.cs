@@ -383,17 +383,17 @@ namespace KoreNet.API.Handlers
                     {
                         validSignatures++;
                     }
-                    else if (lickKeyService != null)
-                    {
-                        var integrityValid = await lickKeyService.ValidateKeyIntegrity("default-lick-key");
-                        if (!integrityValid)
-                        {
-                            continue;
-                        }
-
-                        var isValid = await lickKeyService.ValidateLICKSignatureAsync("default-lick-key", vaultKoreId, signer);
-                        if (isValid) validSignatures++;
-                    }
+                    // else if (lickKeyService != null)
+                    // {
+                    //     var integrityValid = await lickKeyService.ValidateKeyIntegrity("default-lick-key");
+                    //     if (!integrityValid)
+                    //     {
+                    //         continue;
+                    //     }
+                    //
+                    //     var isValid = await lickKeyService.ValidateLICKSignatureAsync("default-lick-key", vaultKoreId, signer);
+                    //     if (isValid) validSignatures++;
+                    // }
                 }
                 catch (Exception ex)
                 {
