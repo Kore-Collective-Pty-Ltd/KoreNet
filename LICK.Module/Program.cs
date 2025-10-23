@@ -18,11 +18,11 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<ILICKService, LICKService>();
 
 // Add OpenTelemetry
-builder.Services.AddOpenTelemetry()
-    .WithTracing(tracing => tracing
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddOtlpExporter());
+// builder.Services.AddOpenTelemetry()
+//     .WithTracing(tracing => tracing
+//         .AddAspNetCoreInstrumentation()
+//         .AddHttpClientInstrumentation()
+//         .AddOtlpExporter());
 
 var app = builder.Build();
 
