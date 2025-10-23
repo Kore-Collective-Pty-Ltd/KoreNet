@@ -29,6 +29,11 @@ ingress:
   - secretName: korenetcloud
     hosts:
     - sentinelcli.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "sentinelcli.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 2000m

@@ -79,6 +79,11 @@ ingress:
   - secretName: korenet-api-tls
     hosts:
     - vault.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "korevault.fullname" . }}'
+      port:
+        number: 8080
 autoscaling:
   enabled: true
   minReplicas: 1

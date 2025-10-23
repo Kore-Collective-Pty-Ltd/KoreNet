@@ -45,6 +45,11 @@ ingress:
   - secretName: korenetcloud
     hosts:
     - stripe-injector.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "stripe-webhook-injector.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 500m

@@ -62,6 +62,11 @@ ingress:
     - payments.korenet.cloud
     - control.korenet.cloud
     - command.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "controlcenter.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 500m

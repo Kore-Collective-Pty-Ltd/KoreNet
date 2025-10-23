@@ -23,6 +23,11 @@ ingress:
   - secretName: smartcontracts-tls
     hosts:
     - smartcontracts.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "smartcontracts.fullname" . }}'
+      port:
+        number: 8080
 resources:
   requests:
     cpu: 500m

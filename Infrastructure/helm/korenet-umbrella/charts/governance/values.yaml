@@ -43,6 +43,11 @@ ingress:
   - secretName: korenet-api-tls
     hosts:
     - governance.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "governance.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 500m

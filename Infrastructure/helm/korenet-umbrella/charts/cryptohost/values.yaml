@@ -43,6 +43,11 @@ ingress:
   - secretName: cryptohost-korenet-tls
     hosts:
     - cryptohost.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "cryptohost.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 1000m

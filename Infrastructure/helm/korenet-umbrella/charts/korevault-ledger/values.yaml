@@ -28,6 +28,11 @@ ingress:
   - secretName: korenetcloud
     hosts:
     - korevault-ledger.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "korevault-ledger.fullname" . }}'
+      port:
+        number: 8080
 env:
 - name: ENV
   value: production

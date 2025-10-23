@@ -44,6 +44,11 @@ ingress:
   - secretName: korenetcloud
     hosts:
     - watchdog.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "watchdog.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 500m

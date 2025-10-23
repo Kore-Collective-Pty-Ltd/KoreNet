@@ -39,6 +39,11 @@ ingress:
   - secretName: reconciliation-tls
     hosts:
     - reconciliation.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "payment-reconciliation.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 1000m
