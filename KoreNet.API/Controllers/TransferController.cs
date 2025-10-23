@@ -621,10 +621,11 @@ namespace KoreNet.API.Controllers
                     SettlementRail = "SWIFT",
                     Priority = "HIGH",
 
-                    ComplianceChecks = { 
-                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "AML", Status = "PASSED" },
-                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "KYC", Status = "PASSED" },
-                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "SANCTIONS", Status = "PASSED" }
+                    ComplianceChecks = new Dictionary<string, object>
+                    {
+                        { "AML", "PASSED" },
+                        { "KYC", "PASSED" },
+                        { "SANCTIONS", "PASSED" }
                     }
                 };
 
@@ -839,10 +840,11 @@ namespace KoreNet.API.Controllers
                     Amount = 60000000.0M,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH",
-                    ComplianceChecks = { 
-                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "AML", Status = "PASSED" },
-                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "KYC", Status = "PASSED" },
-                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "SANCTIONS", Status = "PASSED" }
+                    ComplianceChecks = new Dictionary<string, object>
+                    {
+                        { "AML", "PASSED" },
+                        { "KYC", "PASSED" },
+                        { "SANCTIONS", "PASSED" }
                     }
 
                 };
@@ -984,7 +986,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 150000000.0,
+                    Amount = 150000000.0M,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH",
                 };
@@ -1131,10 +1133,11 @@ namespace KoreNet.API.Controllers
                     Amount = 60000000.0M,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH",
-                    ComplianceChecks = { 
-                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "AML", Status = "PASSED" },
-                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "KYC", Status = "PASSED" },
-                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "SANCTIONS", Status = "PASSED" }
+                    ComplianceChecks = new Dictionary<string, object>
+                    {
+                        { "AML", "PASSED" },
+                        { "KYC", "PASSED" },
+                        { "SANCTIONS", "PASSED" }
                     }
                 };
 
@@ -1275,13 +1278,14 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 450000000.0,
+                    Amount = 450000000.0M,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH",
-                    ComplianceChecks = { 
-                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "AML", Status = "PASSED" },
-                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "KYC", Status = "PASSED" },
-                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "SANCTIONS", Status = "PASSED" }
+                    ComplianceChecks = new Dictionary<string, object>
+                    {
+                        { "AML", "PASSED" },
+                        { "KYC", "PASSED" },
+                        { "SANCTIONS", "PASSED" }
                     }
                 };
 
@@ -3810,7 +3814,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 1000000000.0,
+                    Amount = 1000000000.0M,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH"
                 };
@@ -3958,7 +3962,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 5000000000.0,
+                    Amount = 5000000000.0M,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH"
                 };
@@ -4088,7 +4092,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 1000000000.0,
+                    Amount = 1000000000.0M,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH"
                 };
@@ -4204,7 +4208,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 100000000.0,
+                    Amount = 100000000.0M,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH"
                 };
@@ -4334,7 +4338,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 50000000000.0,
+                    Amount = 50000000000.0M,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH"
                 };
@@ -4575,7 +4579,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 1000000000.0,
+                    Amount = 1000000000.0M,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH"
                 };
