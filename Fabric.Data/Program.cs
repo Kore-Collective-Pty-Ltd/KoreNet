@@ -51,9 +51,10 @@ app.UseRouting();
 
 app.MapGrpcService<VaultGrpcService>();
 app.MapGrpcService<PaymentsGrpcService>();
+app.MapGrpcReflectionService();
 
 var logger = app.Services.GetRequiredService<ILogger<Program>>();
-logger.LogInformation("Fabric.Data gRPC services registered. Reflection is automatically available.");
+logger.LogInformation("Fabric.Data gRPC services registered with reflection support.");
 
 app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client.");
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "Fabric.Data" }));
