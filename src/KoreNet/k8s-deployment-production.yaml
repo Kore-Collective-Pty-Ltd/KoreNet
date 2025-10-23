@@ -33,7 +33,7 @@ spec:
             - name: ASPNETCORE_ENVIRONMENT
               value: "Production"
             - name: ASPNETCORE_URLS
-              value: "http://+:5001;https://+:7001"
+              value: "http://+:5001"
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:

@@ -38,7 +38,7 @@ spec:
             - name: ASPNETCORE_ENVIRONMENT
               value: "Staging"
             - name: ASPNETCORE_URLS
-              value: "http://+:5001;https://+:7001"
+              value: "http://+:5001"
           livenessProbe:
             httpGet:
               path: /healthz
