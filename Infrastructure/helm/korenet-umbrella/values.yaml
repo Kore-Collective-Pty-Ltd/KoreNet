@@ -278,4 +278,6 @@ globalmeshDashboard:
     enabled: true
     host: globalmesh.korenet.cloud
     tls:
+    - hosts:
+      - globalmesh.korenet.cloud
       secretName: korenetcloud
