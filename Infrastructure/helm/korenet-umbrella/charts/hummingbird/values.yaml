@@ -87,3 +87,6 @@ env:
   value: korenet.cloud
 - name: JWT__Audience
   value: api.korenet.cloud
+
+metrics:
+  enabled: false
