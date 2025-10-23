@@ -120,7 +120,7 @@ namespace KoreNet.API.Services
                     Success = true,
                     BondId = bondId,
                     VaultId = vaultId,
-                    CertificateContent = certificateResult.CertificateDocument ?? "",
+                    CertificateContent = certificateResult ?? "",
                     BinanceRegistry = binanceRegistry,
                     LloydsInsurance = lloydsInsurance,
                     DrawdownSchedule = request.DrawdownSchedule
