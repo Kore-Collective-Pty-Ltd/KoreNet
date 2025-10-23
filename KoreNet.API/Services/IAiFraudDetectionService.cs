@@ -35,13 +35,6 @@ namespace KoreNet.API.Services
         public string AccountId { get; set; } = string.Empty;
     }
 
-    public class FraudDetectionResult
-    {
-        public bool IsFraudulent { get; set; }
-        public decimal RiskScore { get; set; }
-        public string[] Reasons { get; set; } = Array.Empty<string>();
-    }
-
     public class RiskScore
     {
         public decimal Score { get; set; }
