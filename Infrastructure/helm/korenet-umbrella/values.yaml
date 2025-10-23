@@ -223,3 +223,44 @@ korevirtualcardmanager:
   enabled: true
 cardcorrespondence:
   enabled: true
+
+  # Database configuration
+  database:
+    host: postgres.korenet.svc.cluster.local
+    port: 5432
+    name: FabricDb
+    username: korenet
+
+  # Security configuration
+  security:
+    jwtSecret: korenet-JWT-Secret-Key-2024-Production-Grade
+    encryptionKey: S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=
+
+  # PayLockX configuration
+  paylockx:
+    apiKey: your-paylockx-api-key
+
+  # Azure configuration
+  azure:
+    vaultUri: https://koreconfigsa.vault.azure.net
+    managedHSMUri: https://korenet-managed-hsm.azure.net
+    managedIdentityClientId: ""
+
+  # KoreVault configuration
+  korevault:
+    jwtSecret: KoreVault-JWT-Secret-Key-2024-Production
+    hmacKey: KoreVault-HMAC-Key-2024-Production
+
+  # Blockchain configuration
+  blockchain:
+    ovexJwtToken: default-ovex-token
+
+# PostgreSQL configuration
+postgresql:
+  auth:
+    password: korenet-postgres-password-2024
+
+# RabbitMQ configuration
+rabbitmq:
+  auth:
+    password: korenet-rabbitmq-password-2024
