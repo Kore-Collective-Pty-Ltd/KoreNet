@@ -1,66 +1,58 @@
 replicaCount: 2
-
 image:
   repository: korenetsacr.azurecr.io/koreorchestrator
   pullPolicy: Always
-  tag: "7.7.7"
-
+  tag: 7.7.7
 imagePullSecrets:
-  - name: acr-secret
-
+- name: acr-secret
 service:
   type: ClusterIP
-  port: 80
-  grpcPort: 50051
-
+  http:
+    port: 80
+  grpc:
+    port: 50051
 ingress:
   enabled: true
   className: nginx
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/proxy-body-size: 50m
   hosts:
-    - host: orchestrator.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: orchestrator.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-    - secretName: korenetcloud
-      hosts:
-        - orchestrator.korenet.cloud
-
+  - secretName: korenetcloud
+    hosts:
+    - orchestrator.korenet.cloud
 resources:
   requests:
-    memory: "512Mi"
-    cpu: "250m"
+    memory: 512Mi
+    cpu: 250m
   limits:
-    memory: "2Gi"
-    cpu: "1000m"
-
+    memory: 2Gi
+    cpu: 1000m
 autoscaling:
   enabled: true
   minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 70
   targetMemoryUtilizationPercentage: 80
-
 env:
-  - name: ASPNETCORE_ENVIRONMENT
-    value: "Production"
-  - name: ASPNETCORE_URLS
-    value: "http://+:80;http://+:50051"
-
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: ASPNETCORE_URLS
+  value: http://+:80;http://+:50051
 envFrom:
-  - secretRef:
-      name: korenet-secrets
-
+- secretRef:
+    name: korenet-secrets
 nodeSelector: {}
 tolerations: []
 affinity: {}
-
 healthCheck:
   enabled: true
   path: /health

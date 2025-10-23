@@ -1,0 +1,32 @@
+replicaCount: 2
+image:
+  repository: korenetsacr.azurecr.io/smartcontracts
+  tag: 7.7.7
+  pullPolicy: Always
+service:
+  type: ClusterIP
+  http:
+    port: 5031
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+  hosts:
+  - host: smartcontracts.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: smartcontracts-tls
+    hosts:
+    - smartcontracts.korenet.cloud
+resources:
+  requests:
+    cpu: 500m
+    memory: 512Mi
+  limits:
+    cpu: 2000m
+    memory: 2Gi
