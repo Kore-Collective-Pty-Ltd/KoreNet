@@ -220,3 +220,5 @@ korevirtualcardmanager:
   enabled: true
 cardcorrespondence:
   enabled: true
+korecardorchestrator:
+  enabled: true

@@ -19,5 +19,12 @@
     "dockerfile": "CardCorrespondence.Module/Dockerfile",
     "image": "korenetsacr.azurecr.io/cardcorrespondence",
     "version": "7.7.7"
+  },
+  {
+    "name": "korecardorchestrator",
+    "path": "KoreCardOrchestrator.Module",
+    "dockerfile": "KoreCardOrchestrator.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korecardorchestrator",
+    "version": "7.7.7"
   }
 ]
