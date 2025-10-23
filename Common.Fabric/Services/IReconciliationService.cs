@@ -7,7 +7,7 @@ namespace Common.Fabric.Services
 {
     public interface IReconciliationService
     {
-        Task<ReconciliationResult> ReconcileTransactionsAsync(ReconciliationRequest request);
+        Task<Models.ReconciliationResult> ReconcileTransactionsAsync(ReconciliationRequest request);
         Task<BalanceReconciliationResult> ReconcileBalancesAsync(string vaultId, DateTime asOfDate);
         Task<SettlementReconciliationResult> ReconcileSettlementsAsync(string region, DateTime fromDate, DateTime toDate);
         Task<List<ReconciliationDiscrepancy>> GetUnreconciledItemsAsync(string category);
