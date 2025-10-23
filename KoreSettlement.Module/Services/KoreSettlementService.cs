@@ -22,7 +22,7 @@ public class KoreSettlementService : IKoreSettlementService
 
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
-        await _structuredLogger.LogAsync("KoreSettlement.ProcessAsync", new { request.Operation }, LogLevel.Information);
+        await _structuredLogger.LogInformationAsync("KoreSettlement.ProcessAsync", new { request.Operation });
         
         try
         {
@@ -34,14 +34,14 @@ public class KoreSettlementService : IKoreSettlementService
                 ["timestamp"] = DateTime.UtcNow
             };
 
-            await _auditTrail.LogAsync("KoreSettlement.Operation", new { request.Operation, Success = true });
+            await _auditTrail.RecordAsync("KoreSettlement.Operation", new { request.Operation, Success = true });
             
             return new ServiceResult(true, "Operation completed successfully", result);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing operation {Operation}", request.Operation);
-            await _auditTrail.LogAsync("KoreSettlement.Error", new { request.Operation, Error = ex.Message });
+            await _auditTrail.RecordAsync("KoreSettlement.Error", new { request.Operation, Error = ex.Message });
             return new ServiceResult(false, ex.Message, new Dictionary<string, object>());
         }
     }
