@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace KorePulse.Module.Services;
 
-public class KorePulseGrpcService : KorePulseService.KorePulseServiceBase
+public class KorePulseGrpcService : global::KorePulse.Module.KorePulseService.KorePulseServiceBase
 {
     private readonly IKorePulseService _service;
 
