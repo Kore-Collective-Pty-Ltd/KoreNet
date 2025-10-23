@@ -29,6 +29,11 @@ ingress:
   - secretName: korenetcloud
     hosts:
     - korechain.validators.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "korechain-validators.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 2000m

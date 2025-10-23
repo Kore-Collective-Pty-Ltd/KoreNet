@@ -73,3 +73,8 @@ ingress:
   - secretName: korenet-api-tls
     hosts:
     - flashmint.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "flashmint.fullname" . }}'
+      port:
+        number: 8080

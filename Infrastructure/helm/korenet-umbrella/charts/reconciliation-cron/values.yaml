@@ -25,6 +25,11 @@ ingress:
   - secretName: korenetcloud
     hosts:
     - reconciliation.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "reconciliation-cron.fullname" . }}'
+      port:
+        number: 8080
 env:
 - name: INTERVAL
   value: '5'

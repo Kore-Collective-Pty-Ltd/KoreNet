@@ -38,6 +38,11 @@ ingress:
   - secretName: korenet-api-tls
     hosts:
     - atomicswap.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "atomicswap.fullname" . }}'
+      port:
+        number: 8080
 env:
 - name: ASPNETCORE_ENVIRONMENT
   value: Production
