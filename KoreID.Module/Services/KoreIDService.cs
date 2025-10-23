@@ -22,7 +22,7 @@ public class KoreIDService : IKoreIDService
 
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
-        await _structuredLogger.LogAsync("KoreID.ProcessAsync", new { request.Operation }, LogLevel.Information);
+        await _structuredLogger.LogInformationAsync("KoreID.ProcessAsync", new { request.Operation });
         
         try
         {
