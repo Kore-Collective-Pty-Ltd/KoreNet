@@ -20,6 +20,7 @@ builder.Services.AddDbContext<FabricDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("FabricDb") ?? "Host=localhost;Database=FabricDb;Username=postgres;Password=postgres;"));
 
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 builder.Services.AddSingleton<LickSigner>();
 
 builder.Services.Configure<KestrelServerOptions>(options =>
@@ -46,6 +47,7 @@ app.UseRouting();
 
 app.MapGrpcService<VaultGrpcService>();
 app.MapGrpcService<PaymentsGrpcService>();
+app.MapGrpcReflectionService();
 
 app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client.");
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "Fabric.Data" }));
