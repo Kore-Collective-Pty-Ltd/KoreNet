@@ -1,14 +1,14 @@
 {/*
 Expand the name of the chart.
 */}
-{{- define "korechain.validators.name" -}}
+{{- define "korenet-data.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {/*
 Create a default fully qualified app name.
 */}
-{{- define "korechain.validators.fullname" -}}
+{{- define "korenet-data.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -24,16 +24,16 @@ Create a default fully qualified app name.
 {/*
 Create chart name and version as used by the chart label.
 */}
-{{- define "korechain.validators.chart" -}}
+{{- define "korenet-data.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {/*
 Common labels
 */}
-{{- define "korechain.validators.labels" -}}
-helm.sh/chart: {{ include "korechain.validators.chart" . }}
-{{ include "korechain.validators.selectorLabels" . }}
+{{- define "korenet-data.labels" -}}
+helm.sh/chart: {{ include "korenet-data.chart" . }}
+{{ include "korenet-data.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
@@ -43,17 +43,17 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {/*
 Selector labels
 */}
-{{- define "korechain.validators.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "korechain.validators.name" . }}
+{{- define "korenet-data.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "korenet-data.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {/*
 Create the name of the service account to use
 */}
-{{- define "korechain.validators.serviceAccountName" -}}
+{{- define "korenet-data.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "korechain.validators.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "korenet-data.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
