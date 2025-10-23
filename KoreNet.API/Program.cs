@@ -23,7 +23,7 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using KoreVault.Master.Extensions;
+// using KoreVault.Master.Extensions;
 using System.Net;
 using System.Net.Http;
 using System.Linq;
