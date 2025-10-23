@@ -159,10 +159,11 @@ namespace KoreNet.API.Services
                 Amount = (decimal)request.Amount,
                 SettlementRail = "BLOCKCHAIN",
                 Priority = "HIGH",
-                ComplianceChecks = { 
-                    new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "CBDC_BRIDGE", Status = "PASSED" },
-                    new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "QUANTUM_SECURITY", Status = "PASSED" },
-                    new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "CROSS_BORDER", Status = "PASSED" }
+                ComplianceChecks = new Dictionary<string, object>
+                {
+                    { "CBDC_BRIDGE", "PASSED" },
+                    { "QUANTUM_SECURITY", "PASSED" },
+                    { "CROSS_BORDER", "PASSED" }
                 }
             };
 
