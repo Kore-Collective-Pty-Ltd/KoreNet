@@ -58,6 +58,8 @@ namespace KoreNet.API.Services
         public string Status { get; set; } = string.Empty;
         public string Timestamp { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
+        public double FinalityTimeSeconds { get; set; }
+        public string BlockchainTxHash { get; set; } = string.Empty;
     }
 
     public class SettlementStatus
