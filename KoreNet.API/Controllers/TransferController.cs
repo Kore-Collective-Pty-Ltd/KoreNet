@@ -6,7 +6,6 @@ using KoreNet.API.Handlers;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using KoreSettlement.Module.Services;
-using Kore.Settlement;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -14,6 +13,8 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
+using SettlementRequest = KoreNet.API.Services.SettlementRequest;
+using IRealTimeSettlementService = KoreNet.API.Services.IRealTimeSettlementService;
 
 namespace KoreNet.API.Controllers
 {

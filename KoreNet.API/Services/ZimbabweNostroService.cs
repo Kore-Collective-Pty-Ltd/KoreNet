@@ -157,11 +157,4 @@ namespace KoreNet.API.Services
             return $"SADC_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..12]}";
         }
     }
-
-    public class SettlementResult
-    {
-        public string Reference { get; set; } = string.Empty;
-        public string Status { get; set; } = string.Empty;
-        public string Timestamp { get; set; } = string.Empty;
-    }
 }

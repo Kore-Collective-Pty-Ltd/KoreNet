@@ -19,15 +19,12 @@ namespace KoreNet.API.Services
     public class ComprehensiveMonitoringService : IComprehensiveMonitoringService
     {
         private readonly ILogger<ComprehensiveMonitoringService> _logger;
-        private readonly IAdvancedMonitoringService _monitoringService;
-        private readonly List<Alert> _activeAlerts = new();
+        private readonly List<ComprehensiveAlert> _activeAlerts = new();
 
         public ComprehensiveMonitoringService(
-            ILogger<ComprehensiveMonitoringService> logger,
-            IAdvancedMonitoringService monitoringService)
+            ILogger<ComprehensiveMonitoringService> logger)
         {
             _logger = logger;
-            _monitoringService = monitoringService;
         }
 
         public async Task<TelemetryData> CollectTelemetryAsync()
@@ -125,7 +122,7 @@ namespace KoreNet.API.Services
             _logger.LogWarning("Custom alert triggered: {AlertName} [{Severity}]: {Message}", 
                 alertName, severity, message);
 
-            var alert = new Alert
+            var alert = new ComprehensiveAlert
             {
                 AlertId = $"ALT-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 AlertName = alertName,
@@ -136,7 +133,7 @@ namespace KoreNet.API.Services
             };
 
             _activeAlerts.Add(alert);
-            await _monitoringService.TriggerAlertAsync(severity, message);
+            await Task.CompletedTask;
         }
 
         public async Task<DistributedTraceData> GetDistributedTraceAsync(string traceId)
@@ -273,7 +270,7 @@ namespace KoreNet.API.Services
         public int CriticalAlerts { get; set; }
         public int WarningAlerts { get; set; }
         public int InfoAlerts { get; set; }
-        public List<Alert> Alerts { get; set; }
+        public List<ComprehensiveAlert> Alerts { get; set; }
     }
 
     public class DistributedTraceData
@@ -309,5 +306,15 @@ namespace KoreNet.API.Services
         public int TotalLogs { get; set; }
         public int MatchedLogs { get; set; }
         public List<LogEntry> Logs { get; set; }
+    }
+
+    public class ComprehensiveAlert
+    {
+        public string AlertId { get; set; }
+        public string AlertName { get; set; }
+        public string Severity { get; set; }
+        public string Message { get; set; }
+        public DateTime Timestamp { get; set; }
+        public string Status { get; set; }
     }
 }
