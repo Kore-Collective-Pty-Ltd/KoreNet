@@ -38,6 +38,9 @@ global:
     hmacKey: KoreVault-HMAC-Key-2024-Production
   blockchain:
     ovexJwtToken: default-ovex-token
+  domains:
+    sahara: sahara.korenet.cloud
+    rrr: rrr.korenet.cloud
 common-fabric:
   enabled: true
 kcsa:
@@ -248,3 +251,5 @@ postgresql:
 rabbitmq:
   auth:
     password: korenet-rabbitmq-password-2024
+saharaIngress:
+  enabled: false
