@@ -51,6 +51,8 @@ namespace Common.Fabric
             
             services.AddScoped<UniversalAIOrchestrationService>();
 
+            // services.AddScoped<LickAuthenticationService>();
+
             return services;
         }
     }
