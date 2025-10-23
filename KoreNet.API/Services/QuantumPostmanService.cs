@@ -7,6 +7,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.Compliance;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
+using ComplianceValidationResult = KoreNet.API.Models.ComplianceValidationResult;
 
 namespace KoreNet.API.Services
 {
