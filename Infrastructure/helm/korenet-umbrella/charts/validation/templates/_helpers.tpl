@@ -1,8 +1,14 @@
-{{- define "chart.name" -}}
+{/*
+Expand the name of the chart.
+*/}
+{{- define "validation.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "chart.fullname" -}}
+{/*
+Create a default fully qualified app name.
+*/}
+{{- define "validation.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -15,20 +21,40 @@
 {{- end }}
 {{- end }}
 
-{{- define "chart.chart" -}}
+{/*
+Create chart name and version as used by the chart label.
+*/}
+{{- define "validation.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "chart.labels" -}}
-helm.sh/chart: {{ include "chart.chart" . }}
-{{ include "chart.selectorLabels" . }}
+{/*
+Common labels
+*/}
+{{- define "validation.labels" -}}
+helm.sh/chart: {{ include "validation.chart" . }}
+{{ include "validation.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{- define "chart.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "chart.name" . }}
+{/*
+Selector labels
+*/}
+{{- define "validation.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "validation.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}
+
+{/*
+Create the name of the service account to use
+*/}
+{{- define "validation.serviceAccountName" -}}
+{{- if .Values.serviceAccount.create }}
+{{- default (include "validation.fullname" .) .Values.serviceAccount.name }}
+{{- else }}
+{{- default "default" .Values.serviceAccount.name }}
+{{- end }}
 {{- end }}
