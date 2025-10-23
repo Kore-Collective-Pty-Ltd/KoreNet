@@ -8,13 +8,18 @@ public class UniversalAIOrchestrationService
 {
     private readonly ILogger<UniversalAIOrchestrationService> _logger;
     private readonly KoreIdService _koreIdService;
+
+    // private readonly LickAuthenticationService _lickAuthService;
     
     public UniversalAIOrchestrationService(
         ILogger<UniversalAIOrchestrationService> logger,
         KoreIdService koreIdService)
+
+        // LickAuthenticationService lickAuthService)
     {
         _logger = logger;
         _koreIdService = koreIdService;
+        // _lickAuthService = lickAuthService;    
     }
 
     public async Task<AIOrchestrationResult> OrchestrateAsync(AIOrchestrationRequest request)
