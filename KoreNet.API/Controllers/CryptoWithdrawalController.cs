@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Threading.Tasks;
 using KoreNet.API.Models;
+using KoreNet.API.Services;
 using Common.Fabric.Services;
 using Microsoft.AspNetCore.Authorization;
 
