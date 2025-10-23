@@ -46,6 +46,8 @@ namespace KoreNet.API.Models
     {
         public bool IsValid { get; set; }
         public List<string> Errors { get; set; }
+        public string ValidationId { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; }
     }
 
     public class EnhancementResult
@@ -53,24 +55,61 @@ namespace KoreNet.API.Models
         public bool Success { get; set; }
         public string Message { get; set; }
         public Dictionary<string, object> Data { get; set; }
+        public int TotalEnhancements { get; set; }
+        public List<string> AppliedFeatures { get; set; } = new();
     }
 
     public class ComplianceValidationResult
     {
         public bool IsCompliant { get; set; }
         public List<string> Issues { get; set; }
+        public string ValidationId { get; set; } = string.Empty;
+        public string Jurisdiction { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; }
+        public List<ComplianceCheck> Checks { get; set; } = new();
+        public string TransactionId { get; set; } = string.Empty;
+        public Dictionary<string, object> JurisdictionResults { get; set; } = new();
+        public double ComplianceScore { get; set; }
+    }
+
+    public class ComplianceCheck
+    {
+        public string CheckType { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
     }
 
     public class HealthCheckResult
     {
         public string Status { get; set; }
         public Dictionary<string, object> Details { get; set; }
+        public string MigrationId { get; set; } = string.Empty;
+        public string OverallStatus { get; set; } = string.Empty;
+        public List<HealthCheck> Checks { get; set; } = new();
+        public DateTime CheckedAt { get; set; }
+    }
+
+    public class HealthCheck
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
     }
 
     public class MonitoringMetrics
     {
         public Dictionary<string, double> Metrics { get; set; }
         public DateTime Timestamp { get; set; }
+        public string MigrationId { get; set; } = string.Empty;
+        public double CpuUsagePercent { get; set; }
+        public double MemoryUsageMB { get; set; }
+        public double NetworkLatencyMs { get; set; }
+        public int DatabaseConnectionsActive { get; set; }
+        public double CacheHitRate { get; set; }
+        public int ActiveRequests { get; set; }
+        public double AverageResponseTimeMs { get; set; }
+        public double ErrorRate { get; set; }
+        public DateTime CollectedAt { get; set; }
     }
 
     public class TransactionParticipant
