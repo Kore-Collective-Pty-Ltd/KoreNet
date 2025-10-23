@@ -55,7 +55,7 @@ korepulse:
   enabled: true
 koretunnel:
   enabled: true
-korevault.master:
+korevault-master:
   enabled: true
   service:
     type: ClusterIP
