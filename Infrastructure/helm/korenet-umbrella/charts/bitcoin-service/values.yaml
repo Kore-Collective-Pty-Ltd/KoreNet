@@ -1,26 +1,20 @@
 replicaCount: 2
-
 image:
   repository: korenetsacr.azurecr.io/korenet/bitcoin-service
   pullPolicy: Always
-  tag: "7.7.7"
-
+  tag: 7.7.7
 imagePullSecrets: []
-nameOverride: ""
-fullnameOverride: ""
-
+nameOverride: ''
+fullnameOverride: ''
 serviceAccount:
   create: true
   annotations: {}
-  name: ""
-
+  name: ''
 podAnnotations: {}
-
 podSecurityContext:
   runAsUser: 1001
   runAsGroup: 1001
   fsGroup: 1001
-
 securityContext:
   allowPrivilegeEscalation: false
   capabilities:
@@ -32,35 +26,32 @@ securityContext:
   runAsGroup: 1001
   seccompProfile:
     type: RuntimeDefault
-
 service:
   type: ClusterIP
-  port: 80
-  targetPort: 8080
-
+  http:
+    port: 80
 ingress:
   enabled: true
-  className: "nginx"
+  className: nginx
   annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/rate-limit: "100"
-    nginx.ingress.kubernetes.io/rate-limit-window: "1m"
-    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/rate-limit: '100'
+    nginx.ingress.kubernetes.io/rate-limit-window: 1m
+    nginx.ingress.kubernetes.io/proxy-body-size: 10m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '300'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '300'
   hosts:
-    - host: btc.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: btc.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-    - secretName: korenet-api-tls
-      hosts:
-        - btc.korenet.cloud
-
+  - secretName: korenet-api-tls
+    hosts:
+    - btc.korenet.cloud
 resources:
   limits:
     cpu: 8000m
@@ -68,86 +59,80 @@ resources:
   requests:
     cpu: 4000m
     memory: 8Gi
-
 autoscaling:
   enabled: true
   minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 70
   targetMemoryUtilizationPercentage: 80
-
 nodeSelector: {}
-
 tolerations: []
-
 affinity: {}
-
 env:
-  - name: NODE_ENV
-    value: "production"
-  - name: PORT
-    value: "8080"
-  - name: LOG_LEVEL
-    value: "info"
-  - name: BITCOIN_NODE_HOST
-    value: "bitcoin-node"
-  - name: BITCOIN_NODE_PORT
-    value: "8332"
-  - name: BITCOIN_RPC_USER
-    valueFrom:
-      secretKeyRef:
-        name: bitcoin-credentials
-        key: rpc-user
-  - name: BITCOIN_RPC_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        name: bitcoin-credentials
-        key: rpc-password
-  - name: DATABASE_URL
-    valueFrom:
-      secretKeyRef:
-        name: postgresql-credentials
-        key: database-url
-  - name: JWT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: bitcoin-service-secrets
-        key: jwt-secret
-  - name: CHAINALYSIS_API_KEY
-    valueFrom:
-      secretKeyRef:
-        name: compliance-api-keys
-        key: chainalysis-key
-        optional: true
-  - name: ELLIPTIC_API_KEY
-    valueFrom:
-      secretKeyRef:
-        name: compliance-api-keys
-        key: elliptic-key
-        optional: true
-  - name: BITGO_ACCESS_TOKEN
-    valueFrom:
-      secretKeyRef:
-        name: external-api-keys
-        key: bitgo-token
-        optional: true
-  - name: BLOCKCYPHER_TOKEN
-    valueFrom:
-      secretKeyRef:
-        name: external-api-keys
-        key: blockcypher-token
-        optional: true
-  - name: FIREBLOCKS_API_KEY
-    valueFrom:
-      secretKeyRef:
-        name: external-api-keys
-        key: fireblocks-key
-        optional: true
-  - name: ALLOWED_ORIGINS
-    value: "https://api.korenet.cloud,https://vault.korenet.cloud"
-  - name: RATE_LIMIT_MAX
-    value: "100"
-
+- name: NODE_ENV
+  value: production
+- name: PORT
+  value: '8080'
+- name: LOG_LEVEL
+  value: info
+- name: BITCOIN_NODE_HOST
+  value: bitcoin-node
+- name: BITCOIN_NODE_PORT
+  value: '8332'
+- name: BITCOIN_RPC_USER
+  valueFrom:
+    secretKeyRef:
+      name: bitcoin-credentials
+      key: rpc-user
+- name: BITCOIN_RPC_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: bitcoin-credentials
+      key: rpc-password
+- name: DATABASE_URL
+  valueFrom:
+    secretKeyRef:
+      name: postgresql-credentials
+      key: database-url
+- name: JWT_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: bitcoin-service-secrets
+      key: jwt-secret
+- name: CHAINALYSIS_API_KEY
+  valueFrom:
+    secretKeyRef:
+      name: compliance-api-keys
+      key: chainalysis-key
+      optional: true
+- name: ELLIPTIC_API_KEY
+  valueFrom:
+    secretKeyRef:
+      name: compliance-api-keys
+      key: elliptic-key
+      optional: true
+- name: BITGO_ACCESS_TOKEN
+  valueFrom:
+    secretKeyRef:
+      name: external-api-keys
+      key: bitgo-token
+      optional: true
+- name: BLOCKCYPHER_TOKEN
+  valueFrom:
+    secretKeyRef:
+      name: external-api-keys
+      key: blockcypher-token
+      optional: true
+- name: FIREBLOCKS_API_KEY
+  valueFrom:
+    secretKeyRef:
+      name: external-api-keys
+      key: fireblocks-key
+      optional: true
+- name: ALLOWED_ORIGINS
+  value: https://api.korenet.cloud,https://vault.korenet.cloud
+- name: RATE_LIMIT_MAX
+  value: '100'
 livenessProbe:
   httpGet:
     path: /health
@@ -156,7 +141,6 @@ livenessProbe:
   periodSeconds: 30
   timeoutSeconds: 5
   failureThreshold: 3
-
 readinessProbe:
   httpGet:
     path: /health
@@ -165,36 +149,34 @@ readinessProbe:
   periodSeconds: 10
   timeoutSeconds: 3
   failureThreshold: 3
-
 networkPolicy:
   enabled: true
   ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              name: korenet
-      ports:
-        - protocol: TCP
-          port: 8080
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              name: ingress-nginx
-      ports:
-        - protocol: TCP
-          port: 8080
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: korenet
+    ports:
+    - protocol: TCP
+      port: 8080
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: ingress-nginx
+    ports:
+    - protocol: TCP
+      port: 8080
   egress:
-    - to: []
-      ports:
-        - protocol: TCP
-          port: 8332
-        - protocol: TCP
-          port: 5432
-        - protocol: TCP
-          port: 443
-        - protocol: TCP
-          port: 80
-
+  - to: []
+    ports:
+    - protocol: TCP
+      port: 8332
+    - protocol: TCP
+      port: 5432
+    - protocol: TCP
+      port: 443
+    - protocol: TCP
+      port: 80
 militaryGradeSecurity:
   enabled: true
   zeroTrust:
@@ -204,7 +186,7 @@ militaryGradeSecurity:
   encryption:
     atRest: true
     inTransit: true
-    algorithm: "AES-256-GCM"
+    algorithm: AES-256-GCM
   intrusionDetection:
     enabled: true
     realTimeMonitoring: true
@@ -217,7 +199,6 @@ militaryGradeSecurity:
     enabled: true
     immutable: true
     realTimeAlerts: true
-
 aiIntegration:
   enabled: true
   personas:
@@ -228,7 +209,7 @@ aiIntegration:
     hummingbird: true
   fraudDetection:
     enabled: true
-    mlModel: "KoreGuard"
+    mlModel: KoreGuard
     realTimeScoring: true
     threshold: 0.6
   transactionAnalysis:
@@ -248,11 +229,10 @@ aiIntegration:
     automaticRecovery: true
   nvidiaFoundry:
     enabled: true
-    azureFoundryProject: "nvidia"
+    azureFoundryProject: nvidia
     mlFunctionality: true
     aiFunctionality: true
     gpuAcceleration: true
-
 orchestration:
   enabled: true
   paymentLayers:
@@ -268,23 +248,22 @@ orchestration:
     failoverSupport: true
   loadBalancing:
     enabled: true
-    algorithm: "round-robin"
+    algorithm: round-robin
     healthChecks: true
   deployment:
     enabled: true
     blueGreen: true
     canary: true
     rollback: true
-
 monitoring:
   enabled: true
   korePulse:
     enabled: true
-    metricsEndpoint: "/metrics"
-    healthEndpoint: "/health"
+    metricsEndpoint: /metrics
+    healthEndpoint: /health
   prometheus:
     enabled: true
-    scrapeInterval: "15s"
+    scrapeInterval: 15s
   openTelemetry:
     enabled: true
     tracing: true
@@ -298,13 +277,12 @@ monitoring:
     worldExpert: true
     master: true
     enterprise: true
-
 integration:
   enabled: true
   fabricData:
     enabled: true
-    grpcEndpoint: "fabric-data.korenet.svc.cluster.local:50051"
-    protocol: "grpc"
+    grpcEndpoint: fabric-data.korenet.svc.cluster.local:50051
+    protocol: grpc
   koreGuard:
     enabled: true
     fraudDetection: true
@@ -333,7 +311,6 @@ integration:
     enabled: true
     hmacSha256: true
     azureKeyVault: true
-
 validation:
   enabled: true
   blockchainValidation:
@@ -358,7 +335,6 @@ validation:
     peerValidation: true
     blockValidation: true
     mempoolValidation: true
-
 crossModuleIntegration:
   enabled: true
   serviceDiscovery:
@@ -367,7 +343,7 @@ crossModuleIntegration:
   messageBus:
     enabled: true
     rabbitmq: true
-    endpoint: "rabbitmq.korenet.svc.cluster.local:5672"
+    endpoint: rabbitmq.korenet.svc.cluster.local:5672
   dataSync:
     enabled: true
     realTime: true
@@ -375,8 +351,7 @@ crossModuleIntegration:
   apiGateway:
     enabled: true
     korenetApi: true
-    endpoint: "korenet-api.korenet.svc.cluster.local:8080"
-
+    endpoint: korenet-api.korenet.svc.cluster.local:8080
 escrowSmartContracts:
   enabled: true
   masterEscrowController:
@@ -402,12 +377,11 @@ escrowSmartContracts:
     tron: true
     polygon: true
     bsc: true
-
 universalIntegration:
   enabled: true
   koreRouter:
     enabled: true
-    endpoint: "korerouter.korenet.svc.cluster.local:8080"
+    endpoint: korerouter.korenet.svc.cluster.local:8080
     transactionRouting: true
     pathOptimization: true
     multiRailSupport: true
@@ -415,15 +389,15 @@ universalIntegration:
     failoverRouting: true
   koreNow:
     enabled: true
-    endpoint: "korenow.korenet.svc.cluster.local:8080"
+    endpoint: korenow.korenet.svc.cluster.local:8080
     instantSettlement: true
     realTimeProcessing: true
     pushNotifications: true
     liveUpdates: true
   koreID:
     enabled: true
-    endpoint: "koreid.korenet.svc.cluster.local:5002"
-    protocol: "grpc"
+    endpoint: koreid.korenet.svc.cluster.local:5002
+    protocol: grpc
     identityGeneration: true
     koreIdTypes:
       vault: true
@@ -435,7 +409,7 @@ universalIntegration:
     displayIdFormat: true
   koreOracle:
     enabled: true
-    endpoint: "koreoracle.korenet.svc.cluster.local:8080"
+    endpoint: koreoracle.korenet.svc.cluster.local:8080
     priceFeeds: true
     blockchainData: true
     marketData: true
@@ -470,53 +444,52 @@ universalIntegration:
     auditTrail: true
   koreValues:
     enabled: true
-    endpoint: "korevalues.korenet.svc.cluster.local:5003"
-    protocol: "grpc"
+    endpoint: korevalues.korenet.svc.cluster.local:5003
+    protocol: grpc
     assetValuation: true
     portfolioTracking: true
   koreLedger:
     enabled: true
-    endpoint: "koreledger.korenet.svc.cluster.local:8080"
+    endpoint: koreledger.korenet.svc.cluster.local:8080
     doubleEntryBookkeeping: true
     auditTrail: true
     immutableRecords: true
   koreCompliance:
     enabled: true
-    endpoint: "korecompliance.korenet.svc.cluster.local:8080"
+    endpoint: korecompliance.korenet.svc.cluster.local:8080
     regulatoryChecks: true
     complianceCertificates: true
     automaticReporting: true
   koreGovernance:
     enabled: true
-    endpoint: "koregovernance.korenet.svc.cluster.local:8080"
+    endpoint: koregovernance.korenet.svc.cluster.local:8080
     policyEnforcement: true
     votingMechanisms: true
     proposalManagement: true
   koreTreasury:
     enabled: true
-    endpoint: "koretreasury.korenet.svc.cluster.local:8080"
+    endpoint: koretreasury.korenet.svc.cluster.local:8080
     treasuryManagement: true
     pidCodeValidation: true
     sovereignCollateral: true
   koreNation:
     enabled: true
-    endpoint: "korenation.korenet.svc.cluster.local:8080"
+    endpoint: korenation.korenet.svc.cluster.local:8080
     nationalRegistry: true
     citizenIdentity: true
     sovereignOperations: true
   sentinel:
     enabled: true
-    endpoint: "sentinel.korenet.svc.cluster.local:8080"
+    endpoint: sentinel.korenet.svc.cluster.local:8080
     triggerHandling: true
     eventMonitoring: true
     alerting: true
   globalMesh:
     enabled: true
-    endpoint: "globalmesh.korenet.svc.cluster.local:8080"
+    endpoint: globalmesh.korenet.svc.cluster.local:8080
     meshNetworking: true
     distributedCoordination: true
     crossRegionSync: true
-
 enterpriseFeatures:
   enabled: true
   advanced:
@@ -549,13 +522,11 @@ enterpriseFeatures:
     crossLevelIntegration: true
     crossLevelSecurity: true
     crossLevelCompliance: true
-
-# PostgreSQL Configuration
 postgresql:
-  enabled: false  # Set to true to deploy PostgreSQL with this chart
+  enabled: false
   auth:
     username: bryanadmin
-    password: "S!exy123!@#"
+    password: S!exy123!@#
     database: korenet
     existingSecret: postgresql-credentials
   primary:
@@ -578,12 +549,10 @@ postgresql:
     enabled: true
     allowExternal: false
     ingressRules:
-      - from:
-          - podSelector:
-              matchLabels:
-                app.kubernetes.io/name: bitcoin-service
-
-# External PostgreSQL Configuration (when postgresql.enabled=false)
+    - from:
+      - podSelector:
+          matchLabels:
+            app.kubernetes.io/name: bitcoin-service
 externalDatabase:
   host: korenet-postgresql.korenet-prod.svc.cluster.local
   port: 5432
@@ -591,61 +560,74 @@ externalDatabase:
   username: bryanadmin
   existingSecret: postgresql-credentials
   existingSecretPasswordKey: password
-
-# RBAC Configuration
 rbac:
   create: true
   rules:
-    - apiGroups: [""]
-      resources: ["secrets"]
-      verbs: ["get", "list"]
-      resourceNames: 
-        - postgresql-credentials
-        - bitcoin-credentials
-        - bitcoin-service-secrets
-        - compliance-api-keys
-        - external-api-keys
-    - apiGroups: [""]
-      resources: ["configmaps"]
-      verbs: ["get", "list", "watch"]
-    - apiGroups: [""]
-      resources: ["services"]
-      verbs: ["get", "list"]
-    - apiGroups: [""]
-      resources: ["pods"]
-      verbs: ["get", "list", "watch"]
-    - apiGroups: [""]
-      resources: ["endpoints"]
-      verbs: ["get", "list", "watch"]
-
-# Init Containers for Database Readiness
-initContainers:
-  - name: wait-for-postgres
-    image: busybox:1.36
-    command: 
-      - sh
-      - -c
-      - |
-        until nc -z -v -w30 korenet-postgresql.korenet-prod.svc.cluster.local 5432
-        do
-          echo "Waiting for PostgreSQL database connection..."
-          sleep 5
-        done
-        echo "PostgreSQL is ready!"
+  - apiGroups:
+    - ''
     resources:
-      limits:
-        cpu: 100m
-        memory: 128Mi
-      requests:
-        cpu: 50m
-        memory: 64Mi
-
-# Database Migration Job
+    - secrets
+    verbs:
+    - get
+    - list
+    resourceNames:
+    - postgresql-credentials
+    - bitcoin-credentials
+    - bitcoin-service-secrets
+    - compliance-api-keys
+    - external-api-keys
+  - apiGroups:
+    - ''
+    resources:
+    - configmaps
+    verbs:
+    - get
+    - list
+    - watch
+  - apiGroups:
+    - ''
+    resources:
+    - services
+    verbs:
+    - get
+    - list
+  - apiGroups:
+    - ''
+    resources:
+    - pods
+    verbs:
+    - get
+    - list
+    - watch
+  - apiGroups:
+    - ''
+    resources:
+    - endpoints
+    verbs:
+    - get
+    - list
+    - watch
+initContainers:
+- name: wait-for-postgres
+  image: busybox:1.36
+  command:
+  - sh
+  - -c
+  - "until nc -z -v -w30 korenet-postgresql.korenet-prod.svc.cluster.local 5432\n\
+    do\n  echo \"Waiting for PostgreSQL database connection...\"\n  sleep 5\ndone\n\
+    echo \"PostgreSQL is ready!\"\n"
+  resources:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
 databaseMigration:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/bitcoin-service
-    tag: "7.7.7"
+    tag: 7.7.7
   resources:
     limits:
       cpu: 1000m
