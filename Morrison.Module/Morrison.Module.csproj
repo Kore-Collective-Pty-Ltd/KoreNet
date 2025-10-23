@@ -21,16 +21,12 @@
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Certificate" Version="9.0.0" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Protobuf Include="Protos/morrison.proto" GrpcServices="Both" />
-  </ItemGroup>
+  <!-- Protobuf generation disabled - using manually generated files in Generated/ -->
 
   <ItemGroup>
     <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
     <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Compile Include="Generated/**/*.cs" />
-  </ItemGroup>
+  
 </Project>

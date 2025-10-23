@@ -24,11 +24,6 @@
     <PackageReference Include="Google.Protobuf" Version="3.28.3" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Protobuf Include="Protos\koretunnel.proto" GrpcServices="Server" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Include="Generated/**/*.cs" />
-  </ItemGroup>
+  <!-- Protobuf generation disabled - using manually generated files in Generated/ -->
+  
 </Project>
