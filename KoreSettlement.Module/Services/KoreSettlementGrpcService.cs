@@ -1,4 +1,5 @@
 using Grpc.Core;
+using KoreSettlement.Module.Protos;
 
 namespace KoreSettlement.Module.Services;
 
