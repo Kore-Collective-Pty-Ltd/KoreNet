@@ -4,14 +4,14 @@ using Microsoft.Extensions.Logging;
 
 namespace Enterprise.Orchestration.Module.Services;
 
-public class Enterprise.OrchestrationService : IEnterprise.OrchestrationService
+public class EnterpriseOrchestrationService : IEnterpriseOrchestrationService
 {
-    private readonly ILogger<Enterprise.OrchestrationService> _logger;
+    private readonly ILogger<EnterpriseOrchestrationService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
 
-    public Enterprise.OrchestrationService(
-        ILogger<Enterprise.OrchestrationService> logger,
+    public EnterpriseOrchestrationService(
+        ILogger<EnterpriseOrchestrationService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger)
     {
@@ -22,7 +22,7 @@ public class Enterprise.OrchestrationService : IEnterprise.OrchestrationService
 
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
-        await _structuredLogger.LogAsync("Enterprise.Orchestration.ProcessAsync", new { request.Operation }, LogLevel.Information);
+        await _structuredLogger.LogInformationAsync("Enterprise.Orchestration.ProcessAsync", new { request.Operation });
         
         try
         {
