@@ -1,13 +1,11 @@
 using System;
 using System.Threading.Tasks;
-using Grpc.Core;
-using Fabric.Data.Protos;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 
 namespace KoreID.Module.Services
 {
-    public class IdentityService : FabricData.FabricDataBase
+    public class IdentityService
     {
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
@@ -18,7 +16,7 @@ namespace KoreID.Module.Services
             _auditTrail = auditTrail;
         }
 
-        public override async Task<CreateUserResponse> CreateUser(CreateUserRequest request, ServerCallContext context)
+        public async Task<(bool Success, string UserId, int DisplayNumber, string Error)> CreateUserAsync(string username, string email)
         {
             try
             {
@@ -27,53 +25,30 @@ namespace KoreID.Module.Services
 
                 await _auditTrail.LogSecurityEventAsync("UserCreated", userId, new
                 {
-                    username = request.Username,
-                    email = request.Email,
-                    requestedBy = context.Peer
+                    username = username,
+                    email = email
                 });
 
-                return new CreateUserResponse
-                {
-                    Success = true,
-                    UserId = userId,
-                    DisplayNumber = displayNumber
-                };
+                return (true, userId, displayNumber, string.Empty);
             }
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("CreateUserError", new { error = ex.Message });
-                return new CreateUserResponse
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                return (false, string.Empty, 0, ex.Message);
             }
         }
 
-        public override async Task<GetUserResponse> GetUser(GetUserRequest request, ServerCallContext context)
+        public async Task<(bool Found, string UserId, string Username, string Email, int DisplayNumber)> GetUserAsync(string userId)
         {
             try
             {
-                await _auditTrail.LogSecurityEventAsync("UserAccessed", request.UserId, new
-                {
-                    requestedBy = context.Peer
-                });
+                await _auditTrail.LogSecurityEventAsync("UserAccessed", userId, new { });
 
-                return new GetUserResponse
-                {
-                    Found = true,
-                    UserId = request.UserId,
-                    Username = "sample_user",
-                    Email = "user@korenet.cloud",
-                    DisplayNumber = 1234
-                };
+                return (true, userId, "sample_user", "user@korenet.cloud", 1234);
             }
             catch (Exception ex)
             {
-                return new GetUserResponse
-                {
-                    Found = false
-                };
+                return (false, string.Empty, string.Empty, string.Empty, 0);
             }
         }
     }
