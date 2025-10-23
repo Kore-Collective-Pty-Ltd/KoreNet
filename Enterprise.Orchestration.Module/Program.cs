@@ -1,5 +1,6 @@
 using Enterprise.Orchestration.Module.Services;
 using Common.Fabric;
+using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,13 +16,13 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Add module services
-builder.Services.AddScoped<IEnterprise.OrchestrationService, Enterprise.OrchestrationService>();
+builder.Services.AddScoped<IEnterpriseOrchestrationService, EnterpriseOrchestrationService>();
+builder.Services.AddScoped<IEnterpriseOrchestrationEngine, EnterpriseOrchestrationEngine>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
     .WithTracing(tracing => tracing
         .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
         .AddOtlpExporter());
 
 var app = builder.Build();
@@ -36,7 +37,6 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<Enterprise.OrchestrationGrpcService>();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "Enterprise.Orchestration", version = "7.7.7" }));
 
