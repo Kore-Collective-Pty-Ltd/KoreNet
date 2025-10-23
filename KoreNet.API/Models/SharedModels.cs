@@ -57,6 +57,11 @@ namespace KoreNet.API.Models
         public Dictionary<string, object> Data { get; set; }
         public int TotalEnhancements { get; set; }
         public List<string> AppliedFeatures { get; set; } = new();
+        public List<string> AppliedEnhancements { get; set; } = new();
+        public TimeSpan Duration { get; set; }
+        public string Error { get; set; } = string.Empty;
+        public string EnhancementId { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; }
     }
 
     public class ComplianceValidationResult
