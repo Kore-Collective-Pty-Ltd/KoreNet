@@ -1,0 +1,110 @@
+# Universal Core - Multi-Chain Full Node Implementation
+# Supports: Bitcoin, Ethereum, BSC, Polygon, Tron, Avalanche, Arbitrum, KoreChain
+
+FROM ubuntu:22.04 AS base
+
+# Install base dependencies
+RUN apt-get update && apt-get install -y \
+    curl \
+    wget \
+    ca-certificates \
+    gnupg \
+    lsb-release \
+    software-properties-common \
+    supervisor \
+    jq \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Bitcoin Core
+RUN wget https://bitcoincore.org/bin/bitcoin-core-26.0/bitcoin-26.0-x86_64-linux-gnu.tar.gz \
+    && tar -xzf bitcoin-26.0-x86_64-linux-gnu.tar.gz \
+    && install -m 0755 -o root -g root -t /usr/local/bin bitcoin-26.0/bin/* \
+    && rm -rf bitcoin-26.0*
+
+# Install Geth (Ethereum)
+RUN add-apt-repository -y ppa:ethereum/ethereum \
+    && apt-get update \
+    && apt-get install -y ethereum \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install BSC Geth
+RUN wget https://github.com/bnb-chain/bsc/releases/download/v1.4.0/geth_linux \
+    && chmod +x geth_linux \
+    && mv geth_linux /usr/local/bin/bsc-geth
+
+# Install Polygon (Bor + Heimdall)
+RUN wget https://github.com/maticnetwork/bor/releases/download/v1.2.0/bor-v1.2.0-linux-amd64.tar.gz \
+    && tar -xzf bor-v1.2.0-linux-amd64.tar.gz \
+    && mv bor /usr/local/bin/ \
+    && rm bor-v1.2.0-linux-amd64.tar.gz
+
+# Install Avalanche
+RUN wget https://github.com/ava-labs/avalanchego/releases/download/v1.11.0/avalanchego-linux-amd64-v1.11.0.tar.gz \
+    && tar -xzf avalanchego-linux-amd64-v1.11.0.tar.gz \
+    && mv avalanchego-v1.11.0/avalanchego /usr/local/bin/ \
+    && rm -rf avalanchego*
+
+# Install Arbitrum Nitro
+RUN wget https://github.com/OffchainLabs/nitro/releases/download/v2.3.0/nitro-node-v2.3.0-linux-amd64.tar.gz \
+    && tar -xzf nitro-node-v2.3.0-linux-amd64.tar.gz \
+    && mv nitro /usr/local/bin/arbitrum-nitro \
+    && rm nitro-node-v2.3.0-linux-amd64.tar.gz
+
+# Install .NET 9.0 for KoreChain
+RUN wget https://packages.microsoft.com/config/ubuntu/22.04/packages-microsoft-prod.deb -O packages-microsoft-prod.deb \
+    && dpkg -i packages-microsoft-prod.deb \
+    && rm packages-microsoft-prod.deb \
+    && apt-get update \
+    && apt-get install -y dotnet-runtime-9.0 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create data directories
+RUN mkdir -p /var/lib/bitcoin \
+    /var/lib/ethereum \
+    /var/lib/bsc \
+    /var/lib/polygon \
+    /var/lib/tron \
+    /var/lib/avalanche \
+    /var/lib/arbitrum \
+    /var/lib/korechain
+
+# Copy configuration files
+COPY Infrastructure/blockchain/configs/bitcoin.conf /etc/bitcoin/bitcoin.conf
+COPY Infrastructure/blockchain/configs/ethereum.toml /etc/ethereum/config.toml
+COPY Infrastructure/blockchain/configs/bsc.toml /etc/bsc/config.toml
+COPY Infrastructure/blockchain/configs/polygon.toml /etc/polygon/config.toml
+COPY Infrastructure/blockchain/configs/avalanche.json /etc/avalanche/config.json
+COPY Infrastructure/blockchain/configs/arbitrum.json /etc/arbitrum/config.json
+
+# Copy supervisor configuration
+COPY Infrastructure/blockchain/configs/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+
+# Copy entrypoint script
+COPY Infrastructure/blockchain/scripts/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+# Expose ports
+# Bitcoin: 8332 (RPC), 8333 (P2P)
+# Ethereum: 8545 (RPC), 8546 (WS), 30303 (P2P)
+# BSC: 8575 (RPC), 30311 (P2P)
+# Polygon: 8576 (RPC), 30312 (P2P)
+# Avalanche: 9650 (RPC), 9651 (P2P)
+# Arbitrum: 8547 (RPC), 30313 (P2P)
+# KoreChain: 8548 (RPC), 7946 (Consensus)
+# Monitoring: 9090 (Prometheus)
+EXPOSE 8332 8333 8545 8546 8575 8576 8547 8548 9650 9651 30303 30311 30312 30313 7946 9090
+
+# Set environment variables
+ENV BITCOIN_SUPERSONIC=true
+ENV ETHEREUM_FAST_SYNC=true
+ENV BSC_FAST_SYNC=true
+ENV POLYGON_FAST_SYNC=true
+ENV AVALANCHE_FAST_SYNC=true
+ENV ARBITRUM_FAST_SYNC=true
+ENV CACHE_SIZE=65536
+ENV MEMPOOL_SIZE=32768
+ENV PARALLEL_THREADS=32
+ENV MAX_CONNECTIONS=500
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
