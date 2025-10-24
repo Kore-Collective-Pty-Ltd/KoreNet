@@ -5,9 +5,9 @@ image:
   pullPolicy: Always
 service:
   type: ClusterIP
-  http:
-    port: 5028
-    targetPort: 5028
+  port: 5028
+  targetPort: 5028
+  name: http
 ingress:
   enabled: true
   className: nginx
