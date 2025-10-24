@@ -1773,7 +1773,11 @@ SETTLEMENT_DETAIL_TEMPLATE = """<!DOCTYPE html>
     </script>
 </body>
 </html>
-"""Display all settlements"""
+"""
+
+@app.route('/')
+def index():
+    """Display all settlements"""
     return render_template_string(HOME_TEMPLATE, settlements=SETTLEMENTS_DATA['settlements'])
 
 @app.route('/settlement/<reference>')
