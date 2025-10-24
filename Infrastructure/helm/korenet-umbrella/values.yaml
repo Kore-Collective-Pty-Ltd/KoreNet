@@ -298,3 +298,10 @@ itt-dashboard:
   image:
     repository: korenetsacr.azurecr.io/korenet/itt-dashboard
     tag: "7.7.7"
+
+orchestration:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/orchestration
+    tag: "7.7.7"
