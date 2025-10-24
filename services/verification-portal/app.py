@@ -658,10 +658,11 @@ HTML_TEMPLATE = """
             addMessage(personaData.greeting, 'ai', personaData.name);
         }
         
-        function addMessage(content, type, sender = null) {
+        function addMessage(content, type, sender = null, id = null) {
             const messagesDiv = document.getElementById('chatMessages');
             const messageDiv = document.createElement('div');
             messageDiv.className = `message ${type}`;
+            if (id) messageDiv.id = id;
             
             const headerDiv = document.createElement('div');
             headerDiv.className = 'message-header';
@@ -677,7 +678,7 @@ HTML_TEMPLATE = """
             messagesDiv.scrollTop = messagesDiv.scrollHeight;
         }
         
-        function sendMessage() {
+        async function sendMessage() {
             const input = document.getElementById('chatInput');
             const message = input.value.trim();
             if (!message) return;
@@ -685,56 +686,67 @@ HTML_TEMPLATE = """
             addMessage(message, 'user');
             input.value = '';
             
-            // Simulate AI response based on current persona and transaction context
-            setTimeout(() => {
-                const response = generateAIResponse(message, currentPersona, transactionContext);
+            // Call real AI API endpoint with orchestrator integration
+            try {
                 const personaName = document.querySelector(`[data-persona="${currentPersona}"] .persona-name`).textContent;
-                addMessage(response, 'ai', personaName);
-            }, 1000);
-        }
-        
-        function generateAIResponse(message, persona, context) {
-            const responses = {
-                'settlement-expert': [
-                    'Based on the settlement data, I can see the transaction is proceeding normally. The escrow contract is active and funds are secured.',
-                    'The settlement reference indicates this is a high-value transaction. I recommend additional verification steps.',
-                    'Escrow smart contract shows all conditions are met. Ready to proceed with settlement release.',
-                    'Payment routing appears optimal. SWIFT network confirms successful transmission.'
-                ],
-                'compliance-officer': [
-                    'AML screening completed - no red flags detected. Transaction is compliant with current regulations.',
-                    'KYC verification shows all parties are properly identified and verified.',
-                    'Sanctions screening passed. No matches found in OFAC or EU sanctions lists.',
-                    'Regulatory compliance check complete. Transaction meets all applicable requirements.'
-                ],
-                'blockchain-analyst': [
-                    'Blockchain analysis shows transaction hash is valid and confirmed with 142 confirmations.',
-                    'Smart contract execution successful. All conditions met and funds properly allocated.',
-                    'On-chain analysis reveals no suspicious patterns. Transaction appears legitimate.',
-                    'Gas fees optimized. Transaction processed efficiently on the blockchain.'
-                ],
-                'risk-manager': [
-                    'Risk assessment: LOW. Transaction patterns match expected behavior.',
-                    'Fraud score: 0.02/1.0. Very low probability of fraudulent activity.',
-                    'Counterparty risk: MINIMAL. All parties have established transaction history.',
-                    'Operational risk: CONTROLLED. All systems functioning within normal parameters.'
-                ],
-                'operations-lead': [
-                    'System status: ALL GREEN. No operational issues detected.',
-                    'Performance metrics within acceptable ranges. Transaction processing normally.',
-                    'Infrastructure health check passed. All services operational.',
-                    'Monitoring alerts: NONE. Systems running smoothly.'
-                ],
-                'fraud-detective': [
-                    'Fraud investigation: NO SUSPICIOUS ACTIVITY detected.',
-                    'Transaction patterns consistent with legitimate business activity.',
-                    'Behavioral analysis shows normal user interaction patterns.',
-                    'Security scan complete: No threats or anomalies identified.'
-                ]
-            };
-            
-            const personaResponses = responses[persona] || responses['settlement-expert'];
-            return personaResponses[Math.floor(Math.random() * personaResponses.length)];
+                
+                // Show typing indicator
+                const typingId = 'typing-' + Date.now();
+                addMessage('Analyzing with AI...', 'ai', personaName, typingId);
+                
+                const response = await fetch(`/api/ai/persona/${currentPersona}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        message: message,
+                        reference: transactionContext?.reference || '',
+                        amount: transactionContext?.amount || 0,
+                        currency: transactionContext?.currency || 'USD',
+                        status: transactionContext?.status || 'PENDING',
+                        koreid: transactionContext?.koreid || '',
+                        blockchain_anchor: transactionContext?.blockchain_anchor || null,
+                        escrow_contract: transactionContext?.escrow_contract || null
+                    })
+                });
+                
+                // Remove typing indicator
+                const typingMsg = document.getElementById(typingId);
+                if (typingMsg) typingMsg.remove();
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Add main AI response
+                    addMessage(data.message, 'ai', personaName);
+                    
+                    // Add predictions if available
+                    if (data.predictions && data.predictions.length > 0) {
+                        addMessage('📊 Predictions: ' + data.predictions.join(', '), 'ai', personaName);
+                    }
+                    
+                    // Add recommendations if available
+                    if (data.recommendations && data.recommendations.length > 0) {
+                        addMessage('💡 Recommendations: ' + data.recommendations.join(', '), 'ai', personaName);
+                    }
+                    
+                    // Add risk score if available
+                    if (data.risk_score !== undefined) {
+                        const riskLevel = data.risk_score < 0.3 ? 'LOW' : data.risk_score < 0.7 ? 'MEDIUM' : 'HIGH';
+                        const riskEmoji = data.risk_score < 0.3 ? '✅' : data.risk_score < 0.7 ? '⚠️' : '🚨';
+                        addMessage(`${riskEmoji} Risk Score: ${(data.risk_score * 100).toFixed(1)}% (${riskLevel})`, 'ai', personaName);
+                    }
+                    
+                    // Add confidence score
+                    if (data.confidence !== undefined) {
+                        addMessage(`🎯 Confidence: ${(data.confidence * 100).toFixed(1)}%`, 'ai', personaName);
+                    }
+                } else {
+                    addMessage('Sorry, I encountered an error: ' + (data.error || 'Unknown error'), 'ai', 'System');
+                }
+            } catch (error) {
+                console.error('AI API Error:', error);
+                addMessage('Sorry, the AI service is temporarily unavailable. Please try again later.', 'ai', 'System');
+            }
         }
         
         // Add event listeners for persona selection
@@ -1626,10 +1638,11 @@ DETAILS_TEMPLATE = """
             addMessage(personaData.greeting, 'ai', personaData.name);
         }
         
-        function addMessage(content, type, sender = null) {
+        function addMessage(content, type, sender = null, id = null) {
             const messagesDiv = document.getElementById('chatMessages');
             const messageDiv = document.createElement('div');
             messageDiv.className = `message ${type}`;
+            if (id) messageDiv.id = id;
             
             const headerDiv = document.createElement('div');
             headerDiv.className = 'message-header';
@@ -1645,7 +1658,7 @@ DETAILS_TEMPLATE = """
             messagesDiv.scrollTop = messagesDiv.scrollHeight;
         }
         
-        function sendMessage() {
+        async function sendMessage() {
             const input = document.getElementById('chatInput');
             const message = input.value.trim();
             if (!message) return;
@@ -1653,12 +1666,62 @@ DETAILS_TEMPLATE = """
             addMessage(message, 'user');
             input.value = '';
             
-            // Generate AI response with deal context
-            setTimeout(() => {
-                const response = generateAIResponse(message, currentPersona, dealData);
+            // Call real AI API endpoint with deal context
+            try {
                 const personaName = document.querySelector(`[data-persona="${currentPersona}"] .persona-name`).textContent;
-                addMessage(response, 'ai', personaName);
-            }, 1000);
+                
+                // Show typing indicator
+                const typingId = 'typing-' + Date.now();
+                addMessage('Analyzing with AI...', 'ai', personaName, typingId);
+                
+                const response = await fetch(`/api/ai/persona/${currentPersona}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        message: message,
+                        reference: dealData.reference,
+                        amount: dealData.amount,
+                        currency: dealData.currency,
+                        status: dealData.status,
+                        koreid: dealData.koreid,
+                        blockchain_anchor: dealData.blockchain_anchor,
+                        escrow_contract: dealData.escrow_contract
+                    })
+                });
+                
+                // Remove typing indicator
+                const typingMsg = document.getElementById(typingId);
+                if (typingMsg) typingMsg.remove();
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    addMessage(data.message, 'ai', personaName);
+                    
+                    if (data.predictions && data.predictions.length > 0) {
+                        addMessage('📊 Predictions: ' + data.predictions.join(', '), 'ai', personaName);
+                    }
+                    
+                    if (data.recommendations && data.recommendations.length > 0) {
+                        addMessage('💡 Recommendations: ' + data.recommendations.join(', '), 'ai', personaName);
+                    }
+                    
+                    if (data.risk_score !== undefined) {
+                        const riskLevel = data.risk_score < 0.3 ? 'LOW' : data.risk_score < 0.7 ? 'MEDIUM' : 'HIGH';
+                        const riskEmoji = data.risk_score < 0.3 ? '✅' : data.risk_score < 0.7 ? '⚠️' : '🚨';
+                        addMessage(`${riskEmoji} Risk Score: ${(data.risk_score * 100).toFixed(1)}% (${riskLevel})`, 'ai', personaName);
+                    }
+                    
+                    if (data.confidence !== undefined) {
+                        addMessage(`🎯 Confidence: ${(data.confidence * 100).toFixed(1)}%`, 'ai', personaName);
+                    }
+                } else {
+                    addMessage('Sorry, I encountered an error: ' + (data.error || 'Unknown error'), 'ai', 'System');
+                }
+            } catch (error) {
+                console.error('AI API Error:', error);
+                addMessage('Sorry, the AI service is temporarily unavailable. Please try again later.', 'ai', 'System');
+            }
         }
         
         function generateAIResponse(message, persona, dealContext) {
