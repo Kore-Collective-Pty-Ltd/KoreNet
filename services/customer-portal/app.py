@@ -1,11 +1,24 @@
 #!/usr/bin/env python3
 """
 KoreNet Customer Portal - Settlement Display
-Simple Flask app to display settlement confirmations
+Simple Flask app to display settlement confirmations with orchestrator integration
 """
-from flask import Flask, render_template_string, jsonify
+from flask import Flask, render_template_string, jsonify, request
 import json
 import os
+
+ORCHESTRATOR_ENABLED = False
+try:
+    from orchestrator import (
+        KoreNetOrchestrator, 
+        TransactionContext, 
+        PersonaType,
+        orchestrate_portal_transaction,
+        validate_portal_transaction
+    )
+    ORCHESTRATOR_ENABLED = True
+except ImportError:
+    pass
 
 app = Flask(__name__)
 
@@ -457,6 +470,87 @@ def health():
 def ready():
     """Readiness probe endpoint"""
     return jsonify({"status": "ready", "settlements_count": len(SETTLEMENTS_DATA['settlements'])})
+
+@app.route('/api/orchestrate/transaction', methods=['POST'])
+def orchestrate_transaction():
+    """Orchestrate E2E transaction with cross-module integration"""
+    if not ORCHESTRATOR_ENABLED:
+        return jsonify({
+            "success": False,
+            "error": "Orchestrator module not available"
+        }), 503
+    
+    try:
+        data = request.json
+        result = orchestrate_portal_transaction(data)
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
+
+@app.route('/api/orchestrate/validate', methods=['POST'])
+def orchestrate_validate():
+    """Validate transaction across all modules"""
+    if not ORCHESTRATOR_ENABLED:
+        return jsonify({
+            "success": False,
+            "error": "Orchestrator module not available"
+        }), 503
+    
+    try:
+        data = request.json
+        result = validate_portal_transaction(data)
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
+
+@app.route('/api/ai/persona/<persona>', methods=['POST'])
+def get_persona_insights(persona):
+    """Get AI insights from specific persona"""
+    if not ORCHESTRATOR_ENABLED:
+        return jsonify({
+            "success": False,
+            "error": "Orchestrator module not available"
+        }), 503
+    
+    try:
+        from orchestrator import KoreNetOrchestrator, TransactionContext, PersonaType
+        
+        data = request.json
+        context = TransactionContext(
+            reference=data.get("reference", ""),
+            amount=data.get("amount", 0.0),
+            currency=data.get("currency", "USD"),
+            status=data.get("status", "PENDING"),
+            koreid=data.get("koreid", ""),
+            blockchain_anchor=data.get("blockchain_anchor"),
+            escrow_contract=data.get("escrow_contract")
+        )
+        
+        orchestrator = KoreNetOrchestrator()
+        persona_type = PersonaType(persona)
+        insight = orchestrator.get_ai_insights(context, persona_type)
+        
+        return jsonify({
+            "success": True,
+            "persona": insight.persona.value,
+            "message": insight.message,
+            "confidence": insight.confidence,
+            "predictions": insight.predictions,
+            "recommendations": insight.recommendations,
+            "risk_score": insight.risk_score,
+            "timestamp": insight.timestamp
+        })
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 8080))
