@@ -1,7 +1,10 @@
-# Universal Core - Multi-Chain Core Node
+# Universal Core - Multi-Chain Core Node with RPC Proxy
+# Version 7.7.7
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
 WORKDIR /app
 EXPOSE 8080 50051 9090
+# Blockchain RPC ports
+EXPOSE 8332 8545 8575 8576 8547 8548 9650
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
@@ -22,19 +25,56 @@ FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 
-# Install required packages
+# Install required packages for blockchain node management
 RUN apt-get update && apt-get install -y \
     curl \
+    wget \
     ca-certificates \
+    jq \
+    netcat-openbsd \
     && rm -rf /var/lib/apt/lists/*
+
+# Create blockchain data directories
+RUN mkdir -p /var/lib/bitcoin \
+    /var/lib/ethereum \
+    /var/lib/bsc \
+    /var/lib/polygon \
+    /var/lib/tron \
+    /var/lib/avalanche \
+    /var/lib/arbitrum \
+    /var/lib/korechain
 
 # Set environment variables
 ENV ASPNETCORE_ENVIRONMENT=Production
-ENV ASPNETCORE_URLS=http://+:8080;http://+:50051
+ENV ASPNETCORE_URLS=http://+:8080;http://+:50051;http://+:9090
 ENV ENABLE_GRPC=true
 ENV ENABLE_HTTP2=true
 ENV SERVICE_TYPE=universal-core
 ENV MULTI_CHAIN_SYNC=fast
 ENV SUPERSONIC_SYNC=enabled
+ENV BITCOIN_SUPERSONIC=true
+ENV ETHEREUM_FAST_SYNC=true
+ENV BSC_FAST_SYNC=true
+ENV POLYGON_FAST_SYNC=true
+ENV AVALANCHE_FAST_SYNC=true
+ENV ARBITRUM_FAST_SYNC=true
+ENV CACHE_SIZE=65536
+ENV MEMPOOL_SIZE=32768
+ENV PARALLEL_THREADS=32
+ENV MAX_CONNECTIONS=500
+
+# Blockchain RPC endpoints (will proxy to actual nodes)
+ENV BITCOIN_RPC_URL=http://bitcoin-core:8332
+ENV ETHEREUM_RPC_URL=http://ethereum-node:8545
+ENV BSC_RPC_URL=http://bsc-node:8575
+ENV POLYGON_RPC_URL=http://polygon-node:8576
+ENV TRON_RPC_URL=http://tron-node:8090
+ENV AVALANCHE_RPC_URL=http://avalanche-node:9650
+ENV ARBITRUM_RPC_URL=http://arbitrum-node:8547
+ENV KORECHAIN_RPC_URL=http://korechain-node:8548
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD curl -f http://localhost:8080/health || exit 1
 
 ENTRYPOINT ["dotnet", "UniversalBridges.Service.dll"]
