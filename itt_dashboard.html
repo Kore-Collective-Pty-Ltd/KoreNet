@@ -152,6 +152,31 @@
         .view-details-btn:hover {
             background: #0052a3;
         }
+        .nav-menu {
+            background: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .nav-menu a {
+            text-decoration: none;
+            color: #003366;
+            font-weight: bold;
+            padding: 10px 20px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        .nav-menu a:hover {
+            background: #f0f0f0;
+        }
+        .nav-menu a.active {
+            background: #0066cc;
+            color: white;
+        }
     </style>
 </head>
 <body>
@@ -159,6 +184,14 @@
         <h1>🚀 ITT Dashboard - Military-Grade Orchestration</h1>
         <p>Real-time Inter-bank Transfer Transaction Monitoring</p>
         <p>Last Updated: 2025-10-20T18:25:55.317307Z</p>
+    </div>
+    
+    <div class="nav-menu">
+        <a href="itt_dashboard.html" class="active">🏠 Dashboard</a>
+        <a href="itt-dashboard/payments.html">💸 Payments</a>
+        <a href="itt-dashboard/crypto.html">₿ Crypto</a>
+        <a href="itt-dashboard/bonds.html">📜 Bonds</a>
+        <a href="itt-dashboard/cards.html">💳 Cards</a>
     </div>
     
     <div class="metrics-grid">
