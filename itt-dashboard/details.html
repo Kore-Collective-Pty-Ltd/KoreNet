@@ -517,6 +517,38 @@
             <button class="action-button secondary" onclick="viewTimeline()">📅 View Full Timeline</button>
             <button class="action-button primary" onclick="contactSupport()">💬 Contact Support</button>
         </div>
+
+        <h3 style="font-size: 16px; color: #666; margin-bottom: 10px; margin-top: 20px;">🔍 Sentinel Trace Analysis</h3>
+        <div class="action-buttons">
+            <button class="action-button primary" onclick="viewMT103Trace()">📄 MT103 Trace</button>
+            <button class="action-button primary" onclick="viewPaymentSlip()">🧾 Payment Slip</button>
+            <button class="action-button secondary" onclick="viewSniffSniffTrace()">🐕 SniffSniff Trace</button>
+            <button class="action-button secondary" onclick="viewComprehensiveTraces()">📊 All Traces Compilation</button>
+        </div>
+
+        <h3 style="font-size: 16px; color: #666; margin-bottom: 10px; margin-top: 20px;">🦅 Advanced Trace Analysis</h3>
+        <div class="action-buttons">
+            <button class="action-button success" onclick="viewHummingbirdTrace(2)">🦅 Hummingbird Level 2</button>
+            <button class="action-button success" onclick="viewHummingbirdTrace(3)">🦅 Hummingbird Level 3</button>
+            <button class="action-button success" onclick="viewHummingbirdTrace(4)">🦅 Hummingbird Level 4</button>
+            <button class="action-button success" onclick="viewHummingbirdTrace(5)">🦅 Hummingbird Level 5</button>
+        </div>
+
+        <h3 style="font-size: 16px; color: #666; margin-bottom: 10px; margin-top: 20px;">📚 Deep Ledger Analysis</h3>
+        <div class="action-buttons">
+            <button class="action-button primary" onclick="viewDeepLedgerTrace(3)">📚 Deep Ledger Level 3</button>
+            <button class="action-button primary" onclick="viewDeepLedgerTrace(4)">📚 Deep Ledger Level 4</button>
+            <button class="action-button danger" onclick="viewDeepDownstreamTrace()">🌊 Deep Downstream Trace</button>
+            <button class="action-button secondary" onclick="viewSniffSniffLevel2()">🐕 SniffSniff Level 2</button>
+        </div>
+
+        <h3 style="font-size: 16px; color: #666; margin-bottom: 10px; margin-top: 20px;">📦 Comprehensive Documentation</h3>
+        <div class="action-buttons">
+            <button class="action-button success" onclick="generateComprehensivePack()">📦 Full Comprehensive Pack</button>
+            <button class="action-button primary" onclick="generateReleaseNotes()">📝 Digitally Notarized Release</button>
+            <button class="action-button secondary" onclick="viewSenderReceiverLedgers()">💰 Sender/Receiver Ledgers</button>
+            <button class="action-button primary" onclick="generateOTTDocument()">🎫 OTT Document</button>
+        </div>
     </div>
 
     <script>
@@ -1143,6 +1175,404 @@
         function viewTimeline() {
             document.querySelector('.workflow-timeline').scrollIntoView({ behavior: 'smooth' });
             showNotification('Scrolling to timeline...', 'info');
+        }
+
+        // Sentinel Trace Analysis Functions
+        async function viewMT103Trace() {
+            showNotification('Fetching MT103 trace from Sentinel...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/traces/mt103/${transferData.transferExecution.uetr}`, 'GET');
+                
+                const traceWindow = window.open('', '_blank', 'width=900,height=700');
+                traceWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>MT103 Trace - ${transferData.ittMetadata.ittId}</title>
+                        <style>
+                            body { font-family: 'Courier New', monospace; padding: 20px; background: #1a1a1a; color: #00ff00; }
+                            pre { white-space: pre-wrap; line-height: 1.6; }
+                            h2 { color: #00ffff; border-bottom: 2px solid #00ffff; padding-bottom: 10px; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>MT103 SWIFT Trace</h2>
+                        <pre>${data.trace || 'MT103 trace data not available'}</pre>
+                    </body>
+                    </html>
+                `);
+                showNotification('MT103 trace opened in new window', 'success');
+            } catch (error) {
+                console.error('Failed to fetch MT103 trace:', error);
+                showNotification('Failed to fetch MT103 trace', 'error');
+            }
+        }
+
+        async function viewPaymentSlip() {
+            showNotification('Generating payment slip...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/traces/payment-slip/${transferData.transferExecution.uetr}`, 'GET');
+                
+                const slipWindow = window.open('', '_blank', 'width=800,height=600');
+                slipWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Payment Slip - ${transferData.ittMetadata.ittId}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 40px; background: #fff; color: #000; }
+                            .slip { border: 2px solid #000; padding: 30px; max-width: 600px; margin: 0 auto; }
+                            h2 { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; }
+                            .field { margin: 15px 0; display: flex; justify-content: space-between; }
+                            .label { font-weight: bold; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="slip">
+                            <h2>PAYMENT SLIP</h2>
+                            <div class="field"><span class="label">ITT ID:</span><span>${transferData.ittMetadata.ittId}</span></div>
+                            <div class="field"><span class="label">UETR:</span><span>${transferData.transferExecution.uetr}</span></div>
+                            <div class="field"><span class="label">Amount:</span><span>${transferData.transferExecution.currency} ${transferData.transferExecution.amount.toLocaleString()}</span></div>
+                            <div class="field"><span class="label">Beneficiary:</span><span>${transferData.beneficiaryDetails.accountHolder}</span></div>
+                            <div class="field"><span class="label">Bank:</span><span>${transferData.beneficiaryDetails.bankName}</span></div>
+                            <div class="field"><span class="label">Status:</span><span>${transferData.ittMetadata.status}</span></div>
+                        </div>
+                    </body>
+                    </html>
+                `);
+                showNotification('Payment slip generated', 'success');
+            } catch (error) {
+                console.error('Failed to generate payment slip:', error);
+                showNotification('Failed to generate payment slip', 'error');
+            }
+        }
+
+        async function viewSniffSniffTrace() {
+            showNotification('Running SniffSniff trace analysis...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/traces/sniffsniff/${transferData.transferExecution.uetr}`, 'GET');
+                
+                const traceWindow = window.open('', '_blank', 'width=1000,height=800');
+                traceWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>SniffSniff Trace - ${transferData.ittMetadata.ittId}</title>
+                        <style>
+                            body { font-family: 'Courier New', monospace; padding: 20px; background: #0a0a0a; color: #ffaa00; }
+                            pre { white-space: pre-wrap; line-height: 1.6; }
+                            h2 { color: #ff6600; border-bottom: 2px solid #ff6600; padding-bottom: 10px; }
+                            .section { margin: 20px 0; padding: 15px; background: #1a1a1a; border-left: 4px solid #ff6600; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>🐕 SniffSniff Deep Trace Analysis</h2>
+                        <div class="section">
+                            <h3>Network Routing Analysis</h3>
+                            <pre>${data.routing || 'Analyzing network routing...'}</pre>
+                        </div>
+                        <div class="section">
+                            <h3>Compliance Verification</h3>
+                            <pre>${data.compliance || 'Running compliance checks...'}</pre>
+                        </div>
+                        <div class="section">
+                            <h3>Settlement Analysis</h3>
+                            <pre>${data.settlement || 'Analyzing settlement path...'}</pre>
+                        </div>
+                    </body>
+                    </html>
+                `);
+                showNotification('SniffSniff trace analysis complete', 'success');
+            } catch (error) {
+                console.error('Failed to run SniffSniff trace:', error);
+                showNotification('Failed to run SniffSniff trace', 'error');
+            }
+        }
+
+        async function viewComprehensiveTraces() {
+            showNotification('Compiling all traces...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/traces/comprehensive/${transferData.transferExecution.uetr}`, 'GET');
+                
+                const traceWindow = window.open('', '_blank', 'width=1200,height=900');
+                traceWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Comprehensive Traces - ${transferData.ittMetadata.ittId}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; color: #333; }
+                            h2 { color: #0066cc; border-bottom: 3px solid #0066cc; padding-bottom: 10px; }
+                            .trace-section { margin: 30px 0; padding: 20px; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+                            pre { background: #1a1a1a; color: #00ff00; padding: 15px; border-radius: 4px; overflow-x: auto; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>📊 Comprehensive Traces Compilation</h2>
+                        <div class="trace-section">
+                            <h3>MT103 Trace</h3>
+                            <pre>${data.mt103 || 'Loading...'}</pre>
+                        </div>
+                        <div class="trace-section">
+                            <h3>Payment Slip</h3>
+                            <pre>${data.paymentSlip || 'Loading...'}</pre>
+                        </div>
+                        <div class="trace-section">
+                            <h3>SniffSniff Analysis</h3>
+                            <pre>${data.sniffsniff || 'Loading...'}</pre>
+                        </div>
+                    </body>
+                    </html>
+                `);
+                showNotification('Comprehensive traces compiled', 'success');
+            } catch (error) {
+                console.error('Failed to compile traces:', error);
+                showNotification('Failed to compile traces', 'error');
+            }
+        }
+
+        async function viewHummingbirdTrace(level) {
+            showNotification(`Running Hummingbird Level ${level} trace...`, 'info');
+            try {
+                const data = await apiCall(`/sentinel/traces/hummingbird/${transferData.transferExecution.uetr}?level=${level}`, 'GET');
+                
+                const traceWindow = window.open('', '_blank', 'width=1100,height=850');
+                traceWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Hummingbird L${level} Trace - ${transferData.ittMetadata.ittId}</title>
+                        <style>
+                            body { font-family: 'Courier New', monospace; padding: 20px; background: #001a33; color: #00ccff; }
+                            pre { white-space: pre-wrap; line-height: 1.6; }
+                            h2 { color: #00ffff; border-bottom: 2px solid #00ffff; padding-bottom: 10px; }
+                            .level-badge { display: inline-block; background: #00ccff; color: #001a33; padding: 5px 15px; border-radius: 20px; font-weight: bold; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>🦅 Hummingbird Trace <span class="level-badge">Level ${level}</span></h2>
+                        <pre>${data.trace || `Hummingbird Level ${level} analysis in progress...`}</pre>
+                    </body>
+                    </html>
+                `);
+                showNotification(`Hummingbird Level ${level} trace complete`, 'success');
+            } catch (error) {
+                console.error(`Failed to run Hummingbird Level ${level} trace:`, error);
+                showNotification(`Failed to run Hummingbird Level ${level} trace`, 'error');
+            }
+        }
+
+        async function viewDeepLedgerTrace(level) {
+            showNotification(`Running Deep Ledger Level ${level} trace...`, 'info');
+            try {
+                const data = await apiCall(`/sentinel/traces/deep-ledger/${transferData.transferExecution.uetr}?level=${level}`, 'GET');
+                
+                const traceWindow = window.open('', '_blank', 'width=1100,height=850');
+                traceWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Deep Ledger L${level} Trace - ${transferData.ittMetadata.ittId}</title>
+                        <style>
+                            body { font-family: 'Courier New', monospace; padding: 20px; background: #1a0033; color: #cc00ff; }
+                            pre { white-space: pre-wrap; line-height: 1.6; }
+                            h2 { color: #ff00ff; border-bottom: 2px solid #ff00ff; padding-bottom: 10px; }
+                            .level-badge { display: inline-block; background: #cc00ff; color: #1a0033; padding: 5px 15px; border-radius: 20px; font-weight: bold; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>📚 Deep Ledger Trace <span class="level-badge">Level ${level}</span></h2>
+                        <pre>${data.trace || `Deep Ledger Level ${level} analysis in progress...`}</pre>
+                    </body>
+                    </html>
+                `);
+                showNotification(`Deep Ledger Level ${level} trace complete`, 'success');
+            } catch (error) {
+                console.error(`Failed to run Deep Ledger Level ${level} trace:`, error);
+                showNotification(`Failed to run Deep Ledger Level ${level} trace`, 'error');
+            }
+        }
+
+        async function viewDeepDownstreamTrace() {
+            showNotification('Running Deep Downstream trace...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/traces/deep-downstream/${transferData.transferExecution.uetr}`, 'GET');
+                
+                const traceWindow = window.open('', '_blank', 'width=1200,height=900');
+                traceWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Deep Downstream Trace - ${transferData.ittMetadata.ittId}</title>
+                        <style>
+                            body { font-family: 'Courier New', monospace; padding: 20px; background: #000033; color: #0099ff; }
+                            pre { white-space: pre-wrap; line-height: 1.6; }
+                            h2 { color: #00ccff; border-bottom: 2px solid #00ccff; padding-bottom: 10px; }
+                            .section { margin: 20px 0; padding: 15px; background: #001a33; border-left: 4px solid #0099ff; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>🌊 Deep Downstream Trace Analysis</h2>
+                        <div class="section">
+                            <h3>Downstream Flow</h3>
+                            <pre>${data.downstream || 'Analyzing downstream flow...'}</pre>
+                        </div>
+                        <div class="section">
+                            <h3>Vault Mapping</h3>
+                            <pre>${data.vaultMapping || 'Mapping vault locations...'}</pre>
+                        </div>
+                        <div class="section">
+                            <h3>Fund Location</h3>
+                            <pre>${data.fundLocation || 'Tracking fund location...'}</pre>
+                        </div>
+                    </body>
+                    </html>
+                `);
+                showNotification('Deep Downstream trace complete', 'success');
+            } catch (error) {
+                console.error('Failed to run Deep Downstream trace:', error);
+                showNotification('Failed to run Deep Downstream trace', 'error');
+            }
+        }
+
+        async function viewSniffSniffLevel2() {
+            showNotification('Running SniffSniff Level 2 trace...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/traces/sniffsniff/${transferData.transferExecution.uetr}?level=2`, 'GET');
+                
+                const traceWindow = window.open('', '_blank', 'width=1100,height=850');
+                traceWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>SniffSniff L2 Trace - ${transferData.ittMetadata.ittId}</title>
+                        <style>
+                            body { font-family: 'Courier New', monospace; padding: 20px; background: #0a0a0a; color: #ffaa00; }
+                            pre { white-space: pre-wrap; line-height: 1.6; }
+                            h2 { color: #ff6600; border-bottom: 2px solid #ff6600; padding-bottom: 10px; }
+                            .level-badge { display: inline-block; background: #ff6600; color: #0a0a0a; padding: 5px 15px; border-radius: 20px; font-weight: bold; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>🐕 SniffSniff Trace <span class="level-badge">Level 2</span></h2>
+                        <pre>${data.trace || 'SniffSniff Level 2 analysis in progress...'}</pre>
+                    </body>
+                    </html>
+                `);
+                showNotification('SniffSniff Level 2 trace complete', 'success');
+            } catch (error) {
+                console.error('Failed to run SniffSniff Level 2 trace:', error);
+                showNotification('Failed to run SniffSniff Level 2 trace', 'error');
+            }
+        }
+
+        async function generateComprehensivePack() {
+            showNotification('Generating comprehensive documentation pack...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/comprehensive-pack/${transferData.transferExecution.uetr}`, 'POST', {
+                    includeTraces: ['mt103', 'hummingbird', 'deepLedger', 'sniffsniff', 'downstream'],
+                    includeLedgers: true,
+                    includeCompliance: true,
+                    includeNotarization: true,
+                    signatories: ['bryan-maiden', 'general-benjii']
+                });
+                
+                // Download PDF
+                const link = document.createElement('a');
+                link.href = data.pdfUrl;
+                link.download = `Comprehensive_Pack_${transferData.ittMetadata.ittId}.pdf`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                
+                showNotification('Comprehensive pack generated and downloaded!', 'success');
+            } catch (error) {
+                console.error('Failed to generate comprehensive pack:', error);
+                showNotification('Failed to generate comprehensive pack', 'error');
+            }
+        }
+
+        async function generateReleaseNotes() {
+            showNotification('Generating digitally notarized release notes...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/release-notes/${transferData.transferExecution.uetr}`, 'POST', {
+                    notarizedBy: ['bryan-maiden', 'general-benjii'],
+                    includeBlockchainAnchor: true,
+                    includeComplianceCert: true
+                });
+                
+                // Download PDF
+                const link = document.createElement('a');
+                link.href = data.pdfUrl;
+                link.download = `Release_Notes_${transferData.ittMetadata.ittId}.pdf`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                
+                showNotification('Release notes generated and downloaded!', 'success');
+            } catch (error) {
+                console.error('Failed to generate release notes:', error);
+                showNotification('Failed to generate release notes', 'error');
+            }
+        }
+
+        async function viewSenderReceiverLedgers() {
+            showNotification('Fetching sender and receiver ledgers...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/ledgers/${transferData.transferExecution.uetr}`, 'GET');
+                
+                const ledgerWindow = window.open('', '_blank', 'width=1200,height=800');
+                ledgerWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Ledgers - ${transferData.ittMetadata.ittId}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; color: #333; }
+                            h2 { color: #0066cc; border-bottom: 3px solid #0066cc; padding-bottom: 10px; }
+                            .ledger { margin: 30px 0; padding: 20px; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+                            table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+                            th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+                            th { background: #0066cc; color: white; }
+                            .debit { color: #cc0000; font-weight: bold; }
+                            .credit { color: #00cc00; font-weight: bold; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>💰 Sender & Receiver Ledgers</h2>
+                        <div class="ledger">
+                            <h3>Sender Ledger</h3>
+                            <table>
+                                <tr><th>Date</th><th>Description</th><th>Debit</th><th>Credit</th><th>Balance</th></tr>
+                                <tr><td>${new Date().toLocaleDateString()}</td><td>Transfer to ${transferData.beneficiaryDetails.accountHolder}</td><td class="debit">${transferData.transferExecution.currency} ${transferData.transferExecution.amount.toLocaleString()}</td><td>-</td><td>-</td></tr>
+                            </table>
+                        </div>
+                        <div class="ledger">
+                            <h3>Receiver Ledger</h3>
+                            <table>
+                                <tr><th>Date</th><th>Description</th><th>Debit</th><th>Credit</th><th>Balance</th></tr>
+                                <tr><td>${new Date().toLocaleDateString()}</td><td>Transfer from sender</td><td>-</td><td class="credit">${transferData.transferExecution.currency} ${transferData.transferExecution.amount.toLocaleString()}</td><td>-</td></tr>
+                            </table>
+                        </div>
+                    </body>
+                    </html>
+                `);
+                showNotification('Ledgers displayed', 'success');
+            } catch (error) {
+                console.error('Failed to fetch ledgers:', error);
+                showNotification('Failed to fetch ledgers', 'error');
+            }
+        }
+
+        async function generateOTTDocument() {
+            showNotification('Generating OTT (One Time Token) document...', 'info');
+            try {
+                const data = await apiCall(`/sentinel/ott/${transferData.transferExecution.uetr}`, 'POST');
+                
+                // Download PDF
+                const link = document.createElement('a');
+                link.href = data.pdfUrl;
+                link.download = `OTT_${transferData.ittMetadata.ittId}.pdf`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                
+                showNotification('OTT document generated and downloaded!', 'success');
+            } catch (error) {
+                console.error('Failed to generate OTT document:', error);
+                showNotification('Failed to generate OTT document', 'error');
+            }
         }
 
         // Chat Sidebar Management
