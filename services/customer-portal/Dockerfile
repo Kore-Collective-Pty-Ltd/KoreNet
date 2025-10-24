@@ -3,10 +3,10 @@ FROM python:3.11-slim
 WORKDIR /app
 
 # Install dependencies
-RUN pip install --no-cache-dir flask gunicorn
+RUN pip install --no-cache-dir flask gunicorn requests
 
 # Copy application
-COPY app.py /app/
+COPY app.py orchestrator.py /app/
 
 # Expose port
 EXPOSE 8080
