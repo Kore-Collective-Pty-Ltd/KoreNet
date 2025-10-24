@@ -27,7 +27,7 @@ namespace Common.Fabric.Services
             _scheduledJobs = new List<ReconciliationJobConfig>();
         }
 
-        public async Task<ReconciliationResult> ReconcileTransactionsAsync(ReconciliationRequest request)
+        public async Task<Models.ReconciliationResult> ReconcileTransactionsAsync(ReconciliationRequest request)
         {
             try
             {
@@ -39,7 +39,7 @@ namespace Common.Fabric.Services
                     request.VaultId
                 });
 
-                var result = new ReconciliationResult
+                var result = new Models.ReconciliationResult
                 {
                     ProcessedAt = DateTime.UtcNow
                 };
