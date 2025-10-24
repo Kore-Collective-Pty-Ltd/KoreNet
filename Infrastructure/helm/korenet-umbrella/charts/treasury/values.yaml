@@ -27,6 +27,7 @@ service:
   type: ClusterIP
   http:
     port: 8080
+    targetPort: 8080
 ingress:
   enabled: true
   className: nginx
