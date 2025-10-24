@@ -25,9 +25,9 @@ securityContext:
     type: RuntimeDefault
 service:
   type: ClusterIP
-  http:
-    port: 5017
-    targetPort: 5017
+  port: 5017
+  targetPort: 5017
+  name: http
 resources:
   limits:
     cpu: 500m
