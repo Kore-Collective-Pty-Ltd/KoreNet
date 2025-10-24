@@ -1,4 +1,9 @@
 using Kore.ISO20022;
+using Common.Fabric.Services;
+using Common.Fabric.Audit;
+using Common.Fabric.ULL;
+using Common.Fabric.Compliance;
+using Common.Fabric.Security;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -23,6 +28,17 @@ builder.Services.AddGrpc(options =>
 });
 
 builder.Services.AddIso20022Services(builder.Configuration);
+
+builder.Services.AddScoped<UniversalAIOrchestrationService>();
+builder.Services.AddScoped<UniversalSettlementService>();
+builder.Services.AddScoped<EscrowSmartContractService>();
+builder.Services.AddScoped<KoreIdService>();
+builder.Services.AddScoped<UniversalLickService>();
+
+builder.Services.AddScoped<IAuditTrail, AuditTrail>();
+builder.Services.AddScoped<IUniversalLiquidityLedgerService, UniversalLiquidityLedgerService>();
+builder.Services.AddScoped<IRegulatoryComplianceEngine, RegulatoryComplianceEngine>();
+builder.Services.AddScoped<IEncryptionService, EncryptionService>();
 
 builder.Services.AddHealthChecks();
 
