@@ -4,6 +4,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.ULL;
 using Common.Fabric.Compliance;
 using Common.Fabric.Security;
+using KoreNet.Middleware;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -53,6 +54,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseRouting();
 app.UseSerilogRequestLogging();
+
+app.UseMiddleware<ZeroTrustMiddleware>();
 
 app.UseEndpoints(endpoints =>
 {
