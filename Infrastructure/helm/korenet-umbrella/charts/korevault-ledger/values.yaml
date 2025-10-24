@@ -9,8 +9,10 @@ service:
   type: ClusterIP
   http:
     port: 80
+    targetPort: 80
   grpc:
     port: 50051
+    targetPort: 50051
 ingress:
   enabled: true
   className: nginx
