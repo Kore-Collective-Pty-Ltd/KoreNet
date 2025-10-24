@@ -808,15 +808,15 @@ app.Use(async (context, next) =>
                 context.Request.Body.Position = 0;
             }
 
-            if (!long.TryParse(lickTs, out var tsMs))
+            if (!long.TryParse(lickTs, out var tsSec))
             {
                 context.Response.StatusCode = 401;
                 await context.Response.WriteAsync("LICK authentication failed");
                 return;
             }
-            var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            var skew = Math.Abs(nowMs - tsMs);
-            if (skew > 120000)
+            var nowSec = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var skew = Math.Abs(nowSec - tsSec);
+            if (skew > 120)
             {
                 context.Response.StatusCode = 401;
                 await context.Response.WriteAsync("LICK authentication failed");
