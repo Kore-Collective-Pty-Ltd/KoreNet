@@ -3,17 +3,19 @@ FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 
 # Copy project files
-COPY ["src/KoreNet/KoreNet.csproj", "KoreNet/"]
-COPY ["src/Kore.ISO20022/Kore.ISO20022.csproj", "Kore.ISO20022/"]
-COPY ["src/Kore.Shared/Kore.Shared.csproj", "Kore.Shared/"]
+COPY ["KoreNet/KoreNet.csproj", "KoreNet/"]
+COPY ["Kore.ISO20022/Kore.ISO20022.csproj", "Kore.ISO20022/"]
+COPY ["Kore.Shared/Kore.Shared.csproj", "Kore.Shared/"]
+COPY ["../Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 
 # Restore dependencies
 RUN dotnet restore "KoreNet/KoreNet.csproj"
 
 # Copy source code
-COPY src/KoreNet/ KoreNet/
-COPY src/Kore.ISO20022/ Kore.ISO20022/
-COPY src/Kore.Shared/ Kore.Shared/
+COPY KoreNet/ KoreNet/
+COPY Kore.ISO20022/ Kore.ISO20022/
+COPY Kore.Shared/ Kore.Shared/
+COPY ../Common.Fabric/ Common.Fabric/
 
 # Build and publish
 WORKDIR /src/KoreNet
