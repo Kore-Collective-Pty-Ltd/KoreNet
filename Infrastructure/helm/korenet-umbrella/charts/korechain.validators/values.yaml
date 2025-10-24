@@ -3,7 +3,7 @@ image:
   tag: "7.7.7"
   pullPolicy: Always
 
-replicaCount: 2
+replicaCount: 6
 
 service:
   type: ClusterIP
