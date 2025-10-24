@@ -7,7 +7,6 @@ option go_package = "github.com/kore/settlement;settlement";
 
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
-import "korevaultdao.proto";
 
 // Local Money message definition (matches google.type.Money structure)
 message Money {
@@ -48,7 +47,7 @@ message MT910 {
   Money amount = 5;
   string currency = 6;
   string reference = 7;
-  kore.vault.Transaction linked_tx = 8;
+  string linked_tx_id = 8;  // Changed from kore.vault.Transaction to string
   google.protobuf.Timestamp timestamp = 9;
   SettlementStatus status = 10;  // Fixed: using enum
   string transaction_hash = 11;
@@ -116,7 +115,7 @@ message SettlementWebhook {
 }
 
 message MT910Request {
-  kore.vault.Transaction tx = 1;
+  string transaction_id = 1;  // Changed from kore.vault.Transaction to string
   string receiver_bic = 2;
   string ordering_institution = 3;
 }
