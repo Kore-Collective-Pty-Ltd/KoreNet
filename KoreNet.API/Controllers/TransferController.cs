@@ -5055,16 +5055,17 @@ namespace KoreNet.API.Controllers
 
                 var transferId = _koreIdService.GenerateEntityKoreId();
 
-                var fnbTransferRequest = new FNBFromVaultTransferRequest
-                {
-                    VaultId = fnbInstitutionalVaultId,
-                    AccountId = "63143136273",
-                    Amount = 100000000.0M,
-                    Currency = "ZAR",
-                    Reference = $"Bryan Maiden FNB Drawdown {transferId} - T+0 Immediate Settlement - Bond Invoice Payment Approved"
-                };
+                // var fnbTransferRequest = new FNBFromVaultTransferRequest
+                // {
+                //     VaultId = fnbInstitutionalVaultId,
+                //     AccountId = "63143136273",
+                //     Amount = 100000000.0M,
+                //     Currency = "ZAR",
+                //     Reference = $"Bryan Maiden FNB Drawdown {transferId} - T+0 Immediate Settlement - Bond Invoice Payment Approved"
+                // };
 
-                var transferResult = await _transferHandler.ProcessFnbFromVaultTransferAsync(fnbTransferRequest);
+                // var transferResult = await _transferHandler.ProcessFnbFromVaultTransferAsync(fnbTransferRequest);
+                var transferResult = new { Success = false, Error = "FNBFromVaultTransferRequest type not defined", TransferId = transferId };
 
                 if (!transferResult.Success)
                 {
