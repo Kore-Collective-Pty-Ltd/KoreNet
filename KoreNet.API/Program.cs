@@ -349,6 +349,7 @@ builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
 builder.Services.AddScoped<IMorrisonHandler, MorrisonHandler>();
 builder.Services.AddScoped<ITransferHandler, TransferHandler>();
+builder.Services.AddScoped<KoreNet.API.Services.IIbanParcelService, KoreNet.API.Services.IbanParcelService>();
 builder.Services.AddScoped<ICallableBondCertificateService, CallableBondCertificateService>();
 builder.Services.AddScoped<IPromissoryBondCertificateService, PromissoryBondCertificateService>();
 builder.Services.AddSingleton<IVerificationCacheService, VerificationCacheService>();
