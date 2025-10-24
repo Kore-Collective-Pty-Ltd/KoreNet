@@ -3,6 +3,10 @@ FROM nginx:alpine
 # Copy the dashboard HTML files
 COPY ../itt_dashboard.html /usr/share/nginx/html/index.html
 COPY details.html /usr/share/nginx/html/itt-dashboard/details.html
+COPY payments.html /usr/share/nginx/html/itt-dashboard/payments.html
+COPY crypto.html /usr/share/nginx/html/itt-dashboard/crypto.html
+COPY bonds.html /usr/share/nginx/html/itt-dashboard/bonds.html
+COPY cards.html /usr/share/nginx/html/itt-dashboard/cards.html
 COPY itt_dashboard_integration.py /app/
 COPY update_itt_dashboard_all_transfers.py /app/
 
