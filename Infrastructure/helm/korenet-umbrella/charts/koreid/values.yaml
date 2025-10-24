@@ -27,8 +27,10 @@ service:
   type: ClusterIP
   http:
     port: 5002
+    targetPort: 5002
   grpc:
     port: 50051
+    targetPort: 50051
 ingress:
   enabled: true
   className: nginx

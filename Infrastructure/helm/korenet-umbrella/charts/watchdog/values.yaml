@@ -27,6 +27,7 @@ service:
   type: ClusterIP
   http:
     port: 5021
+    targetPort: 5021
 ingress:
   enabled: true
   className: nginx
