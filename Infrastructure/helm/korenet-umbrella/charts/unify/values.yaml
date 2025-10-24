@@ -27,6 +27,7 @@ service:
   type: ClusterIP
   http:
     port: 5017
+    targetPort: 5017
 resources:
   limits:
     cpu: 500m
