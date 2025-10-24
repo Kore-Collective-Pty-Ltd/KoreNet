@@ -43,7 +43,7 @@ public class Iso20022OrchestrationController : ControllerBase
 
         try
         {
-            var uetr = _uetrService.GenerateUetr();
+            var uetr = _uetrService.CreateUetr();
             _logger.LogInformation($"[ISO20022-E2E] Generated UETR: {uetr}");
 
             var orchestrationRequest = new AIOrchestrationRequest
@@ -62,7 +62,7 @@ public class Iso20022OrchestrationController : ControllerBase
                     "SymbolicAI",      // Symbolic reasoning
                     "NvidiaAIFoundry"  // ML inference
                 },
-                Context = new Dictionary<string, object>
+                Parameters = new Dictionary<string, object>
                 {
                     ["transaction_id"] = transactionId,
                     ["uetr"] = uetr,
@@ -209,9 +209,10 @@ public class Iso20022OrchestrationController : ControllerBase
                 validation_id = result.ValidationId,
                 security_level = result.SecurityLevel,
                 validations = result.Validations,
-                compliance_checks = result.ComplianceChecks,
+                total_validations = result.TotalValidations,
+                passed_validations = result.PassedValidations,
                 success = result.Success,
-                overall_score = result.OverallScore,
+                status = result.Status,
                 timestamp = DateTime.UtcNow
             });
         }
