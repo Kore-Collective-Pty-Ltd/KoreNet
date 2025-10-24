@@ -26,9 +26,9 @@ securityContext:
   allowPrivilegeEscalation: false
 service:
   type: ClusterIP
-  http:
-    port: 80
-    targetPort: 80
+  port: 80
+  targetPort: 80
+  name: http
 ingress:
   enabled: true
   className: nginx

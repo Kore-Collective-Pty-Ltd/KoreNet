@@ -25,9 +25,9 @@ securityContext:
   readOnlyRootFilesystem: true
 service:
   type: ClusterIP
-  http:
-    port: 5024
-    targetPort: 5024
+  port: 5024
+  targetPort: 5024
+  name: http
 ingress:
   enabled: true
   className: nginx

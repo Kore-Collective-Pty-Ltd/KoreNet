@@ -7,12 +7,9 @@ imagePullSecrets:
 - name: acr-secret
 service:
   type: ClusterIP
-  http:
-    port: 8080
-    targetPort: 8080
-  grpc:
-    port: 50051
-    targetPort: 50051
+  port: 8080
+  targetPort: 8080
+  name: http
 ingress:
   enabled: true
   className: nginx

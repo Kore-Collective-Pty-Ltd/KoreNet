@@ -11,9 +11,9 @@ serviceAccount:
   name: korenet-deploy
 service:
   type: ClusterIP
-  http:
-    port: 8080
-    targetPort: 8080
+  port: 8080
+  targetPort: 8080
+  name: http
 ingress:
   enabled: true
   className: nginx
