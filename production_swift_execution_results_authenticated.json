@@ -1,0 +1,68 @@
+[
+  {
+    "name": "Barclays Suisse 5B GBP",
+    "result": {
+      "status": "PENDING_SERVER_EXECUTION",
+      "transfer_data": {
+        "amount": 5000000000.0,
+        "currency": "GBP",
+        "beneficiary": {
+          "accountHolder": "FOUNDATION THE ONE AND ONLY STAR",
+          "accountNumber": "FOUNDATION-STAR-5B-GBP",
+          "iban": "CH6108735628900000402",
+          "swift": "BARCCHGG",
+          "bankName": "Barclays Bank (Suisse) SA",
+          "bankAddress": "Chemin de Grange Canal 18-20, P.O. Box 3941, 1211 Geneva, Switzerland",
+          "city": "Geneva",
+          "postalCode": "1211",
+          "country": "Switzerland"
+        },
+        "reference": "FOUNDATION THE ONE AND ONLY STAR - 5B GBP T+0 Settlement",
+        "uetr": "0c9c8f6b-5055-48f4-a669-360b96bef861"
+      }
+    }
+  },
+  {
+    "name": "Emirates Islamic 50M USD",
+    "result": {
+      "status": "PENDING_SERVER_EXECUTION",
+      "transfer_data": {
+        "amount": 50000000.0,
+        "currency": "USD",
+        "beneficiary": {
+          "accountHolder": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+          "accountNumber": "3708501517102",
+          "iban": "AE100340003708501517102",
+          "swift": "MEBLAEAD",
+          "bankName": "Emirates Islamic Bank",
+          "bankAddress": "Dubai, United Arab Emirates",
+          "currency": "USD",
+          "amount": 50000000.0
+        },
+        "reference": "Emirates Islamic 50M USD T+0 Settlement",
+        "uetr": "879f9660-00ca-41d2-abfc-60181ef4e71e"
+      }
+    }
+  },
+  {
+    "name": "Emirates Islamic 25M USD",
+    "result": {
+      "status": "PENDING_SERVER_EXECUTION",
+      "transfer_data": {
+        "amount": 25000000.0,
+        "currency": "USD",
+        "beneficiary": {
+          "accountHolder": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+          "accountNumber": "3708501517102",
+          "iban": "AE100340003708501517102",
+          "bankName": "Emirates Islamic Bank",
+          "bankAddress": "Dubai, United Arab Emirates",
+          "swift": "MEBLAEAD",
+          "country": "AE"
+        },
+        "reference": "Emirates Islamic 25M USD ITT Transfer",
+        "uetr": "913af187-aaaf-4b96-9219-d7e7ead6616e"
+      }
+    }
+  }
+]

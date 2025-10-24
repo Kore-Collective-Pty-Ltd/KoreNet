@@ -104,6 +104,7 @@ builder.Services.AddScoped<KoreNet.API.Services.ISentinelTracerService, KoreNet.
 builder.Services.AddScoped<KoreNet.API.Services.ILickOrchestrationService, KoreNet.API.Services.LickOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILickSignatureService, KoreNet.API.Services.LickSignatureService>();
 builder.Services.AddScoped<KoreNet.API.Services.LickFundDissolutionService>();
+builder.Services.AddScoped<KoreNet.API.Services.ILickUniversalOrchestrator, KoreNet.API.Services.LickUniversalOrchestrator>();
 
 builder.Services.AddFabricData(builder.Configuration);
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
@@ -127,6 +128,30 @@ builder.Services.AddScoped<IBinanceRegistryService, BinanceRegistryService>();
 builder.Services.AddScoped<ILloydsInsuranceService, LloydsInsuranceService>();
 builder.Services.AddScoped<IPdfCertificateService, PdfCertificateService>();
 builder.Services.AddScoped<ISwiftMessageService, SwiftMessageService>();
+
+builder.Services.AddScoped<IISO20022ValidationService, ISO20022ValidationService>();
+builder.Services.AddScoped<IISO20022DataEnrichmentService, ISO20022DataEnrichmentService>();
+builder.Services.AddScoped<ISwiftGpiTrackerService, SwiftGpiTrackerService>();
+builder.Services.AddScoped<ISwiftErrorMapperService, SwiftErrorMapperService>();
+builder.Services.AddScoped<IISO20022OrchestratorService, ISO20022OrchestratorService>();
+
+builder.Services.AddHttpClient("SWIFTRef", client =>
+{
+    var swiftRefUrl = builder.Configuration["ISO20022:DataEnrichment:SWIFTRefApiUrl"];
+    if (!string.IsNullOrWhiteSpace(swiftRefUrl))
+    {
+        client.BaseAddress = new Uri(swiftRefUrl);
+    }
+});
+
+builder.Services.AddHttpClient("SwiftGpi", client =>
+{
+    var gpiUrl = builder.Configuration["SwiftGpi:ApiUrl"];
+    if (!string.IsNullOrWhiteSpace(gpiUrl))
+    {
+        client.BaseAddress = new Uri(gpiUrl);
+    }
+});
 
 builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
@@ -613,16 +638,22 @@ builder.Services.AddHostedService<KoreNet.API.Services.TransactionEventListenerS
 builder.Services.AddScoped(provider =>
 {
     var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
-    var httpHandler = new HttpClientHandler
+    var httpHandler = new SocketsHttpHandler
     {
-        ServerCertificateCustomValidationCallback =
-            HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+        ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true,
+        PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5),
+        KeepAlivePingDelay = TimeSpan.FromSeconds(30),
+        KeepAlivePingTimeout = TimeSpan.FromSeconds(10),
+        EnableMultipleHttp2Connections = true,
+        ConnectTimeout = TimeSpan.FromSeconds(10)
     };
 
 
     var channel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions
     {
         HttpHandler = httpHandler,
+        MaxReceiveMessageSize = 50 * 1024 * 1024,
+        MaxSendMessageSize = 50 * 1024 * 1024,
         ThrowOperationCanceledOnCancellation = true
     });
     return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
@@ -703,9 +734,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 logger.LogInformation($"Client certificate validation - Subject: {cert.Subject}");
                 
                 if (cert.Subject.Contains("bryan@korenet.cloud") || 
-                    cert.SubjectName.Name.Contains("bryan@korenet.cloud"))
+                    cert.SubjectName.Name.Contains("bryan@korenet.cloud") ||
+                    cert.Subject.Contains("superadmin@korenet.cloud") ||
+                    cert.SubjectName.Name.Contains("superadmin@korenet.cloud"))
                 {
-                    logger.LogInformation("✅ Bryan superadmin certificate validated");
+                    logger.LogInformation("✅ Superadmin certificate validated");
                     
                     var claims = new System.Collections.Generic.List<System.Security.Claims.Claim>
                     {
@@ -795,6 +828,8 @@ app.Use(async (context, next) =>
 {
     var lickTs = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var lickSig = context.Request.Headers["x-lick-sig"].FirstOrDefault();
+    var lickNonce = context.Request.Headers["x-lick-nonce"].FirstOrDefault();
+    var lickSigner = context.Request.Headers["x-lick-signer"].FirstOrDefault();
 
     if (!string.IsNullOrEmpty(lickTs) && !string.IsNullOrEmpty(lickSig))
     {
@@ -808,70 +843,55 @@ app.Use(async (context, next) =>
                 context.Request.Body.Position = 0;
             }
 
-            if (!long.TryParse(lickTs, out var tsSec))
+            if (!long.TryParse(lickTs, out var ts))
             {
                 context.Response.StatusCode = 401;
                 await context.Response.WriteAsync("LICK authentication failed");
                 return;
             }
-            var nowSec = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var skew = Math.Abs(nowSec - tsSec);
-            if (skew > 120)
+            
+            var tsMs = ts < 10000000000 ? ts * 1000 : ts;
+            var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var skew = Math.Abs(nowMs - tsMs);
+            if (skew > 120000)
             {
                 context.Response.StatusCode = 401;
                 await context.Response.WriteAsync("LICK authentication failed");
                 return;
             }
 
-            var canonical = Common.Fabric.Security.LickHmac.Canonicalize(body);
-            
             var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
-            logger.LogInformation("=== LICK DEBUG START ===");
+            logger.LogInformation("=== UNIVERSAL LICK DEBUG START ===");
             logger.LogInformation($"Raw body length: {body.Length} bytes");
             logger.LogInformation($"Raw body (first 200 chars): {(body.Length > 200 ? body.Substring(0, 200) : body)}");
-            logger.LogInformation($"Canonical: {canonical}");
-            logger.LogInformation($"Canonical bytes (hex): {BitConverter.ToString(Encoding.UTF8.GetBytes(canonical)).Replace("-", "")}");
             logger.LogInformation($"Timestamp: {lickTs}");
+            logger.LogInformation($"Nonce: {lickNonce ?? "N/A"}");
+            logger.LogInformation($"Signer: {lickSigner ?? "default"}");
             logger.LogInformation($"Client signature: {lickSig}");
             
-            var secret = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
-                         ?? context.RequestServices.GetRequiredService<IConfiguration>()["LICK:HmacKey"];
+            var signerId = lickSigner ?? "bryan-maiden";
+            var lickKeyService = context.RequestServices.GetRequiredService<Common.Fabric.Security.ILickKeyService>();
             
-            if (string.IsNullOrWhiteSpace(secret))
+            bool isValid;
+            if (!string.IsNullOrEmpty(lickNonce))
             {
-                logger.LogError("LICK HMAC key not configured. Set KORE_LICK_HMAC_KEY environment variable.");
-                context.Response.StatusCode = 500;
-                await context.Response.WriteAsync("LICK authentication error: HMAC key not configured");
-                return;
+                isValid = await lickKeyService.ValidateUniversalLickSignatureAsync(body, lickSig, lickTs, lickNonce, signerId, CancellationToken.None);
+                logger.LogInformation($"Universal LICK validation (with nonce): {isValid}");
+            }
+            else
+            {
+                isValid = await lickKeyService.ValidateLickSignatureAsync(body, lickSig, lickTs, signerId, CancellationToken.None);
+                logger.LogInformation($"Standard LICK validation (no nonce): {isValid}");
             }
             
-            logger.LogInformation($"Secret length: {secret.Length} chars");
-            logger.LogInformation($"Secret starts: {secret.Substring(0, Math.Min(10, secret.Length))}...");
-            logger.LogInformation($"Secret ends: ...{secret.Substring(Math.Max(0, secret.Length - 10))}");
+            logger.LogInformation("=== UNIVERSAL LICK DEBUG END ===");
 
-            byte[] keyBytes;
-            bool usedBase64 = false;
-            try
-            {
-                keyBytes = Convert.FromBase64String(secret);
-                usedBase64 = true;
-                logger.LogInformation("Key decoded as Base64");
-            }
-            catch
-            {
-                keyBytes = Encoding.UTF8.GetBytes(secret);
-                logger.LogInformation("Key used as UTF-8");
-            }
-
-            var expectedHex = Common.Fabric.Security.LickHmac.ComputeHexHmac(canonical, lickTs, keyBytes);
-            logger.LogInformation($"Expected signature: {expectedHex}");
-            logger.LogInformation($"Signatures match: {Common.Fabric.Security.LickHmac.EqualsSig(expectedHex, lickSig)}");
-            logger.LogInformation("=== LICK DEBUG END ===");
-
-            if (Common.Fabric.Security.LickHmac.EqualsSig(expectedHex, lickSig))
+            if (isValid)
             {
                 context.Items["LICKAuthenticated"] = true;
                 context.Items["LICKTimestamp"] = lickTs;
+                context.Items["LICKSigner"] = signerId;
+                context.Items["LICKNonce"] = lickNonce;
                 await next();
                 return;
             }
