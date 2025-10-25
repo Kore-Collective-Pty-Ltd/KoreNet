@@ -33,8 +33,8 @@ namespace Common.Fabric.Security
 
         public async Task<bool> ValidateLickSignatureAsync(string payload, string signature, string signerId, CancellationToken ct = default)
         {
-            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-            return await ValidateLickSignatureAsync(payload, signature, ts, signerId, ct);
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+            return await ValidateLickSignatureAsync(payload, signature, timestamp, signerId, ct);
         }
 
         public async Task<bool> ValidateLickSignatureAsync(string payload, string signature, string timestamp, string signerId, CancellationToken ct = default)
