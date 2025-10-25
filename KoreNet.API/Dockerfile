@@ -34,27 +34,14 @@ RUN dotnet restore "KoreNet.API/KoreNet.API.csproj"
 # Copy all source code
 COPY . .
 
-# Build modules with proto files first to generate base classes
-WORKDIR "/src/Stablecoin.Module"
-RUN dotnet build "Stablecoin.Module.csproj" -c Release
-
-WORKDIR "/src/LICK.Module"
-RUN dotnet build "LICK.Module.csproj" -c Release
-
-WORKDIR "/src/KoreSettlement.Module"
-RUN dotnet build "KoreSettlement.Module.csproj" -c Release
-
-WORKDIR "/src/Morrison.Module"
-RUN dotnet build "Morrison.Module.csproj" -c Release
+# Build Common.Fabric and Fabric.Data first (required dependencies)
+WORKDIR "/src/Common.Fabric"
+RUN dotnet build "Common.Fabric.csproj" -c Release
 
 WORKDIR "/src/Fabric.Data"
 RUN dotnet build "Fabric.Data.csproj" -c Release
 
-# Build Common.Fabric
-WORKDIR "/src/Common.Fabric"
-RUN dotnet build "Common.Fabric.csproj" -c Release
-
-# Finally build the API
+# Build the API (modules will be built as dependencies if needed)
 WORKDIR "/src/KoreNet.API"
 RUN dotnet build "KoreNet.API.csproj" -c Release -o /app/build
 
