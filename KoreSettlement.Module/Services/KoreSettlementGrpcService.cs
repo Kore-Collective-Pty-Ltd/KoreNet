@@ -1,8 +1,9 @@
 using Grpc.Core;
+using static KoreSettlement.Module.KoreSettlementService;
 
 namespace KoreSettlement.Module.Services;
 
-public class KoreSettlementGrpcService : KoreSettlementService.KoreSettlementServiceBase
+public class KoreSettlementGrpcService : KoreSettlementServiceBase
 {
     private readonly IKoreSettlementService _service;
 
