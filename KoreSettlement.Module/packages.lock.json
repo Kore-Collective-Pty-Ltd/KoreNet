@@ -36,6 +36,12 @@
           "Azure.Core": "1.46.2"
         }
       },
+      "Google.Protobuf": {
+        "type": "Direct",
+        "requested": "[3.28.3, )",
+        "resolved": "3.28.3",
+        "contentHash": "OewySX3aQCdKfMJsj2DzBMXQJPI+lm0CBzamU9ViFu3CU9tXYrQWqJ1CZ+/UWtkwOjUeIzbXmoOjRc7B8pbMrA=="
+      },
       "Grpc.AspNetCore": {
         "type": "Direct",
         "requested": "[2.67.0, )",
@@ -46,6 +52,12 @@
           "Grpc.AspNetCore.Server.ClientFactory": "2.67.0",
           "Grpc.Tools": "2.67.0"
         }
+      },
+      "Grpc.Tools": {
+        "type": "Direct",
+        "requested": "[2.67.0, )",
+        "resolved": "2.67.0",
+        "contentHash": "AQwGGe1dhCWlO72dTW4XtZBsvE9+mHt5rUpVOPjX9Q6sYZZ0GFyqs+7DjFeulaHKjsOg7Wteob1oq7a++SJWgA=="
       },
       "Microsoft.AspNetCore.Authentication.Certificate": {
         "type": "Direct",
@@ -156,6 +168,17 @@
           "OpenTelemetry.Api.ProviderBuilderExtensions": "[1.10.0, 2.0.0)"
         }
       },
+      "OpenTelemetry.Instrumentation.Http": {
+        "type": "Direct",
+        "requested": "[1.10.0, )",
+        "resolved": "1.10.0",
+        "contentHash": "W6NtQ4BSJgMlCKJB6tHD2Y4v5h+1N48qp9l+BGa35G3+qU2tlqgitxg6Ruu7ijKwDsc10UAAovU4lAVyQTJ/1Q==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "9.0.0",
+          "Microsoft.Extensions.Options": "9.0.0",
+          "OpenTelemetry.Api.ProviderBuilderExtensions": "[1.10.0, 2.0.0)"
+        }
+      },
       "RabbitMQ.Client": {
         "type": "Direct",
         "requested": "[6.8.1, )",
@@ -200,11 +223,6 @@
         "dependencies": {
           "Azure.Core": "1.46.2"
         }
-      },
-      "Google.Protobuf": {
-        "type": "Transitive",
-        "resolved": "3.33.0",
-        "contentHash": "+kIa03YipuiSDeRuZwcDcXS1xBQAFeGLIjuLbgJr2i+TlwBPYAqdnQZJ2SDVzIgDyy+q+n/400WyWyrJ5ZqCgQ=="
       },
       "Grpc.AspNetCore.Server": {
         "type": "Transitive",
@@ -262,11 +280,6 @@
         "dependencies": {
           "Grpc.Core.Api": "2.71.0"
         }
-      },
-      "Grpc.Tools": {
-        "type": "Transitive",
-        "resolved": "2.67.0",
-        "contentHash": "AQwGGe1dhCWlO72dTW4XtZBsvE9+mHt5rUpVOPjX9Q6sYZZ0GFyqs+7DjFeulaHKjsOg7Wteob1oq7a++SJWgA=="
       },
       "HashiCorp.Vault": {
         "type": "Transitive",

@@ -180,3 +180,8 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/orchestration"
     condition: orchestration.enabled
+  - name: enterprise-orchestration
+    version: 7.7.7
+    repository: "file://./charts/enterprise-orchestration"
+    condition: enterprise-orchestration.enabled
+

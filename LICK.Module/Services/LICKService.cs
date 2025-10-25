@@ -22,7 +22,7 @@ public class LICKService : ILICKService
 
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
-        await _structuredLogger.LogAsync("LICK.ProcessAsync", new { request.Operation }, LogLevel.Information);
+        await _structuredLogger.LogInformationAsync("LICK.ProcessAsync", new { request.Operation });
         
         try
         {
