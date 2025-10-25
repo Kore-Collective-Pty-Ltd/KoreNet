@@ -1,8 +1,9 @@
 using Grpc.Core;
+using static LICK.Module.LICKService;
 
 namespace LICK.Module.Services;
 
-public class LICKGrpcService : LICKService.LICKServiceBase
+public class LICKGrpcService : LICKServiceBase
 {
     private readonly ILICKService _service;
 
