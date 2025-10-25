@@ -1,13 +1,13 @@
 using System;
 using System.Threading.Tasks;
 using Grpc.Core;
-using Fabric.Data.Protos;
+using FabricDataProtos = Fabric.Data.Protos;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 
 namespace KoreID.Module.Services
 {
-    public class IdentityService : FabricData.FabricDataBase
+    public class IdentityService : FabricDataProtos.FabricData.FabricDataBase
     {
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
@@ -18,7 +18,7 @@ namespace KoreID.Module.Services
             _auditTrail = auditTrail;
         }
 
-        public override async Task<CreateUserResponse> CreateUser(CreateUserRequest request, ServerCallContext context)
+        public override async Task<FabricDataProtos.CreateUserResponse> CreateUser(FabricDataProtos.CreateUserRequest request, ServerCallContext context)
         {
             try
             {
@@ -32,7 +32,7 @@ namespace KoreID.Module.Services
                     requestedBy = context.Peer
                 });
 
-                return new CreateUserResponse
+                return new FabricDataProtos.CreateUserResponse
                 {
                     Success = true,
                     UserId = userId,
@@ -42,7 +42,7 @@ namespace KoreID.Module.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("CreateUserError", new { error = ex.Message });
-                return new CreateUserResponse
+                return new FabricDataProtos.CreateUserResponse
                 {
                     Success = false,
                     Error = ex.Message
@@ -50,7 +50,7 @@ namespace KoreID.Module.Services
             }
         }
 
-        public override async Task<GetUserResponse> GetUser(GetUserRequest request, ServerCallContext context)
+        public override async Task<FabricDataProtos.GetUserResponse> GetUser(FabricDataProtos.GetUserRequest request, ServerCallContext context)
         {
             try
             {
@@ -59,7 +59,7 @@ namespace KoreID.Module.Services
                     requestedBy = context.Peer
                 });
 
-                return new GetUserResponse
+                return new FabricDataProtos.GetUserResponse
                 {
                     Found = true,
                     UserId = request.UserId,
@@ -70,7 +70,7 @@ namespace KoreID.Module.Services
             }
             catch (Exception ex)
             {
-                return new GetUserResponse
+                return new FabricDataProtos.GetUserResponse
                 {
                     Found = false
                 };
