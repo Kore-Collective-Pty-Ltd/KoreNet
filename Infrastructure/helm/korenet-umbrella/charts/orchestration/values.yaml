@@ -1,0 +1,105 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/korenet/orchestration
+  pullPolicy: Always
+  tag: "7.7.7"
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: "orchestration"
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: "orchestration-sa"
+
+podAnnotations: {}
+
+podSecurityContext:
+  fsGroup: 2000
+
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 1000
+
+service:
+  type: ClusterIP
+  port: 8000
+  grpcPort: 50070
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+  hosts:
+    - host: orchestration.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - orchestration.korenet.cloud
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+  requests:
+    cpu: 500m
+    memory: 1Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+env:
+  - name: API_BASE_URL
+    value: "https://api.korenet.cloud/api/v1"
+  - name: JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: JWT__SecretKey
+  - name: LICK_HMAC_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: KORE-LICK-HMAC-KEY
+  - name: RABBITMQ_HOST
+    value: "rabbitmq"
+  - name: RABBITMQ_PORT
+    value: "5672"
+  - name: RABBITMQ_USER
+    value: "korenet"
+  - name: RABBITMQ_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: RABBITMQ_PASSWORD
+  - name: REDIS_HOST
+    value: "redis"
+  - name: REDIS_PORT
+    value: "6379"
+  - name: SENTINEL_TRACE_URL
+    value: "sentinel.korenet.cloud:443"
