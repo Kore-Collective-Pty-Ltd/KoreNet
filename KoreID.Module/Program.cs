@@ -19,12 +19,12 @@ builder.Services.AddScoped<IKoreIDService, KoreIDService>();
 builder.Services.AddScoped<IUniversalOrchestratorService, UniversalOrchestratorService>();
 builder.Services.AddHttpClient();
 
-// Add OpenTelemetry
-builder.Services.AddOpenTelemetry()
-    .WithTracing(tracing => tracing
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddOtlpExporter());
+// Add OpenTelemetry (temporarily disabled due to build issues)
+// builder.Services.AddOpenTelemetry()
+//     .WithTracing(tracing => tracing
+//         .AddAspNetCoreInstrumentation()
+//         .AddHttpClientInstrumentation()
+//         .AddOtlpExporter());
 
 
 // Military-Grade Security
