@@ -1735,16 +1735,6 @@
           "OpenTelemetry": "1.10.0"
         }
       },
-      "OpenTelemetry.Instrumentation.Http": {
-        "type": "Transitive",
-        "resolved": "1.10.0",
-        "contentHash": "W6NtQ4BSJgMlCKJB6tHD2Y4v5h+1N48qp9l+BGa35G3+qU2tlqgitxg6Ruu7ijKwDsc10UAAovU4lAVyQTJ/1Q==",
-        "dependencies": {
-          "Microsoft.Extensions.Configuration": "9.0.0",
-          "Microsoft.Extensions.Options": "9.0.0",
-          "OpenTelemetry.Api.ProviderBuilderExtensions": "[1.10.0, 2.0.0)"
-        }
-      },
       "Pipelines.Sockets.Unofficial": {
         "type": "Transitive",
         "resolved": "2.2.8",
@@ -2713,10 +2703,10 @@
         "type": "Project",
         "dependencies": {
           "Fabric.Data": "[1.0.0, )",
-          "Google.Protobuf": "[3.*, )",
-          "Grpc.Net.Client": "[2.67.0, )",
-          "Microsoft.Extensions.Configuration": "(, )",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "(, )"
+          "Google.Protobuf": "[3.28.3, )",
+          "Grpc.Net.Client": "[2.71.0, )",
+          "Microsoft.Extensions.Configuration": "[9.0.9, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[9.0.9, )"
         }
       },
       "koresettlement.module": {
@@ -2726,6 +2716,7 @@
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
+          "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.67.0, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[9.0.0, )",
           "Microsoft.AspNetCore.OpenApi": "[9.0.0, )",
@@ -2737,7 +2728,6 @@
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.10.0, )",
           "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
-          "OpenTelemetry.Instrumentation.Http": "[1.10.0, )",
           "RabbitMQ.Client": "[6.8.1, )",
           "Swashbuckle.AspNetCore": "[7.2.0, )"
         }
@@ -2763,6 +2753,7 @@
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
+          "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.67.0, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[9.0.0, )",
           "Microsoft.AspNetCore.OpenApi": "[9.0.0, )",
@@ -2771,7 +2762,6 @@
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.10.0, )",
           "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
-          "OpenTelemetry.Instrumentation.Http": "[1.10.0, )",
           "RabbitMQ.Client": "[6.8.1, )",
           "Swashbuckle.AspNetCore": "[7.2.0, )"
         }
@@ -2785,19 +2775,13 @@
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.67.0, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[9.0.0, )",
-          "Microsoft.AspNetCore.OpenApi": "[9.0.0, )",
           "Microsoft.AspNetCore.SignalR": "[1.1.0, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[9.0.0, )",
-          "Microsoft.Extensions.Configuration": "(, )",
-          "Microsoft.Extensions.DependencyInjection": "(, )",
-          "Microsoft.Extensions.Hosting": "(, )",
-          "Microsoft.Extensions.Logging": "(, )",
-          "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.10.0, )",
-          "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
-          "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
-          "OpenTelemetry.Instrumentation.Http": "[1.10.0, )",
-          "RabbitMQ.Client": "[6.8.1, )",
-          "Swashbuckle.AspNetCore": "[7.2.0, )"
+          "Microsoft.Extensions.Configuration": "[9.0.9, )",
+          "Microsoft.Extensions.DependencyInjection": "[9.0.9, )",
+          "Microsoft.Extensions.Hosting": "[9.0.9, )",
+          "Microsoft.Extensions.Logging": "[9.0.9, )",
+          "RabbitMQ.Client": "[6.8.1, )"
         }
       },
       "stablecoin.module": {
@@ -2807,7 +2791,7 @@
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
-          "Fabric.Data": "[1.0.0, )",
+          "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.67.0, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[9.0.0, )",
           "Microsoft.AspNetCore.OpenApi": "[9.0.0, )",

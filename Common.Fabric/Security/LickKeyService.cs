@@ -31,7 +31,7 @@ namespace Common.Fabric.Security
             }
         }
 
-        public async Task<bool> ValidateLickSignatureAsync(string payload, string signature, string signerId, CancellationToken ct = default)
+        public async Task<bool> ValidateLickSignatureAsync(string payload, string signature, string signerId, long timestamp, CancellationToken ct = default)
         {
             var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
             return await ValidateLickSignatureAsync(payload, signature, ts, signerId, ct);
@@ -42,7 +42,7 @@ namespace Common.Fabric.Security
             var key = await GetLickKeyAsync(signerId, ct);
             var keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
             var canonical = LickHmac.Canonicalize(payload);
-            var expectedSignature = LickHmac.ComputeHexHmac(canonical, timestamp, keyBytes);
+            var expectedSignature = LickHmac.ComputeHexHmac(canonical, timestamp.ToString(), keyBytes);
             return LickHmac.EqualsSig(expectedSignature, signature);
         }
 

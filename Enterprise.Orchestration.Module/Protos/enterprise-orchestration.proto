@@ -2,9 +2,9 @@ syntax = "proto3";
 
 option csharp_namespace = "Enterprise.Orchestration.Module";
 
-package enterprise-orchestration;
+package enterprise.orchestration;
 
-service Enterprise.OrchestrationService {
+service EnterpriseOrchestrationService {
   rpc GetHealth (HealthRequest) returns (HealthResponse);
 }
 

@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using Common.Fabric.Audit;
 using Common.Fabric.Messaging;
+using Common.Fabric.Services;
 
 namespace Enterprise.Orchestration.Module.Services
 {
