@@ -16,6 +16,8 @@ builder.Services.AddSwaggerGen();
 
 // Add module services
 builder.Services.AddScoped<IKoreIDService, KoreIDService>();
+builder.Services.AddScoped<IUniversalOrchestratorService, UniversalOrchestratorService>();
+builder.Services.AddHttpClient();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
@@ -43,6 +45,6 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapGrpcService<KoreIDGrpcService>();
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreID", version = "7.7.7" }));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreID", version = "7.7.7", features = new[] { "UniversalOrchestrator", "AI/ML", "CrossModule", "MilitaryGrade" } }));
 
 app.Run();
