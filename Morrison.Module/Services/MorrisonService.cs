@@ -22,7 +22,7 @@ public class MorrisonService : IMorrisonService
 
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
-        await _structuredLogger.LogAsync("Morrison.ProcessAsync", new { request.Operation }, LogLevel.Information);
+        await _structuredLogger.LogInformationAsync("Morrison.ProcessAsync", new { request.Operation });
         
         try
         {
