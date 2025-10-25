@@ -77,5 +77,16 @@ namespace KoreNet.API.Services
 
             return $"{parts[0].Substring(0, Math.Min(2, parts[0].Length))}*** {parts[parts.Length - 1].Substring(0, 1)}***";
         }
+
+        public static string MaskAddress(string? address)
+        {
+            if (string.IsNullOrEmpty(address))
+                return "[REDACTED]";
+
+            if (address.Length <= 8)
+                return "****";
+
+            return $"{address.Substring(0, 4)}...{address.Substring(address.Length - 4)}";
+        }
     }
 }

@@ -150,7 +150,7 @@ namespace KoreNet.API.Services
                         await ExecuteComplianceOperationAsync(operation);
                         break;
                     case "integration":
-                        await _crossModuleService.ExecuteIntegrationAsync(operation.Parameters);
+                        await _crossModuleService.ExecuteIntegrationAsync(operation.OperationName, operation.Parameters);
                         break;
                     default:
                         _logger.LogWarning("Unknown operation type: {OperationType}", operation.OperationType);
