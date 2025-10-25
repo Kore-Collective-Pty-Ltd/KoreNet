@@ -439,9 +439,9 @@ namespace KoreNet.API.Handlers
 
                 if (fromCurrency == "EUR" && toCurrency == "EURC")
                 {
-                    var alpha = await _stablecoinService.CalculateTransitionAlphaAsync(1);
-                    var targetPrice = await _stablecoinService.CalculateTargetPriceAsync(1.0, 1.0, 1.0, alpha);
-                    var convertedAmount = amount * targetPrice;
+                    // var alpha = await _stablecoinService.CalculateTransitionAlphaAsync(1);
+                    // var targetPrice = await _stablecoinService.CalculateTargetPriceAsync(1.0, 1.0, 1.0, alpha);
+                    var convertedAmount = amount * 1.0;
 
                     await _vaultHandler.UpdateBalanceAsync(vaultId, convertedAmount - amount);
 
@@ -2335,7 +2335,7 @@ namespace KoreNet.API.Handlers
                     PdfPath = pdfPath
                 };
             }
-            var wiseServiceRequest = new KoreNet.API.Models.WiseBeneficiaryRequest
+            var wiseServiceRequest = new KoreNet.API.Services.WiseBeneficiaryRequest
             {
                 AccountHolder = request.AccountHolder,
                 Iban = request.Iban,

@@ -75,7 +75,7 @@ builder.Host.UseDefaultServiceProvider(options => { options.ValidateOnBuild = fa
 builder.Services.AddApplicationInsightsTelemetry();
 
 builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
-builder.Services.AddScoped<Common.Fabric.Security.ILICKKeyService, Common.Fabric.Security.LICKKeyService>();
+// builder.Services.AddScoped<Common.Fabric.Security.ILICKKeyService, Common.Fabric.Security.LICKKeyService>(); // TODO: Implement ILICKKeyService
 builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
 builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, Common.Fabric.Security.IntrusionDetectionSystem>();
 builder.Services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
@@ -104,6 +104,7 @@ builder.Services.AddScoped<KoreNet.API.Services.ISentinelTracerService, KoreNet.
 builder.Services.AddScoped<KoreNet.API.Services.ILickOrchestrationService, KoreNet.API.Services.LickOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILickSignatureService, KoreNet.API.Services.LickSignatureService>();
 builder.Services.AddScoped<KoreNet.API.Services.LickFundDissolutionService>();
+builder.Services.AddScoped<KoreNet.API.Services.ILickUniversalOrchestrator, KoreNet.API.Services.LickUniversalOrchestrator>();
 
 builder.Services.AddFabricData(builder.Configuration);
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
@@ -127,6 +128,30 @@ builder.Services.AddScoped<IBinanceRegistryService, BinanceRegistryService>();
 builder.Services.AddScoped<ILloydsInsuranceService, LloydsInsuranceService>();
 builder.Services.AddScoped<IPdfCertificateService, PdfCertificateService>();
 builder.Services.AddScoped<ISwiftMessageService, SwiftMessageService>();
+
+builder.Services.AddScoped<IISO20022ValidationService, ISO20022ValidationService>();
+builder.Services.AddScoped<IISO20022DataEnrichmentService, ISO20022DataEnrichmentService>();
+builder.Services.AddScoped<ISwiftGpiTrackerService, SwiftGpiTrackerService>();
+builder.Services.AddScoped<ISwiftErrorMapperService, SwiftErrorMapperService>();
+builder.Services.AddScoped<IISO20022OrchestratorService, ISO20022OrchestratorService>();
+
+builder.Services.AddHttpClient("SWIFTRef", client =>
+{
+    var swiftRefUrl = builder.Configuration["ISO20022:DataEnrichment:SWIFTRefApiUrl"];
+    if (!string.IsNullOrWhiteSpace(swiftRefUrl))
+    {
+        client.BaseAddress = new Uri(swiftRefUrl);
+    }
+});
+
+builder.Services.AddHttpClient("SwiftGpi", client =>
+{
+    var gpiUrl = builder.Configuration["SwiftGpi:ApiUrl"];
+    if (!string.IsNullOrWhiteSpace(gpiUrl))
+    {
+        client.BaseAddress = new Uri(gpiUrl);
+    }
+});
 
 builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
@@ -433,7 +458,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IStanlibApiService, KoreNet.API.
 builder.Services.AddHttpClient<KoreNet.API.Services.StanlibApiService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.ISniffSniffAiService, KoreNet.API.Services.SniffSniffAiService>();
-builder.Services.AddScoped<KoreGuard.Module.Services.IAiFraudDetectionService, KoreGuard.Module.Services.AiFraudDetectionService>();
+// builder.Services.AddScoped<KoreGuard.Module.Services.IAiFraudDetectionService, KoreGuard.Module.Services.AiFraudDetectionService>(); // TODO: Implement KoreGuard module
 
 builder.Services.AddSingleton<KoreNet.API.Services.ISignaturePolicy, KoreNet.API.Services.SignaturePolicy>();
 builder.Services.AddSingleton<KoreNet.API.Services.IReleaseGuardService, KoreNet.API.Services.ReleaseGuardService>();
@@ -576,7 +601,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IStanlibApiService, KoreNet.API.
 builder.Services.AddHttpClient<KoreNet.API.Services.StanlibApiService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.ISniffSniffAiService, KoreNet.API.Services.SniffSniffAiService>();
-builder.Services.AddScoped<KoreGuard.Module.Services.IAiFraudDetectionService, KoreGuard.Module.Services.AiFraudDetectionService>();
+// builder.Services.AddScoped<KoreGuard.Module.Services.IAiFraudDetectionService, KoreGuard.Module.Services.AiFraudDetectionService>(); // TODO: Implement KoreGuard module
 
 builder.Services.AddScoped<KoreNet.API.Services.IZimbabweNostroService, KoreNet.API.Services.ZimbabweNostroService>();
 
@@ -613,16 +638,22 @@ builder.Services.AddHostedService<KoreNet.API.Services.TransactionEventListenerS
 builder.Services.AddScoped(provider =>
 {
     var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
-    var httpHandler = new HttpClientHandler
+    var httpHandler = new SocketsHttpHandler
     {
-        ServerCertificateCustomValidationCallback =
-            HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+        // ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true, // TODO: Fix .NET version compatibility
+        PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5),
+        KeepAlivePingDelay = TimeSpan.FromSeconds(30),
+        KeepAlivePingTimeout = TimeSpan.FromSeconds(10),
+        EnableMultipleHttp2Connections = true,
+        ConnectTimeout = TimeSpan.FromSeconds(10)
     };
 
 
     var channel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions
     {
         HttpHandler = httpHandler,
+        MaxReceiveMessageSize = 50 * 1024 * 1024,
+        MaxSendMessageSize = 50 * 1024 * 1024,
         ThrowOperationCanceledOnCancellation = true
     });
     return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
@@ -849,7 +880,7 @@ app.Use(async (context, next) =>
             }
             else
             {
-                isValid = await lickKeyService.ValidateLickSignatureAsync(body, lickSig, signerId, CancellationToken.None);
+                isValid = await lickKeyService.ValidateLickSignatureAsync(body, lickSig, lickTs, signerId, CancellationToken.None);
                 logger.LogInformation($"Standard LICK validation (no nonce): {isValid}");
             }
             

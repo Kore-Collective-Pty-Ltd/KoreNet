@@ -23,6 +23,8 @@ builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServe
 builder.Services.AddScoped<PulseService>();
 builder.Services.AddScoped<KorePulse.Module.Services.IBankSideGrpcService, KorePulse.Module.Services.BankSideGrpcService>();
 builder.Services.AddSingleton<LickSigner>();
+builder.Services.AddScoped<IUniversalOrchestratorService, UniversalOrchestratorService>();
+builder.Services.AddHttpClient();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -48,8 +50,9 @@ app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapControllers();
 app.MapGrpcService<PulseService>();
-app.MapGet("/", () => "KorePulse Module - Monitoring & Ingestion Service");
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "KorePulse.Module" }));
+app.MapGet("/", () => "KorePulse Module - Monitoring & Ingestion Service with Universal Orchestrator");
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "KorePulse.Module", version = "7.7.7", features = new[] { "UniversalOrchestrator", "AI/ML", "CrossModule", "MilitaryGrade", "RealTimeMonitoring" } }));
 
 app.Run();
