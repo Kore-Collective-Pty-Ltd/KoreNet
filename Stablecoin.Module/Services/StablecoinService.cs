@@ -22,7 +22,7 @@ public class StablecoinService : IStablecoinService
 
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
-        await _structuredLogger.LogAsync("Stablecoin.ProcessAsync", new { request.Operation }, LogLevel.Information);
+        await _structuredLogger.LogInformationAsync("Stablecoin.ProcessAsync", new { request.Operation });
         
         try
         {

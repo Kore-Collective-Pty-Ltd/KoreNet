@@ -12,5 +12,36 @@ namespace KoreNet.API.Services
             string beneficiaryAccount, 
             string beneficiaryName,
             string reference);
+
+        Task<CryptoWithdrawalResult> WithdrawCryptoAsync(
+            string vaultId,
+            string cryptocurrency,
+            decimal amount,
+            string destinationAddress,
+            string network,
+            string priority,
+            string memo,
+            string idempotencyKey,
+            bool bypassBitcoinCore,
+            bool useHotWallet);
+
+        Task<WithdrawalStatus> GetWithdrawalStatusAsync(string txId);
+    }
+
+    public class CryptoWithdrawalResult
+    {
+        public bool Success { get; set; }
+        public string TransactionId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string ErrorMessage { get; set; } = string.Empty;
+        public string ErrorDetails { get; set; } = string.Empty;
+    }
+
+    public class WithdrawalStatus
+    {
+        public string Status { get; set; } = string.Empty;
+        public int Confirmations { get; set; }
+        public string Timestamp { get; set; } = string.Empty;
+        public string Details { get; set; } = string.Empty;
     }
 }
