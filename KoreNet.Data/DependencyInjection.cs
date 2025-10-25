@@ -1,10 +1,11 @@
+extern alias FabricDataProtos;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using KoreNet.Data.Handlers;
 using System;
-using static Fabric.Data.Protos.FabricData;
 using Grpc.Net.Client;
 using System.Net.Http;
+using FabricDataClient = FabricDataProtos::Fabric.Data.Protos.FabricData.FabricDataClient;
 
 
 namespace KoreNet.Data
@@ -18,12 +19,7 @@ namespace KoreNet.Data
             services.AddSingleton<FabricDataClient>(sp =>
             {
                 var fabricEndpoint = cfg["FabricData:Endpoint"] ?? "https://fabric.korenet.cloud";
-                var httpHandler = new HttpClientHandler();
-                var channel = GrpcChannel.ForAddress(fabricEndpoint, new GrpcChannelOptions
-                {
-                    HttpHandler = httpHandler,
-                    ThrowOperationCanceledOnCancellation = true
-                });
+                var channel = GrpcChannel.ForAddress(fabricEndpoint);
                 return new FabricDataClient(channel);
             });
 
