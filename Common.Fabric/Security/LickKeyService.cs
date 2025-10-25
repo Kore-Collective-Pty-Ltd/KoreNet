@@ -31,7 +31,7 @@ namespace Common.Fabric.Security
             }
         }
 
-        public async Task<bool> ValidateLickSignatureAsync(string payload, string signature, string signerId, long timestamp, CancellationToken ct = default)
+        public async Task<bool> ValidateLickSignatureAsync(string payload, string signature, string signerId, CancellationToken ct = default)
         {
             var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
             return await ValidateLickSignatureAsync(payload, signature, ts, signerId, ct);
