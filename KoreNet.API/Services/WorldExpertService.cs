@@ -19,11 +19,11 @@ namespace KoreNet.API.Services
             _orchestrationService = orchestrationService;
         }
 
-        public async Task<WorldExpertResult> ExecuteWorldExpertWorkflow(WorldExpertRequest request)
+        public async Task<WorldExpertWorkflowResult> ExecuteWorldExpertWorkflow(WorldExpertRequest request)
         {
             _logger.LogInformation($"🌍 World Expert Workflow: {request.WorkflowName}");
 
-            var result = new WorldExpertResult
+            var result = new WorldExpertWorkflowResult
             {
                 WorkflowId = Guid.NewGuid().ToString(),
                 WorkflowName = request.WorkflowName,
@@ -338,7 +338,7 @@ namespace KoreNet.API.Services
         public string ExpertiseLevel { get; set; } = "World Expert";
     }
 
-    public class WorldExpertResult
+    public class WorldExpertWorkflowResult
     {
         public string WorkflowId { get; set; } = "";
         public string WorkflowName { get; set; } = "";
