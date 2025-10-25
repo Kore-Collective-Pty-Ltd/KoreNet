@@ -1,8 +1,9 @@
 using Grpc.Core;
+using static Morrison.Module.MorrisonService;
 
 namespace Morrison.Module.Services;
 
-public class MorrisonGrpcService : MorrisonService.MorrisonServiceBase
+public class MorrisonGrpcService : MorrisonServiceBase
 {
     private readonly IMorrisonService _service;
 
