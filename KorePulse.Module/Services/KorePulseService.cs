@@ -22,7 +22,7 @@ public class KorePulseService : IKorePulseService
 
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
-        await _structuredLogger.LogAsync("KorePulse.ProcessAsync", new { request.Operation }, LogLevel.Information);
+        await _structuredLogger.LogInformationAsync("KorePulse.ProcessAsync", new { request.Operation });
         
         try
         {
