@@ -3,6 +3,7 @@ using KoreNet.API.Handlers;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
+using PaymentStatus = KoreNet.API.Models.PaymentStatus;
 
 namespace KoreNet.API.Services
 {
