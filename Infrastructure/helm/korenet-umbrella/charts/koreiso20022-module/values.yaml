@@ -1,0 +1,79 @@
+enabled: true
+
+replicaCount: 1
+
+image:
+  repository: korenetsacr.azurecr.io/korenet/koreiso20022-module
+  pullPolicy: Always
+  tag: "7.7.7"
+
+imagePullSecrets:
+  - name: acr-secret
+
+serviceAccount:
+  create: false
+  name: "Korenet-deploy"
+
+service:
+  type: ClusterIP
+  port: 8080
+  targetPort: 8080
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: iso20022.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - iso20022.korenet.cloud
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 80
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: BridgeRelay__Chain
+    value: "bitcoin"
+  - name: BridgeRelay__Fiat
+    value: "swift"
+  - name: BridgeRelay__ReconcileIntervalSeconds
+    value: "5"
+  - name: BridgeRelay__MinimumBitcoinConfirmations
+    value: "3"
+  - name: BridgeRelay__EnableAutoReconciliation
+    value: "true"
+  - name: KoreChain__Validators__Bitcoin__NodeUrl
+    value: "https://bitcoin-mainnet.public.blastapi.io"
+  - name: KoreChain__Validators__Bitcoin__Network
+    value: "mainnet"
+  - name: SwiftNet__GatewayUrl
+    value: "https://api.korenet.cloud/api/swiftnet"
+  - name: MessageBus__Host
+    value: "rabbitmq.korenet.svc.cluster.local"
+  - name: MessageBus__Port
+    value: "5672"
+  - name: GrpcServices__FabricData
+    value: "fabric-data.korenet.svc.cluster.local:50051"

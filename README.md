@@ -242,6 +242,30 @@ dotnet run
 - `POST /api/identity/create` - Create user
 - `GET /api/identity/{userId}` - Get user details
 
+### Postman Collections
+
+For comprehensive API testing and integration, we provide ready-to-use Postman collections in the `deliverables/` directory:
+
+#### Bitcoin-Bank-Bridge Master Collection
+Complete E2E bridge collection for bridging on-chain Bitcoin transactions with off-chain banking payments.
+
+- **File**: [`deliverables/Bitcoin-Bank-Bridge-Master-Collection.postman_collection.json`](deliverables/Bitcoin-Bank-Bridge-Master-Collection.postman_collection.json)
+- **Documentation**: [`deliverables/Bitcoin-Bank-Bridge-README.md`](deliverables/Bitcoin-Bank-Bridge-README.md)
+- **Features**:
+  - 🔍 Bridge Health & Monitoring
+  - 🏁 Complete 5-step bridge workflow (TX Link, KYC, Payment Mirror, Validation, Audit)
+  - ✅ Enhanced verification suite with TXID ↔ UETR mapping
+  - 🔄 Webhook & async processing support
+  - Pre-request automation (UUID, TXID, UETR generation)
+  - Comprehensive test assertions for each endpoint
+
+#### Other Collections
+- **KoreNet Transfer Endpoints**: Crypto/fiat transfer operations including USDT, vault operations, and LICK liquidity extraction
+- **KoreNet OpenBanking API**: Open banking integration endpoints
+- **KoreNet DAO Approval System**: Decentralized governance and approval workflows
+
+**Validation**: Run `python3 deliverables/validate-bitcoin-bridge-collection.py` to validate the Bitcoin-Bank-Bridge collection structure.
+
 ## Configuration
 
 ### Connection Strings

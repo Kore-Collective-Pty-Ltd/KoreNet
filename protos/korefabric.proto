@@ -1,40 +1,26 @@
 syntax = "proto3";
 
-import "common/common_messages.proto";
+option csharp_namespace = "Fabric.Data.Protos";
 
-option csharp_namespace = "Kore.Fabric";
+package fabricdata;
 
-package kore.fabric;
-
-// Main Fabric Data Service - Central gRPC hub for KoreNet
 service FabricData {
-  // Vault Operations
   rpc GetVault(GetVaultRequest) returns (GetVaultResponse);
   rpc UpdateVault(UpdateVaultRequest) returns (UpdateVaultResponse);
+  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+  rpc SetValue(SetValueRequest) returns (SetValueResponse);
+  rpc GetValue(GetValueRequest) returns (GetValueResponse);
+  rpc NextSeq(NextSeqRequest) returns (NextSeqResponse);
+  rpc GetUserByUsername(GetUserByUsernameRequest) returns (GetUserByUsernameResponse);
+  rpc CreatePayLockXVault(CreatePayLockXVaultRequest) returns (CreatePayLockXVaultResponse);
   rpc GetAllVaults(GetAllVaultsRequest) returns (GetAllVaultsResponse);
+  rpc ValidateMultiSig(ValidateMultiSigRequest) returns (ValidateMultiSigResponse);
   rpc GetVaultBalance(GetVaultBalanceRequest) returns (GetVaultBalanceResponse);
   rpc GetPairedWalletBalances(GetPairedWalletBalancesRequest) returns (GetPairedWalletBalancesResponse);
   rpc GetAggregatedVaultBalance(GetAggregatedVaultBalanceRequest) returns (GetAggregatedVaultBalanceResponse);
   rpc LockVault(LockVaultRequest) returns (LockVaultResponse);
   rpc UnlockVault(UnlockVaultRequest) returns (UnlockVaultResponse);
-  rpc GetAllVaultsByType(GetAllVaultsByTypeRequest) returns (GetAllVaultsByTypeResponse);
-  rpc GetVaultAuditTrail(GetVaultAuditTrailRequest) returns (GetVaultAuditTrailResponse);
-  
-  // User Operations
-  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
-  rpc GetUser(GetUserRequest) returns (GetUserResponse);
-  rpc GetUserByUsername(GetUserByUsernameRequest) returns (GetUserByUsernameResponse);
-  
-  // Key-Value Store Operations
-  rpc SetValue(SetValueRequest) returns (SetValueResponse);
-  rpc GetValue(GetValueRequest) returns (GetValueResponse);
-  
-  // Sequence Operations
-  rpc NextSeq(NextSeqRequest) returns (NextSeqResponse);
-  
-  // PayLockX Vault Operations
-  rpc CreatePayLockXVault(CreatePayLockXVaultRequest) returns (CreatePayLockXVaultResponse);
-  rpc ValidateMultiSig(ValidateMultiSigRequest) returns (ValidateMultiSigResponse);
   
   // Bank Integration
   rpc CreateInstitutionalVault(CreateInstitutionalVaultRequest) returns (CreateInstitutionalVaultResponse);
@@ -42,12 +28,10 @@ service FabricData {
   rpc RegisterBankAccount(RegisterBankAccountRequest) returns (RegisterBankAccountResponse);
   rpc ValidateJurisdictionCompliance(ValidateJurisdictionComplianceRequest) returns (ValidateJurisdictionComplianceResponse);
   rpc GenerateCallableInsuranceBond(GenerateCallableInsuranceBondRequest) returns (GenerateCallableInsuranceBondResponse);
-  
-  // Health Check
-  rpc Health(kore.common.HealthRequest) returns (kore.common.HealthResponse);
+  rpc GetAllVaultsByType(GetAllVaultsByTypeRequest) returns (GetAllVaultsByTypeResponse);
+  rpc GetVaultAuditTrail(GetVaultAuditTrailRequest) returns (GetVaultAuditTrailResponse);
 }
 
-// Vault Messages
 message GetVaultRequest {
   string vault_id = 1;
 }
@@ -73,6 +57,90 @@ message UpdateVaultResponse {
   string error = 2;
 }
 
+message CreateUserRequest {
+  string username = 1;
+  string email = 2;
+  string password_hash = 3;
+}
+
+message CreateUserResponse {
+  bool success = 1;
+  string user_id = 2;
+  string error = 3;
+  int32 display_number = 4;
+}
+
+message GetUserRequest {
+  string user_id = 1;
+}
+
+message GetUserResponse {
+  bool found = 1;
+  string user_id = 2;
+  string username = 3;
+  string email = 4;
+  string error = 5;
+  int32 display_number = 6;
+}
+
+message SetValueRequest {
+  string key = 1;
+  string value = 2;
+  string owner = 3;
+}
+
+message SetValueResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message GetValueRequest {
+  string key = 1;
+  string owner = 2;
+}
+
+message GetValueResponse {
+  bool found = 1;
+  string value = 2;
+  string error = 3;
+}
+
+message NextSeqRequest {
+  string sequence_name = 1;
+}
+
+message NextSeqResponse {
+  int64 next_value = 1;
+  string error = 2;
+}
+
+message GetUserByUsernameRequest {
+  string username = 1;
+}
+
+message GetUserByUsernameResponse {
+  bool found = 1;
+  string user_id = 2;
+  string username = 3;
+  string email = 4;
+  string error = 5;
+}
+
+message CreatePayLockXVaultRequest {
+  string owner_id = 1;
+  double initial_balance = 2;
+  string currency = 3;
+  string vault_name = 4;
+  int32 multi_sig_threshold = 5;
+  repeated string authorized_signers = 6;
+}
+
+message CreatePayLockXVaultResponse {
+  bool success = 1;
+  string vault_id = 2;
+  string error = 3;
+}
+
 message GetAllVaultsRequest {
   string owner_filter = 1;
   bool include_locked = 2;
@@ -80,11 +148,11 @@ message GetAllVaultsRequest {
 
 message GetAllVaultsResponse {
   bool success = 1;
-  repeated VaultSummary vaults = 2;
+  repeated VaultSummaryProto vaults = 2;
   string error = 3;
 }
 
-message VaultSummary {
+message VaultSummaryProto {
   string vault_id = 1;
   string vault_name = 2;
   double balance = 3;
@@ -93,6 +161,17 @@ message VaultSummary {
   repeated string issued_cards = 6;
   repeated string paired_wallets = 7;
   string created_at = 8;
+}
+
+message ValidateMultiSigRequest {
+  string vault_id = 1;
+  repeated string signers = 2;
+  int32 threshold = 3;
+}
+
+message ValidateMultiSigResponse {
+  bool is_valid = 1;
+  string error = 2;
 }
 
 message GetVaultBalanceRequest {
@@ -124,6 +203,83 @@ message UnlockVaultRequest {
 message UnlockVaultResponse {
   bool success = 1;
   string error = 2;
+}
+
+message CreateInstitutionalVaultRequest {
+  string owner_id = 1;
+  double initial_balance = 2;
+  int32 multi_sig_threshold = 3;
+  repeated string authorized_signers = 4;
+  string vault_type = 5;
+  string jurisdiction = 6;
+  double weekly_limit = 7;
+  string regulatory_compliance_level = 8;
+}
+
+message CreateInstitutionalVaultResponse {
+  bool success = 1;
+  string vault_id = 2;
+  string error = 3;
+}
+
+message CreateSovereignVaultRequest {
+  string owner_id = 1;
+  double initial_balance = 2;
+  int32 multi_sig_threshold = 3;
+  repeated string authorized_signers = 4;
+  string jurisdiction = 5;
+  double weekly_limit = 6;
+  bool generate_callable_bond = 7;
+}
+
+message CreateSovereignVaultResponse {
+  bool success = 1;
+  string vault_id = 2;
+  string callable_insurance_bond_id = 3;
+  string error = 4;
+}
+
+message RegisterBankAccountRequest {
+  string vault_id = 1;
+  string bank_name = 2;
+  string swift_code = 3;
+  string routing_number = 4;
+  string iban = 5;
+  string account_number = 6;
+  repeated string authorized_signers = 7;
+  string jurisdiction = 8;
+}
+
+message RegisterBankAccountResponse {
+  bool success = 1;
+  string pairing_id = 2;
+  string error = 3;
+}
+
+message ValidateJurisdictionComplianceRequest {
+  string vault_id = 1;
+  string jurisdiction = 2;
+  string operation_type = 3;
+  double amount = 4;
+}
+
+message ValidateJurisdictionComplianceResponse {
+  bool is_compliant = 1;
+  repeated string compliance_issues = 2;
+  string error = 3;
+}
+
+message GenerateCallableInsuranceBondRequest {
+  string vault_id = 1;
+  string jurisdiction = 2;
+  double vault_balance = 3;
+}
+
+message GenerateCallableInsuranceBondResponse {
+  bool success = 1;
+  string bond_id = 2;
+  string bond_certificate = 3;
+  string error = 4;
 }
 
 message GetAllVaultsByTypeRequest {
@@ -214,181 +370,4 @@ message GetAggregatedVaultBalanceResponse {
   string error = 9;
   int64 last_update_timestamp = 10;
   string balance_hash = 11;
-}
-
-// User Messages
-message CreateUserRequest {
-  string username = 1;
-  string email = 2;
-  string password_hash = 3;
-}
-
-message CreateUserResponse {
-  bool success = 1;
-  string user_id = 2;
-  string error = 3;
-  int32 display_number = 4;
-}
-
-message GetUserRequest {
-  string user_id = 1;
-}
-
-message GetUserResponse {
-  bool found = 1;
-  string user_id = 2;
-  string username = 3;
-  string email = 4;
-  string error = 5;
-  int32 display_number = 6;
-}
-
-message GetUserByUsernameRequest {
-  string username = 1;
-}
-
-message GetUserByUsernameResponse {
-  bool found = 1;
-  string user_id = 2;
-  string username = 3;
-  string email = 4;
-  string error = 5;
-}
-
-// Key-Value Store Messages
-message SetValueRequest {
-  string key = 1;
-  string value = 2;
-  string owner = 3;
-}
-
-message SetValueResponse {
-  bool success = 1;
-  string error = 2;
-}
-
-message GetValueRequest {
-  string key = 1;
-  string owner = 2;
-}
-
-message GetValueResponse {
-  bool found = 1;
-  string value = 2;
-  string error = 3;
-}
-
-// Sequence Messages
-message NextSeqRequest {
-  string sequence_name = 1;
-}
-
-message NextSeqResponse {
-  int64 next_value = 1;
-  string error = 2;
-}
-
-// PayLockX Vault Messages
-message CreatePayLockXVaultRequest {
-  string owner_id = 1;
-  double initial_balance = 2;
-  string currency = 3;
-  string vault_name = 4;
-  int32 multi_sig_threshold = 5;
-  repeated string authorized_signers = 6;
-}
-
-message CreatePayLockXVaultResponse {
-  bool success = 1;
-  string vault_id = 2;
-  string error = 3;
-}
-
-message ValidateMultiSigRequest {
-  string vault_id = 1;
-  repeated string signers = 2;
-  int32 threshold = 3;
-}
-
-message ValidateMultiSigResponse {
-  bool is_valid = 1;
-  string error = 2;
-}
-
-// Bank Integration Messages
-message CreateInstitutionalVaultRequest {
-  string owner_id = 1;
-  double initial_balance = 2;
-  int32 multi_sig_threshold = 3;
-  repeated string authorized_signers = 4;
-  string vault_type = 5;
-  string jurisdiction = 6;
-  double weekly_limit = 7;
-  string regulatory_compliance_level = 8;
-}
-
-message CreateInstitutionalVaultResponse {
-  bool success = 1;
-  string vault_id = 2;
-  string error = 3;
-}
-
-message CreateSovereignVaultRequest {
-  string owner_id = 1;
-  double initial_balance = 2;
-  int32 multi_sig_threshold = 3;
-  repeated string authorized_signers = 4;
-  string jurisdiction = 5;
-  double weekly_limit = 6;
-  bool generate_callable_bond = 7;
-}
-
-message CreateSovereignVaultResponse {
-  bool success = 1;
-  string vault_id = 2;
-  string callable_insurance_bond_id = 3;
-  string error = 4;
-}
-
-message RegisterBankAccountRequest {
-  string vault_id = 1;
-  string bank_name = 2;
-  string swift_code = 3;
-  string routing_number = 4;
-  string iban = 5;
-  string account_number = 6;
-  repeated string authorized_signers = 7;
-  string jurisdiction = 8;
-}
-
-message RegisterBankAccountResponse {
-  bool success = 1;
-  string pairing_id = 2;
-  string error = 3;
-}
-
-message ValidateJurisdictionComplianceRequest {
-  string vault_id = 1;
-  string jurisdiction = 2;
-  string operation_type = 3;
-  double amount = 4;
-}
-
-message ValidateJurisdictionComplianceResponse {
-  bool is_compliant = 1;
-  repeated string compliance_issues = 2;
-  string error = 3;
-}
-
-message GenerateCallableInsuranceBondRequest {
-  string vault_id = 1;
-  string jurisdiction = 2;
-  double vault_balance = 3;
-}
-
-message GenerateCallableInsuranceBondResponse {
-  bool success = 1;
-  string bond_id = 2;
-  string bond_certificate = 3;
-  string error = 4;
 }
