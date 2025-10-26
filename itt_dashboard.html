@@ -137,39 +137,87 @@
             color: #999;
             font-size: 12px;
         }
+        .view-details-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #0066cc;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .view-details-btn:hover {
+            background: #0052a3;
+        }
+        .nav-menu {
+            background: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .nav-menu a {
+            text-decoration: none;
+            color: #003366;
+            font-weight: bold;
+            padding: 10px 20px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        .nav-menu a:hover {
+            background: #f0f0f0;
+        }
+        .nav-menu a.active {
+            background: #0066cc;
+            color: white;
+        }
     </style>
 </head>
 <body>
     <div class="header">
         <h1>🚀 ITT Dashboard - Military-Grade Orchestration</h1>
         <p>Real-time Inter-bank Transfer Transaction Monitoring</p>
-        <p>Last Updated: 2025-10-20T01:45:28.537796Z</p>
+        <p>Last Updated: 2025-10-20T18:25:55.317307Z</p>
+    </div>
+    
+    <div class="nav-menu">
+        <a href="itt_dashboard.html" class="active">🏠 Dashboard</a>
+        <a href="itt-dashboard/payments.html">💸 Payments</a>
+        <a href="itt-dashboard/crypto.html">₿ Crypto</a>
+        <a href="itt-dashboard/bonds.html">📜 Bonds</a>
+        <a href="itt-dashboard/cards.html">💳 Cards</a>
     </div>
     
     <div class="metrics-grid">
         <div class="metric-card">
             <h3>Total Transfers</h3>
-            <div class="value">5</div>
+            <div class="value">6</div>
             <div class="subvalue">All time</div>
         </div>
         <div class="metric-card">
             <h3>Total Volume</h3>
-            <div class="value">$340,000,000</div>
+            <div class="value">$5,340,000,000</div>
             <div class="subvalue">USD equivalent</div>
         </div>
         <div class="metric-card">
             <h3>Active Transfers</h3>
-            <div class="value">4</div>
+            <div class="value">5</div>
             <div class="subvalue">In progress</div>
         </div>
         <div class="metric-card">
             <h3>Validation Success</h3>
-            <div class="value">80.0%</div>
+            <div class="value">66.7%</div>
             <div class="subvalue">Military-grade checks</div>
         </div>
         <div class="metric-card">
             <h3>Escrow Active</h3>
-            <div class="value">5</div>
+            <div class="value">6</div>
             <div class="subvalue">Smart contracts</div>
         </div>
         <div class="metric-card">
@@ -194,7 +242,7 @@
 
         <div class="transfer-card">
             <div class="transfer-header">
-                <div class="transfer-title">10,000,000.00 USD → Bank of America N.A.</div>
+                <div class="transfer-title">10,000,000.00 USD → Bank of America</div>
                 <div class="status-badge status-in-transit">IN_TRANSIT</div>
             </div>
             <div class="progress-bar">
@@ -211,7 +259,7 @@
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Beneficiary</div>
-                    <div class="detail-value">MEDIA LAW GROUP IOLTA...</div>
+                    <div class="detail-value">MEDIA LAW GROUP INC...</div>
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">SWIFT Reference</div>
@@ -234,6 +282,52 @@
                     <div class="detail-value">2025-10-20T01:41:43</div>
                 </div>
             </div>
+            <a href="itt-dashboard/details.html?id=ITT-20251020-FCC01753" class="view-details-btn">🔍 View Full Details</a>
+        </div>
+
+        <div class="transfer-card">
+            <div class="transfer-header">
+                <div class="transfer-title">5,000,000,000.00 GBP → Barclays Bank (Suisse) SA</div>
+                <div class="status-badge status-in-transit">IN_TRANSIT</div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 90%"></div>
+            </div>
+            <div class="transfer-details">
+                <div class="detail-item">
+                    <div class="detail-label">ITT ID</div>
+                    <div class="detail-value">ITT-20251020-A49E97D5</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">UETR</div>
+                    <div class="detail-value">0c9c8f6b-5055-48...</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Beneficiary</div>
+                    <div class="detail-value">FOUNDATION THE ONE AND ONLY ST...</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">SWIFT Reference</div>
+                    <div class="detail-value">SWIFT-20251020020441-4F376F24</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Validation</div>
+                    <div class="detail-value">14/15</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Escrow</div>
+                    <div class="detail-value">ACTIVE</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Blockchain</div>
+                    <div class="detail-value">24 confirmations</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Initiated</div>
+                    <div class="detail-value">2025-10-20T02:04:29</div>
+                </div>
+            </div>
+            <a href="itt-dashboard/details.html?id=ITT-20251020-A49E97D5" class="view-details-btn">🔍 View Full Details</a>
         </div>
 
         <div class="transfer-card">
@@ -278,6 +372,7 @@
                     <div class="detail-value">2025-10-20T01:26:09</div>
                 </div>
             </div>
+            <a href="itt-dashboard/details.html?id=ITT-20251020-2D7FB1CB" class="view-details-btn">🔍 View Full Details</a>
         </div>
 
         <div class="transfer-card">
@@ -322,6 +417,7 @@
                     <div class="detail-value">2025-10-20T01:27:22</div>
                 </div>
             </div>
+            <a href="itt-dashboard/details.html?id=ITT-20251020-63DA7D6F" class="view-details-btn">🔍 View Full Details</a>
         </div>
 
         <div class="transfer-card">
@@ -366,6 +462,7 @@
                     <div class="detail-value">2025-10-20T01:43:36</div>
                 </div>
             </div>
+            <a href="itt-dashboard/details.html?id=ITT-20251020-7532CB24" class="view-details-btn">🔍 View Full Details</a>
         </div>
 
         <div class="transfer-card">
@@ -410,6 +507,7 @@
                     <div class="detail-value">2025-10-20T01:34:41</div>
                 </div>
             </div>
+            <a href="itt-dashboard/details.html?id=ITT-20251020-01ACB001" class="view-details-btn">🔍 View Full Details</a>
         </div>
 
     </div>
