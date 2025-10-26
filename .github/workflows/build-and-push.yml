@@ -40,6 +40,7 @@ jobs:
     strategy:
       matrix:
         service: ${{ fromJSON(needs.discover-and-set-matrix.outputs.matrix_json) }}
+      max-parallel: 10
       fail-fast: false
     steps:
       - name: Checkout repo
@@ -157,7 +158,8 @@ jobs:
               DOCKERFILE_PATH="KoreNet.API/Dockerfile"
               ;;
             "fabric-data")
-              BUILD_CONTEXT="./Fabric.Data"
+              BUILD_CONTEXT="."
+              DOCKERFILE_PATH="Fabric.Data/Dockerfile"
               ;;
             # New *.Module services
             "azureeventgrid-integration")
@@ -398,10 +400,20 @@ jobs:
         with:
           version: '3.12.0'
 
+      - name: Install kubelogin for AKS authentication
+        if: steps.docs-check.outputs.skip_build == 'false'
+        run: |
+          curl -LO https://github.com/Azure/kubelogin/releases/download/v0.0.32/kubelogin-linux-amd64.zip
+          unzip kubelogin-linux-amd64.zip
+          sudo mv bin/linux_amd64/kubelogin /usr/local/bin/
+          sudo chmod +x /usr/local/bin/kubelogin
+          kubelogin --version
+
       - name: Get AKS credentials
         if: steps.docs-check.outputs.skip_build == 'false'
         run: |
           az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
 
       - name: Check chart type and skip library charts
         if: steps.docs-check.outputs.skip_build == 'false'
@@ -419,7 +431,15 @@ jobs:
               echo "skip_deployment=true" >> $GITHUB_OUTPUT
               echo "Skipping $RELEASE - library charts are not deployable"
             else
-              echo "skip_deployment=false" >> $GITHUB_OUTPUT
+              # Check if container image exists before deploying
+              IMAGE="${{ env.REGISTRY }}/korenet/$RELEASE:${{ steps.chart-version.outputs.version }}"
+              if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+                echo "skip_deployment=false" >> $GITHUB_OUTPUT
+                echo "Container image found for $RELEASE, proceeding with deployment"
+              else
+                echo "skip_deployment=true" >> $GITHUB_OUTPUT
+                echo "Skipping $RELEASE - container image not found at $IMAGE"
+              fi
             fi
           else
             echo "skip_deployment=true" >> $GITHUB_OUTPUT

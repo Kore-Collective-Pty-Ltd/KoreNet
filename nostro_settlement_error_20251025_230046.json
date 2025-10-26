@@ -1,0 +1,9 @@
+{
+  "success": false,
+  "status_code": 401,
+  "error": "LICK authentication failed",
+  "kore_id": "KORE-TXN-2356b717-BEC80440",
+  "uetr": "b474808f-8b29-4ebe-99d7-ef4db135d9bd",
+  "lick_authenticated": true,
+  "timestamp": "2025-10-25T23:00:46.729616+00:00"
+}
