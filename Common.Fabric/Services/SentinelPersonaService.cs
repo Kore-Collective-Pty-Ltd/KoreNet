@@ -8,6 +8,7 @@ namespace Common.Fabric.Services
     public interface ISentinelPersonaService
     {
         Task IntegrateModuleAsync(string moduleName);
+        Task MonitorOperationAsync(string operation, Dictionary<string, object> parameters);
     }
 
     public class SentinelPersonaService : ISentinelPersonaService
