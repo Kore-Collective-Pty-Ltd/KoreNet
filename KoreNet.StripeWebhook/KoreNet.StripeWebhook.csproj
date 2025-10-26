@@ -24,6 +24,7 @@
   <ItemGroup>
     <ProjectReference Include="..\KoreNet.API\KoreNet.API.csproj" />
     <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
+    <ProjectReference Include="..\KoreChain.Validators\KoreChain.Validators.csproj" />
   </ItemGroup>
 
 </Project>
