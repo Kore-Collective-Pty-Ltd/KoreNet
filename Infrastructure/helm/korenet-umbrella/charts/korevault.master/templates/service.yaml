@@ -6,13 +6,13 @@ metadata:
 spec:
   type: {{ .Values.service.type }}
   ports:
-  - port: {{ .Values.service.port }}
+  - port: {{ .Values.service.http.port }}
     targetPort: http
     name: http
-  - port: {{ .Values.service.grpcPort }}
+  - port: {{ .Values.service.grpc.port }}
     targetPort: grpc
     name: grpc
-  - port: {{ .Values.service.signalrPort }}
+  - port: {{ .Values.service.signalr.port }}
     targetPort: signalr
     name: signalr
   selector:
