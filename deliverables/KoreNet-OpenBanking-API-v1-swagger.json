@@ -3,34 +3,29 @@
   "info": {
     "title": "KoreNet Open Banking API",
     "description": "Open Banking API with regional compliance (PSD2, CMA9, CDR) and settlement message relay",
-    "contact": {
-      "name": "KoreNet Open Banking Support",
-      "url": "https://openbanking.korenet.cloud",
-      "email": "openbanking@korenet.cloud"
-    },
     "version": "v1"
   },
   "paths": {
-    "/api/Approval/initiate-payment": {
+    "/api/BankRegistration/institutional-vault": {
       "post": {
         "tags": [
-          "DAO Approval Workflow"
+          "BankRegistration"
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PaymentApprovalRequest"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CreateInstitutionalVaultRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/PaymentApprovalRequest"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CreateInstitutionalVaultRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/PaymentApprovalRequest"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CreateInstitutionalVaultRequest"
               }
             }
           }
@@ -42,14 +37,586 @@
         }
       }
     },
-    "/api/Approval/requests/{requestId}": {
-      "get": {
+    "/api/BankRegistration/sovereign-vault": {
+      "post": {
         "tags": [
-          "DAO Approval Workflow"
+          "BankRegistration"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CreateSovereignVaultRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CreateSovereignVaultRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CreateSovereignVaultRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/BankRegistration/register-bank-account": {
+      "post": {
+        "tags": [
+          "BankRegistration"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.RegisterBankAccountRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.RegisterBankAccountRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.RegisterBankAccountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/BankRegistration/validate-compliance": {
+      "post": {
+        "tags": [
+          "BankRegistration"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.ValidateComplianceRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.ValidateComplianceRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.ValidateComplianceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/BankRegistration/generate-callable-bond": {
+      "post": {
+        "tags": [
+          "BankRegistration"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.GenerateCallableBondRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.GenerateCallableBondRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.GenerateCallableBondRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/InstitutionalVault/dubai/payment": {
+      "post": {
+        "tags": [
+          "InstitutionalVault"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.DubaiPaymentRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.DubaiPaymentRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.DubaiPaymentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/InstitutionalVault/ithala/create-vault": {
+      "post": {
+        "tags": [
+          "InstitutionalVault"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.IthalaVaultRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.IthalaVaultRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.IthalaVaultRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/InstitutionalVault/philippines-central-bank/create-vault": {
+      "post": {
+        "tags": [
+          "InstitutionalVault"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.PhilippinesVaultRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.PhilippinesVaultRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.PhilippinesVaultRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/InstitutionalVault/sohar-bank/create-vault": {
+      "post": {
+        "tags": [
+          "InstitutionalVault"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.SoharBankVaultRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.SoharBankVaultRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.SoharBankVaultRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/InstitutionalVault/absa/create-sovereign-vault": {
+      "post": {
+        "tags": [
+          "InstitutionalVault"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.ABSASovereignVaultRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.ABSASovereignVaultRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.ABSASovereignVaultRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/InstitutionalVault/ecobank-ghana/create-vault": {
+      "post": {
+        "tags": [
+          "InstitutionalVault"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.EcobankGhanaVaultRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.EcobankGhanaVaultRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.EcobankGhanaVaultRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/InstitutionalVault/fnb/bank-transfer": {
+      "post": {
+        "tags": [
+          "InstitutionalVault"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.FNBBankTransferRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.FNBBankTransferRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.FNBBankTransferRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/InstitutionalVault/fnb/create-institutional-vault": {
+      "post": {
+        "tags": [
+          "InstitutionalVault"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.FNBInstitutionalVaultRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.FNBInstitutionalVaultRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.FNBInstitutionalVaultRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/InstitutionalVault/nedbank/create-institutional-vault": {
+      "post": {
+        "tags": [
+          "InstitutionalVault"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.NedbankInstitutionalVaultRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.NedbankInstitutionalVaultRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.NedbankInstitutionalVaultRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/InstitutionalVault/citibank/create-institutional-vault": {
+      "post": {
+        "tags": [
+          "InstitutionalVault"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CitibankInstitutionalVaultRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CitibankInstitutionalVaultRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CitibankInstitutionalVaultRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/InstitutionalVault/equity-uganda/create-institutional-vault": {
+      "post": {
+        "tags": [
+          "InstitutionalVault"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.EquityUgandaInstitutionalVaultRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.EquityUgandaInstitutionalVaultRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.EquityUgandaInstitutionalVaultRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Morrison/{vaultId}/issue-kore-black": {
+      "post": {
+        "tags": [
+          "Morrison Card Issuance"
         ],
         "parameters": [
           {
-            "name": "requestId",
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.MorrisonCardRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.MorrisonCardRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.MorrisonCardRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Morrison/{vaultId}/issue-ambient-black": {
+      "post": {
+        "tags": [
+          "Morrison Card Issuance"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.MorrisonCardRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.MorrisonCardRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.MorrisonCardRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Morrison/{vaultId}/cards": {
+      "get": {
+        "tags": [
+          "Morrison Card Issuance"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Morrison/cards/{cardId}": {
+      "get": {
+        "tags": [
+          "Morrison Card Issuance"
+        ],
+        "parameters": [
+          {
+            "name": "cardId",
             "in": "path",
             "required": true,
             "schema": {
@@ -64,101 +631,37 @@
         }
       }
     },
-    "/api/Approval/pending": {
-      "get": {
-        "tags": [
-          "DAO Approval Workflow"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/Approval/vote": {
+    "/api/Morrison/{vaultId}/validate-issuance": {
       "post": {
         "tags": [
-          "DAO Approval Workflow"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ApprovalVoteRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ApprovalVoteRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/ApprovalVoteRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/Approval/status/{requestId}": {
-      "get": {
-        "tags": [
-          "DAO Approval Workflow"
+          "Morrison Card Issuance"
         ],
         "parameters": [
           {
-            "name": "requestId",
+            "name": "vaultId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             }
           }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/Approval/rules": {
-      "get": {
-        "tags": [
-          "DAO Approval Workflow"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "DAO Approval Workflow"
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ApprovalRule"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.ValidateIssuanceRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/ApprovalRule"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.ValidateIssuanceRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/ApprovalRule"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.ValidateIssuanceRequest"
               }
             }
           }
@@ -170,14 +673,56 @@
         }
       }
     },
-    "/api/Approval/rules/{ruleId}": {
-      "put": {
+    "/api/Morrison/{vaultId}/pair-tyme-card": {
+      "post": {
         "tags": [
-          "DAO Approval Workflow"
+          "Morrison Card Issuance"
         ],
         "parameters": [
           {
-            "name": "ruleId",
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.PairTymeCardRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.PairTymeCardRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.PairTymeCardRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Morrison/{vaultId}/pair-capitec-card": {
+      "post": {
+        "tags": [
+          "Morrison Card Issuance"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
             "in": "path",
             "required": true,
             "schema": {
@@ -189,17 +734,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ApprovalRule"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.PairCapitecCardRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/ApprovalRule"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.PairCapitecCardRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/ApprovalRule"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.PairCapitecCardRequest"
               }
             }
           }
@@ -209,14 +754,40 @@
             "description": "OK"
           }
         }
-      },
-      "delete": {
+      }
+    },
+    "/api/Morrison/test": {
+      "get": {
         "tags": [
-          "DAO Approval Workflow"
+          "Morrison Card Issuance"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Payment/cards": {
+      "get": {
+        "tags": [
+          "Payment"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Payment/cards/{cardId}/test": {
+      "post": {
+        "tags": [
+          "Payment"
         ],
         "parameters": [
           {
-            "name": "ruleId",
+            "name": "cardId",
             "in": "path",
             "required": true,
             "schema": {
@@ -224,6 +795,25 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CardTestRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CardTestRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CardTestRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "OK"
@@ -231,26 +821,14 @@
         }
       }
     },
-    "/api/Approval/notifications": {
-      "get": {
-        "tags": [
-          "DAO Approval Workflow"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/Approval/notifications/{notificationId}/read": {
+    "/api/Payment/cards/{cardId}/status": {
       "post": {
         "tags": [
-          "DAO Approval Workflow"
+          "Payment"
         ],
         "parameters": [
           {
-            "name": "notificationId",
+            "name": "cardId",
             "in": "path",
             "required": true,
             "schema": {
@@ -258,33 +836,21 @@
             }
           }
         ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/Identity/create": {
-      "post": {
-        "tags": [
-          "Identity Management"
-        ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateUserRequest"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CardStatusRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateUserRequest"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CardStatusRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateUserRequest"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CardStatusRequest"
               }
             }
           }
@@ -296,20 +862,10 @@
         }
       }
     },
-    "/api/Identity/{userId}": {
+    "/api/Payment/page": {
       "get": {
         "tags": [
-          "Identity Management"
-        ],
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
+          "Payment"
         ],
         "responses": {
           "200": {
@@ -318,633 +874,73 @@
         }
       }
     },
-    "/health": {
+    "/api/Payments": {
+      "post": {
+        "tags": [
+          "Payments"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Common.Fabric.Payments.PaymentRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Common.Fabric.Payments.PaymentRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Common.Fabric.Payments.PaymentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Payments/postpaymentreport": {
+      "post": {
+        "tags": [
+          "Payments"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.PostPaymentReportRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.PostPaymentReportRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.PostPaymentReportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/balance": {
       "get": {
         "tags": [
-          "KoreNet.API"
+          "Vault Management"
         ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/health/ready": {
-      "get": {
-        "tags": [
-          "KoreNet.API"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/health/live": {
-      "get": {
-        "tags": [
-          "KoreNet.API"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/info": {
-      "get": {
-        "tags": [
-          "KoreNet.API"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/test-auth": {
-      "get": {
-        "tags": [
-          "KoreNet.API"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/open-banking/account-information/accounts": {
-      "post": {
-        "tags": [
-          "Open Banking"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AccountInformationRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AccountInformationRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/AccountInformationRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/open-banking/payment-initiation/payments": {
-      "post": {
-        "tags": [
-          "Open Banking"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PaymentInitiationRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PaymentInitiationRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/PaymentInitiationRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/open-banking/payment-initiation/payments/{paymentId}/status": {
-      "get": {
-        "tags": [
-          "Open Banking"
-        ],
-        "parameters": [
-          {
-            "name": "paymentId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/open-banking/webhooks/settlement": {
-      "post": {
-        "tags": [
-          "Open Banking"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SettlementWebhookRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SettlementWebhookRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/SettlementWebhookRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/open-banking/regions/{region}/compliance": {
-      "get": {
-        "tags": [
-          "Open Banking"
-        ],
-        "parameters": [
-          {
-            "name": "region",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/open-banking/consent/authorize": {
-      "post": {
-        "tags": [
-          "Open Banking"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ConsentAuthorizationRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ConsentAuthorizationRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/ConsentAuthorizationRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/Transfer/vault-to-vault": {
-      "post": {
-        "tags": [
-          "Transfers"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VaultTransferRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VaultTransferRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/VaultTransferRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/Transfer/crypto-transfer": {
-      "post": {
-        "tags": [
-          "Transfers"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CryptoTransferRequestWrapper"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CryptoTransferRequestWrapper"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/CryptoTransferRequestWrapper"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/Transfer/crypto-transfer-legacy": {
-      "post": {
-        "tags": [
-          "Transfers"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CryptoTransferRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CryptoTransferRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/CryptoTransferRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/Transfer/fiat-conversion": {
-      "post": {
-        "tags": [
-          "Transfers"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/FiatConversionRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/FiatConversionRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/FiatConversionRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/Transfer/lick-extraction": {
-      "post": {
-        "tags": [
-          "Transfers"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LickExtractionRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LickExtractionRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/LickExtractionRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/Transfer/status/{transferId}": {
-      "get": {
-        "tags": [
-          "Transfers"
-        ],
-        "parameters": [
-          {
-            "name": "transferId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/Transfer/test-auth": {
-      "get": {
-        "tags": [
-          "Transfers"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/Transfer/test-vault-transfer": {
-      "post": {
-        "tags": [
-          "Transfers"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VaultTransferRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VaultTransferRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/VaultTransferRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/Transfer/initiate-with-approval": {
-      "post": {
-        "tags": [
-          "Transfers"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PaymentApprovalRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PaymentApprovalRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/PaymentApprovalRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/Onboarding/register": {
-      "post": {
-        "tags": [
-          "User Onboarding"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserRegistrationRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserRegistrationRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserRegistrationRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/Onboarding/approve-user": {
-      "post": {
-        "tags": [
-          "User Onboarding"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserApprovalRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserApprovalRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserApprovalRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/Onboarding/generate-signing-certificate": {
-      "post": {
-        "tags": [
-          "User Onboarding"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CertificateRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CertificateRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/CertificateRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/Onboarding/sign-payload": {
-      "post": {
-        "tags": [
-          "User Onboarding"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SigningRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SigningRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/SigningRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/Onboarding/create-callable-vault": {
-      "post": {
-        "tags": [
-          "User Onboarding"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CallableVaultRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CallableVaultRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/CallableVaultRequest"
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "OK"
@@ -963,8 +959,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -986,8 +981,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -995,17 +989,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateBalanceRequest"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.UpdateBalanceRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateBalanceRequest"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.UpdateBalanceRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateBalanceRequest"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.UpdateBalanceRequest"
               }
             }
           }
@@ -1026,17 +1020,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreatePayLockXVaultRequest"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CreatePayLockXVaultRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreatePayLockXVaultRequest"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CreatePayLockXVaultRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/CreatePayLockXVaultRequest"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CreatePayLockXVaultRequest"
               }
             }
           }
@@ -1059,8 +1053,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -1068,17 +1061,657 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ValidateMultiSigRequest"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.ValidateMultiSigRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/ValidateMultiSigRequest"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.ValidateMultiSigRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/ValidateMultiSigRequest"
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.ValidateMultiSigRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/get-vaults": {
+      "get": {
+        "tags": [
+          "Vault Management"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/all-by-type": {
+      "get": {
+        "tags": [
+          "Vault Management"
+        ],
+        "parameters": [
+          {
+            "name": "ownerId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/all": {
+      "get": {
+        "tags": [
+          "Vault Management"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/{vaultId}/issue-card": {
+      "post": {
+        "tags": [
+          "Vault Management"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.IssueCardRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.IssueCardRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.IssueCardRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/{vaultId}/pair-existing-card": {
+      "post": {
+        "tags": [
+          "Vault Management"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.PairExistingCardRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.PairExistingCardRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.PairExistingCardRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/{vaultId}/pair-wallet": {
+      "post": {
+        "tags": [
+          "Vault Management"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.PairWalletRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.PairWalletRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.PairWalletRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/create-institutional": {
+      "post": {
+        "tags": [
+          "Vault Management"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CreateInstitutionalVaultRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CreateInstitutionalVaultRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CreateInstitutionalVaultRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/{vaultId}/pair-bank-account": {
+      "post": {
+        "tags": [
+          "Vault Management"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Models.BankAccountPairingRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Models.BankAccountPairingRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Models.BankAccountPairingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/{vaultId}/card-transaction": {
+      "post": {
+        "tags": [
+          "Vault Management"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Models.CardTransactionRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Models.CardTransactionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Models.CardTransactionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/{vaultId}/transfer-usdt": {
+      "post": {
+        "tags": [
+          "Vault Management"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.USDTTransferRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.USDTTransferRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.USDTTransferRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/{vaultId}/paired-wallet-balances": {
+      "get": {
+        "tags": [
+          "Vault Management"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "walletAddresses",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/verify-sasfin-ledger": {
+      "post": {
+        "tags": [
+          "Vault Management"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.LedgerVerificationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.LedgerVerificationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.LedgerVerificationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/{vaultId}/aggregated-balance": {
+      "get": {
+        "tags": [
+          "Vault Management"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includePairedWallets",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "includePending",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/verify-standard-bank-ledger": {
+      "post": {
+        "tags": [
+          "Vault Management"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.LedgerVerificationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.LedgerVerificationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.LedgerVerificationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/create-sasfin-vault": {
+      "post": {
+        "tags": [
+          "Vault Management"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.SasfinVaultCreationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.SasfinVaultCreationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.SasfinVaultCreationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/setup-with-deployment-config": {
+      "post": {
+        "tags": [
+          "Vault Management"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Services.VaultSetupRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Services.VaultSetupRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Services.VaultSetupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/trigger-bank-action": {
+      "post": {
+        "tags": [
+          "Vault Management"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Services.BankActionRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Services.BankActionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Services.BankActionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/store-deployment-config": {
+      "post": {
+        "tags": [
+          "Vault Management"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Common.Fabric.Services.KoreNowDeploymentConfig"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Common.Fabric.Services.KoreNowDeploymentConfig"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Common.Fabric.Services.KoreNowDeploymentConfig"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/reinitialize-absa-vault": {
+      "post": {
+        "tags": [
+          "Vault Management"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Models.AbsaVaultReinitializationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Models.AbsaVaultReinitializationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Models.AbsaVaultReinitializationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Vault/create-hsbc-hk-50b": {
+      "post": {
+        "tags": [
+          "Vault Management"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CreateHSBCHKVaultRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CreateHSBCHKVaultRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Controllers.CreateHSBCHKVaultRequest"
               }
             }
           }
@@ -1090,589 +1723,5 @@
         }
       }
     }
-  },
-  "components": {
-    "schemas": {
-      "AccountInformationRequest": {
-        "required": [
-          "consentId"
-        ],
-        "type": "object",
-        "properties": {
-          "consentId": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "accountId": {
-            "type": "string",
-            "nullable": true
-          },
-          "fromDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "toDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "ApprovalRule": {
-        "type": "object",
-        "properties": {
-          "ruleId": {
-            "type": "string",
-            "nullable": true
-          },
-          "paymentType": {
-            "type": "string",
-            "nullable": true
-          },
-          "minAmount": {
-            "type": "number",
-            "format": "double"
-          },
-          "maxAmount": {
-            "type": "number",
-            "format": "double"
-          },
-          "currency": {
-            "type": "string",
-            "nullable": true
-          },
-          "requiredApprovers": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "requiredApprovalCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "expirationHours": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "description": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "ApprovalVoteRequest": {
-        "type": "object",
-        "properties": {
-          "requestId": {
-            "type": "string",
-            "nullable": true
-          },
-          "decision": {
-            "$ref": "#/components/schemas/VoteDecision"
-          },
-          "reason": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "CallableVaultRequest": {
-        "required": [
-          "custodianId",
-          "vaultAmount"
-        ],
-        "type": "object",
-        "properties": {
-          "custodianId": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "vaultAmount": {
-            "minimum": 1000,
-            "type": "number",
-            "format": "double"
-          },
-          "vaultPurpose": {
-            "type": "string",
-            "nullable": true
-          },
-          "additionalRequirements": {
-            "type": "object",
-            "additionalProperties": { },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "CertificateRequest": {
-        "type": "object",
-        "properties": {
-          "operations": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "validityMinutes": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "additionalProperties": false
-      },
-      "ConsentAuthorizationRequest": {
-        "required": [
-          "consentId",
-          "userId"
-        ],
-        "type": "object",
-        "properties": {
-          "consentId": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "userId": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "authenticationMethod": {
-            "type": "string",
-            "nullable": true
-          },
-          "additionalData": {
-            "type": "object",
-            "additionalProperties": { },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "CreatePayLockXVaultRequest": {
-        "type": "object",
-        "properties": {
-          "ownerId": {
-            "type": "string",
-            "nullable": true
-          },
-          "initialBalance": {
-            "type": "number",
-            "format": "double"
-          }
-        },
-        "additionalProperties": false
-      },
-      "CreateUserRequest": {
-        "type": "object",
-        "properties": {
-          "username": {
-            "type": "string",
-            "nullable": true
-          },
-          "email": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "CryptoTransferRequest": {
-        "type": "object",
-        "properties": {
-          "fromVaultId": {
-            "type": "string",
-            "nullable": true
-          },
-          "toAddress": {
-            "type": "string",
-            "nullable": true
-          },
-          "amount": {
-            "type": "number",
-            "format": "double"
-          },
-          "currency": {
-            "type": "string",
-            "nullable": true
-          },
-          "signers": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "signatures": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TransferSignature"
-            },
-            "nullable": true
-          },
-          "transferType": {
-            "type": "string",
-            "nullable": true
-          },
-          "description": {
-            "type": "string",
-            "nullable": true
-          },
-          "timestamp": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "CryptoTransferRequestWrapper": {
-        "type": "object",
-        "properties": {
-          "request": {
-            "$ref": "#/components/schemas/CryptoTransferRequest"
-          }
-        },
-        "additionalProperties": false
-      },
-      "FiatConversionRequest": {
-        "type": "object",
-        "properties": {
-          "vaultId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "amount": {
-            "type": "number",
-            "format": "double"
-          },
-          "fromCurrency": {
-            "type": "string",
-            "nullable": true
-          },
-          "toCurrency": {
-            "type": "string",
-            "nullable": true
-          },
-          "signers": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "LickExtractionRequest": {
-        "type": "object",
-        "properties": {
-          "vaultId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "amount": {
-            "type": "number",
-            "format": "double"
-          },
-          "extractionType": {
-            "type": "string",
-            "nullable": true
-          },
-          "signers": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "PaymentApprovalRequest": {
-        "type": "object",
-        "properties": {
-          "paymentType": {
-            "type": "string",
-            "nullable": true
-          },
-          "amount": {
-            "type": "number",
-            "format": "double"
-          },
-          "currency": {
-            "type": "string",
-            "nullable": true
-          },
-          "fromVaultId": {
-            "type": "string",
-            "nullable": true
-          },
-          "toAddress": {
-            "type": "string",
-            "nullable": true
-          },
-          "description": {
-            "type": "string",
-            "nullable": true
-          },
-          "metadata": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "PaymentInitiationRequest": {
-        "required": [
-          "amount",
-          "consentId",
-          "creditorAccountId",
-          "currency",
-          "debtorAccountId"
-        ],
-        "type": "object",
-        "properties": {
-          "consentId": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "debtorAccountId": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "creditorAccountId": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "amount": {
-            "minimum": 0.01,
-            "type": "number",
-            "format": "double"
-          },
-          "currency": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "reference": {
-            "type": "string",
-            "nullable": true
-          },
-          "remittanceInformation": {
-            "type": "string",
-            "nullable": true
-          },
-          "requestedExecutionDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "SettlementWebhookRequest": {
-        "required": [
-          "eventType",
-          "paymentId",
-          "status"
-        ],
-        "type": "object",
-        "properties": {
-          "eventType": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "paymentId": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "status": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "settlementReference": {
-            "type": "string",
-            "nullable": true
-          },
-          "timestamp": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "signature": {
-            "type": "string",
-            "nullable": true
-          },
-          "data": {
-            "type": "object",
-            "additionalProperties": { },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "SigningRequest": {
-        "type": "object",
-        "properties": {
-          "payload": {
-            "type": "string",
-            "nullable": true
-          },
-          "algorithm": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "TransferSignature": {
-        "type": "object",
-        "properties": {
-          "signer": {
-            "type": "string",
-            "nullable": true
-          },
-          "signature": {
-            "type": "string",
-            "nullable": true
-          },
-          "publicKey": {
-            "type": "string",
-            "nullable": true
-          },
-          "algorithm": {
-            "type": "string",
-            "nullable": true
-          },
-          "timestamp": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "UpdateBalanceRequest": {
-        "type": "object",
-        "properties": {
-          "delta": {
-            "type": "number",
-            "format": "double"
-          }
-        },
-        "additionalProperties": false
-      },
-      "UserApprovalRequest": {
-        "type": "object",
-        "properties": {
-          "userId": {
-            "type": "string",
-            "nullable": true
-          },
-          "approvedVaultAccess": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "UserRegistrationRequest": {
-        "type": "object",
-        "properties": {
-          "preferredName": {
-            "type": "string",
-            "nullable": true
-          },
-          "email": {
-            "type": "string",
-            "nullable": true
-          },
-          "userType": {
-            "type": "string",
-            "nullable": true
-          },
-          "requestedVaultAccess": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "ValidateMultiSigRequest": {
-        "type": "object",
-        "properties": {
-          "signers": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "threshold": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "additionalProperties": false
-      },
-      "VaultTransferRequest": {
-        "type": "object",
-        "properties": {
-          "fromVaultId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "toVaultId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "amount": {
-            "type": "number",
-            "format": "double"
-          },
-          "signers": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "VoteDecision": {
-        "enum": [
-          0,
-          1,
-          2
-        ],
-        "type": "integer",
-        "format": "int32"
-      }
-    },
-    "securitySchemes": {
-      "Bearer": {
-        "type": "apiKey",
-        "description": "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\"",
-        "name": "Authorization",
-        "in": "header"
-      }
-    }
-  },
-  "security": [
-    {
-      "Bearer": [ ]
-    }
-  ]
+  }
 }
