@@ -389,25 +389,4 @@ namespace KoreNet.API.Services
             };
         }
     }
-
-    public static class LogSanitizer
-    {
-        public static string MaskVaultId(string vaultId) => 
-            string.IsNullOrEmpty(vaultId) ? "[EMPTY]" : $"{vaultId.Substring(0, Math.Min(8, vaultId.Length))}***";
-        
-        public static string MaskAccountNumber(string account) => 
-            string.IsNullOrEmpty(account) ? "[EMPTY]" : $"***{account.Substring(Math.Max(0, account.Length - 4))}";
-        
-        public static string MaskBeneficiaryName(string name) =>
-            string.IsNullOrEmpty(name) ? "[EMPTY]" : $"{name.Substring(0, Math.Min(3, name.Length))}***";
-        
-        public static string MaskAddress(string address) =>
-            string.IsNullOrEmpty(address) ? "[EMPTY]" : $"{address.Substring(0, Math.Min(10, address.Length))}...{address.Substring(Math.Max(0, address.Length - 6))}";
-        
-        public static string MaskTxHash(string txHash) =>
-            string.IsNullOrEmpty(txHash) ? "[EMPTY]" : $"{txHash.Substring(0, Math.Min(12, txHash.Length))}...{txHash.Substring(Math.Max(0, txHash.Length - 8))}";
-        
-        public static string SanitizeForLog(string input) =>
-            string.IsNullOrEmpty(input) ? "[EMPTY]" : System.Text.RegularExpressions.Regex.Replace(input, @"[^\w\s\-\.\,]", "");
-    }
 }
