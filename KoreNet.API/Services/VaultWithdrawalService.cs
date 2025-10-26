@@ -375,6 +375,19 @@ namespace KoreNet.API.Services
             public string? Status { get; set; }
             public string? ErrorMessage { get; set; }
         }
+
+        public async Task<WithdrawalStatus> GetWithdrawalStatusAsync(string txId)
+        {
+            await Task.Delay(1);
+            
+            return new WithdrawalStatus
+            {
+                Status = "completed",
+                Confirmations = 6,
+                Timestamp = DateTime.UtcNow.ToString("O"),
+                Details = "Withdrawal processed successfully"
+            };
+        }
     }
 
     public static class LogSanitizer
@@ -396,19 +409,5 @@ namespace KoreNet.API.Services
         
         public static string SanitizeForLog(string input) =>
             string.IsNullOrEmpty(input) ? "[EMPTY]" : System.Text.RegularExpressions.Regex.Replace(input, @"[^\w\s\-\.\,]", "");
-}
-
-        public async Task<WithdrawalStatus> GetWithdrawalStatusAsync(string txId)
-        {
-            await Task.Delay(1);
-            
-            return new WithdrawalStatus
-            {
-                Status = "completed",
-                Confirmations = 6,
-                Timestamp = DateTime.UtcNow.ToString("O"),
-                Details = "Withdrawal processed successfully"
-            };
-        }
     }
 }
