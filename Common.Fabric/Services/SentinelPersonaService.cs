@@ -38,8 +38,6 @@ namespace Common.Fabric.Services
 
             _logger.LogInformation("Sentinel Persona integration completed for module: {Module}", moduleName);
         }
-    }
-}
 
         public async Task MonitorOperationAsync(string operation, Dictionary<string, object> parameters)
         {
@@ -53,3 +51,5 @@ namespace Common.Fabric.Services
                 status = "monitoring"
             });
         }
+    }
+}
