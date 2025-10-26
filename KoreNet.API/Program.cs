@@ -23,7 +23,7 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using KoreVault.Master.Extensions;
+// using KoreVault.Master.Extensions; // TODO: Fix KoreVault.Module protobuf generation
 using System.Net;
 using System.Net.Http;
 using System.Linq;
@@ -155,7 +155,7 @@ builder.Services.AddHttpClient("SwiftGpi", client =>
 
 builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
-builder.Services.AddKoreVaultMasterServices();
+// builder.Services.AddKoreVaultMasterServices(); // TODO: Fix KoreVault.Module protobuf generation
 
 var hc = builder.Services.AddHealthChecks()
     .AddCheck<KoreNetHealthCheck>("korenet");
@@ -193,7 +193,7 @@ builder.Services.AddSingleton<IKoreChainClient>(sp =>
     return new KoreChainHttpClient(http, opts);
 });
 
-builder.Services.AddKoreVaultMasterServices();
+// builder.Services.AddKoreVaultMasterServices(); // TODO: Fix KoreVault.Module protobuf generation
 builder.Services.AddUllServices(builder.Configuration);
 
 builder.Services.AddControllers();
