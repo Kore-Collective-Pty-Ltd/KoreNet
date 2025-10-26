@@ -1,0 +1,34 @@
+{
+  "transfer_id": "1b4c8c9b-169e-42a9-9cf6-afe74db86652",
+  "idempotency_key": "KORE-SOHAR-TO-CORE-20251025213536",
+  "timestamp": "2025-10-25T21:35:42.757155+00:00Z",
+  "source": {
+    "vault_id": "sohar-bank-oman-reserve-vault",
+    "bank": "Sohar Bank Oman",
+    "type": "reserve_vault"
+  },
+  "destination": {
+    "type": "bitcoin_core_wallet",
+    "address": "bc1qsmeaxecyfhg07rqseaf764vrtn63uzu6gsmck5",
+    "pod": "bitcoin-supersonic-0",
+    "namespace": "bitcoin-supersonic"
+  },
+  "amount_btc": 2500.0,
+  "operator": "bryan@korechain.cloud",
+  "authentication": {
+    "superadmin_jwt": true,
+    "lick_signature": true,
+    "bryan_signature": true,
+    "zero_trust_compliant": true
+  },
+  "withdrawal_result": {
+    "success": false,
+    "error": "All endpoints failed - authentication or endpoint issue",
+    "amount_btc": 2500.0,
+    "vault_id": "sohar-bank-oman-reserve-vault"
+  },
+  "verification_result": {
+    "success": false,
+    "error": "error code: -28\nerror message:\nLoading block index\u2026\ncommand terminated with exit code 28"
+  }
+}
