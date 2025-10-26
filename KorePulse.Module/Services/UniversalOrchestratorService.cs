@@ -486,7 +486,7 @@ public class UniversalOrchestratorService : IUniversalOrchestratorService
         if (!string.IsNullOrEmpty(request.EntityId))
         {
             validation.KoreID = request.EntityId;
-            validation.IsValid = await _koreIdService.ValidateKoreIDAsync(request.EntityId);
+            // validation.IsValid = await _koreIdService.ValidateKoreIDAsync(request.EntityId); // KoreID service not available in KorePulse
         }
 
         return validation;
@@ -499,7 +499,7 @@ public class UniversalOrchestratorService : IUniversalOrchestratorService
         switch (request.WorkflowType.ToLower())
         {
             case "identity_validation":
-                results["koreid"] = await _koreIdService.ValidateKoreIDAsync(request.EntityId);
+                // results["koreid"] = await _koreIdService.ValidateKoreIDAsync(request.EntityId); // KoreID service not available in KorePulse
                 results["pulse"] = await ValidateWithKorePulseAsync(request.EntityId, request.EntityType);
                 break;
 
