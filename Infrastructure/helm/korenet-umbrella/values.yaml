@@ -207,6 +207,19 @@ azureaifoundry:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/azureaifoundry
+    tag: "7.7.7"
+itt-dashboard:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/korenet/itt-dashboard
+    tag: "7.7.7"
+orchestration:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/orchestration
+    tag: "7.7.7"
     tag: 7.7.7
 enterprise-orchestration:
   enabled: true
