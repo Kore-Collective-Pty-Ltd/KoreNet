@@ -728,7 +728,7 @@ namespace KoreNet.API.Controllers
 
                 var isSuperadmin = User.IsInRole("superadmin") || 
                                    User.HasClaim("role", "superadmin") ||
-                                   User.HasClaim("roles", c => c.Contains("superadmin"));
+                                   User.Claims.Any(c => c.Type == "roles" && c.Value.Contains("superadmin"));
 
                 if (request.Amount >= 50000000m && !isSuperadmin)
                 {
