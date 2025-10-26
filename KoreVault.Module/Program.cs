@@ -1,5 +1,6 @@
 using KoreVault.Module.Services;
 using Common.Fabric;
+using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +16,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Add module services
-builder.Services.AddScoped<IKoreVaultService, KoreVaultService>();
+builder.Services.AddScoped<IKoreVaultService, KoreVaultAppService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()

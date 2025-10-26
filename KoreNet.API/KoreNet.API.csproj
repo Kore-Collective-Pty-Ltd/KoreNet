@@ -57,6 +57,7 @@
     <ProjectReference Include="../KoreVault.Master/KoreVault.Master.csproj" />
     <ProjectReference Include="../KoreSettlement.Module/KoreSettlement.Module.csproj" />
     <ProjectReference Include="../Stablecoin.Module/Stablecoin.Module.csproj" />
+    <ProjectReference Include="../KoreChain.Validators/KoreChain.Validators.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.9">
