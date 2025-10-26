@@ -513,3 +513,14 @@ namespace Common.Fabric.Services
         public DateTime LastChecked { get; set; }
     }
 }
+
+        public async Task BroadcastOperationAsync(string operation, Dictionary<string, object> parameters)
+        {
+            _logger.LogInformation($"Broadcasting operation: {operation}");
+            await _auditTrail.LogAsync("OperationBroadcast", new
+            {
+                operation,
+                parameters,
+                timestamp = DateTime.UtcNow
+            });
+        }
