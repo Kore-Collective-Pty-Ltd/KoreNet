@@ -19,6 +19,7 @@ namespace Common.Fabric.Services
         Task<ComplianceVisibilityData> GetComplianceVisibilityAsync(CancellationToken ct = default);
         Task<TransactionFlowData> TraceTransactionFlowAsync(string transactionId, CancellationToken ct = default);
         Task<SystemHealthData> GetSystemHealthAsync(CancellationToken ct = default);
+        Task BroadcastOperationAsync(string operation, Dictionary<string, object> parameters);
     }
 
     public class UniversalVisibilityService : IUniversalVisibilityService
