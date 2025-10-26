@@ -2236,7 +2236,7 @@
           "Google.Protobuf": "[3.*, )",
           "Grpc.AspNetCore": "(, )",
           "Microsoft.Extensions.Configuration": "[9.0.9, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "(, )"
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[9.0.4, )"
         }
       }
     }
