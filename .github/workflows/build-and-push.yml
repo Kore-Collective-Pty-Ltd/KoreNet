@@ -37,6 +37,9 @@ jobs:
   build-push-deploy:
     needs: discover-and-set-matrix
     runs-on: ubuntu-latest
+    env:
+      IMAGE_TAG: "7.7.7"
+      DEPLOY_TO_AKS: ${{ github.ref == 'refs/heads/main' }}
     strategy:
       matrix:
         service: ${{ fromJSON(needs.discover-and-set-matrix.outputs.matrix_json) }}
@@ -121,12 +124,10 @@ jobs:
           dotnet-version: '9.0.x'
 
       - name: Azure Login
-        if: steps.docs-check.outputs.skip_build == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
         uses: azure/login@v2
         with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
 
       - name: Login to Azure Container Registry
         if: steps.docs-check.outputs.skip_build == 'false'
@@ -137,17 +138,16 @@ jobs:
           password: ${{ secrets.ACR_PASSWORD }}
 
       - name: Set container version
-        if: steps.docs-check.outputs.skip_build == 'false'
         id: chart-version
         run: |
-          VERSION="7.7.7"
+          VERSION="${{ env.IMAGE_TAG }}"
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
       - name: Build Docker Image
         if: steps.docs-check.outputs.skip_build == 'false'
         run: |
           SERVICE=${{ matrix.service }}
-          VERSION=${{ steps.chart-version.outputs.version }}
+          VERSION=${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}
 
           # Map service names to actual source directories with Dockerfiles
           # For services that need multi-project access, set DOCKERFILE_PATH separately
@@ -361,7 +361,7 @@ jobs:
           set -euo pipefail
           curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin || true
           curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin || true
-          IMAGE="${{ env.REGISTRY }}/korenet/${{ matrix.service }}:${{ steps.chart-version.outputs.version }}"
+          IMAGE="${{ env.REGISTRY }}/korenet/${{ matrix.service }}:${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}"
           if command -v syft >/dev/null 2>&1; then
             syft packages "$IMAGE" -o spdx-json > "sbom-${{ matrix.service }}.spdx.json" || true
           fi
@@ -374,7 +374,7 @@ jobs:
         run: |
           STATUS="${{ job.status }}"
           SVC="${{ matrix.service }}"
-          VER="${{ steps.chart-version.outputs.version }}"
+          VER="${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}"
           REF="${GITHUB_REF}"
           curl -X POST -H 'Content-type: application/json' \
             --data "{\"text\":\"build-push-deploy: ${STATUS} for ${SVC} version ${VER} on ${REF}\"}" \
@@ -389,22 +389,22 @@ jobs:
             vuln-${{ matrix.service }}.json
 
       - name: Setup kubectl
-        if: steps.docs-check.outputs.skip_build == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
         uses: azure/setup-kubectl@v3
 
       - name: Set up Helm
-        if: steps.docs-check.outputs.skip_build == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
         uses: azure/setup-helm@v3
         with:
           version: '3.12.0'
 
       - name: Get AKS credentials
-        if: steps.docs-check.outputs.skip_build == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
         run: |
           az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
 
       - name: Check chart type and skip library charts
-        if: steps.docs-check.outputs.skip_build == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
         id: chart-check
         run: |
           RELEASE=${{ matrix.service }}
@@ -427,7 +427,7 @@ jobs:
           fi
 
       - name: Clean up existing resources
-        if: steps.docs-check.outputs.skip_build == 'false' && steps.chart-check.outputs.skip_deployment == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true' && steps.chart-check.outputs.skip_deployment == 'false'
         run: |
           NAMESPACE=korenet
           RELEASE=${{ matrix.service }}
@@ -451,7 +451,7 @@ jobs:
           kubectl get ingress --namespace $NAMESPACE | grep $RELEASE || echo "No conflicting ingress found"
 
       - name: Build Helm Dependencies
-        if: steps.docs-check.outputs.skip_build == 'false' && steps.chart-check.outputs.skip_deployment == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true' && steps.chart-check.outputs.skip_deployment == 'false'
         run: |
           NAMESPACE=korenet
           RELEASE=${{ matrix.service }}
@@ -472,7 +472,7 @@ jobs:
           fi
 
       - name: Helm Upgrade/Install
-        if: steps.docs-check.outputs.skip_build == 'false' && steps.chart-check.outputs.skip_deployment == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true' && steps.chart-check.outputs.skip_deployment == 'false'
         run: |
           NAMESPACE=korenet
           RELEASE=${{ matrix.service }}
@@ -482,9 +482,10 @@ jobs:
             echo "Deploying $RELEASE with Helm chart from $CHART_DIR"
             
             # Check if container image exists for services that need it
+            VERSION="${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}"
             if [[ "$RELEASE" =~ ^(korenet-api|fabric-data|bitcoin-service|cryptohost-service|korepulse|koreid|korevalues|stripehook|koredoctor|stablecoin|lick|mesh|atomicswap|bitcoin-node|charts|common-fabric|compliance|controlcenter|docs|flashloan|flashmint|governance|isdo|keymanager|korebridge|korehq|koreledger|korenow|koreoracle|korerouter|koretunnel|korevault-master|paylockx-monitor|quest|security|smartcontract|treasury|unify)$ ]]; then
               echo "Verifying container image exists for $RELEASE"
-              if ! docker manifest inspect ${{ env.REGISTRY }}/korenet/$RELEASE:${{ steps.chart-version.outputs.version }} > /dev/null 2>&1; then
+              if ! docker manifest inspect ${{ env.REGISTRY }}/korenet/$RELEASE:$VERSION > /dev/null 2>&1; then
                 echo "Warning: Container image not found for $RELEASE, but proceeding with Helm deployment"
               fi
             fi
@@ -495,7 +496,7 @@ jobs:
               --create-namespace \
               --values $CHART_DIR/values.yaml \
               --set image.repository=${{ env.REGISTRY }}/korenet/$RELEASE \
-              --set image.tag=${{ steps.chart-version.outputs.version }} \
+              --set image.tag=$VERSION \
               --timeout 20m \
               --wait \
               --atomic \
