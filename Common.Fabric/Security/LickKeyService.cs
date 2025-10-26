@@ -18,6 +18,12 @@ namespace Common.Fabric.Security
 
         public async Task<string> GetLickKeyAsync(string signerId, CancellationToken ct = default)
         {
+            var envKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
+            if (!string.IsNullOrEmpty(envKey))
+            {
+                return envKey;
+            }
+
             try
             {
                 var secretName = $"LICK-KEY-{signerId}".Replace("_", "-").ToUpper();
