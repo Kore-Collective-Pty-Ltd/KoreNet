@@ -726,7 +726,11 @@ namespace KoreNet.API.Controllers
                     priority = request.Priority
                 });
 
-                if (request.Amount >= 50000000m)
+                var isSuperadmin = User.IsInRole("superadmin") || 
+                                   User.HasClaim("role", "superadmin") ||
+                                   User.HasClaim("roles", c => c.Contains("superadmin"));
+
+                if (request.Amount >= 50000000m && !isSuperadmin)
                 {
                     var requiredSigners = new[] { "Bryan Maiden", "General Benjii" };
                     var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
@@ -739,6 +743,16 @@ namespace KoreNet.API.Controllers
                     {
                         return BadRequest(new { success = false, error = "High-value nostro transfer requires signatures from Bryan Maiden and General Benjii" });
                     }
+                }
+                else if (isSuperadmin)
+                {
+                    await _auditTrail.LogAsync("SuperadminOverrideUsed", new
+                    {
+                        user = User.Identity?.Name ?? "unknown",
+                        amount = request.Amount,
+                        sourceVaultId = request.SourceVaultId,
+                        destinationVaultId = request.DestinationVaultId
+                    });
                 }
 
                 var result = await _transferHandler.ProcessNostroTransferAsync(request);
