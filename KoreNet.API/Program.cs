@@ -916,11 +916,11 @@ app.Use(async (context, next) =>
 
 app.UseHttpMetrics();
 
-app.UseWhen(
-    context => !context.Request.Path.StartsWithSegments("/health") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/treasury"),
-    builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
-);
+// app.UseWhen(
+//     context => !context.Request.Path.StartsWithSegments("/health") &&
+//                !context.Request.Path.StartsWithSegments("/api/v1/treasury"),
+//     builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
+// );
 
 app.UseAuthentication();
 app.UseAuthorization();
