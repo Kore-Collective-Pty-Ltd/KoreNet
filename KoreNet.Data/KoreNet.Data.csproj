@@ -4,14 +4,13 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Grpc.Net.Client" Version="2.71.0" />
-    <PackageReference Include="Google.Protobuf" Version="3.28.3" />
+    <PackageReference Include="Google.Protobuf" Version="3.*" />
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.0.9" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.9" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
+    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj">
+      <Aliases>FabricDataProtos</Aliases>
+    </ProjectReference>
   </ItemGroup>
 </Project>
