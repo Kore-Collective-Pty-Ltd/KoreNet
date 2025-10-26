@@ -60,6 +60,8 @@ namespace Common.Fabric
             services.AddScoped<IAzureEventGridService, AzureEventGridService>();
             services.AddScoped<ISignalRService, SignalRService>();
             services.AddScoped<INvidiaAIFoundryService, NvidiaAIFoundryService>();
+            
+            services.AddScoped<IOmniversalIntegrationService, OmniversalIntegrationService>();
 
             // services.AddScoped<LickAuthenticationService>();
 
