@@ -313,6 +313,17 @@ namespace Common.Fabric.Services
             }
         }
 
+        public async Task BroadcastOperationAsync(string operation, Dictionary<string, object> parameters)
+        {
+            _logger.LogInformation($"Broadcasting operation: {operation}");
+            await _auditTrail.LogAsync("OperationBroadcast", new
+            {
+                operation,
+                parameters,
+                timestamp = DateTime.UtcNow
+            });
+        }
+
         private async Task<EscrowMetrics> GetEscrowMetricsAsync(CancellationToken ct)
         {
             await Task.Delay(50, ct);
@@ -513,14 +524,3 @@ namespace Common.Fabric.Services
         public DateTime LastChecked { get; set; }
     }
 }
-
-        public async Task BroadcastOperationAsync(string operation, Dictionary<string, object> parameters)
-        {
-            _logger.LogInformation($"Broadcasting operation: {operation}");
-            await _auditTrail.LogAsync("OperationBroadcast", new
-            {
-                operation,
-                parameters,
-                timestamp = DateTime.UtcNow
-            });
-        }
