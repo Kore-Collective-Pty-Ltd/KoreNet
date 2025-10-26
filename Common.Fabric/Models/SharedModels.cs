@@ -158,6 +158,7 @@ namespace Common.Fabric.Models
         public DateTime RequestedAt { get; set; }
         public DateTime CompletedAt { get; set; }
         public string Status { get; set; } = string.Empty;
+        public bool Success { get; set; }
         public int TotalModules { get; set; }
         public int SuccessfulModules { get; set; }
         public int FailedModules { get; set; }
