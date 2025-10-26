@@ -1,4 +1,5 @@
 using Grpc.Core;
+using KoreVault.Module;
 
 namespace KoreVault.Module.Services;
 
