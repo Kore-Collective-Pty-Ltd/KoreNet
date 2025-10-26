@@ -4,7 +4,15 @@ using Common.Fabric.Models;
 
 namespace Common.Fabric.Services;
 
-public class UniversalAIOrchestrationService
+public interface IUniversalAIOrchestrationService
+{
+    Task<AIOrchestrationResult> OrchestrateAsync(AIOrchestrationRequest request);
+    Task<AIOrchestrationResult> OrchestrateAsync(string operation, Dictionary<string, object> parameters);
+    Task<CrossModuleIntegrationResult> IntegrateCrossModuleAsync(CrossModuleIntegrationRequest request);
+    Task<MilitaryGradeValidationResult> ValidateMilitaryGradeAsync(MilitaryGradeValidationRequest request);
+}
+
+public class UniversalAIOrchestrationService : IUniversalAIOrchestrationService
 {
     private readonly ILogger<UniversalAIOrchestrationService> _logger;
     private readonly KoreIdService _koreIdService;
@@ -64,6 +72,50 @@ public class UniversalAIOrchestrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, $"[UNIVERSAL-AI-ORCHESTRATION] Failed orchestration {orchestrationId}");
+            result.Status = "failed";
+            result.ErrorMessage = ex.Message;
+            result.CompletedAt = DateTime.UtcNow;
+            return result;
+        }
+    }
+
+    public async Task<AIOrchestrationResult> OrchestrateAsync(string operation, Dictionary<string, object> parameters)
+    {
+        var orchestrationId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+        _logger.LogInformation($"[UNIVERSAL-AI-ORCHESTRATION] Starting operation orchestration {orchestrationId} for operation: {operation}");
+
+        var result = new AIOrchestrationResult
+        {
+            OrchestrationId = orchestrationId,
+            RequestedAt = DateTime.UtcNow,
+            Status = "processing",
+            ModuleResults = new Dictionary<string, ModuleOrchestrationResult>()
+        };
+
+        try
+        {
+            var request = new AIOrchestrationRequest
+            {
+                TargetModules = new List<string> { operation },
+                Parameters = parameters
+            };
+
+            var moduleResult = await OrchestrateModuleAsync(operation, request, orchestrationId);
+            result.ModuleResults[operation] = moduleResult;
+
+            result.CompletedAt = DateTime.UtcNow;
+            result.Status = moduleResult.Success ? "completed" : "failed";
+            result.TotalModules = 1;
+            result.SuccessfulModules = moduleResult.Success ? 1 : 0;
+            result.FailedModules = moduleResult.Success ? 0 : 1;
+
+            _logger.LogInformation($"[UNIVERSAL-AI-ORCHESTRATION] Completed operation {orchestrationId}: {result.Status}");
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"[UNIVERSAL-AI-ORCHESTRATION] Failed operation orchestration {orchestrationId}");
             result.Status = "failed";
             result.ErrorMessage = ex.Message;
             result.CompletedAt = DateTime.UtcNow;
