@@ -12,7 +12,7 @@ namespace KoreNet.API.Services
         Task<ComplianceValidationResult> ValidateComplianceAsync(string jurisdiction, dynamic data);
         Task<AuditResult> PerformAuditAsync(string auditScope);
         Task<RegulatoryReport> GenerateRegulatoryReportAsync(string reportType);
-        Task<ValidationResult> ValidateTransactionAsync(dynamic transaction);
+        Task<Models.ValidationResult> ValidateTransactionAsync(dynamic transaction);
         Task<KYCValidationResult> ValidateKYCAsync(string entityId);
         Task<AMLScreeningResult> PerformAMLScreeningAsync(string entityId);
     }
@@ -151,11 +151,11 @@ namespace KoreNet.API.Services
             return await Task.FromResult(report);
         }
 
-        public async Task<ValidationResult> ValidateTransactionAsync(dynamic transaction)
+        public async Task<Models.ValidationResult> ValidateTransactionAsync(dynamic transaction)
         {
             _logger.LogDebug("Validating transaction");
 
-            var result = new ValidationResult
+            var result = new Models.ValidationResult
             {
                 IsValid = true,
                 ValidationId = $"VAL-{DateTime.UtcNow:yyyyMMddHHmmss}",
