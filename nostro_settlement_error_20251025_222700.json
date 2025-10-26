@@ -1,0 +1,8 @@
+{
+  "success": false,
+  "status_code": 403,
+  "error": "Access denied by Zero-Trust policy",
+  "kore_id": "KORE-TXN-21b67e7f-23E15C7F",
+  "uetr": "9030c0ec-0854-4617-873f-3f9a78a541e5",
+  "timestamp": "2025-10-25T22:27:00.735918+00:00"
+}
