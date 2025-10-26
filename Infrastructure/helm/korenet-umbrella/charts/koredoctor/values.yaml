@@ -7,9 +7,12 @@ replicaCount: 2
 
 service:
   type: ClusterIP
-  port: 80
-  grpcPort: 50051
-  signalrPort: 8080
+  http:
+    port: 80
+  grpc:
+    port: 50051
+  signalr:
+    port: 8080
 
 ingress:
   enabled: true
