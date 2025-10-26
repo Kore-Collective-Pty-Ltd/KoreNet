@@ -40,3 +40,16 @@ namespace Common.Fabric.Services
         }
     }
 }
+
+        public async Task MonitorOperationAsync(string operation, Dictionary<string, object> parameters)
+        {
+            _logger.LogInformation($"Monitoring operation: {operation}");
+            
+            await _auditTrail.LogAsync("SentinelOperationMonitoring", new
+            {
+                operation,
+                parameters,
+                timestamp = DateTime.UtcNow,
+                status = "monitoring"
+            });
+        }
