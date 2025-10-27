@@ -32,6 +32,7 @@ namespace KoreNet.API.Services
     {
         public bool Success { get; set; }
         public string TransactionId { get; set; } = string.Empty;
+        public string TxHash { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
         public string ErrorMessage { get; set; } = string.Empty;
         public string ErrorDetails { get; set; } = string.Empty;

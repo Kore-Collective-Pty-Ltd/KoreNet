@@ -13,17 +13,20 @@ public class ISO20022BridgeController : ControllerBase
     private readonly IISO20022MappingService _mappingService;
     private readonly IDualLayerValidatorService _validatorService;
     private readonly IBridgeRelayService _bridgeRelayService;
+    private readonly IISO20022OrchestrationService _orchestrationService;
 
     public ISO20022BridgeController(
         ILogger<ISO20022BridgeController> logger,
         IISO20022MappingService mappingService,
         IDualLayerValidatorService validatorService,
-        IBridgeRelayService bridgeRelayService)
+        IBridgeRelayService bridgeRelayService,
+        IISO20022OrchestrationService orchestrationService)
     {
         _logger = logger;
         _mappingService = mappingService;
         _validatorService = validatorService;
         _bridgeRelayService = bridgeRelayService;
+        _orchestrationService = orchestrationService;
     }
 
     [HttpPost("map-json-to-iso")]
@@ -299,6 +302,42 @@ public class ISO20022BridgeController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error generating audit hash");
+            return StatusCode(500, new { error = ex.Message });
+        }
+    }
+
+    [HttpPost("orchestrate-payment")]
+    public async Task<IActionResult> OrchestratePayment([FromBody] ISO20022OrchestrationRequest request)
+    {
+        try
+        {
+            _logger.LogInformation("Orchestrating ISO 20022 payment - TXID: {Txid}, UETR: {Uetr}", 
+                request.BitcoinTxId, request.Uetr);
+
+            var result = await _orchestrationService.OrchestrateISO20022PaymentAsync(request);
+
+            return Ok(new
+            {
+                success = result.Success,
+                orchestrationId = result.OrchestrationId,
+                bitcoinTxId = result.BitcoinTxId,
+                uetr = result.Uetr,
+                iso20022Message = result.ISO20022Message,
+                messageType = result.MessageType,
+                validationState = result.ValidationState,
+                bitcoinValidation = result.BitcoinValidation,
+                swiftValidation = result.SwiftValidation,
+                proofHash = result.ProofHash,
+                auditHash = result.AuditHash,
+                processingTimeMs = result.ProcessingTimeMs,
+                timestamp = result.Timestamp,
+                orchestratorInvoked = result.OrchestratorInvoked,
+                errorMessage = result.ErrorMessage
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error orchestrating payment");
             return StatusCode(500, new { error = ex.Message });
         }
     }
