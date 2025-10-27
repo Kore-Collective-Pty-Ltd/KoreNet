@@ -126,7 +126,7 @@ spec:
       labels:
         app: universal-validator
     spec:
-      serviceAccountName: Korenet-deploy
+      serviceAccountName: korenet-deploy
       containers:
       - name: validator
         image: korenetsacr.azurecr.io/universal-validator:7.7.7
