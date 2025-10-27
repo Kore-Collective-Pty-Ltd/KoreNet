@@ -32,8 +32,10 @@ securityContext:
 
 service:
   type: ClusterIP
-  port: 5002
-  targetPort: 8081
+  http:
+    port: 5002
+  grpc:
+    port: 50051
 
 ingress:
   enabled: true
