@@ -25,6 +25,14 @@ global:
   domains:
     sahara: sahara.korenet.cloud
     rrr: rrr.korenet.cloud
+  messageBus:
+    host: rabbitmq.default.svc.cluster.local
+    port: 5672
+    username: korenet
+    password: korenet-rabbitmq-password-2024
+  redis:
+    host: redis-master.default.svc.cluster.local
+    port: 6379
   serviceNamespaces:
     fabricData: default
     korenetApi: default
