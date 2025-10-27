@@ -3,6 +3,25 @@ global:
   version: 7.7.7
   namespace: korenet
   tlsSecret: korenetcloud
+  database:
+    host: postgres.default.svc.cluster.local
+    port: 5432
+    name: korenet
+    username: korenet
+  security:
+    jwtSecret: korenet-JWT-Secret-Key-2024-Production-Grade
+    encryptionKey: S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=
+  paylockx:
+    apiKey: your-paylockx-api-key
+  azure:
+    vaultUri: https://koreconfigsa.vault.azure.net
+    managedHSMUri: https://korenet-managed-hsm.azure.net
+    managedIdentityClientId: ""
+  korevault:
+    jwtSecret: KoreVault-JWT-Secret-Key-2024-Production
+    hmacKey: KoreVault-HMAC-Key-2024-Production
+  blockchain:
+    ovexJwtToken: default-ovex-token
   serviceNamespaces:
     fabricData: default
     korenetApi: default
