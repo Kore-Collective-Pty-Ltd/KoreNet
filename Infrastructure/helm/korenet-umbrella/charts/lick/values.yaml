@@ -56,3 +56,29 @@ serviceAccount:
   create: true
   automount: true
   name: ''
+autoRecovery:
+  enabled: true
+  schedule: "*/15 * * * *"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  backoffLimit: 3
+  image:
+    repository: korenetsacr.azurecr.io/lick-autofix
+    tag: 7.7.7
+    pullPolicy: Always
+  postgres:
+    host: postgres.korenet.svc
+    port: "5432"
+    database: lickdb
+    secretName: postgres-credentials
+  redis:
+    host: redis.korenet.svc
+    port: "6379"
+    secretName: redis-credentials
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
