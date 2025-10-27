@@ -16,7 +16,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Add module services
-builder.Services.AddScoped<INvidiaAIFoundry.IntegrationService, NvidiaAIFoundry.IntegrationService>();
+builder.Services.AddScoped<INvidiaAIFoundryIntegrationService, NvidiaAIFoundryIntegrationService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
