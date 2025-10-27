@@ -184,6 +184,67 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("cards/update-3ds-phone")]
+        [AllowAnonymous]
+        public async Task<IActionResult> UpdateTymeCard3DSPhone([FromBody] Update3DSPhoneRequest request)
+        {
+            try
+            {
+                var cardId = await _morrisonHandler.FindTymeCardByPanAsync(request.Last4Digits);
+                var success = await _morrisonHandler.UpdateTymeCard3DSPhoneAsync(request.CardNumber, request.PhoneNumber);
+                
+                if (success)
+                {
+                    return Ok(new
+                    {
+                        cardId,
+                        last4 = request.Last4Digits,
+                        phoneNumber = request.PhoneNumber,
+                        status = "updated",
+                        provider = "TymeBank",
+                        module = "Morrison",
+                        updatedAt = DateTime.UtcNow,
+                        message = "3D Secure phone number updated successfully"
+                    });
+                }
+                else
+                {
+                    return BadRequest(new { error = "Failed to update 3D Secure phone number", module = "Morrison" });
+                }
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message, module = "Morrison" });
+            }
+        }
+
+        [HttpPost("cards/{cardId}/resync")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ResyncTymeCard(string cardId, [FromBody] ResyncCardRequest request)
+        {
+            try
+            {
+                var syncResult = await _morrisonHandler.SyncTymeCardAsync(cardId, request.VaultId);
+                var initResult = await _morrisonHandler.InitializeTymeCardAsync(cardId, request.VaultId);
+
+                return Ok(new
+                {
+                    cardId,
+                    vaultId = request.VaultId,
+                    synchronized = syncResult,
+                    initialized = initResult,
+                    status = "resynced",
+                    provider = "TymeBank",
+                    module = "Morrison",
+                    resyncedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message, module = "Morrison" });
+            }
+        }
+
         [HttpGet("test")]
         [AllowAnonymous]
         public IActionResult TestMorrisonModule()
@@ -225,5 +286,17 @@ namespace KoreNet.API.Controllers
         public string CVV { get; set; } = string.Empty;
         public string CardholderName { get; set; } = string.Empty;
         public string SavingsAccount { get; set; } = string.Empty;
+    }
+
+    public class Update3DSPhoneRequest
+    {
+        public string CardNumber { get; set; } = string.Empty;
+        public string Last4Digits { get; set; } = string.Empty;
+        public string PhoneNumber { get; set; } = string.Empty;
+    }
+
+    public class ResyncCardRequest
+    {
+        public Guid VaultId { get; set; }
     }
 }
