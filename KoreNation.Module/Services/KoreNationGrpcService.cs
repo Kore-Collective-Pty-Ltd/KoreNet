@@ -1,4 +1,5 @@
 using Grpc.Core;
+using KoreNation.Module;
 
 namespace KoreNation.Module.Services;
 
