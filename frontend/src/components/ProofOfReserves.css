@@ -570,6 +570,231 @@
   box-shadow: 0 8px 24px rgba(0, 212, 255, 0.4);
 }
 
+/* Bunker & Crypto Highlight Section */
+.bunker-crypto-highlight {
+  background: linear-gradient(135deg, #1a2f1a 0%, #0f1a0f 100%);
+  border: 2px solid #00ff88;
+  border-radius: 12px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 8px 32px rgba(0, 255, 136, 0.3);
+}
+
+.bunker-crypto-highlight h2 {
+  color: #00ff88;
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+  text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+}
+
+.crypto-summary {
+  margin-bottom: 2rem;
+}
+
+.crypto-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.crypto-stat-card {
+  background: rgba(0, 255, 136, 0.1);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  border-radius: 8px;
+  padding: 1.5rem;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.crypto-stat-card:hover {
+  background: rgba(0, 255, 136, 0.15);
+  border-color: #00ff88;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 255, 136, 0.3);
+}
+
+.crypto-stat-card.grand {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, rgba(0, 255, 136, 0.2) 0%, rgba(0, 212, 255, 0.2) 100%);
+  border: 2px solid #00ff88;
+}
+
+.stat-label {
+  color: #a0a0a0;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.stat-value {
+  color: #00ff88;
+  font-size: 1.8rem;
+  font-weight: bold;
+  text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+}
+
+.crypto-stat-card.grand .stat-value {
+  font-size: 2.2rem;
+  background: linear-gradient(135deg, #00ff88 0%, #00d4ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.bunker-vaults-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 1.5rem;
+}
+
+.bunker-vault-card {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  border-radius: 8px;
+  padding: 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.bunker-vault-card:hover {
+  border-color: #00ff88;
+  box-shadow: 0 4px 20px rgba(0, 255, 136, 0.3);
+  transform: translateY(-2px);
+}
+
+.bunker-vault-card .vault-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+}
+
+.bunker-vault-card .vault-header h3 {
+  color: #ffffff;
+  font-size: 1.2rem;
+  margin: 0;
+  flex: 1;
+}
+
+.vault-type-badge {
+  background: rgba(0, 255, 136, 0.2);
+  color: #00ff88;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.vault-type-badge.bunker_reserve {
+  background: rgba(255, 136, 0, 0.2);
+  color: #ff8800;
+}
+
+.vault-type-badge.master_crypto_wallet {
+  background: rgba(0, 212, 255, 0.2);
+  color: #00d4ff;
+}
+
+.vault-type-badge.institutional_crypto {
+  background: rgba(136, 0, 255, 0.2);
+  color: #8800ff;
+}
+
+.vault-type-badge.stablecoin_reserve {
+  background: rgba(0, 255, 0, 0.2);
+  color: #00ff00;
+}
+
+.vault-type-badge.sovereign_crypto_reserve {
+  background: rgba(255, 215, 0, 0.2);
+  color: #ffd700;
+}
+
+.bunker-vault-card .vault-body {
+  margin-bottom: 1rem;
+}
+
+.vault-balance-large {
+  color: #00ff88;
+  font-size: 1.8rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+  text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+}
+
+.vault-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #a0a0a0;
+  font-size: 0.9rem;
+}
+
+.meta-row .label {
+  color: #707070;
+  font-weight: 500;
+}
+
+.meta-row span:last-child {
+  color: #ffffff;
+  text-align: right;
+}
+
+.bunker-vault-card .vault-footer {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(0, 255, 136, 0.2);
+}
+
+.verify-btn-small,
+.details-btn-small {
+  flex: 1;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  border: none;
+}
+
+.verify-btn-small {
+  background: linear-gradient(135deg, #00ff88 0%, #00d4ff 100%);
+  color: #000000;
+}
+
+.verify-btn-small:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 255, 136, 0.4);
+}
+
+.details-btn-small {
+  background: rgba(0, 255, 136, 0.1);
+  color: #00ff88;
+  border: 1px solid rgba(0, 255, 136, 0.3);
+}
+
+.details-btn-small:hover {
+  background: rgba(0, 255, 136, 0.2);
+  border-color: #00ff88;
+}
+
 @media (max-width: 768px) {
   .proof-of-reserves-container {
     padding: 1rem;
