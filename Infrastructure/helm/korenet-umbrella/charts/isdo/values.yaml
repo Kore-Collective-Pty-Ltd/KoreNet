@@ -21,8 +21,9 @@ securityContext:
   runAsUser: 1000
 service:
   type: ClusterIP
-  port: 80
-  targetPort: 8081
+  http:
+    port: 80
+    targetPort: 80
 env:
 - name: ASPNETCORE_ENVIRONMENT
   value: Production
@@ -107,6 +108,11 @@ ingress:
   - secretName: korenet-api-tls
     hosts:
     - isdo.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "isdo.fullname" . }}'
+      port:
+        number: 8080
 metrics:
   enabled: true
   port: 9090

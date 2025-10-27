@@ -37,7 +37,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<KoreSettlementGrpcService>();
+// app.MapGrpcService<KoreSettlementGrpcService>(); // Removed - using enhanced proto service
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreSettlement", version = "7.7.7" }));
 

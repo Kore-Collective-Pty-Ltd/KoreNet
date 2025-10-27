@@ -1,13 +1,13 @@
-{{/*
+{/*
 Expand the name of the chart.
-*/}}
+*/}
 {{- define "korenet-api.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{/*
+{/*
 Create a default fully qualified app name.
-*/}}
+*/}
 {{- define "korenet-api.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
@@ -21,16 +21,16 @@ Create a default fully qualified app name.
 {{- end }}
 {{- end }}
 
-{{/*
+{/*
 Create chart name and version as used by the chart label.
-*/}}
+*/}
 {{- define "korenet-api.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{/*
+{/*
 Common labels
-*/}}
+*/}
 {{- define "korenet-api.labels" -}}
 helm.sh/chart: {{ include "korenet-api.chart" . }}
 {{ include "korenet-api.selectorLabels" . }}
@@ -40,17 +40,17 @@ app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{/*
+{/*
 Selector labels
-*/}}
+*/}
 {{- define "korenet-api.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "korenet-api.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{/*
+{/*
 Create the name of the service account to use
-*/}}
+*/}
 {{- define "korenet-api.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
 {{- default (include "korenet-api.fullname" .) .Values.serviceAccount.name }}

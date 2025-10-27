@@ -1,14 +1,13 @@
 replicaCount: 2
-
 image:
   repository: korenetsacr.azurecr.io/controlcenter-frontend
-  tag: "7.7.7"
+  tag: 7.7.7
   pullPolicy: Always
-
 service:
   type: ClusterIP
   port: 80
-
+  targetPort: 80
+  name: http
 resources:
   limits:
     cpu: 100m
