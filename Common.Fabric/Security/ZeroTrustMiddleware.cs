@@ -80,6 +80,18 @@ namespace Common.Fabric.Security
                 return true;
             }
 
+            var hasSuperadminCert = context.User?.Claims?.Any(c => 
+                c.Type == "role" && c.Value == "superadmin") ?? false;
+            if (hasSuperadminCert)
+            {
+                await _security.LogSecurityEventAsync(
+                    "ZeroTrust_Bypassed_SuperadminCert",
+                    $"RequestId: {requestId}, Superadmin client certificate bypass",
+                    SecurityLevel.Info
+                );
+                return true;
+            }
+
             var hasClientCertBypass = context.User?.Claims?.Any(c => 
                 c.Type == "zero_trust_bypass" && c.Value == "true") ?? false;
             if (hasClientCertBypass)
@@ -133,6 +145,13 @@ namespace Common.Fabric.Security
         {
             if (context.Request.Path.StartsWithSegments("/health") ||
                 context.Request.Path.StartsWithSegments("/metrics"))
+            {
+                return true;
+            }
+
+            var hasSuperadminCert = context.User?.Claims?.Any(c => 
+                c.Type == "role" && c.Value == "superadmin") ?? false;
+            if (hasSuperadminCert)
             {
                 return true;
             }
