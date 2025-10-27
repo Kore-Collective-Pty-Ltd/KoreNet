@@ -5276,6 +5276,108 @@ namespace KoreNet.API.Controllers
             public string Error { get; set; }
             public DateTime RegisteredAt { get; set; }
         }
+
+        [HttpPost("iban-transfer")]
+        [Authorize(Policy = "TransfersWrite")]
+        public async Task<IActionResult> IbanTransfer([FromBody] IbanTransferRequest request)
+        {
+            try
+            {
+                var ibanService = HttpContext.RequestServices.GetRequiredService<IIbanParcelService>();
+                
+                if (request.Amount >= 1000000m)
+                {
+                    var requiredSigners = new[] { "General Benjii", "BW Maiden", "settlement.executor@korenet.vip" };
+                    var hasAllSigners = requiredSigners.All(s => request.Signers.Contains(s));
+                    
+                    if (!hasAllSigners || !request.ApprovedExecution)
+                    {
+                        return BadRequest(new 
+                        { 
+                            success = false, 
+                            error = "Large IBAN transfers (≥1M) require approved execution with General Benjii, BW Maiden, and settlement.executor@korenet.vip signatures" 
+                        });
+                    }
+                }
+
+                var parcelResult = await ibanService.PrepareIbanParcelAsync(request);
+                
+                if (!parcelResult.Success)
+                {
+                    return BadRequest(new { success = false, error = parcelResult.Error });
+                }
+
+                var transferResult = await _transferHandler.ProcessIbanTransferAsync(request, parcelResult);
+
+                if (transferResult.Success)
+                {
+                    if (request.GenerateMt103)
+                    {
+                        var regen = await _pdfService.EnqueueRegenerationAsync(parcelResult.TransferId!);
+                        if (regen.enqueued)
+                        {
+                            _pdfQueue.Enqueue(parcelResult.TransferId!);
+                        }
+                    }
+
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = parcelResult.TransferId,
+                        uetr = parcelResult.Uetr,
+                        messageId = parcelResult.MessageId,
+                        instructionId = parcelResult.InstructionId,
+                        endToEndId = parcelResult.EndToEndId,
+                        status = parcelResult.Status,
+                        settlementRail = parcelResult.SettlementRail,
+                        estimatedSettlement = parcelResult.EstimatedSettlement,
+                        mt103Reference = parcelResult.Mt103Reference,
+                        pain001Reference = parcelResult.Pain001Reference,
+                        complianceChecks = parcelResult.ComplianceChecks,
+                        message = "IBAN transfer initiated successfully via S2S parcel"
+                    });
+                }
+
+                return BadRequest(new { success = false, error = transferResult.Error });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "IBAN transfer failed");
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("iban/validate")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ValidateIban([FromBody] IbanValidationRequest request)
+        {
+            try
+            {
+                var ibanService = HttpContext.RequestServices.GetRequiredService<IIbanParcelService>();
+                var result = await ibanService.ValidateIbanAsync(request.Iban);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("bic/validate")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ValidateBic([FromBody] BicValidationRequest request)
+        {
+            try
+            {
+                var ibanService = HttpContext.RequestServices.GetRequiredService<IIbanParcelService>();
+                var result = await ibanService.ValidateBicAsync(request.Bic);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
     }
 
     public class LiquidityBridgeCryptoTransferRequest

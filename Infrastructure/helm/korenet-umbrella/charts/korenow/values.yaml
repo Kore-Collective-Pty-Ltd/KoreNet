@@ -14,8 +14,9 @@ podSecurityContext: {}
 securityContext: {}
 service:
   type: ClusterIP
-  port: 80
-  targetPort: 8081
+  http:
+    port: 80
+    targetPort: 80
 ingress:
   enabled: true
   className: nginx
@@ -32,6 +33,11 @@ ingress:
   - secretName: korenet-api-tls
     hosts:
     - korenow.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "korenow.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 300m
