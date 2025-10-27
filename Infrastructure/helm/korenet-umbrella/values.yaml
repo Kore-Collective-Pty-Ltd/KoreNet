@@ -22,6 +22,9 @@ global:
     hmacKey: KoreVault-HMAC-Key-2024-Production
   blockchain:
     ovexJwtToken: default-ovex-token
+  domains:
+    sahara: sahara.korenet.cloud
+    rrr: rrr.korenet.cloud
   serviceNamespaces:
     fabricData: default
     korenetApi: default
@@ -280,3 +283,25 @@ saharaIngress:
     - secretName: korenetcloud
       hosts:
         - sahara.korenet.cloud
+
+globalmeshDashboard:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
+    tag: "7.7.7"
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+    hosts:
+      - host: globalmesh.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenetcloud
+        hosts:
+          - globalmesh.korenet.cloud
