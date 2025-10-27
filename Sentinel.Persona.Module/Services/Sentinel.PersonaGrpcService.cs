@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Sentinel.Persona.Module;
 
 namespace Sentinel.Persona.Module.Services;
 

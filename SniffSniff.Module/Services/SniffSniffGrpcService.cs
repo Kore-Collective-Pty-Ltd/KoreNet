@@ -1,4 +1,5 @@
 using Grpc.Core;
+using SniffSniff.Module;
 
 namespace SniffSniff.Module.Services;
 
