@@ -10,7 +10,7 @@ public class DevinAIIntegrationService : IDevinAIIntegrationService
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
 
-    public DevinAI.IntegrationService(
+    public DevinAIIntegrationService(
         ILogger<DevinAIIntegrationService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger)

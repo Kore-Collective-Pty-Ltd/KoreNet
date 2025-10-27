@@ -10,7 +10,7 @@ public class MicrosoftFabricIntegrationService : IMicrosoftFabricIntegrationServ
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
 
-    public MicrosoftFabric.IntegrationService(
+    public MicrosoftFabricIntegrationService(
         ILogger<MicrosoftFabricIntegrationService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger)

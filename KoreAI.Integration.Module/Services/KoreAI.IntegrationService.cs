@@ -10,7 +10,7 @@ public class KoreAIIntegrationService : IKoreAIIntegrationService
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
 
-    public KoreAI.IntegrationService(
+    public KoreAIIntegrationService(
         ILogger<KoreAIIntegrationService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger)

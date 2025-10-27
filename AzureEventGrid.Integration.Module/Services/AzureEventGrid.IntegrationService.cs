@@ -10,7 +10,7 @@ public class AzureEventGridIntegrationService : IAzureEventGridIntegrationServic
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
 
-    public AzureEventGrid.IntegrationService(
+    public AzureEventGridIntegrationService(
         ILogger<AzureEventGridIntegrationService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger)
