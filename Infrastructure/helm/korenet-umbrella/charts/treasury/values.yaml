@@ -25,7 +25,9 @@ securityContext:
     type: RuntimeDefault
 service:
   type: ClusterIP
-  port: 8080
+  http:
+    port: 8080
+    targetPort: 8080
 ingress:
   enabled: true
   className: nginx
@@ -43,6 +45,11 @@ ingress:
   - secretName: korenet-api-tls
     hosts:
     - koretreasury.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "treasury.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 500m
