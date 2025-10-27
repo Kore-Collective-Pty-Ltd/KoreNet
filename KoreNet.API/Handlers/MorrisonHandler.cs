@@ -25,6 +25,7 @@ namespace KoreNet.API.Handlers
         Task<bool> InitializeCapitecCardAsync(string cardId, string vaultId);
         Task<bool> UpdateTymeCard3DSPhoneAsync(string cardNumber, string phoneNumber);
         Task<string> FindTymeCardByPanAsync(string last4Digits);
+        Task<bool> LoadTymeCardAsync(string cardId, Guid vaultId, decimal amount, string currency);
     }
 
     public class MorrisonHandler : IMorrisonHandler
