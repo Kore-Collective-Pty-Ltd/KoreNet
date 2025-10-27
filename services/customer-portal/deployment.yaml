@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
       - name: customer-portal
-        image: korenetsacr.azurecr.io/korenet/customer-portal:7.7.10
+        image: korenetsacr.azurecr.io/korenet/customer-portal:7.7.13
         ports:
         - containerPort: 8080
           name: http
