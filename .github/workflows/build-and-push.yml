@@ -37,10 +37,12 @@ jobs:
   build-push-deploy:
     needs: discover-and-set-matrix
     runs-on: ubuntu-latest
+    env:
+      IMAGE_TAG: "7.7.7"
+      DEPLOY_TO_AKS: ${{ github.ref == 'refs/heads/main' }}
     strategy:
       matrix:
         service: ${{ fromJSON(needs.discover-and-set-matrix.outputs.matrix_json) }}
-      max-parallel: 10
       fail-fast: false
     steps:
       - name: Checkout repo
@@ -63,23 +65,20 @@ jobs:
             exit 0
           fi
           
-          # Check if all changes are documentation or workflow files (no code changes)
-          SKIP_BUILD=true
+          # Check if all changes are documentation files
+          DOCS_ONLY=true
           while IFS= read -r f; do
             [[ -n "$f" ]] || continue
-            # Skip build if file is documentation, workflow, or CI config
-            if [[ ! "$f" =~ \.(md|txt|pdf|png|jpg|jpeg|gif|svg|yml|yaml)$ ]] && \
-               [[ ! "$f" =~ ^docs/ ]] && \
-               [[ ! "$f" =~ ^bsuki_advanced_integration/ ]] && \
-               [[ ! "$f" =~ ^\.github/ ]]; then
-              SKIP_BUILD=false
+            # Skip if file is not a documentation file
+            if [[ ! "$f" =~ \.(md|txt|pdf|png|jpg|jpeg|gif|svg)$ ]] && [[ ! "$f" =~ ^docs/ ]] && [[ ! "$f" =~ ^bsuki_advanced_integration/ ]]; then
+              DOCS_ONLY=false
               break
             fi
           done <<< "${CHANGED}"
           
-          if [[ "$SKIP_BUILD" == "true" ]]; then
+          if [[ "$DOCS_ONLY" == "true" ]]; then
             echo "skip_build=true" >> $GITHUB_OUTPUT
-            echo "Only documentation/workflow files changed, skipping build/deploy steps"
+            echo "Only documentation files changed, skipping build/deploy steps"
           else
             echo "skip_build=false" >> $GITHUB_OUTPUT
           fi
@@ -109,7 +108,7 @@ jobs:
           FOUND=0
           while IFS= read -r f; do
             [[ -n "$f" && -f "$f" ]] || continue
-            if grep -nE '^(<<<<<<< |=======\s*$|>>>>>>> )' -H -- "$f"; then
+            if grep -nE '^(<<<<<<< |=======|>>>>>>> )' -H -- "$f"; then
               FOUND=1
             fi
           done <<< "${FILTERED}"
@@ -125,22 +124,10 @@ jobs:
           dotnet-version: '9.0.x'
 
       - name: Azure Login
-        if: steps.docs-check.outputs.skip_build == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
         uses: azure/login@v2
         with:
-          creds: |
-            {
-              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
-              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
-              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
-              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
-            }
-
-      - name: Verify Azure Login
-        if: steps.docs-check.outputs.skip_build == 'false'
-        run: |
-          echo "Verifying Azure authentication..."
-          az account show
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
 
       - name: Login to Azure Container Registry
         if: steps.docs-check.outputs.skip_build == 'false'
@@ -151,198 +138,170 @@ jobs:
           password: ${{ secrets.ACR_PASSWORD }}
 
       - name: Set container version
-        if: steps.docs-check.outputs.skip_build == 'false'
         id: chart-version
         run: |
-          VERSION="7.7.7"
+          VERSION="${{ env.IMAGE_TAG }}"
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
       - name: Build Docker Image
         if: steps.docs-check.outputs.skip_build == 'false'
         run: |
           SERVICE=${{ matrix.service }}
-          VERSION=${{ steps.chart-version.outputs.version }}
+          VERSION=${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}
 
-          # Map service names to actual source directories with Dockerfiles
-          # For services that need multi-project access, set DOCKERFILE_PATH separately
+          # Map service names to module directories
+          # All *.Module services need repo root as build context to access Common.Fabric
           case $SERVICE in
             "korenet-api")
-              BUILD_CONTEXT="."
               DOCKERFILE_PATH="KoreNet.API/Dockerfile"
               ;;
             "fabric-data")
-              BUILD_CONTEXT="."
               DOCKERFILE_PATH="Fabric.Data/Dockerfile"
               ;;
-            # New *.Module services
             "azureeventgrid-integration")
-              BUILD_CONTEXT="./AzureEventGrid.Integration.Module"
+              DOCKERFILE_PATH="AzureEventGrid.Integration.Module/Dockerfile"
               ;;
-            "bitcoinservice")
-              BUILD_CONTEXT="./BitcoinService.Module"
-              ;;
-            "bitcoin-service")
-              BUILD_CONTEXT="./BitcoinService.Module"
+            "bitcoinservice"|"bitcoin-service")
+              DOCKERFILE_PATH="BitcoinService.Module/Dockerfile"
               ;;
             "blockchainmonitor")
-              BUILD_CONTEXT="./BlockchainMonitor.Module"
+              DOCKERFILE_PATH="BlockchainMonitor.Module/Dockerfile"
               ;;
             "cardprocessor")
-              BUILD_CONTEXT="./CardProcessor.Module"
+              DOCKERFILE_PATH="CardProcessor.Module/Dockerfile"
               ;;
             "cardtokenvault")
-              BUILD_CONTEXT="./CardTokenVault.Module"
+              DOCKERFILE_PATH="CardTokenVault.Module/Dockerfile"
               ;;
-            "cryptohostservice")
-              BUILD_CONTEXT="./CryptoHostService.Module"
-              ;;
-            "cryptohost-service")
-              BUILD_CONTEXT="./CryptoHostService.Module"
+            "cryptohostservice"|"cryptohost-service")
+              DOCKERFILE_PATH="CryptoHostService.Module/Dockerfile"
               ;;
             "devinai-integration")
-              BUILD_CONTEXT="./DevinAI.Integration.Module"
+              DOCKERFILE_PATH="DevinAI.Integration.Module/Dockerfile"
               ;;
             "enterprise-orchestration")
-              BUILD_CONTEXT="./Enterprise.Orchestration.Module"
+              DOCKERFILE_PATH="Enterprise.Orchestration.Module/Dockerfile"
               ;;
             "escrow")
-              BUILD_CONTEXT="./Escrow.Module"
+              DOCKERFILE_PATH="Escrow.Module/Dockerfile"
               ;;
             "fx")
-              BUILD_CONTEXT="./FX.Module"
+              DOCKERFILE_PATH="FX.Module/Dockerfile"
               ;;
             "hummingbird")
-              BUILD_CONTEXT="./Hummingbird.Module"
+              DOCKERFILE_PATH="Hummingbird.Module/Dockerfile"
               ;;
             "kcsa")
-              BUILD_CONTEXT="./KCSA.Module"
+              DOCKERFILE_PATH="KCSA.Module/Dockerfile"
               ;;
             "koreai-integration")
-              BUILD_CONTEXT="./KoreAI.Integration.Module"
+              DOCKERFILE_PATH="KoreAI.Integration.Module/Dockerfile"
               ;;
-            "korebridge-module")
-              BUILD_CONTEXT="./KoreBridge.Module"
+            "korebridge-module"|"korebridge")
+              DOCKERFILE_PATH="KoreBridge.Module/Dockerfile"
               ;;
-            "koredoctor-module")
-              BUILD_CONTEXT="./KoreDoctor.Module"
-              ;;
-            "koredoctor")
-              BUILD_CONTEXT="./KoreDoctor.Module"
+            "koredoctor-module"|"koredoctor")
+              DOCKERFILE_PATH="KoreDoctor.Module/Dockerfile"
               ;;
             "koreguard")
-              BUILD_CONTEXT="./KoreGuard.Module"
+              DOCKERFILE_PATH="KoreGuard.Module/Dockerfile"
               ;;
-            "koreid-module")
-              BUILD_CONTEXT="./KoreID.Module"
+            "koreid-module"|"koreid")
+              DOCKERFILE_PATH="KoreID.Module/Dockerfile"
               ;;
-            "koreid")
-              BUILD_CONTEXT="./KoreID.Module"
-              ;;
-            "koreledger-module")
-              BUILD_CONTEXT="./KoreLedger.Module"
+            "koreledger-module"|"koreledger")
+              DOCKERFILE_PATH="KoreLedger.Module/Dockerfile"
               ;;
             "koremesh")
-              BUILD_CONTEXT="./KoreMesh.Module"
+              DOCKERFILE_PATH="KoreMesh.Module/Dockerfile"
               ;;
             "korenation-module")
-              BUILD_CONTEXT="./KoreNation.Module"
+              DOCKERFILE_PATH="KoreNation.Module/Dockerfile"
               ;;
-            "koreoracle-module")
-              BUILD_CONTEXT="./KoreOracle.Module"
+            "koreoracle-module"|"koreoracle")
+              DOCKERFILE_PATH="KoreOracle.Module/Dockerfile"
               ;;
             "korepay-module")
-              BUILD_CONTEXT="./KorePay.Module"
+              DOCKERFILE_PATH="KorePay.Module/Dockerfile"
               ;;
-            "korepulse-module")
-              BUILD_CONTEXT="./KorePulse.Module"
+            "korepulse-module"|"korepulse")
+              DOCKERFILE_PATH="KorePulse.Module/Dockerfile"
               ;;
-            "korepulse")
-              BUILD_CONTEXT="./KorePulse.Module"
-              ;;
-            "korerouter-module")
-              BUILD_CONTEXT="./KoreRouter.Module"
+            "korerouter-module"|"korerouter")
+              DOCKERFILE_PATH="KoreRouter.Module/Dockerfile"
               ;;
             "koresettlement")
-              BUILD_CONTEXT="./KoreSettlement.Module"
+              DOCKERFILE_PATH="KoreSettlement.Module/Dockerfile"
               ;;
-            "koretunnel-module")
-              BUILD_CONTEXT="./KoreTunnel.Module"
+            "koretunnel-module"|"koretunnel")
+              DOCKERFILE_PATH="KoreTunnel.Module/Dockerfile"
               ;;
-            "korevalues-module")
-              BUILD_CONTEXT="./KoreValues.Module"
-              ;;
-            "korevalues")
-              BUILD_CONTEXT="./KoreValues.Module"
+            "korevalues-module"|"korevalues")
+              DOCKERFILE_PATH="KoreValues.Module/Dockerfile"
               ;;
             "korevault-module")
-              BUILD_CONTEXT="./KoreVault.Module"
+              DOCKERFILE_PATH="KoreVault.Module/Dockerfile"
               ;;
-            "korevaultdao-module")
-              BUILD_CONTEXT="./KoreVaultDAO.Module"
+            "korevaultdao-module"|"korevaultdao")
+              DOCKERFILE_PATH="KoreVaultDAO.Module/Dockerfile"
               ;;
-            "lick-module")
-              BUILD_CONTEXT="./LICK.Module"
-              ;;
-            "lick")
-              BUILD_CONTEXT="./LICK.Module"
+            "lick-module"|"lick")
+              DOCKERFILE_PATH="LICK.Module/Dockerfile"
               ;;
             "liquiditycard")
-              BUILD_CONTEXT="./LiquidityCard.Module"
+              DOCKERFILE_PATH="LiquidityCard.Module/Dockerfile"
               ;;
             "microsoftfabric-integration")
-              BUILD_CONTEXT="./MicrosoftFabric.Integration.Module"
+              DOCKERFILE_PATH="MicrosoftFabric.Integration.Module/Dockerfile"
               ;;
             "morrison")
-              BUILD_CONTEXT="./Morrison.Module"
+              DOCKERFILE_PATH="Morrison.Module/Dockerfile"
               ;;
             "nvidiaaifoundry-integration")
-              BUILD_CONTEXT="./NvidiaAIFoundry.Integration.Module"
+              DOCKERFILE_PATH="NvidiaAIFoundry.Integration.Module/Dockerfile"
               ;;
             "onofframp")
-              BUILD_CONTEXT="./OnOffRamp.Module"
+              DOCKERFILE_PATH="OnOffRamp.Module/Dockerfile"
               ;;
             "paymentreconciliation")
-              BUILD_CONTEXT="./PaymentReconciliation.Module"
+              DOCKERFILE_PATH="PaymentReconciliation.Module/Dockerfile"
               ;;
             "sentinel-persona")
-              BUILD_CONTEXT="./Sentinel.Persona.Module"
+              DOCKERFILE_PATH="Sentinel.Persona.Module/Dockerfile"
               ;;
             "signalr-integration")
-              BUILD_CONTEXT="./SignalR.Integration.Module"
+              DOCKERFILE_PATH="SignalR.Integration.Module/Dockerfile"
               ;;
             "sniffsniff")
-              BUILD_CONTEXT="./SniffSniff.Module"
+              DOCKERFILE_PATH="SniffSniff.Module/Dockerfile"
               ;;
-            "stablecoin-module")
-              BUILD_CONTEXT="./Stablecoin.Module"
-              ;;
-            "stablecoin")
-              BUILD_CONTEXT="./Stablecoin.Module"
+            "stablecoin-module"|"stablecoin")
+              DOCKERFILE_PATH="Stablecoin.Module/Dockerfile"
               ;;
             "tokenization")
-              BUILD_CONTEXT="./Tokenization.Module"
+              DOCKERFILE_PATH="Tokenization.Module/Dockerfile"
               ;;
-            "treasury-module")
-              BUILD_CONTEXT="./Treasury.Module"
+            "treasury-module"|"treasury")
+              DOCKERFILE_PATH="Treasury.Module/Dockerfile"
               ;;
             "ucc")
-              BUILD_CONTEXT="./UCC.Module"
+              DOCKERFILE_PATH="UCC.Module/Dockerfile"
               ;;
             "ufg")
-              BUILD_CONTEXT="./UFG.Module"
+              DOCKERFILE_PATH="UFG.Module/Dockerfile"
               ;;
             "ull")
-              BUILD_CONTEXT="./ULL.Module"
+              DOCKERFILE_PATH="ULL.Module/Dockerfile"
               ;;
             "stripehook")
-              BUILD_CONTEXT="./KoreNet.StripeWebhook"
+              DOCKERFILE_PATH="KoreNet.StripeWebhook/Dockerfile"
               ;;
             "mesh")
-              BUILD_CONTEXT="./GlobalMesh.Dashboard"
+              DOCKERFILE_PATH="GlobalMesh.Dashboard/Dockerfile"
               ;;
-            # Services with new Dockerfiles in charts/ directories
-            "atomicswap"|"bitcoin-node"|"charts"|"common-fabric"|"compliance"|"controlcenter"|"docs"|"flashloan"|"flashmint"|"governance"|"isdo"|"keymanager"|"korebridge"|"korehq"|"koreledger"|"korenow"|"koreoracle"|"korerouter"|"koretunnel"|"korevault-master"|"paylockx-monitor"|"quest"|"security"|"smartcontract"|"treasury"|"unify")
-              BUILD_CONTEXT="./charts/$SERVICE"
+            # Services with Dockerfiles in charts/ directories
+            "atomicswap"|"bitcoin-node"|"charts"|"common-fabric"|"compliance"|"controlcenter"|"docs"|"flashloan"|"flashmint"|"governance"|"isdo"|"keymanager"|"korehq"|"korenow"|"korevault-master"|"paylockx-monitor"|"quest"|"security"|"smartcontract"|"unify")
+              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
               ;;
             # Services without Dockerfiles - skip gracefully  
             "korevault")
@@ -355,18 +314,14 @@ jobs:
               ;;
           esac
 
-          # Build with explicit Dockerfile path if specified, otherwise use default
+          # Build from repo root with explicit Dockerfile path
           IMAGE_NAME=${{ env.REGISTRY }}/korenet/$SERVICE:$VERSION
-          if [[ -n "$DOCKERFILE_PATH" && -f "$DOCKERFILE_PATH" ]]; then
-            echo "Building Docker image $IMAGE_NAME from $BUILD_CONTEXT using Dockerfile at $DOCKERFILE_PATH"
-            docker build -f $DOCKERFILE_PATH -t $IMAGE_NAME $BUILD_CONTEXT
-            docker push $IMAGE_NAME
-          elif [[ -f "$BUILD_CONTEXT/Dockerfile" ]]; then
-            echo "Building Docker image $IMAGE_NAME from $BUILD_CONTEXT"
-            docker build -t $IMAGE_NAME $BUILD_CONTEXT
+          if [[ -f "$DOCKERFILE_PATH" ]]; then
+            echo "Building Docker image $IMAGE_NAME from repo root using Dockerfile at $DOCKERFILE_PATH"
+            docker build -f $DOCKERFILE_PATH -t $IMAGE_NAME .
             docker push $IMAGE_NAME
           else
-            echo "Skipping Docker build for $SERVICE (no Dockerfile found)"
+            echo "Skipping Docker build for $SERVICE (Dockerfile not found at $DOCKERFILE_PATH)"
           fi
 
       - name: SBOM (syft) and vulnerability (grype) scan (non-blocking)
@@ -376,7 +331,7 @@ jobs:
           set -euo pipefail
           curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin || true
           curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin || true
-          IMAGE="${{ env.REGISTRY }}/korenet/${{ matrix.service }}:${{ steps.chart-version.outputs.version }}"
+          IMAGE="${{ env.REGISTRY }}/korenet/${{ matrix.service }}:${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}"
           if command -v syft >/dev/null 2>&1; then
             syft packages "$IMAGE" -o spdx-json > "sbom-${{ matrix.service }}.spdx.json" || true
           fi
@@ -389,7 +344,7 @@ jobs:
         run: |
           STATUS="${{ job.status }}"
           SVC="${{ matrix.service }}"
-          VER="${{ steps.chart-version.outputs.version }}"
+          VER="${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}"
           REF="${GITHUB_REF}"
           curl -X POST -H 'Content-type: application/json' \
             --data "{\"text\":\"build-push-deploy: ${STATUS} for ${SVC} version ${VER} on ${REF}\"}" \
@@ -404,32 +359,22 @@ jobs:
             vuln-${{ matrix.service }}.json
 
       - name: Setup kubectl
-        if: steps.docs-check.outputs.skip_build == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
         uses: azure/setup-kubectl@v3
 
       - name: Set up Helm
-        if: steps.docs-check.outputs.skip_build == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
         uses: azure/setup-helm@v3
         with:
           version: '3.12.0'
 
-      - name: Install kubelogin for AKS authentication
-        if: steps.docs-check.outputs.skip_build == 'false'
-        run: |
-          curl -LO https://github.com/Azure/kubelogin/releases/download/v0.0.32/kubelogin-linux-amd64.zip
-          unzip kubelogin-linux-amd64.zip
-          sudo mv bin/linux_amd64/kubelogin /usr/local/bin/
-          sudo chmod +x /usr/local/bin/kubelogin
-          kubelogin --version
-
       - name: Get AKS credentials
-        if: steps.docs-check.outputs.skip_build == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
         run: |
           az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
-          kubelogin convert-kubeconfig -l azurecli
 
       - name: Check chart type and skip library charts
-        if: steps.docs-check.outputs.skip_build == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
         id: chart-check
         run: |
           RELEASE=${{ matrix.service }}
@@ -444,15 +389,7 @@ jobs:
               echo "skip_deployment=true" >> $GITHUB_OUTPUT
               echo "Skipping $RELEASE - library charts are not deployable"
             else
-              # Check if container image exists before deploying
-              IMAGE="${{ env.REGISTRY }}/korenet/$RELEASE:${{ steps.chart-version.outputs.version }}"
-              if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
-                echo "skip_deployment=false" >> $GITHUB_OUTPUT
-                echo "Container image found for $RELEASE, proceeding with deployment"
-              else
-                echo "skip_deployment=true" >> $GITHUB_OUTPUT
-                echo "Skipping $RELEASE - container image not found at $IMAGE"
-              fi
+              echo "skip_deployment=false" >> $GITHUB_OUTPUT
             fi
           else
             echo "skip_deployment=true" >> $GITHUB_OUTPUT
@@ -460,7 +397,7 @@ jobs:
           fi
 
       - name: Clean up existing resources
-        if: steps.docs-check.outputs.skip_build == 'false' && steps.chart-check.outputs.skip_deployment == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true' && steps.chart-check.outputs.skip_deployment == 'false'
         run: |
           NAMESPACE=korenet
           RELEASE=${{ matrix.service }}
@@ -484,7 +421,7 @@ jobs:
           kubectl get ingress --namespace $NAMESPACE | grep $RELEASE || echo "No conflicting ingress found"
 
       - name: Build Helm Dependencies
-        if: steps.docs-check.outputs.skip_build == 'false' && steps.chart-check.outputs.skip_deployment == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true' && steps.chart-check.outputs.skip_deployment == 'false'
         run: |
           NAMESPACE=korenet
           RELEASE=${{ matrix.service }}
@@ -505,7 +442,7 @@ jobs:
           fi
 
       - name: Helm Upgrade/Install
-        if: steps.docs-check.outputs.skip_build == 'false' && steps.chart-check.outputs.skip_deployment == 'false'
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true' && steps.chart-check.outputs.skip_deployment == 'false'
         run: |
           NAMESPACE=korenet
           RELEASE=${{ matrix.service }}
@@ -515,9 +452,10 @@ jobs:
             echo "Deploying $RELEASE with Helm chart from $CHART_DIR"
             
             # Check if container image exists for services that need it
+            VERSION="${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}"
             if [[ "$RELEASE" =~ ^(korenet-api|fabric-data|bitcoin-service|cryptohost-service|korepulse|koreid|korevalues|stripehook|koredoctor|stablecoin|lick|mesh|atomicswap|bitcoin-node|charts|common-fabric|compliance|controlcenter|docs|flashloan|flashmint|governance|isdo|keymanager|korebridge|korehq|koreledger|korenow|koreoracle|korerouter|koretunnel|korevault-master|paylockx-monitor|quest|security|smartcontract|treasury|unify)$ ]]; then
               echo "Verifying container image exists for $RELEASE"
-              if ! docker manifest inspect ${{ env.REGISTRY }}/korenet/$RELEASE:${{ steps.chart-version.outputs.version }} > /dev/null 2>&1; then
+              if ! docker manifest inspect ${{ env.REGISTRY }}/korenet/$RELEASE:$VERSION > /dev/null 2>&1; then
                 echo "Warning: Container image not found for $RELEASE, but proceeding with Helm deployment"
               fi
             fi
@@ -528,7 +466,7 @@ jobs:
               --create-namespace \
               --values $CHART_DIR/values.yaml \
               --set image.repository=${{ env.REGISTRY }}/korenet/$RELEASE \
-              --set image.tag=${{ steps.chart-version.outputs.version }} \
+              --set image.tag=$VERSION \
               --timeout 20m \
               --wait \
               --atomic \
@@ -545,7 +483,7 @@ jobs:
           fi
 
   deployment-summary:
-    needs: [discover-and-set-matrix, build-push-deploy]
+    needs: build-push-deploy
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
@@ -558,8 +496,7 @@ jobs:
           SUMMARY_FILE=deployment_summary.txt
           echo "KoreNet Deployment Summary" > $SUMMARY_FILE
           echo "=========================" >> $SUMMARY_FILE
-          MATRIX_JSON='${{ needs.discover-and-set-matrix.outputs.matrix_json }}'
-          echo "$MATRIX_JSON" | jq -r '.[]' | while read SERVICE; do
+          for SERVICE in ${{ fromJSON(needs.discover-and-set-matrix.outputs.matrix_json) }}; do
             echo "- Service: $SERVICE, Version: 7.7.7" >> $SUMMARY_FILE
           done
           cat $SUMMARY_FILE
