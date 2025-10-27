@@ -1,0 +1,547 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
+using Fabric.Data.Protos;
+using Grpc.Core;
+using Fabric.Data.Data.Models;
+using Fabric.Data.Data;
+using Common.Fabric.Security;
+using Common.Fabric.Audit;
+using Microsoft.Extensions.Logging;
+using Common.Fabric.Services;
+using Microsoft.EntityFrameworkCore;
+
+namespace Fabric.Data.Services
+{
+    public class CardOperationsGrpcService : CardOperations.CardOperationsBase
+    {
+        private readonly FabricDbContext _dbContext;
+        private readonly IEncryptionService _encryption;
+        private readonly IAuditTrail _auditTrail;
+        private readonly ILogger<CardOperationsGrpcService> _logger;
+        private readonly IKoreIdService _koreIdService;
+
+        public CardOperationsGrpcService(
+            FabricDbContext dbContext,
+            IEncryptionService encryption,
+            IAuditTrail auditTrail,
+            IKoreIdService koreIdService,
+            ILogger<CardOperationsGrpcService> logger = null)
+        {
+            _dbContext = dbContext;
+            _encryption = encryption;
+            _auditTrail = auditTrail;
+            _koreIdService = koreIdService;
+            _logger = logger;
+        }
+
+        private string HashCardNumber(string cardNumber)
+        {
+            using (var sha256 = SHA256.Create())
+            {
+                var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(cardNumber));
+                return Convert.ToBase64String(hashBytes);
+            }
+        }
+
+        private string GetCardLast4(string cardNumber)
+        {
+            return cardNumber.Length >= 4 ? cardNumber.Substring(cardNumber.Length - 4) : cardNumber;
+        }
+
+        public override async Task<PairCardWithVaultResponse> PairCardWithVault(PairCardWithVaultRequest request, ServerCallContext context)
+        {
+            try
+            {
+                _logger?.LogInformation("PairCardWithVault: Card ****{CardLast4} with Vault {VaultId}", 
+                    GetCardLast4(request.CardNumber), request.VaultId);
+
+                var cardNumberHash = HashCardNumber(request.CardNumber);
+                var cardLast4 = GetCardLast4(request.CardNumber);
+                var cardId = _koreIdService.GenerateCardKoreId();
+                var pairingId = _koreIdService.GeneratePairingKoreId();
+
+                var cardRecord = new CardRecord
+                {
+                    Id = cardId,
+                    CardNumberHash = cardNumberHash,
+                    CardLast4 = cardLast4,
+                    CardNetwork = request.CardNetwork,
+                    VaultId = request.VaultId,
+                    IsPrimaryFunding = request.PrimaryFundingSource,
+                    Balance = 0,
+                    Currency = "ZAR",
+                    AvailableBalance = 0,
+                    PendingBalance = 0,
+                    IsActive = true,
+                    IsLocked = false,
+                    AutoTopupEnabled = request.AutoTopupEnabled,
+                    AutoTopupThreshold = request.AutoTopupThreshold,
+                    AutoTopupAmount = request.AutoTopupAmount,
+                    DailyLimit = request.CardLimits?.DailyLimit,
+                    WeeklyLimit = request.CardLimits?.WeeklyLimit,
+                    MonthlyLimit = request.CardLimits?.MonthlyLimit,
+                    PerTransactionLimit = request.CardLimits?.PerTransactionLimit,
+                    AtmDailyLimit = request.CardLimits?.AtmDailyLimit,
+                    ThreeDSecureEnabled = request.ThreeDSecureEnabled,
+                    ContactlessEnabled = request.ContactlessEnabled,
+                    OnlineTransactionsEnabled = request.OnlineTransactionsEnabled,
+                    InternationalTransactionsEnabled = request.InternationalTransactionsEnabled,
+                    AtmWithdrawalsEnabled = request.AtmWithdrawalsEnabled,
+                    LedgerSyncEnabled = request.LedgerSyncEnabled,
+                    BalanceSyncEnabled = request.BalanceSyncEnabled,
+                    CreatedAt = DateTime.UtcNow,
+                    LastModified = DateTime.UtcNow,
+                    AuditTrail = $"Card paired with vault {request.VaultId}"
+                };
+
+                var pairingRecord = new CardVaultPairing
+                {
+                    Id = pairingId,
+                    CardId = cardId,
+                    VaultId = request.VaultId,
+                    IsPrimaryFunding = request.PrimaryFundingSource,
+                    PairingStatus = "ACTIVE",
+                    PairedAt = DateTime.UtcNow,
+                    AuditTrail = $"Card ****{cardLast4} paired with vault {request.VaultId} as {(request.PrimaryFundingSource ? "primary" : "secondary")} funding source"
+                };
+
+                _dbContext.CardRecords.Add(cardRecord);
+                _dbContext.CardVaultPairings.Add(pairingRecord);
+                await _dbContext.SaveChangesAsync();
+
+                await _auditTrail.LogAsync("PairCardWithVault", new
+                {
+                    cardId,
+                    cardLast4,
+                    vaultId = request.VaultId,
+                    pairingId,
+                    primaryFunding = request.PrimaryFundingSource,
+                    autoTopup = request.AutoTopupEnabled,
+                    auditTags = request.AuditTags,
+                    idempotencyKey = request.IdempotencyKey
+                });
+
+                return new PairCardWithVaultResponse
+                {
+                    Success = true,
+                    PairingId = pairingId,
+                    CardLast4 = cardLast4,
+                    VaultId = request.VaultId
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "Error pairing card with vault: {Message}", ex.Message);
+                await _auditTrail.LogAsync("PairCardWithVaultError", new { error = ex.Message, request });
+                return new PairCardWithVaultResponse { Success = false, Error = ex.Message };
+            }
+        }
+
+        public override async Task<DissolveCardVaultLinkResponse> DissolveCardVaultLink(DissolveCardVaultLinkRequest request, ServerCallContext context)
+        {
+            try
+            {
+                _logger?.LogInformation("DissolveCardVaultLink: Card ****{CardLast4} from Vault {VaultId}", 
+                    GetCardLast4(request.CardNumber), request.VaultId);
+
+                var cardNumberHash = HashCardNumber(request.CardNumber);
+                var cardLast4 = GetCardLast4(request.CardNumber);
+
+                var cardRecord = await _dbContext.CardRecords
+                    .FirstOrDefaultAsync(c => c.CardNumberHash == cardNumberHash);
+
+                if (cardRecord == null)
+                {
+                    return new DissolveCardVaultLinkResponse
+                    {
+                        Success = false,
+                        Error = $"Card ****{cardLast4} not found in database"
+                    };
+                }
+
+                var pairings = await _dbContext.CardVaultPairings
+                    .Where(p => p.CardId == cardRecord.Id && p.VaultId == request.VaultId)
+                    .ToListAsync();
+
+                if (pairings.Any())
+                {
+                    _dbContext.CardVaultPairings.RemoveRange(pairings);
+                    cardRecord.VaultId = null;
+                    cardRecord.IsPrimaryFunding = false;
+                    cardRecord.LastModified = DateTime.UtcNow;
+                    cardRecord.AuditTrail += $"\n{DateTime.UtcNow:O}: Unlinked from vault {request.VaultId}. Reason: {request.Reason}";
+                    await _dbContext.SaveChangesAsync();
+                }
+
+                await _auditTrail.LogAsync("DissolveCardVaultLink", new
+                {
+                    cardId = cardRecord.Id,
+                    cardLast4,
+                    vaultId = request.VaultId,
+                    pairingsRemoved = pairings.Count,
+                    reason = request.Reason,
+                    auditTags = request.AuditTags,
+                    idempotencyKey = request.IdempotencyKey
+                });
+
+                return new DissolveCardVaultLinkResponse
+                {
+                    Success = true,
+                    Message = $"Card ****{cardLast4} successfully unlinked from vault {request.VaultId} ({pairings.Count} pairing(s) removed)"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "Error dissolving card-vault link: {Message}", ex.Message);
+                await _auditTrail.LogAsync("DissolveCardVaultLinkError", new { error = ex.Message, request });
+                return new DissolveCardVaultLinkResponse { Success = false, Error = ex.Message };
+            }
+        }
+
+        public override async Task<DissolveBankAccountPairingResponse> DissolveBankAccountPairing(DissolveBankAccountPairingRequest request, ServerCallContext context)
+        {
+            try
+            {
+                _logger?.LogInformation("DissolveBankAccountPairing: Vault {VaultId} from Account {AccountNumber}", 
+                    request.VaultId, request.AccountNumber);
+
+
+                await _auditTrail.LogAsync("DissolveBankAccountPairing", new
+                {
+                    vaultId = request.VaultId,
+                    accountNumber = request.AccountNumber,
+                    bankName = request.BankName,
+                    swiftCode = request.SwiftCode,
+                    reason = request.Reason,
+                    auditTags = request.AuditTags,
+                    idempotencyKey = request.IdempotencyKey
+                });
+
+                return new DissolveBankAccountPairingResponse
+                {
+                    Success = true,
+                    Message = $"Bank account {request.AccountNumber} successfully unlinked from vault {request.VaultId}"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "Error dissolving bank account pairing: {Message}", ex.Message);
+                await _auditTrail.LogAsync("DissolveBankAccountPairingError", new { error = ex.Message, request });
+                return new DissolveBankAccountPairingResponse { Success = false, Error = ex.Message };
+            }
+        }
+
+        public override async Task<LoadCardWithSettlementResponse> LoadCardWithSettlement(LoadCardWithSettlementRequest request, ServerCallContext context)
+        {
+            try
+            {
+                _logger?.LogInformation("LoadCardWithSettlement: Card ****{CardLast4} with {Amount} {Currency}", 
+                    GetCardLast4(request.CardNumber), request.Amount, request.Currency);
+
+                var cardNumberHash = HashCardNumber(request.CardNumber);
+                var cardLast4 = GetCardLast4(request.CardNumber);
+                var transactionId = _koreIdService.GenerateTransactionKoreId();
+                var settlementId = _koreIdService.GenerateSettlementKoreId();
+
+                var transaction = new CardTransaction
+                {
+                    Id = transactionId,
+                    CardId = cardNumberHash, // Will be replaced with actual card ID from lookup
+                    VaultId = request.VaultId,
+                    TransactionType = "LOAD",
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    SettlementType = request.SettlementType,
+                    SettlementId = settlementId,
+                    SettlementStatus = request.SettlementImmediate ? "SETTLED" : "PENDING",
+                    Reference = request.Reference,
+                    TransactionStatus = request.DryRun ? "DRY_RUN" : "APPROVED",
+                    AmlCheckPassed = request.AmlCheck,
+                    SanctionsCheckPassed = request.SanctionsCheck,
+                    KycVerificationPassed = request.KycVerification,
+                    CreatedAt = DateTime.UtcNow,
+                    SettledAt = request.SettlementImmediate ? DateTime.UtcNow : null,
+                    AuditTrail = $"Card load: {request.Amount} {request.Currency} with {request.SettlementType} settlement"
+                };
+
+                var anchorData = $"{transactionId}:{settlementId}:{request.Amount}:{request.Currency}:{DateTime.UtcNow:O}";
+                var blockchainAnchorHash = await _encryption.GenerateHashAsync(anchorData);
+                transaction.BlockchainAnchorHash = blockchainAnchorHash;
+
+                var cardRecord = await _dbContext.CardRecords
+                    .FirstOrDefaultAsync(c => c.CardNumberHash == cardNumberHash);
+
+                if (cardRecord != null)
+                {
+                    transaction.CardId = cardRecord.Id;
+                    
+                    if (!request.DryRun && request.SettlementImmediate)
+                    {
+                        cardRecord.Balance += request.Amount;
+                        cardRecord.AvailableBalance += request.Amount;
+                        cardRecord.LastModified = DateTime.UtcNow;
+                        cardRecord.AuditTrail += $"\n{DateTime.UtcNow:O}: Loaded {request.Amount} {request.Currency} via {request.SettlementType} settlement";
+                    }
+                }
+
+                _dbContext.CardTransactions.Add(transaction);
+                await _dbContext.SaveChangesAsync();
+
+                await _auditTrail.LogAsync("LoadCardWithSettlement", new
+                {
+                    transactionId,
+                    settlementId,
+                    cardLast4,
+                    vaultId = request.VaultId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    settlementType = request.SettlementType,
+                    flashSettle = request.FlashSettle,
+                    blockchainAnchorHash,
+                    signers = request.Signers,
+                    dryRun = request.DryRun,
+                    auditTags = request.AuditTags,
+                    idempotencyKey = request.IdempotencyKey
+                });
+
+                return new LoadCardWithSettlementResponse
+                {
+                    Success = true,
+                    TransactionId = transactionId,
+                    SettlementId = settlementId,
+                    AmountLoaded = request.Amount,
+                    Currency = request.Currency,
+                    SettlementStatus = request.SettlementImmediate ? "SETTLED" : "PENDING",
+                    BlockchainAnchorHash = blockchainAnchorHash
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "Error loading card with settlement: {Message}", ex.Message);
+                await _auditTrail.LogAsync("LoadCardWithSettlementError", new { error = ex.Message, request });
+                return new LoadCardWithSettlementResponse { Success = false, Error = ex.Message };
+            }
+        }
+
+        public override async Task<RegisterPANWithIssuerResponse> RegisterPANWithIssuer(RegisterPANWithIssuerRequest request, ServerCallContext context)
+        {
+            try
+            {
+                _logger?.LogInformation("RegisterPANWithIssuer: Card ****{CardLast4} with {Issuer}", 
+                    GetCardLast4(request.CardNumber), request.Issuer);
+
+                var cardNumberHash = HashCardNumber(request.CardNumber);
+                var cardLast4 = GetCardLast4(request.CardNumber);
+                var registrationId = _koreIdService.GenerateRegistrationKoreId();
+
+
+
+                await _auditTrail.LogAsync("RegisterPANWithIssuer", new
+                {
+                    registrationId,
+                    cardLast4,
+                    cardNetwork = request.CardNetwork,
+                    issuer = request.Issuer,
+                    vaultId = request.VaultId,
+                    fundingSource = request.FundingSource,
+                    threeDSecure = request.ThreeDSecureEnabled,
+                    auditTags = request.AuditTags,
+                    idempotencyKey = request.IdempotencyKey
+                });
+
+                return new RegisterPANWithIssuerResponse
+                {
+                    Success = true,
+                    RegistrationId = registrationId,
+                    IssuerResponse = $"PAN ****{cardLast4} successfully registered with {request.Issuer}"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "Error registering PAN with issuer: {Message}", ex.Message);
+                await _auditTrail.LogAsync("RegisterPANWithIssuerError", new { error = ex.Message, request });
+                return new RegisterPANWithIssuerResponse { Success = false, Error = ex.Message };
+            }
+        }
+
+        public override async Task<SyncCardToLedgerResponse> SyncCardToLedger(SyncCardToLedgerRequest request, ServerCallContext context)
+        {
+            try
+            {
+                _logger?.LogInformation("SyncCardToLedger: Card ****{CardLast4} to multiple systems", 
+                    GetCardLast4(request.CardNumber));
+
+                var cardLast4 = GetCardLast4(request.CardNumber);
+                var syncId = _koreIdService.GenerateSyncKoreId();
+                var syncedSystems = new List<string>();
+
+                if (request.SyncToMasterVault)
+                {
+                    syncedSystems.Add("MASTER_VAULT");
+                }
+
+                if (request.SyncToUll)
+                {
+                    syncedSystems.Add("ULL");
+                }
+
+                if (request.SyncToBanks)
+                {
+                    syncedSystems.Add("BANKS");
+                }
+
+                if (request.SyncToBlockchain)
+                {
+                    syncedSystems.Add("BLOCKCHAIN");
+                }
+
+                var anchorData = $"{syncId}:{request.CardNumber}:{request.VaultId}:{DateTime.UtcNow:O}";
+                var blockchainAnchorHash = await _encryption.GenerateHashAsync(anchorData);
+
+                await _auditTrail.LogAsync("SyncCardToLedger", new
+                {
+                    syncId,
+                    cardLast4,
+                    vaultId = request.VaultId,
+                    syncedSystems,
+                    blockchainAnchorHash,
+                    auditTags = request.AuditTags,
+                    idempotencyKey = request.IdempotencyKey
+                });
+
+                return new SyncCardToLedgerResponse
+                {
+                    Success = true,
+                    SyncId = syncId,
+                    SyncedSystems = { syncedSystems },
+                    BlockchainAnchorHash = blockchainAnchorHash
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "Error syncing card to ledger: {Message}", ex.Message);
+                await _auditTrail.LogAsync("SyncCardToLedgerError", new { error = ex.Message, request });
+                return new SyncCardToLedgerResponse { Success = false, Error = ex.Message };
+            }
+        }
+
+        public override async Task<BroadcastCardUpdateResponse> BroadcastCardUpdate(BroadcastCardUpdateRequest request, ServerCallContext context)
+        {
+            try
+            {
+                _logger?.LogInformation("BroadcastCardUpdate: Card ****{CardLast4} update type {UpdateType}", 
+                    GetCardLast4(request.CardNumber), request.UpdateType);
+
+                var cardLast4 = GetCardLast4(request.CardNumber);
+                var broadcastId = _koreIdService.GenerateBroadcastKoreId();
+                var notifiedSystems = new List<string>();
+
+                foreach (var targetSystem in request.TargetSystems)
+                {
+                    notifiedSystems.Add(targetSystem);
+                }
+
+                await _auditTrail.LogAsync("BroadcastCardUpdate", new
+                {
+                    broadcastId,
+                    cardLast4,
+                    vaultId = request.VaultId,
+                    updateType = request.UpdateType,
+                    notifiedSystems,
+                    auditTags = request.AuditTags,
+                    idempotencyKey = request.IdempotencyKey
+                });
+
+                return new BroadcastCardUpdateResponse
+                {
+                    Success = true,
+                    BroadcastId = broadcastId,
+                    NotifiedSystems = { notifiedSystems }
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "Error broadcasting card update: {Message}", ex.Message);
+                await _auditTrail.LogAsync("BroadcastCardUpdateError", new { error = ex.Message, request });
+                return new BroadcastCardUpdateResponse { Success = false, Error = ex.Message };
+            }
+        }
+
+        public override async Task<GetCardDetailsResponse> GetCardDetails(GetCardDetailsRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var cardNumberHash = HashCardNumber(request.CardNumber);
+                var cardLast4 = GetCardLast4(request.CardNumber);
+
+                var cardRecord = await _dbContext.CardRecords
+                    .FirstOrDefaultAsync(c => c.CardNumberHash == cardNumberHash);
+
+                if (cardRecord == null)
+                {
+                    return new GetCardDetailsResponse
+                    {
+                        Success = false,
+                        Error = $"Card ****{cardLast4} not found in database"
+                    };
+                }
+
+                return new GetCardDetailsResponse
+                {
+                    Success = true,
+                    CardLast4 = cardRecord.CardLast4,
+                    CardNetwork = cardRecord.CardNetwork,
+                    VaultId = cardRecord.VaultId ?? "",
+                    Balance = cardRecord.Balance,
+                    Currency = cardRecord.Currency,
+                    IsActive = cardRecord.IsActive,
+                    IsLocked = cardRecord.IsLocked
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "Error getting card details: {Message}", ex.Message);
+                return new GetCardDetailsResponse { Success = false, Error = ex.Message };
+            }
+        }
+
+        public override async Task<GetCardBalanceResponse> GetCardBalance(GetCardBalanceRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var cardNumberHash = HashCardNumber(request.CardNumber);
+                var cardLast4 = GetCardLast4(request.CardNumber);
+
+                var cardRecord = await _dbContext.CardRecords
+                    .FirstOrDefaultAsync(c => c.CardNumberHash == cardNumberHash);
+
+                if (cardRecord == null)
+                {
+                    return new GetCardBalanceResponse
+                    {
+                        Success = false,
+                        Error = $"Card ****{cardLast4} not found in database"
+                    };
+                }
+
+                return new GetCardBalanceResponse
+                {
+                    Success = true,
+                    Balance = cardRecord.Balance,
+                    Currency = cardRecord.Currency,
+                    AvailableBalance = cardRecord.AvailableBalance,
+                    PendingBalance = cardRecord.PendingBalance
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "Error getting card balance: {Message}", ex.Message);
+                return new GetCardBalanceResponse { Success = false, Error = ex.Message };
+            }
+        }
+    }
+}

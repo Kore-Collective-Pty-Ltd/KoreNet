@@ -112,3 +112,4 @@ PRODUCTION_MT199_*.pdf
 *.pem
 *.pfx
 kubeconfig-*.yaml
+*.tgz

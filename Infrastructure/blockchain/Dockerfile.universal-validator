@@ -48,9 +48,10 @@ RUN apt-get update && apt-get install -y openjdk-11-jdk \
     && wget https://github.com/tronprotocol/java-tron/releases/download/GreatVoyage-v4.7.5/FullNode.jar -O /usr/local/bin/tron-fullnode.jar \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Arbitrum Nitro
-RUN wget https://github.com/OffchainLabs/nitro/releases/download/v3.2.1/nitro-node-v3.2.1-linux-amd64 -O /usr/local/bin/nitro \
-    && chmod +x /usr/local/bin/nitro
+# Install Arbitrum Nitro (commented out due to download issues - will use geth for now)
+# RUN wget https://github.com/OffchainLabs/nitro/releases/download/v3.2.1/nitro-node-v3.2.1-linux-amd64 -O /usr/local/bin/nitro \
+#     && chmod +x /usr/local/bin/nitro
+RUN ln -s /usr/bin/geth /usr/local/bin/nitro
 
 # Create validator user
 RUN useradd -r -m -s /bin/bash validator

@@ -2,13 +2,16 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: fabric-data-grpc
-  namespace: korenet-prod
+  namespace: default
   annotations:
-    kubernetes.io/ingress.class: nginx
     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/grpc-backend: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
 spec:
+  ingressClassName: nginx
   tls:
     - hosts:
         - fabric.korenet.cloud
@@ -21,6 +24,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-v777-production-fabric-data
+                name: fabric-data
                 port:
-                  number: 5001
+                  number: 50051
