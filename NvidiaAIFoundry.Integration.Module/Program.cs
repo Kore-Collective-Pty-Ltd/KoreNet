@@ -37,7 +37,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<NvidiaAIFoundry.IntegrationGrpcService>();
+app.MapGrpcService<NvidiaAIFoundryIntegrationGrpcService>();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "NvidiaAIFoundry.Integration", version = "7.7.7" }));
 
