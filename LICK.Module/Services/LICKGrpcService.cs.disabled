@@ -1,13 +1,12 @@
 using Grpc.Core;
-using static LICK.Module.LICKService;
 
-namespace LICK.Module.Services;
+namespace KoreID.Module.Services;
 
-public class LICKGrpcService : LICKServiceBase
+public class KoreIDGrpcService : global::KoreID.Module.KoreIDService.KoreIDServiceBase
 {
-    private readonly ILICKService _service;
+    private readonly IKoreIDService _service;
 
-    public LICKGrpcService(ILICKService service)
+    public KoreIDGrpcService(IKoreIDService service)
     {
         _service = service;
     }
