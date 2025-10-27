@@ -1,54 +1,50 @@
 replicaCount: 2
-
 image:
   repository: korenetsacr.azurecr.io/payment-reconciliation
   pullPolicy: Always
-  tag: "7.7.7"
-
+  tag: 7.7.7
 imagePullSecrets: []
-
 serviceAccount:
   create: true
   annotations: {}
-  name: "payment-reconciliation-sa"
-
+  name: payment-reconciliation-sa
 podAnnotations: {}
-
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 1000
   fsGroup: 1000
-
 securityContext:
   capabilities:
     drop:
     - ALL
   readOnlyRootFilesystem: false
   allowPrivilegeEscalation: false
-
 service:
   type: ClusterIP
   port: 5000
   targetPort: 5000
-  name: payment-reconciliation
-
+  name: http
 ingress:
   enabled: true
-  className: "nginx"
+  className: nginx
   annotations:
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
   hosts:
-    - host: reconciliation.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: reconciliation.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-    - secretName: reconciliation-tls
-      hosts:
-        - reconciliation.korenet.cloud
-
+  - secretName: reconciliation-tls
+    hosts:
+    - reconciliation.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "payment-reconciliation.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 1000m
@@ -56,29 +52,26 @@ resources:
   requests:
     cpu: 500m
     memory: 512Mi
-
 autoscaling:
   enabled: true
   minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80
   targetMemoryUtilizationPercentage: 80
-
 env:
-  - name: DATABASE_URL
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: postgres-connection-string
-  - name: JWT_SECRET
-    value: "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-  - name: PORT
-    value: "5000"
-  - name: FLASK_ENV
-    value: "production"
-  - name: LOG_LEVEL
-    value: "INFO"
-
+- name: DATABASE_URL
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: postgres-connection-string
+- name: JWT_SECRET
+  value: KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade
+- name: PORT
+  value: '5000'
+- name: FLASK_ENV
+  value: production
+- name: LOG_LEVEL
+  value: INFO
 livenessProbe:
   httpGet:
     path: /health
@@ -87,7 +80,6 @@ livenessProbe:
   periodSeconds: 10
   timeoutSeconds: 5
   failureThreshold: 3
-
 readinessProbe:
   httpGet:
     path: /health
@@ -96,20 +88,16 @@ readinessProbe:
   periodSeconds: 5
   timeoutSeconds: 3
   failureThreshold: 3
-
 nodeSelector: {}
-
 tolerations: []
-
 affinity: {}
-
 cronJobs:
   reconciliation:
     enabled: true
-    schedule: "*/15 * * * *"
+    schedule: '*/15 * * * *'
     image:
       repository: korenet.azurecr.io/payment-reconciliation
-      tag: "7.7.7"
+      tag: 7.7.7
     command:
-      - python
-      - scripts/scheduled_reconciliation.py
+    - python
+    - scripts/scheduled_reconciliation.py

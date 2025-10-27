@@ -5,8 +5,12 @@ image:
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
-  port: 80
-  grpcPort: 50051
+  http:
+    port: 80
+    targetPort: 80
+  grpc:
+    port: 50051
+    targetPort: 50051
 ingress:
   enabled: true
   className: nginx
@@ -23,6 +27,11 @@ ingress:
   - secretName: korenetcloud
     hosts:
     - virtualcards.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "korevirtualcardmanager.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 500m
