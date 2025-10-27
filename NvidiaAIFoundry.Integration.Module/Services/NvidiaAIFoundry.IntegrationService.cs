@@ -4,14 +4,14 @@ using Microsoft.Extensions.Logging;
 
 namespace NvidiaAIFoundry.Integration.Module.Services;
 
-public class NvidiaAIFoundry.IntegrationService : INvidiaAIFoundry.IntegrationService
+public class NvidiaAIFoundryIntegrationService : INvidiaAIFoundryIntegrationService
 {
-    private readonly ILogger<NvidiaAIFoundry.IntegrationService> _logger;
+    private readonly ILogger<NvidiaAIFoundryIntegrationService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
 
     public NvidiaAIFoundry.IntegrationService(
-        ILogger<NvidiaAIFoundry.IntegrationService> logger,
+        ILogger<NvidiaAIFoundryIntegrationService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger)
     {

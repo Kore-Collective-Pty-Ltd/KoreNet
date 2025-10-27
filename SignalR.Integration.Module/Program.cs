@@ -16,7 +16,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Add module services
-builder.Services.AddScoped<ISignalR.IntegrationService, SignalR.IntegrationService>();
+builder.Services.AddScoped<ISignalRIntegrationService, SignalRIntegrationService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()

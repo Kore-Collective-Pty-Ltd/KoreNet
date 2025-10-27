@@ -4,14 +4,14 @@ using Microsoft.Extensions.Logging;
 
 namespace SignalR.Integration.Module.Services;
 
-public class SignalR.IntegrationService : ISignalR.IntegrationService
+public class SignalRIntegrationService : ISignalRIntegrationService
 {
-    private readonly ILogger<SignalR.IntegrationService> _logger;
+    private readonly ILogger<SignalRIntegrationService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
 
     public SignalR.IntegrationService(
-        ILogger<SignalR.IntegrationService> logger,
+        ILogger<SignalRIntegrationService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger)
     {
