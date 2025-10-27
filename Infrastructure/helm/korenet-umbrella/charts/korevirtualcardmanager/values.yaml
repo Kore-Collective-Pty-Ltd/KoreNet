@@ -1,32 +1,28 @@
 replicaCount: 2
-
 image:
   repository: korenetsacr.azurecr.io/korevirtualcardmanager
-  tag: "7.7.7"
+  tag: 7.7.7
   pullPolicy: IfNotPresent
-
 service:
   type: ClusterIP
   port: 80
   grpcPort: 50051
-
 ingress:
   enabled: true
   className: nginx
   annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: GRPC
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
-    - host: virtualcards.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: virtualcards.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-    - secretName: korenetcloud
-      hosts:
-        - virtualcards.korenet.cloud
-
+  - secretName: korenetcloud
+    hosts:
+    - virtualcards.korenet.cloud
 resources:
   limits:
     cpu: 500m
@@ -34,7 +30,6 @@ resources:
   requests:
     cpu: 250m
     memory: 256Mi
-
 autoscaling:
   enabled: true
   minReplicas: 2
