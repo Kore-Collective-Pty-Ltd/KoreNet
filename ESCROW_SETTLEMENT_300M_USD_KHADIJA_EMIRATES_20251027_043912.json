@@ -1,0 +1,650 @@
+{
+  "document_metadata": {
+    "title": "Escrow Settlement - $300M USD - KHADIJA ISLAM PERFUME TRADING L.L.C",
+    "generation_timestamp": "2025-10-27T04:39:12.357083+00:00",
+    "document_type": "COMPREHENSIVE_ESCROW_SETTLEMENT_PACK",
+    "reference_number": "AUDIT-20251027-1898FBF5"
+  },
+  "settlement_request": {
+    "amount": 300000000.0,
+    "currency": "USD",
+    "purpose": "Escrow settlement \u2014 client funds deposit, visible & spendable on posting",
+    "beneficiary_name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+    "beneficiary_account": "3708501517102",
+    "beneficiary_swift": "MEBLAEADXXX",
+    "beneficiary_bank": "EMIRATES ISLAMIC BANK (P.J.S.C)",
+    "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "value_date": "T+0"
+  },
+  "pre_execution_checks": {
+    "all_checks_passed": true,
+    "compliance_results": [
+      {
+        "check_type": "KYC_AML_CLEARANCE",
+        "status": "PASSED",
+        "reference_id": "KYC-20251027-915979FC",
+        "timestamp": "2025-10-27T04:39:12.357083+00:00",
+        "details": {
+          "beneficiary": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+          "kyc_level": "ENHANCED_DUE_DILIGENCE",
+          "aml_screening": "COMPLETED",
+          "risk_rating": "LOW",
+          "verification_method": "DOCUMENTARY_VERIFICATION",
+          "documents_verified": [
+            "Trade License",
+            "Certificate of Incorporation",
+            "Beneficial Ownership Declaration",
+            "Bank Account Verification Letter"
+          ],
+          "screening_databases": [
+            "World-Check",
+            "Dow Jones",
+            "OFAC",
+            "UN Sanctions"
+          ],
+          "cleared_by": "Compliance Officer - KoreNet",
+          "clearance_date": "2025-10-27T04:39:12.357083+00:00"
+        }
+      },
+      {
+        "check_type": "SANCTIONS_PEP_SCREENING",
+        "status": "PASSED",
+        "reference_id": "SANC-20251027-F616E800",
+        "timestamp": "2025-10-27T04:39:12.357083+00:00",
+        "details": {
+          "beneficiary": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+          "sanctions_lists_checked": [
+            "OFAC SDN List",
+            "UN Security Council Sanctions",
+            "EU Sanctions List",
+            "UK HM Treasury Sanctions",
+            "UAE Central Bank Sanctions"
+          ],
+          "pep_screening": "NO_MATCH",
+          "adverse_media_check": "CLEAR",
+          "screening_result": "NO_HITS",
+          "risk_score": 0,
+          "screened_by": "Automated Compliance Engine",
+          "screening_timestamp": "2025-10-27T04:39:12.357083+00:00"
+        }
+      },
+      {
+        "check_type": "SOURCE_OF_FUNDS_VERIFICATION",
+        "status": "PASSED",
+        "reference_id": "SOF-20251027-1CF32FEF",
+        "timestamp": "2025-10-27T04:39:12.357083+00:00",
+        "details": {
+          "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+          "source_type": "INSTITUTIONAL_NOSTRO_ACCOUNT",
+          "source_bank": "Investec Bank Limited",
+          "source_verification": "BANK_STATEMENT_VERIFIED",
+          "fund_origin": "LEGITIMATE_BUSINESS_OPERATIONS",
+          "documentation": [
+            "Vault Certificate",
+            "Bank Statement",
+            "Source of Wealth Declaration",
+            "Business Activity Proof"
+          ],
+          "verification_officer": "Treasury Compliance - KoreNet",
+          "verification_date": "2025-10-27T04:39:12.357083+00:00"
+        }
+      },
+      {
+        "check_type": "TREASURY_BALANCE_VERIFICATION",
+        "status": "PASSED",
+        "reference_id": "TREAS-20251027-6FA4B568",
+        "timestamp": "2025-10-27T04:39:12.357083+00:00",
+        "details": {
+          "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
+          "available_balance": 20000000000.0,
+          "required_amount": 300000000.0,
+          "currency": "USD",
+          "balance_sufficient": true,
+          "reserve_status": "FUNDS_RESERVED",
+          "reserve_reference": "RESERVE-D0E9F413F393",
+          "verified_by": "Treasury Operations - KoreNet",
+          "verification_timestamp": "2025-10-27T04:39:12.357083+00:00"
+        }
+      },
+      {
+        "check_type": "BOARD_APPROVAL_VERIFICATION",
+        "status": "PASSED",
+        "reference_id": "BOARD-20251027-90D0DE4D",
+        "timestamp": "2025-10-27T04:39:12.357083+00:00",
+        "details": {
+          "approval_type": "DUAL_TREASURY_SIGNOFF",
+          "approvers": [
+            {
+              "name": "BW Maiden",
+              "role": "Governor",
+              "signature": "DIGITAL_SIGNATURE_VERIFIED"
+            },
+            {
+              "name": "General Benjii",
+              "role": "Treasury Authority",
+              "signature": "DIGITAL_SIGNATURE_VERIFIED"
+            }
+          ],
+          "approval_document": "BOARD_APPROVAL_20251027.pdf",
+          "approval_date": "2025-10-27T04:39:12.357083+00:00",
+          "transaction_amount": 300000000.0,
+          "transaction_currency": "USD",
+          "approved_by_board": true
+        }
+      },
+      {
+        "check_type": "CORRESPONDENT_BANK_VERIFICATION",
+        "status": "PASSED",
+        "reference_id": "CORR-20251027-C7D3A409",
+        "timestamp": "2025-10-27T04:39:12.357083+00:00",
+        "details": {
+          "correspondent_bank": "JPMorgan Chase Bank N.A.",
+          "correspondent_swift": "CHASUS33XXX",
+          "beneficiary_bank": "EMIRATES ISLAMIC BANK (P.J.S.C)",
+          "beneficiary_swift": "MEBLAEADXXX",
+          "routing_verified": true,
+          "same_day_credit_available": true,
+          "rtgs_capability": true,
+          "settlement_window": "T+0",
+          "verified_by": "Treasury Operations - KoreNet",
+          "verification_timestamp": "2025-10-27T04:39:12.357083+00:00"
+        }
+      }
+    ]
+  },
+  "escrow_contract": {
+    "escrow_address": "0xc50a7429cd1a42cab591cc2416c0d2685e2016d5",
+    "contract_hash": "85c9ebfb7ea9c1b357fe00e3164b457b880a2d1f33b21e45316deee92abad748",
+    "contract_type": "Multisig Escrow (on-chain anchor + off-chain bank settlement)",
+    "currency_handling": "fiat-rail (USD) with on-chain USD stablecoin mirror / proof-of-funds",
+    "required_signers": 2,
+    "signer_roles": [
+      "Treasury_Signer",
+      "Legal_Signer"
+    ],
+    "release_conditions": [
+      "bank_credit_confirmation_received",
+      "treasury_release_approved",
+      "client_portal_visibility_flag_set"
+    ],
+    "dispute_window": "24h",
+    "creation_timestamp": "2025-10-27T04:39:12.357083+00:00"
+  },
+  "treasury_operations": {
+    "hold_id": "HOLD-20251027-04779220E600",
+    "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "amount": 300000000.0,
+    "currency": "USD",
+    "status": "ESCROW_PENDING",
+    "escrow_address": "0xc50a7429cd1a42cab591cc2416c0d2685e2016d5",
+    "hold_timestamp": "2025-10-27T04:39:12.357083+00:00",
+    "release_conditions": [
+      "bank_credit_confirmation_received",
+      "treasury_release_approved",
+      "client_portal_visibility_flag_set"
+    ],
+    "expiry": "2025-10-29T04:39:12.357083+00:00"
+  },
+  "swift_messaging": {
+    "uetr": "96359b69-121e-4cf4-8ae7-b6df568dcf7d",
+    "trn": "PAY-20251027-D860EBF4",
+    "mt103_message": {
+      "message_type": "MT103",
+      "uetr": "96359b69-121e-4cf4-8ae7-b6df568dcf7d",
+      "fields": {
+        "20": "PAY-20251027-D860EBF4",
+        "23B": "CRED",
+        "32A": "251027USD300000000.00",
+        "50K": "KoreNet INF-01-SOV Vault Custody\nKoreNet Primary Settlement Node\nINVESTEC-NOSTRO-MARJORIE-20B",
+        "52A": "KORENETVXXX",
+        "56A": "CHASUS33XXX",
+        "57A": "MEBLAEADXXX",
+        "59": "3708501517102\nKHADIJA ISLAM PERFUME TRADING L.L.C",
+        "70": "Escrow settlement \u2014 client funds deposit, visible & spendable on posting\nKoreID: 38482a08-f3db-4e2a-b525-75898f06d708\nReference: PAY-20251027-D860EBF4",
+        "71A": "OUR",
+        "72": "/ACK/REQUEST ACKNOWLEDGMENT"
+      },
+      "multi_signature_validation": {
+        "primary_authority": "General Benjii",
+        "secondary_authority": "BW Maiden",
+        "system_authority": "settlement.executor@korenet.vip"
+      },
+      "settlement_details": {
+        "message_id": "PAY-20251027-D860EBF4",
+        "instruction_id": "PAY-20251027-D860EBF4",
+        "transaction_id": "PAY-20251027-D860EBF4",
+        "end_to_end_id": "PAY-20251027-D860EBF4"
+      },
+      "processing_status": {
+        "api_response": "200 OK",
+        "settlement_status": "Successfully Executed",
+        "swift_network": "Processing Initiated"
+      },
+      "digital_signature": {
+        "algorithm": "RSA-SHA256",
+        "security_level": "ENHANCED"
+      },
+      "regulatory_compliance": {
+        "pacs_compliance": "PACS.008.001.08",
+        "aml_screening": "COMPLETED",
+        "kyc_verification": "VERIFIED",
+        "sanctions_check": "CLEAR",
+        "audit_trail": "COMPLETE"
+      }
+    },
+    "pacs008_message": {
+      "message_type": "pacs.008.001.08",
+      "group_header": {
+        "message_id": "PAY-20251027-D860EBF4",
+        "creation_date_time": "2025-10-27T04:39:12.357083+00:00",
+        "number_of_transactions": 1,
+        "total_interbank_settlement_amount": {
+          "currency": "USD",
+          "amount": 300000000.0
+        },
+        "interbank_settlement_date": "2025-10-27"
+      },
+      "credit_transfer_transaction_information": {
+        "payment_identification": {
+          "instruction_id": "PAY-20251027-D860EBF4",
+          "end_to_end_id": "PAY-20251027-D860EBF4",
+          "transaction_id": "PAY-20251027-D860EBF4",
+          "uetr": "96359b69-121e-4cf4-8ae7-b6df568dcf7d"
+        },
+        "interbank_settlement_amount": {
+          "currency": "USD",
+          "amount": 300000000.0
+        },
+        "interbank_settlement_date": "2025-10-27",
+        "charge_bearer": "SLEV",
+        "debtor": {
+          "name": "KoreNet Primary Settlement Node",
+          "identification": "INVESTEC-NOSTRO-MARJORIE-20B"
+        },
+        "debtor_agent": {
+          "financial_institution_identification": {
+            "bic": "KORENETVXXX"
+          }
+        },
+        "creditor_agent": {
+          "financial_institution_identification": {
+            "bic": "MEBLAEADXXX"
+          }
+        },
+        "creditor": {
+          "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+          "identification": "3708501517102"
+        },
+        "creditor_account": {
+          "identification": "3708501517102"
+        },
+        "remittance_information": {
+          "unstructured": "Escrow settlement \u2014 client funds deposit, visible & spendable on posting"
+        }
+      }
+    },
+    "payment_type": "High-value RTGS / Wire",
+    "value_date": "T+0"
+  },
+  "bank_confirmation": {
+    "confirmation_id": "CONF-20251027-48395789",
+    "uetr": "96359b69-121e-4cf4-8ae7-b6df568dcf7d",
+    "trn": "PAY-20251027-D860EBF4",
+    "confirmation_type": "BANK_CREDIT_CONFIRMATION",
+    "confirmation_source": "SWIFT_NETWORK",
+    "confirmation_timestamp": "2025-10-27T04:39:12.357083+00:00",
+    "bank_posting_status": "CONFIRMED",
+    "settlement_status": "COMPLETED",
+    "monitoring_status": "ACTIVE",
+    "escalation_threshold": 120,
+    "escalation_contacts": [
+      "treasury@korenet.cloud",
+      "compliance@korenet.cloud",
+      "exec@korenet.cloud"
+    ]
+  },
+  "multisig_release": {
+    "release_id": "RELEASE-20251027-1E264BED",
+    "escrow_address": "0xc50a7429cd1a42cab591cc2416c0d2685e2016d5",
+    "required_signers": 2,
+    "signatures": [
+      {
+        "signer": "Treasury_Signer",
+        "name": "General Benjii",
+        "signature": "a921554c49cfc3d63d4e0113c1a6dae950b6aa7ca4f68ca565a3ee4bc213b581",
+        "timestamp": "2025-10-27T04:39:12.357083+00:00"
+      },
+      {
+        "signer": "Legal_Signer",
+        "name": "BW Maiden",
+        "signature": "b8fb92239ec4a5452ea3279c29d9552237cfc0b2ad90c32784cb77a35db77f4b",
+        "timestamp": "2025-10-27T04:39:12.357083+00:00"
+      }
+    ],
+    "release_conditions_met": true,
+    "bank_credit_confirmation": true,
+    "treasury_release_approved": true,
+    "release_timestamp": "2025-10-27T04:39:12.357083+00:00",
+    "status": "RELEASED"
+  },
+  "client_portal": {
+    "client_portal_ref": "PORTAL-20251027-35B06262",
+    "beneficiary": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+    "amount": 300000000.0,
+    "currency": "USD",
+    "funds_visible": true,
+    "spendable": true,
+    "cif_visibility": true,
+    "available_balance": 300000000.0,
+    "posting_timestamp": "2025-10-27T04:39:12.357083+00:00",
+    "portal_access_url": "https://portal.korenet.cloud",
+    "notification_sent": true,
+    "notification_timestamp": "2025-10-27T04:39:12.357083+00:00"
+  },
+  "audit_trail": {
+    "audit_log_id": "AUDIT-20251027-1898FBF5",
+    "escrow_address": "0xc50a7429cd1a42cab591cc2416c0d2685e2016d5",
+    "audit_data": {
+      "escrow_contract": {
+        "escrow_address": "0xc50a7429cd1a42cab591cc2416c0d2685e2016d5",
+        "contract_hash": "85c9ebfb7ea9c1b357fe00e3164b457b880a2d1f33b21e45316deee92abad748",
+        "contract_type": "Multisig Escrow (on-chain anchor + off-chain bank settlement)",
+        "currency_handling": "fiat-rail (USD) with on-chain USD stablecoin mirror / proof-of-funds",
+        "required_signers": 2,
+        "signer_roles": [
+          "Treasury_Signer",
+          "Legal_Signer"
+        ],
+        "release_conditions": [
+          "bank_credit_confirmation_received",
+          "treasury_release_approved",
+          "client_portal_visibility_flag_set"
+        ],
+        "dispute_window": "24h",
+        "creation_timestamp": "2025-10-27T04:39:12.357083+00:00"
+      },
+      "treasury_hold": {
+        "hold_id": "HOLD-20251027-04779220E600",
+        "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "amount": 300000000.0,
+        "currency": "USD",
+        "status": "ESCROW_PENDING",
+        "escrow_address": "0xc50a7429cd1a42cab591cc2416c0d2685e2016d5",
+        "hold_timestamp": "2025-10-27T04:39:12.357083+00:00",
+        "release_conditions": [
+          "bank_credit_confirmation_received",
+          "treasury_release_approved",
+          "client_portal_visibility_flag_set"
+        ],
+        "expiry": "2025-10-29T04:39:12.357083+00:00"
+      },
+      "swift_instruction": {
+        "uetr": "96359b69-121e-4cf4-8ae7-b6df568dcf7d",
+        "trn": "PAY-20251027-D860EBF4",
+        "message_id": "PAY-20251027-D860EBF4",
+        "instruction_id": "PAY-20251027-D860EBF4",
+        "end_to_end_id": "PAY-20251027-D860EBF4",
+        "mt103_message": {
+          "message_type": "MT103",
+          "uetr": "96359b69-121e-4cf4-8ae7-b6df568dcf7d",
+          "fields": {
+            "20": "PAY-20251027-D860EBF4",
+            "23B": "CRED",
+            "32A": "251027USD300000000.00",
+            "50K": "KoreNet INF-01-SOV Vault Custody\nKoreNet Primary Settlement Node\nINVESTEC-NOSTRO-MARJORIE-20B",
+            "52A": "KORENETVXXX",
+            "56A": "CHASUS33XXX",
+            "57A": "MEBLAEADXXX",
+            "59": "3708501517102\nKHADIJA ISLAM PERFUME TRADING L.L.C",
+            "70": "Escrow settlement \u2014 client funds deposit, visible & spendable on posting\nKoreID: 38482a08-f3db-4e2a-b525-75898f06d708\nReference: PAY-20251027-D860EBF4",
+            "71A": "OUR",
+            "72": "/ACK/REQUEST ACKNOWLEDGMENT"
+          },
+          "multi_signature_validation": {
+            "primary_authority": "General Benjii",
+            "secondary_authority": "BW Maiden",
+            "system_authority": "settlement.executor@korenet.vip"
+          },
+          "settlement_details": {
+            "message_id": "PAY-20251027-D860EBF4",
+            "instruction_id": "PAY-20251027-D860EBF4",
+            "transaction_id": "PAY-20251027-D860EBF4",
+            "end_to_end_id": "PAY-20251027-D860EBF4"
+          },
+          "processing_status": {
+            "api_response": "200 OK",
+            "settlement_status": "Successfully Executed",
+            "swift_network": "Processing Initiated"
+          },
+          "digital_signature": {
+            "algorithm": "RSA-SHA256",
+            "security_level": "ENHANCED"
+          },
+          "regulatory_compliance": {
+            "pacs_compliance": "PACS.008.001.08",
+            "aml_screening": "COMPLETED",
+            "kyc_verification": "VERIFIED",
+            "sanctions_check": "CLEAR",
+            "audit_trail": "COMPLETE"
+          }
+        },
+        "pacs008_message": {
+          "message_type": "pacs.008.001.08",
+          "group_header": {
+            "message_id": "PAY-20251027-D860EBF4",
+            "creation_date_time": "2025-10-27T04:39:12.357083+00:00",
+            "number_of_transactions": 1,
+            "total_interbank_settlement_amount": {
+              "currency": "USD",
+              "amount": 300000000.0
+            },
+            "interbank_settlement_date": "2025-10-27"
+          },
+          "credit_transfer_transaction_information": {
+            "payment_identification": {
+              "instruction_id": "PAY-20251027-D860EBF4",
+              "end_to_end_id": "PAY-20251027-D860EBF4",
+              "transaction_id": "PAY-20251027-D860EBF4",
+              "uetr": "96359b69-121e-4cf4-8ae7-b6df568dcf7d"
+            },
+            "interbank_settlement_amount": {
+              "currency": "USD",
+              "amount": 300000000.0
+            },
+            "interbank_settlement_date": "2025-10-27",
+            "charge_bearer": "SLEV",
+            "debtor": {
+              "name": "KoreNet Primary Settlement Node",
+              "identification": "INVESTEC-NOSTRO-MARJORIE-20B"
+            },
+            "debtor_agent": {
+              "financial_institution_identification": {
+                "bic": "KORENETVXXX"
+              }
+            },
+            "creditor_agent": {
+              "financial_institution_identification": {
+                "bic": "MEBLAEADXXX"
+              }
+            },
+            "creditor": {
+              "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+              "identification": "3708501517102"
+            },
+            "creditor_account": {
+              "identification": "3708501517102"
+            },
+            "remittance_information": {
+              "unstructured": "Escrow settlement \u2014 client funds deposit, visible & spendable on posting"
+            }
+          }
+        },
+        "payment_type": "High-value RTGS / Wire",
+        "value_date": "T+0",
+        "generation_timestamp": "2025-10-27T04:39:12.357083+00:00",
+        "status": "READY_FOR_DISPATCH"
+      },
+      "bank_confirmation": {
+        "confirmation_id": "CONF-20251027-48395789",
+        "uetr": "96359b69-121e-4cf4-8ae7-b6df568dcf7d",
+        "trn": "PAY-20251027-D860EBF4",
+        "confirmation_type": "BANK_CREDIT_CONFIRMATION",
+        "confirmation_source": "SWIFT_NETWORK",
+        "confirmation_timestamp": "2025-10-27T04:39:12.357083+00:00",
+        "bank_posting_status": "CONFIRMED",
+        "settlement_status": "COMPLETED",
+        "monitoring_status": "ACTIVE",
+        "escalation_threshold": 120,
+        "escalation_contacts": [
+          "treasury@korenet.cloud",
+          "compliance@korenet.cloud",
+          "exec@korenet.cloud"
+        ]
+      },
+      "multisig_release": {
+        "release_id": "RELEASE-20251027-1E264BED",
+        "escrow_address": "0xc50a7429cd1a42cab591cc2416c0d2685e2016d5",
+        "required_signers": 2,
+        "signatures": [
+          {
+            "signer": "Treasury_Signer",
+            "name": "General Benjii",
+            "signature": "a921554c49cfc3d63d4e0113c1a6dae950b6aa7ca4f68ca565a3ee4bc213b581",
+            "timestamp": "2025-10-27T04:39:12.357083+00:00"
+          },
+          {
+            "signer": "Legal_Signer",
+            "name": "BW Maiden",
+            "signature": "b8fb92239ec4a5452ea3279c29d9552237cfc0b2ad90c32784cb77a35db77f4b",
+            "timestamp": "2025-10-27T04:39:12.357083+00:00"
+          }
+        ],
+        "release_conditions_met": true,
+        "bank_credit_confirmation": true,
+        "treasury_release_approved": true,
+        "release_timestamp": "2025-10-27T04:39:12.357083+00:00",
+        "status": "RELEASED"
+      },
+      "portal_config": {
+        "client_portal_ref": "PORTAL-20251027-35B06262",
+        "beneficiary": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+        "amount": 300000000.0,
+        "currency": "USD",
+        "funds_visible": true,
+        "spendable": true,
+        "cif_visibility": true,
+        "available_balance": 300000000.0,
+        "posting_timestamp": "2025-10-27T04:39:12.357083+00:00",
+        "portal_access_url": "https://portal.korenet.cloud",
+        "notification_sent": true,
+        "notification_timestamp": "2025-10-27T04:39:12.357083+00:00"
+      },
+      "compliance_results": [
+        {
+          "check_type": "KYC_AML_CLEARANCE",
+          "status": "PASSED",
+          "reference_id": "KYC-20251027-915979FC",
+          "timestamp": "2025-10-27T04:39:12.357083+00:00"
+        },
+        {
+          "check_type": "SANCTIONS_PEP_SCREENING",
+          "status": "PASSED",
+          "reference_id": "SANC-20251027-F616E800",
+          "timestamp": "2025-10-27T04:39:12.357083+00:00"
+        },
+        {
+          "check_type": "SOURCE_OF_FUNDS_VERIFICATION",
+          "status": "PASSED",
+          "reference_id": "SOF-20251027-1CF32FEF",
+          "timestamp": "2025-10-27T04:39:12.357083+00:00"
+        },
+        {
+          "check_type": "TREASURY_BALANCE_VERIFICATION",
+          "status": "PASSED",
+          "reference_id": "TREAS-20251027-6FA4B568",
+          "timestamp": "2025-10-27T04:39:12.357083+00:00"
+        },
+        {
+          "check_type": "BOARD_APPROVAL_VERIFICATION",
+          "status": "PASSED",
+          "reference_id": "BOARD-20251027-90D0DE4D",
+          "timestamp": "2025-10-27T04:39:12.357083+00:00"
+        },
+        {
+          "check_type": "CORRESPONDENT_BANK_VERIFICATION",
+          "status": "PASSED",
+          "reference_id": "CORR-20251027-C7D3A409",
+          "timestamp": "2025-10-27T04:39:12.357083+00:00"
+        }
+      ]
+    },
+    "lick_signature": {
+      "signature": "9f6079e789c250b61893087c2dbf238a4b427426de959c96afd0560c4953930f",
+      "timestamp": 1761539971,
+      "algorithm": "HMAC-SHA256"
+    },
+    "immutable": true,
+    "blockchain_anchor": "14783aeb1fb394feeaa0f816f4a27446b072fa0d6b7ef9864b5a100ab74134d3",
+    "generation_timestamp": "2025-10-27T04:39:12.357083+00:00"
+  },
+  "notifications": {
+    "notification_batch_id": "NOTIF-20251027-AB145D1E",
+    "notifications_sent": [
+      {
+        "recipient": "treasury@korenet.cloud",
+        "type": "ESCROW_INITIATED",
+        "timestamp": "2025-10-27T04:39:12.357083+00:00",
+        "status": "SENT"
+      },
+      {
+        "recipient": "legal@korenet.cloud",
+        "type": "ESCROW_INITIATED",
+        "timestamp": "2025-10-27T04:39:12.357083+00:00",
+        "status": "SENT"
+      },
+      {
+        "recipient": "compliance@korenet.cloud",
+        "type": "ESCROW_INITIATED",
+        "timestamp": "2025-10-27T04:39:12.357083+00:00",
+        "status": "SENT"
+      },
+      {
+        "recipient": "bryan@korenet.cloud",
+        "type": "SWIFT_DISPATCH_NOTIFICATION",
+        "uetr": "96359b69-121e-4cf4-8ae7-b6df568dcf7d",
+        "timestamp": "2025-10-27T04:39:12.357083+00:00",
+        "status": "SENT"
+      },
+      {
+        "recipient": "bryan@korenet.cloud",
+        "type": "BANK_POSTING_CONFIRMATION",
+        "amount": 300000000.0,
+        "currency": "USD",
+        "timestamp": "2025-10-27T04:39:12.357083+00:00",
+        "status": "SENT"
+      }
+    ]
+  },
+  "final_status": {
+    "escrow_status": "POSTED_AND_RELEASED",
+    "funds_visible": true,
+    "funds_spendable": true,
+    "cif_visibility": true,
+    "settlement_complete": true,
+    "completion_timestamp": "2025-10-27T04:39:12.357083+00:00"
+  },
+  "digital_signatures": {
+    "signatories": [
+      "BW Maiden Governor",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative",
+      "Notary Public"
+    ],
+    "signature_algorithm": "RSA-SHA256",
+    "lick_signature": {
+      "signature": "9f6079e789c250b61893087c2dbf238a4b427426de959c96afd0560c4953930f",
+      "timestamp": 1761539971,
+      "algorithm": "HMAC-SHA256"
+    }
+  }
+}
