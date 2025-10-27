@@ -55,7 +55,7 @@ if (app.Environment.IsDevelopment())
 app.UseRouting();
 app.UseSerilogRequestLogging();
 
-app.UseMiddleware<ZeroTrustMiddleware>();
+app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 
 app.UseEndpoints(endpoints =>
 {
