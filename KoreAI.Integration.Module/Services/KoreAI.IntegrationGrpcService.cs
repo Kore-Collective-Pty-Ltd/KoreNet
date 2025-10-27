@@ -1,12 +1,13 @@
 using Grpc.Core;
+using KoreAI.Integration.Module;
 
 namespace KoreAI.Integration.Module.Services;
 
-public class KoreAI.IntegrationGrpcService : KoreAI.IntegrationService.KoreAI.IntegrationServiceBase
+public class KoreAIIntegrationGrpcService : global::KoreAI.Integration.Module.KoreAIIntegrationService.KoreAIIntegrationServiceBase
 {
-    private readonly IKoreAI.IntegrationService _service;
+    private readonly IKoreAIIntegrationService _service;
 
-    public KoreAI.IntegrationGrpcService(IKoreAI.IntegrationService service)
+    public KoreAIIntegrationGrpcService(IKoreAIIntegrationService service)
     {
         _service = service;
     }
