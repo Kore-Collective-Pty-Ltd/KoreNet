@@ -1,4 +1,5 @@
 using Grpc.Core;
+using KorePay.Module;
 
 namespace KorePay.Module.Services;
 
