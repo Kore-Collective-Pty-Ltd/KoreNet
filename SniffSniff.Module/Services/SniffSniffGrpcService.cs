@@ -3,7 +3,7 @@ using SniffSniff.Module;
 
 namespace SniffSniff.Module.Services;
 
-public class SniffSniffGrpcService : SniffSniffService.SniffSniffServiceBase
+public class SniffSniffGrpcService : global::SniffSniff.Module.SniffSniffService.SniffSniffServiceBase
 {
     private readonly ISniffSniffService _service;
 
