@@ -25,8 +25,9 @@ securityContext:
     type: RuntimeDefault
 service:
   type: ClusterIP
-  port: 5012
-  targetPort: 8081
+  http:
+    port: 5012
+    targetPort: 5012
 ingress:
   enabled: true
   className: nginx
@@ -43,6 +44,11 @@ ingress:
   - secretName: korenet-api-tls
     hosts:
     - governance.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "governance.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 500m
