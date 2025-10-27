@@ -4,10 +4,10 @@ description: KoreNet Production Platform - All Workloads v7.7.7
 version: 7.7.7
 appVersion: "7.7.7"
 dependencies:
-  - name: common.fabric
+  - name: common-fabric
     version: 7.7.7
-    repository: "file://./charts/common.fabric"
-    condition: common.fabric.enabled
+    repository: "file://./charts/common-fabric"
+    condition: common-fabric.enabled
   - name: kcsa
     version: 7.7.7
     repository: "file://./charts/kcsa"
@@ -28,10 +28,10 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/escrow"
     condition: escrow.enabled
-  - name: korechain.validators
+  - name: korechain-validators
     version: 7.7.7
-    repository: "file://./charts/korechain.validators"
-    condition: korechain.validators.enabled
+    repository: "file://./charts/korechain-validators"
+    condition: korechain-validators.enabled
   - name: korebridge
     version: 7.7.7
     repository: "file://./charts/korebridge"
@@ -40,14 +40,14 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/cardtokenvault"
     condition: cardtokenvault.enabled
-  - name: fabric.data
+  - name: fabric-data
     version: 7.7.7
-    repository: "file://./charts/fabric.data"
-    condition: fabric.data.enabled
-  - name: korenet.data
+    repository: "file://./charts/fabric-data"
+    condition: fabric-data.enabled
+  - name: korenet-data
     version: 7.7.7
-    repository: "file://./charts/korenet.data"
-    condition: korenet.data.enabled
+    repository: "file://./charts/korenet-data"
+    condition: korenet-data.enabled
   - name: koreid
     version: 7.7.7
     repository: "file://./charts/koreid"
@@ -140,10 +140,10 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/ufg"
     condition: ufg.enabled
-  - name: cryptohostservice.module
+  - name: cryptohostservice-module
     version: 7.7.7
-    repository: "file://./charts/cryptohostservice.module"
-    condition: cryptohostservice.module.enabled
+    repository: "file://./charts/cryptohostservice-module"
+    condition: cryptohostservice-module.enabled
   - name: koreorchestrator
     version: 7.7.7
     repository: "file://../koreorchestrator"
