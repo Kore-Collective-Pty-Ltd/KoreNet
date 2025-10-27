@@ -1,4 +1,5 @@
 using SignalR.Integration.Module.Services;
+using OpenTelemetry.Trace;
 using Common.Fabric;
 
 var builder = WebApplication.CreateBuilder(args);
