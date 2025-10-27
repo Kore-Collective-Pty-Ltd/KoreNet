@@ -21,8 +21,9 @@ securityContext:
   runAsUser: 1000
 service:
   type: ClusterIP
-  port: 80
-  targetPort: 8081
+  http:
+    port: 80
+    targetPort: 80
 ingress:
   enabled: true
   className: nginx
@@ -40,6 +41,11 @@ ingress:
   - secretName: korenet-api-tls
     hosts:
     - flashloan.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "flashloan.fullname" . }}'
+      port:
+        number: 8080
 env:
 - name: ASPNETCORE_ENVIRONMENT
   value: Production

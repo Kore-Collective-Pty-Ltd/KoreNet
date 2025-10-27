@@ -26,8 +26,7 @@ service:
   type: ClusterIP
   http:
     port: 80
-  grpc:
-    port: 50051
+    targetPort: 80
 resources:
   limits:
     cpu: 500m
@@ -59,3 +58,8 @@ ingress:
   tls:
     enabled: true
     secretName: korenet-wildcard-cloud-tls
+  backend:
+    service:
+      name: '{{ include "common-fabric.fullname" . }}'
+      port:
+        number: 8080

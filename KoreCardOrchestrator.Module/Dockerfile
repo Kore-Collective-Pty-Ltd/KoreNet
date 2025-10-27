@@ -1,0 +1,27 @@
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+WORKDIR /app
+EXPOSE 80
+EXPOSE 50051
+
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+
+COPY ["KoreCardOrchestrator.Module/KoreCardOrchestrator.Module.csproj", "KoreCardOrchestrator.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreCardGateway.Module/KoreCardGateway.Module.csproj", "KoreCardGateway.Module/"]
+COPY ["KoreVirtualCardManager.Module/KoreVirtualCardManager.Module.csproj", "KoreVirtualCardManager.Module/"]
+COPY ["CardCorrespondence.Module/CardCorrespondence.Module.csproj", "CardCorrespondence.Module/"]
+
+RUN dotnet restore "KoreCardOrchestrator.Module/KoreCardOrchestrator.Module.csproj"
+
+COPY . .
+WORKDIR "/src/KoreCardOrchestrator.Module"
+RUN dotnet build "KoreCardOrchestrator.Module.csproj" -c Release -o /app/build
+
+FROM build AS publish
+RUN dotnet publish "KoreCardOrchestrator.Module.csproj" -c Release -o /app/publish
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+ENTRYPOINT ["dotnet", "KoreCardOrchestrator.Module.dll"]

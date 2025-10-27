@@ -1,0 +1,93 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: validator-config
+  namespace: regional-universal
+data:
+  bitcoin.conf: |
+    server=1
+    daemon=1
+    txindex=1
+    
+    listen=1
+    maxconnections=125
+    
+    rpcuser=korenet
+    rpcpassword=korenet_validator_rpc_pass_2024
+    rpcallowip=0.0.0.0/0
+    rpcbind=0.0.0.0
+    rpcport=8332
+    
+    dbcache=4096
+    maxmempool=2048
+    
+    debug=0
+    printtoconsole=1
+    
+  ethereum.conf: |
+    [Eth]
+    NetworkId = 1
+    SyncMode = "fast"
+    
+    [Node]
+    DataDir = "/data/ethereum"
+    HTTPHost = "0.0.0.0"
+    HTTPPort = 8545
+    HTTPVirtualHosts = ["*"]
+    HTTPModules = ["eth", "net", "web3"]
+    
+    [Node.P2P]
+    MaxPeers = 50
+    NoDiscovery = false
+    
+  config.yaml: |
+    mode: production
+    log_level: info
+    
+    validators:
+      bitcoin:
+        enabled: true
+        config_path: /etc/validator/bitcoin.conf
+        data_path: /data/bitcoin
+        rpc_port: 8332
+        
+      ethereum:
+        enabled: true
+        config_path: /etc/validator/ethereum.conf
+        data_path: /data/ethereum
+        rpc_port: 8545
+        
+      bsc:
+        enabled: true
+        data_path: /data/bsc
+        rpc_port: 8546
+        
+      polygon:
+        enabled: true
+        data_path: /data/polygon
+        rpc_port: 8547
+        
+      tron:
+        enabled: true
+        data_path: /data/tron
+        rpc_port: 8548
+        
+      avalanche:
+        enabled: true
+        data_path: /data/avalanche
+        rpc_port: 9650
+        
+      arbitrum:
+        enabled: true
+        data_path: /data/arbitrum
+        rpc_port: 8549
+    
+    consensus:
+      algorithm: pbft
+      block_time: 3
+      validators_required: 3
+      
+    monitoring:
+      enabled: true
+      prometheus_port: 9090
+      health_check_interval: 30

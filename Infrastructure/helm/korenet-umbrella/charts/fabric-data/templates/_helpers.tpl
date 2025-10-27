@@ -1,13 +1,13 @@
-{{/*
+{/*
 Expand the name of the chart.
-*/}}
+*/}
 {{- define "fabric-data.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{/*
+{/*
 Create a default fully qualified app name.
-*/}}
+*/}
 {{- define "fabric-data.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
@@ -21,16 +21,16 @@ Create a default fully qualified app name.
 {{- end }}
 {{- end }}
 
-{{/*
+{/*
 Create chart name and version as used by the chart label.
-*/}}
+*/}
 {{- define "fabric-data.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{/*
+{/*
 Common labels
-*/}}
+*/}
 {{- define "fabric-data.labels" -}}
 helm.sh/chart: {{ include "fabric-data.chart" . }}
 {{ include "fabric-data.selectorLabels" . }}
@@ -40,17 +40,17 @@ app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{/*
+{/*
 Selector labels
-*/}}
+*/}
 {{- define "fabric-data.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "fabric-data.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{/*
+{/*
 Create the name of the service account to use
-*/}}
+*/}
 {{- define "fabric-data.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
 {{- default (include "fabric-data.fullname" .) .Values.serviceAccount.name }}

@@ -17,6 +17,29 @@ namespace Common.Fabric.Logging
             _encryption = encryption;
         }
 
+        public async Task LogAsync(string message, object? data = null, LogLevel logLevel = LogLevel.Information)
+        {
+            switch (logLevel)
+            {
+                case LogLevel.Critical:
+                    await LogCriticalAsync(message, null, data);
+                    break;
+                case LogLevel.Error:
+                    await LogErrorAsync(message, null, data);
+                    break;
+                case LogLevel.Warning:
+                    await LogWarningAsync(message, data);
+                    break;
+                case LogLevel.Debug:
+                    await LogDebugAsync(message, data);
+                    break;
+                case LogLevel.Information:
+                default:
+                    await LogInformationAsync(message, data);
+                    break;
+            }
+        }
+
         public async Task LogInformationAsync(string message, object? data = null)
         {
             var logEntry = await CreateLogEntryAsync("INFO", message, data);

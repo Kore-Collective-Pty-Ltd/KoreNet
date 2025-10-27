@@ -1,0 +1,165 @@
+
+korenet-api:
+  replicaCount: 1
+  
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "7.7.7"
+    pullPolicy: Always
+  
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "false"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+    hosts:
+      - host: api.staging.local
+        paths:
+          - path: /
+            pathType: Prefix
+    tls: []
+  
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  
+  autoscaling:
+    enabled: false
+  
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Staging"
+    - name: ASPNETCORE_URLS
+      value: "http://0.0.0.0:8080"
+    - name: ConnectionStrings__DefaultConnection
+      value: "Host=postgresql;Port=5432;Database=korenet_fabric;Username=postgres;Password=AT8rjmsuJI"
+    - name: GrpcServices__FabricData
+      value: "http://fabric-data.default.svc.cluster.local:5001"
+    - name: MessageBus__Host
+      value: "rabbitmq.default.svc.cluster.local"
+    - name: MessageBus__Port
+      value: "5672"
+    - name: MessageBus__Username
+      value: "guest"
+    - name: MessageBus__Password
+      value: "guest"
+    - name: Redis__Host
+      value: "redis-master.default.svc.cluster.local"
+    - name: Redis__Port
+      value: "6379"
+    - name: ULL__Enabled
+      value: "false"
+    - name: PolicyEngine__Enabled
+      value: "false"
+    - name: ComplianceCheck__Enabled
+      value: "false"
+    - name: AuditTrail__Enabled
+      value: "false"
+  
+  secretRefs: []
+  
+  livenessProbe:
+    httpGet:
+      path: /health/live
+      port: 8080
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 5
+  
+  readinessProbe:
+    httpGet:
+      path: /health/ready
+      port: 8080
+    initialDelaySeconds: 15
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 5
+  
+  networkPolicy:
+    enabled: false
+
+fabric-data:
+  replicaCount: 1
+  
+  image:
+    repository: korenetsacr.azurecr.io/fabric-data
+    tag: "7.7.7"
+    pullPolicy: Always
+  
+  service:
+    type: ClusterIP
+    ports:
+      - port: 5001
+        targetPort: 8081
+        protocol: TCP
+        name: http
+      - port: 50051
+        targetPort: 50051
+        protocol: TCP
+        name: grpc
+  
+  ingress:
+    enabled: false
+  
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Staging"
+    - name: ASPNETCORE_URLS
+      value: "http://+:8081"
+    - name: GRPC_PORT
+      value: "50051"
+    - name: MessageBus__Host
+      value: "rabbitmq.default.svc.cluster.local"
+    - name: MessageBus__Port
+      value: "5672"
+    - name: MessageBus__Username
+      value: "guest"
+    - name: MessageBus__Password
+      value: "guest"
+    - name: Redis__Host
+      value: "redis-master.default.svc.cluster.local"
+    - name: Redis__Port
+      value: "6379"
+    - name: PolicyEngine__Enabled
+      value: "false"
+    - name: ComplianceCheck__Enabled
+      value: "false"
+    - name: AuditTrail__Enabled
+      value: "false"
+  
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 8081
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 5
+  
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: 8081
+    initialDelaySeconds: 15
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 5

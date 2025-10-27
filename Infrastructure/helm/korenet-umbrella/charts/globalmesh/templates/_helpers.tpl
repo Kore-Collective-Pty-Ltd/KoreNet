@@ -1,13 +1,13 @@
-{{/*
+{/*
 Expand the name of the chart.
-*/}}
+*/}
 {{- define "globalmesh.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{/*
+{/*
 Create a default fully qualified app name.
-*/}}
+*/}
 {{- define "globalmesh.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
@@ -21,16 +21,16 @@ Create a default fully qualified app name.
 {{- end }}
 {{- end }}
 
-{{/*
+{/*
 Create chart name and version as used by the chart label.
-*/}}
+*/}
 {{- define "globalmesh.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{/*
+{/*
 Common labels
-*/}}
+*/}
 {{- define "globalmesh.labels" -}}
 helm.sh/chart: {{ include "globalmesh.chart" . }}
 {{ include "globalmesh.selectorLabels" . }}
@@ -40,17 +40,17 @@ app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{/*
+{/*
 Selector labels
-*/}}
+*/}
 {{- define "globalmesh.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "globalmesh.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{/*
+{/*
 Create the name of the service account to use
-*/}}
+*/}
 {{- define "globalmesh.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
 {{- default (include "globalmesh.fullname" .) .Values.serviceAccount.name }}
