@@ -3,7 +3,7 @@ resource "azurerm_kubernetes_cluster" "aks" {
   location            = var.location
   resource_group_name = var.resource_group_name
   dns_prefix          = "korenet-${var.environment}"
-  kubernetes_version  = "1.28"
+  kubernetes_version  = "1.32"
   sku_tier            = var.aks_sku_tier
 
   default_node_pool {
@@ -19,6 +19,11 @@ resource "azurerm_kubernetes_cluster" "aks" {
 
   identity {
     type = "SystemAssigned"
+  }
+
+  azure_active_directory_role_based_access_control {
+    admin_group_object_ids = ["555cfef1-9469-4c5a-87b2-d50fa89f876a"]
+    azure_rbac_enabled     = true
   }
 
   azure_policy_enabled = true
@@ -39,8 +44,8 @@ resource "azurerm_kubernetes_cluster" "aks" {
     network_plugin    = "azure"
     load_balancer_sku = "standard"
     outbound_type     = "loadBalancer"
-    service_cidr      = "10.10.2.0/24"
-    dns_service_ip    = "10.10.2.10"
+    service_cidr      = "10.0.0.0/16"
+    dns_service_ip    = "10.0.0.10"
   }
 
   auto_scaler_profile {
@@ -64,7 +69,7 @@ resource "azurerm_kubernetes_cluster_node_pool" "node_pools" {
   node_count            = each.value.node_count
   zones                 = each.value.zones
   vnet_subnet_id        = var.aks_subnet_id
-  os_disk_size_gb       = 100
+  os_disk_size_gb       = 128
   mode                  = "User"
   node_labels           = each.value.labels
   node_taints           = each.value.taints
