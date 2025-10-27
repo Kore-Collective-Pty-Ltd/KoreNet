@@ -245,6 +245,40 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("cards/{cardId}/load")]
+        [AllowAnonymous]
+        public async Task<IActionResult> LoadTymeCard(string cardId, [FromBody] LoadCardRequest request)
+        {
+            try
+            {
+                var success = await _morrisonHandler.LoadTymeCardAsync(cardId, request.VaultId, request.Amount, request.Currency);
+                
+                if (success)
+                {
+                    return Ok(new
+                    {
+                        cardId,
+                        vaultId = request.VaultId,
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        status = "loaded",
+                        provider = "TymeBank",
+                        module = "Morrison",
+                        loadedAt = DateTime.UtcNow,
+                        message = $"Card loaded with {request.Amount:N2} {request.Currency}"
+                    });
+                }
+                else
+                {
+                    return BadRequest(new { error = "Failed to load card", module = "Morrison" });
+                }
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message, module = "Morrison" });
+            }
+        }
+
         [HttpGet("test")]
         [AllowAnonymous]
         public IActionResult TestMorrisonModule()
@@ -298,5 +332,12 @@ namespace KoreNet.API.Controllers
     public class ResyncCardRequest
     {
         public Guid VaultId { get; set; }
+    }
+
+    public class LoadCardRequest
+    {
+        public Guid VaultId { get; set; }
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
     }
 }
