@@ -1,13 +1,12 @@
 using Grpc.Core;
-using static Morrison.Module.MorrisonService;
 
-namespace Morrison.Module.Services;
+namespace KorePulse.Module.Services;
 
-public class MorrisonGrpcService : MorrisonServiceBase
+public class KorePulseGrpcService : global::KorePulse.Module.KorePulseService.KorePulseServiceBase
 {
-    private readonly IMorrisonService _service;
+    private readonly IKorePulseService _service;
 
-    public MorrisonGrpcService(IMorrisonService service)
+    public KorePulseGrpcService(IKorePulseService service)
     {
         _service = service;
     }
