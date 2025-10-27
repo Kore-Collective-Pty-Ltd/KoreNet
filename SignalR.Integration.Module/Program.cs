@@ -37,7 +37,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<SignalR.IntegrationGrpcService>();
+app.MapGrpcService<SignalRIntegrationGrpcService>();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "SignalR.Integration", version = "7.7.7" }));
 
