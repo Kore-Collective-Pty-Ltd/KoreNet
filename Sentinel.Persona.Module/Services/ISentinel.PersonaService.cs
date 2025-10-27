@@ -1,6 +1,6 @@
 namespace Sentinel.Persona.Module.Services;
 
-public interface ISentinel.PersonaService
+public interface ISentinelPersonaService
 {
     Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default);
     Task<HealthCheckResult> GetHealthAsync();
