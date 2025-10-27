@@ -4,10 +4,11 @@ EXPOSE 5024
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY ["KoreNation.Module.csproj", "./"]
-RUN dotnet restore "./KoreNation.Module.csproj"
+COPY ["KoreNation.Module/KoreNation.Module.csproj", "KoreNation.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+RUN dotnet restore "KoreNation.Module/KoreNation.Module.csproj"
 COPY . .
-WORKDIR "/src"
+WORKDIR "/src/KoreNation.Module"
 RUN dotnet build "KoreNation.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
