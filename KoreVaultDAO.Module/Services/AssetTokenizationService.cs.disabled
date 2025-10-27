@@ -1,16 +1,16 @@
 using System;
 using System.Threading.Tasks;
-using Company.Protos;
+using Kore.VaultDAO;
 using Grpc.Core;
 using Microsoft.Extensions.Logging;
 
 namespace KoreVaultDAO.Module.Services
 {
-    public class AssetTokenizationService : Company.Protos.AssetTokenizationService.AssetTokenizationServiceBase
+    public class AssetTokenizationGrpcService : AssetTokenizationService.AssetTokenizationServiceBase
     {
-        private readonly ILogger<AssetTokenizationService> _logger;
+        private readonly ILogger<AssetTokenizationGrpcService> _logger;
 
-        public AssetTokenizationService(ILogger<AssetTokenizationService> logger)
+        public AssetTokenizationGrpcService(ILogger<AssetTokenizationGrpcService> logger)
         {
             _logger = logger;
         }
@@ -30,7 +30,7 @@ namespace KoreVaultDAO.Module.Services
 
                 var response = new AssetTokenizationResponse
                 {
-                    Status = TokenizationStatus.Completed,
+                    Status = "completed",
                     TokenId = tokenId,
                     Message = "Asset successfully tokenized"
                 };
@@ -47,7 +47,7 @@ namespace KoreVaultDAO.Module.Services
 
                 return new AssetTokenizationResponse
                 {
-                    Status = TokenizationStatus.Failed,
+                    Status = "failed",
                     TokenId = string.Empty,
                     Message = $"Tokenization failed: {ex.Message}"
                 };

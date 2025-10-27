@@ -27,18 +27,12 @@
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Certificate" Version="9.0.0" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Protobuf Include="Protos/morrison.proto" GrpcServices="Both" />
-  </ItemGroup>
+  <!-- Protobuf generation disabled - using manually generated files in Generated/ -->
 
   <ItemGroup>
     <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
     <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
-    <PackageReference Include="Microsoft.AspNetCore.SignalR" Version="1.1.0" />
-    <PackageReference Include="Microsoft.AspNetCore.SignalR.Protocols.MessagePack" Version="9.0.0" />
-    <PackageReference Include="Azure.Messaging.EventGrid" Version="4.25.0" />
-    <PackageReference Include="RabbitMQ.Client" Version="6.8.1" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.Certificate" Version="9.0.0" />
   </ItemGroup>
 
+  
 </Project>

@@ -10,7 +10,6 @@
     <PackageReference Include="Grpc.Net.Client" Version="2.*" />
     <PackageReference Include="Google.Protobuf" Version="3.*" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.9" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.Certificate" Version="9.0.9" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="7.*" />
     <PackageReference Include="Serilog.AspNetCore" Version="8.*" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.9" />
@@ -28,7 +27,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.*" PrivateAssets="All" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="9.0.9" />
     <PackageReference Include="Grpc.Tools" Version="2.*" PrivateAssets="All" />
-    <PackageReference Include="Nethereum.Web3" Version="4.29.0" />
+    <PackageReference Include="Nethereum.Web3" Version="5.0.0" />
     <PackageReference Include="Stripe.net" Version="45.*" />
     <PackageReference Include="Microsoft.Identity.Client" Version="4.*" />
     <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.*" />
@@ -46,14 +45,16 @@
   </ItemGroup>
   <ItemGroup>
     <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" />
-    <Protobuf Include="../KoreSettlement.Module/Protos/postpaymentreport.proto" GrpcServices="Client" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
     <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
-    <ProjectReference Include="../KoreNet.Data/KoreNet.Data.csproj" />
     <ProjectReference Include="../LICK.Module/LICK.Module.csproj" />
+    <ProjectReference Include="../KoreSettlement.Module/KoreSettlement.Module.csproj" />
     <ProjectReference Include="../Stablecoin.Module/Stablecoin.Module.csproj" />
+    <ProjectReference Include="../Morrison.Module/Morrison.Module.csproj" />
+    <ProjectReference Include="../KoreVaultDAO.Module/KoreVaultDAO.Module.csproj" />
+    <ProjectReference Include="../KoreTunnel.Module/KoreTunnel.Module.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.9">
