@@ -34,7 +34,8 @@ service:
   type: ClusterIP
   http:
     port: 5002
-  targetPort: 8081
+  grpc:
+    port: 50051
 
 ingress:
   enabled: true
