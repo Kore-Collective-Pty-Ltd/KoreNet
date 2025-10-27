@@ -37,7 +37,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<KoreAI.IntegrationGrpcService>();
+app.MapGrpcService<KoreAIIntegrationGrpcService>();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreAI.Integration", version = "7.7.7" }));
 

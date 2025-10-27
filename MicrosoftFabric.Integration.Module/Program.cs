@@ -37,7 +37,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<MicrosoftFabric.IntegrationGrpcService>();
+app.MapGrpcService<MicrosoftFabricIntegrationGrpcService>();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "MicrosoftFabric.Integration", version = "7.7.7" }));
 
