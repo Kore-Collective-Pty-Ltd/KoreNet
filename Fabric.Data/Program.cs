@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -14,12 +15,16 @@ using System;
 using System.Net;
 
 var builder = WebApplication.CreateBuilder(args);
+
+AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
+
 builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 
 builder.Services.AddDbContext<FabricDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("FabricDb") ?? "Host=localhost;Database=FabricDb;Username=postgres;Password=postgres;"));
 
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 builder.Services.AddSingleton<LickSigner>();
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
@@ -64,6 +69,11 @@ app.UseRouting();
 
 app.MapGrpcService<VaultGrpcService>();
 app.MapGrpcService<PaymentsGrpcService>();
+app.MapGrpcService<CardOperationsGrpcService>();
+app.MapGrpcReflectionService();
+
+var logger = app.Services.GetRequiredService<ILogger<Program>>();
+logger.LogInformation("Fabric.Data gRPC services registered with reflection support (Vault, Payments, CardOperations).");
 
 app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client.");
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "Fabric.Data" }));
