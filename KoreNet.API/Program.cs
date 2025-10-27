@@ -1,7 +1,7 @@
 using KoreNet.API.Services;
 using Fabric.Data.Repositories;
 using Common.Fabric.Payments;
-using LICK.Module.Services;
+// using LICK.Module.Services; // Excluded - module not available
 using KoreNet.API.Handlers;
 using Common.Fabric.ULL;
 using Common.Fabric;
@@ -23,7 +23,7 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-// using KoreVault.Master.Extensions; // TODO: Fix KoreVault.Module protobuf generation
+// using KoreVault.Master.Extensions;
 using System.Net;
 using System.Net.Http;
 using System.Linq;
@@ -75,7 +75,7 @@ builder.Host.UseDefaultServiceProvider(options => { options.ValidateOnBuild = fa
 builder.Services.AddApplicationInsightsTelemetry();
 
 builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
-builder.Services.AddScoped<Common.Fabric.Security.ILickKeyService, Common.Fabric.Security.LickKeyService>();
+builder.Services.AddScoped<Common.Fabric.Security.ILICKKeyService, Common.Fabric.Security.LICKKeyService>();
 builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
 builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, Common.Fabric.Security.IntrusionDetectionSystem>();
 builder.Services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
@@ -155,7 +155,7 @@ builder.Services.AddHttpClient("SwiftGpi", client =>
 
 builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
-// builder.Services.AddKoreVaultMasterServices(); // TODO: Fix KoreVault.Module protobuf generation
+builder.Services.AddKoreVaultMasterServices();
 
 var hc = builder.Services.AddHealthChecks()
     .AddCheck<KoreNetHealthCheck>("korenet");
@@ -193,7 +193,7 @@ builder.Services.AddSingleton<IKoreChainClient>(sp =>
     return new KoreChainHttpClient(http, opts);
 });
 
-// builder.Services.AddKoreVaultMasterServices(); // TODO: Fix KoreVault.Module protobuf generation
+builder.Services.AddKoreVaultMasterServices();
 builder.Services.AddUllServices(builder.Configuration);
 
 builder.Services.AddControllers();
@@ -349,7 +349,6 @@ builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
 builder.Services.AddScoped<IMorrisonHandler, MorrisonHandler>();
 builder.Services.AddScoped<ITransferHandler, TransferHandler>();
-builder.Services.AddScoped<KoreNet.API.Services.IIbanParcelService, KoreNet.API.Services.IbanParcelService>();
 builder.Services.AddScoped<ICallableBondCertificateService, CallableBondCertificateService>();
 builder.Services.AddScoped<IPromissoryBondCertificateService, PromissoryBondCertificateService>();
 builder.Services.AddSingleton<IVerificationCacheService, VerificationCacheService>();
@@ -459,7 +458,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IStanlibApiService, KoreNet.API.
 builder.Services.AddHttpClient<KoreNet.API.Services.StanlibApiService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.ISniffSniffAiService, KoreNet.API.Services.SniffSniffAiService>();
-// builder.Services.AddScoped<KoreGuard.Module.Services.IAiFraudDetectionService, KoreGuard.Module.Services.AiFraudDetectionService>(); // TODO: Implement KoreGuard module
+builder.Services.AddScoped<KoreGuard.Module.Services.IAiFraudDetectionService, KoreGuard.Module.Services.AiFraudDetectionService>();
 
 builder.Services.AddSingleton<KoreNet.API.Services.ISignaturePolicy, KoreNet.API.Services.SignaturePolicy>();
 builder.Services.AddSingleton<KoreNet.API.Services.IReleaseGuardService, KoreNet.API.Services.ReleaseGuardService>();
@@ -602,7 +601,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IStanlibApiService, KoreNet.API.
 builder.Services.AddHttpClient<KoreNet.API.Services.StanlibApiService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.ISniffSniffAiService, KoreNet.API.Services.SniffSniffAiService>();
-// builder.Services.AddScoped<KoreGuard.Module.Services.IAiFraudDetectionService, KoreGuard.Module.Services.AiFraudDetectionService>(); // TODO: Implement KoreGuard module
+builder.Services.AddScoped<KoreGuard.Module.Services.IAiFraudDetectionService, KoreGuard.Module.Services.AiFraudDetectionService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IZimbabweNostroService, KoreNet.API.Services.ZimbabweNostroService>();
 
@@ -641,7 +640,7 @@ builder.Services.AddScoped(provider =>
     var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
     var httpHandler = new SocketsHttpHandler
     {
-        // ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true, // TODO: Fix .NET version compatibility
+        ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true,
         PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5),
         KeepAlivePingDelay = TimeSpan.FromSeconds(30),
         KeepAlivePingTimeout = TimeSpan.FromSeconds(10),
@@ -917,11 +916,11 @@ app.Use(async (context, next) =>
 
 app.UseHttpMetrics();
 
-// app.UseWhen(
-//     context => !context.Request.Path.StartsWithSegments("/health") &&
-//                !context.Request.Path.StartsWithSegments("/api/v1/treasury"),
-//     builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
-// );
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/health") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/treasury"),
+    builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
+);
 
 app.UseAuthentication();
 app.UseAuthorization();
