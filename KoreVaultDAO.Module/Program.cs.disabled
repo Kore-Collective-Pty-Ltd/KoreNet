@@ -1,6 +1,6 @@
-using Morrison.Module.Services;
+using Microsoft.AspNetCore.Builder;
+using KoreVaultDAO.Module.Services;
 using Common.Fabric;
-using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,12 +16,12 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Add module services
-builder.Services.AddScoped<IMorrisonService, MorrisonService>();
+builder.Services.AddScoped<IKoreVaultDAOService, KoreVaultDAOService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
     .WithTracing(tracing => tracing
-        .AddAspNetCoreInstrumentation()
+//         .AddAspNetCoreInstrumentation()
         .AddHttpClientInstrumentation()
         .AddOtlpExporter());
 
@@ -37,8 +37,8 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<MorrisonGrpcService>();
+// app.MapGrpcService<KoreVaultDAOGrpcService>();
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "Morrison", version = "7.7.7" }));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreVaultDAO", version = "7.7.7" }));
 
 app.Run();

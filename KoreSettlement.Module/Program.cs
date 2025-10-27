@@ -1,6 +1,5 @@
 using KoreSettlement.Module.Services;
 using Common.Fabric;
-using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,11 +18,11 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IKoreSettlementService, KoreSettlementService>();
 
 // Add OpenTelemetry
-builder.Services.AddOpenTelemetry()
-    .WithTracing(tracing => tracing
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddOtlpExporter());
+// builder.Services.AddOpenTelemetry()
+//     .WithTracing(tracing => tracing
+//         .AddAspNetCoreInstrumentation()
+//         .AddHttpClientInstrumentation()
+//         .AddOtlpExporter());
 
 var app = builder.Build();
 
@@ -37,7 +36,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-// app.MapGrpcService<KoreSettlementGrpcService>(); // Removed - using enhanced proto service
+// app.MapGrpcService<KoreSettlementGrpcService>();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreSettlement", version = "7.7.7" }));
 
