@@ -21,4 +21,8 @@
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
     <ProjectReference Include="../KoreChain.Validators/KoreChain.Validators.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Protobuf Include="Protos/*.proto" GrpcServices="Server" />
+  </ItemGroup>
 </Project>
