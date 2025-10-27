@@ -23,6 +23,8 @@ namespace KoreNet.API.Handlers
         Task<string> PairCapitecCardAsync(string vaultId, string cardNumber, string expiryDate, string cvv, string cardholderName, string savingsAccount);
         Task<bool> SyncCapitecCardAsync(string cardId, string vaultId);
         Task<bool> InitializeCapitecCardAsync(string cardId, string vaultId);
+        Task<bool> UpdateTymeCard3DSPhoneAsync(string cardNumber, string phoneNumber);
+        Task<string> FindTymeCardByPanAsync(string last4Digits);
     }
 
     public class MorrisonHandler : IMorrisonHandler
@@ -418,6 +420,54 @@ namespace KoreNet.API.Handlers
             {
                 await Task.Delay(50);
                 return true;
+            }
+        }
+
+        public async Task<bool> UpdateTymeCard3DSPhoneAsync(string cardNumber, string phoneNumber)
+        {
+            try
+            {
+                var last4 = cardNumber.Length >= 4 ? cardNumber.Substring(cardNumber.Length - 4) : cardNumber;
+                
+                await _auditTrail.LogAsync("MorrisonUpdateTymeCard3DSPhone", new
+                {
+                    maskedCardNumber = $"****{last4}",
+                    phoneNumber,
+                    updatedAt = DateTime.UtcNow,
+                    module = "Morrison",
+                    provider = "TymeBank",
+                    updateType = "3DS_PHONE"
+                });
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("MorrisonUpdateTymeCard3DSPhoneError", new
+                {
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+                return false;
+            }
+        }
+
+        public async Task<string> FindTymeCardByPanAsync(string last4Digits)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("MorrisonFindTymeCardByPan", new
+                {
+                    last4Digits,
+                    searchedAt = DateTime.UtcNow,
+                    module = "Morrison"
+                });
+
+                return $"TYME_CARD_{last4Digits}_{Guid.NewGuid().ToString().Substring(0, 8)}";
+            }
+            catch (Exception)
+            {
+                return string.Empty;
             }
         }
 
