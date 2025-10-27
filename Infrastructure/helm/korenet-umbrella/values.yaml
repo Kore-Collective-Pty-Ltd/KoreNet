@@ -19,7 +19,7 @@ global:
     postgres: postgres.default.svc.cluster.local
     korechainApi: korechain-api.default.svc.cluster.local
     korechainListener: korechain-listener.default.svc.cluster.local
-common.fabric:
+common-fabric:
   enabled: true
 kcsa:
   enabled: true
@@ -31,15 +31,15 @@ fx:
   enabled: true
 escrow:
   enabled: true
-korechain.validators:
+korechain-validators:
   enabled: true
 korebridge:
   enabled: true
 cardtokenvault:
   enabled: true
-fabric.data:
+fabric-data:
   enabled: true
-korenet.data:
+korenet-data:
   enabled: true
 koreid:
   enabled: true
@@ -99,7 +99,7 @@ ull:
   enabled: true
 ufg:
   enabled: true
-cryptohostservice.module:
+cryptohostservice-module:
   enabled: true
 quantumhandshake:
   enabled: true
