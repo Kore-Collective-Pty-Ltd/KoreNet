@@ -5,7 +5,7 @@ image:
   pullPolicy: Always
 service:
   type: ClusterIP
-  port: 5032
+  port: 8080
   targetPort: 5032
   name: http
 ingress:
