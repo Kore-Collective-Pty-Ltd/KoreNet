@@ -10,7 +10,7 @@ public class NvidiaAIFoundryIntegrationService : INvidiaAIFoundryIntegrationServ
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
 
-    public NvidiaAIFoundry.IntegrationService(
+    public NvidiaAIFoundryIntegrationService(
         ILogger<NvidiaAIFoundryIntegrationService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger)
