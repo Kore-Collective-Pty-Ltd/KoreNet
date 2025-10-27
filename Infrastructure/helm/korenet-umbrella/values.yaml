@@ -255,3 +255,11 @@ korevirtualcardmanager:
   enabled: true
 cardcorrespondence:
   enabled: true
+
+postgresql:
+  auth:
+    password: korenet-postgres-password-2024
+
+rabbitmq:
+  auth:
+    password: korenet-rabbitmq-password-2024
