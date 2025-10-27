@@ -13,6 +13,17 @@ global:
     encryptionKey: S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=
   paylockx:
     apiKey: your-paylockx-api-key
+    baseUrl: https://paylockx.korenet.cloud
+    threadingEnabled: true
+    maxConcurrentThreads: 10
+    lickConfiguration:
+      keySize: 4096
+      hardwareProtected: true
+      fipsCompliance: "140-3"
+    auditConfiguration:
+      enableBlockchainAnchoring: true
+      auditRetentionDays: 2555
+      blockchainNetwork: "EthereumMainnet"
   azure:
     vaultUri: https://koreconfigsa.vault.azure.net
     managedHSMUri: https://korenet-managed-hsm.azure.net
@@ -22,7 +33,12 @@ global:
     hmacKey: KoreVault-HMAC-Key-2024-Production
   blockchain:
     ovexJwtToken: default-ovex-token
+  bitcoin:
+    rpcUser: korenet
+    rpcPassword: korenet-bitcoin-rpc-password
   domains:
+    api: api.korenet.cloud
+    hooks: hooks.korenet.cloud
     sahara: sahara.korenet.cloud
     rrr: rrr.korenet.cloud
   messageBus:
@@ -316,3 +332,4 @@ globalmeshDashboard:
       - secretName: korenetcloud
         hosts:
           - globalmesh.korenet.cloud
+
