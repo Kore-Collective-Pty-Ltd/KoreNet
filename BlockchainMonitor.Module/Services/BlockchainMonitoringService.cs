@@ -173,7 +173,7 @@ namespace BlockchainMonitor.Module.Services
                 var complianceResult = await _complianceService.ValidateJurisdictionComplianceAsync(
                     JurisdictionType.SARB,
                     "BLOCKCHAIN_CREDIT",
-                    transaction.Amount,
+                    (double)transaction.Amount,
                     transaction.UserId);
                     
                 if (!complianceResult)
