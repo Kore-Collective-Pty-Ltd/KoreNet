@@ -1,0 +1,20 @@
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+WORKDIR /app
+EXPOSE 5026
+
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+COPY ["QuantumHandshake.Module/QuantumHandshake.Module.csproj", "QuantumHandshake.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+RUN dotnet restore "QuantumHandshake.Module/QuantumHandshake.Module.csproj"
+COPY . .
+WORKDIR "/src/QuantumHandshake.Module"
+RUN dotnet build "QuantumHandshake.Module.csproj" -c Release -o /app/build
+
+FROM build AS publish
+RUN dotnet publish "QuantumHandshake.Module.csproj" -c Release -o /app/publish
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+ENTRYPOINT ["dotnet", "QuantumHandshake.Module.dll"]
