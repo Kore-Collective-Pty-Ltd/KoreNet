@@ -10,7 +10,7 @@
     <PackageReference Include="Grpc.Net.Client" Version="2.*" />
     <PackageReference Include="Google.Protobuf" Version="3.*" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.9" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.Certificate" Version="9.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Certificate" Version="9.0.9" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="7.*" />
     <PackageReference Include="Serilog.AspNetCore" Version="8.*" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.9" />
@@ -53,11 +53,7 @@
     <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
     <ProjectReference Include="../KoreNet.Data/KoreNet.Data.csproj" />
     <ProjectReference Include="../LICK.Module/LICK.Module.csproj" />
-    <ProjectReference Include="../KoreVault.Module/KoreVault.Module.csproj" />
-    <ProjectReference Include="../KoreVault.Master/KoreVault.Master.csproj" />
-    <ProjectReference Include="../KoreSettlement.Module/KoreSettlement.Module.csproj" />
     <ProjectReference Include="../Stablecoin.Module/Stablecoin.Module.csproj" />
-    <ProjectReference Include="../KoreChain.Validators/KoreChain.Validators.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.9">
