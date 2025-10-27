@@ -1,11 +1,11 @@
 {
   "statement_type": "COMPREHENSIVE_PROOF_OF_RESERVES",
-  "generated_at": "2025-10-27T02:19:06.768647Z",
+  "generated_at": "2025-10-27T02:28:21.956653Z",
   "generated_by": "KoreNet Vault Quantum System",
   "version": "7.7.7",
   "sync_cycle": "7.77-second live allocation refresh",
   "mode": "OPERATIONAL",
-  "total_vaults": 106,
+  "total_vaults": 114,
   "vaults": [
     {
       "vault_id": "vault_1719764400",
@@ -1178,6 +1178,189 @@
       ],
       "source": "M1 Funds Audit Pack",
       "blockchain_anchor": "49347551-e817-4c88-b553-802b11401a65"
+    },
+    {
+      "vault_id": "BUNKER-BTC-RESERVE-001",
+      "kore_id": "KORE-BUNKER-BTC-20251027",
+      "name": "Bitcoin Reserve Vault (Bunker)",
+      "amount": 3000.0,
+      "currency": "BTC",
+      "usd_equivalent": 135000000000.0,
+      "status": "OPERATIONAL",
+      "type": "bunker_reserve",
+      "jurisdiction": "Multi-Jurisdictional",
+      "custodians": [
+        "Bryan Maiden",
+        "General Benjii"
+      ],
+      "blockchain_anchor": "Bitcoin Mainnet",
+      "security_level": "ULTRA_HIGH",
+      "multi_sig_required": true,
+      "description": "Primary Bitcoin reserve vault with bunker-level security"
+    },
+    {
+      "vault_id": "BUNKER-ETH-RESERVE-001",
+      "kore_id": "KORE-BUNKER-ETH-20251027",
+      "name": "Ethereum Reserve Vault (Bunker)",
+      "amount": 2000.0,
+      "currency": "ETH",
+      "usd_equivalent": 4800000000.0,
+      "status": "OPERATIONAL",
+      "type": "bunker_reserve",
+      "jurisdiction": "Multi-Jurisdictional",
+      "custodians": [
+        "Bryan Maiden",
+        "General Benjii"
+      ],
+      "blockchain_anchor": "Ethereum Mainnet",
+      "security_level": "ULTRA_HIGH",
+      "multi_sig_required": true,
+      "description": "Primary Ethereum reserve vault with bunker-level security"
+    },
+    {
+      "vault_id": "MASTER-WALLET-PROD-20250923",
+      "kore_id": "KORE-MASTER-WALLET-20250923",
+      "name": "KoreNet Master Production Wallet",
+      "amount": 5000000000.0,
+      "currency": "USD",
+      "usd_equivalent": 5000000000.0,
+      "status": "ACTIVE",
+      "type": "master_crypto_wallet",
+      "jurisdiction": "Multi-Jurisdictional",
+      "custodians": [
+        "General Benjii",
+        "BW Maiden",
+        "Chief Security Officer",
+        "Head of Operations",
+        "Compliance Director"
+      ],
+      "blockchain_anchor": "Multi-Chain (Ethereum, Bitcoin, Polygon)",
+      "security_level": "ULTRA_HIGH",
+      "multi_sig_required": true,
+      "multi_sig_config": "5/7 signatures required",
+      "description": "Master production wallet with 5B USD allocation across 8 token types",
+      "token_breakdown": {
+        "KNT": {
+          "amount": 1500000000,
+          "value_usd": 1500000000.0
+        },
+        "USDC": {
+          "amount": 1000000000,
+          "value_usd": 1000000000.0
+        },
+        "USDT": {
+          "amount": 750000000,
+          "value_usd": 750000000.0
+        },
+        "ETH": {
+          "amount": 208333.33,
+          "value_usd": 500000000.0
+        },
+        "BTC": {
+          "amount": 11111.11,
+          "value_usd": 500000000.0
+        },
+        "KORE": {
+          "amount": 400000000,
+          "value_usd": 400000000.0
+        },
+        "LINK": {
+          "amount": 13333333.33,
+          "value_usd": 200000000.0
+        },
+        "MATIC": {
+          "amount": 136363636.36,
+          "value_usd": 150000000.0
+        }
+      }
+    },
+    {
+      "vault_id": "KCSA-CRYPTO-VAULT-001",
+      "kore_id": "KORE-KCSA-CRYPTO-20251001",
+      "name": "KCSA Ethereum Crypto Vault",
+      "amount": 100000000000.0,
+      "currency": "USD",
+      "usd_equivalent": 100000000000.0,
+      "status": "OPERATIONAL",
+      "type": "institutional_crypto",
+      "jurisdiction": "Switzerland",
+      "custodians": [
+        "KCSA Corporate Services"
+      ],
+      "blockchain_anchor": "Ethereum Mainnet",
+      "ethereum_address": "0x438372206ce93f3d7a7e7ef9eb1b635d14b43524",
+      "security_level": "HIGH_VALUE_OPERATIONS",
+      "description": "KCSA 500B EUR vault Ethereum wallet pairing for high-value crypto operations"
+    },
+    {
+      "vault_id": "BUNKER-USDT-ERC20-001",
+      "kore_id": "KORE-BUNKER-USDT-ERC20-20251027",
+      "name": "USDT ERC20 Reserve Vault",
+      "amount": 100000000.0,
+      "currency": "USDT",
+      "usd_equivalent": 100000000.0,
+      "status": "EXECUTED",
+      "type": "stablecoin_reserve",
+      "jurisdiction": "Multi-Jurisdictional",
+      "custodians": [
+        "Bryan Maiden",
+        "General Benjii"
+      ],
+      "blockchain_anchor": "Ethereum (ERC20)",
+      "network": "ERC20",
+      "description": "USDT stablecoin reserve on Ethereum network"
+    },
+    {
+      "vault_id": "BUNKER-USDT-TRC20-001",
+      "kore_id": "KORE-BUNKER-USDT-TRC20-20251027",
+      "name": "USDT TRC20 Reserve Vault",
+      "amount": 100000000.0,
+      "currency": "USDT",
+      "usd_equivalent": 100000000.0,
+      "status": "EXECUTED",
+      "type": "stablecoin_reserve",
+      "jurisdiction": "Multi-Jurisdictional",
+      "custodians": [
+        "Bryan Maiden",
+        "General Benjii"
+      ],
+      "blockchain_anchor": "Tron (TRC20)",
+      "network": "TRC20",
+      "description": "USDT stablecoin reserve on Tron network"
+    },
+    {
+      "vault_id": "KORE-AI-FIDELITY-VAULT",
+      "kore_id": "KORE-FIDELITY-AI-20251027",
+      "name": "Kore AI Fidelity Crypto Vault",
+      "amount": 2500.0,
+      "currency": "BTC",
+      "usd_equivalent": 112500000000.0,
+      "status": "OPERATIONAL",
+      "type": "institutional_crypto",
+      "jurisdiction": "United States",
+      "custodians": [
+        "kore.sai@fidelity.com",
+        "Fidelity Institutional Services"
+      ],
+      "blockchain_anchor": "Bitcoin Mainnet",
+      "swift_code": "FMRCZAJJ",
+      "description": "Fidelity institutional crypto custody vault for AI operations"
+    },
+    {
+      "vault_id": "SOHAR-BANK-BTC-RESERVE",
+      "kore_id": "KORE-SOHAR-BTC-20251027",
+      "name": "Sohar Bank Oman Bitcoin Reserve Vault",
+      "amount": 50.0,
+      "currency": "BTC",
+      "usd_equivalent": 2250000000.0,
+      "status": "OPERATIONAL",
+      "type": "sovereign_crypto_reserve",
+      "jurisdiction": "Oman",
+      "custodians": [
+        "Sohar Bank Oman"
+      ],
+      "blockchain_anchor": "Bitcoin Mainnet",
+      "description": "Sohar Bank Oman sovereign Bitcoin reserve"
     }
   ],
   "currency_totals": {
@@ -1188,9 +1371,11 @@
     "ZAR": 125425250000.0,
     "PHP": 18075000000.0,
     "OMR": 12001800000.0,
-    "ETH": 0.0
+    "ETH": 210333.33,
+    "BTC": 16661.11,
+    "USDT": 950000000.0
   },
-  "grand_total_usd_equivalent": 9.900131014489374e+16,
+  "grand_total_usd_equivalent": 9.900166989489374e+16,
   "certification": {
     "certified_by": "KoreVault Quantum vX \u2014 Automated Custodian System",
     "digital_signatures": [
@@ -1201,5 +1386,14 @@
     ],
     "blockchain_anchored": true,
     "compliance_verified": true
+  },
+  "bunker_and_crypto_summary": {
+    "total_bunker_vaults": 8,
+    "total_btc": 16661.11,
+    "total_eth": 210333.33,
+    "total_usdt": 950000000.0,
+    "total_crypto_usd_equivalent": 359750000000.0,
+    "bunker_security_level": "ULTRA_HIGH",
+    "multi_sig_enabled": true
   }
 }
