@@ -16,7 +16,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Add module services
-builder.Services.AddScoped<IMicrosoftFabric.IntegrationService, MicrosoftFabric.IntegrationService>();
+builder.Services.AddScoped<IMicrosoftFabricIntegrationService, MicrosoftFabricIntegrationService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()

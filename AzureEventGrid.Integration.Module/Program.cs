@@ -16,7 +16,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Add module services
-builder.Services.AddScoped<IAzureEventGrid.IntegrationService, AzureEventGrid.IntegrationService>();
+builder.Services.AddScoped<IAzureEventGridIntegrationService, AzureEventGridIntegrationService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
