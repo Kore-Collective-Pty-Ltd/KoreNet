@@ -5,6 +5,7 @@ import VaultManagement from './components/VaultManagement';
 import UserProfile from './components/UserProfile';
 import PersonaManagement from './components/PersonaManagement';
 import ChatInterface from './components/ChatInterface';
+import ProofOfReserves from './components/ProofOfReserves';
 import './App.css';
 
 interface User {
@@ -71,6 +72,7 @@ function App() {
             {user && (
               <nav className="main-nav">
                 <a href="/vault-management" className="nav-link">Vaults</a>
+                <a href="/proof-of-reserves" className="nav-link">Proof of Reserves</a>
                 <a href="/personas" className="nav-link">AI Personas</a>
                 <a href="/chat" className="nav-link">Chat Interface</a>
                 <a href="/profile" className="nav-link">Profile</a>
@@ -100,6 +102,10 @@ function App() {
               element={
                 user ? <VaultManagement user={user} /> : <Navigate to="/login" />
               } 
+            />
+            <Route 
+              path="/proof-of-reserves" 
+              element={<ProofOfReserves />} 
             />
             <Route 
               path="/profile" 
