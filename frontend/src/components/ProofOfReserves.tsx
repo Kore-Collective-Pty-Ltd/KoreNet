@@ -14,6 +14,16 @@ interface Vault {
   blockchain_anchor?: string;
 }
 
+interface BunkerAndCryptoSummary {
+  total_bunker_vaults: number;
+  total_btc: number;
+  total_eth: number;
+  total_usdt: number;
+  total_crypto_usd_equivalent: number;
+  bunker_security_level?: string;
+  multi_sig_enabled?: boolean;
+}
+
 interface ProofOfReservesData {
   statement_type: string;
   generated_at: string;
@@ -25,6 +35,7 @@ interface ProofOfReservesData {
   vaults: Vault[];
   currency_totals: { [key: string]: number };
   grand_total_usd_equivalent: number;
+  bunker_and_crypto_summary?: BunkerAndCryptoSummary;
   certification: {
     certified_by: string;
     digital_signatures: string[];
@@ -76,12 +87,18 @@ const ProofOfReserves: React.FC = () => {
     } else if (amount >= 1e6) {
       return `${(amount / 1e6).toFixed(2)} Million ${currency}`;
     }
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: currency,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    }).format(amount);
+    
+    const fiatCurrencies = ['USD', 'EUR', 'GBP', 'ZAR', 'AED', 'PHP', 'OMR', 'CNY', 'JPY', 'CHF'];
+    if (fiatCurrencies.includes(currency)) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: currency,
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      }).format(amount);
+    }
+    
+    return `${amount.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ${currency}`;
   };
 
   const getFilteredVaults = () => {
@@ -189,7 +206,10 @@ const ProofOfReserves: React.FC = () => {
           <h3>Holdings by Currency</h3>
           <div className="currency-grid">
             {Object.entries(data.currency_totals)
-              .filter(([currency]) => currency !== 'ETH')
+              .filter(([currency]) => {
+                const fiatCurrencies = ['USD', 'EUR', 'GBP', 'ZAR', 'AED', 'PHP', 'OMR', 'CNY', 'JPY', 'CHF'];
+                return fiatCurrencies.includes(currency);
+              })
               .sort(([, a], [, b]) => b - a)
               .map(([currency, amount]) => (
                 <div key={currency} className="currency-card">
