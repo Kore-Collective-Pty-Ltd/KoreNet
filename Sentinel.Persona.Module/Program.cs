@@ -15,7 +15,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Add module services
-builder.Services.AddScoped<ISentinel.PersonaService, Sentinel.PersonaService>();
+builder.Services.AddScoped<ISentinelPersonaService, SentinelPersonaService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
