@@ -3,7 +3,7 @@ using Hummingbird.Module;
 
 namespace Hummingbird.Module.Services;
 
-public class HummingbirdGrpcService : HummingbirdService.HummingbirdServiceBase
+public class HummingbirdGrpcService : global::Hummingbird.Module.HummingbirdService.HummingbirdServiceBase
 {
     private readonly IHummingbirdService _service;
 

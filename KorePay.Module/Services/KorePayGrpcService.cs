@@ -3,7 +3,7 @@ using KorePay.Module;
 
 namespace KorePay.Module.Services;
 
-public class KorePayGrpcService : KorePayService.KorePayServiceBase
+public class KorePayGrpcService : global::KorePay.Module.KorePayService.KorePayServiceBase
 {
     private readonly IKorePayService _service;
 
