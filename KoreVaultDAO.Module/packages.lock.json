@@ -475,6 +475,14 @@
           "Microsoft.Extensions.Primitives": "2.2.0"
         }
       },
+      "Microsoft.AspNetCore.OpenApi": {
+        "type": "Transitive",
+        "resolved": "9.0.10",
+        "contentHash": "yAv5EDEi0Nkk75Vhxh6ppuXd/QIO8hzjGpAt/fGInMZWIX/mVwZ1IM50YFIWeLCVM8KDj0oFPQdcLeQ+9hEJsw==",
+        "dependencies": {
+          "Microsoft.OpenApi": "1.6.17"
+        }
+      },
       "Microsoft.AspNetCore.Routing": {
         "type": "Transitive",
         "resolved": "2.2.0",
@@ -551,6 +559,11 @@
         "type": "Transitive",
         "resolved": "8.0.0",
         "contentHash": "3WA9q9yVqJp222P3x1wYIGDAkpjAku0TMUaaQV22g6L67AI0LdOIrVS7Ht2vJfLHGSPVuqN94vIr15qn+HEkHw=="
+      },
+      "Microsoft.Extensions.ApiDescription.Server": {
+        "type": "Transitive",
+        "resolved": "6.0.5",
+        "contentHash": "Ckb5EDBUNJdFWyajfXzUIMRkhf52fHZOQuuZg/oiu8y7zDCVwD0iHhew6MnThjHmevanpxL3f5ci2TtHQEN6bw=="
       },
       "Microsoft.Extensions.Caching.Abstractions": {
         "type": "Transitive",
@@ -913,6 +926,11 @@
         "resolved": "1.1.0",
         "contentHash": "aOZA3BWfz9RXjpzt0sRJJMjAscAUm3Hoa4UWAfceV9UTYxgwZ1lZt5nO2myFf+/jetYQo4uTP7zS8sJY67BBxg=="
       },
+      "Microsoft.OpenApi": {
+        "type": "Transitive",
+        "resolved": "1.6.17",
+        "contentHash": "Le+kehlmrlQfuDFUt1zZ2dVwrhFQtKREdKBo+rexOwaCoYP0/qpgT9tLxCsZjsgR5Itk1UKPcbgO+FyaNid/bA=="
+      },
       "Microsoft.Win32.SystemEvents": {
         "type": "Transitive",
         "resolved": "6.0.0",
@@ -925,11 +943,11 @@
       },
       "Nethereum.ABI": {
         "type": "Transitive",
-        "resolved": "4.25.0",
-        "contentHash": "gnseY/h9TFepktmQcSs+LKojy4ekzR8uT5JPuagnaAuYqiDbqhh610h+8Vo5X1ciTJ3gqOC6q6yQnH+pbSeINA==",
+        "resolved": "4.29.0",
+        "contentHash": "mDANJfhwrkrJo373PkYGKIIfobkvHIH/uBRO/1TvEQ+nOFVcKBnEh/JzeVFK0BkDYb9c+jO77PWs1pizSF7EYQ==",
         "dependencies": {
-          "Nethereum.Hex": "4.25.0",
-          "Nethereum.Util": "4.25.0",
+          "Nethereum.Hex": "4.29.0",
+          "Nethereum.Util": "4.29.0",
           "Newtonsoft.Json": "[11.0.2, 14.0.0)"
         }
       },
@@ -961,31 +979,31 @@
       },
       "Nethereum.Contracts": {
         "type": "Transitive",
-        "resolved": "4.25.0",
-        "contentHash": "6GkQOmsNPnZUI/LRAmaZ1qtMvUgXjiluvPSyDAa6VkdrweeRHd+haKgTf2fZiYaLpt8SAS/FA9Pp9stSkhhKew==",
+        "resolved": "4.29.0",
+        "contentHash": "Id/co7GaBsYgz9FwVyySYSNQkQ8i5HqFetMQN5OpMd4NNURa2aMVpKqsUcgJH2+2/B3yfry7EiElfMMAt1YlFw==",
         "dependencies": {
           "ADRaffy.ENSNormalize": "0.1.5",
-          "Nethereum.ABI": "4.25.0",
-          "Nethereum.Hex": "4.25.0",
-          "Nethereum.RPC": "4.25.0",
-          "Nethereum.Util.Rest": "4.25.0",
+          "Nethereum.ABI": "4.29.0",
+          "Nethereum.Hex": "4.29.0",
+          "Nethereum.RPC": "4.29.0",
+          "Nethereum.Util.Rest": "4.29.0",
           "Newtonsoft.Json": "[11.0.2, 14.0.0)"
         }
       },
       "Nethereum.Hex": {
         "type": "Transitive",
-        "resolved": "4.25.0",
-        "contentHash": "eMlhYMTtypUslDiqDLdv3vat2ebcIC7yrC5Ll+SWQkmmUA3aB4ZrYFCrXAkBv295PI2gxIzDIikisx6tPLnyPw==",
+        "resolved": "4.29.0",
+        "contentHash": "USbzNF8JtyepdrLYXcgxR3D/upz27yHJ54wJjMCY8YJAU15b6aRIql5lpnlU81sviNjb+DyRa8HNNFw3xu0nuw==",
         "dependencies": {
           "Newtonsoft.Json": "[11.0.2, 14.0.0)"
         }
       },
       "Nethereum.JsonRpc.Client": {
         "type": "Transitive",
-        "resolved": "4.25.0",
-        "contentHash": "+GKyO6OEYWG33u2ANplNT7+UHwgjmbiMFgyt8qXAp9LlFkvHiHgA0ZhjIC+UYarg8WNzw+pOEg863n/+Fv2BRQ==",
+        "resolved": "4.29.0",
+        "contentHash": "EClFvqcFYX1lynpzLobr5spuCQMXqsOwJHiQyHLA68rKiLBpNnHX+OMtaFOwC0CCN6TvBPlz7bq6ZRErQIgEPw==",
         "dependencies": {
-          "Microsoft.Extensions.Logging.Abstractions": "[6.0.0, 9.0.0)",
+          "Microsoft.Extensions.Logging.Abstractions": "[6.0.0, 10.0.0)",
           "Newtonsoft.Json": "[11.0.2, 14.0.0)"
         }
       },
@@ -1010,43 +1028,43 @@
       },
       "Nethereum.Merkle.Patricia": {
         "type": "Transitive",
-        "resolved": "4.25.0",
-        "contentHash": "6zN9gT1U4UHN9Oe+UITG4YbPXC4oZvJAMvb6je2cBaTXG0HRCIfumI+ASteX5mAOFqWAUe8FsezyaVPoJvYTjw==",
+        "resolved": "4.29.0",
+        "contentHash": "igECThoReRcrfniI3gXHCWgJbZYItjvHAW2lFB+qctBp79jTjDsdoXVP5fvViYD9zHG826YuK714DK3N+jzW9g==",
         "dependencies": {
-          "Nethereum.Model": "4.25.0",
-          "Nethereum.RLP": "4.25.0",
+          "Nethereum.Model": "4.29.0",
+          "Nethereum.RLP": "4.29.0",
           "Newtonsoft.Json": "[11.0.2, 14.0.0)"
         }
       },
       "Nethereum.Model": {
         "type": "Transitive",
-        "resolved": "4.25.0",
-        "contentHash": "S6LuWiAAvHnYmCHCjqHLkNnGNVzvEy9tWitZwgu+oAIlIxx3EiAZK57wGJo00/beVdDh60LzvfQxslmI2JthMg==",
+        "resolved": "4.29.0",
+        "contentHash": "phX8AqOfKHdmrKbfvQGkaFvjNGYXOerMcZEAV+xdcq3mDSabUEOVnF2SKfapan2X/x9grCEy6+gHArk3oEI8nA==",
         "dependencies": {
-          "Nethereum.RLP": "4.25.0",
-          "Nethereum.Util": "4.25.0",
+          "Nethereum.RLP": "4.29.0",
+          "Nethereum.Util": "4.29.0",
           "Newtonsoft.Json": "[11.0.2, 14.0.0)"
         }
       },
       "Nethereum.RLP": {
         "type": "Transitive",
-        "resolved": "4.25.0",
-        "contentHash": "0NoSq82UcYUZ4DnUDZsGiiM8UrlMf1boUgBKc3PsAWLVSyMjbw2xBm9f6RXKQXIVqJDghsav+uB21BEPAt0kaA==",
+        "resolved": "4.29.0",
+        "contentHash": "qyHtQx8lojEb5IwpzR/T9D+e4MxZrV1VIZ9/U3PanRf6HM76yHlQDRMwr7zpuT8rSycU7bDIaPTtRuatkRjB8w==",
         "dependencies": {
-          "Nethereum.Hex": "4.25.0",
+          "Nethereum.Hex": "4.29.0",
           "Newtonsoft.Json": "[11.0.2, 14.0.0)"
         }
       },
       "Nethereum.RPC": {
         "type": "Transitive",
-        "resolved": "4.25.0",
-        "contentHash": "DeUyRK2OMVZLXbQmokE5FGV8VlOY4ceavyH38SAec3vmXlAmafw6fBGw2vGO9VZWn+NYs5yvDiGwK+gyCTQyvA==",
+        "resolved": "4.29.0",
+        "contentHash": "4XpUhWUoAK+mn6vTljpmvfyFH9VttUVQ5JAqW4S5jH1gpQCXNYRMJk0pmMk9zOrJ5AuO6vqoGxbroXD+93CxrA==",
         "dependencies": {
-          "Nethereum.Hex": "4.25.0",
-          "Nethereum.JsonRpc.Client": "4.25.0",
-          "Nethereum.Merkle.Patricia": "4.25.0",
-          "Nethereum.Model": "4.25.0",
-          "Nethereum.Util": "4.25.0",
+          "Nethereum.Hex": "4.29.0",
+          "Nethereum.JsonRpc.Client": "4.29.0",
+          "Nethereum.Merkle.Patricia": "4.29.0",
+          "Nethereum.Model": "4.29.0",
+          "Nethereum.Util": "4.29.0",
           "Newtonsoft.Json": "[11.0.2, 14.0.0)"
         }
       },
@@ -1078,18 +1096,18 @@
       },
       "Nethereum.Util": {
         "type": "Transitive",
-        "resolved": "4.25.0",
-        "contentHash": "PkxLp3O5Tgqth5NPcEYm7/94XYaVfza10eplvNYwkNTdiPZwoDmVY9pnnt1iHYubpZko610a6vwCd59RlIYlnQ==",
+        "resolved": "4.29.0",
+        "contentHash": "sAiBYddxK/YIyMt3VYVMcMwvrDyi2vURfF2h1ShIiQ+te+iO0jtND8c85Ulw5E8LFCHTcBYQV+2V+lEKBokByw==",
         "dependencies": {
-          "Nethereum.Hex": "4.25.0",
-          "Nethereum.RLP": "4.25.0",
+          "Nethereum.Hex": "4.29.0",
+          "Nethereum.RLP": "4.29.0",
           "Newtonsoft.Json": "[11.0.2, 14.0.0)"
         }
       },
       "Nethereum.Util.Rest": {
         "type": "Transitive",
-        "resolved": "4.25.0",
-        "contentHash": "ocQh/c8ZjrbZ+4Z9Uv59iFXdqn0aAcOFJqrccTFW6xvsyBgnXtMeQjKxwFgGa6ZvJI3FLUKA2ZJN5k3jHTK4ww==",
+        "resolved": "4.29.0",
+        "contentHash": "yAzQFSt9pDF4jbO7h3mpfEABLnqnghtwYVN/AxmaRlDKTvuLS1C3R7pI6VuY0+Z9clBHPadRVzb52jnNIeTEnQ==",
         "dependencies": {
           "Newtonsoft.Json": "[11.0.2, 14.0.0)"
         }
@@ -1234,6 +1252,38 @@
           "Newtonsoft.Json": "12.0.3",
           "System.Configuration.ConfigurationManager": "6.0.0"
         }
+      },
+      "Swashbuckle.AspNetCore": {
+        "type": "Transitive",
+        "resolved": "6.9.0",
+        "contentHash": "lvI+XHF21tkwXd2nDCLGJsdhdUYsY3Ax2fWUlvw81Oa6EedtnIAf5tThy8ZnPcz/9/TwsLgjgtX9ifOCIjbEPA==",
+        "dependencies": {
+          "Microsoft.Extensions.ApiDescription.Server": "6.0.5",
+          "Swashbuckle.AspNetCore.Swagger": "6.9.0",
+          "Swashbuckle.AspNetCore.SwaggerGen": "6.9.0",
+          "Swashbuckle.AspNetCore.SwaggerUI": "6.9.0"
+        }
+      },
+      "Swashbuckle.AspNetCore.Swagger": {
+        "type": "Transitive",
+        "resolved": "6.9.0",
+        "contentHash": "P316kpxx5DnDvJwNWW8iTAXkh9DVenAxFGe9v4OUS0gil+vitH7F1feXhCtVeHN/616EFNTMh4pV2lcr9kkw/w==",
+        "dependencies": {
+          "Microsoft.OpenApi": "1.6.14"
+        }
+      },
+      "Swashbuckle.AspNetCore.SwaggerGen": {
+        "type": "Transitive",
+        "resolved": "6.9.0",
+        "contentHash": "FjeMR3fBzwVc5plfYjoHw9ptf8SOWMupvO9X35J5EgzT3L9dRqSxa+cBKzL8PwCyemY0xNrggQSB5+MFWx1axg==",
+        "dependencies": {
+          "Swashbuckle.AspNetCore.Swagger": "6.9.0"
+        }
+      },
+      "Swashbuckle.AspNetCore.SwaggerUI": {
+        "type": "Transitive",
+        "resolved": "6.9.0",
+        "contentHash": "0OxlWBFLl2gUESZX/K7QCTz9KctKy0VxHTvLIBcyWGD4z/fv5MCMW02qzYGcReLJr4yBnNDRzApKtLh6oBpe9A=="
       },
       "System.Buffers": {
         "type": "Transitive",
@@ -1688,6 +1738,23 @@
           "Stripe.net": "[45.*, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )",
           "System.Security.Cryptography.Algorithms": "[4.*, )"
+        }
+      },
+      "korechain.validators": {
+        "type": "Project",
+        "dependencies": {
+          "Common.Fabric": "[1.0.0, )",
+          "Microsoft.AspNetCore.OpenApi": "[9.*, )",
+          "Microsoft.Extensions.Configuration": "(, )",
+          "Microsoft.Extensions.DependencyInjection": "(, )",
+          "Microsoft.Extensions.Hosting": "(, )",
+          "Microsoft.Extensions.Logging": "(, )",
+          "Nethereum.Contracts": "[4.*, )",
+          "Nethereum.RPC": "[4.*, )",
+          "Nethereum.Util": "[4.*, )",
+          "Nethereum.Web3": "[4.*, )",
+          "Newtonsoft.Json": "[13.*, )",
+          "Swashbuckle.AspNetCore": "[6.*, )"
         }
       }
     }
