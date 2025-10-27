@@ -37,7 +37,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<DevinAI.IntegrationGrpcService>();
+app.MapGrpcService<DevinAIIntegrationGrpcService>();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "DevinAI.Integration", version = "7.7.7" }));
 

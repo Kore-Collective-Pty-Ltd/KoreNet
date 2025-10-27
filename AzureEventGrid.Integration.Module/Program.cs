@@ -37,7 +37,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<AzureEventGrid.IntegrationGrpcService>();
+app.MapGrpcService<AzureEventGridIntegrationGrpcService>();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "AzureEventGrid.Integration", version = "7.7.7" }));
 
