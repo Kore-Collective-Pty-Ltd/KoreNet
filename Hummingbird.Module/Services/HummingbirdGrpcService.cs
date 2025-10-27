@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Hummingbird.Module;
 
 namespace Hummingbird.Module.Services;
 
