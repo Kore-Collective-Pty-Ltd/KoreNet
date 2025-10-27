@@ -5,10 +5,11 @@ image:
 replicaCount: 2
 service:
   type: ClusterIP
-  http:
-    port: 80
-  grpc:
-    port: 50051
+  port: 80
+  targetPort: 80
+  name: http
+  grpcPort: 50051
+  signalrPort: 8081
 ingress:
   enabled: true
   className: nginx
@@ -27,6 +28,11 @@ ingress:
   - secretName: korenetcloud
     hosts:
     - korenet.data.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "korenet-data.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 2000m
