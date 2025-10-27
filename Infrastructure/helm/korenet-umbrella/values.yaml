@@ -290,6 +290,9 @@ globalmeshDashboard:
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
     tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 80
   ingress:
     enabled: true
     className: nginx
