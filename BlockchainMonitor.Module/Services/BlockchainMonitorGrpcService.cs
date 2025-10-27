@@ -1,4 +1,5 @@
 using Grpc.Core;
+using BlockchainMonitor.Module;
 
 namespace BlockchainMonitor.Module.Services;
 
