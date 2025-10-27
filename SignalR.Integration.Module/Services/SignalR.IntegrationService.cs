@@ -10,7 +10,7 @@ public class SignalRIntegrationService : ISignalRIntegrationService
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
 
-    public SignalR.IntegrationService(
+    public SignalRIntegrationService(
         ILogger<SignalRIntegrationService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger)
