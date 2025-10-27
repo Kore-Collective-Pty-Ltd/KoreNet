@@ -3,6 +3,52 @@ global:
   version: 7.7.7
   namespace: korenet
   tlsSecret: korenetcloud
+  database:
+    host: postgres.default.svc.cluster.local
+    port: 5432
+    name: korenet
+    username: korenet
+  security:
+    jwtSecret: korenet-JWT-Secret-Key-2024-Production-Grade
+    encryptionKey: S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=
+  paylockx:
+    apiKey: your-paylockx-api-key
+    baseUrl: https://paylockx.korenet.cloud
+    threadingEnabled: true
+    maxConcurrentThreads: 10
+    lickConfiguration:
+      keySize: 4096
+      hardwareProtected: true
+      fipsCompliance: "140-3"
+    auditConfiguration:
+      enableBlockchainAnchoring: true
+      auditRetentionDays: 2555
+      blockchainNetwork: "EthereumMainnet"
+  azure:
+    vaultUri: https://koreconfigsa.vault.azure.net
+    managedHSMUri: https://korenet-managed-hsm.azure.net
+    managedIdentityClientId: ""
+  korevault:
+    jwtSecret: KoreVault-JWT-Secret-Key-2024-Production
+    hmacKey: KoreVault-HMAC-Key-2024-Production
+  blockchain:
+    ovexJwtToken: default-ovex-token
+  bitcoin:
+    rpcUser: korenet
+    rpcPassword: korenet-bitcoin-rpc-password
+  domains:
+    api: api.korenet.cloud
+    hooks: hooks.korenet.cloud
+    sahara: sahara.korenet.cloud
+    rrr: rrr.korenet.cloud
+  messageBus:
+    host: rabbitmq.default.svc.cluster.local
+    port: 5672
+    username: korenet
+    password: korenet-rabbitmq-password-2024
+  redis:
+    host: redis-master.default.svc.cluster.local
+    port: 6379
   serviceNamespaces:
     fabricData: default
     korenetApi: default
@@ -19,7 +65,7 @@ global:
     postgres: postgres.default.svc.cluster.local
     korechainApi: korechain-api.default.svc.cluster.local
     korechainListener: korechain-listener.default.svc.cluster.local
-common.fabric:
+common-fabric:
   enabled: true
 kcsa:
   enabled: true
@@ -31,15 +77,15 @@ fx:
   enabled: true
 escrow:
   enabled: true
-korechain.validators:
+korechain-validators:
   enabled: true
 korebridge:
   enabled: true
 cardtokenvault:
   enabled: true
-fabric.data:
+fabric-data:
   enabled: true
-korenet.data:
+korenet-data:
   enabled: true
 koreid:
   enabled: true
@@ -55,13 +101,16 @@ korepulse:
   enabled: true
 koretunnel:
   enabled: true
-korevault.master:
+korevault-master:
   enabled: true
   service:
     type: ClusterIP
-    port: 80
-    grpcPort: 50051
-    signalrPort: 8080
+    http:
+      port: 80
+    grpc:
+      port: 50051
+    signalr:
+      port: 8080
   serviceAccount:
     create: true
     automount: true
@@ -96,7 +145,7 @@ ull:
   enabled: true
 ufg:
   enabled: true
-cryptohostservice.module:
+cryptohostservice-module:
   enabled: true
 quantumhandshake:
   enabled: true
@@ -233,3 +282,54 @@ korevirtualcardmanager:
   enabled: true
 cardcorrespondence:
   enabled: true
+
+postgresql:
+  auth:
+    password: korenet-postgres-password-2024
+
+rabbitmq:
+  auth:
+    password: korenet-rabbitmq-password-2024
+
+saharaIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: sahara.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - sahara.korenet.cloud
+
+globalmeshDashboard:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 80
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+    hosts:
+      - host: globalmesh.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenetcloud
+        hosts:
+          - globalmesh.korenet.cloud
+
