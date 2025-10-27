@@ -104,6 +104,17 @@ const ProofOfReserves: React.FC = () => {
     return filtered;
   };
 
+  const getBunkerVaults = () => {
+    if (!data) return [];
+    return data.vaults.filter(v => 
+      v.type === 'bunker_reserve' || 
+      v.type === 'master_crypto_wallet' ||
+      v.type === 'institutional_crypto' ||
+      v.type === 'stablecoin_reserve' ||
+      v.type === 'sovereign_crypto_reserve'
+    );
+  };
+
   const getVaultTypes = () => {
     if (!data) return [];
     return Array.from(new Set(data.vaults.map(v => v.type)));
@@ -244,6 +255,90 @@ const ProofOfReserves: React.FC = () => {
               </div>
             </div>
           ))}
+      </section>
+
+      <section className="bunker-crypto-highlight">
+        <h2>🔐 Bunker Vaults & Cryptocurrency Holdings</h2>
+        <div className="crypto-summary">
+          {data.bunker_and_crypto_summary && (
+            <div className="crypto-stats">
+              <div className="crypto-stat-card">
+                <div className="stat-label">Total Bunker Vaults</div>
+                <div className="stat-value">{data.bunker_and_crypto_summary.total_bunker_vaults}</div>
+              </div>
+              <div className="crypto-stat-card">
+                <div className="stat-label">Total Bitcoin (BTC)</div>
+                <div className="stat-value">{data.bunker_and_crypto_summary.total_btc.toLocaleString()} BTC</div>
+              </div>
+              <div className="crypto-stat-card">
+                <div className="stat-label">Total Ethereum (ETH)</div>
+                <div className="stat-value">{data.bunker_and_crypto_summary.total_eth.toLocaleString()} ETH</div>
+              </div>
+              <div className="crypto-stat-card">
+                <div className="stat-label">Total USDT</div>
+                <div className="stat-value">{formatCurrency(data.bunker_and_crypto_summary.total_usdt, 'USD')}</div>
+              </div>
+              <div className="crypto-stat-card grand">
+                <div className="stat-label">Total Crypto USD Value</div>
+                <div className="stat-value">{formatCurrency(data.bunker_and_crypto_summary.total_crypto_usd_equivalent, 'USD')}</div>
+              </div>
+            </div>
+          )}
+        </div>
+        
+        <div className="bunker-vaults-grid">
+          {getBunkerVaults().map(vault => (
+            <div key={vault.vault_id} className="bunker-vault-card">
+              <div className="vault-header">
+                <h3>{vault.name}</h3>
+                <span className={`vault-type-badge ${vault.type}`}>{vault.type}</span>
+              </div>
+              <div className="vault-body">
+                <div className="vault-balance-large">
+                  {formatCurrency(vault.amount, vault.currency)}
+                </div>
+                <div className="vault-meta">
+                  <div className="meta-row">
+                    <span className="label">Status:</span>
+                    <span className={`status-badge ${vault.status.toLowerCase()}`}>{vault.status}</span>
+                  </div>
+                  {vault.jurisdiction && (
+                    <div className="meta-row">
+                      <span className="label">Jurisdiction:</span>
+                      <span>{vault.jurisdiction}</span>
+                    </div>
+                  )}
+                  {vault.blockchain_anchor && (
+                    <div className="meta-row">
+                      <span className="label">Blockchain:</span>
+                      <span>{vault.blockchain_anchor}</span>
+                    </div>
+                  )}
+                  {vault.custodians && vault.custodians.length > 0 && (
+                    <div className="meta-row">
+                      <span className="label">Custodians:</span>
+                      <span>{vault.custodians.slice(0, 2).join(', ')}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className="vault-footer">
+                <a 
+                  href={generateTransactionLink(vault.vault_id)}
+                  className="verify-btn-small"
+                >
+                  Verify Transactions
+                </a>
+                <button 
+                  onClick={() => setSelectedVault(vault)}
+                  className="details-btn-small"
+                >
+                  View Details
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="vaults-section">
