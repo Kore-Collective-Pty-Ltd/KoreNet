@@ -36,6 +36,10 @@ namespace Fabric.Data.Data
         public DbSet<TreasuryReservation> TreasuryReservations { get; set; }
         public DbSet<TreasuryTransfer> TreasuryTransfers { get; set; }
 
+        public DbSet<CardRecord> CardRecords { get; set; }
+        public DbSet<CardVaultPairing> CardVaultPairings { get; set; }
+        public DbSet<CardTransaction> CardTransactions { get; set; }
+
         protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
@@ -176,6 +180,61 @@ namespace Fabric.Data.Data
 
             model.Entity<MigrationNotificationRecord>()
                 .HasIndex(n => new { n.Status, n.CreatedAt });
+
+            model.Entity<CardRecord>()
+                .HasKey(c => c.Id);
+
+            model.Entity<CardRecord>()
+                .Property(c => c.Id)
+                .HasMaxLength(34);
+
+            model.Entity<CardRecord>()
+                .HasIndex(c => c.CardNumberHash)
+                .IsUnique();
+
+            model.Entity<CardRecord>()
+                .HasIndex(c => c.CardLast4);
+
+            model.Entity<CardRecord>()
+                .HasIndex(c => c.VaultId);
+
+            model.Entity<CardVaultPairing>()
+                .HasKey(p => p.Id);
+
+            model.Entity<CardVaultPairing>()
+                .Property(p => p.Id)
+                .HasMaxLength(34);
+
+            model.Entity<CardVaultPairing>()
+                .HasIndex(p => p.CardId);
+
+            model.Entity<CardVaultPairing>()
+                .HasIndex(p => p.VaultId);
+
+            model.Entity<CardVaultPairing>()
+                .HasIndex(p => new { p.CardId, p.VaultId });
+
+            model.Entity<CardTransaction>()
+                .HasKey(t => t.Id);
+
+            model.Entity<CardTransaction>()
+                .Property(t => t.Id)
+                .HasMaxLength(34);
+
+            model.Entity<CardTransaction>()
+                .HasIndex(t => t.CardId);
+
+            model.Entity<CardTransaction>()
+                .HasIndex(t => t.VaultId);
+
+            model.Entity<CardTransaction>()
+                .HasIndex(t => t.SettlementId);
+
+            model.Entity<CardTransaction>()
+                .HasIndex(t => t.TransactionStatus);
+
+            model.Entity<CardTransaction>()
+                .HasIndex(t => t.CreatedAt);
         }
     }
 }
