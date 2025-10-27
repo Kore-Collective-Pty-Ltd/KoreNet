@@ -36,7 +36,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<Sentinel.PersonaGrpcService>();
+app.MapGrpcService<SentinelPersonaGrpcService>();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "Sentinel.Persona", version = "7.7.7" }));
 
