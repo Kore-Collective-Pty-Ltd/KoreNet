@@ -1,13 +1,12 @@
 using Grpc.Core;
-using Enterprise.Orchestration.Module;
 
-namespace Enterprise.Orchestration.Module.Services;
+namespace KoreSettlement.Module.Services;
 
-public class EnterpriseOrchestrationGrpcService : EnterpriseOrchestrationService.EnterpriseOrchestrationServiceBase
+public class KoreSettlementGrpcService : global::KoreSettlement.Module.KoreSettlementService.KoreSettlementServiceBase
 {
-    private readonly IEnterpriseOrchestrationService _service;
+    private readonly IKoreSettlementService _service;
 
-    public EnterpriseOrchestrationGrpcService(IEnterpriseOrchestrationService service)
+    public KoreSettlementGrpcService(IKoreSettlementService service)
     {
         _service = service;
     }
