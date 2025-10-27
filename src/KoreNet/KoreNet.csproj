@@ -8,7 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Kore.Shared\Kore.Shared.csproj" />
     <ProjectReference Include="..\Kore.ISO20022\Kore.ISO20022.csproj" />
-    <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
+    <ProjectReference Include="..\..\Common.Fabric\Common.Fabric.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Grpc.AspNetCore" Version="2.63.0" />
