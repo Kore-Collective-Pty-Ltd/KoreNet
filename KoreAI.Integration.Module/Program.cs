@@ -16,7 +16,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Add module services
-builder.Services.AddScoped<IKoreAI.IntegrationService, KoreAI.IntegrationService>();
+builder.Services.AddScoped<IKoreAIIntegrationService, KoreAIIntegrationService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()

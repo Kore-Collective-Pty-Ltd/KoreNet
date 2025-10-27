@@ -16,7 +16,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Add module services
-builder.Services.AddScoped<IDevinAI.IntegrationService, DevinAI.IntegrationService>();
+builder.Services.AddScoped<IDevinAIIntegrationService, DevinAIIntegrationService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
