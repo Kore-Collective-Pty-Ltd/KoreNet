@@ -12,8 +12,8 @@
     <PackageReference Include="Microsoft.Extensions.Configuration" />
     <PackageReference Include="Microsoft.Extensions.Logging" />
     <PackageReference Include="Grpc.AspNetCore" />
-    <PackageReference Include="Grpc.Tools" />
-    <PackageReference Include="Google.Protobuf" />
+    <PackageReference Include="Grpc.Tools" Version="2.72.0" PrivateAssets="All" />
+    <PackageReference Include="Google.Protobuf" Version="3.32.1" />
     <PackageReference Include="Newtonsoft.Json" />
     <PackageReference Include="System.Security.Cryptography.Algorithms" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR" Version="1.1.0" />
@@ -34,8 +34,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Protobuf Include="Protos\common_messages.proto" GrpcServices="None" />
-    <Protobuf Include="Protos\quantum_satellite.proto" GrpcServices="Server" />
+    <Protobuf Include="Protos/common_messages.proto" GrpcServices="None" ProtoRoot="Protos" />
+    <Protobuf Include="Protos/koremesh.proto" GrpcServices="Server" ProtoRoot="Protos" />
+    <Protobuf Include="Protos/quantum_satellite.proto" GrpcServices="Server" ProtoRoot="Protos" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR" Version="1.1.0" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Protocols.MessagePack" Version="9.0.0" />
     <PackageReference Include="Azure.Messaging.EventGrid" Version="4.25.0" />
