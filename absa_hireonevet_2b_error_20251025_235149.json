@@ -1,0 +1,15 @@
+{
+  "success": false,
+  "kore_id": "KORE-TXN-46c8d413-E0C2249E",
+  "uetr": "bcebe689-0799-4748-bda2-f761a5860720",
+  "endpoints_tried": [
+    "/transfer/vault-to-vault",
+    "/transfer/nostro-transfer",
+    "/transfer/execute",
+    "/settlement/initiate",
+    "/transfer/straight-bank-transfer",
+    "/transfer/vault-to-bank"
+  ],
+  "lick_authentication": "final_corrected_with_signer",
+  "timestamp": "2025-10-25T23:51:49.825067+00:00"
+}

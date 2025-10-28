@@ -1,48 +1,49 @@
 replicaCount: 1
-
 image:
   repository: korenetsacr.azurecr.io/reconciliation-cron
   pullPolicy: IfNotPresent
-  tag: "7.7.7"
-
+  tag: 7.7.7
 imagePullSecrets:
-  - name: acr-secret
-
+- name: acr-secret
 service:
   type: ClusterIP
   port: 80
-
+  targetPort: 80
+  name: http
+  grpcPort: 50051
 ingress:
   enabled: true
   className: nginx
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
-    - host: reconciliation.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: reconciliation.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-    - secretName: korenetcloud
-      hosts:
-        - reconciliation.korenet.cloud
-
+  - secretName: korenetcloud
+    hosts:
+    - reconciliation.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "reconciliation-cron.fullname" . }}'
+      port:
+        number: 8080
 env:
-  - name: INTERVAL
-    value: "5"
-  - name: MAX_RETRIES
-    value: "3"
-  - name: LEDGER_SERVICE
-    value: "korevault-ledger:50051"
-  - name: BLOCKCHAIN_MODE
-    value: "PRODUCTION"
-
+- name: INTERVAL
+  value: '5'
+- name: MAX_RETRIES
+  value: '3'
+- name: LEDGER_SERVICE
+  value: korevault-ledger:50051
+- name: BLOCKCHAIN_MODE
+  value: PRODUCTION
 command:
-  - python
-  - reconcile.py
-
+- python
+- reconcile.py
 resources:
   limits:
     cpu: 500m
@@ -50,14 +51,12 @@ resources:
   requests:
     cpu: 50m
     memory: 64Mi
-
 livenessProbe:
   httpGet:
     path: /health
     port: 80
   initialDelaySeconds: 30
   periodSeconds: 10
-
 readinessProbe:
   httpGet:
     path: /health
