@@ -1,0 +1,28 @@
+{
+  "Payment 2: 50K ZAR to BW Maiden": {
+    "payment_name": "Payment 2: 50K ZAR to BW Maiden",
+    "payment_id": "PAY-50K-ZAR-20251028125806",
+    "amount": 50000.0,
+    "currency": "ZAR",
+    "beneficiary": "BW Maiden",
+    "success": false,
+    "kore_id": "KORE-TXN-B2E6B697-3F17C311",
+    "uetr": "72421639-36f7-4157-be68-75ae2a0cd971",
+    "trn": "TRN-20251028125806",
+    "error": "Escrow initiation failed: 404 - ",
+    "status": "FAILED"
+  },
+  "Payment 1: $2B USD to Hire One Vet": {
+    "payment_name": "Payment 1: $2B USD to Hire One Vet",
+    "payment_id": "PAY-2B-USD-20251028125806",
+    "amount": 2000000000.0,
+    "currency": "USD",
+    "beneficiary": "Hire One Vet",
+    "success": false,
+    "kore_id": "KORE-TXN-9B6B7FCB-B70DA848",
+    "uetr": "6a1bb5c2-76fb-43ad-97ea-91d65215fd5e",
+    "trn": "TRN-20251028125806",
+    "error": "Escrow initiation failed: 404 - ",
+    "status": "FAILED"
+  }
+}
