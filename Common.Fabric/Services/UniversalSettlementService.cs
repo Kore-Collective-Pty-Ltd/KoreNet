@@ -615,13 +615,6 @@ namespace Common.Fabric.Services
         public string ErrorMessage { get; set; } = string.Empty;
     }
 
-    public class ComplianceValidationResult
-    {
-        public bool IsCompliant { get; set; }
-        public string ProofHash { get; set; } = string.Empty;
-        public List<string> Issues { get; set; } = new();
-    }
-
     public class TransactionResult
     {
         public bool Success { get; set; }
