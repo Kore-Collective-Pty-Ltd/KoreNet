@@ -1,0 +1,153 @@
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Services;
+using Common.Fabric.Audit;
+using Common.Fabric.Messaging;
+using System.Text.Json;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/v1/webhooks")]
+    public class WiseWebhookController : ControllerBase
+    {
+        private readonly IWiseWebhookService _wiseWebhookService;
+        private readonly ILogger<WiseWebhookController> _logger;
+        private readonly IConfiguration _configuration;
+        private readonly IAuditTrail _auditTrail;
+        private readonly IMessageBus _messageBus;
+
+        public WiseWebhookController(
+            IWiseWebhookService wiseWebhookService,
+            ILogger<WiseWebhookController> logger,
+            IConfiguration configuration,
+            IAuditTrail auditTrail,
+            IMessageBus messageBus)
+        {
+            _wiseWebhookService = wiseWebhookService;
+            _logger = logger;
+            _configuration = configuration;
+            _auditTrail = auditTrail;
+            _messageBus = messageBus;
+        }
+
+        [HttpPost("wise")]
+        [AllowAnonymous]
+        public async Task<IActionResult> HandleWiseWebhook()
+        {
+            var signature = Request.Headers["X-Signature"].FirstOrDefault() 
+                         ?? Request.Headers["X-Signature-SHA256"].FirstOrDefault();
+            
+            if (string.IsNullOrEmpty(signature))
+            {
+                _logger.LogWarning("Wise webhook received without signature");
+                return BadRequest(new { error = "Missing signature header" });
+            }
+
+            Request.EnableBuffering();
+
+            string payload;
+            using (var reader = new StreamReader(Request.Body, leaveOpen: true))
+            {
+                payload = await reader.ReadToEndAsync();
+                Request.Body.Position = 0; // Reset for potential re-reads
+            }
+
+            if (string.IsNullOrEmpty(payload))
+            {
+                _logger.LogWarning("Wise webhook received with empty payload");
+                return BadRequest(new { error = "Empty payload" });
+            }
+
+            if (!await _wiseWebhookService.ValidateSignatureAsync(payload, signature))
+            {
+                _logger.LogWarning("Invalid Wise webhook signature");
+                return BadRequest(new { error = "Invalid signature" });
+            }
+
+            try
+            {
+                var webhookData = JsonSerializer.Deserialize<JsonElement>(payload);
+                
+                var eventType = webhookData.TryGetProperty("subscription_name", out var subName) ? subName.GetString()
+                             : webhookData.TryGetProperty("eventType", out var evtType) ? evtType.GetString()
+                             : webhookData.TryGetProperty("type", out var typeVal) ? typeVal.GetString()
+                             : "unknown";
+
+                _logger.LogInformation("Processing Wise webhook event: {EventType}", eventType);
+
+                await _auditTrail.LogAsync("WiseWebhookReceived", new
+                {
+                    eventType,
+                    timestamp = DateTime.UtcNow,
+                    payloadSize = payload.Length
+                });
+
+                await _wiseWebhookService.ProcessWebhookEventAsync(eventType, webhookData, payload);
+
+                _logger.LogInformation("Successfully processed Wise webhook event: {EventType}", eventType);
+                
+                return Ok(new { received = true, eventType });
+            }
+            catch (JsonException ex)
+            {
+                _logger.LogError(ex, "Invalid JSON in Wise webhook payload");
+                return BadRequest(new { error = "Invalid JSON payload" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing Wise webhook");
+                return StatusCode(500, new { error = "Webhook processing failed" });
+            }
+        }
+
+        [HttpGet("wise/health")]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                status = "healthy",
+                service = "wise-webhook",
+                timestamp = DateTime.UtcNow,
+                version = "1.0.0"
+            });
+        }
+
+        [HttpGet("wise/ready")]
+        public IActionResult Ready()
+        {
+            var webhookSecret = _configuration["Wise:WebhookSecret"] 
+                             ?? Environment.GetEnvironmentVariable("WISE_WEBHOOK_SECRET");
+            
+            var isReady = !string.IsNullOrEmpty(webhookSecret);
+            
+            return Ok(new
+            {
+                status = isReady ? "ready" : "not_configured",
+                service = "wise-webhook",
+                timestamp = DateTime.UtcNow,
+                configured = isReady
+            });
+        }
+
+        [HttpPost("wise/test")]
+        public async Task<IActionResult> TestWebhook([FromBody] JsonElement testPayload)
+        {
+            try
+            {
+                _logger.LogInformation("Test Wise webhook endpoint called");
+
+                return Ok(new
+                {
+                    message = "Test webhook received",
+                    timestamp = DateTime.UtcNow,
+                    payload = testPayload
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in test webhook");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+    }
+}
