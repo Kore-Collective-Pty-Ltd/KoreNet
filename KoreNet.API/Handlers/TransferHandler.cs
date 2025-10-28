@@ -36,6 +36,7 @@ namespace KoreNet.API.Handlers
         private readonly Common.Fabric.Services.IEscrowEngineService _escrowEngine;
         private readonly IPdfConfirmationService _pdfService;
         private readonly Common.Fabric.Compliance.IRegulatoryComplianceService _complianceService;
+        private readonly Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator _globalEscrowOrchestrator;
 
         public TransferHandler(
             IVaultHandler vaultHandler,
@@ -52,7 +53,8 @@ namespace KoreNet.API.Handlers
             Common.Fabric.Services.IPolicyEngineService policyEngine,
             Common.Fabric.Services.IEscrowEngineService escrowEngine,
             IPdfConfirmationService pdfService,
-            Common.Fabric.Compliance.IRegulatoryComplianceService complianceService)
+            Common.Fabric.Compliance.IRegulatoryComplianceService complianceService,
+            Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator globalEscrowOrchestrator)
         {
             _vaultHandler = vaultHandler;
             _liquidityService = liquidityService;
@@ -69,6 +71,7 @@ namespace KoreNet.API.Handlers
             _escrowEngine = escrowEngine;
             _pdfService = pdfService;
             _complianceService = complianceService;
+            _globalEscrowOrchestrator = globalEscrowOrchestrator;
         }
 
         public async Task<TransferResult> ProcessVaultTransferAsync(string fromVaultId, string toVaultId, double amount, string[] signers)
