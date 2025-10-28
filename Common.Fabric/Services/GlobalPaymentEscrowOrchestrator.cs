@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Compliance;
 using Common.Fabric.Security;
+using Common.Fabric.Models;
 
 namespace Common.Fabric.Services
 {
@@ -381,20 +382,25 @@ namespace Common.Fabric.Services
             CancellationToken ct)
         {
             var baselCompliance = await _complianceEngine.ValidateBaselIIIComplianceAsync(
-                request.Amount, 
-                request.Currency, 
+                new BaselComplianceRequest { Amount = request.Amount, Currency = request.Currency }, 
                 ct);
 
             var fatfCompliance = await _complianceEngine.ValidateFATFTravelRuleAsync(
-                request.SourceAccount,
-                request.DestinationAccount,
-                request.Amount,
-                request.Currency,
+                new FatfTravelRuleRequest 
+                { 
+                    OriginatorAccount = request.SourceAccount,
+                    BeneficiaryAccount = request.DestinationAccount,
+                    Amount = request.Amount,
+                    Currency = request.Currency
+                },
                 ct);
 
             var ofacCompliance = await _complianceEngine.ValidateOFACSanctionsAsync(
-                request.SourceAccount,
-                request.DestinationAccount,
+                new OfacSanctionsRequest 
+                { 
+                    OriginatorAccount = request.SourceAccount,
+                    BeneficiaryAccount = request.DestinationAccount
+                },
                 ct);
 
             var allCompliant = baselCompliance.IsCompliant && 
