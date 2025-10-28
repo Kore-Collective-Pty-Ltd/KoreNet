@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace KoreMesh.Module.Services;
 
-public class KoreMeshGrpcService : KoreMeshService.KoreMeshServiceBase
+public class KoreMeshGrpcService : global::KoreMeshService.KoreMeshServiceBase
 {
     private readonly IKoreMeshService _service;
 
