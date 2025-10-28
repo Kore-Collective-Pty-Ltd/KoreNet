@@ -382,24 +382,38 @@ namespace Common.Fabric.Services
             CancellationToken ct)
         {
             var baselCompliance = await _complianceEngine.ValidateBaselIIIComplianceAsync(
-                new BaselComplianceRequest { Amount = request.Amount, Currency = request.Currency }, 
+                new BaselComplianceRequest 
+                { 
+                    InstitutionId = "KORENET",
+                    AssetPortfolio = new AssetPortfolio(),
+                    CapitalStructure = new CapitalStructure(),
+                    LiquidityData = new LiquidityData(),
+                    ExposureData = new ExposureData()
+                }, 
                 ct);
 
             var fatfCompliance = await _complianceEngine.ValidateFATFTravelRuleAsync(
                 new FatfTravelRuleRequest 
                 { 
-                    OriginatorAccount = request.SourceAccount,
-                    BeneficiaryAccount = request.DestinationAccount,
-                    Amount = request.Amount,
-                    Currency = request.Currency
+                    TransactionId = request.PaymentId ?? Guid.NewGuid().ToString(),
+                    TransactionAmount = request.Amount,
+                    Currency = request.Currency,
+                    BeneficiaryInfo = new BeneficiaryInfo { AccountNumber = request.DestinationAccount },
+                    OriginatorInfo = new OriginatorInfo { AccountNumber = request.SourceAccount },
+                    EncryptedData = new EncryptedData()
                 },
                 ct);
 
             var ofacCompliance = await _complianceEngine.ValidateOFACSanctionsAsync(
                 new OfacSanctionsRequest 
                 { 
-                    OriginatorAccount = request.SourceAccount,
-                    BeneficiaryAccount = request.DestinationAccount
+                    RequestId = Guid.NewGuid().ToString(),
+                    Entities = new List<EntityInfo> 
+                    { 
+                        new EntityInfo { Name = request.SourceAccount },
+                        new EntityInfo { Name = request.DestinationAccount }
+                    },
+                    FuzzyMatchThreshold = 0.8
                 },
                 ct);
 
