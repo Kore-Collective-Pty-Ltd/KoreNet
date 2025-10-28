@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using KoreNet.API.Models;
 using Common.Fabric.Services;
+using Common.Fabric.Compliance;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
 
