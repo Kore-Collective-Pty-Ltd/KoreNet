@@ -36,6 +36,7 @@ namespace Common.Fabric.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
         private readonly IReconciliationService _reconciliationService;
+        private readonly IKIPReportPackPDFService _pdfService;
 
         public ComprehensiveSettlementOrchestrator(
             ILogger<ComprehensiveSettlementOrchestrator> logger,
@@ -46,7 +47,8 @@ namespace Common.Fabric.Services
             IUniversalLickService lickService,
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
-            IReconciliationService reconciliationService)
+            IReconciliationService reconciliationService,
+            IKIPReportPackPDFService pdfService)
         {
             _logger = logger;
             _escrowOrchestrator = escrowOrchestrator;
@@ -57,6 +59,7 @@ namespace Common.Fabric.Services
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
             _reconciliationService = reconciliationService;
+            _pdfService = pdfService;
         }
 
         public async Task<ComprehensiveSettlementResult> ProcessGlobalDealAsync(
