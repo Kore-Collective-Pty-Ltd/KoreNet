@@ -281,9 +281,16 @@ namespace Common.Fabric.Services
                 var missingStages = await IdentifyMissingStagesAsync(artifacts, ct);
                 await RebuildMissingStagesAsync(dealId, missingStages, ct);
 
-                var reconciliation = await _reconciliationService.ReconcileTransactionAsync(dealId, ct);
+                var reconciliation = await _reconciliationService.ReconcileAsync(dealId, 0m, "USD");
 
-                var resyncHash = GenerateResyncHash(dealId, reconciliation);
+                var reconciliationResult = new Models.ReconciliationResult 
+                { 
+                    Success = reconciliation, 
+                    PaymentId = dealId,
+                    Status = reconciliation ? "reconciled" : "pending",
+                    IsReconciled = reconciliation
+                };
+                var resyncHash = GenerateResyncHash(dealId, reconciliationResult);
                 await AnchorToULLAsync(dealId, resyncHash, ct);
 
                 var resyncId = $"KIP-RESYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
@@ -381,8 +388,8 @@ namespace Common.Fabric.Services
 
                 var releaseCodes = await GenerateReleaseCodesAsync(dealId, ct);
 
-                var lickAuth = await _lickService.AuthenticateReleaseAsync(dealId, releaseCodes, ct);
-                if (!lickAuth.IsAuthenticated)
+                var lickAuth = await _lickService.ValidateEscrowAuthenticationAsync(dealId, releaseCodes, ct);
+                if (!lickAuth)
                 {
                     return new ReleaseWorkflowResult
                     {
@@ -687,7 +694,7 @@ namespace Common.Fabric.Services
             await Task.Delay(50, ct);
         }
 
-        private string GenerateResyncHash(string dealId, ReconciliationResult reconciliation)
+        private string GenerateResyncHash(string dealId, Models.ReconciliationResult reconciliation)
         {
             return $"RESYNC-HASH-{Guid.NewGuid():N}";
         }
