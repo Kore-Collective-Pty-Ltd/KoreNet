@@ -1,3 +1,4 @@
+using Grpc.Health.V1;
 using KoreGuard.Module.Services;
 using Common.Fabric;
 
