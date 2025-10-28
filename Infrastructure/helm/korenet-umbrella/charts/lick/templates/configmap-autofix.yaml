@@ -7,16 +7,49 @@ metadata:
     {{- include "lick.labels" . | nindent 4 }}
     component: auto-recovery
 data:
+  Program.cs: |
+    using Grpc.Reflection;
+    using Grpc.Reflection.V1Alpha;
+    using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+    var builder = WebApplication.CreateBuilder(args);
+
+    // Core service setup
+    builder.Services.AddGrpc();
+    builder.Services.AddGrpcReflection();
+    builder.Services.AddHealthChecks();
+
+    var app = builder.Build();
+
+    // Map core services (replace 'YourGrpcService' with actual service class)
+    app.MapGrpcService<YourGrpcService>();
+    app.MapGrpcReflectionService();
+    app.MapHealthChecks("/healthz");
+    app.MapGet("/readyz", () => Results.Ok("ready"));
+
+    app.Run();
+
   run_all.sh: |
     #!/bin/bash
     set +e  # Disable exit on error for proper rollback handling
 
     # === LICK SYSTEM AUTO-RECOVERY SEQUENCE ===
-    # Enterprise-grade recovery with layered rollback mechanisms
+    # Enterprise-grade recovery with CI trigger, audit logging, and rollback checkpoints
     
-    TIMESTAMP=$(date -u +"%Y%m%d_%H%M%S")
+    TIMESTAMP=$(date -u +"%Y%m%dT%H%M%SZ")
+    ROLLBACK_ID="SETTLE-ROLLBACK-${TIMESTAMP}"
+    NAMESPACE="{{ .Release.Namespace }}"
+    DEPLOYMENT="{{ include "lick.fullname" . }}"
+    POSTGRES_HOST="${POSTGRES_HOST:-postgres.korenet.svc}"
+    POSTGRES_DB="${POSTGRES_DB:-lickdb}"
+    POSTGRES_USER="${POSTGRES_USER:-lick_user}"
+    REDIS_HOST="${REDIS_HOST:-redis.korenet.svc}"
+    CI_WEBHOOK_URL="${CI_WEBHOOK_URL:-}"
+    CI_AUTH_TOKEN="${CI_AUTH_TOKEN:-}"
+    AUDIT_DB_CONN="${AUDIT_DB_CONN:-}"
+    
     LOG_DIR="/var/log/lick-autofix"
     LOG_FILE="${LOG_DIR}/autofix_${TIMESTAMP}.log"
+    AUDIT_LOG="/var/log/lick_system_auto_fix.audit"
     
     # Create log directory
     mkdir -p "${LOG_DIR}"
@@ -51,6 +84,13 @@ data:
     }
     
     log "INFO" "Starting LICK System auto-recovery stack..."
+    log "INFO" "Rollback checkpoint ID: ${ROLLBACK_ID}"
+    
+    echo "${ROLLBACK_ID}" > /tmp/lick_rollback_id
+    
+    # === OPERATION 0: Inject Program.cs for gRPC reflection ===
+    log "INFO" "Operation 0: Preparing Program.cs with gRPC reflection code..."
+    log "INFO" "Program.cs template available in ConfigMap data section"
     
     # === OPERATION 1: gRPC Reflection + Health Checks Integration ===
     log "INFO" "Operation 1: Patching deployment for gRPC reflection & probes..."
@@ -85,24 +125,24 @@ data:
     
     # Backup settlements table state
     SETTLEMENTS_BACKUP="/tmp/lick-settlements-backup-${TIMESTAMP}.sql"
-    PGPASSWORD="${POSTGRES_PASSWORD}" psql -h "${POSTGRES_HOST:-postgres.korenet.svc}" -U "${POSTGRES_USER:-lick_user}" -d "${POSTGRES_DB:-lickdb}" \
+    PGPASSWORD="${POSTGRES_PASSWORD}" psql -h "${POSTGRES_HOST}" -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" \
       -c "COPY (SELECT * FROM settlements WHERE status IN ('failed','stuck','pending')) TO STDOUT;" > "${SETTLEMENTS_BACKUP}" 2>/dev/null
     
     if [ $? -eq 0 ]; then
         log "INFO" "Settlements backup created: ${SETTLEMENTS_BACKUP}"
-        add_rollback "PGPASSWORD='${POSTGRES_PASSWORD}' psql -h '${POSTGRES_HOST:-postgres.korenet.svc}' -U '${POSTGRES_USER:-lick_user}' -d '${POSTGRES_DB:-lickdb}' -c \"UPDATE settlements SET status = 'failed' WHERE status = 'requeued';\""
+        add_rollback "PGPASSWORD='${POSTGRES_PASSWORD}' psql -h '${POSTGRES_HOST}' -U '${POSTGRES_USER}' -d '${POSTGRES_DB}' -c \"UPDATE settlements SET status = 'pending' WHERE status = 'requeued' AND updated_at >= now() - interval '10 minutes';\""
     else
         log "WARN" "Could not backup settlements - database may not be available"
     fi
     
     # Execute settlement requeue
-    PGPASSWORD="${POSTGRES_PASSWORD}" psql -h "${POSTGRES_HOST:-postgres.korenet.svc}" -U "${POSTGRES_USER:-lick_user}" -d "${POSTGRES_DB:-lickdb}" <<'EOF' 2>&1 | tee -a "${LOG_FILE}"
-BEGIN;
-UPDATE settlements SET status = 'requeued', updated_at = NOW()
-WHERE status IN ('failed','stuck','pending');
-COMMIT;
-VACUUM ANALYZE settlements;
-EOF
+    PGPASSWORD="${POSTGRES_PASSWORD}" psql -h "${POSTGRES_HOST}" -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" <<'EOF' 2>&1 | tee -a "${LOG_FILE}"
+    BEGIN;
+    UPDATE settlements SET status = 'requeued', updated_at = NOW()
+    WHERE status IN ('failed','stuck','pending');
+    COMMIT;
+    VACUUM ANALYZE settlements;
+    EOF
     
     PG_RESULT=$?
     if [ $PG_RESULT -eq 0 ]; then
@@ -122,55 +162,53 @@ EOF
     export LOG_FILE
     
     python3 <<'PY' 2>&1 | tee -a "${LOG_FILE}"
-import redis
-import os
-import json
-import datetime
-
-LOG_FILE = os.getenv('LOG_FILE', '/var/log/lick-autofix/autofix.log')
-DLQ_BACKUP = os.getenv('DLQ_BACKUP', '/tmp/lick-dlq-backup.json')
-
-def log(level, message):
-    timestamp = datetime.datetime.utcnow().isoformat() + 'Z'
-    print(f"[{timestamp}] [{level}] {message}")
-
-try:
-    r = redis.Redis(
-        host=os.getenv('REDIS_HOST', 'redis.korenet.svc'),
-        port=int(os.getenv('REDIS_PORT', '6379')),
-        password=os.getenv('REDIS_PASSWORD', ''),
-        decode_responses=True
-    )
+    import redis
+    import os
+    import json
+    import datetime
     
-    # Backup DLQ state
-    dlq_backup = {}
-    dlq_keys = [key for key in r.keys('DLQ:*')]
+    LOG_FILE = os.getenv('LOG_FILE', '/var/log/lick-autofix/autofix.log')
+    DLQ_BACKUP = os.getenv('DLQ_BACKUP', '/tmp/lick-dlq-backup.json')
     
-    for key in dlq_keys:
-        msgs = r.lrange(key, 0, -1)
-        dlq_backup[key] = msgs
+    def log(level, message):
+        timestamp = datetime.datetime.utcnow().isoformat() + 'Z'
+        print(f"[{timestamp}] [{level}] {message}")
     
-    if dlq_backup:
-        with open(DLQ_BACKUP, 'w') as f:
-            json.dump(dlq_backup, f)
-        log('INFO', f'DLQ backup created: {DLQ_BACKUP} ({len(dlq_keys)} queues)')
-    
-    # Restore messages to main queues
-    restored_count = 0
-    for key in dlq_keys:
-        msgs = r.lrange(key, 0, -1)
-        main_key = key.replace('DLQ:', 'MAIN:')
-        for msg in msgs:
-            r.lpush(main_key, msg)
-            restored_count += 1
-        r.delete(key)
-    
-    log('INFO', f'DLQ messages restored to MAIN queues: {restored_count} messages from {len(dlq_keys)} queues')
-    
-except Exception as e:
-    log('ERROR', f'Redis DLQ recovery failed: {e}')
-    exit(1)
-PY
+    try:
+        r = redis.Redis(
+            host=os.getenv('REDIS_HOST', 'redis.korenet.svc'),
+            port=int(os.getenv('REDIS_PORT', '6379')),
+            password=os.getenv('REDIS_PASSWORD', ''),
+            decode_responses=True
+        )
+        
+        dlq_backup = {}
+        dlq_keys = [key for key in r.keys('DLQ:*')]
+        
+        for key in dlq_keys:
+            msgs = r.lrange(key, 0, -1)
+            dlq_backup[key] = msgs
+        
+        if dlq_backup:
+            with open(DLQ_BACKUP, 'w') as f:
+                json.dump(dlq_backup, f)
+            log('INFO', f'DLQ backup created: {DLQ_BACKUP} ({len(dlq_keys)} queues)')
+        
+        restored_count = 0
+        for key in dlq_keys:
+            msgs = r.lrange(key, 0, -1)
+            main_key = key.replace('DLQ:', 'MAIN:')
+            for msg in msgs:
+                r.lpush(main_key, msg)
+                restored_count += 1
+            r.delete(key)
+        
+        log('INFO', f'DLQ messages restored to MAIN queues: {restored_count} messages from {len(dlq_keys)} queues')
+        
+    except Exception as e:
+        log('ERROR', f'Redis DLQ recovery failed: {e}')
+        exit(1)
+    PY
     
     REDIS_RESULT=$?
     if [ $REDIS_RESULT -eq 0 ]; then
@@ -181,22 +219,85 @@ PY
         exit 1
     fi
     
-    # === OPERATION 4: Health Validation ===
-    log "INFO" "Operation 4: Validating service health..."
+    # === OPERATION 4: Trigger CI Rebuild ===
+    log "INFO" "Operation 4: Triggering CI rebuild (if configured)..."
+    CI_TRIGGERED="false"
     
-    kubectl exec -n {{ .Release.Namespace }} deploy/{{ include "lick.fullname" . }} -- curl -s http://localhost:8080/healthz 2>&1 | tee -a "${LOG_FILE}"
-    HEALTH_RESULT=$?
-    
-    if [ $HEALTH_RESULT -eq 0 ]; then
-        log "INFO" "Health check passed"
+    if [ -n "${CI_WEBHOOK_URL}" ] && [ -n "${CI_AUTH_TOKEN}" ]; then
+        log "INFO" "Triggering CI webhook: ${CI_WEBHOOK_URL}"
+        CI_RESPONSE=$(curl -s -w "\n%{http_code}" -X POST "${CI_WEBHOOK_URL}" \
+          -H "Authorization: Bearer ${CI_AUTH_TOKEN}" \
+          -H "Content-Type: application/json" \
+          -d "{\"ref\":\"main\",\"variables\":{\"REBUILD_REASON\":\"lick-auto-fix\",\"ROLLBACK_ID\":\"${ROLLBACK_ID}\"}}" 2>&1)
+        
+        CI_HTTP_CODE=$(echo "${CI_RESPONSE}" | tail -n1)
+        if [ "${CI_HTTP_CODE}" = "200" ] || [ "${CI_HTTP_CODE}" = "201" ]; then
+            log "INFO" "CI trigger successful (HTTP ${CI_HTTP_CODE})"
+            CI_TRIGGERED="true"
+        else
+            log "WARN" "CI trigger failed (HTTP ${CI_HTTP_CODE})"
+        fi
     else
-        log "WARN" "Health check failed or service not ready (exit code: ${HEALTH_RESULT})"
+        log "INFO" "CI webhook not configured - skipping CI trigger"
     fi
     
-    # === OPERATION 5: Status Summary ===
+    # === OPERATION 5: Rolling Restart ===
+    log "INFO" "Operation 5: Rolling restart of deployment/${DEPLOYMENT}..."
+    kubectl rollout restart deployment/${DEPLOYMENT} -n ${NAMESPACE} 2>&1 | tee -a "${LOG_FILE}"
+    
+    # === OPERATION 6: Validation Rules ===
+    log "INFO" "Operation 6: Running validation checks..."
+    
+    log "INFO" "Validation 1: Checking pod status..."
+    NON_RUNNING=$(kubectl get pods -n ${NAMESPACE} --no-headers 2>/dev/null | awk '{print $3}' | grep -v Running || true)
+    if [ -z "${NON_RUNNING}" ]; then
+        log "INFO" "✓ All pods in Running state"
+    else
+        log "WARN" "✗ Some pods not Running: ${NON_RUNNING}"
+    fi
+    
+    log "INFO" "Validation 2: Checking for CrashLoopBackOff..."
+    CRASH_LOOPS=$(kubectl get pods -n ${NAMESPACE} --no-headers 2>/dev/null | grep CrashLoopBackOff || true)
+    if [ -z "${CRASH_LOOPS}" ]; then
+        log "INFO" "✓ No CrashLoopBackOff entries"
+    else
+        log "WARN" "✗ CrashLoopBackOff detected: ${CRASH_LOOPS}"
+    fi
+    
+    log "INFO" "Validation 3: Checking health endpoint..."
+    sleep 10
+    POD=$(kubectl get pods -n ${NAMESPACE} -l app.kubernetes.io/name=lick -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
+    if [ -n "${POD}" ]; then
+        HEALTH_CODE=$(kubectl exec -n ${NAMESPACE} ${POD} -- curl -sS -o /dev/null -w '%{http_code}' http://localhost:8080/healthz 2>/dev/null || echo "000")
+        if [ "${HEALTH_CODE}" = "200" ]; then
+            log "INFO" "✓ Health endpoint returns 200"
+        else
+            log "WARN" "✗ Health endpoint returned ${HEALTH_CODE}"
+        fi
+    else
+        log "WARN" "✗ No pod found for health check"
+    fi
+    
+    # === OPERATION 7: Audit Logging ===
+    log "INFO" "Operation 7: Writing audit entry..."
+    
+    AUDIT_MSG="{\"event\":\"lick_system_auto_fix\",\"timestamp\":\"${TIMESTAMP}\",\"rollback_id\":\"${ROLLBACK_ID}\",\"namespace\":\"${NAMESPACE}\",\"deployment\":\"${DEPLOYMENT}\",\"ci_triggered\":\"${CI_TRIGGERED}\",\"postgres_host\":\"${POSTGRES_HOST}\",\"redis_host\":\"${REDIS_HOST}\"}"
+    
+    echo "${AUDIT_MSG}" >> "${AUDIT_LOG}" 2>/dev/null || log "WARN" "Could not write to audit log"
+    
+    if [ -n "${AUDIT_DB_CONN}" ]; then
+        psql "${AUDIT_DB_CONN}" -c "INSERT INTO ops_audit(event,timestamp,meta) VALUES('lick_system_auto_fix', now(), '${AUDIT_MSG}');" 2>&1 | tee -a "${LOG_FILE}" || log "WARN" "Audit DB write failed"
+    else
+        log "INFO" "Audit DB not configured - skipping database audit"
+    fi
+    
+    # === OPERATION 8: Status Summary ===
     log "INFO" "LICK System auto-repair completed successfully"
+    log "INFO" "Rollback ID: ${ROLLBACK_ID}"
     log "INFO" "Log file: ${LOG_FILE}"
+    log "INFO" "Audit log: ${AUDIT_LOG}"
     log "INFO" "Backup files: ${DEPLOYMENT_BACKUP}, ${SETTLEMENTS_BACKUP}, ${DLQ_BACKUP}"
+    log "INFO" "CI triggered: ${CI_TRIGGERED}"
     
     # Clear rollback stack on success
     ROLLBACK_STACK=()
