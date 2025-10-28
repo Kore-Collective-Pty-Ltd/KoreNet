@@ -1,3 +1,4 @@
+using Grpc.Health.V1;
 using KoreID.Module.Services;
 using Common.Fabric;
 using OpenTelemetry.Trace;

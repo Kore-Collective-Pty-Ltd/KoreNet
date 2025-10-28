@@ -1,3 +1,4 @@
+using Grpc.Health.V1;
 using KoreOrchestrator.Module.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
