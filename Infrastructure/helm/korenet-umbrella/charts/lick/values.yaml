@@ -75,6 +75,13 @@ autoRecovery:
     host: redis.korenet.svc
     port: "6379"
     secretName: redis-credentials
+  ciWebhook:
+    url: ""
+    secretName: ci-webhook-credentials
+    secretKey: token
+  auditDb:
+    connectionStringSecretName: audit-db-credentials
+    connectionStringSecretKey: connection-string
   resources:
     limits:
       cpu: 500m
