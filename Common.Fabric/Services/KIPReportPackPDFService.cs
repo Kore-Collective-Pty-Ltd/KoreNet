@@ -315,7 +315,7 @@ ledger_data = [
     ['Ledger Information', ''],
     ['Sender Ledger Entry', 'DEBIT: {request.Amount:N2} {request.Currency}'],
     ['Receiver Ledger Entry', 'CREDIT: {request.Amount:N2} {request.Currency}'],
-    ['Release Code', 'KESF-{timestamp:yyyyMMdd}-{reportId[:8]}'],
+    ['Release Code', 'KESF-{timestamp:yyyyMMdd}-' + '{reportId}'[:8]],
     ['Verification Status', 'VERIFIED'],
     ['Anchor Hash', 'SHA256:' + '{reportId}'[:32]]
 ]
