@@ -381,30 +381,50 @@ namespace Common.Fabric.Services
             CancellationToken ct)
         {
             var baselCompliance = await _complianceEngine.ValidateBaselIIIComplianceAsync(
-                request.Amount, 
-                request.Currency, 
-                ct);
+                new Compliance.BaselComplianceRequest 
+                { 
+                    InstitutionId = request.SourceAccount,
+                    AssetPortfolio = new Compliance.AssetPortfolio 
+                    { 
+                        Assets = new Dictionary<string, decimal> { [request.Currency] = request.Amount }
+                    }
+                }, ct);
 
             var fatfCompliance = await _complianceEngine.ValidateFATFTravelRuleAsync(
-                request.SourceAccount,
-                request.DestinationAccount,
-                request.Amount,
-                request.Currency,
-                ct);
+                new Compliance.FatfTravelRuleRequest 
+                { 
+                    TransactionId = paymentId,
+                    TransactionAmount = request.Amount,
+                    Currency = request.Currency,
+                    OriginatorInfo = new Compliance.OriginatorInfo 
+                    { 
+                        AccountNumber = request.SourceAccount 
+                    },
+                    BeneficiaryInfo = new Compliance.BeneficiaryInfo 
+                    { 
+                        AccountNumber = request.DestinationAccount 
+                    }
+                }, ct);
 
             var ofacCompliance = await _complianceEngine.ValidateOFACSanctionsAsync(
-                request.SourceAccount,
-                request.DestinationAccount,
-                ct);
+                new Compliance.OfacSanctionsRequest 
+                { 
+                    RequestId = paymentId,
+                    Entities = new List<Compliance.EntityInfo>
+                    {
+                        new Compliance.EntityInfo { Id = request.SourceAccount, Name = request.SourceAccount },
+                        new Compliance.EntityInfo { Id = request.DestinationAccount, Name = request.DestinationAccount }
+                    }
+                }, ct);
 
             var allCompliant = baselCompliance.IsCompliant && 
                               fatfCompliance.IsCompliant && 
                               ofacCompliance.IsCompliant;
 
             var issues = new List<string>();
-            if (!baselCompliance.IsCompliant) issues.AddRange(baselCompliance.Issues);
-            if (!fatfCompliance.IsCompliant) issues.AddRange(fatfCompliance.Issues);
-            if (!ofacCompliance.IsCompliant) issues.AddRange(ofacCompliance.Issues);
+            if (!baselCompliance.IsCompliant) issues.Add($"Basel III compliance failed");
+            if (!fatfCompliance.IsCompliant) issues.Add($"FATF Travel Rule compliance failed");
+            if (!ofacCompliance.IsCompliant) issues.Add($"OFAC sanctions screening failed");
 
             return new ComplianceValidationResult
             {
@@ -447,7 +467,7 @@ namespace Common.Fabric.Services
                 Currency = request.Currency,
                 SourceAccount = request.SourceAccount,
                 DestinationAccount = request.DestinationAccount,
-                Signatures = new List<LickSignature>(),
+                Signatures = new List<Models.LickSignature>(),
                 RequiredSignatures = 2,
                 Metadata = new Dictionary<string, object>
                 {
