@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace KoreRouter.Module.Services;
 
-public class KoreRouterGrpcService : KoreRouterService.KoreRouterServiceBase
+public class KoreRouterGrpcService : global::KoreRouterService.KoreRouterServiceBase
 {
     private readonly IKoreRouterService _service;
 

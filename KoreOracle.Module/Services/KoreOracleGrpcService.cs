@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace KoreOracle.Module.Services;
 
-public class KoreOracleGrpcService : KoreOracleService.KoreOracleServiceBase
+public class KoreOracleGrpcService : global::KoreOracleService.KoreOracleServiceBase
 {
     private readonly IKoreOracleService _service;
 
