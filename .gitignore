@@ -113,3 +113,4 @@ PRODUCTION_MT199_*.pdf
 *.pfx
 kubeconfig-*.yaml
 *.tgz
+WellsFargo_*_Comprehensive_KIP_Report_Pack_*.pdf
