@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Common.Fabric.Services;
 
 namespace Common.Fabric.Validators
 {
@@ -529,25 +530,6 @@ namespace Common.Fabric.Validators
         public List<string> RecoveryActions { get; set; } = new();
         public string ErrorMessage { get; set; } = string.Empty;
         public DateTime RecoveredAt { get; set; }
-    }
-
-    public class ComplianceValidationResult
-    {
-        public string Region { get; set; } = string.Empty;
-        public bool IsCompliant { get; set; }
-        public List<ComplianceCheck> ComplianceChecks { get; set; } = new();
-        public string ComplianceLevel { get; set; } = string.Empty;
-        public DateTime ValidatedAt { get; set; }
-        public DateTime NextValidationDate { get; set; }
-    }
-
-    public class ComplianceCheck
-    {
-        public string RuleName { get; set; } = string.Empty;
-        public string RuleType { get; set; } = string.Empty;
-        public bool IsCompliant { get; set; }
-        public string Description { get; set; } = string.Empty;
-        public DateTime ValidatedAt { get; set; }
     }
 
     public class ComplianceRule
