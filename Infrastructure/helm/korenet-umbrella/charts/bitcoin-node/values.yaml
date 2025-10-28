@@ -1,804 +1,382 @@
 replicaCount: 1
-
-
-
 image:
-
   repository: bitcoin/bitcoin
-
   pullPolicy: Always
-
-  tag: "27.0"
-
-
-
+  tag: '27.0'
 imagePullSecrets: []
-
-nameOverride: ""
-
-fullnameOverride: ""
-
-
-
+nameOverride: ''
+fullnameOverride: ''
 serviceAccount:
-
   create: true
-
   annotations: {}
-
-  name: ""
-
-
-
+  name: ''
 podAnnotations: {}
-
-
-
 podSecurityContext:
-
   runAsUser: 1000
-
   runAsGroup: 1000
-
   fsGroup: 1000
-
-
-
 securityContext:
-
-  allowPrivilegeEscalation: false
-
-  fsGroup: 1000
-
-
-
-securityContext:
-
   capabilities:
-
     drop:
-
     - ALL
-
   readOnlyRootFilesystem: false
-
   runAsNonRoot: true
-
   runAsUser: 1000
-
   runAsGroup: 1000
-
   seccompProfile:
-
     type: RuntimeDefault
-
-
-
 service:
-
   type: ClusterIP
-
   rpcPort: 8332
-
   p2pPort: 8333
-
-
-
 resources:
-
   limits:
-
     cpu: 16000m
-
     memory: 64Gi
-
   requests:
-
     cpu: 8000m
-
     memory: 32Gi
-
-
-
 nodeSelector: {}
-
-
-
 tolerations: []
-
-
-
 affinity: {}
-
-
-
 persistence:
-
   enabled: true
-
-  storageClass: ""
-
+  storageClass: ''
   accessMode: ReadWriteOnce
-
   size: 16384Gi
-
-
-
 bitcoin:
-
   network: mainnet
-
   rpcUser: bitcoin
-
   rpcPassword: bitcoin123
-
   walletName: kcsa-vault
-
   txIndex: true
-
   server: true
-
-  rpcAllowIp: "0.0.0.0/0"
-
-  rpcBind: "0.0.0.0:8332"
-
+  rpcAllowIp: 0.0.0.0/0
+  rpcBind: 0.0.0.0:8332
   daemon: false
-
   printToConsole: true
-
   dbCache: 32768
-
   maxMempool: 16384
-
   maxConnections: 250
-
-
-
-
 militaryGradeSecurity:
-
   enabled: true
-
   zeroTrust:
-
     enabled: true
-
     verifyAllConnections: true
-
     mTLS: true
-
   encryption:
-
     atRest: true
-
     inTransit: true
-
-    algorithm: "AES-256-GCM"
-
+    algorithm: AES-256-GCM
   intrusionDetection:
-
     enabled: true
-
     realTimeMonitoring: true
-
     anomalyDetection: true
-
   accessControl:
-
     multiFactorAuth: true
-
     roleBasedAccess: true
-
     leastPrivilege: true
-
   auditLogging:
-
     enabled: true
-
     immutable: true
-
     realTimeAlerts: true
-
-
-
-
 aiIntegration:
-
   enabled: true
-
   fraudDetection:
-
     enabled: true
-
-    mlModel: "KoreGuard"
-
+    mlModel: KoreGuard
     realTimeScoring: true
-
     threshold: 0.6
-
   transactionAnalysis:
-
     enabled: true
-
     patternRecognition: true
-
     velocityChecking: true
-
     amountDeviation: true
-
   predictiveAnalytics:
-
     enabled: true
-
     blockchainSync: true
-
     networkOptimization: true
-
     resourcePrediction: true
-
   autoHealing:
-
     enabled: true
-
     koreDoctorIntegration: true
-
     selfDiagnostics: true
-
     automaticRecovery: true
-
   monitoring:
-
     enabled: true
-
     korePulseIntegration: true
-
     metricsCollection: true
-
     performanceOptimization: true
-
-
-
 orchestration:
-
   enabled: true
-
   paymentLayers:
-
     layer0AccountValidation: true
-
     layer1SettlementPosting: true
-
     layer2LedgerPosting: true
-
     layer3MergeReconcile: true
-
     layer4PaymentExecution: true
-
     layer5ProductIntegration: true
-
   workflowAutomation:
-
     enabled: true
-
     automaticRetry: true
-
     failoverSupport: true
-
   loadBalancing:
-
     enabled: true
-
-    algorithm: "round-robin"
-
+    algorithm: round-robin
     healthChecks: true
-
-
-
 monitoring:
-
   enabled: true
-
   korePulse:
-
     enabled: true
-
-    metricsEndpoint: "/metrics"
-
-    healthEndpoint: "/health"
-
+    metricsEndpoint: /metrics
+    healthEndpoint: /health
   prometheus:
-
     enabled: true
-
-    scrapeInterval: "15s"
-
+    scrapeInterval: 15s
   openTelemetry:
-
     enabled: true
-
     tracing: true
-
     sentinelTracer: true
-
   alerting:
-
     enabled: true
-
     criticalThreshold: 0.8
-
     warningThreshold: 0.6
-
-
-
 integration:
-
   enabled: true
-
   fabricData:
-
     enabled: true
-
-    grpcEndpoint: "fabric-data.korenet.svc.cluster.local:50051"
-
-    protocol: "grpc"
-
+    grpcEndpoint: fabric-data.korenet.svc.cluster.local:50051
+    protocol: grpc
   koreGuard:
-
     enabled: true
-
     fraudDetection: true
-
     aiScoring: true
-
   koreDoctor:
-
     enabled: true
-
     autoHealing: true
-
     treatmentProtocols: true
-
   koreSettlement:
-
     enabled: true
-
     multiRail: true
-
     realTimeSettlement: true
-
   koreBridge:
-
     enabled: true
-
     crossChain: true
-
     atomicSwaps: true
-
   koreVault:
-
     enabled: true
-
     payLockX: true
-
     multiSignature: true
-
   koreChainValidators:
-
     enabled: true
-
     validationLayers: 5
-
     blockchainSupport: 60
-
   lickSigning:
-
     enabled: true
-
     hmacSha256: true
-
     azureKeyVault: true
-
-
-
 validation:
-
   enabled: true
-
   blockchainValidation:
-
     syntaxLayer: true
-
     semanticLayer: true
-
     cryptographicLayer: true
-
     economicLayer: true
-
     consensusLayer: true
-
   transactionValidation:
-
     enabled: true
-
     addressValidation: true
-
     amountValidation: true
-
     signatureValidation: true
-
   complianceValidation:
-
     enabled: true
-
     baselIII: true
-
     fatfTravelRule: true
-
     ofacSanctions: true
-
     sarbCompliance: true
-
   networkValidation:
-
     enabled: true
-
     peerValidation: true
-
     blockValidation: true
-
     mempoolValidation: true
-
-
-
 crossModuleIntegration:
-
   enabled: true
-
   serviceDiscovery:
-
     enabled: true
-
     kubernetesNative: true
-
   messageBus:
-
     enabled: true
-
     rabbitmq: true
-
-    endpoint: "rabbitmq.korenet.svc.cluster.local:5672"
-
+    endpoint: rabbitmq.korenet.svc.cluster.local:5672
   dataSync:
-
     enabled: true
-
     realTime: true
-
     eventDriven: true
-
   apiGateway:
-
     enabled: true
-
     korenetApi: true
-
-    endpoint: "korenet-api.korenet.svc.cluster.local:8080"
-
-
-
+    endpoint: korenet-api.korenet.svc.cluster.local:8080
 escrowSmartContracts:
-
   enabled: true
-
   masterEscrowController:
-
     enabled: true
-
     atomicOperations: true
-
     rollbackSupport: true
-
   escrowLayers:
-
     accountValidationEscrow: true
-
     sarbSettlementEscrow: true
-
     crossBorderEscrow: true
-
     ledgerPostingEscrow: true
-
     reconciliationEscrow: true
-
     paymentExecutionEscrow: true
-
     productSyncEscrow: true
-
   smartContractFeatures:
-
     multiSignature: true
-
     timelock: true
-
     conditionalRelease: true
-
     automaticSettlement: true
-
   blockchainIntegration:
-
     ethereum: true
-
     bitcoin: true
-
     tron: true
-
     polygon: true
-
     bsc: true
-
-
-
 universalIntegration:
-
   enabled: true
-
   koreRouter:
-
     enabled: true
-
-    endpoint: "korerouter.korenet.svc.cluster.local:8080"
-
+    endpoint: korerouter.korenet.svc.cluster.local:8080
     transactionRouting: true
-
     pathOptimization: true
-
     multiRailSupport: true
-
     loadBalancing: true
-
     failoverRouting: true
-
   koreNow:
-
     enabled: true
-
-    endpoint: "korenow.korenet.svc.cluster.local:8080"
-
+    endpoint: korenow.korenet.svc.cluster.local:8080
     instantSettlement: true
-
     realTimeProcessing: true
-
     pushNotifications: true
-
     liveUpdates: true
-
   koreID:
-
     enabled: true
-
-    endpoint: "koreid.korenet.svc.cluster.local:5002"
-
-    protocol: "grpc"
-
+    endpoint: koreid.korenet.svc.cluster.local:5002
+    protocol: grpc
     identityGeneration: true
-
     koreIdTypes:
-
       vault: true
-
       transaction: true
-
       entity: true
-
       biometric: true
-
       sovereign: true
-
     validation: true
-
     displayIdFormat: true
-
   koreOracle:
-
     enabled: true
-
-    endpoint: "koreoracle.korenet.svc.cluster.local:8080"
-
+    endpoint: koreoracle.korenet.svc.cluster.local:8080
     priceFeeds: true
-
     blockchainData: true
-
     marketData: true
-
     mlPredictions: true
-
     realTimeUpdates: true
-
     cryptoPrices: true
-
     fiatRates: true
-
   koreValues:
-
     enabled: true
-
-    endpoint: "korevalues.korenet.svc.cluster.local:5003"
-
-    protocol: "grpc"
-
+    endpoint: korevalues.korenet.svc.cluster.local:5003
+    protocol: grpc
     assetValuation: true
-
     portfolioTracking: true
-
   koreLedger:
-
     enabled: true
-
-    endpoint: "koreledger.korenet.svc.cluster.local:8080"
-
+    endpoint: koreledger.korenet.svc.cluster.local:8080
     doubleEntryBookkeeping: true
-
     auditTrail: true
-
     immutableRecords: true
-
   koreCompliance:
-
     enabled: true
-
-    endpoint: "korecompliance.korenet.svc.cluster.local:8080"
-
+    endpoint: korecompliance.korenet.svc.cluster.local:8080
     regulatoryChecks: true
-
     complianceCertificates: true
-
     automaticReporting: true
-
   koreGovernance:
-
     enabled: true
-
-    endpoint: "koregovernance.korenet.svc.cluster.local:8080"
-
+    endpoint: koregovernance.korenet.svc.cluster.local:8080
     policyEnforcement: true
-
     votingMechanisms: true
-
     proposalManagement: true
-
   koreTreasury:
-
     enabled: true
-
-    endpoint: "koretreasury.korenet.svc.cluster.local:8080"
-
+    endpoint: koretreasury.korenet.svc.cluster.local:8080
     treasuryManagement: true
-
     pidCodeValidation: true
-
     sovereignCollateral: true
-
   koreNation:
-
     enabled: true
-
-    endpoint: "korenation.korenet.svc.cluster.local:8080"
-
+    endpoint: korenation.korenet.svc.cluster.local:8080
     nationalRegistry: true
-
     citizenIdentity: true
-
     sovereignOperations: true
-
   sentinel:
-
     enabled: true
-
-    endpoint: "sentinel.korenet.svc.cluster.local:8080"
-
+    endpoint: sentinel.korenet.svc.cluster.local:8080
     triggerHandling: true
-
     eventMonitoring: true
-
     alerting: true
-
   globalMesh:
-
     enabled: true
-
-    endpoint: "globalmesh.korenet.svc.cluster.local:8080"
-
+    endpoint: globalmesh.korenet.svc.cluster.local:8080
     meshNetworking: true
-
     distributedCoordination: true
-
     crossRegionSync: true
-
-
-
 livenessProbe:
-
   exec:
-
     command:
-
     - bitcoin-cli
-
     - -rpcuser=bitcoin
-
     - -rpcpassword=bitcoin123
-
     - getblockchaininfo
-
   initialDelaySeconds: 60
-
   periodSeconds: 30
-
   timeoutSeconds: 10
-
   failureThreshold: 3
-
-
-
 readinessProbe:
-
   exec:
-
     command:
-
     - bitcoin-cli
-
     - -rpcuser=bitcoin
-
     - -rpcpassword=bitcoin123
-
     - getblockchaininfo
-
   initialDelaySeconds: 30
-
   periodSeconds: 10
-
   timeoutSeconds: 5
-
   failureThreshold: 3
-
-
-
 networkPolicy:
-
   enabled: true
-
   ingress:
-
-    - from:
-
-        - namespaceSelector:
-
-            matchLabels:
-
-              name: korenet
-
-      ports:
-
-        - protocol: TCP
-
-          port: 8332
-
-    - from: []
-
-      ports:
-
-        - protocol: TCP
-
-          port: 8333
-
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: korenet
+    ports:
+    - protocol: TCP
+      port: 8332
+  - from: []
+    ports:
+    - protocol: TCP
+      port: 8333
   egress:
-
-    - to: []
-
-      ports:
-
-        - protocol: TCP
-
-          port: 8333
-
+  - to: []
+    ports:
+    - protocol: TCP
+      port: 8333
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  hosts:
+  - host: bitcoin-node.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls: []

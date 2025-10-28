@@ -33,12 +33,12 @@ RUN useradd -r -m -s /bin/bash service
 
 # Create directories
 RUN mkdir -p \
-    /etc/services \
+    /etc/universal-services \
     /var/log/services \
-    && chown -R service:service /etc/services /var/log/services
+    && chown -R service:service /etc/universal-services /var/log/services
 
 # Copy service files
-COPY universal-services-config.yaml /etc/services/config.yaml
+COPY universal-services-config.yaml /etc/universal-services/config.yaml
 COPY universal-services-api.py /usr/local/bin/services-api.py
 COPY universal-services-entrypoint.sh /usr/local/bin/entrypoint.sh
 
@@ -50,7 +50,7 @@ RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/services-api.py
 EXPOSE 8080 9091
 
 # Set working directory
-WORKDIR /etc/services
+WORKDIR /etc/universal-services
 
 # Switch to service user
 USER service
