@@ -118,3 +118,4 @@ kubeconfig-*.yaml
 *.pdf
 escrow_settlement_*.json
 nostro_settlement_*.json
+*.tgz
