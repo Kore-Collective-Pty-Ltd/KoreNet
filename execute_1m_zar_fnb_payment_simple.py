@@ -132,8 +132,7 @@ def execute_fnb_payment(session, headers):
                 f"{API_BASE_URL}{endpoint}",
                 json=payment_payload,
                 headers=headers,
-                timeout=120,
-                verify=False
+                timeout=120
             )
             
             logger.info(f"📊 Response Status: {response.status_code}")
