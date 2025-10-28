@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace KoreGuard.Module.Services;
 
-public class KoreGuardGrpcService : KoreGuardService.KoreGuardServiceBase
+public class KoreGuardGrpcService : global::KoreGuardService.KoreGuardServiceBase
 {
     private readonly IKoreGuardService _service;
 
