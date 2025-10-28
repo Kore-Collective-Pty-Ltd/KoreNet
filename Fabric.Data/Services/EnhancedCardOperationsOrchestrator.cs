@@ -473,8 +473,8 @@ namespace Fabric.Data.Services
                     IsActive = true,
                     IsLocked = false,
                     AutoTopupEnabled = options.AutoTopupEnabled,
-                    AutoTopupThreshold = options.AutoTopupThreshold,
-                    AutoTopupAmount = options.AutoTopupAmount,
+                    AutoTopupThreshold = (double)(options.AutoTopupThreshold ?? 0),
+                    AutoTopupAmount = (double)(options.AutoTopupAmount ?? 0),
                     ThreeDSecureEnabled = true,
                     ContactlessEnabled = true,
                     OnlineTransactionsEnabled = true,
@@ -550,7 +550,7 @@ namespace Fabric.Data.Services
                     CardId = cardRecord.Id,
                     VaultId = cardRecord.VaultId,
                     TransactionType = "LOAD",
-                    Amount = amount,
+                    Amount = (double)amount,
                     Currency = currency,
                     SettlementType = "T0_IMMEDIATE",
                     SettlementId = settlementId,
@@ -568,8 +568,8 @@ namespace Fabric.Data.Services
                 var anchorData = $"{transactionId}:{settlementId}:{amount}:{currency}:{DateTime.UtcNow:O}";
                 transaction.BlockchainAnchorHash = await _encryption.GenerateHashAsync(anchorData);
 
-                cardRecord.Balance += amount;
-                cardRecord.AvailableBalance += amount;
+                cardRecord.Balance += (double)amount;
+                cardRecord.AvailableBalance += (double)amount;
                 cardRecord.LastModified = DateTime.UtcNow;
 
                 _dbContext.CardTransactions.Add(transaction);
