@@ -13,10 +13,11 @@ import hmac
 import hashlib
 import time
 import uuid
+import base64
 from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 
-API_BASE_URL = "https://api.korenet.cloud/api"
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 PRODUCTION_MODE = True
 DRY_RUN = False  # Set to False for REAL execution
 
@@ -64,19 +65,34 @@ def get_lick_secret() -> str:
     return secret
 
 def generate_lick_signature(payload: Dict[str, Any], timestamp: str, secret: str) -> str:
-    """Generate LICK HMAC-SHA256 signature with correct canonical format"""
+    """Generate LICK HMAC-SHA256 signature with correct canonical format
+    
+    Fixes applied:
+    - Base64 decode the secret if it's base64-encoded
+    - Use Unix seconds (not milliseconds) for timestamp
+    - Return base64-encoded signature (not hex)
+    """
     body_str = json.dumps(payload, separators=(',', ':'), sort_keys=True)
     
     canonical_string = body_str + '\n' + timestamp
     
-    # HMAC-SHA256 signature
-    signature = hmac.new(
-        secret.encode('utf-8'),
+    if secret.endswith('=') or secret.endswith('=='):
+        try:
+            secret_bytes = base64.b64decode(secret)
+        except Exception:
+            secret_bytes = secret.encode('utf-8')
+    else:
+        secret_bytes = secret.encode('utf-8')
+    
+    # HMAC-SHA256 signature - return base64 encoded
+    signature_bytes = hmac.new(
+        secret_bytes,
         canonical_string.encode('utf-8'),
         hashlib.sha256
-    ).hexdigest()
+    ).digest()
     
-    return signature
+    # Return base64-encoded signature
+    return base64.b64encode(signature_bytes).decode('utf-8')
 
 def execute_real_nostro_transfer() -> Dict[str, Any]:
     """Execute REAL $2B nostro transfer via production API"""
@@ -161,8 +177,8 @@ def execute_real_nostro_transfer() -> Dict[str, Any]:
         "realExecution": not DRY_RUN
     }
     
-    # Generate LICK signature
-    timestamp = str(int(time.time() * 1000))
+    # Generate LICK signature with Unix seconds (not milliseconds)
+    timestamp = str(int(time.time()))
     lick_signature = generate_lick_signature(payload, timestamp, lick_secret)
     
     headers = {
