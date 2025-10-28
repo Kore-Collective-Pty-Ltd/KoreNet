@@ -113,3 +113,9 @@ PRODUCTION_MT199_*.pdf
 *.pfx
 kubeconfig-*.yaml
 *.tgz
+
+# Compressed archives (per user policy)
+*.tgz
+*.tar.gz
+*.zip
+*.tar
