@@ -113,3 +113,8 @@ PRODUCTION_MT199_*.pdf
 *.pfx
 kubeconfig-*.yaml
 *.tgz
+
+# Generated escrow settlement documentation
+*.pdf
+escrow_settlement_*.json
+nostro_settlement_*.json
