@@ -156,8 +156,7 @@ def create_vault_for_payment(session, headers, hmac_key_bytes):
             f"{API_BASE_URL}/api/vault/create",
             json=vault_payload,
             headers=headers_with_lick,
-            timeout=60,
-            verify=False
+            timeout=60
         )
         
         if response.status_code in [200, 201, 202]:
@@ -246,8 +245,7 @@ def execute_escrow_payment(session, headers, hmac_key_bytes, vault_id):
             f"{API_BASE_URL}/api/transfer/escrow-settlement",
             json=payment_payload,
             headers=headers_with_lick,
-            timeout=120,
-            verify=False
+            timeout=120
         )
         
         if response.status_code in [200, 201, 202]:
@@ -318,8 +316,7 @@ def execute_vault_release_workflow(session, headers, hmac_key_bytes, vault_id):
             f"{API_BASE_URL}/api/vault/release",
             json=release_payload,
             headers=headers_with_lick,
-            timeout=60,
-            verify=False
+            timeout=60
         )
         
         if response.status_code in [200, 201, 202]:
@@ -355,8 +352,7 @@ def execute_vault_release_workflow(session, headers, hmac_key_bytes, vault_id):
             f"{API_BASE_URL}/api/vault/dissolve-pairings",
             json=dissolve_payload,
             headers=headers_with_lick,
-            timeout=60,
-            verify=False
+            timeout=60
         )
         
         if response.status_code in [200, 201, 202]:
@@ -389,8 +385,7 @@ def execute_vault_release_workflow(session, headers, hmac_key_bytes, vault_id):
             f"{API_BASE_URL}/api/vault/sync-master",
             json=sync_payload,
             headers=headers_with_lick,
-            timeout=60,
-            verify=False
+            timeout=60
         )
         
         if response.status_code in [200, 201, 202]:
@@ -433,8 +428,7 @@ def execute_vault_release_workflow(session, headers, hmac_key_bytes, vault_id):
             f"{API_BASE_URL}/api/ull/broadcast",
             json=broadcast_payload,
             headers=headers_with_lick,
-            timeout=60,
-            verify=False
+            timeout=60
         )
         
         if response.status_code in [200, 201, 202]:
@@ -466,8 +460,7 @@ def execute_vault_release_workflow(session, headers, hmac_key_bytes, vault_id):
             f"{API_BASE_URL}/api/vault/reinstate-pairings",
             json=reinstate_payload,
             headers=headers_with_lick,
-            timeout=60,
-            verify=False
+            timeout=60
         )
         
         if response.status_code in [200, 201, 202]:
@@ -559,8 +552,7 @@ def generate_comprehensive_kip_report_pack(session, headers, hmac_key_bytes, pay
             f"{API_BASE_URL}/api/postpaymentreport",
             json=kip_payload,
             headers=headers_with_lick,
-            timeout=180,
-            verify=False
+            timeout=180
         )
         
         if response.status_code in [200, 201, 202]:
