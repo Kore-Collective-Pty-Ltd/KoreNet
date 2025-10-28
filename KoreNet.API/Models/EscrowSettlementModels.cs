@@ -20,15 +20,6 @@ namespace KoreNet.API.Models
         public string Priority { get; set; } = "Critical";
     }
 
-    public class BeneficiaryDetails
-    {
-        public string AccountName { get; set; } = string.Empty;
-        public string AccountNumber { get; set; } = string.Empty;
-        public string RoutingNumber { get; set; } = string.Empty;
-        public string BankName { get; set; } = string.Empty;
-        public string SwiftCode { get; set; } = string.Empty;
-        public BeneficiaryContact Contact { get; set; } = new();
-    }
 
     public class BeneficiaryContact
     {
