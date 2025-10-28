@@ -15,26 +15,26 @@
       },
       "Google.Protobuf": {
         "type": "Direct",
-        "requested": "[3.30.2, )",
-        "resolved": "3.30.2",
-        "contentHash": "Y2aOVLIt75yeeEWigg9V9YnjsEm53sADtLGq0gLhwaXpk3iu8tYSoauolyhenagA2sWno2TQ2WujI0HQd6s1Vw=="
+        "requested": "[3.28.3, )",
+        "resolved": "3.28.3",
+        "contentHash": "OewySX3aQCdKfMJsj2DzBMXQJPI+lm0CBzamU9ViFu3CU9tXYrQWqJ1CZ+/UWtkwOjUeIzbXmoOjRc7B8pbMrA=="
       },
       "Grpc.AspNetCore": {
         "type": "Direct",
-        "requested": "[2.71.0, )",
-        "resolved": "2.71.0",
-        "contentHash": "B4wAbNtAuHNiHAMxLFWL74wUElzNOOboFnypalqpX76piCOGz/w5FpilbVVYGboI4Qgl4ZmZsvDZ1zLwHNsjnw==",
+        "requested": "[2.67.0, )",
+        "resolved": "2.67.0",
+        "contentHash": "WjC3+Ri748j6IHYY73zwRPzJV0WFN97h9IkXrgcghk0WAgewDr03uUJzaSMC+qW1O7PcQNdUg3Pfb+73v0pxIQ==",
         "dependencies": {
-          "Google.Protobuf": "3.30.2",
-          "Grpc.AspNetCore.Server.ClientFactory": "2.71.0",
-          "Grpc.Tools": "2.71.0"
+          "Google.Protobuf": "3.27.0",
+          "Grpc.AspNetCore.Server.ClientFactory": "2.67.0",
+          "Grpc.Tools": "2.67.0"
         }
       },
       "Grpc.Tools": {
         "type": "Direct",
-        "requested": "[2.71.0, )",
-        "resolved": "2.71.0",
-        "contentHash": "r8zHZm7kHdMrtujnkcuQ0BNDH2969at/8Va1ZzQgVblaQzR7tm8JlA3G+5Z5IFbvvf9PcAr1/VcoSR+g7j4Nyw=="
+        "requested": "[2.67.0, )",
+        "resolved": "2.67.0",
+        "contentHash": "AQwGGe1dhCWlO72dTW4XtZBsvE9+mHt5rUpVOPjX9Q6sYZZ0GFyqs+7DjFeulaHKjsOg7Wteob1oq7a++SJWgA=="
       },
       "Microsoft.AspNetCore.Authentication.Certificate": {
         "type": "Direct",
@@ -82,9 +82,9 @@
       },
       "Newtonsoft.Json": {
         "type": "Direct",
-        "requested": "[13.0.3, )",
-        "resolved": "13.0.3",
-        "contentHash": "HrC5BXdl00IP9zeV+0Z848QWPAoCr9P3bDEZguI+gkLcBKAOxix/tLEAAHC+UvDNPv4a2d18lOReHMOagPa+zQ=="
+        "requested": "[13.*, )",
+        "resolved": "13.0.4",
+        "contentHash": "pdgNNMai3zv51W5aq268sujXUyx7SNdE2bj1wZcWjAQrKMFZV260lbqYop1d2GM67JI1huLRwxo9ZqnfF/lC6A=="
       },
       "RabbitMQ.Client": {
         "type": "Direct",
@@ -95,11 +95,6 @@
           "System.Memory": "4.5.5",
           "System.Threading.Channels": "7.0.0"
         }
-      },
-      "ADRaffy.ENSNormalize": {
-        "type": "Transitive",
-        "resolved": "0.1.5",
-        "contentHash": "cdCbVBXLqt+q6nF02MjY3NBAN024UfxLzvSgklidWG384h6Rqz5PCcyo55hqQbe7JS8w1+XJ5x5bSNaj07eqQw=="
       },
       "Azure.Core": {
         "type": "Transitive",
@@ -139,19 +134,19 @@
       },
       "Grpc.AspNetCore.Server": {
         "type": "Transitive",
-        "resolved": "2.71.0",
-        "contentHash": "kv+9YVB6MqDYWIcstXvWrT7Xc1si/sfINzzSxvQfjC3aei+92gXDUXCH/Q+TEvi4QSICRqu92BYcrXUBW7cuOw==",
+        "resolved": "2.67.0",
+        "contentHash": "CDWB7GLhi4XN2Luw7gDbZQhGaMuMb9yDDwbBc9MMfmXFJvzALEK1hsbBaILzd8uDmX9E5VPMcqQ4mQyHvQ2HmA==",
         "dependencies": {
-          "Grpc.Net.Common": "2.71.0"
+          "Grpc.Net.Common": "2.67.0"
         }
       },
       "Grpc.AspNetCore.Server.ClientFactory": {
         "type": "Transitive",
-        "resolved": "2.71.0",
-        "contentHash": "AHvMxoC+esO1e/nOYBjxvn0WDHAfglcVBjtkBy6ohgnV+PzkF8UdkPHE02xnyPFaSokWGZKnWzjgd00x6EZpyQ==",
+        "resolved": "2.67.0",
+        "contentHash": "O5qaBd7T8yph5JHikA3lafYqsn+2QPM7Dwk0e/7HniiM4cIHpfdiBX5TSy/+5IIppZ27QeLYFgftK7QsG9uIkQ==",
         "dependencies": {
-          "Grpc.AspNetCore.Server": "2.71.0",
-          "Grpc.Net.ClientFactory": "2.71.0"
+          "Grpc.AspNetCore.Server": "2.67.0",
+          "Grpc.Net.ClientFactory": "2.67.0"
         }
       },
       "Grpc.Core": {
@@ -386,14 +381,6 @@
           "Microsoft.Extensions.Primitives": "2.2.0"
         }
       },
-      "Microsoft.AspNetCore.OpenApi": {
-        "type": "Transitive",
-        "resolved": "9.0.10",
-        "contentHash": "yAv5EDEi0Nkk75Vhxh6ppuXd/QIO8hzjGpAt/fGInMZWIX/mVwZ1IM50YFIWeLCVM8KDj0oFPQdcLeQ+9hEJsw==",
-        "dependencies": {
-          "Microsoft.OpenApi": "1.6.17"
-        }
-      },
       "Microsoft.AspNetCore.Routing": {
         "type": "Transitive",
         "resolved": "2.2.0",
@@ -471,11 +458,6 @@
         "resolved": "8.0.0",
         "contentHash": "3WA9q9yVqJp222P3x1wYIGDAkpjAku0TMUaaQV22g6L67AI0LdOIrVS7Ht2vJfLHGSPVuqN94vIr15qn+HEkHw=="
       },
-      "Microsoft.Extensions.ApiDescription.Server": {
-        "type": "Transitive",
-        "resolved": "6.0.5",
-        "contentHash": "Ckb5EDBUNJdFWyajfXzUIMRkhf52fHZOQuuZg/oiu8y7zDCVwD0iHhew6MnThjHmevanpxL3f5ci2TtHQEN6bw=="
-      },
       "Microsoft.Extensions.Caching.Abstractions": {
         "type": "Transitive",
         "resolved": "9.0.0",
@@ -532,32 +514,6 @@
         "contentHash": "NyawiW9ZT/liQb34k9YqBSNPLuuPkrjMgQZ24Y/xXX1RoiBkLUdPMaQTmxhZ5TYu8ZKZ9qayzil75JX95vGQUg==",
         "dependencies": {
           "Microsoft.Extensions.Primitives": "7.0.0"
-        }
-      },
-      "Microsoft.Extensions.FileProviders.Physical": {
-        "type": "Transitive",
-        "resolved": "2.1.0",
-        "contentHash": "A9xLomqD4tNFqDfleapx2C14ZcSjCTzn/4Od0W/wBYdlLF2tYDJ204e75HjpWDVTkr03kgdZbM3QZ6ZeDsrBYg==",
-        "dependencies": {
-          "Microsoft.Extensions.FileProviders.Abstractions": "2.1.0",
-          "Microsoft.Extensions.FileSystemGlobbing": "2.1.0"
-        }
-      },
-      "Microsoft.Extensions.FileSystemGlobbing": {
-        "type": "Transitive",
-        "resolved": "2.1.0",
-        "contentHash": "JEwwhwbVTEXJu4W4l/FFx7FG9Fh5R8999mZl6qJImjM/LY4DxQsFYzpSkziMdY022n7TQpNUxJlH9bKZc7TqWw=="
-      },
-      "Microsoft.Extensions.Hosting": {
-        "type": "Transitive",
-        "resolved": "2.1.0",
-        "contentHash": "nqOrLtBqpwRT006vdQ2Vp87uiuYztiZcZAndFqH91ZH4SQgr8wImCVQwzUgTxx1DSrpIW765+xrZTZqsoGtvqg==",
-        "dependencies": {
-          "Microsoft.Extensions.Configuration": "2.1.0",
-          "Microsoft.Extensions.DependencyInjection": "2.1.0",
-          "Microsoft.Extensions.FileProviders.Physical": "2.1.0",
-          "Microsoft.Extensions.Hosting.Abstractions": "2.1.0",
-          "Microsoft.Extensions.Logging": "2.1.0"
         }
       },
       "Microsoft.Extensions.Hosting.Abstractions": {
@@ -699,219 +655,15 @@
         "resolved": "1.1.0",
         "contentHash": "aOZA3BWfz9RXjpzt0sRJJMjAscAUm3Hoa4UWAfceV9UTYxgwZ1lZt5nO2myFf+/jetYQo4uTP7zS8sJY67BBxg=="
       },
-      "Microsoft.OpenApi": {
-        "type": "Transitive",
-        "resolved": "1.6.17",
-        "contentHash": "Le+kehlmrlQfuDFUt1zZ2dVwrhFQtKREdKBo+rexOwaCoYP0/qpgT9tLxCsZjsgR5Itk1UKPcbgO+FyaNid/bA=="
-      },
       "Microsoft.Win32.SystemEvents": {
         "type": "Transitive",
         "resolved": "6.0.0",
         "contentHash": "hqTM5628jSsQiv+HGpiq3WKBl2c8v1KZfby2J6Pr7pEPlK9waPdgEO6b8A/+/xn/yZ9ulv8HuqK71ONy2tg67A=="
       },
-      "NBitcoin.Secp256k1": {
-        "type": "Transitive",
-        "resolved": "3.1.1",
-        "contentHash": "ekF91qDK2+TI9FFhXvjClfUOQ3DWxNhvjh8Eoqawk1KPk/hCURpc8xoyeprtAiIoM5wgPnWeFxQybVWhl2NsHA=="
-      },
-      "Nethereum.ABI": {
-        "type": "Transitive",
-        "resolved": "4.29.0",
-        "contentHash": "mDANJfhwrkrJo373PkYGKIIfobkvHIH/uBRO/1TvEQ+nOFVcKBnEh/JzeVFK0BkDYb9c+jO77PWs1pizSF7EYQ==",
-        "dependencies": {
-          "Nethereum.Hex": "4.29.0",
-          "Nethereum.Util": "4.29.0",
-          "Newtonsoft.Json": "[11.0.2, 14.0.0)"
-        }
-      },
-      "Nethereum.Accounts": {
-        "type": "Transitive",
-        "resolved": "4.29.0",
-        "contentHash": "zlP0Bn4nBUDF3ASX8A0NALXUYneM/s2IDuuthm/IR2LSHSLMmbzmRRq2CO/kgA1PRbY2gbNRI4E6TWhWJ6TTVA==",
-        "dependencies": {
-          "Nethereum.KeyStore": "4.29.0",
-          "Nethereum.RPC": "4.29.0",
-          "Nethereum.Signer": "4.29.0",
-          "Nethereum.Signer.EIP712": "4.29.0",
-          "Nethereum.Util": "4.29.0",
-          "Newtonsoft.Json": "[11.0.2, 14.0.0)"
-        }
-      },
-      "Nethereum.BlockchainProcessing": {
-        "type": "Transitive",
-        "resolved": "4.29.0",
-        "contentHash": "5vFZByjywp6vGntGwfwfGVyzQH55NbLijEzCxoEasmPa0F+AeRxDrE3j/N/vxGUN9bpNPGTTSukcoHOKVfvgGQ==",
-        "dependencies": {
-          "Nethereum.Contracts": "4.29.0",
-          "Nethereum.Hex": "4.29.0",
-          "Nethereum.JsonRpc.RpcClient": "4.29.0",
-          "Nethereum.RPC": "4.29.0",
-          "Nethereum.Util": "4.29.0",
-          "Newtonsoft.Json": "[11.0.2, 14.0.0)"
-        }
-      },
-      "Nethereum.Contracts": {
-        "type": "Transitive",
-        "resolved": "4.29.0",
-        "contentHash": "Id/co7GaBsYgz9FwVyySYSNQkQ8i5HqFetMQN5OpMd4NNURa2aMVpKqsUcgJH2+2/B3yfry7EiElfMMAt1YlFw==",
-        "dependencies": {
-          "ADRaffy.ENSNormalize": "0.1.5",
-          "Nethereum.ABI": "4.29.0",
-          "Nethereum.Hex": "4.29.0",
-          "Nethereum.RPC": "4.29.0",
-          "Nethereum.Util.Rest": "4.29.0",
-          "Newtonsoft.Json": "[11.0.2, 14.0.0)"
-        }
-      },
-      "Nethereum.Hex": {
-        "type": "Transitive",
-        "resolved": "4.29.0",
-        "contentHash": "USbzNF8JtyepdrLYXcgxR3D/upz27yHJ54wJjMCY8YJAU15b6aRIql5lpnlU81sviNjb+DyRa8HNNFw3xu0nuw==",
-        "dependencies": {
-          "Newtonsoft.Json": "[11.0.2, 14.0.0)"
-        }
-      },
-      "Nethereum.JsonRpc.Client": {
-        "type": "Transitive",
-        "resolved": "4.29.0",
-        "contentHash": "EClFvqcFYX1lynpzLobr5spuCQMXqsOwJHiQyHLA68rKiLBpNnHX+OMtaFOwC0CCN6TvBPlz7bq6ZRErQIgEPw==",
-        "dependencies": {
-          "Microsoft.Extensions.Logging.Abstractions": "[6.0.0, 10.0.0)",
-          "Newtonsoft.Json": "[11.0.2, 14.0.0)"
-        }
-      },
-      "Nethereum.JsonRpc.RpcClient": {
-        "type": "Transitive",
-        "resolved": "4.29.0",
-        "contentHash": "McP52lZtq+KcTJIa0hpz8v45ZdTzhwM3daZ47l41Es9UA+/YhPjfTdzvhJNNondbEyw7mrRtdydxtLs2QpmHGw==",
-        "dependencies": {
-          "Nethereum.JsonRpc.Client": "4.29.0",
-          "Newtonsoft.Json": "[11.0.2, 14.0.0)"
-        }
-      },
-      "Nethereum.KeyStore": {
-        "type": "Transitive",
-        "resolved": "4.29.0",
-        "contentHash": "PCfterEMLF8NqycaabZTtISIOtBZHY8NEKbj004L0TVPDzbwYZMggGpPphcDIGq3LLNIwem3uiJb6kvDx6ADkg==",
-        "dependencies": {
-          "Nethereum.Hex": "4.29.0",
-          "Newtonsoft.Json": "[11.0.2, 14.0.0)",
-          "Portable.BouncyCastle": "[1.8.2, 2.0.0)"
-        }
-      },
-      "Nethereum.Merkle.Patricia": {
-        "type": "Transitive",
-        "resolved": "4.29.0",
-        "contentHash": "igECThoReRcrfniI3gXHCWgJbZYItjvHAW2lFB+qctBp79jTjDsdoXVP5fvViYD9zHG826YuK714DK3N+jzW9g==",
-        "dependencies": {
-          "Nethereum.Model": "4.29.0",
-          "Nethereum.RLP": "4.29.0",
-          "Newtonsoft.Json": "[11.0.2, 14.0.0)"
-        }
-      },
-      "Nethereum.Model": {
-        "type": "Transitive",
-        "resolved": "4.29.0",
-        "contentHash": "phX8AqOfKHdmrKbfvQGkaFvjNGYXOerMcZEAV+xdcq3mDSabUEOVnF2SKfapan2X/x9grCEy6+gHArk3oEI8nA==",
-        "dependencies": {
-          "Nethereum.RLP": "4.29.0",
-          "Nethereum.Util": "4.29.0",
-          "Newtonsoft.Json": "[11.0.2, 14.0.0)"
-        }
-      },
-      "Nethereum.RLP": {
-        "type": "Transitive",
-        "resolved": "4.29.0",
-        "contentHash": "qyHtQx8lojEb5IwpzR/T9D+e4MxZrV1VIZ9/U3PanRf6HM76yHlQDRMwr7zpuT8rSycU7bDIaPTtRuatkRjB8w==",
-        "dependencies": {
-          "Nethereum.Hex": "4.29.0",
-          "Newtonsoft.Json": "[11.0.2, 14.0.0)"
-        }
-      },
-      "Nethereum.RPC": {
-        "type": "Transitive",
-        "resolved": "4.29.0",
-        "contentHash": "4XpUhWUoAK+mn6vTljpmvfyFH9VttUVQ5JAqW4S5jH1gpQCXNYRMJk0pmMk9zOrJ5AuO6vqoGxbroXD+93CxrA==",
-        "dependencies": {
-          "Nethereum.Hex": "4.29.0",
-          "Nethereum.JsonRpc.Client": "4.29.0",
-          "Nethereum.Merkle.Patricia": "4.29.0",
-          "Nethereum.Model": "4.29.0",
-          "Nethereum.Util": "4.29.0",
-          "Newtonsoft.Json": "[11.0.2, 14.0.0)"
-        }
-      },
-      "Nethereum.Signer": {
-        "type": "Transitive",
-        "resolved": "4.29.0",
-        "contentHash": "x4dENqmGrylbl4nt9SGfTxD9AFfDcM02YR5v19NTusREMznBhBzrgHBr9ZXf9kRwoqj1VPfcLBocAifFlJKpPA==",
-        "dependencies": {
-          "NBitcoin.Secp256k1": "3.1.1",
-          "Nethereum.Hex": "4.29.0",
-          "Nethereum.Model": "4.29.0",
-          "Nethereum.RLP": "4.29.0",
-          "Nethereum.Util": "4.29.0",
-          "Newtonsoft.Json": "[11.0.2, 14.0.0)",
-          "Portable.BouncyCastle": "[1.8.2, 2.0.0)"
-        }
-      },
-      "Nethereum.Signer.EIP712": {
-        "type": "Transitive",
-        "resolved": "4.29.0",
-        "contentHash": "BXMEeBMrC7XILbW1+dCLg1pU+ZYbGPYCXy84q7CMjmrRXJ+fmfuaPrTLR7BTUzHuCZPbS5Sfwmz4wjoQRk+fCQ==",
-        "dependencies": {
-          "Nethereum.ABI": "4.29.0",
-          "Nethereum.Hex": "4.29.0",
-          "Nethereum.Signer": "4.29.0",
-          "Nethereum.Util": "4.29.0",
-          "Newtonsoft.Json": "[11.0.2, 14.0.0)"
-        }
-      },
-      "Nethereum.Util": {
-        "type": "Transitive",
-        "resolved": "4.29.0",
-        "contentHash": "sAiBYddxK/YIyMt3VYVMcMwvrDyi2vURfF2h1ShIiQ+te+iO0jtND8c85Ulw5E8LFCHTcBYQV+2V+lEKBokByw==",
-        "dependencies": {
-          "Nethereum.Hex": "4.29.0",
-          "Nethereum.RLP": "4.29.0",
-          "Newtonsoft.Json": "[11.0.2, 14.0.0)"
-        }
-      },
-      "Nethereum.Util.Rest": {
-        "type": "Transitive",
-        "resolved": "4.29.0",
-        "contentHash": "yAzQFSt9pDF4jbO7h3mpfEABLnqnghtwYVN/AxmaRlDKTvuLS1C3R7pI6VuY0+Z9clBHPadRVzb52jnNIeTEnQ==",
-        "dependencies": {
-          "Newtonsoft.Json": "[11.0.2, 14.0.0)"
-        }
-      },
-      "Nethereum.Web3": {
-        "type": "Transitive",
-        "resolved": "4.29.0",
-        "contentHash": "p8YFroWZt2oQ2cQjUpptVrYQy3LCRVOJOmK1Qz7gCBoxBAEYqkTnuiHHb8eG+iWumn6DcSe3H9YVptV+nsRM0w==",
-        "dependencies": {
-          "Nethereum.ABI": "4.29.0",
-          "Nethereum.Accounts": "4.29.0",
-          "Nethereum.BlockchainProcessing": "4.29.0",
-          "Nethereum.Contracts": "4.29.0",
-          "Nethereum.Hex": "4.29.0",
-          "Nethereum.JsonRpc.RpcClient": "4.29.0",
-          "Nethereum.KeyStore": "4.29.0",
-          "Nethereum.RPC": "4.29.0",
-          "Nethereum.Signer": "4.29.0",
-          "Nethereum.Util": "4.29.0",
-          "Newtonsoft.Json": "[11.0.2, 14.0.0)"
-        }
-      },
       "Polly": {
         "type": "Transitive",
         "resolved": "7.2.4",
         "contentHash": "bw00Ck5sh6ekduDE3mnCo1ohzuad946uslCDEENu3091+6UKnBuKLo4e+yaNcCzXxOZCXWY2gV4a35+K1d4LDA=="
-      },
-      "Portable.BouncyCastle": {
-        "type": "Transitive",
-        "resolved": "1.8.2",
-        "contentHash": "XpJVIhjPiO0o+DU36eeIzqnRilDmE8Z7Kfhm9V9o1yNqM3ikgleD94Z5W/LeEu3t63LaZl2CNJexaix+I6AUMg=="
       },
       "runtime.debian.8-x64.runtime.native.System.Security.Cryptography.OpenSsl": {
         "type": "Transitive",
@@ -1043,38 +795,6 @@
           "Newtonsoft.Json": "12.0.3",
           "System.Configuration.ConfigurationManager": "6.0.0"
         }
-      },
-      "Swashbuckle.AspNetCore": {
-        "type": "Transitive",
-        "resolved": "6.9.0",
-        "contentHash": "lvI+XHF21tkwXd2nDCLGJsdhdUYsY3Ax2fWUlvw81Oa6EedtnIAf5tThy8ZnPcz/9/TwsLgjgtX9ifOCIjbEPA==",
-        "dependencies": {
-          "Microsoft.Extensions.ApiDescription.Server": "6.0.5",
-          "Swashbuckle.AspNetCore.Swagger": "6.9.0",
-          "Swashbuckle.AspNetCore.SwaggerGen": "6.9.0",
-          "Swashbuckle.AspNetCore.SwaggerUI": "6.9.0"
-        }
-      },
-      "Swashbuckle.AspNetCore.Swagger": {
-        "type": "Transitive",
-        "resolved": "6.9.0",
-        "contentHash": "P316kpxx5DnDvJwNWW8iTAXkh9DVenAxFGe9v4OUS0gil+vitH7F1feXhCtVeHN/616EFNTMh4pV2lcr9kkw/w==",
-        "dependencies": {
-          "Microsoft.OpenApi": "1.6.14"
-        }
-      },
-      "Swashbuckle.AspNetCore.SwaggerGen": {
-        "type": "Transitive",
-        "resolved": "6.9.0",
-        "contentHash": "FjeMR3fBzwVc5plfYjoHw9ptf8SOWMupvO9X35J5EgzT3L9dRqSxa+cBKzL8PwCyemY0xNrggQSB5+MFWx1axg==",
-        "dependencies": {
-          "Swashbuckle.AspNetCore.Swagger": "6.9.0"
-        }
-      },
-      "Swashbuckle.AspNetCore.SwaggerUI": {
-        "type": "Transitive",
-        "resolved": "6.9.0",
-        "contentHash": "0OxlWBFLl2gUESZX/K7QCTz9KctKy0VxHTvLIBcyWGD4z/fv5MCMW02qzYGcReLJr4yBnNDRzApKtLh6oBpe9A=="
       },
       "System.Buffers": {
         "type": "Transitive",
@@ -1504,23 +1224,6 @@
           "Stripe.net": "[45.*, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )",
           "System.Security.Cryptography.Algorithms": "[4.*, )"
-        }
-      },
-      "korechain.validators": {
-        "type": "Project",
-        "dependencies": {
-          "Common.Fabric": "[1.0.0, )",
-          "Microsoft.AspNetCore.OpenApi": "[9.*, )",
-          "Microsoft.Extensions.Configuration": "(, )",
-          "Microsoft.Extensions.DependencyInjection": "(, )",
-          "Microsoft.Extensions.Hosting": "(, )",
-          "Microsoft.Extensions.Logging": "(, )",
-          "Nethereum.Contracts": "[4.*, )",
-          "Nethereum.RPC": "[4.*, )",
-          "Nethereum.Util": "[4.*, )",
-          "Nethereum.Web3": "[4.*, )",
-          "Newtonsoft.Json": "[13.*, )",
-          "Swashbuckle.AspNetCore": "[6.*, )"
         }
       }
     }
