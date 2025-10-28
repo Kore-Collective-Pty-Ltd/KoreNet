@@ -16,17 +16,20 @@ namespace Common.Fabric.Payments
         private readonly IPaymentGateway _stripeGateway;
         private readonly IWisePaymentsPort _wisePort;
         private readonly IGlobalPaymentEscrowOrchestrator _escrowOrchestrator;
+        private readonly IComprehensiveSettlementOrchestrator _comprehensiveSettlementOrchestrator;
         private readonly ILogger<PaymentService> _logger;
 
         public PaymentService(
             IPaymentGateway stripeGateway, 
             IWisePaymentsPort wisePort,
             IGlobalPaymentEscrowOrchestrator escrowOrchestrator,
+            IComprehensiveSettlementOrchestrator comprehensiveSettlementOrchestrator,
             ILogger<PaymentService> logger)
         {
             _stripeGateway = stripeGateway;
             _wisePort = wisePort;
             _escrowOrchestrator = escrowOrchestrator;
+            _comprehensiveSettlementOrchestrator = comprehensiveSettlementOrchestrator;
             _logger = logger;
         }
 
@@ -36,28 +39,34 @@ namespace Common.Fabric.Payments
             if (string.IsNullOrWhiteSpace(request.FromAccount) || string.IsNullOrWhiteSpace(request.ToAccount))
                 return new PaymentResult(false, string.Empty, "Invalid account details");
 
-            _logger.LogInformation("Creating escrow protection for payment: {Amount} {Currency} from {From} to {To}",
+            _logger.LogInformation("Processing comprehensive settlement for global payment: {Amount} {Currency} from {From} to {To}",
                 request.Amount, request.Currency, request.FromAccount, request.ToAccount);
 
-            var escrowRequest = new GlobalPaymentRequest
+            var dealRequest = new GlobalDealRequest
             {
                 SourceAccount = request.FromAccount,
                 DestinationAccount = request.ToAccount,
                 Amount = request.Amount,
                 Currency = request.Currency,
-                Purpose = request.Description ?? "Global payment",
-                IsProduction = true
+                Purpose = request.Description ?? "Global payment"
             };
 
-            var escrowResult = await _escrowOrchestrator.ProcessPaymentWithEscrowAsync(escrowRequest, ct);
+            var comprehensiveResult = await _comprehensiveSettlementOrchestrator.ProcessGlobalDealAsync(dealRequest, ct);
             
-            if (!escrowResult.Success)
+            if (!comprehensiveResult.Success)
             {
-                _logger.LogError("Escrow creation failed for payment: {Error}", escrowResult.ErrorMessage);
-                return new PaymentResult(false, string.Empty, $"Escrow protection failed: {escrowResult.ErrorMessage}");
+                _logger.LogError("Comprehensive settlement failed for payment: {Error}", comprehensiveResult.ErrorMessage);
+                return new PaymentResult(false, string.Empty, $"Comprehensive settlement failed: {comprehensiveResult.ErrorMessage}");
             }
 
-            _logger.LogInformation("Escrow created successfully: {EscrowId}, proceeding with payment execution", escrowResult.EscrowId);
+            _logger.LogInformation(
+                "Comprehensive settlement completed: DealId={DealId}, EscrowId={EscrowId}, VerificationId={VerificationId}, " +
+                "KIPResyncId={KIPResyncId}, ITTResyncId={ITTResyncId}, ReleaseId={ReleaseId}, DualPostingId={DualPostingId}, " +
+                "AuditPackId={AuditPackId}, PDFDocumentId={PDFDocumentId}, UniversalVisibility={UniversalVisibility}",
+                comprehensiveResult.DealId, comprehensiveResult.EscrowId, comprehensiveResult.VerificationId,
+                comprehensiveResult.KIPResyncId, comprehensiveResult.ITTResyncId, comprehensiveResult.ReleaseId,
+                comprehensiveResult.DualPostingId, comprehensiveResult.AuditPackId, comprehensiveResult.PDFDocumentId,
+                comprehensiveResult.UniversalVisibility);
 
             PaymentResult paymentResult;
             switch (request.Method)
@@ -73,20 +82,8 @@ namespace Common.Fabric.Payments
                     return new PaymentResult(false, string.Empty, "Unsupported payment method");
             }
 
-            if (paymentResult.Success)
-            {
-                var verificationResult = await _escrowOrchestrator.VerifyPaymentEscrowAsync(escrowResult.PaymentId, ct);
-                _logger.LogInformation("Escrow verification completed: {Success}, Payment: {PaymentId}", 
-                    verificationResult.Success, escrowResult.PaymentId);
-
-                var broadcastResult = await _escrowOrchestrator.BroadcastPaymentToULLAsync(
-                    escrowResult.PaymentId, 
-                    escrowResult.EscrowId, 
-                    ct);
-                
-                _logger.LogInformation("ULL broadcast completed: {Success}, BroadcastId: {BroadcastId}", 
-                    broadcastResult.Success, broadcastResult.BroadcastId);
-            }
+            _logger.LogInformation("Payment gateway execution completed: {Success}, Method: {Method}", 
+                paymentResult.Success, request.Method);
 
             return paymentResult;
         }
