@@ -19,6 +19,7 @@ namespace Common.Fabric.Services
         Task<ComplianceVisibilityData> GetComplianceVisibilityAsync(CancellationToken ct = default);
         Task<TransactionFlowData> TraceTransactionFlowAsync(string transactionId, CancellationToken ct = default);
         Task<SystemHealthData> GetSystemHealthAsync(CancellationToken ct = default);
+        Task BroadcastOperationAsync(string operation, Dictionary<string, object> parameters);
     }
 
     public class UniversalVisibilityService : IUniversalVisibilityService
@@ -310,6 +311,17 @@ namespace Common.Fabric.Services
                 _logger.LogError(ex, "Failed to fetch system health");
                 throw;
             }
+        }
+
+        public async Task BroadcastOperationAsync(string operation, Dictionary<string, object> parameters)
+        {
+            _logger.LogInformation($"Broadcasting operation: {operation}");
+            await _auditTrail.LogAsync("OperationBroadcast", new
+            {
+                operation,
+                parameters,
+                timestamp = DateTime.UtcNow
+            });
         }
 
         private async Task<EscrowMetrics> GetEscrowMetricsAsync(CancellationToken ct)

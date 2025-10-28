@@ -1,0 +1,84 @@
+replicaCount: 3
+
+image:
+  repository: korenetsacr.azurecr.io/korecardorchestrator
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  grpcPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: cardorchestrator.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - cardorchestrator.korenet.cloud
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 2Gi
+  requests:
+    cpu: 1000m
+    memory: 1Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 15
+  targetCPUUtilizationPercentage: 70
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: GrpcServices__FabricData
+    value: "http://fabric-data.korenet.svc:50051"
+  - name: GrpcServices__KorePulse
+    value: "http://korepulse.korenet.svc:50051"
+  - name: GrpcServices__KoreRouter
+    value: "http://korerouter.korenet.svc:50051"
+  - name: GrpcServices__KoreGuard
+    value: "http://koreguard.korenet.svc:50051"
+  - name: GrpcServices__KoreVault
+    value: "http://korevault.korenet.svc:50051"
+  - name: GrpcServices__KoreSettlement
+    value: "http://koresettlement.korenet.svc:50051"
+  - name: GrpcServices__KoreChain
+    value: "http://korechain.korenet.svc:50051"
+  - name: GrpcServices__KoreBridge
+    value: "http://korebridge.korenet.svc:50051"
+  - name: GrpcServices__KoreOracle
+    value: "http://koreoracle.korenet.svc:50051"
+  - name: GrpcServices__KoreNow
+    value: "http://korenow.korenet.svc:50051"
+  - name: NvidiaAiFoundry__Enabled
+    value: "true"
+  - name: NvidiaAiFoundry__Endpoint
+    value: "https://ai.nvidia.com/api/v1"
+  - name: UniversalModules__Enabled
+    value: "true"
+  - name: MilitaryGradeSecurity__Enabled
+    value: "true"
+  - name: ZeroTrust__Enabled
+    value: "true"
+  - name: EscrowSmartContracts__Enabled
+    value: "true"
+  - name: BlockchainAnchoring__Enabled
+    value: "true"
+  - name: PassportVerification__Enabled
+    value: "true"
+  - name: SymbolicIdentity__Enabled
+    value: "true"

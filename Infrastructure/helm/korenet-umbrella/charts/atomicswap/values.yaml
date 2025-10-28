@@ -1,23 +1,17 @@
 replicaCount: 2
-
 image:
   repository: korenetsacr.azurecr.io/korenet/api
   pullPolicy: Always
-  tag: "7.7.7"
-
-nameOverride: ""
-fullnameOverride: ""
-
+  tag: 7.7.7
+nameOverride: ''
+fullnameOverride: ''
 serviceAccount:
   create: true
   annotations: {}
-  name: ""
-
+  name: ''
 podAnnotations: {}
-
 podSecurityContext:
   fsGroup: 2000
-
 securityContext:
   capabilities:
     drop:
@@ -25,38 +19,40 @@ securityContext:
   readOnlyRootFilesystem: true
   runAsNonRoot: true
   runAsUser: 1000
-
 service:
   type: ClusterIP
-  port: 80
-  targetPort: 8081
-
+  http:
+    port: 80
+    targetPort: 80
 ingress:
   enabled: true
-  className: "nginx"
+  className: nginx
   annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
   hosts:
-    - host: atomicswap.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: atomicswap.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-    - secretName: korenet-api-tls
-      hosts:
-        - atomicswap.korenet.cloud
-
+  - secretName: korenet-api-tls
+    hosts:
+    - atomicswap.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "atomicswap.fullname" . }}'
+      port:
+        number: 8080
 env:
-  - name: ASPNETCORE_ENVIRONMENT
-    value: "Production"
-  - name: ASPNETCORE_URLS
-    value: "http://+:8081"
-  - name: BLOCKCHAIN_MODE
-    value: "PRODUCTION"
-  - name: ATOMIC_SWAP_ENABLED
-    value: "true"
-
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: ASPNETCORE_URLS
+  value: http://+:8081
+- name: BLOCKCHAIN_MODE
+  value: PRODUCTION
+- name: ATOMIC_SWAP_ENABLED
+  value: 'true'
 livenessProbe:
   httpGet:
     path: /health
@@ -66,7 +62,6 @@ livenessProbe:
       value: jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=
   initialDelaySeconds: 15
   periodSeconds: 20
-
 readinessProbe:
   httpGet:
     path: /health
@@ -76,7 +71,6 @@ readinessProbe:
       value: jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=
   initialDelaySeconds: 5
   periodSeconds: 10
-
 resources:
   limits:
     cpu: 500m
@@ -84,9 +78,6 @@ resources:
   requests:
     cpu: 250m
     memory: 256Mi
-
 nodeSelector: {}
-
 tolerations: []
-
 affinity: {}

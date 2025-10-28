@@ -100,6 +100,31 @@ Stored in both Bitcoin and SWIFT ledgers for complete auditability.
 
 ## API Endpoints
 
+### Orchestrate Payment (NEW - Comprehensive Cross-Module Integration)
+```http
+POST /api/ISO20022Bridge/orchestrate-payment
+Content-Type: application/json
+
+{
+  "bitcoinTxId": "bitcoin_transaction_hash",
+  "uetr": "unique_end_to_end_reference",
+  "amount": 5000000,
+  "currency": "USD",
+  "senderAccount": "BTC_address_or_account",
+  "receiverAccount": "SWIFT_account",
+  "messageType": "pacs.008",
+  "vaultId": "vault_id_optional",
+  "escrowContractAddress": "escrow_contract_optional"
+}
+```
+
+**Features:**
+- Integrates with KoreOrchestrator for military-grade security
+- AI/ML risk assessment with NVIDIA AI Foundry
+- Cross-module validation (KorePulse, KoreID, KoreGuard, KoreRouter, KoreSettlement, Symbolic, Passport, KoreNow)
+- Escrow smart contract integration
+- Comprehensive audit trail with unified hash
+
 ### Process Bridge Transfer
 ```http
 POST /api/ISO20022Bridge/process-bridge-transfer
