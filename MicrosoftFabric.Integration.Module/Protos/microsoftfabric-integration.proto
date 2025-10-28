@@ -2,9 +2,9 @@ syntax = "proto3";
 
 option csharp_namespace = "MicrosoftFabric.Integration.Module";
 
-package microsoftfabric-integration;
+package microsoftfabric_integration;
 
-service MicrosoftFabric.IntegrationService {
+service MicrosoftFabricIntegrationService {
   rpc GetHealth (HealthRequest) returns (HealthResponse);
 }
 

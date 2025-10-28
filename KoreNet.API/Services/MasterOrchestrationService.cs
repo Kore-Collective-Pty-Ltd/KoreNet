@@ -11,7 +11,7 @@ namespace KoreNet.API.Services
         Task<MasterOrchestrationResult> ExecuteMasterWorkflowAsync(MasterWorkflowDefinition workflow);
         Task<GlobalCoordinationStatus> CoordinateGlobalOperationsAsync(List<string> modules);
         Task<CrossModuleTransaction> ExecuteCrossModuleTransactionAsync(TransactionDefinition transaction);
-        Task<ReconciliationResult> ReconcileGlobalStateAsync();
+        Task<MasterReconciliationResult> ReconcileGlobalStateAsync();
     }
 
     public class MasterOrchestrationService : IMasterOrchestrationService
@@ -264,7 +264,7 @@ namespace KoreNet.API.Services
             return await Task.FromResult(result);
         }
 
-        public async Task<ReconciliationResult> ReconcileGlobalStateAsync()
+        public async Task<MasterReconciliationResult> ReconcileGlobalStateAsync()
         {
             _logger.LogInformation("Reconciling global state");
 
@@ -398,7 +398,7 @@ namespace KoreNet.API.Services
         public DateTime Timestamp { get; set; }
     }
 
-    public class ReconciliationResult
+    public class MasterReconciliationResult
     {
         public string ReconciliationId { get; set; }
         public DateTime Timestamp { get; set; }

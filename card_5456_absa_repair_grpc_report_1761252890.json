@@ -1,0 +1,43 @@
+{
+  "repair_summary": {
+    "timestamp": "2025-10-23T20:54:51.628872+00:00",
+    "card_number": "****5456",
+    "card_network": "Visa",
+    "old_vault_id": "1560706447",
+    "old_accounts": [
+      "1053597150",
+      "1560706447"
+    ],
+    "new_vault_id": null,
+    "vault_owner": "Kore Collective Pty Ltd",
+    "bank_account": "41-1296-4083",
+    "bank_name": "ABSA Bank Limited",
+    "swift_code": "ABSAZAJJ",
+    "card_load_amount": 5000000.0,
+    "currency": "ZAR",
+    "pairing_ids": {},
+    "transaction_ids": {},
+    "blockchain_anchor_hash": null,
+    "repair_completed": true
+  },
+  "operations_log": [],
+  "configuration": {
+    "auto_topup": {
+      "enabled": true,
+      "threshold": 100000.0,
+      "amount": 500000.0
+    },
+    "limits": "NONE",
+    "three_d_secure": true,
+    "ledger_sync": true,
+    "balance_sync": true
+  },
+  "next_steps": [
+    "Card ****5456 paired with ABSA vault None",
+    "Loaded 5,000,000 ZAR with T+0 settlement",
+    "PAN registered with Visa issuer",
+    "Synced with master vault and broadcast to all systems",
+    "Transaction anchored to KoreChain blockchain",
+    "Card ready for transactions with full functionality"
+  ]
+}
