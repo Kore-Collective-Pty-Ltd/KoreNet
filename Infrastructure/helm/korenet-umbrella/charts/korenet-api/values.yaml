@@ -27,8 +27,8 @@ securityContext:
 service:
   type: ClusterIP
   http:
-    port: 80
-    targetPort: 80
+    port: 8080
+    targetPort: 8080
 ingress:
   enabled: true
   className: nginx
@@ -69,7 +69,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenet-api-tls
+  - secretName: korenetcloud
     hosts:
     - api.korenet.cloud
     - hooks.korenet.cloud
