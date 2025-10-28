@@ -36,7 +36,7 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
             listenOptions.Protocols = HttpProtocols.Http2;
         });
         
-        options.ListenAnyIP(443, listenOptions =>
+        options.ListenAnyIP(8443, listenOptions =>
         {
             listenOptions.Protocols = HttpProtocols.Http2;
         });

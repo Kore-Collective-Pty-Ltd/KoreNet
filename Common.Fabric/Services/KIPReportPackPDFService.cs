@@ -448,7 +448,7 @@ story.append(Spacer(1, 0.3*inch))
 
 # Summary information
 story.append(Paragraph('Summary of Generated Reports', styles['Heading1']))
-story.append(Paragraph(f'Total Reports Generated: {len(individualPDFPaths)}', styles['Normal']))
+story.append(Paragraph(f'Total Reports Generated: {{len(individualPDFPaths)}}', styles['Normal']))
 story.append(Paragraph(f'Generation Date: {timestamp:yyyy-MM-dd HH:mm:ss} UTC', styles['Normal']))
 story.append(Spacer(1, 0.2*inch))
 
