@@ -44,6 +44,7 @@ namespace Common.Fabric
             services.AddScoped<IUniversalPaymentReconcilerService, UniversalPaymentReconcilerService>();
             services.AddScoped<IEscrowSmartContractService, EscrowSmartContractService>();
             services.AddScoped<IGlobalPaymentEscrowOrchestrator, GlobalPaymentEscrowOrchestrator>();
+            services.AddScoped<IComprehensiveSettlementOrchestrator, ComprehensiveSettlementOrchestrator>();
 
             services.AddScoped<IIso20022MessageMapper, Iso20022MessageMapper>();
             services.AddScoped<IUtxoAccountReconciliationService, UtxoAccountReconciliationService>();
