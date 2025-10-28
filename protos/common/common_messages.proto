@@ -3,109 +3,48 @@ syntax = "proto3";
 package kore.common;
 option csharp_namespace = "Kore.Common";
 
-// Shared messages across all KoreNet modules
+// Shared messages
 message AssetMetadata {
   string name = 1;
   string description = 2;
   string category = 3;
   double value_usd = 4;
-  string asset_id = 5;
-  string owner_id = 6;
-  int64 created_at = 7;
-  int64 updated_at = 8;
 }
 
 enum TokenizationStatus {
-  TOKENIZATION_UNKNOWN = 0;
-  TOKENIZATION_PENDING = 1;
-  TOKENIZATION_COMPLETED = 2;
-  TOKENIZATION_FAILED = 3;
+  PENDING = 0;
+  COMPLETED = 1;
+  FAILED = 2;
 }
 
 message QuantumPayload {
-  string payload_id = 1;
-  bytes encrypted_data = 2;
-  string encryption_algorithm = 3;
-  int64 timestamp = 4;
-  string signature = 5;
+  bytes data = 1;
+  string encoding = 2;
 }
 
 message SatelliteNodeInfo {
   string node_id = 1;
-  string region = 2;
+  string location = 2;
   string status = 3;
-  int64 last_heartbeat = 4;
-  repeated string capabilities = 5;
 }
 
 message CrossChainToken {
   string token_id = 1;
-  string source_chain = 2;
-  string target_chain = 3;
-  string amount = 4;
-  string token_address = 5;
+  string symbol = 2;
+  int32 decimals = 3;
 }
 
-enum ChainIdentifier {
-  CHAIN_UNKNOWN = 0;
-  CHAIN_ETHEREUM = 1;
-  CHAIN_BITCOIN = 2;
-  CHAIN_TRON = 3;
-  CHAIN_BSC = 4;
-  CHAIN_POLYGON = 5;
-  CHAIN_AVALANCHE = 6;
-  CHAIN_SOLANA = 7;
+message ChainIdentifier {
+  string chain_name = 1;
+  int32 chain_id = 2;
 }
 
 message OracleResult {
-  string oracle_id = 1;
-  string data_source = 2;
-  string result_value = 3;
-  int64 timestamp = 4;
-  string signature = 5;
-  bool verified = 6;
+  string status = 1;
+  string data = 2;
 }
 
-enum DataSource {
-  DATA_SOURCE_UNKNOWN = 0;
-  DATA_SOURCE_CHAINLINK = 1;
-  DATA_SOURCE_BAND = 2;
-  DATA_SOURCE_API3 = 3;
-  DATA_SOURCE_INTERNAL = 4;
-}
-
-// Common health check messages
-message HealthRequest {
-  string service_name = 1;
-}
-
-message HealthResponse {
-  bool is_healthy = 1;
-  string version = 2;
-  int64 timestamp = 3;
-  string status_message = 4;
-}
-
-// Common error response
-message ErrorResponse {
-  string error_code = 1;
-  string error_message = 2;
-  int64 timestamp = 3;
-  repeated string details = 4;
-}
-
-// Common pagination
-message PaginationRequest {
-  int32 page = 1;
-  int32 page_size = 2;
-  string sort_by = 3;
-  bool ascending = 4;
-}
-
-message PaginationResponse {
-  int32 total_count = 1;
-  int32 page = 2;
-  int32 page_size = 3;
-  bool has_next = 4;
-  bool has_previous = 5;
+message DataSource {
+  string source_name = 1;
+  string endpoint = 2;
 }
