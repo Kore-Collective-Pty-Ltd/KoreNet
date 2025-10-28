@@ -114,6 +114,7 @@ services:
       - "5008:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+      - BLOCKCHAIN_MODE=PRODUCTION
       - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
     depends_on:
       - sqlserver
@@ -209,9 +210,9 @@ services:
     ports:
       - "8090:8080"
     environment:
-      - NODE_ENV=development
+      - NODE_ENV=production
       - PORT=8080
-      - LOG_LEVEL=debug
+      - LOG_LEVEL=info
       - BITCOIN_NODE_HOST=korenet-bitcoin-node
       - BITCOIN_NODE_PORT=8332
       - BITCOIN_RPC_USER=${BITCOIN_RPC_USER:-bitcoin}
@@ -220,6 +221,7 @@ services:
       - JWT_SECRET=${JWT_SECRET:-korenet-bitcoin-service-secret}
       - ALLOWED_ORIGINS=http://localhost:3000,https://api.korenet.cloud/api
       - RATE_LIMIT_MAX=1000
+      - BLOCKCHAIN_MODE=PRODUCTION
     depends_on:
       - bitcoin-node
     networks:
