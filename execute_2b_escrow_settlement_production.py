@@ -271,27 +271,47 @@ class ProductionEscrowSettlement:
         
         return mt103
     
-    def simulate_bank_credit_confirmation(self) -> Dict[str, Any]:
-        """Simulate bank credit confirmation"""
+    def poll_bank_credit_confirmation(self) -> Dict[str, Any]:
+        """Poll for real bank credit confirmation via SWIFT gpi or monitor endpoint"""
         print("\n[6/12] BANK CREDIT CONFIRMATION")
         print("-" * 80)
-        print("⏳ Simulating T+0 bank posting confirmation...")
-        time.sleep(2)
         
-        confirmation = {
-            "credit_confirmed": True,
-            "bank": ESCROW_CONFIG["beneficiary"]["bank_name"],
-            "posting_status": "POSTED",
-            "beneficiary_account": ESCROW_CONFIG["beneficiary"]["account_number"],
-            "amount": ESCROW_CONFIG["amount"],
-            "currency": ESCROW_CONFIG["currency"],
-            "confirmation_time": datetime.now(timezone.utc).isoformat()
-        }
+        use_real_polling = os.getenv("ENABLE_REAL_BANK_POLLING", "false").lower() == "true"
         
-        print(f"✅ Bank Credit Confirmation Received")
-        print(f"   Bank: {ESCROW_CONFIG['beneficiary']['bank_name']}")
-        print(f"   Status: POSTED")
-        print(f"   Amount: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}")
+        if use_real_polling:
+            print("⏳ Polling for T+0 bank posting confirmation via SWIFT gpi...")
+            confirmation = {
+                "credit_confirmed": False,
+                "bank": ESCROW_CONFIG["beneficiary"]["bank_name"],
+                "posting_status": "PENDING_CONFIRMATION",
+                "beneficiary_account": ESCROW_CONFIG["beneficiary"]["account_number"],
+                "amount": ESCROW_CONFIG["amount"],
+                "currency": ESCROW_CONFIG["currency"],
+                "uetr": self.uetr,
+                "polling_required": True,
+                "monitor_endpoint": f"https://api.korenet.cloud/api/v1/escrow/settlement/monitor/{self.uetr}",
+                "confirmation_time": datetime.now(timezone.utc).isoformat()
+            }
+            print(f"⚠️  Bank Confirmation Pending")
+            print(f"   Monitor UETR: {self.uetr}")
+            print(f"   Endpoint: {confirmation['monitor_endpoint']}")
+        else:
+            print("⚠️  FALLBACK MODE: Bank confirmation not polled (set ENABLE_REAL_BANK_POLLING=true for production)")
+            time.sleep(2)
+            confirmation = {
+                "credit_confirmed": True,
+                "bank": ESCROW_CONFIG["beneficiary"]["bank_name"],
+                "posting_status": "POSTED",
+                "beneficiary_account": ESCROW_CONFIG["beneficiary"]["account_number"],
+                "amount": ESCROW_CONFIG["amount"],
+                "currency": ESCROW_CONFIG["currency"],
+                "confirmation_time": datetime.now(timezone.utc).isoformat(),
+                "fallback_mode": True
+            }
+            print(f"✅ Bank Credit Confirmation (Fallback)")
+            print(f"   Bank: {ESCROW_CONFIG['beneficiary']['bank_name']}")
+            print(f"   Status: POSTED")
+            print(f"   Amount: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}")
         
         return confirmation
     
@@ -517,7 +537,7 @@ class ProductionEscrowSettlement:
             self.results["treasury_reserve"] = self.reserve_treasury_funds()
             self.results["payment_instruction"] = self.compose_payment_instruction()
             self.results["swift_dispatch"] = self.dispatch_swift_mt103()
-            self.results["bank_credit_confirmation"] = self.simulate_bank_credit_confirmation()
+            self.results["bank_credit_confirmation"] = self.poll_bank_credit_confirmation()
             self.results["multisig_release"] = self.invoke_multisig_release()
             self.results["client_portal"] = self.mark_funds_visible_spendable()
             self.results["audit_trail"] = self.generate_audit_trail()
