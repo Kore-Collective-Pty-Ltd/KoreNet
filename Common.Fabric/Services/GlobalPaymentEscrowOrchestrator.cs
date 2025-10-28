@@ -422,9 +422,9 @@ namespace Common.Fabric.Services
                               ofacCompliance.IsCompliant;
 
             var issues = new List<string>();
-            if (!baselCompliance.IsCompliant) issues.AddRange(baselCompliance.Issues);
-            if (!fatfCompliance.IsCompliant) issues.AddRange(fatfCompliance.Issues);
-            if (!ofacCompliance.IsCompliant) issues.AddRange(ofacCompliance.Issues);
+            if (!baselCompliance.IsCompliant) issues.Add($"Basel III compliance failed: {baselCompliance.ComplianceLevel}");
+            if (!fatfCompliance.IsCompliant) issues.Add($"FATF compliance failed: Score {fatfCompliance.ComplianceScore}");
+            if (!ofacCompliance.IsCompliant) issues.Add($"OFAC compliance failed: {ofacCompliance.BlockedEntities} blocked entities");
 
             return new ComplianceValidationResult
             {
