@@ -281,9 +281,9 @@ namespace Common.Fabric.Services
                 var missingStages = await IdentifyMissingStagesAsync(artifacts, ct);
                 await RebuildMissingStagesAsync(dealId, missingStages, ct);
 
-                var reconciliation = await _reconciliationService.ReconcileAsync(dealId, 0m, "USD");
+                var reconciliationSuccess = await _reconciliationService.ReconcileAsync(dealId, 0m, "USD");
 
-                var resyncHash = GenerateResyncHash(dealId, reconciliation);
+                var resyncHash = GenerateResyncHash(dealId, reconciliationSuccess);
                 await AnchorToULLAsync(dealId, resyncHash, ct);
 
                 var resyncId = $"KIP-RESYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
