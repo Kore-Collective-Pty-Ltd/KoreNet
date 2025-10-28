@@ -22,8 +22,13 @@ import hashlib
 import base64
 from datetime import datetime, timezone
 
-GRPC_ENDPOINT = "fabric.korenet.com:443"
-GRPC_ENDPOINT_INSECURE = "4.236.240.87:80"  # Fallback insecure endpoint
+FABRIC_HOST = os.getenv('FABRIC_HOST', 'fabric.korenet.cloud')
+FABRIC_LB_IP = os.getenv('FABRIC_LB_IP', '4.236.240.87')
+FABRIC_TLS_PORT = os.getenv('FABRIC_TLS_PORT', '443')
+FABRIC_AUTHORITY = os.getenv('FABRIC_AUTHORITY', FABRIC_HOST)
+
+GRPC_ENDPOINT = f"{FABRIC_HOST}:{FABRIC_TLS_PORT}"
+GRPC_ENDPOINT_IP = f"{FABRIC_LB_IP}:{FABRIC_TLS_PORT}"
 SERVICE = "fabric.payments.v1.Payments"
 
 FNB_ACCOUNT_HOLDER = "Corne Kotze"
@@ -143,18 +148,21 @@ def execute_fnb_payment_grpc():
         print(f"✅ JWT Token available: {jwt_token[:50]}...")
         
         endpoints = [
-            (GRPC_ENDPOINT, False),  # Secure with TLS
-            (GRPC_ENDPOINT_INSECURE, True)  # Insecure fallback
+            (GRPC_ENDPOINT, None),  # Hostname with TLS
+            (GRPC_ENDPOINT_IP, FABRIC_AUTHORITY)  # IP with SNI authority
         ]
         
-        for endpoint, use_plaintext in endpoints:
+        for endpoint, authority in endpoints:
             print(f"\n🚀 Attempting gRPC payment via {endpoint}")
-            print(f"   Mode: {'plaintext' if use_plaintext else 'TLS'}")
+            if authority:
+                print(f"   Mode: TLS with SNI authority={authority}")
+            else:
+                print(f"   Mode: TLS")
             
             grpc_command = ['grpcurl', '-vv']
             
-            if use_plaintext:
-                grpc_command.append('-plaintext')
+            if authority:
+                grpc_command.extend(['-authority', authority])
             
             grpc_command.extend([
                 '-d', f'@{payload_file}',
