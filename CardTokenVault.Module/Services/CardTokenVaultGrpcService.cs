@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace CardTokenVault.Module.Services;
 
-public class CardTokenVaultGrpcService : CardTokenVaultService.CardTokenVaultServiceBase
+public class CardTokenVaultGrpcService : global::CardTokenVaultService.CardTokenVaultServiceBase
 {
     private readonly ICardTokenVaultService _service;
 
