@@ -34,7 +34,14 @@ FNB_SWIFT = "FIRNZAJJ"
 AMOUNT_ZAR = 1000000.00
 CURRENCY = "ZAR"
 
-KORE_LICK_HMAC_KEY = "KORE-LICK-HMAC-KEY-2024-PRODUCTION-GRADE-256-BIT-MINIMUM-LENGTH-REQUIRED"
+def get_kore_lick_hmac_key():
+    """Get KORE LICK HMAC key from environment or Azure Key Vault"""
+    key = os.getenv('KORE_LICK_HMAC_KEY')
+    if key:
+        return key
+    
+    print("⚠️  WARNING: Using placeholder LICK key. Set KORE_LICK_HMAC_KEY environment variable for production.")
+    return "KORE-LICK-HMAC-KEY-PLACEHOLDER-REPLACE-WITH-ACTUAL-KEY"
 
 def get_korenet_prod_token():
     """Get KoreNet production token"""
@@ -121,7 +128,8 @@ def execute_fnb_payment_grpc():
         
         timestamp_millis = str(int(time.time() * 1000))
         body_compact = json.dumps(payment_payload, separators=(',', ':'))
-        signature = generate_lick_signature(body_compact, timestamp_millis, KORE_LICK_HMAC_KEY)
+        lick_key = get_kore_lick_hmac_key()
+        signature = generate_lick_signature(body_compact, timestamp_millis, lick_key)
         
         print(f"🔐 Generated LICK signature")
         print(f"   Timestamp: {timestamp_millis}")
