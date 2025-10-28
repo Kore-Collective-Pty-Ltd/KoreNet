@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Compliance;
+using Common.Fabric.Models;
 using Common.Fabric.Security;
 
 namespace Common.Fabric.Services
@@ -568,12 +569,5 @@ namespace Common.Fabric.Services
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public List<string> AuthorizedSigners { get; set; } = new();
-    }
-
-    public class ComplianceValidationResult
-    {
-        public bool IsCompliant { get; set; }
-        public string ProofHash { get; set; } = string.Empty;
-        public List<string> Issues { get; set; } = new();
     }
 }
