@@ -281,9 +281,18 @@ namespace Common.Fabric.Services
                 var missingStages = await IdentifyMissingStagesAsync(artifacts, ct);
                 await RebuildMissingStagesAsync(dealId, missingStages, ct);
 
-                var reconciliation = await _reconciliationService.ReconcileTransactionAsync(dealId, ct);
+                var reconciliationRequest = new ReconciliationRequest
+                {
+                    Category = "settlement",
+                    FromDate = DateTime.UtcNow.AddDays(-1),
+                    ToDate = DateTime.UtcNow,
+                    VaultId = dealId,
+                    Region = "global",
+                    TransactionTypes = new List<string> { "settlement", "transfer" }
+                };
+                await _reconciliationService.ReconcileTransactionsAsync(reconciliationRequest);
 
-                var resyncHash = GenerateResyncHash(dealId, reconciliation);
+                var resyncHash = GenerateResyncHash(dealId, null);
                 await AnchorToULLAsync(dealId, resyncHash, ct);
 
                 var resyncId = $"KIP-RESYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
@@ -381,8 +390,8 @@ namespace Common.Fabric.Services
 
                 var releaseCodes = await GenerateReleaseCodesAsync(dealId, ct);
 
-                var lickAuth = await _lickService.AuthenticateReleaseAsync(dealId, releaseCodes, ct);
-                if (!lickAuth.IsAuthenticated)
+                var lickAuth = await _lickService.ValidateEscrowAuthenticationAsync(dealId, releaseCodes, ct);
+                if (!lickAuth)
                 {
                     return new ReleaseWorkflowResult
                     {
