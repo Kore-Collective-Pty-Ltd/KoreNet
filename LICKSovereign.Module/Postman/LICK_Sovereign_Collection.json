@@ -1,0 +1,320 @@
+{
+  "info": {
+    "name": "LICK Sovereign API",
+    "_postman_id": "lick-sovereign-api-collection",
+    "description": "Full sovereign onboarding with JWT zero-trust enforcement, SLA tracking, certificate automation, and Postman automation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1) Register Sovereign",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sovereignName\": \"Example Nation\",\n  \"sovereignDomain\": \"example-sovereign.com\",\n  \"jwksUrl\": \"{{jwks_url}}\",\n  \"issuer\": \"https://example-sovereign.com/auth\",\n  \"audience\": \"LICK-SYSTEM-A1\",\n  \"requiredDocuments\": {\n    \"Articles_of_Incorporation\": \"doc_id_1\",\n    \"Sovereign_ID_Registry\": \"doc_id_2\",\n    \"Banking_Assurance_Letter\": \"doc_id_3\",\n    \"Crypto_Wallet_Proof\": \"doc_id_4\",\n    \"Sanctions_Clearance\": \"doc_id_5\",\n    \"KYC_Primary\": \"doc_id_6\",\n    \"KYC_UltimateBeneficialOwner\": \"doc_id_7\",\n    \"AML_Attestation\": \"doc_id_8\"\n  },\n  \"certificateConfig\": {\n    \"mtlsRequired\": true,\n    \"algorithm\": \"RSA2048\",\n    \"ocspMustStaple\": true,\n    \"autoRenewDaysBeforeExpiry\": 30,\n    \"pushNewCertsToNodes\": true\n  },\n  \"slaConfig\": {\n    \"criticalResponseTimeMs\": 3000,\n    \"warningResponseTimeMs\": 5000,\n    \"failResponseTimeMs\": 8000,\n    \"uptimeTarget\": \"99.95%\",\n    \"autoTicket\": true,\n    \"immutableLoggingYears\": 25\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/sovereign/register",
+          "host": ["{{base_url}}"],
+          "path": ["api", "sovereign", "register"]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('JWT Exists', function () { pm.expect(pm.environment.get('jwt_token')).to.not.be.undefined; });",
+              "pm.test('Sovereign ID returned', function () { pm.expect(pm.response.json().sovereignId).to.exist; });",
+              "pm.test('Certificate issued', function () { pm.expect(pm.response.json().certificate).to.exist; });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2) Certificate Health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/certificate/status",
+          "host": ["{{base_url}}"],
+          "path": ["api", "certificate", "status"]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', ()=>pm.response.to.have.status(200));",
+              "pm.test('Cert is valid', ()=>pm.expect(pm.response.json().expiryDaysLeft).to.be.above(30));",
+              "pm.test('OCSP valid', ()=>pm.expect(pm.response.json().ocspValid).to.be.true);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3) Heartbeat SLA Check",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/health",
+          "host": ["{{base_url}}"],
+          "path": ["api", "health"]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', ()=>pm.response.to.have.status(200));",
+              "pm.test('Payload OK', ()=>pm.expect(pm.response.text()).to.include('OK'));",
+              "pm.test('Response time < 3000ms', ()=>pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4) Settlement Test",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 100,\n  \"currency\": \"USD\",\n  \"sovereignId\": \"{{sovereign_id}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/settlement/test",
+          "host": ["{{base_url}}"],
+          "path": ["api", "settlement", "test"]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200', ()=>pm.response.to.have.status(200));",
+              "pm.test('Valid settlement ID', ()=>pm.expect(pm.response.json().settlementId).to.exist);",
+              "pm.test('Status completed', ()=>pm.expect(pm.response.json().status).to.equal('Completed'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5) JWT Revocation Check",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{jwt_token}}\",\n  \"checkMethods\": [\"CRL\", \"OCSP\", \"JWT-blacklist\"]\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/jwt/check-revocation",
+          "host": ["{{base_url}}"],
+          "path": ["api", "jwt", "check-revocation"]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', ()=>pm.response.to.have.status(200));",
+              "pm.test('Token not revoked', ()=>pm.expect(pm.response.json().isRevoked).to.be.false);",
+              "pm.test('All checks performed', ()=>pm.expect(Object.keys(pm.response.json().checkResults).length).to.equal(3));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6) Get SLA Metrics",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/sovereign/{{sovereign_id}}/sla/metrics?startDate=2025-01-01&endDate=2025-12-31",
+          "host": ["{{base_url}}"],
+          "path": ["api", "sovereign", "{{sovereign_id}}", "sla", "metrics"],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "2025-01-01"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-12-31"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', ()=>pm.response.to.have.status(200));",
+              "pm.test('Metrics returned', ()=>pm.expect(pm.response.json().totalRequests).to.be.a('number'));",
+              "pm.test('Uptime above 99%', ()=>pm.expect(pm.response.json().uptimePercentage).to.be.above(99));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7) Generate Postman Collection",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sovereignDomain\": \"example-sovereign.com\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/sovereign/postman/collection",
+          "host": ["{{base_url}}"],
+          "path": ["api", "sovereign", "postman", "collection"]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', ()=>pm.response.to.have.status(200));",
+              "pm.test('Collection generated', ()=>pm.expect(pm.response.json().collection).to.exist);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "8) Generate Postman Environment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sovereignDomain\": \"example-sovereign.com\",\n  \"jwtToken\": \"{{jwt_token}}\",\n  \"jwksUrl\": \"{{jwks_url}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/sovereign/postman/environment",
+          "host": ["{{base_url}}"],
+          "path": ["api", "sovereign", "postman", "environment"]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', ()=>pm.response.to.have.status(200));",
+              "pm.test('Environment generated', ()=>pm.expect(pm.response.json().environment).to.exist);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ]
+}
