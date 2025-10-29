@@ -576,7 +576,11 @@ class EscrowSettlementPDFGenerator:
     
     def generate_pdf(self):
         """Generate complete consolidated PDF"""
-        output_filename = f"ESCROW_SETTLEMENT_200M_USD_KHADIJA_EMIRATES_CONSOLIDATED_{self.timestamp}.pdf"
+        settlement_request = self.data.get('settlement_request', {})
+        amount = settlement_request.get('amount', 0)
+        amount_formatted = f"{int(amount / 1000000)}M" if amount >= 1000000 else f"{int(amount / 1000)}K"
+        
+        output_filename = f"ESCROW_SETTLEMENT_{amount_formatted}_USD_KHADIJA_EMIRATES_CONSOLIDATED_{self.timestamp}.pdf"
         output_path = f"/home/ubuntu/repos/KoreNet/{output_filename}"
         
         doc = SimpleDocTemplate(
@@ -591,7 +595,7 @@ class EscrowSettlementPDFGenerator:
         story = []
         
         story.append(Paragraph("KIP Transaction Report Pack", self.styles['KoreTitle']))
-        story.append(Paragraph("Escrow Settlement - $200M USD", self.styles['KoreSubtitle']))
+        story.append(Paragraph(f"Escrow Settlement - ${amount_formatted} USD", self.styles['KoreSubtitle']))
         story.append(Paragraph("KHADIJA ISLAM PERFUME TRADING L.L.C", self.styles['KoreSubtitle']))
         story.append(Paragraph("Emirates Islamic Bank (P.J.S.C)", self.styles['KoreSubtitle']))
         story.append(Spacer(1, 0.1*inch))
