@@ -1,4 +1,4 @@
-namespace Common.Fabric.Services;
+namespace Common.Fabric.Models;
 
 public class ComplianceValidationResult
 {
