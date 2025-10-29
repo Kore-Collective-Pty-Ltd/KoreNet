@@ -18,7 +18,7 @@ namespace KoreGuard.Module.Services
         Task<Protos.TransactionAnalysisResponse> AnalyzeTransactionAsync(Protos.TransactionAnalysisRequest request);
         Task<Protos.AnomalyDetectionResponse> DetectAnomaliesAsync(Protos.AnomalyDetectionRequest request);
         Task<Protos.UpdateModelResponse> UpdateFraudModelAsync(Protos.UpdateModelRequest request);
-        Task<Protos.ThreatIntelligenceResponse> GetThreatIntelligenceAsync(Protos.ThreatIntelligenceRequest request);
+        Task<Models.ThreatIntelligenceResponse> GetThreatIntelligenceAsync(Models.ThreatIntelligenceRequest request);
     }
 
     public class AiFraudDetectionService : IAiFraudDetectionService
@@ -160,7 +160,7 @@ namespace KoreGuard.Module.Services
             }
         }
 
-        public async Task<Protos.ThreatIntelligenceResponse> GetThreatIntelligenceAsync(Protos.ThreatIntelligenceRequest request)
+        public async Task<Models.ThreatIntelligenceResponse> GetThreatIntelligenceAsync(Models.ThreatIntelligenceRequest request)
         {
             await _auditTrail.LogAsync("ThreatIntelligenceQuery", new 
             { 
@@ -329,7 +329,7 @@ namespace KoreGuard.Module.Services
             return "NORMAL_ACTIVITY - No significant anomalies";
         }
 
-        private async Task<List<Models.ThreatIndicator>> AnalyzeThreatIndicatorsAsync(Protos.ThreatIntelligenceRequest request)
+        private async Task<List<Models.ThreatIndicator>> AnalyzeThreatIndicatorsAsync(Models.ThreatIntelligenceRequest request)
         {
             await Task.Delay(1);
 
