@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Services;
+using Common.Fabric.Models;
 
 namespace Common.Fabric.Validators
 {
