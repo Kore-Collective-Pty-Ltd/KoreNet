@@ -18,6 +18,7 @@ namespace Common.Fabric
         {
             services.AddScoped<IEncryptionService, EncryptionService>();
             services.AddScoped<ILickKeyService, LickKeyService>();
+            services.AddScoped<IMilitaryGradeSecurity, MilitaryGradeSecurity>();
 
             services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
             services.AddScoped<IRegulatoryComplianceService, RegulatoryComplianceService>();
