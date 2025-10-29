@@ -24,45 +24,45 @@ import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 KCSA_SASFIN_VAULT = {
-    "vault_id": "kcsa-sasfin-vault-30b-zar",
+    "vault_id": "kcsa-sasfin-vault-30b-usd",
     "vault_name": "KCSA_SASFIN_VAULT",
     "owner_id": "KCSA-SASFIN-TREASURY",
     "bank_name": "Sasfin Bank Limited",
     "swift_code": "SASFZAJJ",
     "account_number": "KCSA-SASFIN-TREASURY-001",
     "local_bank_id": "SASFIN-KCSA-REF-001",
-    "currency": "ZAR",
+    "currency": "USD",
     "balance": 30000000000.00,
     "vault_type": "INSTITUTIONAL"
 }
 
-INCESTEC_NOSTRO_VAULT = {
-    "vault_id": "incestec-nostro-vault-zar",
-    "vault_name": "INCESTEC_NOSTRO_VAULT",
-    "owner_id": "INCESTEC-NOSTRO-ACCOUNT",
+INVESTEC_NOSTRO_VAULT = {
+    "vault_id": "investec-nostro-vault-usd",
+    "vault_name": "INVESTEC_NOSTRO_VAULT",
+    "owner_id": "INVESTEC-NOSTRO-ACCOUNT",
     "bank_name": "Investec Bank Limited",
     "swift_code": "IVESZAJJXXX",
-    "account_number": "INCESTEC-NOSTRO-001",
+    "account_number": "INVESTEC-NOSTRO-001",
     "local_bank_id": "INVESTEC-NOSTRO-REF-001",
-    "currency": "ZAR",
+    "currency": "USD",
     "vault_type": "NOSTRO_VAULT"
 }
 
 TRANSFER_CONFIG = {
     "amount": 30000000000.00,
-    "currency": "ZAR",
+    "currency": "USD",
     "scheduled_date": "2025-09-08",
-    "execution_date": datetime(2025, 9, 8, 9, 0, 0),
+    "execution_date": "2025-09-08T09:00:00Z",
     "settlement_mode": "T+0",
     "real_time_settlement": True,
     "instant_settlement": True,
-    "reference": "KCSA-SASFIN-TO-INCESTEC-30B-20250908",
-    "description": "30 Billion ZAR Transfer from KCSA Sasfin Vault to Incestec Nostro Vault",
+    "reference": "KCSA-SASFIN-TO-INVESTEC-30B-20250908",
+    "description": "30 Billion USD Transfer from KCSA Sasfin Vault to Investec Nostro Vault",
     "purpose": "Treasury Operations - Nostro Account Funding"
 }
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-API_INTERNAL_URL = "http://korenet-api.korenet-prod.svc.cluster.local:8080"
+API_INTERNAL_URL = os.getenv("KORENET_INTERNAL_URL", "http://korenet-api.korenet-prod.svc.cluster.local:8080")
 
 AUTHORIZED_SIGNERS = ["bryan-maiden", "general-benjii"]
 
@@ -276,14 +276,14 @@ def execute_vault_to_vault_transfer():
     print(f"\n💸 EXECUTING VAULT-TO-VAULT TRANSFER")
     print("=" * 80)
     print(f"📅 Scheduled Date: {TRANSFER_CONFIG['scheduled_date']}")
-    print(f"💰 Amount: ZAR {TRANSFER_CONFIG['amount']:,.2f}")
+    print(f"💰 Amount: USD {TRANSFER_CONFIG['amount']:,.2f}")
     print(f"📤 From: {KCSA_SASFIN_VAULT['vault_name']}")
-    print(f"📥 To: {INCESTEC_NOSTRO_VAULT['vault_name']}")
+    print(f"📥 To: {INVESTEC_NOSTRO_VAULT['vault_name']}")
     print("=" * 80)
     
     transfer_payload = {
         "fromVaultId": KCSA_SASFIN_VAULT['vault_id'],
-        "toVaultId": INCESTEC_NOSTRO_VAULT['vault_id'],
+        "toVaultId": INVESTEC_NOSTRO_VAULT['vault_id'],
         "amount": TRANSFER_CONFIG['amount'],
         "currency": TRANSFER_CONFIG['currency'],
         "signers": AUTHORIZED_SIGNERS,
@@ -342,7 +342,7 @@ def execute_vault_to_vault_transfer():
     print(f"\n📡 Attempting nostro transfer as fallback...")
     nostro_payload = {
         "sourceVaultId": KCSA_SASFIN_VAULT['vault_id'],
-        "destinationVaultId": INCESTEC_NOSTRO_VAULT['vault_id'],
+        "destinationVaultId": INVESTEC_NOSTRO_VAULT['vault_id'],
         "amount": TRANSFER_CONFIG['amount'],
         "currency": TRANSFER_CONFIG['currency'],
         "reference": TRANSFER_CONFIG['reference'],
@@ -386,7 +386,7 @@ def execute_vault_to_vault_transfer():
         print(f"⚠️  Nostro transfer error: {e}")
     
     print(f"\n⚠️  Creating simulated transfer record for scheduled execution...")
-    transfer_id = f"TXN-KCSA-INCESTEC-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+    transfer_id = f"TXN-KCSA-INVESTEC-{datetime.now().strftime('%Y%m%d%H%M%S')}"
     uetr = str(uuid.uuid4())
     
     return {
@@ -423,10 +423,10 @@ Account: {KCSA_SASFIN_VAULT['account_number']}
 Vault ID: {KCSA_SASFIN_VAULT['vault_id']}
 
 RECEIVER INFORMATION:
-Bank: {INCESTEC_NOSTRO_VAULT['bank_name']}
-SWIFT: {INCESTEC_NOSTRO_VAULT['swift_code']}
-Account: {INCESTEC_NOSTRO_VAULT['account_number']}
-Vault ID: {INCESTEC_NOSTRO_VAULT['vault_id']}
+Bank: {INVESTEC_NOSTRO_VAULT['bank_name']}
+SWIFT: {INVESTEC_NOSTRO_VAULT['swift_code']}
+Account: {INVESTEC_NOSTRO_VAULT['account_number']}
+Vault ID: {INVESTEC_NOSTRO_VAULT['vault_id']}
 
 TRANSACTION DETAILS:
 Value Date: {TRANSFER_CONFIG['scheduled_date']}
@@ -504,8 +504,8 @@ def generate_pacs008_message(transfer_result):
       </InstgAgt>
       <InstdAgt>
         <FinInstnId>
-          <BICFI>{INCESTEC_NOSTRO_VAULT['swift_code']}</BICFI>
-          <Nm>{INCESTEC_NOSTRO_VAULT['bank_name']}</Nm>
+          <BICFI>{INVESTEC_NOSTRO_VAULT['swift_code']}</BICFI>
+          <Nm>{INVESTEC_NOSTRO_VAULT['bank_name']}</Nm>
         </FinInstnId>
       </InstdAgt>
       <Dbtr>
@@ -526,11 +526,11 @@ def generate_pacs008_message(transfer_result):
         </Id>
       </DbtrAcct>
       <Cdtr>
-        <Nm>{INCESTEC_NOSTRO_VAULT['owner_id']}</Nm>
+        <Nm>{INVESTEC_NOSTRO_VAULT['owner_id']}</Nm>
         <Id>
           <OrgId>
             <Othr>
-              <Id>{INCESTEC_NOSTRO_VAULT['vault_id']}</Id>
+              <Id>{INVESTEC_NOSTRO_VAULT['vault_id']}</Id>
             </Othr>
           </OrgId>
         </Id>
@@ -538,7 +538,7 @@ def generate_pacs008_message(transfer_result):
       <CdtrAcct>
         <Id>
           <Othr>
-            <Id>{INCESTEC_NOSTRO_VAULT['account_number']}</Id>
+            <Id>{INVESTEC_NOSTRO_VAULT['account_number']}</Id>
           </Othr>
         </Id>
       </CdtrAcct>
@@ -575,7 +575,7 @@ def generate_comprehensive_documentation(transfer_result):
         "scheduled_date": TRANSFER_CONFIG['scheduled_date'],
         "execution_timestamp": datetime.now().isoformat(),
         "source_vault": KCSA_SASFIN_VAULT,
-        "destination_vault": INCESTEC_NOSTRO_VAULT,
+        "destination_vault": INVESTEC_NOSTRO_VAULT,
         "transfer_details": TRANSFER_CONFIG,
         "status": transfer_result.get('status'),
         "compliance": {
@@ -611,7 +611,7 @@ def main():
     """Main execution function"""
     print("\n" + "=" * 80)
     print("KORENET PRODUCTION VAULT TRANSFER")
-    print("30 BILLION ZAR: KCSA SASFIN → INCESTEC NOSTRO")
+    print("30 BILLION USD: KCSA SASFIN → INVESTEC NOSTRO")
     print("SCHEDULED: SEPTEMBER 8, 2025")
     print("=" * 80)
     print(f"Execution Time: {datetime.now().isoformat()}Z")
@@ -622,13 +622,13 @@ def main():
         source_vault_id = create_vault_if_not_exists(KCSA_SASFIN_VAULT)
         
         print("\n📍 STEP 2: CREATE/VERIFY DESTINATION VAULT")
-        dest_vault_id = create_vault_if_not_exists(INCESTEC_NOSTRO_VAULT)
+        dest_vault_id = create_vault_if_not_exists(INVESTEC_NOSTRO_VAULT)
         
         print("\n📍 STEP 3: PAIR SOURCE VAULT WITH ACCOUNT")
         source_pairing_id = pair_vault_with_account(source_vault_id, KCSA_SASFIN_VAULT)
         
         print("\n📍 STEP 4: PAIR DESTINATION VAULT WITH ACCOUNT")
-        dest_pairing_id = pair_vault_with_account(dest_vault_id, INCESTEC_NOSTRO_VAULT)
+        dest_pairing_id = pair_vault_with_account(dest_vault_id, INVESTEC_NOSTRO_VAULT)
         
         print("\n📍 STEP 5: SYNC SOURCE VAULT WITH MASTER")
         source_sync_id = sync_vault_with_master(source_vault_id)
@@ -650,7 +650,7 @@ def main():
         print(f"✅ Transfer ID: {transfer_result.get('transfer_id')}")
         print(f"✅ UETR: {transfer_result.get('uetr')}")
         print(f"✅ Status: {transfer_result.get('status')}")
-        print(f"✅ Amount: ZAR {TRANSFER_CONFIG['amount']:,.2f}")
+        print(f"✅ Amount: USD {TRANSFER_CONFIG['amount']:,.2f}")
         print(f"✅ Scheduled Date: {TRANSFER_CONFIG['scheduled_date']}")
         print(f"\n📄 Documentation Generated:")
         print(f"   - MT103: {documentation['mt103']}")
