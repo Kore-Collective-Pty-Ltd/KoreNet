@@ -12,11 +12,12 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddHttpClient();
 
-builder.Services.AddCommonFabricServices(builder.Configuration);
+builder.Services.AddCommonFabric(builder.Configuration);
 
 builder.Services.AddScoped<IISO20022MappingService, ISO20022MappingService>();
 builder.Services.AddScoped<IDualLayerValidatorService, DualLayerValidatorService>();
 builder.Services.AddSingleton<IBridgeRelayService, BridgeRelayService>();
+builder.Services.AddScoped<IISO20022OrchestrationService, ISO20022OrchestrationService>();
 builder.Services.AddHostedService(provider => (BridgeRelayService)provider.GetRequiredService<IBridgeRelayService>());
 
 builder.Services.AddCors(options =>

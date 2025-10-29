@@ -1,11 +1,9 @@
 enabled: true
 replicaCount: 3
-
 image:
   repository: korenetsacr.azurecr.io/korenet/enterprise-orchestration
-  tag: "7.7.7"
+  tag: 7.7.7
   pullPolicy: Always
-
 service:
   type: ClusterIP
   http:
@@ -14,84 +12,86 @@ service:
   grpc:
     port: 50051
     targetPort: 50051
-
 ingress:
   enabled: true
   className: nginx
   annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: GRPC
   hosts:
-    - host: orchestration.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: orchestration.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-    - secretName: korenetcloud
-      hosts:
-        - orchestration.korenet.cloud
-
+  - secretName: korenetcloud
+    hosts:
+    - orchestration.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "enterprise-orchestration.fullname" . }}'
+      port:
+        number: 8080
 env:
-  - name: ASPNETCORE_ENVIRONMENT
-    value: "Production"
-  - name: ORCHESTRATION_LEVEL
-    value: "Military"
-  - name: CATEGORY
-    value: "orchestration"
-  - name: AI_ENABLED
-    value: "true"
-  - name: ML_ENABLED
-    value: "true"
-  - name: NVIDIA_AI_FOUNDRY_ENABLED
-    value: "true"
-  - name: SYMBOLIC_AI_ENABLED
-    value: "true"
-  - name: KOREPULSE_INTEGRATION
-    value: "true"
-  - name: KOREID_INTEGRATION
-    value: "true"
-  - name: KOREROUTER_INTEGRATION
-    value: "true"
-  - name: KOREBRIDGE_INTEGRATION
-    value: "true"
-  - name: ESCROW_INTEGRATION
-    value: "true"
-  - name: SMARTCONTRACTS_INTEGRATION
-    value: "true"
-  - name: KOREPASSPORT_INTEGRATION
-    value: "true"
-  - name: KORENOW_INTEGRATION
-    value: "true"
-  - name: CROSS_MODULE_INTEGRATION
-    value: "true"
-  - name: MILITARY_GRADE_VALIDATION
-    value: "true"
-  - name: QUANTUM_RESISTANT
-    value: "true"
-  - name: SENTINEL_ENABLED
-    value: "true"
-  - name: SNIFFSNIFF_ENABLED
-    value: "true"
-  - name: HUMMINGBIRD_ENABLED
-    value: "true"
-  - name: KOREAI_ENABLED
-    value: "true"
-  - name: DEVINAI_ENABLED
-    value: "true"
-  - name: MICROSOFT_FABRIC_ENABLED
-    value: "true"
-  - name: EVENTGRID_ENABLED
-    value: "true"
-  - name: SIGNALR_ENABLED
-    value: "true"
-  - name: NVIDIA_FOUNDRY_PROJECT
-    value: "nvidia"
-  - name: BLOCKCHAIN_MODE
-    value: "PRODUCTION"
-  - name: BRIDGE_MODE
-    value: "production"
-
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: ORCHESTRATION_LEVEL
+  value: Military
+- name: CATEGORY
+  value: orchestration
+- name: AI_ENABLED
+  value: 'true'
+- name: ML_ENABLED
+  value: 'true'
+- name: NVIDIA_AI_FOUNDRY_ENABLED
+  value: 'true'
+- name: SYMBOLIC_AI_ENABLED
+  value: 'true'
+- name: KOREPULSE_INTEGRATION
+  value: 'true'
+- name: KOREID_INTEGRATION
+  value: 'true'
+- name: KOREROUTER_INTEGRATION
+  value: 'true'
+- name: KOREBRIDGE_INTEGRATION
+  value: 'true'
+- name: ESCROW_INTEGRATION
+  value: 'true'
+- name: SMARTCONTRACTS_INTEGRATION
+  value: 'true'
+- name: KOREPASSPORT_INTEGRATION
+  value: 'true'
+- name: KORENOW_INTEGRATION
+  value: 'true'
+- name: CROSS_MODULE_INTEGRATION
+  value: 'true'
+- name: MILITARY_GRADE_VALIDATION
+  value: 'true'
+- name: QUANTUM_RESISTANT
+  value: 'true'
+- name: SENTINEL_ENABLED
+  value: 'true'
+- name: SNIFFSNIFF_ENABLED
+  value: 'true'
+- name: HUMMINGBIRD_ENABLED
+  value: 'true'
+- name: KOREAI_ENABLED
+  value: 'true'
+- name: DEVINAI_ENABLED
+  value: 'true'
+- name: MICROSOFT_FABRIC_ENABLED
+  value: 'true'
+- name: EVENTGRID_ENABLED
+  value: 'true'
+- name: SIGNALR_ENABLED
+  value: 'true'
+- name: NVIDIA_FOUNDRY_PROJECT
+  value: nvidia
+- name: BLOCKCHAIN_MODE
+  value: PRODUCTION
+- name: BRIDGE_MODE
+  value: production
 resources:
   limits:
     cpu: 2000m
