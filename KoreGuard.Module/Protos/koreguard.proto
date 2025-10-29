@@ -43,11 +43,14 @@ message TransactionAnalysisResponse {
 message AnomalyDetectionRequest {
   string user_id = 1;
   repeated TransactionData transactions = 2;
+  string user_kore_id = 3;
 }
 
 message AnomalyDetectionResponse {
   repeated string anomalies = 1;
   double overall_risk = 2;
+  double overall_risk_score = 3;
+  string recommendation = 4;
 }
 
 message TransactionData {
