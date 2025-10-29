@@ -224,6 +224,30 @@ class EscrowSettlementOrchestrator:
             logger.error(f"❌ LICK signature generation failed: {e}")
             return ""
     
+    def build_lick_headers(self, payload_dict: Dict[str, Any]) -> Dict[str, str]:
+        """Build complete LICK authentication headers"""
+        try:
+            timestamp = int(time.time())
+            body = json.dumps(payload_dict, separators=(',', ':'))
+            signature = self.generate_lick_signature(body, timestamp)
+            
+            headers = {
+                "Authorization": f"Bearer {self.jwt_token}",
+                "Content-Type": "application/json",
+                "x-lick-ts": str(timestamp),
+                "x-lick-sig": signature,
+                "x-sentinel-trace": str(uuid.uuid4()),
+                "idempotency_key": str(uuid.uuid4()),
+                "audit_tags": "escrow_settlement,production"
+            }
+            return headers
+        except Exception as e:
+            logger.error(f"❌ LICK header generation failed: {e}")
+            return {
+                "Authorization": f"Bearer {self.jwt_token}",
+                "Content-Type": "application/json"
+            }
+    
     def execute_pre_execution_checks(self) -> bool:
         """Execute all pre-execution compliance checks"""
         logger.info("=" * 100)
@@ -687,12 +711,6 @@ class EscrowSettlementOrchestrator:
             try:
                 from requests.exceptions import RequestException
                 
-                headers = {
-                    "Authorization": f"Bearer {self.jwt_token}",
-                    "Content-Type": "application/json",
-                    "X-LICK-Signature": self.generate_lick_signature(json.dumps(queue_submission))
-                }
-                
                 treasury_payload = {
                     "submission_id": submission_id,
                     "uetr": self.escrow_data['swift_instruction']['uetr'],
@@ -703,6 +721,8 @@ class EscrowSettlementOrchestrator:
                     "beneficiary_swift": self.settlement_request.beneficiary_swift,
                     "auto_approve": True
                 }
+                
+                headers = self.build_lick_headers(treasury_payload)
                 
                 response = requests.post(
                     f"{TREASURY_ENDPOINT}/treasury/submit",
@@ -768,15 +788,13 @@ class EscrowSettlementOrchestrator:
             try:
                 from requests.exceptions import RequestException
                 
-                headers = {
-                    "Authorization": f"Bearer {self.jwt_token}",
-                    "Content-Type": "application/json",
-                    "X-LICK-Signature": self.generate_lick_signature(uetr)
-                }
+                track_payload = {"uetr": uetr}
+                headers = self.build_lick_headers(track_payload)
                 
-                response = requests.get(
-                    f"{SWIFT_ALLIANCE_ENDPOINT}/swift/track/{uetr}",
+                response = requests.post(
+                    f"{SWIFT_ALLIANCE_ENDPOINT}/swift/track",
                     headers=headers,
+                    json=track_payload,
                     timeout=30
                 )
                 
@@ -1135,6 +1153,8 @@ class EscrowSettlementOrchestrator:
         
         return {
             "status": "SUCCESS",
+            "amount": self.settlement_request.amount,
+            "beneficiary": self.settlement_request.beneficiary_name,
             "escrow_address": self.escrow_data['contract'].escrow_address,
             "contract_hash": self.escrow_data['contract'].contract_hash,
             "treasury_hold_id": self.escrow_data['treasury_hold']['hold_id'],
