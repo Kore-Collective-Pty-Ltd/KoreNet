@@ -279,6 +279,36 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpGet("cards/{cardId}/3ds-phone")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetCard3DSPhone(string cardId)
+        {
+            try
+            {
+                var phoneNumber = await _morrisonHandler.GetCard3DSPhoneAsync(cardId);
+                
+                if (!string.IsNullOrEmpty(phoneNumber))
+                {
+                    return Ok(new
+                    {
+                        cardId,
+                        phoneNumber,
+                        provider = "TymeBank",
+                        module = "Morrison",
+                        retrievedAt = DateTime.UtcNow
+                    });
+                }
+                else
+                {
+                    return NotFound(new { error = "3D Secure phone number not found for this card", cardId, module = "Morrison" });
+                }
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message, module = "Morrison" });
+            }
+        }
+
         [HttpGet("test")]
         [AllowAnonymous]
         public IActionResult TestMorrisonModule()
@@ -287,9 +317,10 @@ namespace KoreNet.API.Controllers
             {
                 module = "Morrison",
                 status = "Active",
-                provider = "Ultra Virtual Cards (Test)",
+                provider = "TymeBank Production",
                 supportedCardTypes = new[] { "kore_black", "ambient_black", "tyme_card", "capitec_debit" },
                 testMode = false,
+                databasePersistence = true,
                 timestamp = DateTime.UtcNow
             });
         }
