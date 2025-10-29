@@ -1,0 +1,18 @@
+{
+  "vault_id": "ABN AMRO-SOVEREIGN-PERPETUAL-20251021180140",
+  "kore_id": "21102501/0fc48acf-c6ae-4713-a935-4ed9ee5e0e66",
+  "new_account": "1761069700",
+  "local_bank_id": "ABN AMRO-REF-20251021-41841184",
+  "files": {
+    "certificate": "ABNAMRO_Sovereign_Perpetual_Vault_Certificate_20251021_180140.pdf",
+    "ledger": "ABNAMRO_Sovereign_Vault_30Day_Ledger_20251021_180140.pdf",
+    "abn_amro_certificate": "ABNAMRO_Issued_Vault_Certificate_20251021_180140.pdf",
+    "sssi": "ABNAMRO_Vault_SSSI_Documentation_20251021_180140.pdf",
+    "sarb_certificate": "ABNAMRO_Vault_SARB_Certificate_20251021_180140.pdf",
+    "treasury_certificate": "ABNAMRO_Vault_Treasury_Certificate_20251021_180140.pdf",
+    "fic_certificate": "ABNAMRO_Vault_FIC_Certificate_20251021_180140.pdf",
+    "acb_certificate": "ABNAMRO_Vault_ACB_Certificate_20251021_180140.pdf",
+    "blockscreen": "ABNAMRO_Sovereign_Vault_Blockscreen_20251021_180140.png",
+    "consolidated": "ABNAMRO_Sovereign_Vault_Complete_Documentation_20251021_180140.pdf"
+  }
+}

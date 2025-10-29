@@ -9,6 +9,8 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.9" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" Aliases="FabricDataProtos" />
+    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj">
+      <Aliases>FabricDataProtos</Aliases>
+    </ProjectReference>
   </ItemGroup>
 </Project>

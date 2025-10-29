@@ -1,5 +1,6 @@
 using KoreID.Module.Services;
 using Common.Fabric;
+using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,15 +17,12 @@ builder.Services.AddSwaggerGen();
 
 // Add module services
 builder.Services.AddScoped<IKoreIDService, KoreIDService>();
-builder.Services.AddScoped<IUniversalOrchestratorService, UniversalOrchestratorService>();
-builder.Services.AddHttpClient();
 
-// Add OpenTelemetry (temporarily disabled due to build issues)
-// builder.Services.AddOpenTelemetry()
-//     .WithTracing(tracing => tracing
-//         .AddAspNetCoreInstrumentation()
-//         .AddHttpClientInstrumentation()
-//         .AddOtlpExporter());
+// Add OpenTelemetry
+builder.Services.AddOpenTelemetry()
+    .WithTracing(tracing => tracing
+        .AddAspNetCoreInstrumentation()
+        .AddOtlpExporter());
 
 
 // Military-Grade Security
@@ -43,7 +41,8 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
+app.MapGrpcService<KoreIDGrpcService>();
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreID", version = "7.7.7", features = new[] { "UniversalOrchestrator", "AI/ML", "CrossModule", "MilitaryGrade" } }));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreID", version = "7.7.7" }));
 
 app.Run();

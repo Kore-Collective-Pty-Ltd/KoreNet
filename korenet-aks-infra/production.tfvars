@@ -6,42 +6,19 @@ resource_group_name = "korenetprod"
 aks_name      = "akskoreneet"
 dns_zone_name = "korenet.cloud"
 
-# Leave empty to allow all IPs (not recommended for production)
-# Add specific IP ranges for production security
-admin_authorized_ip_ranges = []
+# API server authorized IP ranges (production security)
+admin_authorized_ip_ranges = [
+  "52.183.72.253/32",   # Devin automation
+  "105.184.108.119/32"  # Bryan
+]
 
-network_address_space     = ["10.10.0.0/16"]
-aks_subnet_address_prefix = ["10.10.1.0/24"]
+# Network configuration matching production
+network_address_space     = ["10.224.0.0/12"]
+aks_subnet_address_prefix = ["10.224.0.0/16"]
 
-aks_sku_tier = "Standard"
+# Premium SKU for production SLA
+aks_sku_tier = "Premium"
 
-node_pools = {
-  systempool = {
-    vm_size    = "Standard_D4s_v3"
-    node_count = 3
-    zones      = ["1", "2", "3"]
-    labels     = { "role" = "system" }
-    taints     = []
-  }
-  core = {
-    vm_size    = "Standard_E8s_v3"
-    node_count = 5
-    zones      = ["1", "2", "3"]
-    labels     = { "role" = "core" }
-    taints     = []
-  }
-  validators = {
-    vm_size    = "Standard_E16s_v3"
-    node_count = 7
-    zones      = ["1", "2", "3"]
-    labels     = { "role" = "validator" }
-    taints     = []
-  }
-  signers = {
-    vm_size    = "Standard_D2s_v3"
-    node_count = 2
-    zones      = ["1", "2", "3"]
-    labels     = { "role" = "signer" }
-    taints     = ["signer=true:NoSchedule"]
-  }
-}
+# Node pools configuration - uses defaults from variables.tf
+# All 12 node pools with 80+ nodes total will be created
+# See variables.tf for complete node pool configuration

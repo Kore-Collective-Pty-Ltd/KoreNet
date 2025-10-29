@@ -420,4 +420,30 @@ public class VaultController : ControllerBase
         }
     }
 
+    [HttpGet("proof-of-reserves")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetProofOfReserves()
+    {
+        try
+        {
+            var filePath = Path.Combine(Directory.GetCurrentDirectory(), "comprehensive_vault_proof_of_reserves.json");
+            
+            if (!System.IO.File.Exists(filePath))
+            {
+                _logger.LogWarning("Proof of reserves file not found at {FilePath}", filePath);
+                return NotFound(new { error = "Proof of reserves data not available" });
+            }
+
+            var jsonData = await System.IO.File.ReadAllTextAsync(filePath);
+            var data = JsonSerializer.Deserialize<JsonElement>(jsonData);
+            
+            return Ok(data);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving proof of reserves");
+            return StatusCode(500, new { error = "Internal server error" });
+        }
+    }
+
 }
