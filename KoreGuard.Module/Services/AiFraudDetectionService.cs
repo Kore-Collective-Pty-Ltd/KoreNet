@@ -124,7 +124,8 @@ namespace KoreGuard.Module.Services
             try
             {
                 var newModelVersion = Guid.NewGuid().ToString();
-                var accuracyImprovement = await RetrainModelAsync(request.ModelType, request.TrainingData.ToList());
+                var trainingDataModels = request.TrainingData.Select(td => new Models.TrainingData()).ToList();
+                var accuracyImprovement = await RetrainModelAsync(request.ModelType, trainingDataModels);
 
                 var response = new UpdateModelResponse
                 {
@@ -299,7 +300,7 @@ namespace KoreGuard.Module.Services
                         AnomalyType = "AMOUNT_OUTLIER",
                         Description = $"Transaction amount {transaction.Amount:C} significantly deviates from user's typical pattern",
                         Confidence = 0.85,
-                        Severity = "MEDIUM",
+                        Severity = 0.85,
                         Evidence = { $"Amount: {transaction.Amount:C}", $"User Average: {avgAmount:C}", $"Standard Deviation: {stdDev:C}" }
                     });
                 }
