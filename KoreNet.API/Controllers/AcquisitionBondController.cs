@@ -292,10 +292,16 @@ namespace KoreNet.API.Controllers
 
         private async Task<byte[]> GenerateComprehensiveDocumentationAsync(AcquisitionSuretyBond bond)
         {
-
-            await Task.CompletedTask;
-            
-            return Array.Empty<byte>();
+            try
+            {
+                var acquisitionBondPdfService = HttpContext.RequestServices.GetRequiredService<IAcquisitionBondPdfService>();
+                return await acquisitionBondPdfService.GenerateComprehensiveKipReportPackAsync(bond);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate comprehensive documentation for bond {BondId}", bond.BondId);
+                return Array.Empty<byte>();
+            }
         }
     }
 
