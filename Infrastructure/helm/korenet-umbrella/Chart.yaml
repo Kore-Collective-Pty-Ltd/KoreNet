@@ -112,6 +112,10 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/lick"
     condition: lick.enabled
+  - name: licksovereign
+    version: 7.7.7
+    repository: "file://./charts/licksovereign"
+    condition: licksovereign.enabled
   - name: stablecoin
     version: 7.7.7
     repository: "file://./charts/stablecoin"
