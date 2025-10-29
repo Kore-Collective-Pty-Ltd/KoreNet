@@ -7,6 +7,8 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Compliance;
 using Common.Fabric.Security;
+
+using Common.Fabric.Extensions;
 using Common.Fabric.Models;
 
 namespace Common.Fabric.Services
@@ -381,50 +383,54 @@ namespace Common.Fabric.Services
             GlobalPaymentRequest request, 
             CancellationToken ct)
         {
-            var baselCompliance = await _complianceEngine.ValidateBaselIIIComplianceAsync(
-                new BaselComplianceRequest 
-                { 
-                    InstitutionId = "KORENET",
-                    AssetPortfolio = new AssetPortfolio(),
-                    CapitalStructure = new CapitalStructure(),
-                    LiquidityData = new LiquidityData(),
-                    ExposureData = new ExposureData()
-                }, 
-                ct);
+            var baselRequest = new Common.Fabric.Compliance.BaselComplianceRequest
+            {
+                InstitutionId = request.SourceAccount,
+                AssetPortfolio = new Common.Fabric.Compliance.AssetPortfolio(),
+                CapitalStructure = new Common.Fabric.Compliance.CapitalStructure(),
+                LiquidityData = new Common.Fabric.Compliance.LiquidityData(),
+                ExposureData = new Common.Fabric.Compliance.ExposureData()
+            };
+            var baselCompliance = await _complianceEngine.ValidateBaselIIIComplianceAsync(baselRequest, ct);
 
-            var fatfCompliance = await _complianceEngine.ValidateFATFTravelRuleAsync(
-                new FatfTravelRuleRequest 
-                { 
-                    TransactionId = request.PaymentId ?? Guid.NewGuid().ToString(),
-                    TransactionAmount = request.Amount,
-                    Currency = request.Currency,
-                    BeneficiaryInfo = new BeneficiaryInfo { AccountNumber = request.DestinationAccount },
-                    OriginatorInfo = new OriginatorInfo { AccountNumber = request.SourceAccount },
-                    EncryptedData = new EncryptedData()
-                },
-                ct);
+            var fatfRequest = new Common.Fabric.Compliance.FatfTravelRuleRequest
+            {
+                TransactionId = paymentId,
+                TransactionAmount = request.Amount,
+                Currency = request.Currency,
+                BeneficiaryInfo = new Common.Fabric.Compliance.BeneficiaryInfo(),
+                OriginatorInfo = new Common.Fabric.Compliance.OriginatorInfo(),
+                EncryptedData = new Common.Fabric.Compliance.EncryptedData()
+            };
+            var fatfCompliance = await _complianceEngine.ValidateFATFTravelRuleAsync(fatfRequest, ct);
 
-            var ofacCompliance = await _complianceEngine.ValidateOFACSanctionsAsync(
-                new OfacSanctionsRequest 
-                { 
-                    RequestId = Guid.NewGuid().ToString(),
-                    Entities = new List<EntityInfo> 
-                    { 
-                        new EntityInfo { Name = request.SourceAccount },
-                        new EntityInfo { Name = request.DestinationAccount }
-                    },
-                    FuzzyMatchThreshold = 0.8
-                },
-                ct);
+            var ofacRequest = new Common.Fabric.Compliance.OfacSanctionsRequest
+            {
+                RequestId = paymentId,
+                Entities = new List<Common.Fabric.Compliance.EntityInfo>(),
+                FuzzyMatchThreshold = 0.8
+            };
+            var ofacCompliance = await _complianceEngine.ValidateOFACSanctionsAsync(ofacRequest, ct);
 
             var allCompliant = baselCompliance.IsCompliant && 
                               fatfCompliance.IsCompliant && 
                               ofacCompliance.IsCompliant;
 
             var issues = new List<string>();
-            if (!baselCompliance.IsCompliant) issues.Add($"Basel III compliance failed: {baselCompliance.ComplianceLevel}");
-            if (!fatfCompliance.IsCompliant) issues.Add($"FATF compliance failed: Score {fatfCompliance.ComplianceScore}");
-            if (!ofacCompliance.IsCompliant) issues.Add($"OFAC compliance failed: {ofacCompliance.BlockedEntities} blocked entities");
+
+            if (!baselCompliance.IsCompliant)
+            {
+                issues.Add($"Basel III compliance failed: {baselCompliance.ComplianceLevel}");
+            }
+            if (!fatfCompliance.IsCompliant)
+            {
+                issues.Add($"FATF Travel Rule compliance failed: Score {fatfCompliance.ComplianceScore}");
+            }
+            if (!ofacCompliance.IsCompliant)
+            {
+                issues.Add($"OFAC sanctions screening failed: {ofacCompliance.BlockedEntities} blocked entities");
+            }
+
 
             return new ComplianceValidationResult
             {
@@ -588,12 +594,5 @@ namespace Common.Fabric.Services
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public List<string> AuthorizedSigners { get; set; } = new();
-    }
-
-    public class ComplianceValidationResult
-    {
-        public bool IsCompliant { get; set; }
-        public string ProofHash { get; set; } = string.Empty;
-        public List<string> Issues { get; set; } = new();
     }
 }
