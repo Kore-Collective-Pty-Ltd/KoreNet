@@ -26,6 +26,7 @@ namespace KoreNet.API.Services
     {
         private readonly ILloydsInsuranceService _lloydsInsuranceService;
         private readonly ILickKeyService _lickKeyService;
+        private readonly ILickSigner _lickSigner;
         private readonly IRegulatoryComplianceService _complianceService;
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
@@ -39,6 +40,7 @@ namespace KoreNet.API.Services
         public AcquisitionSuretyBondService(
             ILloydsInsuranceService lloydsInsuranceService,
             ILickKeyService lickKeyService,
+            ILickSigner lickSigner,
             IRegulatoryComplianceService complianceService,
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
@@ -48,6 +50,7 @@ namespace KoreNet.API.Services
         {
             _lloydsInsuranceService = lloydsInsuranceService;
             _lickKeyService = lickKeyService;
+            _lickSigner = lickSigner;
             _complianceService = complianceService;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
@@ -167,8 +170,9 @@ namespace KoreNet.API.Services
                 if (request.EnableLickSignatureValidation)
                 {
                     var bondData = JsonSerializer.Serialize(new { bondId, vaultId, request.BondAmount, request.Currency });
-                    lickSignature = "LICK-SIGNATURE-PLACEHOLDER"; // LICK signature for bond authentication
-                    _logger.LogInformation("LICK signature generated for bond authentication");
+                    var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    lickSignature = _lickSigner.Sign(bondData, timestamp);
+                    _logger.LogInformation("LICK signature generated for bond authentication: {Signature}", lickSignature);
                 }
 
                 var koreChainAnchorHash = string.Empty;
