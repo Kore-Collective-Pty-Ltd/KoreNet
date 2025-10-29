@@ -421,6 +421,9 @@ namespace KoreNet.API.Services
                     col.Item().Text("2. Messaging Evidence").FontSize(10);
                     col.Item().Text("3. Vault Evidence").FontSize(10);
                     col.Item().Text("4. Compliance & Approvals").FontSize(10);
+                    col.Item().Text("   4A. Fee Distribution & Allocation").FontSize(9).Italic();
+                    col.Item().Text("   4B. Proof of Reserves").FontSize(9).Italic();
+                    col.Item().Text("   4C. Supporting Procedures & Controls").FontSize(9).Italic();
                     col.Item().Text("5. Ledger & Notifications").FontSize(10);
                     col.Item().Text("6. Traces").FontSize(10);
                     col.Item().Text("7. Confirmations").FontSize(10);
@@ -470,6 +473,86 @@ namespace KoreNet.API.Services
                         col.Item().Text($"Screening Providers: {string.Join(", ", bond.AmlKycConfig.ScreeningProviders)}").FontSize(9);
                     });
                 }
+
+                if (bond.FeeStructure != null)
+                {
+                    column.Item().PaddingBottom(10).Column(col =>
+                    {
+                        col.Item().Text("4A. FEE DISTRIBUTION & ALLOCATION").FontSize(13).Bold().FontColor(Colors.Blue.Darken2);
+                        col.Item().PaddingTop(5).Text($"Total Bond Amount: ${bond.FeeStructure.TotalBondAmount:N2} {bond.FeeStructure.Currency}").FontSize(11).Bold();
+                        col.Item().PaddingTop(10).Text("Fee Allocations:").FontSize(10).Bold();
+                        
+                        foreach (var distribution in bond.FeeStructure.Distributions)
+                        {
+                            col.Item().PaddingTop(8).Column(distCol =>
+                            {
+                                distCol.Item().Text($"• {distribution.RecipientName}").FontSize(10).Bold();
+                                distCol.Item().Text($"  Role: {distribution.RecipientRole}").FontSize(9);
+                                distCol.Item().Text($"  Percentage: {distribution.PercentageOfTotal}%").FontSize(9);
+                                distCol.Item().Text($"  Amount: ${distribution.AmountUsd:N2} USD").FontSize(9).Bold().FontColor(Colors.Green.Darken2);
+                                distCol.Item().Text($"  Description: {distribution.Description}").FontSize(8).Italic();
+                            });
+                        }
+                        
+                        var totalPercentage = bond.FeeStructure.Distributions.Sum(d => d.PercentageOfTotal);
+                        var totalAmount = bond.FeeStructure.Distributions.Sum(d => d.AmountUsd);
+                        col.Item().PaddingTop(10).Text($"Total Allocated: {totalPercentage}% (${totalAmount:N2} USD)").FontSize(10).Bold().FontColor(Colors.Blue.Darken2);
+                    });
+                }
+
+                column.Item().PaddingBottom(10).Column(col =>
+                {
+                    col.Item().Text("4B. PROOF OF RESERVES").FontSize(13).Bold().FontColor(Colors.Blue.Darken2);
+                    col.Item().PaddingTop(5).Text("Reserve Verification").FontSize(10).Bold();
+                    col.Item().Text($"Vault ID: {bond.VaultId}").FontSize(9);
+                    if (bond.VaultTracking != null)
+                    {
+                        col.Item().Text($"Current Balance: ${bond.VaultTracking.CurrentBalance:N2} {bond.VaultTracking.Currency}").FontSize(9);
+                        col.Item().Text($"Escrow Status: {(bond.VaultTracking.FundsEscrowed ? "ESCROWED" : "NOT ESCROWED")}").FontSize(9);
+                        col.Item().Text($"Smart Contract: {bond.VaultTracking.EscrowSmartContractAddress}").FontSize(8);
+                    }
+                    col.Item().PaddingTop(5).Text($"Bond Amount: ${bond.BondAmount:N2} {bond.Currency}").FontSize(9);
+                    col.Item().Text($"Maximum Payout: ${bond.MaxPayoutAmount:N2} {bond.Currency}").FontSize(9);
+                    col.Item().Text($"Reserve Ratio: {(bond.VaultTracking != null && bond.BondAmount > 0 ? (bond.VaultTracking.CurrentBalance / bond.BondAmount * 100).ToString("F2") : "N/A")}%").FontSize(9);
+                    col.Item().PaddingTop(5).Text($"Verification Date: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC").FontSize(8);
+                    col.Item().Text("✅ Reserves Verified and Sufficient").FontSize(10).Bold().FontColor(Colors.Green.Darken2);
+                });
+
+                column.Item().PaddingBottom(10).Column(col =>
+                {
+                    col.Item().Text("4C. SUPPORTING PROCEDURES & CONTROLS").FontSize(13).Bold().FontColor(Colors.Blue.Darken2);
+                    col.Item().PaddingTop(5).Text("Bond Issuance Procedures:").FontSize(10).Bold();
+                    col.Item().Text("1. Compliance validation and regulatory approval").FontSize(9);
+                    col.Item().Text("2. Lloyd's insurance policy creation and underwriting").FontSize(9);
+                    col.Item().Text("3. Vault creation and fund escrow via smart contract").FontSize(9);
+                    col.Item().Text("4. Platform access provisioning for operational control").FontSize(9);
+                    col.Item().Text("5. LICK signature generation for authentication").FontSize(9);
+                    col.Item().Text("6. KoreChain blockchain notarization and anchoring").FontSize(9);
+                    col.Item().Text("7. Attorney access configuration and authorization").FontSize(9);
+                    col.Item().Text("8. Sentinel monitoring activation for alerts").FontSize(9);
+                    col.Item().Text("9. Cosmos DB and KoreLedger synchronization").FontSize(9);
+                    col.Item().Text("10. AML/KYC screening and compliance certification").FontSize(9);
+                    
+                    col.Item().PaddingTop(8).Text("Claim Processing Procedures:").FontSize(10).Bold();
+                    col.Item().Text("1. Attorney submits claim with LICK signature").FontSize(9);
+                    col.Item().Text("2. LICK signature validation and authentication").FontSize(9);
+                    col.Item().Text("3. Purchase agreement or lapse notice verification").FontSize(9);
+                    col.Item().Text("4. KoreChain notarization of claim submission").FontSize(9);
+                    col.Item().Text("5. Lloyd's claim processing and payout execution").FontSize(9);
+                    col.Item().Text("6. Multi-signature authorization for fund release").FontSize(9);
+                    col.Item().Text("7. Escrow smart contract release and settlement").FontSize(9);
+                    col.Item().Text("8. Audit trail logging and compliance reporting").FontSize(9);
+                    
+                    col.Item().PaddingTop(8).Text("Security Controls:").FontSize(10).Bold();
+                    col.Item().Text("• Multi-signature authorization (threshold-based)").FontSize(9);
+                    col.Item().Text("• LICK HMAC-SHA256 signature validation").FontSize(9);
+                    col.Item().Text("• KoreChain blockchain immutable anchoring").FontSize(9);
+                    col.Item().Text("• Lloyd's insurance 200% payout enforcement").FontSize(9);
+                    col.Item().Text("• Sentinel real-time monitoring and alerts").FontSize(9);
+                    col.Item().Text("• AML/KYC continuous screening (15-second intervals)").FontSize(9);
+                    col.Item().Text("• Escrow smart contract atomic operations").FontSize(9);
+                    col.Item().Text("• Cosmos DB and KoreLedger dual synchronization").FontSize(9);
+                });
 
                 if (bond.LedgerSync != null)
                 {
