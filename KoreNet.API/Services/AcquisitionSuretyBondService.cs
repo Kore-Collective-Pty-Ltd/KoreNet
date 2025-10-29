@@ -212,6 +212,7 @@ namespace KoreNet.API.Services
                     AuthorizedAttorneys = authorizedAttorneys,
                     KoreChainAnchorHash = koreChainAnchorHash,
                     LickSignature = lickSignature,
+                    FeeStructure = BondFeeStructure.CreateDefault(request.BondAmount),
                     Claims = new List<BondClaim>()
                 };
 

@@ -59,6 +59,7 @@ namespace KoreNet.API.Models
         public CosmosDbMirror? CosmosDbConfig { get; set; }
         public KoreLedgerSync? LedgerSync { get; set; }
         public KoreIdAmlKyc? AmlKycConfig { get; set; }
+        public BondFeeStructure? FeeStructure { get; set; }
     }
 
     public class PlatformAccessProvisioning
@@ -256,5 +257,75 @@ namespace KoreNet.API.Models
         public string LloydsClaimReference { get; set; } = string.Empty;
         public DateTime EstimatedPayoutDate { get; set; }
         public string PayoutInstructions { get; set; } = string.Empty;
+    }
+
+    public class FeeDistribution
+    {
+        public string RecipientName { get; set; } = string.Empty;
+        public string RecipientRole { get; set; } = string.Empty;
+        public decimal PercentageOfTotal { get; set; }
+        public decimal AmountUsd { get; set; }
+        public string Description { get; set; } = string.Empty;
+    }
+
+    public class BondFeeStructure
+    {
+        public List<FeeDistribution> Distributions { get; set; } = new List<FeeDistribution>();
+        public decimal TotalBondAmount { get; set; }
+        public string Currency { get; set; } = "USD";
+        
+        public static BondFeeStructure CreateDefault(decimal bondAmount)
+        {
+            var structure = new BondFeeStructure
+            {
+                TotalBondAmount = bondAmount,
+                Currency = "USD",
+                Distributions = new List<FeeDistribution>
+                {
+                    new FeeDistribution
+                    {
+                        RecipientName = "Kore Collective Attorney",
+                        RecipientRole = "Legal Counsel - Kore Collective",
+                        PercentageOfTotal = 7.5m,
+                        AmountUsd = bondAmount * 0.075m,
+                        Description = "Legal representation and counsel for Kore Collective"
+                    },
+                    new FeeDistribution
+                    {
+                        RecipientName = "KoreChain Attorney",
+                        RecipientRole = "Legal Counsel - KoreChain",
+                        PercentageOfTotal = 7.5m,
+                        AmountUsd = bondAmount * 0.075m,
+                        Description = "Legal representation and counsel for KoreChain"
+                    },
+                    new FeeDistribution
+                    {
+                        RecipientName = "Kore Collective (Pty) Ltd",
+                        RecipientRole = "Acquiring Entity",
+                        PercentageOfTotal = 5.0m,
+                        AmountUsd = bondAmount * 0.05m,
+                        Description = "Acquisition facilitation and operational oversight"
+                    },
+                    new FeeDistribution
+                    {
+                        RecipientName = "Equity Holdings Limited",
+                        RecipientRole = "Adjudicators",
+                        PercentageOfTotal = 5.0m,
+                        AmountUsd = bondAmount * 0.05m,
+                        Description = "Independent adjudication and dispute resolution"
+                    },
+                    new FeeDistribution
+                    {
+                        RecipientName = "Seller Operating Capital",
+                        RecipientRole = "Seller",
+                        PercentageOfTotal = 15.0m,
+                        AmountUsd = bondAmount * 0.15m,
+                        Description = "Operating capital allocation to seller"
+                    }
+                }
+            };
+            
+            return structure;
+        }
     }
 }
