@@ -65,7 +65,8 @@ namespace LICKSovereign.Module.Services
                     var certificate = await operation.WaitForCompletionAsync();
 
                     certificateInfo.Thumbprint = BitConverter.ToString(certificate.Value.Properties.X509Thumbprint ?? Array.Empty<byte>()).Replace("-", "");
-                    certificateInfo.DaysUntilExpiry = (certificate.Value.Properties.ExpiresOn - DateTimeOffset.UtcNow).Days;
+                    var timeUntilExpiry = certificate.Value.Properties.ExpiresOn - DateTimeOffset.UtcNow;
+                    certificateInfo.DaysUntilExpiry = timeUntilExpiry.HasValue ? (int)timeUntilExpiry.Value.TotalDays : 365;
 
                     _logger.LogInformation("Certificate issued successfully: {CertificateId}", certificateInfo.CertificateId);
                 }
