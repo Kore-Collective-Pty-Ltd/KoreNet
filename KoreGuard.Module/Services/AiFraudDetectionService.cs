@@ -6,8 +6,6 @@ using Microsoft.ML;
 using Microsoft.ML.Data;
 using KoreGuard.Module.Protos;
 using KoreGuard.Module.Models;
-using Microsoft.ML;
-using Microsoft.ML.Data;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
@@ -282,7 +280,7 @@ namespace KoreGuard.Module.Services
             return "APPROVE - Low risk transaction";
         }
 
-        private async Task<List<AnomalyAlert>> DetectTransactionAnomaliesAsync(List<TransactionData> transactions, string userId)
+        private async Task<List<AnomalyAlert>> DetectTransactionAnomaliesAsync(List<Models.TransactionData> transactions, string userId)
         {
             await Task.Delay(1);
 
