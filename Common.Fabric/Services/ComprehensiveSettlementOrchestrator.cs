@@ -284,7 +284,7 @@ namespace Common.Fabric.Services
 
                 var reconciliationSuccess = await _reconciliationService.ReconcileAsync(dealId, 0m, "USD");
 
-                var reconciliation = new ReconciliationResult { IsReconciled = reconciliationSuccess }
+                var reconciliationResult = new ReconciliationResult { IsReconciled = reconciliationSuccess };
 
                 var resyncHash = GenerateResyncHash(dealId, reconciliationResult);
                 await AnchorToULLAsync(dealId, resyncHash, ct);
