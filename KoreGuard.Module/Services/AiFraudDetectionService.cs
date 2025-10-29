@@ -15,10 +15,10 @@ namespace KoreGuard.Module.Services
 {
     public interface IAiFraudDetectionService
     {
-        Task<TransactionAnalysisResponse> AnalyzeTransactionAsync(TransactionAnalysisRequest request);
-        Task<AnomalyDetectionResponse> DetectAnomaliesAsync(AnomalyDetectionRequest request);
-        Task<UpdateModelResponse> UpdateFraudModelAsync(UpdateModelRequest request);
-        Task<ThreatIntelligenceResponse> GetThreatIntelligenceAsync(ThreatIntelligenceRequest request);
+        Task<Protos.TransactionAnalysisResponse> AnalyzeTransactionAsync(Protos.TransactionAnalysisRequest request);
+        Task<Protos.AnomalyDetectionResponse> DetectAnomaliesAsync(Protos.AnomalyDetectionRequest request);
+        Task<Protos.UpdateModelResponse> UpdateFraudModelAsync(Protos.UpdateModelRequest request);
+        Task<Protos.ThreatIntelligenceResponse> GetThreatIntelligenceAsync(Protos.ThreatIntelligenceRequest request);
     }
 
     public class AiFraudDetectionService : IAiFraudDetectionService
@@ -43,7 +43,7 @@ namespace KoreGuard.Module.Services
             Task.Run(InitializeModelsAsync);
         }
 
-        public async Task<TransactionAnalysisResponse> AnalyzeTransactionAsync(TransactionAnalysisRequest request)
+        public async Task<Protos.TransactionAnalysisResponse> AnalyzeTransactionAsync(Protos.TransactionAnalysisRequest request)
         {
             await _auditTrail.LogAsync("FraudAnalysisStarted", new 
             { 
@@ -160,7 +160,7 @@ namespace KoreGuard.Module.Services
             }
         }
 
-        public async Task<ThreatIntelligenceResponse> GetThreatIntelligenceAsync(ThreatIntelligenceRequest request)
+        public async Task<Protos.ThreatIntelligenceResponse> GetThreatIntelligenceAsync(Protos.ThreatIntelligenceRequest request)
         {
             await _auditTrail.LogAsync("ThreatIntelligenceQuery", new 
             { 
@@ -184,7 +184,7 @@ namespace KoreGuard.Module.Services
             return response;
         }
 
-        private async Task<double> CalculateFraudScoreAsync(TransactionAnalysisRequest request)
+        private async Task<double> CalculateFraudScoreAsync(Protos.TransactionAnalysisRequest request)
         {
             var features = new TransactionFeatures
             {
@@ -232,7 +232,7 @@ namespace KoreGuard.Module.Services
             };
         }
 
-        private async Task<List<string>> AnalyzeTransactionPatternsAsync(TransactionAnalysisRequest request)
+        private async Task<List<string>> AnalyzeTransactionPatternsAsync(Protos.TransactionAnalysisRequest request)
         {
             await Task.Delay(1);
 
@@ -251,7 +251,7 @@ namespace KoreGuard.Module.Services
             return patterns;
         }
 
-        private async Task<List<string>> IdentifyRiskFactorsAsync(TransactionAnalysisRequest request)
+        private async Task<List<string>> IdentifyRiskFactorsAsync(Protos.TransactionAnalysisRequest request)
         {
             await Task.Delay(1);
 
@@ -329,7 +329,7 @@ namespace KoreGuard.Module.Services
             return "NORMAL_ACTIVITY - No significant anomalies";
         }
 
-        private async Task<List<ThreatIndicator>> AnalyzeThreatIndicatorsAsync(ThreatIntelligenceRequest request)
+        private async Task<List<Models.ThreatIndicator>> AnalyzeThreatIndicatorsAsync(Protos.ThreatIntelligenceRequest request)
         {
             await Task.Delay(1);
 
