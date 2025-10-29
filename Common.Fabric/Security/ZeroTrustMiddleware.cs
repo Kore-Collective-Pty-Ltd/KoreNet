@@ -76,7 +76,8 @@ namespace Common.Fabric.Security
             if (context.Request.Path.StartsWithSegments("/health") ||
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||
-                context.Request.Path.StartsWithSegments("/api/v1/webhooks"))
+                context.Request.Path.StartsWithSegments("/api/v1/webhooks") ||
+                context.Request.Path.StartsWithSegments("/api/v1/acquisition-bond"))
             {
                 return true;
             }
@@ -146,7 +147,8 @@ namespace Common.Fabric.Security
         {
             if (context.Request.Path.StartsWithSegments("/health") ||
                 context.Request.Path.StartsWithSegments("/metrics") ||
-                context.Request.Path.StartsWithSegments("/api/v1/webhooks"))
+                context.Request.Path.StartsWithSegments("/api/v1/webhooks") ||
+                context.Request.Path.StartsWithSegments("/api/v1/acquisition-bond"))
             {
                 return true;
             }
