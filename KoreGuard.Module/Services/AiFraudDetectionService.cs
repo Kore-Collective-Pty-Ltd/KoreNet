@@ -89,7 +89,14 @@ namespace KoreGuard.Module.Services
                 detectionWindow = request.DetectionWindow
             });
 
-            var anomalies = await DetectTransactionAnomaliesAsync(request.RecentTransactions.ToList(), request.UserKoreId);
+            var recentTransactionsModels = request.RecentTransactions.Select(t => new Models.TransactionData
+            {
+                Id = t.Id,
+                Amount = t.Amount,
+                Currency = t.Currency,
+                Timestamp = DateTimeOffset.FromUnixTimeSeconds(t.Timestamp).DateTime
+            }).ToList();
+            var anomalies = await DetectTransactionAnomaliesAsync(recentTransactionsModels, request.UserKoreId);
             var overallRiskScore = CalculateOverallRiskScore(anomalies);
             var recommendation = GenerateAnomalyRecommendation(anomalies, overallRiskScore);
 
