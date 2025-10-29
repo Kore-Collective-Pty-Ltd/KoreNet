@@ -13,7 +13,7 @@ WORKDIR "/src/Morrison.Module"
 RUN dotnet build "Morrison.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "Morrison.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "Morrison.Module.csproj" -c Release -o /app/publish /p:PublishSingleFile=false /p:SelfContained=false
 
 FROM base AS final
 WORKDIR /app
