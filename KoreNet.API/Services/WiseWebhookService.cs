@@ -29,6 +29,20 @@ namespace KoreNet.API.Services
         {
             try
             {
+                var disableSignatureValidation = _configuration.GetValue<bool>("Wise:DisableSignatureValidation", false);
+                
+                if (disableSignatureValidation)
+                {
+                    _logger.LogWarning("Wise webhook signature validation is DISABLED by configuration - accepting all requests without verification");
+                    await _auditTrail.LogAsync("WiseWebhookSignatureValidationDisabled", new
+                    {
+                        timestamp = DateTime.UtcNow,
+                        clientIp = "unknown", // Will be populated by controller if needed
+                        warning = "Signature validation disabled - security risk"
+                    });
+                    return true;
+                }
+
                 var webhookSecret = _configuration["Wise:WebhookSecret"] 
                                  ?? Environment.GetEnvironmentVariable("WISE_WEBHOOK_SECRET");
 
