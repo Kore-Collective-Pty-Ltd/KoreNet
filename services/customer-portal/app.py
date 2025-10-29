@@ -662,8 +662,312 @@ HOME_TEMPLATE = """
 </html>
 """
 
-# PAYMENTS_TEMPLATE - Comprehensive payment creation page
-PAYMENTS_TEMPLATE = """<!DOCTYPE html><html><head><title>KoreNet Payments</title></head><body><h1>Payments</h1></body></html>"""
+# PAYMENTS_TEMPLATE - Comprehensive payment creation page with Bank/Bonds/Cards/Crypto tabs
+PAYMENTS_TEMPLATE = """
+<!DOCTYPE html>
+<html>
+<head>
+    <title>KoreNet Payments</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { text-align: center; color: white; margin-bottom: 30px; padding: 20px; background: rgba(255, 255, 255, 0.1); border-radius: 15px; backdrop-filter: blur(10px); }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .nav { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; }
+        .nav a { padding: 10px 20px; background: rgba(255,255,255,0.2); color: white; text-decoration: none; border-radius: 8px; }
+        .nav a:hover { background: rgba(255,255,255,0.3); }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab { padding: 15px 30px; background: rgba(255,255,255,0.2); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1em; }
+        .tab.active { background: white; color: #667eea; }
+        .tab-content { display: none; background: white; border-radius: 15px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .tab-content.active { display: block; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #333; font-weight: 600; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1em; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #667eea; }
+        .submit-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; font-size: 1.1em; font-weight: bold; cursor: pointer; }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4); }
+        .result { margin-top: 20px; padding: 15px; border-radius: 8px; display: none; }
+        .result.success { background: #d4edda; border: 2px solid #28a745; color: #155724; }
+        .result.error { background: #f8d7da; border: 2px solid #dc3545; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💳 KoreNet Payments</h1>
+            <p>Create and manage payments across all asset types</p>
+        </div>
+        
+        <div class="nav">
+            <a href="/">Settlements</a>
+            <a href="/payments">Payments</a>
+            <a href="/proof-of-reserves">Proof of Reserves</a>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('bank')">🏦 Bank Transfer</button>
+            <button class="tab" onclick="switchTab('bonds')">📜 Bonds</button>
+            <button class="tab" onclick="switchTab('cards')">💳 Cards</button>
+            <button class="tab" onclick="switchTab('crypto')">₿ Crypto</button>
+        </div>
+        
+        <!-- Bank Transfer Tab -->
+        <div id="bank-tab" class="tab-content active">
+            <h2>Bank Transfer (SWIFT/SEPA/ACH)</h2>
+            <form id="bank-form" onsubmit="submitBankPayment(event)">
+                <div class="form-group">
+                    <label>Beneficiary Name</label>
+                    <input type="text" id="bank-beneficiary" required placeholder="Enter beneficiary name">
+                </div>
+                <div class="form-group">
+                    <label>Account Number / IBAN</label>
+                    <input type="text" id="bank-account" required placeholder="Enter account number or IBAN">
+                </div>
+                <div class="form-group">
+                    <label>SWIFT/BIC Code</label>
+                    <input type="text" id="bank-swift" required placeholder="Enter SWIFT/BIC code">
+                </div>
+                <div class="form-group">
+                    <label>Bank Name</label>
+                    <input type="text" id="bank-name" required placeholder="Enter bank name">
+                </div>
+                <div class="form-group">
+                    <label>Currency</label>
+                    <select id="bank-currency" required>
+                        <option value="USD">USD - US Dollar</option>
+                        <option value="EUR">EUR - Euro</option>
+                        <option value="GBP">GBP - British Pound</option>
+                        <option value="ZAR">ZAR - South African Rand</option>
+                        <option value="AED">AED - UAE Dirham</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" id="bank-amount" required placeholder="Enter amount" step="0.01">
+                </div>
+                <button type="submit" class="submit-btn">Submit Bank Transfer</button>
+            </form>
+            <div id="bank-result" class="result"></div>
+        </div>
+        
+        <!-- Bonds Tab -->
+        <div id="bonds-tab" class="tab-content">
+            <h2>Bond Operations</h2>
+            <form id="bonds-form" onsubmit="submitBondOperation(event)">
+                <div class="form-group">
+                    <label>Operation Type</label>
+                    <select id="bond-operation" required>
+                        <option value="issue">Issue Bond</option>
+                        <option value="call">Call Bond</option>
+                        <option value="redeem">Redeem Bond</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Bond Reference</label>
+                    <input type="text" id="bond-reference" required placeholder="Enter bond reference">
+                </div>
+                <div class="form-group">
+                    <label>Face Value</label>
+                    <input type="number" id="bond-amount" required placeholder="Enter face value" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Currency</label>
+                    <select id="bond-currency" required>
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                        <option value="ZAR">ZAR</option>
+                    </select>
+                </div>
+                <button type="submit" class="submit-btn">Submit Bond Operation</button>
+            </form>
+            <div id="bonds-result" class="result"></div>
+        </div>
+        
+        <!-- Cards Tab -->
+        <div id="cards-tab" class="tab-content">
+            <h2>Card Operations</h2>
+            <form id="cards-form" onsubmit="submitCardOperation(event)">
+                <div class="form-group">
+                    <label>Operation Type</label>
+                    <select id="card-operation" required>
+                        <option value="pair">Pair Card</option>
+                        <option value="load">Load Card</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Card Number (Last 4 digits)</label>
+                    <input type="text" id="card-number" required placeholder="Enter last 4 digits" maxlength="4">
+                </div>
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" id="card-amount" required placeholder="Enter amount" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Currency</label>
+                    <select id="card-currency" required>
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                        <option value="ZAR">ZAR</option>
+                    </select>
+                </div>
+                <button type="submit" class="submit-btn">Submit Card Operation</button>
+            </form>
+            <div id="cards-result" class="result"></div>
+        </div>
+        
+        <!-- Crypto Tab -->
+        <div id="crypto-tab" class="tab-content">
+            <h2>Cryptocurrency Transfer</h2>
+            <form id="crypto-form" onsubmit="submitCryptoPayment(event)">
+                <div class="form-group">
+                    <label>Cryptocurrency</label>
+                    <select id="crypto-type" required>
+                        <option value="BTC">BTC - Bitcoin</option>
+                        <option value="ETH">ETH - Ethereum</option>
+                        <option value="USDT">USDT - Tether</option>
+                        <option value="USDC">USDC - USD Coin</option>
+                        <option value="BNB">BNB - Binance Coin</option>
+                        <option value="SOL">SOL - Solana</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Recipient Address</label>
+                    <input type="text" id="crypto-address" required placeholder="Enter recipient wallet address">
+                </div>
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" id="crypto-amount" required placeholder="Enter amount" step="0.00000001">
+                </div>
+                <button type="submit" class="submit-btn">Submit Crypto Transfer</button>
+            </form>
+            <div id="crypto-result" class="result"></div>
+        </div>
+    </div>
+    
+    <script>
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+        
+        async function submitBankPayment(event) {
+            event.preventDefault();
+            const resultDiv = document.getElementById('bank-result');
+            try {
+                const response = await fetch('/api/payments/bank', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        beneficiary_name: document.getElementById('bank-beneficiary').value,
+                        account_number: document.getElementById('bank-account').value,
+                        swift_bic: document.getElementById('bank-swift').value,
+                        bank_name: document.getElementById('bank-name').value,
+                        currency: document.getElementById('bank-currency').value,
+                        amount: document.getElementById('bank-amount').value
+                    })
+                });
+                const data = await response.json();
+                resultDiv.className = 'result ' + (data.success ? 'success' : 'error');
+                resultDiv.innerHTML = data.success ? 
+                    `<strong>Success!</strong><br>Reference: ${data.reference}<br>Status: ${data.status}` :
+                    `<strong>Error:</strong> ${data.error}`;
+                resultDiv.style.display = 'block';
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `<strong>Error:</strong> ${error.message}`;
+                resultDiv.style.display = 'block';
+            }
+        }
+        
+        async function submitBondOperation(event) {
+            event.preventDefault();
+            const resultDiv = document.getElementById('bonds-result');
+            try {
+                const response = await fetch('/api/payments/bonds', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        operation: document.getElementById('bond-operation').value,
+                        reference: document.getElementById('bond-reference').value,
+                        amount: document.getElementById('bond-amount').value,
+                        currency: document.getElementById('bond-currency').value
+                    })
+                });
+                const data = await response.json();
+                resultDiv.className = 'result ' + (data.success ? 'success' : 'error');
+                resultDiv.innerHTML = data.success ? 
+                    `<strong>Success!</strong><br>Reference: ${data.reference}<br>Status: ${data.status}` :
+                    `<strong>Error:</strong> ${data.error}`;
+                resultDiv.style.display = 'block';
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `<strong>Error:</strong> ${error.message}`;
+                resultDiv.style.display = 'block';
+            }
+        }
+        
+        async function submitCardOperation(event) {
+            event.preventDefault();
+            const resultDiv = document.getElementById('cards-result');
+            try {
+                const response = await fetch('/api/payments/cards', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        operation: document.getElementById('card-operation').value,
+                        card_number: document.getElementById('card-number').value,
+                        amount: document.getElementById('card-amount').value,
+                        currency: document.getElementById('card-currency').value
+                    })
+                });
+                const data = await response.json();
+                resultDiv.className = 'result ' + (data.success ? 'success' : 'error');
+                resultDiv.innerHTML = data.success ? 
+                    `<strong>Success!</strong><br>Reference: ${data.reference}<br>Status: ${data.status}` :
+                    `<strong>Error:</strong> ${data.error}`;
+                resultDiv.style.display = 'block';
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `<strong>Error:</strong> ${error.message}`;
+                resultDiv.style.display = 'block';
+            }
+        }
+        
+        async function submitCryptoPayment(event) {
+            event.preventDefault();
+            const resultDiv = document.getElementById('crypto-result');
+            try {
+                const response = await fetch('/api/payments/crypto', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        cryptocurrency: document.getElementById('crypto-type').value,
+                        recipient_address: document.getElementById('crypto-address').value,
+                        amount: document.getElementById('crypto-amount').value
+                    })
+                });
+                const data = await response.json();
+                resultDiv.className = 'result ' + (data.success ? 'success' : 'error');
+                resultDiv.innerHTML = data.success ? 
+                    `<strong>Success!</strong><br>Reference: ${data.reference}<br>TX Hash: ${data.transaction_hash}<br>Status: ${data.status}` :
+                    `<strong>Error:</strong> ${data.error}`;
+                resultDiv.style.display = 'block';
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `<strong>Error:</strong> ${error.message}`;
+                resultDiv.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
+"""
 
 @app.route('/')
 def index():
