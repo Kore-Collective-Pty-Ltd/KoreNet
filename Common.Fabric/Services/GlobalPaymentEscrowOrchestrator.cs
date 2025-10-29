@@ -570,10 +570,4 @@ namespace Common.Fabric.Services
         public List<string> AuthorizedSigners { get; set; } = new();
     }
 
-    public class ComplianceValidationResult
-    {
-        public bool IsCompliant { get; set; }
-        public string ProofHash { get; set; } = string.Empty;
-        public List<string> Issues { get; set; } = new();
-    }
 }
