@@ -1,24 +1,18 @@
 replicaCount: 2
-
 image:
   repository: korenetsacr.azurecr.io/korenet/koreswiftnet
   pullPolicy: Always
-  tag: "7.7.7"
-
+  tag: 7.7.7
 imagePullSecrets: []
-nameOverride: ""
-fullnameOverride: ""
-
+nameOverride: ''
+fullnameOverride: ''
 serviceAccount:
   create: true
   annotations: {}
-  name: ""
-
+  name: ''
 podAnnotations: {}
-
 podSecurityContext:
   fsGroup: 2000
-
 securityContext:
   capabilities:
     drop:
@@ -29,38 +23,43 @@ securityContext:
   allowPrivilegeEscalation: false
   seccompProfile:
     type: RuntimeDefault
-
 service:
   type: ClusterIP
-  port: 80
-  targetPort: 8080
-  grpcPort: 50051
-
+  http:
+    port: 80
+    targetPort: 80
+  grpc:
+    port: 50051
+    targetPort: 50051
 ingress:
   enabled: true
-  className: "nginx"
+  className: nginx
   annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/rate-limit: "1000"
-    nginx.ingress.kubernetes.io/rate-limit-window: "1m"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/rate-limit: '1000'
+    nginx.ingress.kubernetes.io/rate-limit-window: 1m
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: GRPC
   hosts:
-    - host: swiftnet.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
-    - host: iso20022.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: swiftnet.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: iso20022.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-    - secretName: korenetcloud
-      hosts:
-        - swiftnet.korenet.cloud
-        - iso20022.korenet.cloud
-
+  - secretName: korenetcloud
+    hosts:
+    - swiftnet.korenet.cloud
+    - iso20022.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "koreswiftnet.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 1000m
@@ -68,114 +67,107 @@ resources:
   requests:
     cpu: 500m
     memory: 512Mi
-
 autoscaling:
   enabled: true
   minReplicas: 2
   maxReplicas: 5
   targetCPUUtilizationPercentage: 70
   targetMemoryUtilizationPercentage: 80
-
 nodeSelector: {}
-
 tolerations: []
-
 affinity: {}
-
 env:
-  - name: ASPNETCORE_ENVIRONMENT
-    value: "Production"
-  - name: ASPNETCORE_URLS
-    value: "http://0.0.0.0:8080"
-  - name: JWT__Issuer
-    value: "korenet.cloud"
-  - name: JWT__Audience
-    value: "api.korenet.cloud"
-  - name: SwiftNet__Endpoint
-    value: "https://dserver.internal/api/payments/inbound/iso20022"
-  - name: SwiftNet__Timeout
-    value: "30"
-  - name: SwiftNet__RetryAttempts
-    value: "6"
-  - name: SwiftNet__RetryBackoffSeconds
-    value: "1"
-  - name: MessageBus__Host
-    value: "rabbitmq.default.svc.cluster.local"
-  - name: MessageBus__Port
-    value: "5672"
-  - name: MessageBus__Exchange
-    value: "korenet.swiftnet"
-  - name: MessageBus__RoutingKey
-    value: "swiftnet.payment"
-  - name: GrpcServices__FabricData
-    value: "http://fabric-data.default.svc.cluster.local:50051"
-  - name: AzureKeyVault__VaultUri
-    value: "https://koreconfigsa.vault.azure.net/"
-  - name: OpenTelemetry__ServiceName
-    value: "KoreSwiftNet.Module"
-  - name: OpenTelemetry__ServiceVersion
-    value: "7.7.7"
-  - name: OpenTelemetry__OtlpEndpoint
-    value: "http://otel-collector.default.svc.cluster.local:4317"
-  - name: Compliance__EnableBaselValidation
-    value: "true"
-  - name: Compliance__EnableFatfValidation
-    value: "true"
-  - name: Compliance__EnableOfacScreening
-    value: "true"
-  - name: Compliance__EnableSarbCompliance
-    value: "true"
-  - name: Orchestration__EnableBenjiiIntegration
-    value: "true"
-  - name: Orchestration__EnableSentinelIntegration
-    value: "true"
-  - name: Orchestration__EnableNvidiaAIFoundry
-    value: "true"
-  - name: Orchestration__EnableMLTraining
-    value: "true"
-  - name: Orchestration__EnableEscrowSmartContracts
-    value: "true"
-  - name: Orchestration__EnableKoreRouter
-    value: "true"
-  - name: Orchestration__EnableKoreTreasury
-    value: "true"
-  - name: Orchestration__EnableKoreGovernance
-    value: "true"
-  - name: Orchestration__EnableKoreCompliance
-    value: "true"
-  - name: Orchestration__EnableKoreNow
-    value: "true"
-  - name: Orchestration__EnableITT
-    value: "true"
-  - name: Orchestration__EnableKIP
-    value: "true"
-  - name: Orchestration__EnableKoreID
-    value: "true"
-  - name: Orchestration__EnableKorePulse
-    value: "true"
-  - name: Orchestration__EnableSahara
-    value: "true"
-  - name: Orchestration__EnableRRR
-    value: "true"
-  - name: Orchestration__EnableKoreHQ
-    value: "true"
-  - name: Orchestration__EnableQuest
-    value: "true"
-  - name: Orchestration__EnableSymbolic
-    value: "true"
-  - name: Orchestration__EnablePassport
-    value: "true"
-  - name: Orchestration__EnableSatellite
-    value: "true"
-  - name: Orchestration__EnableLICK
-    value: "true"
-  - name: Orchestration__EnableKoreOrchestrator
-    value: "true"
-
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: ASPNETCORE_URLS
+  value: http://0.0.0.0:8080
+- name: JWT__Issuer
+  value: korenet.cloud
+- name: JWT__Audience
+  value: api.korenet.cloud
+- name: SwiftNet__Endpoint
+  value: https://dserver.internal/api/payments/inbound/iso20022
+- name: SwiftNet__Timeout
+  value: '30'
+- name: SwiftNet__RetryAttempts
+  value: '6'
+- name: SwiftNet__RetryBackoffSeconds
+  value: '1'
+- name: MessageBus__Host
+  value: rabbitmq.default.svc.cluster.local
+- name: MessageBus__Port
+  value: '5672'
+- name: MessageBus__Exchange
+  value: korenet.swiftnet
+- name: MessageBus__RoutingKey
+  value: swiftnet.payment
+- name: GrpcServices__FabricData
+  value: http://fabric-data.default.svc.cluster.local:50051
+- name: AzureKeyVault__VaultUri
+  value: https://koreconfigsa.vault.azure.net/
+- name: OpenTelemetry__ServiceName
+  value: KoreSwiftNet.Module
+- name: OpenTelemetry__ServiceVersion
+  value: 7.7.7
+- name: OpenTelemetry__OtlpEndpoint
+  value: http://otel-collector.default.svc.cluster.local:4317
+- name: Compliance__EnableBaselValidation
+  value: 'true'
+- name: Compliance__EnableFatfValidation
+  value: 'true'
+- name: Compliance__EnableOfacScreening
+  value: 'true'
+- name: Compliance__EnableSarbCompliance
+  value: 'true'
+- name: Orchestration__EnableBenjiiIntegration
+  value: 'true'
+- name: Orchestration__EnableSentinelIntegration
+  value: 'true'
+- name: Orchestration__EnableNvidiaAIFoundry
+  value: 'true'
+- name: Orchestration__EnableMLTraining
+  value: 'true'
+- name: Orchestration__EnableEscrowSmartContracts
+  value: 'true'
+- name: Orchestration__EnableKoreRouter
+  value: 'true'
+- name: Orchestration__EnableKoreTreasury
+  value: 'true'
+- name: Orchestration__EnableKoreGovernance
+  value: 'true'
+- name: Orchestration__EnableKoreCompliance
+  value: 'true'
+- name: Orchestration__EnableKoreNow
+  value: 'true'
+- name: Orchestration__EnableITT
+  value: 'true'
+- name: Orchestration__EnableKIP
+  value: 'true'
+- name: Orchestration__EnableKoreID
+  value: 'true'
+- name: Orchestration__EnableKorePulse
+  value: 'true'
+- name: Orchestration__EnableSahara
+  value: 'true'
+- name: Orchestration__EnableRRR
+  value: 'true'
+- name: Orchestration__EnableKoreHQ
+  value: 'true'
+- name: Orchestration__EnableQuest
+  value: 'true'
+- name: Orchestration__EnableSymbolic
+  value: 'true'
+- name: Orchestration__EnablePassport
+  value: 'true'
+- name: Orchestration__EnableSatellite
+  value: 'true'
+- name: Orchestration__EnableLICK
+  value: 'true'
+- name: Orchestration__EnableKoreOrchestrator
+  value: 'true'
 configMapRefs: []
 secretRefs:
-  - korenet-secrets
-
+- korenet-secrets
 livenessProbe:
   httpGet:
     path: /health
@@ -184,7 +176,6 @@ livenessProbe:
   periodSeconds: 10
   timeoutSeconds: 5
   failureThreshold: 3
-
 readinessProbe:
   httpGet:
     path: /health
@@ -193,35 +184,33 @@ readinessProbe:
   periodSeconds: 5
   timeoutSeconds: 3
   failureThreshold: 3
-
 metrics:
   enabled: true
-  path: "/metrics"
+  path: /metrics
   port: 8080
-
 networkPolicy:
   enabled: true
   ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              name: ingress-nginx
-      ports:
-        - protocol: TCP
-          port: 8080
-        - protocol: TCP
-          port: 50051
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: ingress-nginx
+    ports:
+    - protocol: TCP
+      port: 8080
+    - protocol: TCP
+      port: 50051
   egress:
-    - to:
-        - namespaceSelector:
-            matchLabels:
-              name: default
-      ports:
-        - protocol: TCP
-          port: 50051
-        - protocol: TCP
-          port: 5432
-        - protocol: TCP
-          port: 6379
-        - protocol: TCP
-          port: 5672
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: default
+    ports:
+    - protocol: TCP
+      port: 50051
+    - protocol: TCP
+      port: 5432
+    - protocol: TCP
+      port: 6379
+    - protocol: TCP
+      port: 5672

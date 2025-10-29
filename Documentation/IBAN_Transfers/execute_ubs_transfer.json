@@ -1,0 +1,47 @@
+{
+  "fromVaultId": "KORE-VAULT-MASTER-001",
+  "beneficiaryIban": "CH9300762011623852957",
+  "beneficiaryBic": "UBSWCHZH80A",
+  "beneficiaryName": "UBS Switzerland - Bryan Maiden Account",
+  "beneficiaryAddress": "Europaallee 23, 8004 Zürich, Switzerland",
+  "amount": 100000,
+  "currency": "CHF",
+  "reference": "APPROVED S2S TRANSFER - UBS SWITZERLAND - KORE-TXN-PROD-CHF-20251024",
+  "endToEndId": "KORE-E2E-PROD-CHF-20251024-001",
+  "purposeCode": "CASH",
+  "categoryPurpose": "CASH",
+  "urgentPayment": false,
+  "flashSettle": false,
+  "intermediaryBic": "UBSWCHZH80A",
+  "intermediaryName": "UBS Switzerland AG",
+  "signers": [
+    "general.benjii@korenet.vip",
+    "bw.maiden@korenet.vip",
+    "settlement.executor@korenet.vip"
+  ],
+  "approvedExecution": true,
+  "generateMt103": true,
+  "generatePain001": true,
+  "idempotencyKey": "KORE-PROD-UBS-CHF-20251024-001",
+  "metadata": {
+    "transferType": "PRODUCTION_TRANSFER",
+    "classification": "APPROVED_TRANSACTION",
+    "settlementPriority": "NORMAL",
+    "complianceLevel": "STANDARD",
+    "authorizedBy": "Bryan Maiden",
+    "approvedBy": "Bryan Maiden (bryan@korechain.cloud)",
+    "executedBy": "KoreNet IBAN Parcel Service",
+    "settlementRail": "SWIFT_MT103",
+    "approvalTimestamp": "2025-10-24T02:58:00Z",
+    "serverDetails": {
+      "serverId": "FinanceServemuntaha",
+      "serverIp": "65.109.233.89",
+      "wtsServer": "17939BVBHG6FER5R9",
+      "bankServerId": "AS8883",
+      "bankAddress": "Europaallee 23, 8004 Zürich, Switzerland",
+      "headOffice": "Bahnhofstrasse 458001 Zürich",
+      "bankName": "UBS Switzerland",
+      "country": "Switzerland"
+    }
+  }
+}
