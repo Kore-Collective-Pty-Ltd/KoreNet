@@ -88,5 +88,16 @@ namespace KoreNet.API.Services
 
             return $"{address.Substring(0, 4)}...{address.Substring(address.Length - 4)}";
         }
+
+        public static string MaskTxHash(string? txHash)
+        {
+            if (string.IsNullOrEmpty(txHash))
+                return "[REDACTED]";
+
+            if (txHash.Length <= 8)
+                return "****";
+
+            return $"{txHash.Substring(0, 6)}...{txHash.Substring(txHash.Length - 6)}";
+        }
     }
 }
