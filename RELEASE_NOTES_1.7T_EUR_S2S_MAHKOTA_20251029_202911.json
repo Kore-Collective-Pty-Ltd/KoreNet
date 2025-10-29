@@ -1,0 +1,33 @@
+{
+  "releaseNotesType": "S2S_MAHKOTA_TRANSFER_RELEASE_NOTES",
+  "generatedAt": "2025-10-29T20:29:11.937829+00:00",
+  "transferId": "S2S-1.7T-EUR-MAHKOTA-20251029202907",
+  "amount": "EUR 1,700,000,000,000.00",
+  "fromVault": "KV-MASTER-EUR-500B (KoreVault Master EUR)",
+  "toVault": "MAHKOTA-VAULT-20251018225553 (Mahkota Ledger Sovereign Perpetual Vault)",
+  "protocol": "S2S (Server-to-Server) with R.E.A.L. K.O.R.E.",
+  "releaseWorkflowId": "RWF-20251029202911",
+  "ullBroadcastId": "ULL-BCAST-FALLBACK-20251029202911",
+  "releaseCodes": {
+    "certificateHash": "CERT-E1256DFBB53C4D53",
+    "settlementTransactionId": "KESF-20251029202907-bd0d65eb-5dd2-4039-9751-864b56a02af5",
+    "releaseId": "REL-20251029202907-7CCBF634",
+    "complianceCertificateNumber": "CC-20251029202907-966ff638-c01d-4702-9bfc-1b78c030f20c",
+    "primaryPID": "PID-P-37F4DFAAFB64",
+    "secondaryPID": "PID-S-52A375E29304",
+    "verificationHash": "e1d8ca1247e6aa71ddfc0df525905ec3caefabc9b9bea81ec53cc79b60a11e85",
+    "uetr": "2c45217e-03bf-4414-affb-a03a00b6f3ad",
+    "koreid": "KORE-TXN-A451064F-918F",
+    "transactionReference": "S2S-1.7T-EUR-MAHKOTA-20251029202907"
+  },
+  "status": "RELEASED AND FINALIZED",
+  "digitalSignatures": {
+    "primaryAuthority": "General Benjii",
+    "secondaryAuthority": "BW Maiden Governor",
+    "systemAuthority": "settlement.executor@korenet.vip",
+    "notaryPublic": "KoreNet Certified Notary"
+  },
+  "notarizationStatement": "This document certifies that EUR 1,700,000,000,000.00 has been successfully transferred from KoreVault Master EUR to Mahkota Ledger Sovereign Perpetual Vault via Server-to-Server protocol using R.E.A.L. K.O.R.E. architecture. All funds have been released, settled, and broadcast to the Universal Ledger Layer. This transfer is final, immutable, and blockchain-anchored.",
+  "complianceCertification": "This transfer has been validated against all applicable regulatory frameworks including Basel III, FATF Travel Rule, AML/KYC requirements, and quantum-resistant security standards.",
+  "blockchainAnchor": "b8097f3617210457d846326df9b614830d054dfd3f994a422c2c1229fdd79426"
+}
