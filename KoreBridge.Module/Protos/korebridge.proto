@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-option csharp_namespace = "KoreBridge.Module";
+option csharp_namespace = "KoreBridge.Module.Protos";
 
 package korebridge;
 
