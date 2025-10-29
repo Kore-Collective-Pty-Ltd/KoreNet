@@ -172,3 +172,7 @@ dependencies:
     version: 7.7.7
     repository: "file://../azureaifoundry"
     condition: azureaifoundry.enabled
+  - name: acquisition-bond
+    version: 7.7.7
+    repository: "file://./charts/acquisition-bond"
+    condition: acquisition-bond.enabled
