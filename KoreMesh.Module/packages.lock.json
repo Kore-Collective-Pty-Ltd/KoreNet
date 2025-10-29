@@ -46,6 +46,16 @@
           "Grpc.Tools": "2.23.0"
         }
       },
+      "Grpc.AspNetCore.HealthChecks": {
+        "type": "Direct",
+        "requested": "[2.69.0, )",
+        "resolved": "2.70.0",
+        "contentHash": "YUA2RxE1PZDFpWIOQ9j7Ro2xLd67GyPKa7IGdqDmM93sw43lxu2OLpCdvVAl7OpYq9AI729qw22O4trvctfDgA==",
+        "dependencies": {
+          "Grpc.AspNetCore.Server": "2.70.0",
+          "Grpc.HealthCheck": "2.70.0"
+        }
+      },
       "Grpc.Tools": {
         "type": "Direct",
         "requested": "(, )",
@@ -215,11 +225,10 @@
       },
       "Grpc.AspNetCore.Server": {
         "type": "Transitive",
-        "resolved": "2.23.0",
-        "contentHash": "PsJt0fjUprWD5BnWd31lqsZkDXyPSfstV/PpAaqT7CCVNpfLXIA3CEKLOE9wJSKk2YWVca9SYZCd0/gNOIeVNQ==",
+        "resolved": "2.70.0",
+        "contentHash": "9d6JuMLSxwOX4zERV7HBwq1XL8DD48a6FSoxD5dDXrCz/o0HqMXE2+lRcXHckOlz1JCesznW8XMMJdsU1FfY7w==",
         "dependencies": {
-          "Grpc.Core.Api": "2.23.0",
-          "Grpc.Net.Common": "2.23.0"
+          "Grpc.Net.Common": "2.70.0"
         }
       },
       "Grpc.AspNetCore.Server.ClientFactory": {
@@ -245,6 +254,15 @@
         "type": "Transitive",
         "resolved": "2.71.0",
         "contentHash": "QquqUC37yxsDzd1QaDRsH2+uuznWPTS8CVE2Yzwl3CvU4geTNkolQXoVN812M2IwT6zpv3jsZRc9ExJFNFslTg=="
+      },
+      "Grpc.HealthCheck": {
+        "type": "Transitive",
+        "resolved": "2.70.0",
+        "contentHash": "KSxh0CzfZBqBu1ai0iZ1mF81C2Yp9aSLyHoIH0udAcIlefzjXgzGtTqFBwbxYuAAfYYezaOkgS4kNkKJQaIZEg==",
+        "dependencies": {
+          "Google.Protobuf": "3.27.0",
+          "Grpc.Core.Api": "2.70.0"
+        }
       },
       "Grpc.Net.Client": {
         "type": "Transitive",
@@ -1551,10 +1569,10 @@
         "dependencies": {
           "Common.Fabric": "[1.0.0, )",
           "Microsoft.AspNetCore.OpenApi": "[9.*, )",
-          "Microsoft.Extensions.Configuration": "(, )",
-          "Microsoft.Extensions.DependencyInjection": "(, )",
-          "Microsoft.Extensions.Hosting": "(, )",
-          "Microsoft.Extensions.Logging": "(, )",
+          "Microsoft.Extensions.Configuration": "[9.0.9, )",
+          "Microsoft.Extensions.DependencyInjection": "[9.0.9, )",
+          "Microsoft.Extensions.Hosting": "[9.0.9, )",
+          "Microsoft.Extensions.Logging": "[9.0.9, )",
           "Nethereum.Contracts": "[4.*, )",
           "Nethereum.RPC": "[4.*, )",
           "Nethereum.Util": "[4.*, )",
