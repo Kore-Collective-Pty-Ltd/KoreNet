@@ -269,7 +269,7 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Reconciling global state");
 
-            var result = new ReconciliationResult
+            var result = new MasterReconciliationResult
             {
                 ReconciliationId = $"RECON-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Timestamp = DateTime.UtcNow,
