@@ -579,7 +579,7 @@ namespace KoreNet.API.Services
             string status, 
             string details)
         {
-            var step = new ExecutionStep
+            var step = new Models.ExecutionStep
             {
                 StepNumber = stepNumber,
                 StepName = stepName,
