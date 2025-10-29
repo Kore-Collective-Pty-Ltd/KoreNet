@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.ML;
 using Microsoft.ML.Data;
 using KoreGuard.Module.Protos;
+using KoreGuard.Module.Models;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
