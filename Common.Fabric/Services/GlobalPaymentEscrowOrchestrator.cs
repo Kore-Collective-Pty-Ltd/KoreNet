@@ -416,10 +416,29 @@ namespace Common.Fabric.Services
                               ofacCompliance.IsCompliant;
 
             var issues = new List<string>();
+<<<<<<< HEAD
 
             if (!baselCompliance.IsCompliant) issues.Add($"Basel III compliance failed: {baselCompliance.ComplianceLevel}");
             if (!fatfCompliance.IsCompliant) issues.Add($"FATF Travel Rule compliance failed: Score {fatfCompliance.ComplianceScore}");
             if (!ofacCompliance.IsCompliant) issues.Add($"OFAC sanctions screening failed: {ofacCompliance.BlockedEntities} blocked entities");
+||||||| parent of 075a5a775 (fix: Add extension methods to resolve 6 latent baseline build errors)
+            if (!baselCompliance.IsCompliant) issues.AddRange(baselCompliance.Issues);
+            if (!fatfCompliance.IsCompliant) issues.AddRange(fatfCompliance.Issues);
+            if (!ofacCompliance.IsCompliant) issues.AddRange(ofacCompliance.Issues);
+=======
+            if (!baselCompliance.IsCompliant)
+            {
+                issues.Add($"Basel III compliance failed: {baselCompliance.ComplianceLevel}");
+            }
+            if (!fatfCompliance.IsCompliant)
+            {
+                issues.Add($"FATF Travel Rule compliance failed: Score {fatfCompliance.ComplianceScore}");
+            }
+            if (!ofacCompliance.IsCompliant)
+            {
+                issues.Add($"OFAC sanctions screening failed: {ofacCompliance.BlockedEntities} blocked entities");
+            }
+>>>>>>> 075a5a775 (fix: Add extension methods to resolve 6 latent baseline build errors)
 
             return new ComplianceValidationResult
             {
