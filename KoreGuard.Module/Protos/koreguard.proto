@@ -21,6 +21,10 @@ message TransactionAnalysisRequest {
   string user_id = 2;
   double amount = 3;
   string currency = 4;
+  string transaction_kore_id = 5;
+  string user_kore_id = 6;
+  string timestamp = 7;
+  string country_code = 8;
 }
 
 message TransactionAnalysisResponse {
@@ -28,6 +32,12 @@ message TransactionAnalysisResponse {
   double risk_score = 2;
   string recommendation = 3;
   repeated string flags = 4;
+  string transaction_kore_id = 5;
+  double fraud_score = 6;
+  string risk_level = 7;
+  bool requires_manual_review = 8;
+  repeated string detected_patterns = 9;
+  repeated string risk_factors = 10;
 }
 
 message AnomalyDetectionRequest {
@@ -50,9 +60,14 @@ message TransactionData {
 message UpdateModelRequest {
   string model_type = 1;
   bytes model_data = 2;
+  string update_reason = 3;
+  repeated string training_data = 4;
 }
 
 message UpdateModelResponse {
   bool success = 1;
   string message = 2;
+  string model_version = 3;
+  double accuracy_improvement = 4;
+  string update_message = 5;
 }
