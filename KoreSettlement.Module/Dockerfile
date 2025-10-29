@@ -13,7 +13,7 @@ WORKDIR "/src/KoreSettlement.Module"
 RUN dotnet build "KoreSettlement.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "KoreSettlement.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "KoreSettlement.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false/p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
