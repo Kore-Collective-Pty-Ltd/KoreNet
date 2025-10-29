@@ -17,10 +17,19 @@ from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 from reportlab.pdfgen import canvas
 
+def generate_kore_id():
+    """Generate KoreID in format KORE-TXN-XXXXXXXX-XXXX"""
+    import random
+    import string
+    part1 = ''.join(random.choices(string.ascii_uppercase + string.digits, k=8))
+    part2 = ''.join(random.choices(string.ascii_uppercase + string.digits, k=4))
+    return f"KORE-TXN-{part1}-{part2}"
+
 TRANSFER_DATA = {
     "transfer_id": "TXN-KCSA-INVESTEC-30B-20250908",
     "uetr": str(uuid.uuid4()),
     "trn": f"TRN-{datetime.now().strftime('%Y%m%d%H%M%S')}",
+    "kore_id": generate_kore_id(),
     "amount": 30000000000.00,
     "currency": "USD",
     "scheduled_date": "2025-09-08",
@@ -33,7 +42,8 @@ TRANSFER_DATA = {
     "dest_account": "INVESTEC-NOSTRO-001",
     "dest_vault": "investec-nostro-vault-usd",
     "reference": "KCSA-SASFIN-TO-INVESTEC-30B-20250908",
-    "description": "30 Billion USD Transfer from KCSA Sasfin Vault to Investec Nostro Vault"
+    "description": "30 Billion USD Transfer from KCSA Sasfin Vault to Investec Nostro Vault",
+    "risk_classification": "international"
 }
 
 RELEASE_CODES = {
@@ -62,6 +72,7 @@ def create_header_footer(canvas, doc):
     canvas.drawString(inch, letter[1] - 0.5*inch, "KORE COLLECTIVE PTY LTD")
     canvas.setFont('Helvetica', 8)
     canvas.drawString(inch, letter[1] - 0.65*inch, "KoreNet Production Financial System")
+    canvas.drawString(inch, letter[1] - 0.8*inch, "Registration: 2020/118214/07")
     
     canvas.setFont('Helvetica', 8)
     canvas.drawString(inch, 0.5*inch, f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC")
@@ -104,10 +115,12 @@ def generate_title_page(styles):
     
     details_data = [
         ['Transfer ID:', TRANSFER_DATA['transfer_id']],
+        ['KoreID:', TRANSFER_DATA['kore_id']],
         ['UETR:', TRANSFER_DATA['uetr']],
         ['TRN:', TRANSFER_DATA['trn']],
         ['Amount:', f"USD {TRANSFER_DATA['amount']:,.2f}"],
         ['Currency:', TRANSFER_DATA['currency']],
+        ['Risk Classification:', TRANSFER_DATA['risk_classification'].upper()],
         ['Scheduled Date:', TRANSFER_DATA['scheduled_date']],
         ['Document Date:', datetime.now().strftime('%Y-%m-%d')],
     ]
@@ -194,6 +207,7 @@ INVESTEC NOSTRO ACCOUNT<br/>
 <b>:70: Remittance Information</b><br/>
 {TRANSFER_DATA['description']}<br/>
 TREASURY OPERATIONS - NOSTRO ACCOUNT FUNDING<br/>
+KoreID: {TRANSFER_DATA['kore_id']}<br/>
 <br/>
 <b>:71A: Details of Charges</b><br/>
 OUR<br/>
@@ -203,6 +217,8 @@ OUR<br/>
 /BNF/{TRANSFER_DATA['dest_vault']}<br/>
 /INS/SARB COMPLIANT TRANSFER<br/>
 /COMP/TIER_1_INSTITUTIONAL<br/>
+/ACK/REQUEST ACKNOWLEDGMENT<br/>
+/RISK/{TRANSFER_DATA['risk_classification'].upper()}<br/>
 """
     
     content.append(Paragraph(mt103_text, styles['Normal']))
@@ -751,7 +767,7 @@ def generate_comprehensive_pdf():
     print("=" * 80)
     
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-    filename = f"comprehensive_30b_kcsa_sasfin_to_incestec_{timestamp}.pdf"
+    filename = f"comprehensive_30b_kcsa_sasfin_to_investec_{timestamp}.pdf"
     
     doc = SimpleDocTemplate(
         filename,
