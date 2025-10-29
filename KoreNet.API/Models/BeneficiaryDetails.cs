@@ -13,11 +13,4 @@ namespace KoreNet.API.Models
         public string Currency { get; set; } = string.Empty;
         public BeneficiaryContact Contact { get; set; } = new();
     }
-
-    public class BeneficiaryContact
-    {
-        public string Name { get; set; } = string.Empty;
-        public string Email { get; set; } = string.Empty;
-        public string Phone { get; set; } = string.Empty;
-    }
 }
