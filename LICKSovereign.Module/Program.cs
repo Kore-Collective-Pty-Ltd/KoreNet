@@ -93,8 +93,9 @@ builder.Services.AddAuthorization(options =>
         policy.RequireClaim("roles", "certificate.manage", "sovereign.admin"));
 });
 
-// Add gRPC
+// Add gRPC with reflection
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 
 // Add controllers
 builder.Services.AddControllers();
