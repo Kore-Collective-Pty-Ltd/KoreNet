@@ -36,6 +36,7 @@ namespace KoreNet.API.Handlers
         private readonly Common.Fabric.Services.IEscrowEngineService _escrowEngine;
         private readonly IPdfConfirmationService _pdfService;
         private readonly Common.Fabric.Compliance.IRegulatoryComplianceService _complianceService;
+        private readonly Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator _globalEscrowOrchestrator;
 
         public TransferHandler(
             IVaultHandler vaultHandler,
@@ -52,7 +53,8 @@ namespace KoreNet.API.Handlers
             Common.Fabric.Services.IPolicyEngineService policyEngine,
             Common.Fabric.Services.IEscrowEngineService escrowEngine,
             IPdfConfirmationService pdfService,
-            Common.Fabric.Compliance.IRegulatoryComplianceService complianceService)
+            Common.Fabric.Compliance.IRegulatoryComplianceService complianceService,
+            Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator globalEscrowOrchestrator)
         {
             _vaultHandler = vaultHandler;
             _liquidityService = liquidityService;
@@ -69,6 +71,7 @@ namespace KoreNet.API.Handlers
             _escrowEngine = escrowEngine;
             _pdfService = pdfService;
             _complianceService = complianceService;
+            _globalEscrowOrchestrator = globalEscrowOrchestrator;
         }
 
         public async Task<TransferResult> ProcessVaultTransferAsync(string fromVaultId, string toVaultId, double amount, string[] signers)
@@ -2364,6 +2367,138 @@ namespace KoreNet.API.Handlers
                 Status = exec.Status,
                 Message = "Wise GBP transfer executed"
             };
+        }
+
+        public async Task<TransferResult> ProcessIbanTransferAsync(Models.IbanTransferRequest request, Models.IbanTransferResponse parcelResult)
+        {
+            try
+            {
+                var transferId = parcelResult.TransferId ?? _koreIdService.GenerateTransactionKoreId();
+                var utcNow = DateTime.UtcNow;
+
+                await _vaultHandler.ValidateVaultAccessAsync(request.FromVaultId, request.Signers.ToArray());
+
+                var vaultBalance = await _vaultHandler.GetBalanceAsync(request.FromVaultId);
+                if (vaultBalance.Balance < (double)request.Amount)
+                {
+                    return new TransferResult
+                    {
+                        Success = false,
+                        Error = $"Insufficient vault balance. Available: {vaultBalance.Balance}, Required: {request.Amount}"
+                    };
+                }
+
+                var settlementRequest = new Kore.Settlement.SettlementRequest
+                {
+                    TransactionId = transferId,
+                    FromAccount = request.FromVaultId,
+                    ToAccount = request.BeneficiaryIban,
+                    Amount = (double)request.Amount,
+                    Currency = request.Currency,
+                    SettlementType = parcelResult.SettlementRail ?? "SWIFT_MT103",
+                    Priority = request.UrgentPayment ? "HIGH" : "NORMAL",
+                    Metadata = new Dictionary<string, string>
+                    {
+                        { "UETR", parcelResult.Uetr ?? string.Empty },
+                        { "MessageId", parcelResult.MessageId ?? string.Empty },
+                        { "InstructionId", parcelResult.InstructionId ?? string.Empty },
+                        { "EndToEndId", parcelResult.EndToEndId ?? string.Empty },
+                        { "BeneficiaryBIC", request.BeneficiaryBic },
+                        { "BeneficiaryName", request.BeneficiaryName },
+                        { "Reference", request.Reference },
+                        { "MT103Reference", parcelResult.Mt103Reference ?? string.Empty },
+                        { "Pain001Reference", parcelResult.Pain001Reference ?? string.Empty }
+                    }
+                };
+
+                var settlementResult = await _settlementService.ProcessSettlementAsync(settlementRequest);
+
+                if (!settlementResult.Success)
+                {
+                    await _auditTrail.LogAsync("IbanTransferSettlementFailed", new
+                    {
+                        transferId,
+                        error = settlementResult.ErrorMessage,
+                        uetr = parcelResult.Uetr,
+                        timestamp = utcNow
+                    });
+
+                    return new TransferResult
+                    {
+                        Success = false,
+                        TransferId = transferId,
+                        Error = $"Settlement failed: {settlementResult.ErrorMessage}"
+                    };
+                }
+
+                await _vaultHandler.UpdateBalanceAsync(request.FromVaultId, -(double)request.Amount);
+
+                if (request.GenerateMt103 && !string.IsNullOrWhiteSpace(parcelResult.Mt103Reference))
+                {
+                    var mt103 = await _mt103Service.GenerateMt103ConfirmationAsync(
+                        transferId: transferId,
+                        uetr: parcelResult.Uetr ?? string.Empty,
+                        amount: request.Amount,
+                        currency: request.Currency,
+                        beneficiaryIban: request.BeneficiaryIban,
+                        beneficiaryName: request.BeneficiaryName,
+                        beneficiaryBic: request.BeneficiaryBic,
+                        reference: request.Reference,
+                        utcNow: utcNow,
+                        isDomestic: false
+                    );
+
+                    var pdfPath = await _pdfService.GenerateMt103PdfAsync(mt103.Doc, mt103.Reference, utcNow);
+                    _pdfService.RegisterGenerated(transferId, pdfPath);
+                }
+
+                await _auditTrail.LogAsync("IbanTransferCompleted", new
+                {
+                    transferId,
+                    uetr = parcelResult.Uetr,
+                    messageId = parcelResult.MessageId,
+                    fromVaultId = request.FromVaultId,
+                    beneficiaryIban = request.BeneficiaryIban,
+                    beneficiaryBic = request.BeneficiaryBic,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    settlementRail = parcelResult.SettlementRail,
+                    settlementStatus = settlementResult.Status,
+                    signers = request.Signers,
+                    timestamp = utcNow
+                });
+
+                return new TransferResult
+                {
+                    Success = true,
+                    TransferId = transferId,
+                    TransactionId = settlementResult.TransactionId,
+                    Message = $"IBAN transfer completed successfully via {parcelResult.SettlementRail}. UETR: {parcelResult.Uetr}",
+                    Amount = (double)request.Amount,
+                    Currency = request.Currency,
+                    Destination = request.BeneficiaryIban,
+                    Source = request.FromVaultId
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "IBAN transfer processing failed");
+                
+                await _auditTrail.LogAsync("IbanTransferError", new
+                {
+                    transferId = parcelResult.TransferId,
+                    error = ex.Message,
+                    stackTrace = ex.StackTrace,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return new TransferResult
+                {
+                    Success = false,
+                    TransferId = parcelResult.TransferId ?? string.Empty,
+                    Error = $"Transfer processing failed: {ex.Message}"
+                };
+            }
         }
     }
 

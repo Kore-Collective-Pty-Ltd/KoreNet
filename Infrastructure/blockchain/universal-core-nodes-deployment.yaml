@@ -175,11 +175,11 @@ spec:
           mountPath: /var/lib/korechain
         resources:
           requests:
-            memory: "256Gi"
-            cpu: "64"
+            memory: "64Gi"
+            cpu: "16"
           limits:
-            memory: "512Gi"
-            cpu: "128"
+            memory: "128Gi"
+            cpu: "32"
         livenessProbe:
           exec:
             command:
