@@ -1,8 +1,9 @@
 using Grpc.Core;
+using KoreMesh.Module.Protos;
 
 namespace KoreMesh.Module.Services;
 
-public class KoreMeshGrpcService : global::KoreMeshService.KoreMeshServiceBase
+public class KoreMeshGrpcService : global::KoreMesh.Module.Protos.KoreMeshService.KoreMeshServiceBase
 {
     private readonly IKoreMeshService _service;
 
