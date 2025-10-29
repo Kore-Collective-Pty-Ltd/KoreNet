@@ -5,7 +5,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace Common.Fabric.Security
 {
-    public class LickSigner
+    public class LickSigner : ILickSigner
     {
         readonly byte[] _key;
         readonly int _skewSecs;
