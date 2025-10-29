@@ -107,7 +107,7 @@ namespace KoreGuard.Module.Services
                 Recommendation = recommendation
             };
 
-            response.Anomalies.AddRange(anomalies);
+            response.Anomalies.AddRange(anomalies.Select(a => a.Description));
 
             await _auditTrail.LogAsync("AnomalyDetectionCompleted", new 
             { 
