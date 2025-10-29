@@ -65,7 +65,7 @@ namespace KoreNet.API.Services
             var result = new EscrowSettlementResult
             {
                 InitiatedAt = DateTime.UtcNow,
-                ExecutionSteps = new List<ExecutionStep>()
+                ExecutionSteps = new List<Models.ExecutionStep>()
             };
 
             try
