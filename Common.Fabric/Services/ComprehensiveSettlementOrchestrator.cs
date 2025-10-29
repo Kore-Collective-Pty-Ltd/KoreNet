@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Compliance;
 using Common.Fabric.Security;
+using Common.Fabric.Extensions;
 
 namespace Common.Fabric.Services
 {
