@@ -42,18 +42,21 @@ ORDERING_CUSTOMER = {
 }
 
 BRYAN_LICK_KEY = "306acec422fb5697854f89bce9cf2829f243bd6a7df7aca781ad7654a47e6885"
-JWT_SECRET = "NotMyCircus-NotMyMonkeys"
+JWT_SECRET = "6959e1f9d8910e33d367f78b9b95c6d568697b1861fb22f513f29ce0d20d538f"
 
-API_BASE_URL = "http://localhost:8080"
+API_BASE_URL = "https://api.korenet.cloud"
 ESCROW_ENDPOINT = f"{API_BASE_URL}/api/lick/universal/escrow/execute"
 
 def generate_jwt():
     """Generate fresh superadmin JWT token"""
+    signing_key = JWT_SECRET.encode('utf-8')
+    
     payload = {
         "sub": "superadmin",
         "name": "Bryan Maiden",
         "email": "bryan@korenet.cloud",
         "role": "superadmin",
+        "roles": "transfers.write,transfers.read,pdf.view,korevault.write,korevault.read",
         "permissions": ["vault:create", "vault:read", "vault:write", "vault:delete", "transfer:execute", "transfer:read", "transfer:write", "blockchain:production", "vault_admin:access", "superadmin:override"],
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
@@ -62,7 +65,7 @@ def generate_jwt():
         "superadminOverride": True,
         "zeroTrustBypass": True
     }
-    return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+    return jwt.encode(payload, signing_key, algorithm="HS256")
 
 def generate_lick_signature(payload_dict: dict, signer_id: str = "bryan-maiden") -> tuple:
     """Generate LICK HMAC-SHA256 signature with nonce"""
