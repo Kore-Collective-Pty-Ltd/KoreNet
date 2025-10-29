@@ -1,62 +1,43 @@
 #!/usr/bin/env python3
-"""Generate superadmin JWT token from Azure Key Vault"""
+"""Generate Superadmin JWT Token for KoreNet Production"""
+
 import jwt
-import time
-from datetime import datetime, timedelta
-from azure.identity import DefaultAzureCredential
-from azure.keyvault.secrets import SecretClient
+import datetime
 
-# Azure Key Vault
-VAULT_URL = "https://koreconfigsa.vault.azure.net"
+JWT_SECRET = "6959e1f9d8910e33d367f78b9b95c6d568697b1861fb22f513f29ce0d20d538f"
 
-# Fetch JWT secret from Key Vault
-credential = DefaultAzureCredential()
-client = SecretClient(vault_url=VAULT_URL, credential=credential)
+def generate_superadmin_token():
+    """Generate superadmin JWT token with enhanced permissions"""
+    
+    payload = {
+        "sub": "bryan@korenet.cloud",
+        "email": "bryan@korenet.cloud",
+        "name": "Bryan Maiden",
+        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.utcnow() + datetime.timedelta(hours=24),
+        "iss": "korenet.cloud",
+        "aud": "api.korenet.cloud",
+        "roles": "korevault.write,transfers.read,transfers.write,blockchain:production,vault:create,transfer:execute,settlement:execute,treasury:admin,swift:dispatch",
+        "permissions": [
+            "vault:create",
+            "vault:read",
+            "vault:write",
+            "transfer:execute",
+            "transfer:read",
+            "transfer:write",
+            "settlement:execute",
+            "treasury:admin",
+            "swift:dispatch",
+            "blockchain:production",
+            "superadmin:override"
+        ],
+        "superadmin": True,
+        "superadminOverride": True
+    }
+    
+    token = jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+    return token
 
-try:
-    secret = client.get_secret("JWT-API-KEY")
-    jwt_secret = secret.value
-    print(f"✅ Fetched JWT secret from Azure Key Vault")
-except Exception as e:
-    print(f"❌ Failed to fetch JWT secret: {e}")
-    # Fallback to known LICK key
-    jwt_secret = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
-    print(f"⚠️  Using fallback LICK key")
-
-# Generate superadmin JWT token
-now = datetime.utcnow()
-payload = {
-    "sub": "superadmin",
-    "name": "Bryan Maiden",
-    "email": "bryan@korenet.cloud",
-    "role": "superadmin",
-    "permissions": [
-        "vault:create",
-        "vault:read",
-        "vault:write",
-        "vault:delete",
-        "transfer:execute",
-        "transfer:read",
-        "transfer:write",
-        "blockchain:production",
-        "vault_admin:access",
-        "superadmin:override"
-    ],
-    "iss": "korenet.cloud",
-    "aud": "api.korenet.cloud",
-    "iat": int(now.timestamp()),
-    "exp": int((now + timedelta(hours=24)).timestamp()),
-    "superadminOverride": True,
-    "zeroTrustBypass": True
-}
-
-token = jwt.encode(payload, jwt_secret, algorithm="HS256")
-print(f"\n🔑 Superadmin JWT Token:")
-print(token)
-print(f"\n✅ Token valid for 24 hours")
-print(f"Expires: {now + timedelta(hours=24)}")
-
-# Save to file
-with open("/tmp/superadmin_token.txt", "w") as f:
-    f.write(token)
-print(f"\n💾 Token saved to /tmp/superadmin_token.txt")
+if __name__ == "__main__":
+    token = generate_superadmin_token()
+    print(token)
