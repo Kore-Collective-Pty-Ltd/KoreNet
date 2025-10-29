@@ -1,0 +1,94 @@
+{
+  "kore_id": "KORE-TXN-1761656648-F1B02DEC-8DE6",
+  "uetr": "bdab2c3a-50e5-41b2-bdb7-a97483daa5c8",
+  "transaction_ref": "PAY-20251028-5BF2035F",
+  "payment_config": {
+    "beneficiary_name": "Carus Investments",
+    "bank_name": "First National Bank",
+    "bank_code": "FNB",
+    "account_number": "62553917968",
+    "branch_code": "250655",
+    "amount": 150000.0,
+    "currency": "ZAR",
+    "reference": "Payment to Carus Investments",
+    "payment_type": "domestic",
+    "settlement_mode": "T+0",
+    "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "funding_source": "Bank Cashbox"
+  },
+  "timestamp": "2025-10-28T13:04:08.838597+00:00",
+  "status": "pending",
+  "beneficiaries": [
+    {
+      "beneficiary_name": "Carus Investments",
+      "account_number": "62553917968",
+      "bank_name": "First National Bank",
+      "branch_code": "250655",
+      "swift": "FIRNZAJJ",
+      "amount": 150000.0,
+      "currency": "ZAR",
+      "transaction_id": "PAY-20251028-5BF2035F",
+      "uetr": "bdab2c3a-50e5-41b2-bdb7-a97483daa5c8",
+      "kore_id": "KORE-TXN-1761656648-F1B02DEC-8DE6",
+      "trn": "PAY-20251028-5BF2035F",
+      "reference": "Payment to Carus Investments"
+    }
+  ],
+  "vault_information": {
+    "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "vault_local_bank_id": "INVESTEC-50023258486",
+    "vault_swift_code": "IVESZAJJXXX",
+    "vault_branch_code": "580105",
+    "bank_name": "Investec Bank Limited",
+    "certificate_type": "Nostro Account Certificate",
+    "status": "Active",
+    "funding_source": "Bank Cashbox"
+  },
+  "settlement_details": {
+    "ledger_area": "FNB Core Banking System",
+    "bank_system": "FNB Saswitch",
+    "location_code": "ZA-FNB-250655",
+    "internal_reference": "PAY-20251028-5BF2035F",
+    "settlement_reference": "SETTLE-PAY-20251028-5BF2035F",
+    "correspondent_bank": "FirstRand Bank Limited",
+    "clearing_reference": "CLR-PAY-20251028-5BF2035F",
+    "bank_trace_id": "TRACE-PAY-20251028-5BF2035F"
+  },
+  "compliance_information": {
+    "aml_reference": "AML-PAY-20251028-5BF2035F",
+    "kyc_certificate_id": "KYC-KORE-TXN-1761656648-F1B02DEC-8DE6",
+    "sanctions_reference": "SANC-PAY-20251028-5BF2035F",
+    "compliance_officer": "BW Maiden",
+    "approval_timestamp": "2025-10-28T13:04:08.838614+00:00",
+    "certificate_hash": "96075b0d95ca452d2e575f858e8c53b2d35a3ded4160d4c0a7fde92c31ece0ae"
+  },
+  "ledger_information": {
+    "last_entry_hash": "5f04d941b27265f68bcf046a968377cbf264b50f99e2f3c2bac6bb78f1203d9c",
+    "verification_status": "Verified",
+    "entries_count": 1,
+    "verification_timestamp": "2025-10-28T13:04:08.838623+00:00",
+    "anchor_hash": "175d0927730c10aefe04d16e2bb253cdbf313bebfc2507da33761ccd4fd559c8"
+  },
+  "blockchain_anchoring": {
+    "anchor_hash": "de75ba00a4ec56733598ef52c58398d5be903d4a21b91e9459bfc12cc385e7ce",
+    "transaction_hash": "2de837adbfd0edf323b570b7a182f2796f2b6acda15a5b8e3a9e56e15eb57c54"
+  },
+  "lloyds_wrap_information": {
+    "policy_number": "LLOYDS-PAY-20251028-5BF2035F",
+    "status": "Active"
+  },
+  "ull_sync": "Completed",
+  "artifacts": {
+    "mt103": "Generated",
+    "pacs008": "Generated",
+    "pacs002": "Generated",
+    "mt910": "Generated"
+  },
+  "release_workflow": {
+    "fund_release": "pending",
+    "pairing_dissolution": "pending",
+    "master_vault_sync": "pending",
+    "ull_broadcast": "pending",
+    "pairing_reinstatement": "pending"
+  }
+}
