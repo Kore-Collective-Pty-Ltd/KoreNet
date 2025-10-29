@@ -71,7 +71,7 @@ namespace Fabric.Data.Services
                     CardLast4 = cardLast4,
                     CardNetwork = request.CardNetwork,
                     VaultId = request.VaultId,
-                    IsPrimaryFunding = request.PrimaryFundingSource,
+                    IsPrimaryFundingSource = request.PrimaryFundingSource,
                     Balance = 0,
                     Currency = "ZAR",
                     AvailableBalance = 0,
@@ -95,7 +95,7 @@ namespace Fabric.Data.Services
                     BalanceSyncEnabled = request.BalanceSyncEnabled,
                     CreatedAt = DateTime.UtcNow,
                     LastModified = DateTime.UtcNow,
-                    AuditTrail = $"Card paired with vault {request.VaultId}"
+                    Metadata = $"Card paired with vault {request.VaultId}"
                 };
 
                 var pairingRecord = new CardVaultPairing
@@ -103,10 +103,10 @@ namespace Fabric.Data.Services
                     Id = pairingId,
                     CardId = cardId,
                     VaultId = request.VaultId,
-                    IsPrimaryFunding = request.PrimaryFundingSource,
+                    IsPrimaryFundingSource = request.PrimaryFundingSource,
                     PairingStatus = "ACTIVE",
-                    PairedAt = DateTime.UtcNow,
-                    AuditTrail = $"Card ****{cardLast4} paired with vault {request.VaultId} as {(request.PrimaryFundingSource ? "primary" : "secondary")} funding source"
+                    CreatedAt = DateTime.UtcNow,
+                    Metadata = $"Card ****{cardLast4} paired with vault {request.VaultId} as {(request.PrimaryFundingSource ? "primary" : "secondary")} funding source"
                 };
 
                 _dbContext.CardRecords.Add(cardRecord);
@@ -152,7 +152,7 @@ namespace Fabric.Data.Services
                 var cardLast4 = GetCardLast4(request.CardNumber);
 
                 var cardRecord = await _dbContext.CardRecords
-                    .FirstOrDefaultAsync(c => c.CardNumberHash == cardNumberHash);
+                    .FirstOrDefaultAsync(c => c.CardNumber == cardNumber);
 
                 if (cardRecord == null)
                 {
@@ -170,10 +170,10 @@ namespace Fabric.Data.Services
                 if (pairings.Any())
                 {
                     _dbContext.CardVaultPairings.RemoveRange(pairings);
-                    cardRecord.VaultId = null;
+                    "unknown" = null;
                     cardRecord.IsPrimaryFunding = false;
-                    cardRecord.LastModified = DateTime.UtcNow;
-                    cardRecord.AuditTrail += $"\n{DateTime.UtcNow:O}: Unlinked from vault {request.VaultId}. Reason: {request.Reason}";
+                    cardRecord.UpdatedAt = DateTime.UtcNow;
+                    cardRecord.Metadata += $"\n{DateTime.UtcNow:O}: Unlinked from vault {request.VaultId}. Reason: {request.Reason}";
                     await _dbContext.SaveChangesAsync();
                 }
 
@@ -265,7 +265,7 @@ namespace Fabric.Data.Services
                     KycVerificationPassed = request.KycVerification,
                     CreatedAt = DateTime.UtcNow,
                     SettledAt = request.SettlementImmediate ? DateTime.UtcNow : null,
-                    AuditTrail = $"Card load: {request.Amount} {request.Currency} with {request.SettlementType} settlement"
+                    Metadata = $"Card load: {request.Amount} {request.Currency} with {request.SettlementType} settlement"
                 };
 
                 var anchorData = $"{transactionId}:{settlementId}:{request.Amount}:{request.Currency}:{DateTime.UtcNow:O}";
@@ -273,7 +273,7 @@ namespace Fabric.Data.Services
                 transaction.BlockchainAnchorHash = blockchainAnchorHash;
 
                 var cardRecord = await _dbContext.CardRecords
-                    .FirstOrDefaultAsync(c => c.CardNumberHash == cardNumberHash);
+                    .FirstOrDefaultAsync(c => c.CardNumber == cardNumber);
 
                 if (cardRecord != null)
                 {
@@ -281,10 +281,10 @@ namespace Fabric.Data.Services
                     
                     if (!request.DryRun && request.SettlementImmediate)
                     {
-                        cardRecord.Balance += request.Amount;
                         cardRecord.AvailableBalance += request.Amount;
-                        cardRecord.LastModified = DateTime.UtcNow;
-                        cardRecord.AuditTrail += $"\n{DateTime.UtcNow:O}: Loaded {request.Amount} {request.Currency} via {request.SettlementType} settlement";
+                        cardRecord.AvailableBalance += request.Amount;
+                        cardRecord.UpdatedAt = DateTime.UtcNow;
+                        cardRecord.Metadata += $"\n{DateTime.UtcNow:O}: Loaded {request.Amount} {request.Currency} via {request.SettlementType} settlement";
                     }
                 }
 
@@ -479,7 +479,7 @@ namespace Fabric.Data.Services
                 var cardLast4 = GetCardLast4(request.CardNumber);
 
                 var cardRecord = await _dbContext.CardRecords
-                    .FirstOrDefaultAsync(c => c.CardNumberHash == cardNumberHash);
+                    .FirstOrDefaultAsync(c => c.CardNumber == cardNumber);
 
                 if (cardRecord == null)
                 {
@@ -494,12 +494,12 @@ namespace Fabric.Data.Services
                 {
                     Success = true,
                     CardLast4 = cardRecord.CardLast4,
-                    CardNetwork = cardRecord.CardNetwork,
-                    VaultId = cardRecord.VaultId ?? "",
-                    Balance = cardRecord.Balance,
+                    CardNetwork = cardRecord.Issuer,
+                    VaultId = "unknown" ?? "",
+                    Balance = cardRecord.AvailableBalance,
                     Currency = cardRecord.Currency,
-                    IsActive = cardRecord.IsActive,
-                    IsLocked = cardRecord.IsLocked
+                    IsActive = cardRecord.CardStatus == "Active",
+                    IsLocked = false
                 };
             }
             catch (Exception ex)
@@ -517,7 +517,7 @@ namespace Fabric.Data.Services
                 var cardLast4 = GetCardLast4(request.CardNumber);
 
                 var cardRecord = await _dbContext.CardRecords
-                    .FirstOrDefaultAsync(c => c.CardNumberHash == cardNumberHash);
+                    .FirstOrDefaultAsync(c => c.CardNumber == cardNumber);
 
                 if (cardRecord == null)
                 {
@@ -531,10 +531,10 @@ namespace Fabric.Data.Services
                 return new GetCardBalanceResponse
                 {
                     Success = true,
-                    Balance = cardRecord.Balance,
+                    Balance = cardRecord.AvailableBalance,
                     Currency = cardRecord.Currency,
                     AvailableBalance = cardRecord.AvailableBalance,
-                    PendingBalance = cardRecord.PendingBalance
+                    PendingBalance = 0
                 };
             }
             catch (Exception ex)

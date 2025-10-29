@@ -45,7 +45,7 @@ namespace Fabric.Data.Services
             var result = new CardRepairResult
             {
                 CardNumber = cardNumber,
-                TargetVaultId = targetVaultId,
+                Target// VaultId removed
                 StartTime = DateTime.UtcNow,
                 Steps = new List<CardRepairStep>()
             };
@@ -329,7 +329,7 @@ namespace Fabric.Data.Services
 
                 var cardNumberHash = HashCardNumber(cardNumber);
                 var cardRecord = await _dbContext.CardRecords
-                    .FirstOrDefaultAsync(c => c.CardNumberHash == cardNumberHash);
+                    .FirstOrDefaultAsync(c => c.CardNumber == cardNumber);
 
                 if (cardRecord != null)
                 {
@@ -461,17 +461,17 @@ namespace Fabric.Data.Services
                 var cardRecord = new CardRecord
                 {
                     Id = cardId,
-                    CardNumberHash = cardNumberHash,
-                    CardLast4 = cardLast4,
-                    CardNetwork = "Visa",
-                    VaultId = targetVaultId,
-                    IsPrimaryFunding = true,
-                    Balance = 0,
+                    CardNumber = cardNumber,
+                    // CardLast4 is computed property
+                    Issuer = "Visa",
+                    // VaultId removed
+                    // IsPrimaryFunding in pairing
+                    // Balance removed
                     Currency = "ZAR",
-                    AvailableBalance = 0,
-                    PendingBalance = 0,
-                    IsActive = true,
-                    IsLocked = false,
+                    Available// Balance removed
+                    Pending// Balance removed
+                    CardStatus = "Active",
+                    // IsLocked removed
                     AutoTopupEnabled = options.AutoTopupEnabled,
                     AutoTopupThreshold = (double)(options.AutoTopupThreshold ?? 0),
                     AutoTopupAmount = (double)(options.AutoTopupAmount ?? 0),
@@ -483,19 +483,19 @@ namespace Fabric.Data.Services
                     LedgerSyncEnabled = true,
                     BalanceSyncEnabled = true,
                     CreatedAt = DateTime.UtcNow,
-                    LastModified = DateTime.UtcNow,
-                    AuditTrail = $"Card paired with vault {targetVaultId} via comprehensive repair workflow"
+                    UpdatedAt = DateTime.UtcNow,
+                    Metadata = $"Card paired with vault {targetVaultId} via comprehensive repair workflow"
                 };
 
                 var pairingRecord = new CardVaultPairing
                 {
                     Id = pairingId,
                     CardId = cardId,
-                    VaultId = targetVaultId,
-                    IsPrimaryFunding = true,
-                    PairingStatus = "ACTIVE",
-                    PairedAt = DateTime.UtcNow,
-                    AuditTrail = $"Card ****{cardLast4} paired with vault {targetVaultId} as primary funding source"
+                    // VaultId removed
+                    // IsPrimaryFunding in pairing
+                    PairingStatus = "Active",
+                    CreatedAt = DateTime.UtcNow,
+                    Metadata = $"Card ****{cardLast4} paired with vault {targetVaultId} as primary funding source"
                 };
 
                 _dbContext.CardRecords.Add(cardRecord);
@@ -537,7 +537,7 @@ namespace Fabric.Data.Services
                 var settlementId = _koreIdService.GenerateSettlementKoreId();
 
                 var cardRecord = await _dbContext.CardRecords
-                    .FirstOrDefaultAsync(c => c.CardNumberHash == cardNumberHash);
+                    .FirstOrDefaultAsync(c => c.CardNumber == cardNumber);
 
                 if (cardRecord == null)
                 {
@@ -548,7 +548,7 @@ namespace Fabric.Data.Services
                 {
                     Id = transactionId,
                     CardId = cardRecord.Id,
-                    VaultId = cardRecord.VaultId,
+                    VaultId = "unknown",
                     TransactionType = "LOAD",
                     Amount = (double)amount,
                     Currency = currency,
@@ -562,13 +562,13 @@ namespace Fabric.Data.Services
                     KycVerificationPassed = true,
                     CreatedAt = DateTime.UtcNow,
                     SettledAt = DateTime.UtcNow,
-                    AuditTrail = $"Card load: {amount} {currency} with T+0 settlement"
+                    Metadata = $"Card load: {amount} {currency} with T+0 settlement"
                 };
 
                 var anchorData = $"{transactionId}:{settlementId}:{amount}:{currency}:{DateTime.UtcNow:O}";
                 transaction.BlockchainAnchorHash = await _encryption.GenerateHashAsync(anchorData);
 
-                cardRecord.Balance += (double)amount;
+                cardRecord.AvailableBalance += (double)amount;
                 cardRecord.AvailableBalance += (double)amount;
                 cardRecord.LastModified = DateTime.UtcNow;
 
@@ -612,8 +612,8 @@ namespace Fabric.Data.Services
                 {
                     RegistrationId = registrationId,
                     Issuer = "Visa",
-                    CardNetwork = "Visa",
-                    VaultId = targetVaultId,
+                    Issuer = "Visa",
+                    // VaultId removed
                     FundingSource = "PRIMARY",
                     ThreeDSecureEnabled = true,
                     Status = "REGISTERED"
@@ -870,7 +870,7 @@ namespace Fabric.Data.Services
 
                 var cardNumberHash = HashCardNumber(cardNumber);
                 var cardRecord = await _dbContext.CardRecords
-                    .FirstOrDefaultAsync(c => c.CardNumberHash == cardNumberHash);
+                    .FirstOrDefaultAsync(c => c.CardNumber == cardNumber);
 
                 var e2eValidation = new
                 {
