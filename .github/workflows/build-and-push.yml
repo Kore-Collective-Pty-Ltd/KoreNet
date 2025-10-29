@@ -30,9 +30,23 @@ jobs:
         id: set-matrix
         run: |
           # Extract service names from modules.json (67 non-empty module names)
-          SERVICES=$(jq -r '.korenet_modules[].name' modules.json | grep -v '^$' | jq -R -s -c 'split("\n")[:-1]')
+          if [[ -f modules.json ]]; then
+            SERVICES=$(jq -r '.korenet_modules[].name' modules.json | grep -v '^$' | jq -R -s -c 'split("\n")[:-1]')
+            echo "Generated matrix from modules.json: $SERVICES"
+            echo "Matrix length: $(echo $SERVICES | jq '. | length')"
+          else
+            echo "Warning: modules.json not found, using fallback matrix"
+            SERVICES='["korenet-api","fabric-data","common-fabric"]'
+          fi
+          
+          # Ensure matrix is not empty
+          if [[ -z "$SERVICES" ]] || [[ "$SERVICES" == "[]" ]]; then
+            echo "Warning: Empty matrix detected, using fallback"
+            SERVICES='["korenet-api","fabric-data","common-fabric"]'
+          fi
+          
           echo "matrix_json=$SERVICES" >> $GITHUB_OUTPUT
-          echo "Generated matrix with $(echo $SERVICES | jq '. | length') services"
+          echo "Final matrix: $SERVICES"
 
   build-push-deploy:
     needs: discover-and-set-matrix
