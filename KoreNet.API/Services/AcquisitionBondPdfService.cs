@@ -226,11 +226,11 @@ namespace KoreNet.API.Services
                     row.RelativeItem().Text("Kore Collective (Pty) Ltd | Reg: 2020/118214/07").FontSize(8);
                     row.RelativeItem().AlignRight().Text(text =>
                     {
-                        text.Span("Page ");
-                        text.CurrentPageNumber();
-                        text.Span(" of ");
-                        text.TotalPages();
-                    }).FontSize(8);
+                        text.Span("Page ").FontSize(8);
+                        text.CurrentPageNumber().FontSize(8);
+                        text.Span(" of ").FontSize(8);
+                        text.TotalPages().FontSize(8);
+                    });
                 });
                 column.Item().Text("CONFIDENTIAL - This document contains proprietary information").FontSize(7).Italic();
             });
