@@ -375,8 +375,6 @@ class KIPReportPackGenerator:
             "compliance_status": "ALL_STEPS_COMPLETED",
             "evidence_collected": True
         }
-
-        }
     
     def _generate_kip_report_pack_pdf(self, report_pack):
         """Generate PDF version of KIP report pack"""
