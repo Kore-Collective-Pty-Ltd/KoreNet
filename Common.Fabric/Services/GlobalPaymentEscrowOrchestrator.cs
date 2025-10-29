@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Compliance;
 using Common.Fabric.Security;
+using Common.Fabric.Extensions;
 using Common.Fabric.Models;
 
 namespace Common.Fabric.Services
@@ -415,9 +416,10 @@ namespace Common.Fabric.Services
                               ofacCompliance.IsCompliant;
 
             var issues = new List<string>();
-            if (!baselCompliance.IsCompliant) issues.Add($"Basel III compliance failed");
-            if (!fatfCompliance.IsCompliant) issues.Add($"FATF Travel Rule compliance failed");
-            if (!ofacCompliance.IsCompliant) issues.Add($"OFAC sanctions screening failed");
+
+            if (!baselCompliance.IsCompliant) issues.Add($"Basel III compliance failed: {baselCompliance.ComplianceLevel}");
+            if (!fatfCompliance.IsCompliant) issues.Add($"FATF Travel Rule compliance failed: Score {fatfCompliance.ComplianceScore}");
+            if (!ofacCompliance.IsCompliant) issues.Add($"OFAC sanctions screening failed: {ofacCompliance.BlockedEntities} blocked entities");
 
             return new ComplianceValidationResult
             {
