@@ -18,22 +18,22 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 from reportlab.pdfgen import canvas
 
 TRANSFER_DATA = {
-    "transfer_id": "TXN-KCSA-INCESTEC-30B-20250908",
+    "transfer_id": "TXN-KCSA-INVESTEC-30B-20250908",
     "uetr": str(uuid.uuid4()),
     "trn": f"TRN-{datetime.now().strftime('%Y%m%d%H%M%S')}",
     "amount": 30000000000.00,
-    "currency": "ZAR",
+    "currency": "USD",
     "scheduled_date": "2025-09-08",
     "source_bank": "Sasfin Bank Limited",
     "source_swift": "SASFZAJJ",
     "source_account": "KCSA-SASFIN-TREASURY-001",
-    "source_vault": "kcsa-sasfin-vault-30b-zar",
+    "source_vault": "kcsa-sasfin-vault-30b-usd",
     "dest_bank": "Investec Bank Limited",
     "dest_swift": "IVESZAJJXXX",
-    "dest_account": "INCESTEC-NOSTRO-001",
-    "dest_vault": "incestec-nostro-vault-zar",
-    "reference": "KCSA-SASFIN-TO-INCESTEC-30B-20250908",
-    "description": "30 Billion ZAR Transfer from KCSA Sasfin Vault to Incestec Nostro Vault"
+    "dest_account": "INVESTEC-NOSTRO-001",
+    "dest_vault": "investec-nostro-vault-usd",
+    "reference": "KCSA-SASFIN-TO-INVESTEC-30B-20250908",
+    "description": "30 Billion USD Transfer from KCSA Sasfin Vault to Investec Nostro Vault"
 }
 
 RELEASE_CODES = {
@@ -96,8 +96,8 @@ def generate_title_page(styles):
     content.append(Spacer(1, 2*inch))
     content.append(Paragraph("COMPREHENSIVE TRANSFER DOCUMENTATION", title_style))
     content.append(Spacer(1, 0.5*inch))
-    content.append(Paragraph(f"30 Billion ZAR Vault Transfer", subtitle_style))
-    content.append(Paragraph(f"KCSA Sasfin → Incestec Nostro", subtitle_style))
+    content.append(Paragraph(f"30 Billion USD Vault Transfer", subtitle_style))
+    content.append(Paragraph(f"KCSA Sasfin → Investec Nostro", subtitle_style))
     content.append(Spacer(1, 0.5*inch))
     content.append(Paragraph(f"Scheduled Execution: September 8, 2025", subtitle_style))
     content.append(Spacer(1, inch))
@@ -106,7 +106,7 @@ def generate_title_page(styles):
         ['Transfer ID:', TRANSFER_DATA['transfer_id']],
         ['UETR:', TRANSFER_DATA['uetr']],
         ['TRN:', TRANSFER_DATA['trn']],
-        ['Amount:', f"ZAR {TRANSFER_DATA['amount']:,.2f}"],
+        ['Amount:', f"USD {TRANSFER_DATA['amount']:,.2f}"],
         ['Currency:', TRANSFER_DATA['currency']],
         ['Scheduled Date:', TRANSFER_DATA['scheduled_date']],
         ['Document Date:', datetime.now().strftime('%Y-%m-%d')],
@@ -187,7 +187,7 @@ KCSA SASFIN TREASURY<br/>
 {TRANSFER_DATA['dest_bank']}<br/>
 <br/>
 <b>:59: Beneficiary Customer</b><br/>
-INCESTEC NOSTRO ACCOUNT<br/>
+INVESTEC NOSTRO ACCOUNT<br/>
 {TRANSFER_DATA['dest_account']}<br/>
 {TRANSFER_DATA['dest_bank']}<br/>
 <br/>
@@ -260,7 +260,7 @@ Vault ID: {TRANSFER_DATA['source_vault']}<br/>
 Account: {TRANSFER_DATA['source_account']}<br/>
 <br/>
 <b>Creditor:</b><br/>
-Name: INCESTEC NOSTRO ACCOUNT<br/>
+Name: INVESTEC NOSTRO ACCOUNT<br/>
 Vault ID: {TRANSFER_DATA['dest_vault']}<br/>
 Account: {TRANSFER_DATA['dest_account']}<br/>
 <br/>
@@ -362,9 +362,9 @@ def generate_ledger_section(styles):
         ['Account Number', TRANSFER_DATA['source_account']],
         ['Vault ID', TRANSFER_DATA['source_vault']],
         ['Transaction Type', 'DEBIT'],
-        ['Amount', f"ZAR {TRANSFER_DATA['amount']:,.2f}"],
-        ['Balance Before', f"ZAR {TRANSFER_DATA['amount']:,.2f}"],
-        ['Balance After', 'ZAR 0.00'],
+        ['Amount', f"USD {TRANSFER_DATA['amount']:,.2f}"],
+        ['Balance Before', f"USD {TRANSFER_DATA['amount']:,.2f}"],
+        ['Balance After', 'USD 0.00'],
         ['Transaction Date', TRANSFER_DATA['scheduled_date']],
         ['Status', 'VERIFIED - DEBIT CONFIRMED'],
         ['Verification Hash', RELEASE_CODES['verification_hash']],
@@ -393,15 +393,15 @@ def generate_ledger_section(styles):
     
     receiver_ledger = [
         ['Field', 'Value'],
-        ['Ledger Name', 'INCESTEC_NOSTRO_LEDGER'],
+        ['Ledger Name', 'INVESTEC_NOSTRO_LEDGER'],
         ['Ledger Server', 'korenet-ledger-prod.korenet.cloud'],
         ['Account Number', TRANSFER_DATA['dest_account']],
-        ['Account Name', 'INCESTEC NOSTRO ACCOUNT'],
+        ['Account Name', 'INVESTEC NOSTRO ACCOUNT'],
         ['Vault ID', TRANSFER_DATA['dest_vault']],
         ['Transaction Type', 'CREDIT'],
-        ['Amount', f"ZAR {TRANSFER_DATA['amount']:,.2f}"],
-        ['Balance Before', 'ZAR 0.00'],
-        ['Balance After', f"ZAR {TRANSFER_DATA['amount']:,.2f}"],
+        ['Amount', f"USD {TRANSFER_DATA['amount']:,.2f}"],
+        ['Balance Before', 'USD 0.00'],
+        ['Balance After', f"USD {TRANSFER_DATA['amount']:,.2f}"],
         ['Transaction Date', TRANSFER_DATA['scheduled_date']],
         ['Status', 'VERIFIED - CREDIT CONFIRMED'],
         ['Verification Hash', RELEASE_CODES['verification_hash']],
@@ -541,7 +541,7 @@ Vault ID: {TRANSFER_DATA['source_vault']}<br/>
 Bank: {TRANSFER_DATA['dest_bank']}<br/>
 SWIFT: {TRANSFER_DATA['dest_swift']}<br/>
 Account: {TRANSFER_DATA['dest_account']}<br/>
-Account Name: INCESTEC NOSTRO ACCOUNT<br/>
+Account Name: INVESTEC NOSTRO ACCOUNT<br/>
 Vault ID: {TRANSFER_DATA['dest_vault']}<br/>
 <br/>
 <b>AMOUNT RELEASED:</b><br/>
@@ -641,7 +641,7 @@ def generate_payment_slip(styles):
         ['', ''],
         ['To:', f"{TRANSFER_DATA['dest_bank']}"],
         ['Account:', TRANSFER_DATA['dest_account']],
-        ['Account Name:', 'INCESTEC NOSTRO ACCOUNT'],
+        ['Account Name:', 'INVESTEC NOSTRO ACCOUNT'],
         ['', ''],
         ['Amount:', f"{TRANSFER_DATA['currency']} {TRANSFER_DATA['amount']:,.2f}"],
         ['Date:', TRANSFER_DATA['scheduled_date']],
@@ -709,7 +709,7 @@ def generate_remittance_advice(styles):
 <b>TO:</b><br/>
 {TRANSFER_DATA['dest_bank']}<br/>
 Account: {TRANSFER_DATA['dest_account']}<br/>
-Account Name: INCESTEC NOSTRO ACCOUNT<br/>
+Account Name: INVESTEC NOSTRO ACCOUNT<br/>
 SWIFT: {TRANSFER_DATA['dest_swift']}<br/>
 <br/>
 <b>FROM:</b><br/>
@@ -811,7 +811,7 @@ def main():
     """Main execution"""
     print("\n" + "=" * 80)
     print("COMPREHENSIVE PDF DOCUMENTATION GENERATOR")
-    print("30B KCSA SASFIN → INCESTEC NOSTRO TRANSFER")
+    print("30B KCSA SASFIN → INVESTEC NOSTRO TRANSFER")
     print("=" * 80)
     
     try:
@@ -823,7 +823,7 @@ def main():
         print(f"✅ PDF File: {pdf_file}")
         print(f"✅ Transfer ID: {TRANSFER_DATA['transfer_id']}")
         print(f"✅ UETR: {TRANSFER_DATA['uetr']}")
-        print(f"✅ Amount: ZAR {TRANSFER_DATA['amount']:,.2f}")
+        print(f"✅ Amount: USD {TRANSFER_DATA['amount']:,.2f}")
         print(f"✅ Scheduled: {TRANSFER_DATA['scheduled_date']}")
         print("=" * 80)
         
