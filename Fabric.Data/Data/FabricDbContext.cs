@@ -185,25 +185,17 @@ namespace Fabric.Data.Data
                 .HasKey(c => c.Id);
 
             model.Entity<CardRecord>()
-                .Property(c => c.Id)
-                .HasMaxLength(34);
-
-            model.Entity<CardRecord>()
-                .HasIndex(c => c.CardNumberHash)
+                .HasIndex(c => c.CardNumber)
                 .IsUnique();
 
             model.Entity<CardRecord>()
-                .HasIndex(c => c.CardLast4);
+                .HasIndex(c => c.Issuer);
 
             model.Entity<CardRecord>()
-                .HasIndex(c => c.VaultId);
+                .HasIndex(c => c.CardStatus);
 
             model.Entity<CardVaultPairing>()
                 .HasKey(p => p.Id);
-
-            model.Entity<CardVaultPairing>()
-                .Property(p => p.Id)
-                .HasMaxLength(34);
 
             model.Entity<CardVaultPairing>()
                 .HasIndex(p => p.CardId);
