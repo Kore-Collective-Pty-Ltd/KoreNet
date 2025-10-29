@@ -1746,12 +1746,12 @@
       },
       "Npgsql.EntityFrameworkCore.PostgreSQL": {
         "type": "Transitive",
-        "resolved": "9.0.4",
-        "contentHash": "mw5vcY2IEc7L+IeGrxpp/J5OSnCcjkjAgJYCm/eD52wpZze8zsSifdqV7zXslSMmfJG2iIUGZyo3KuDtEFKwMQ==",
+        "resolved": "9.0.2",
+        "contentHash": "cYdOGplIvr9KgsG8nJ8xnzBTImeircbgetlzS1OmepS5dAQW6PuGpVrLOKBNEwEvGYZPsV8037X5vZ/Dmpwz7Q==",
         "dependencies": {
-          "Microsoft.EntityFrameworkCore": "[9.0.1, 10.0.0)",
-          "Microsoft.EntityFrameworkCore.Relational": "[9.0.1, 10.0.0)",
-          "Npgsql": "9.0.3"
+          "Microsoft.EntityFrameworkCore": "[9.0.0, 10.0.0)",
+          "Microsoft.EntityFrameworkCore.Relational": "[9.0.0, 10.0.0)",
+          "Npgsql": "9.0.2"
         }
       },
       "OpenTelemetry.Api.ProviderBuilderExtensions": {
@@ -2551,7 +2551,7 @@
           "Grpc.AspNetCore": "[2.66.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.66.0, )",
           "Microsoft.Extensions.Configuration": "[9.0.9, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "(, )"
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[9.0.2, )"
         }
       },
       "korechain.validators": {
@@ -2617,10 +2617,10 @@
           "Common.Fabric": "[1.0.0, )",
           "Fabric.Data": "[1.0.0, )",
           "Microsoft.AspNetCore.Mvc.Core": "[2.2.5, )",
-          "Microsoft.EntityFrameworkCore.Design": "[9.*, )",
+          "Microsoft.EntityFrameworkCore.Design": "[9.0.9, )",
           "Microsoft.Extensions.DependencyInjection": "[9.*, )",
           "Microsoft.Extensions.Logging": "[9.*, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[9.*, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[9.0.2, )",
           "Swashbuckle.AspNetCore": "[7.2.0, )",
           "System.Text.Json": "[9.*, )"
         }
