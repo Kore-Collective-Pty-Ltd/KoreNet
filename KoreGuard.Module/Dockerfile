@@ -13,7 +13,7 @@ WORKDIR "/src/KoreGuard.Module"
 RUN dotnet build "KoreGuard.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "KoreGuard.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "KoreGuard.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false/p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
