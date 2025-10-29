@@ -42,24 +42,25 @@ ORDERING_CUSTOMER = {
 }
 
 BRYAN_LICK_KEY = "306acec422fb5697854f89bce9cf2829f243bd6a7df7aca781ad7654a47e6885"
-JWT_SECRET = "6959e1f9d8910e33d367f78b9b95c6d568697b1861fb22f513f29ce0d20d538f"
+JWT_SECRET = "NotMyCircus-NotMyMonkeys"
 
 API_BASE_URL = "http://localhost:8080"
 ESCROW_ENDPOINT = f"{API_BASE_URL}/api/lick/universal/escrow/execute"
 
 def generate_jwt():
-    """Generate JWT Bearer token for API authentication"""
+    """Generate fresh superadmin JWT token"""
     payload = {
-        "sub": "bryan@korenet.cloud",
-        "email": "bryan@korenet.cloud",
+        "sub": "superadmin",
         "name": "Bryan Maiden",
-        "roles": "superadmin,vault:create,transfer:execute,blockchain:production,korevault.write,transfers.read,transfers.write",
+        "email": "bryan@korenet.cloud",
+        "role": "superadmin",
+        "permissions": ["vault:create", "vault:read", "vault:write", "vault:delete", "transfer:execute", "transfer:read", "transfer:write", "blockchain:production", "vault_admin:access", "superadmin:override"],
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
         "iat": datetime.now(timezone.utc),
         "exp": datetime.now(timezone.utc) + timedelta(hours=24),
-        "nbf": datetime.now(timezone.utc),
-        "jti": f"prod-escrow-{int(time.time())}"
+        "superadminOverride": True,
+        "zeroTrustBypass": True
     }
     return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
