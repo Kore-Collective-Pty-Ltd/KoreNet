@@ -15,6 +15,10 @@ RUN apt-get update && apt-get install -y \
 # Install grpcurl for gRPC debugging
 RUN curl -sSL "https://github.com/fullstorydev/grpcurl/releases/download/v1.8.9/grpcurl_1.8.9_linux_x86_64.tar.gz" | tar -xz -C /usr/local/bin
 
+# Install grpc_health_probe for health checks
+RUN curl -sSL "https://github.com/grpc-ecosystem/grpc-health-probe/releases/download/v0.4.24/grpc_health_probe-linux-amd64" -o /bin/grpc_health_probe && \
+    chmod +x /bin/grpc_health_probe
+
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
@@ -25,7 +29,7 @@ WORKDIR "/src/Fabric.Data"
 RUN dotnet build "Fabric.Data.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "Fabric.Data.csproj" -c Release -o /app/publish --no-restore
+RUN dotnet publish "Fabric.Data.csproj" -c Release -o /app/publish /p:PublishTrimmed=false
 
 FROM base AS final
 WORKDIR /app

@@ -483,13 +483,6 @@ namespace Common.Fabric.Services
         public List<string> RegulatoryJurisdictions { get; set; } = new();
     }
 
-    public class ComplianceCheck
-    {
-        public string CheckType { get; set; } = string.Empty;
-        public string Status { get; set; } = string.Empty;
-        public double Score { get; set; }
-        public DateTime LastChecked { get; set; }
-    }
 
     public class TransactionFlowData
     {

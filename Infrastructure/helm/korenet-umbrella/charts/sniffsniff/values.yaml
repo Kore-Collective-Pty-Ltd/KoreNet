@@ -1,11 +1,9 @@
 enabled: true
 replicaCount: 1
-
 image:
   repository: korenetsacr.azurecr.io/sniffsniff
-  tag: "7.7.7"
+  tag: 7.7.7
   pullPolicy: Always
-
 service:
   type: ClusterIP
   http:
@@ -14,50 +12,52 @@ service:
   grpc:
     port: 50051
     targetPort: 50051
-
 ingress:
   enabled: true
   className: nginx
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
-    - host: sniffsniff.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: sniffsniff.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-    - secretName: korenetcloud
-      hosts:
-        - sniffsniff.korenet.cloud
-
+  - secretName: korenetcloud
+    hosts:
+    - sniffsniff.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "sniffsniff.fullname" . }}'
+      port:
+        number: 8080
 env:
-  - name: ASPNETCORE_ENVIRONMENT
-    value: "Production"
-  - name: ORCHESTRATION_LEVEL
-    value: "Military"
-  - name: CATEGORY
-    value: "ai-persona"
-  - name: SENTINEL_ENABLED
-    value: "true"
-  - name: SNIFFSNIFF_ENABLED
-    value: "true"
-  - name: HUMMINGBIRD_ENABLED
-    value: "true"
-  - name: KOREAI_ENABLED
-    value: "true"
-  - name: DEVINAI_ENABLED
-    value: "true"
-  - name: MICROSOFT_FABRIC_ENABLED
-    value: "true"
-  - name: EVENTGRID_ENABLED
-    value: "true"
-  - name: SIGNALR_ENABLED
-    value: "true"
-  - name: NVIDIA_FOUNDRY_PROJECT
-    value: "nvidia"
-
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: ORCHESTRATION_LEVEL
+  value: Military
+- name: CATEGORY
+  value: ai-persona
+- name: SENTINEL_ENABLED
+  value: 'true'
+- name: SNIFFSNIFF_ENABLED
+  value: 'true'
+- name: HUMMINGBIRD_ENABLED
+  value: 'true'
+- name: KOREAI_ENABLED
+  value: 'true'
+- name: DEVINAI_ENABLED
+  value: 'true'
+- name: MICROSOFT_FABRIC_ENABLED
+  value: 'true'
+- name: EVENTGRID_ENABLED
+  value: 'true'
+- name: SIGNALR_ENABLED
+  value: 'true'
+- name: NVIDIA_FOUNDRY_PROJECT
+  value: nvidia
 resources:
   limits:
     cpu: 1000m
