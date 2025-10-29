@@ -36,6 +36,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Protobuf Include="Protos\koremesh.proto" GrpcServices="Server" />
     <Protobuf Include="Protos\common_messages.proto" GrpcServices="None" />
     <Protobuf Include="Protos\quantum_satellite.proto" GrpcServices="Server" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR" Version="1.1.0" />

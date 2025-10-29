@@ -42,7 +42,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- <Protobuf Include="Protos/*.proto" GrpcServices="Server" /> -->
+    <Protobuf Include="Protos/koresettlement.proto" GrpcServices="Server" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR" Version="1.1.0" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Protocols.MessagePack" Version="9.0.0" />
     <PackageReference Include="Azure.Messaging.EventGrid" Version="4.25.0" />
