@@ -615,7 +615,6 @@ namespace Common.Fabric.Services
         public string ErrorMessage { get; set; } = string.Empty;
     }
 
-
     public class TransactionResult
     {
         public bool Success { get; set; }

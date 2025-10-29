@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Common.Fabric.Models;
 
 namespace KoreNet.API.Services
 {
@@ -268,7 +269,7 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Reconciling global state");
 
-            var result = new ReconciliationResult
+            var result = new MasterReconciliationResult
             {
                 ReconciliationId = $"RECON-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Timestamp = DateTime.UtcNow,

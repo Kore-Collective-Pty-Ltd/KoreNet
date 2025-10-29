@@ -75,7 +75,8 @@ namespace Common.Fabric.Security
         {
             if (context.Request.Path.StartsWithSegments("/health") ||
                 context.Request.Path.StartsWithSegments("/metrics") ||
-                context.Request.Path.StartsWithSegments("/api/LickDissolution"))
+                context.Request.Path.StartsWithSegments("/api/LickDissolution") ||
+                context.Request.Path.StartsWithSegments("/api/v1/webhooks"))
             {
                 return true;
             }
@@ -144,7 +145,8 @@ namespace Common.Fabric.Security
         private async Task<bool> ValidateContinuousAuthenticationAsync(HttpContext context, string requestId)
         {
             if (context.Request.Path.StartsWithSegments("/health") ||
-                context.Request.Path.StartsWithSegments("/metrics"))
+                context.Request.Path.StartsWithSegments("/metrics") ||
+                context.Request.Path.StartsWithSegments("/api/v1/webhooks"))
             {
                 return true;
             }

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using Common.Fabric.Audit;
 using Common.Fabric.Messaging;
@@ -34,10 +35,12 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> HandleWiseWebhook()
         {
+            var disableSignatureValidation = _configuration.GetValue<bool>("Wise:DisableSignatureValidation", false);
+            
             var signature = Request.Headers["X-Signature"].FirstOrDefault() 
                          ?? Request.Headers["X-Signature-SHA256"].FirstOrDefault();
             
-            if (string.IsNullOrEmpty(signature))
+            if (!disableSignatureValidation && string.IsNullOrEmpty(signature))
             {
                 _logger.LogWarning("Wise webhook received without signature");
                 return BadRequest(new { error = "Missing signature header" });
@@ -58,10 +61,24 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = "Empty payload" });
             }
 
-            if (!await _wiseWebhookService.ValidateSignatureAsync(payload, signature))
+            if (!disableSignatureValidation && !string.IsNullOrEmpty(signature))
             {
-                _logger.LogWarning("Invalid Wise webhook signature");
-                return BadRequest(new { error = "Invalid signature" });
+                if (!await _wiseWebhookService.ValidateSignatureAsync(payload, signature))
+                {
+                    _logger.LogWarning("Invalid Wise webhook signature");
+                    return BadRequest(new { error = "Invalid signature" });
+                }
+            }
+            else if (disableSignatureValidation)
+            {
+                _logger.LogWarning("Processing Wise webhook without signature validation (disabled by configuration)");
+                await _auditTrail.LogAsync("WiseWebhookNoAuth", new
+                {
+                    timestamp = DateTime.UtcNow,
+                    clientIp = HttpContext.Connection.RemoteIpAddress?.ToString(),
+                    userAgent = Request.Headers["User-Agent"].ToString(),
+                    payloadSize = payload.Length
+                });
             }
 
             try
