@@ -1,0 +1,95 @@
+{
+  "reportType": "S2S_MAHKOTA_TRANSFER_KIP_PACK",
+  "generatedAt": "2025-10-29T20:29:11.937312+00:00",
+  "generatedBy": "KoreNet S2S Transfer System",
+  "transactionCore": {
+    "transferId": "S2S-1.7T-EUR-MAHKOTA-20251029202907",
+    "transactionReference": "S2S-1.7T-EUR-MAHKOTA-20251029202907",
+    "uetr": "2c45217e-03bf-4414-affb-a03a00b6f3ad",
+    "koreid": "KORE-TXN-A451064F-918F",
+    "amount": 1700000000000.0,
+    "currency": "EUR",
+    "protocol": "S2S (Server-to-Server)",
+    "architecture": "R.E.A.L. K.O.R.E.",
+    "status": "SUCCESS",
+    "settlementStatus": "FINALIZED"
+  },
+  "vaultDetails": {
+    "source": {
+      "vaultId": "KV-MASTER-EUR-500B",
+      "vaultName": "KoreVault Master EUR",
+      "vaultType": "master_vault"
+    },
+    "destination": {
+      "vaultId": "MAHKOTA-VAULT-20251018225553",
+      "vaultName": "Mahkota Ledger Sovereign Perpetual Vault",
+      "vaultType": "sovereign_perpetual_vault",
+      "jurisdiction": "MALAYSIA"
+    }
+  },
+  "releaseCodes": {
+    "certificateHash": "CERT-E1256DFBB53C4D53",
+    "settlementTransactionId": "KESF-20251029202907-bd0d65eb-5dd2-4039-9751-864b56a02af5",
+    "releaseId": "REL-20251029202907-7CCBF634",
+    "complianceCertificateNumber": "CC-20251029202907-966ff638-c01d-4702-9bfc-1b78c030f20c",
+    "primaryPID": "PID-P-37F4DFAAFB64",
+    "secondaryPID": "PID-S-52A375E29304",
+    "verificationHash": "e1d8ca1247e6aa71ddfc0df525905ec3caefabc9b9bea81ec53cc79b60a11e85",
+    "uetr": "2c45217e-03bf-4414-affb-a03a00b6f3ad",
+    "koreid": "KORE-TXN-A451064F-918F",
+    "transactionReference": "S2S-1.7T-EUR-MAHKOTA-20251029202907"
+  },
+  "releaseWorkflow": {
+    "workflowId": "RWF-20251029202911",
+    "status": "COMPLETED",
+    "steps": [
+      "Fund Release from Source Vault",
+      "Pairing Dissolution (excluding escrow accounts)",
+      "Master Vault Synchronization",
+      "ULL Broadcast to All Systems",
+      "Pairing Reinstatement",
+      "Final Ledger Synchronization"
+    ],
+    "completedAt": "2025-10-29T20:29:11.705873+00:00"
+  },
+  "ullBroadcast": {
+    "broadcastId": "ULL-BCAST-FALLBACK-20251029202911",
+    "status": "FALLBACK",
+    "targets": 10
+  },
+  "complianceAndApprovals": {
+    "amlScreening": "PASSED",
+    "sanctionsCheck": "PASSED",
+    "kycVerification": "VERIFIED",
+    "regulatoryCompliance": "COMPLIANT",
+    "baselIIICompliance": "COMPLIANT",
+    "fatfTravelRule": "COMPLIANT",
+    "quantumResistant": "ENABLED",
+    "authorizedSigners": [
+      "BW Maiden Governor",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative"
+    ],
+    "multiSignatureSigners": [
+      "bryan-maiden",
+      "general-benjii"
+    ]
+  },
+  "digitalNotarization": {
+    "notarizedBy": [
+      "BW Maiden Governor",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative",
+      "Notary Public"
+    ],
+    "notarizationTimestamp": "2025-10-29T20:29:11.937336+00:00",
+    "blockchainAnchor": "b8097f3617210457d846326df9b614830d054dfd3f994a422c2c1229fdd79426",
+    "certificateHash": "CERT-E1256DFBB53C4D53"
+  },
+  "assuranceAndAnchors": {
+    "blockchainAnchor": "b8097f3617210457d846326df9b614830d054dfd3f994a422c2c1229fdd79426",
+    "ullAnchor": "ULL-BCAST-FALLBACK-20251029202911",
+    "tamperProof": true,
+    "immutableRecord": true
+  }
+}
