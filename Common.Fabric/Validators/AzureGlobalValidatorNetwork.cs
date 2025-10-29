@@ -533,25 +533,6 @@ namespace Common.Fabric.Validators
         public DateTime RecoveredAt { get; set; }
     }
 
-    public class ComplianceValidationResult
-    {
-        public string Region { get; set; } = string.Empty;
-        public bool IsCompliant { get; set; }
-        public List<ComplianceCheck> ComplianceChecks { get; set; } = new();
-        public string ComplianceLevel { get; set; } = string.Empty;
-        public DateTime ValidatedAt { get; set; }
-        public DateTime NextValidationDate { get; set; }
-    }
-
-    public class ComplianceCheck
-    {
-        public string RuleName { get; set; } = string.Empty;
-        public string RuleType { get; set; } = string.Empty;
-        public bool IsCompliant { get; set; }
-        public string Description { get; set; } = string.Empty;
-        public DateTime ValidatedAt { get; set; }
-    }
-
     public class ComplianceRule
     {
         public string Name { get; set; } = string.Empty;
