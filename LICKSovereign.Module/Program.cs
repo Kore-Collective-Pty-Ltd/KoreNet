@@ -78,12 +78,15 @@ builder.Services.AddAuthentication(options =>
             logger.LogInformation("JWT token validated successfully");
 
             var revocationService = context.HttpContext.RequestServices.GetRequiredService<IJwtRevocationService>();
-            var token = context.SecurityToken.ToString();
+            var token = context.SecurityToken?.ToString();
             
-            var isRevoked = await revocationService.CheckBlacklistAsync(token);
-            if (isRevoked)
+            if (!string.IsNullOrEmpty(token))
             {
-                context.Fail("Token has been revoked");
+                var isRevoked = await revocationService.CheckBlacklistAsync(token);
+                if (isRevoked)
+                {
+                    context.Fail("Token has been revoked");
+                }
             }
         }
     };
