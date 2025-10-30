@@ -60,11 +60,12 @@ public class SovereignOnboardingService : ISovereignOnboardingService
                 };
             }
 
-            var complianceResult = await _complianceEngine.ValidateAsync(new
+            var complianceResult = await _complianceEngine.ValidateComprehensiveComplianceAsync(new ComprehensiveComplianceRequest
             {
                 EntityName = request.EntityName,
                 Jurisdiction = request.Jurisdiction,
-                Type = "SOVEREIGN_ONBOARDING"
+                TransactionAmount = 0,
+                TransactionCurrency = "USD"
             });
 
             if (!complianceResult.IsCompliant)
