@@ -1,5 +1,5 @@
 apiVersion: v2
-name: kores2siban-module
+name: kores2siban
 description: KoreNet S2S-IBAN Dispatch Automation Module
 type: application
 version: 7.7.7
