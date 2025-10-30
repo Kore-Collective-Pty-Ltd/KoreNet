@@ -30,13 +30,9 @@ builder.Services.AddOpenTelemetry()
             });
     });
 
-var jwtSecret = Environment.GetEnvironmentVariable("JWT_SECRET") 
-    ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
-    ?? builder.Configuration["JWT:SecretKey"] 
-    ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
-
-var jwtIssuer = builder.Configuration["JWT:Issuer"] ?? "korenet.cloud";
-var jwtAudience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud";
+var jwtAuthority = builder.Configuration["JWT:Authority"] ?? "https://korenet.cloud/auth";
+var jwtAudience = builder.Configuration["JWT:Audience"] ?? "LICK-SYSTEM-A1";
+var jwksUrl = builder.Configuration["JWT:JwksUrl"];
 
 builder.Services.AddAuthentication(options =>
 {
@@ -45,14 +41,23 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
+    if (!string.IsNullOrEmpty(jwksUrl))
+    {
+        options.MetadataAddress = jwksUrl;
+    }
+    else
+    {
+        options.Authority = jwtAuthority;
+    }
+
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuer = true,
-        ValidIssuer = jwtIssuer,
+        ValidIssuer = jwtAuthority,
         ValidateAudience = true,
         ValidAudience = jwtAudience,
         ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
+        ValidAlgorithms = new[] { "RS256" },
         RequireExpirationTime = true,
         ValidateLifetime = true,
         RequireSignedTokens = true,
@@ -67,11 +72,19 @@ builder.Services.AddAuthentication(options =>
             logger.LogError(context.Exception, "JWT authentication failed");
             return Task.CompletedTask;
         },
-        OnTokenValidated = context =>
+        OnTokenValidated = async context =>
         {
             var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
             logger.LogInformation("JWT token validated successfully");
-            return Task.CompletedTask;
+
+            var revocationService = context.HttpContext.RequestServices.GetRequiredService<IJwtRevocationService>();
+            var token = context.SecurityToken.ToString();
+            
+            var isRevoked = await revocationService.CheckBlacklistAsync(token);
+            if (isRevoked)
+            {
+                context.Fail("Token has been revoked");
+            }
         }
     };
 })
