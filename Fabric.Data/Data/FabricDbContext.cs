@@ -40,6 +40,11 @@ namespace Fabric.Data.Data
         public DbSet<CardVaultPairing> CardVaultPairings { get; set; }
         public DbSet<CardTransaction> CardTransactions { get; set; }
 
+        public DbSet<CISRecord> CISRecords { get; set; }
+        public DbSet<CISOfficerRecord> CISOfficers { get; set; }
+        public DbSet<CISDocumentRecord> CISDocuments { get; set; }
+        public DbSet<CISBiometricRecord> CISBiometrics { get; set; }
+
         protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
