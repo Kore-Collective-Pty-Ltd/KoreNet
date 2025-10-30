@@ -101,6 +101,7 @@ builder.Services.AddScoped<KoreNet.API.Services.ITreasuryRecipientService, KoreN
 builder.Services.AddScoped<KoreNet.API.Services.IIbanParcelService, KoreNet.API.Services.IbanParcelService>();
 builder.Services.AddScoped<Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator, Common.Fabric.Services.GlobalPaymentEscrowOrchestrator>();
 builder.Services.AddScoped<Common.Fabric.Services.IUniversalLickService, Common.Fabric.Services.UniversalLickService>();
+builder.Services.AddScoped<Common.Fabric.Services.ICISVerificationService, Common.Fabric.Services.CISVerificationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryReservationService, KoreNet.API.Services.TreasuryReservationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryTransferService, KoreNet.API.Services.TreasuryTransferService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelTracerService, KoreNet.API.Services.SentinelTracerService>();

@@ -5406,7 +5406,7 @@ namespace KoreNet.API.Controllers
                     _logger.LogInformation("Auto-approval enabled - bypassing LICK authentication for internal operation");
                 }
 
-                if (request.Amount >= 1000000000m) // 1B+ requires enhanced signatures
+                if (request.Amount >= 1000000000m && !autoApproval) // 1B+ requires enhanced signatures unless auto-approved
                 {
                     var requiredSigners = new[] { "General Benjii", "BW Maiden", "settlement.executor@korenet.vip" };
                     var hasAllSigners = requiredSigners.All(s => 
@@ -5420,6 +5420,10 @@ namespace KoreNet.API.Controllers
                             error = "High-value S2S IBAN transfers (≥1B) require approved execution with General Benjii, BW Maiden, and settlement.executor@korenet.vip signatures plus AML checks" 
                         });
                     }
+                }
+                else if (autoApproval && request.Amount >= 1000000000m)
+                {
+                    _logger.LogInformation($"Auto-approval bypassing multi-signature requirement for high-value transfer: {request.Amount} {request.Currency}");
                 }
 
                 var ibanRequest = new IbanTransferRequest
