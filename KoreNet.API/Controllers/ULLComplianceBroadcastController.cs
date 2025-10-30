@@ -1,0 +1,289 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Common.Fabric.ULL;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/v1/ull/compliance")]
+    [Authorize]
+    public class ULLComplianceBroadcastController : ControllerBase
+    {
+        private readonly IULLComplianceBroadcastService _broadcastService;
+        private readonly ILogger<ULLComplianceBroadcastController> _logger;
+
+        public ULLComplianceBroadcastController(
+            IULLComplianceBroadcastService broadcastService,
+            ILogger<ULLComplianceBroadcastController> logger)
+        {
+            _broadcastService = broadcastService;
+            _logger = logger;
+        }
+
+        [HttpPost("broadcast/{entityId}")]
+        [ProducesResponseType(typeof(ULLComplianceBroadcast), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(401)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> BroadcastComplianceStatus(
+            [FromRoute] string entityId,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Broadcasting compliance status for entity {EntityId} via ULL", entityId);
+
+                if (string.IsNullOrWhiteSpace(entityId))
+                {
+                    return BadRequest(new { error = "Entity ID is required" });
+                }
+
+                var broadcast = await _broadcastService.BroadcastComplianceStatusAsync(entityId, ct);
+
+                _logger.LogInformation(
+                    "Successfully broadcast compliance status for {EntityId}. Broadcast ID: {BroadcastId}, Recipients: {RecipientCount}",
+                    entityId, broadcast.BroadcastId, broadcast.Recipients.Count);
+
+                return Ok(new
+                {
+                    success = true,
+                    broadcastId = broadcast.BroadcastId,
+                    timestamp = broadcast.Timestamp,
+                    entityId,
+                    broadcast = new
+                    {
+                        cis = new
+                        {
+                            corporationName = broadcast.CISData.CorporationName,
+                            registrationNumber = broadcast.CISData.RegistrationNumber,
+                            dateOfIncorporation = broadcast.CISData.DateOfIncorporation,
+                            jurisdiction = broadcast.CISData.Jurisdiction,
+                            registeredAddress = broadcast.CISData.RegisteredAddress,
+                            boardMemberCount = broadcast.CISData.BoardMemberCount,
+                            nonExecutiveDirectorCount = broadcast.CISData.NonExecutiveDirectorCount,
+                            certificationStatus = broadcast.CISData.CertificationStatus,
+                            certificationDate = broadcast.CISData.CertificationDate,
+                            certifyingOfficer = broadcast.CISData.CertifyingOfficer
+                        },
+                        biometrics = new
+                        {
+                            enabled = broadcast.BiometricData.BiometricsEnabled,
+                            verificationStatus = broadcast.BiometricData.VerificationStatus,
+                            lastVerificationDate = broadcast.BiometricData.LastVerificationDate,
+                            averageVerificationScore = broadcast.BiometricData.AverageVerificationScore,
+                            recordCount = broadcast.BiometricData.Records.Count,
+                            records = broadcast.BiometricData.Records
+                        },
+                        kycAml = new
+                        {
+                            kycStatus = broadcast.KYCAMLData.KYCStatus,
+                            amlStatus = broadcast.KYCAMLData.AMLStatus,
+                            riskLevel = broadcast.KYCAMLData.RiskLevel,
+                            lastKYCVerification = broadcast.KYCAMLData.LastKYCVerification,
+                            lastAMLScreening = broadcast.KYCAMLData.LastAMLScreening,
+                            sarbCompliant = broadcast.KYCAMLData.SARBCompliant,
+                            ficRegistered = broadcast.KYCAMLData.FICRegistered,
+                            fatfCompliant = broadcast.KYCAMLData.FATFCompliant,
+                            complianceScore = broadcast.KYCAMLData.ComplianceScore,
+                            complianceFlags = broadcast.KYCAMLData.ComplianceFlags
+                        },
+                        ofac = new
+                        {
+                            screeningStatus = broadcast.OFACData.ScreeningStatus,
+                            cleared = broadcast.OFACData.Cleared,
+                            lastScreeningDate = broadcast.OFACData.LastScreeningDate,
+                            sdnListMatch = broadcast.OFACData.SDNListMatch,
+                            consolidatedListMatch = broadcast.OFACData.ConsolidatedListMatch,
+                            sanctionsMatch = broadcast.OFACData.SanctionsMatch,
+                            riskRating = broadcast.OFACData.RiskRating,
+                            screeningResults = broadcast.OFACData.ScreeningResults
+                        },
+                        sovereignty = new
+                        {
+                            sovereigntyStatus = broadcast.SovereigntyData.SovereigntyStatus,
+                            isCompliant = broadcast.SovereigntyData.IsCompliant,
+                            complianceScore = broadcast.SovereigntyData.ComplianceScore,
+                            lastValidationDate = broadcast.SovereigntyData.LastValidationDate,
+                            recognizedJurisdictions = broadcast.SovereigntyData.RecognizedJurisdictions,
+                            regulatoryAuthorities = broadcast.SovereigntyData.RegulatoryAuthorities,
+                            crossBorderPermissions = broadcast.SovereigntyData.CrossBorderPermissions,
+                            internationalTreaties = broadcast.SovereigntyData.InternationalTreaties,
+                            sovereignEntityClassification = broadcast.SovereigntyData.SovereignEntityClassification,
+                            multiJurisdictionalCompliance = broadcast.SovereigntyData.MultiJurisdictionalCompliance,
+                            jurisdictionScores = broadcast.SovereigntyData.JurisdictionScores
+                        },
+                        reserves = new
+                        {
+                            attestationStatus = broadcast.ReservesData.AttestationStatus,
+                            isAttested = broadcast.ReservesData.IsAttested,
+                            lastAuditDate = broadcast.ReservesData.LastAuditDate,
+                            auditorName = broadcast.ReservesData.AuditorName,
+                            auditorFirm = broadcast.ReservesData.AuditorFirm,
+                            reservesByAsset = broadcast.ReservesData.ReservesByAsset,
+                            totalReservesUSD = broadcast.ReservesData.TotalReservesUSD,
+                            reserveCoverageRatio = broadcast.ReservesData.ReserveCoverageRatio,
+                            collateralizationLevel = broadcast.ReservesData.CollateralizationLevel,
+                            reserveProofType = broadcast.ReservesData.ReserveProofType,
+                            blockchainProofHash = broadcast.ReservesData.BlockchainProofHash,
+                            nextAuditDate = broadcast.ReservesData.NextAuditDate
+                        }
+                    },
+                    recipients = broadcast.Recipients,
+                    status = broadcast.BroadcastStatus
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to broadcast compliance status for entity {EntityId}", entityId);
+                return StatusCode(500, new
+                {
+                    error = "Failed to broadcast compliance status",
+                    message = ex.Message
+                });
+            }
+        }
+
+        [HttpGet("broadcast/{entityId}/latest")]
+        [ProducesResponseType(typeof(ULLComplianceBroadcast), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(401)]
+        [ProducesResponseType(404)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> GetLatestComplianceBroadcast(
+            [FromRoute] string entityId,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Retrieving latest compliance broadcast for entity {EntityId}", entityId);
+
+                if (string.IsNullOrWhiteSpace(entityId))
+                {
+                    return BadRequest(new { error = "Entity ID is required" });
+                }
+
+                var broadcast = await _broadcastService.GetLatestComplianceBroadcastAsync(entityId, ct);
+
+                if (broadcast == null)
+                {
+                    return NotFound(new { error = $"No compliance broadcast found for entity {entityId}" });
+                }
+
+                return Ok(broadcast);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to retrieve latest compliance broadcast for entity {EntityId}", entityId);
+                return StatusCode(500, new
+                {
+                    error = "Failed to retrieve compliance broadcast",
+                    message = ex.Message
+                });
+            }
+        }
+
+        [HttpGet("broadcast/{entityId}/history")]
+        [ProducesResponseType(typeof(List<ULLComplianceBroadcast>), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(401)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> GetComplianceBroadcastHistory(
+            [FromRoute] string entityId,
+            [FromQuery] int limit = 10,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Retrieving compliance broadcast history for entity {EntityId} (limit: {Limit})", entityId, limit);
+
+                if (string.IsNullOrWhiteSpace(entityId))
+                {
+                    return BadRequest(new { error = "Entity ID is required" });
+                }
+
+                if (limit < 1 || limit > 100)
+                {
+                    return BadRequest(new { error = "Limit must be between 1 and 100" });
+                }
+
+                var broadcasts = await _broadcastService.GetComplianceBroadcastHistoryAsync(entityId, limit, ct);
+
+                return Ok(new
+                {
+                    entityId,
+                    count = broadcasts.Count,
+                    broadcasts
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to retrieve compliance broadcast history for entity {EntityId}", entityId);
+                return StatusCode(500, new
+                {
+                    error = "Failed to retrieve compliance broadcast history",
+                    message = ex.Message
+                });
+            }
+        }
+
+        [HttpPost("broadcast/kore-collective")]
+        [ProducesResponseType(typeof(ULLComplianceBroadcast), 200)]
+        [ProducesResponseType(401)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> BroadcastKoreCollectiveCompliance(CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Broadcasting Kore Collective compliance status via ULL");
+
+                const string koreCollectiveId = "2020/118214/07";
+
+                var broadcast = await _broadcastService.BroadcastComplianceStatusAsync(koreCollectiveId, ct);
+
+                _logger.LogInformation(
+                    "Successfully broadcast Kore Collective compliance status. Broadcast ID: {BroadcastId}, Recipients: {RecipientCount}",
+                    broadcast.BroadcastId, broadcast.Recipients.Count);
+
+                return Ok(new
+                {
+                    success = true,
+                    message = "Kore Collective compliance status broadcast to ULL global network",
+                    broadcastId = broadcast.BroadcastId,
+                    timestamp = broadcast.Timestamp,
+                    entityId = koreCollectiveId,
+                    entityName = "Kore Collective Pty Ltd",
+                    broadcast,
+                    recipients = broadcast.Recipients,
+                    summary = new
+                    {
+                        cisStatus = broadcast.CISData.CertificationStatus,
+                        kycStatus = broadcast.KYCAMLData.KYCStatus,
+                        amlStatus = broadcast.KYCAMLData.AMLStatus,
+                        ofacStatus = broadcast.OFACData.ScreeningStatus,
+                        biometricsEnabled = broadcast.BiometricData.BiometricsEnabled,
+                        complianceScore = broadcast.KYCAMLData.ComplianceScore,
+                        riskLevel = broadcast.KYCAMLData.RiskLevel,
+                        sovereigntyStatus = broadcast.SovereigntyData.SovereigntyStatus,
+                        sovereigntyScore = broadcast.SovereigntyData.ComplianceScore,
+                        reservesAttestationStatus = broadcast.ReservesData.AttestationStatus,
+                        totalReservesUSD = broadcast.ReservesData.TotalReservesUSD,
+                        reserveCoverageRatio = broadcast.ReservesData.ReserveCoverageRatio
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to broadcast Kore Collective compliance status");
+                return StatusCode(500, new
+                {
+                    error = "Failed to broadcast Kore Collective compliance status",
+                    message = ex.Message
+                });
+            }
+        }
+    }
+}
