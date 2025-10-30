@@ -1,0 +1,247 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Threading.Tasks;
+using Common.Fabric.Compliance;
+using Common.Fabric.Models;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class CISController : ControllerBase
+    {
+        private readonly IRegulatoryComplianceService _complianceService;
+
+        public CISController(IRegulatoryComplianceService complianceService)
+        {
+            _complianceService = complianceService;
+        }
+
+        [HttpGet("verify-kyc/{entityId}")]
+        public async Task<IActionResult> VerifyKYC(string entityId)
+        {
+            try
+            {
+                var result = await _complianceService.VerifyEntityKYCAsync(entityId);
+                
+                return Ok(new
+                {
+                    success = result.IsVerified,
+                    verificationStatus = result.VerificationStatus,
+                    verificationDate = result.VerificationDate,
+                    verificationOfficer = result.VerificationOfficer,
+                    verificationNotes = result.VerificationNotes,
+                    cisData = result.CISData != null ? new
+                    {
+                        corporationName = result.CISData.CorporationName,
+                        registrationNumber = result.CISData.RegistrationNumber,
+                        dateOfIncorporation = result.CISData.DateOfIncorporation,
+                        jurisdiction = $"{result.CISData.IncorporatedCity}/{result.CISData.IncorporatedState}/{result.CISData.IncorporatedCountry}",
+                        registeredAddress = result.CISData.RegisteredAddress.FormattedAddress,
+                        boardOfDirectors = result.CISData.BoardOfDirectors.Count,
+                        nonExecutiveDirectors = result.CISData.NonExecutiveDirectors.Count
+                    } : null
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("aml-screening/{entityId}")]
+        public async Task<IActionResult> AMLScreening(string entityId)
+        {
+            try
+            {
+                var result = await _complianceService.PerformEntityAMLScreeningAsync(entityId);
+                
+                return Ok(new
+                {
+                    success = result.Passed,
+                    screeningStatus = result.ScreeningStatus,
+                    screeningDate = result.ScreeningDate,
+                    screeningOfficer = result.ScreeningOfficer,
+                    riskLevel = result.RiskLevel,
+                    flags = result.Flags,
+                    sanctions = result.Sanctions,
+                    cisData = result.CISData != null ? new
+                    {
+                        corporationName = result.CISData.CorporationName,
+                        registrationNumber = result.CISData.RegistrationNumber
+                    } : null
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("validate/{registrationNumber}")]
+        public async Task<IActionResult> ValidateCorporateInformation(string registrationNumber)
+        {
+            try
+            {
+                var isValid = await _complianceService.ValidateCorporateInformationAsync(registrationNumber);
+                
+                return Ok(new
+                {
+                    success = true,
+                    registrationNumber,
+                    isValid,
+                    validatedAt = DateTime.UtcNow,
+                    message = isValid 
+                        ? "Corporate information validated successfully" 
+                        : "Registration number not found in CIS database"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("data/{registrationNumber}")]
+        public async Task<IActionResult> GetCISData(string registrationNumber)
+        {
+            try
+            {
+                var cisData = await _complianceService.GetCISDataAsync(registrationNumber);
+                
+                if (cisData == null)
+                {
+                    return NotFound(new
+                    {
+                        success = false,
+                        message = $"CIS data not found for registration number: {registrationNumber}"
+                    });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    corporationName = cisData.CorporationName,
+                    registrationNumber = cisData.RegistrationNumber,
+                    dateOfIncorporation = cisData.DateOfIncorporation,
+                    incorporatedCity = cisData.IncorporatedCity,
+                    incorporatedState = cisData.IncorporatedState,
+                    incorporatedCountry = cisData.IncorporatedCountry,
+                    registeredAddress = new
+                    {
+                        streetAddress = cisData.RegisteredAddress.StreetAddress,
+                        city = cisData.RegisteredAddress.City,
+                        state = cisData.RegisteredAddress.State,
+                        country = cisData.RegisteredAddress.Country,
+                        postalCode = cisData.RegisteredAddress.PostalCode,
+                        formatted = cisData.RegisteredAddress.FormattedAddress
+                    },
+                    mailingAddress = new
+                    {
+                        streetAddress = cisData.MailingAddress.StreetAddress,
+                        city = cisData.MailingAddress.City,
+                        state = cisData.MailingAddress.State,
+                        country = cisData.MailingAddress.Country,
+                        postalCode = cisData.MailingAddress.PostalCode,
+                        formatted = cisData.MailingAddress.FormattedAddress
+                    },
+                    boardOfDirectors = cisData.BoardOfDirectors,
+                    nonExecutiveDirectors = cisData.NonExecutiveDirectors,
+                    appointedPaymaster = new
+                    {
+                        bankName = cisData.AppointedPaymaster.BankName,
+                        bankAddress = cisData.AppointedPaymaster.BankAddress,
+                        swiftCode = cisData.AppointedPaymaster.SwiftCode,
+                        accountName = cisData.AppointedPaymaster.AccountName,
+                        localBankId = cisData.AppointedPaymaster.LocalBankId,
+                        bankOfficer = cisData.AppointedPaymaster.BankOfficer,
+                        notes = cisData.AppointedPaymaster.Notes
+                    },
+                    certificationDate = cisData.CertificationDate,
+                    certifyingOfficer = cisData.CertifyingOfficer
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("certificate/{registrationNumber}")]
+        public async Task<IActionResult> GenerateCISCertificate(string registrationNumber)
+        {
+            try
+            {
+                var certificate = await _complianceService.GenerateCISCertificateAsync(registrationNumber);
+                
+                if (certificate.StartsWith("ERROR:"))
+                {
+                    return NotFound(new
+                    {
+                        success = false,
+                        message = certificate
+                    });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    registrationNumber,
+                    certificate,
+                    generatedAt = DateTime.UtcNow,
+                    certificateId = $"CIS-{registrationNumber.Replace("/", "-")}-{DateTime.UtcNow:yyyyMMddHHmmss}"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("comprehensive-verification")]
+        public async Task<IActionResult> ComprehensiveVerification([FromBody] ComprehensiveVerificationRequest request)
+        {
+            try
+            {
+                var kycResult = await _complianceService.VerifyEntityKYCAsync(request.EntityId);
+                var amlResult = await _complianceService.PerformEntityAMLScreeningAsync(request.EntityId);
+                var certificate = await _complianceService.GenerateCISCertificateAsync(request.EntityId);
+
+                return Ok(new
+                {
+                    success = kycResult.IsVerified && amlResult.Passed,
+                    entityId = request.EntityId,
+                    kycVerification = new
+                    {
+                        isVerified = kycResult.IsVerified,
+                        status = kycResult.VerificationStatus,
+                        date = kycResult.VerificationDate,
+                        notes = kycResult.VerificationNotes
+                    },
+                    amlScreening = new
+                    {
+                        passed = amlResult.Passed,
+                        status = amlResult.ScreeningStatus,
+                        riskLevel = amlResult.RiskLevel,
+                        flags = amlResult.Flags,
+                        sanctions = amlResult.Sanctions
+                    },
+                    certificate = !certificate.StartsWith("ERROR:") ? certificate : null,
+                    overallStatus = kycResult.IsVerified && amlResult.Passed ? "APPROVED" : "REJECTED",
+                    verifiedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+    }
+
+    public class ComprehensiveVerificationRequest
+    {
+        public string EntityId { get; set; }
+    }
+}
