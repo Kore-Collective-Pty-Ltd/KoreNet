@@ -14,7 +14,8 @@ namespace Common.Fabric.Auth
 
         public static TokenValidationParameters CreateTokenValidationParameters(JwtValidationOptions options)
         {
-            var secret = Environment.GetEnvironmentVariable("JWT_SECRET")
+            var secret = Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
+                         ?? Environment.GetEnvironmentVariable("JWT_SECRET")
                          ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
                          ?? string.Empty;
 
