@@ -461,12 +461,12 @@ rabbitmq:
 cert-manager:
   enabled: true
 
-kores2siban-module:
+kores2siban:
   enabled: true
   replicaCount: 2
   image:
     registry: korenetsacr.azurecr.io
-    repository: korenet/kores2siban-module
+    repository: kores2siban
     tag: "7.7.7"
     pullPolicy: Always
   ingress:
@@ -503,6 +503,11 @@ kores2siban-module:
       value: "sla-alerts@korenet.cloud"
     - name: Azure__KeyVaultUri
       value: "https://koreconfigsa.vault.azure.net"
+    - name: ConnectionStrings__FabricDb
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: FABRIC_DB_CONNECTION_STRING
   resources:
     limits:
       cpu: 2000m
