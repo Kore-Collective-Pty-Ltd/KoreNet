@@ -1,8 +1,7 @@
 syntax = "proto3";
 
-option csharp_namespace = "KoreOracle.Module.Protos";
-
-package koreoracle;
+package Company.Protos;
+option csharp_namespace = "Company.Protos";
 
 service KoreOracleService {
   rpc GetHealth (HealthRequest) returns (HealthResponse);
