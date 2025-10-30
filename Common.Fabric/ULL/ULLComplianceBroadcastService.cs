@@ -963,7 +963,7 @@ namespace Common.Fabric.ULL
                         Nationality = "South African",
                         DateOfBirth = new DateTime(1985, 6, 15),
                         IdentificationNumber = "8506155678901",
-                        OwnershipPercentage = 51.0,
+                        OwnershipPercentage = 50.0,
                         OwnershipType = "DIRECT",
                         IsPoliticallyExposed = false,
                         VerificationDate = DateTime.UtcNow.AddDays(-90)
@@ -975,7 +975,7 @@ namespace Common.Fabric.ULL
                         Nationality = "South African",
                         DateOfBirth = new DateTime(1982, 3, 22),
                         IdentificationNumber = "8203225432109",
-                        OwnershipPercentage = 49.0,
+                        OwnershipPercentage = 50.0,
                         OwnershipType = "DIRECT",
                         IsPoliticallyExposed = false,
                         VerificationDate = DateTime.UtcNow.AddDays(-90)
