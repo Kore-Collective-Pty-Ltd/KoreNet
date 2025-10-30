@@ -21,6 +21,7 @@ namespace Common.Fabric
             services.AddScoped<ILickSigner, LickSigner>();
 
             services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
+            services.AddScoped<ICISVerificationService, CISVerificationService>();
             services.AddScoped<IRegulatoryComplianceService, RegulatoryComplianceService>();
             services.AddScoped<IStructuredLogger, StructuredLogger>();
             services.AddScoped<IMessageBus, MessageBus>();
