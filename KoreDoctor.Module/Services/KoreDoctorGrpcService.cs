@@ -1,8 +1,10 @@
 using Grpc.Core;
+using KoreDoctor.Module.Protos;
+using static KoreDoctor.Module.Protos.KoreDoctorService;
 
 namespace KoreDoctor.Module.Services;
 
-public class KoreDoctorGrpcService : KoreDoctorService.KoreDoctorServiceBase
+public class KoreDoctorGrpcService : KoreDoctorServiceBase
 {
     private readonly IKoreDoctorService _service;
 
