@@ -292,3 +292,22 @@ globalmeshDashboard:
     - hosts:
       - globalmesh.korenet.cloud
       secretName: korenetcloud
+kores2siban-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    registry: korenetsacr.azurecr.io
+    repository: korenet/kores2siban-module
+    tag: 7.7.7
+  ingress:
+    enabled: true
+    host: s2siban.korenet.cloud
+  env:
+    - name: JWT__Issuer
+      value: "sovereign-gateway"
+    - name: JWT__Audience
+      value: "bank-core"
+    - name: SLA__FailRateThreshold
+      value: "0.01"
+    - name: SLA__LatencyThresholdMs
+      value: "1500"
