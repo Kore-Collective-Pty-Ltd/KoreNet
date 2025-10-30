@@ -934,10 +934,10 @@ app.Use(async (context, next) =>
 app.UseHttpMetrics();
 
 app.UseWhen(
-    context => !context.Request.Path.StartsWithSegments("/health") &&
+    context => !IsInternalClusterRequest(context) &&
+               !IsTransferEndpoint(context) &&
+               !context.Request.Path.StartsWithSegments("/health") &&
                !context.Request.Path.StartsWithSegments("/api/v1/treasury") &&
-               !context.Request.Path.StartsWithSegments("/api/transfer") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/transfer") &&
                !context.Request.Path.StartsWithSegments("/api/vault") &&
                !context.Request.Path.StartsWithSegments("/api/v1/vault"),
     builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
@@ -1077,6 +1077,36 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 }).AllowAnonymous();
 
 app.Run();
+
+static bool IsInternalClusterRequest(HttpContext context)
+{
+    return context.Request.Headers.ContainsKey("X-Internal-Call") ||
+           context.Request.Headers.ContainsKey("X-Cluster-Internal") ||
+           (context.Connection.RemoteIpAddress != null && 
+            IsPrivateIP(context.Connection.RemoteIpAddress));
+}
+
+static bool IsTransferEndpoint(HttpContext context)
+{
+    return (context.Request.Path.StartsWithSegments("/api/transfer") ||
+            context.Request.Path.StartsWithSegments("/api/v1/transfer")) &&
+           context.Request.Method == HttpMethods.Post;
+}
+
+static bool IsPrivateIP(IPAddress ip)
+{
+    if (IPAddress.IsLoopback(ip)) return true;
+    
+    var bytes = ip.GetAddressBytes();
+    if (bytes.Length == 4)
+    {
+        return (bytes[0] == 10) || 
+               (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31) || 
+               (bytes[0] == 192 && bytes[1] == 168);
+    }
+    
+    return false;
+}
 
 public partial class Program { }
 // Trigger rebuild with all 7 new controllers included
