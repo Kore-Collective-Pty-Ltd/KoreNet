@@ -121,7 +121,7 @@ namespace LICKSovereign.Module.Services
                 });
 
                 await _regulatoryCompliance.LogComplianceEventAsync(
-                    Common.Fabric.Models.JurisdictionType.International,
+                    Common.Fabric.Models.JurisdictionType.SARB,
                     "SOVEREIGN_ONBOARDING",
                     new
                     {
@@ -133,18 +133,19 @@ namespace LICKSovereign.Module.Services
 
                 var ullSnapshot = new LiquiditySourceSnapshot
                 {
-                    InstitutionId = response.SovereignId,
                     Timestamp = DateTime.UtcNow,
                     Assets = new List<AssetLiquidity>
                     {
                         new AssetLiquidity
                         {
-                            AssetId = "SOVEREIGN_LIQUIDITY",
+                            AssetId = $"SOVEREIGN_{response.SovereignId}",
                             AmountUsd = 0m,
                             Beta = 1.0m,
                             Lambda = 0.1m
                         }
-                    }
+                    },
+                    SigmaQce = 0m,
+                    GammaConsensusIntegral = 0m
                 };
 
                 var liquidityScore = await _ullLiquidityService.ComputeQuantumLiquidityAsync(ullSnapshot);
