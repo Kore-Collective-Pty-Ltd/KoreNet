@@ -46,6 +46,7 @@ namespace KoreNet.API.Handlers
         Task<string> PairBankAccountAsync(string vaultKoreId, BankAccountPairingRequest request);
         Task<KoreNet.API.Models.CardTransactionResult> ProcessCardTransactionAsync(string vaultKoreId, CardTransactionRequest request);
         Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request);
+        Task<string> PairBitcoinWalletAsync(string vaultKoreId, string bitcoinAddress, bool enableLedgerSync, bool enableExodusSync);
     }
 
     public partial class VaultHandler : IVaultHandler
@@ -1354,6 +1355,67 @@ namespace KoreNet.API.Handlers
                     TransferId = transferId
                 };
             }
+        }
+
+        public async Task<string> PairBitcoinWalletAsync(string vaultKoreId, string bitcoinAddress, bool enableLedgerSync, bool enableExodusSync)
+        {
+            await _auditTrail.LogAsync("PairBitcoinWallet", new
+            {
+                vaultKoreId,
+                bitcoinAddress,
+                enableLedgerSync,
+                enableExodusSync,
+                timestamp = DateTime.UtcNow
+            });
+
+            if (!IsValidBitcoinAddress(bitcoinAddress))
+            {
+                throw new ArgumentException("Invalid Bitcoin address format");
+            }
+
+            var vault = await _client.GetVaultAsync(new GetVaultRequest { VaultId = vaultKoreId });
+            if (!vault.Found)
+            {
+                throw new KeyNotFoundException($"Vault {vaultKoreId} not found");
+            }
+
+            var pairedWallets = vault.PairedWallets.ToList();
+            var walletEntry = $"BTC:{bitcoinAddress}";
+            
+            if (enableLedgerSync)
+            {
+                walletEntry += ":LedgerNano";
+            }
+            
+            if (enableExodusSync)
+            {
+                walletEntry += ":Exodus";
+            }
+
+            if (!pairedWallets.Contains(walletEntry))
+            {
+                pairedWallets.Add(walletEntry);
+            }
+
+            await _auditTrail.LogAsync("BitcoinWalletPaired", new
+            {
+                vaultKoreId,
+                bitcoinAddress,
+                walletEntry,
+                ledgerSync = enableLedgerSync,
+                exodusSync = enableExodusSync,
+                timestamp = DateTime.UtcNow
+            });
+
+            return walletEntry;
+        }
+
+        private bool IsValidBitcoinAddress(string address)
+        {
+            if (string.IsNullOrEmpty(address))
+                return false;
+
+            return address.StartsWith("1") || address.StartsWith("3") || address.StartsWith("bc1");
         }
 
     }
