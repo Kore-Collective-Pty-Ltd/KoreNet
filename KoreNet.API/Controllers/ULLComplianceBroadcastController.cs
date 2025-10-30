@@ -101,6 +101,35 @@ namespace KoreNet.API.Controllers
                             sanctionsMatch = broadcast.OFACData.SanctionsMatch,
                             riskRating = broadcast.OFACData.RiskRating,
                             screeningResults = broadcast.OFACData.ScreeningResults
+                        },
+                        sovereignty = new
+                        {
+                            sovereigntyStatus = broadcast.SovereigntyData.SovereigntyStatus,
+                            isCompliant = broadcast.SovereigntyData.IsCompliant,
+                            complianceScore = broadcast.SovereigntyData.ComplianceScore,
+                            lastValidationDate = broadcast.SovereigntyData.LastValidationDate,
+                            recognizedJurisdictions = broadcast.SovereigntyData.RecognizedJurisdictions,
+                            regulatoryAuthorities = broadcast.SovereigntyData.RegulatoryAuthorities,
+                            crossBorderPermissions = broadcast.SovereigntyData.CrossBorderPermissions,
+                            internationalTreaties = broadcast.SovereigntyData.InternationalTreaties,
+                            sovereignEntityClassification = broadcast.SovereigntyData.SovereignEntityClassification,
+                            multiJurisdictionalCompliance = broadcast.SovereigntyData.MultiJurisdictionalCompliance,
+                            jurisdictionScores = broadcast.SovereigntyData.JurisdictionScores
+                        },
+                        reserves = new
+                        {
+                            attestationStatus = broadcast.ReservesData.AttestationStatus,
+                            isAttested = broadcast.ReservesData.IsAttested,
+                            lastAuditDate = broadcast.ReservesData.LastAuditDate,
+                            auditorName = broadcast.ReservesData.AuditorName,
+                            auditorFirm = broadcast.ReservesData.AuditorFirm,
+                            reservesByAsset = broadcast.ReservesData.ReservesByAsset,
+                            totalReservesUSD = broadcast.ReservesData.TotalReservesUSD,
+                            reserveCoverageRatio = broadcast.ReservesData.ReserveCoverageRatio,
+                            collateralizationLevel = broadcast.ReservesData.CollateralizationLevel,
+                            reserveProofType = broadcast.ReservesData.ReserveProofType,
+                            blockchainProofHash = broadcast.ReservesData.BlockchainProofHash,
+                            nextAuditDate = broadcast.ReservesData.NextAuditDate
                         }
                     },
                     recipients = broadcast.Recipients,
@@ -237,7 +266,12 @@ namespace KoreNet.API.Controllers
                         ofacStatus = broadcast.OFACData.ScreeningStatus,
                         biometricsEnabled = broadcast.BiometricData.BiometricsEnabled,
                         complianceScore = broadcast.KYCAMLData.ComplianceScore,
-                        riskLevel = broadcast.KYCAMLData.RiskLevel
+                        riskLevel = broadcast.KYCAMLData.RiskLevel,
+                        sovereigntyStatus = broadcast.SovereigntyData.SovereigntyStatus,
+                        sovereigntyScore = broadcast.SovereigntyData.ComplianceScore,
+                        reservesAttestationStatus = broadcast.ReservesData.AttestationStatus,
+                        totalReservesUSD = broadcast.ReservesData.TotalReservesUSD,
+                        reserveCoverageRatio = broadcast.ReservesData.ReserveCoverageRatio
                     }
                 });
             }
