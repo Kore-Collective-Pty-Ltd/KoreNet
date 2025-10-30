@@ -1,0 +1,321 @@
+{
+  "info": {
+    "name": "KoreNet S2S-IBAN Dispatch Automation",
+    "description": "Comprehensive API testing for S2S-IBAN Dispatch Automation with sovereign onboarding, IBAN validation, MT103 generation, and SWIFT dispatch",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "7.7.7"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{JWT_TOKEN}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://s2siban.korenet.cloud",
+      "type": "string"
+    },
+    {
+      "key": "JWT_TOKEN",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200 OK', function() {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Service is healthy', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.eql('healthy');",
+              "    pm.expect(jsonData.service).to.eql('KoreS2SIBAN.Module');",
+              "    pm.expect(jsonData.version).to.eql('7.7.7');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Service Info",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/",
+          "host": ["{{base_url}}"],
+          "path": [""]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200 OK', function() {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Service info is valid', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.service).to.eql('KoreS2SIBAN.Module');",
+              "    pm.expect(jsonData.version).to.eql('7.7.7');",
+              "    pm.expect(jsonData.status).to.eql('operational');",
+              "    pm.expect(jsonData.mode).to.eql('PRODUCTION');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sovereign Onboarding",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"entityName\": \"Republic of Test Nation\",\n  \"jurisdiction\": \"INTERNATIONAL\",\n  \"documents\": {\n    \"sovereignAuthorizationLetter\": \"BASE64_ENCODED_DOCUMENT\",\n    \"treasuryDelegation\": \"BASE64_ENCODED_DOCUMENT\",\n    \"proofOfFunds\": \"BASE64_ENCODED_DOCUMENT\",\n    \"beneficialOwnerRegister\": \"BASE64_ENCODED_DOCUMENT\",\n    \"amlKycForm\": \"BASE64_ENCODED_DOCUMENT\",\n    \"digitalSignatureStamp\": \"BASE64_ENCODED_SIGNATURE\"\n  },\n  \"complianceOfficerEmail\": \"compliance@testcountry.gov\",\n  \"autoApprove\": true,\n  \"whitelistAfterVerification\": true\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/s2s-iban/onboard",
+          "host": ["{{base_url}}"],
+          "path": ["api", "s2s-iban", "onboard"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200 OK', function() {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Onboarding successful', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.success).to.eql(true);",
+              "    pm.expect(jsonData.entityId).to.exist;",
+              "    pm.expect(jsonData.koreId).to.exist;",
+              "    pm.expect(jsonData.status).to.eql('ONBOARDED');",
+              "    pm.expect(jsonData.whitelisted).to.eql(true);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "IBAN Transfer - EUR",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"senderIban\": \"DE89370400440532013000\",\n  \"beneficiaryIban\": \"FR1420041010050500013M02606\",\n  \"beneficiaryName\": \"Test Beneficiary Corp\",\n  \"beneficiaryBankBic\": \"BNPAFRPPXXX\",\n  \"amount\": 100000.00,\n  \"currency\": \"EUR\",\n  \"referenceText\": \"S2S IBAN Transfer - Test Payment\",\n  \"enableRetry\": true,\n  \"maxRetries\": 3\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/s2s-iban/transfer",
+          "host": ["{{base_url}}"],
+          "path": ["api", "s2s-iban", "transfer"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200 OK', function() {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Transfer successful', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.success).to.eql(true);",
+              "    pm.expect(jsonData.koreId).to.exist;",
+              "    pm.expect(jsonData.uetr).to.exist;",
+              "    pm.expect(jsonData.transactionReference).to.exist;",
+              "    pm.expect(jsonData.mt103Message).to.exist;",
+              "});",
+              "",
+              "pm.test('IBAN validation passed', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.validationResult.isValid).to.eql(true);",
+              "    pm.expect(jsonData.validationResult.sanctionsCleared).to.eql(true);",
+              "});",
+              "",
+              "pm.test('Compliance checks passed', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.complianceResult.passed).to.eql(true);",
+              "    pm.expect(jsonData.complianceResult.sanctionsScreeningPassed).to.eql(true);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "IBAN Transfer - USD",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"senderIban\": \"GB82WEST12345698765432\",\n  \"beneficiaryIban\": \"US64SVBKUS6S3300958879\",\n  \"beneficiaryName\": \"US Test Corporation\",\n  \"beneficiaryBankBic\": \"SVBKUS6SXXX\",\n  \"amount\": 500000.00,\n  \"currency\": \"USD\",\n  \"referenceText\": \"International USD Transfer\",\n  \"enableRetry\": true,\n  \"maxRetries\": 3,\n  \"secondaryCorrespondent\": \"CITIUS33XXX\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/s2s-iban/transfer",
+          "host": ["{{base_url}}"],
+          "path": ["api", "s2s-iban", "transfer"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200 OK', function() {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Transfer processed', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.koreId).to.exist;",
+              "    pm.expect(jsonData.uetr).to.exist;",
+              "    pm.expect(jsonData.swiftNetwork).to.eql('SWIFT');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "IBAN Transfer - Invalid IBAN",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"senderIban\": \"INVALID_IBAN_123\",\n  \"beneficiaryIban\": \"ALSO_INVALID\",\n  \"beneficiaryName\": \"Test Beneficiary\",\n  \"beneficiaryBankBic\": \"TESTBIC\",\n  \"amount\": 1000.00,\n  \"currency\": \"EUR\",\n  \"referenceText\": \"Test Invalid IBAN\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/s2s-iban/transfer",
+          "host": ["{{base_url}}"],
+          "path": ["api", "s2s-iban", "transfer"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 400 Bad Request', function() {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test('Validation failed', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.success).to.eql(false);",
+              "    pm.expect(jsonData.status).to.eql('VALIDATION_FAILED');",
+              "    pm.expect(jsonData.validationResult.isValid).to.eql(false);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get SLA Metrics",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/s2s-iban/sla/metrics",
+          "host": ["{{base_url}}"],
+          "path": ["api", "s2s-iban", "sla", "metrics"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200 OK', function() {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('SLA metrics are valid', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.totalTransactions).to.be.a('number');",
+              "    pm.expect(jsonData.successfulTransactions).to.be.a('number');",
+              "    pm.expect(jsonData.failedTransactions).to.be.a('number');",
+              "    pm.expect(jsonData.failRate).to.be.a('number');",
+              "    pm.expect(jsonData.averageLatencyMs).to.be.a('number');",
+              "});",
+              "",
+              "pm.test('Fail rate is within threshold', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.failRate).to.be.below(0.01);",
+              "});",
+              "",
+              "pm.test('Latency is within threshold', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.averageLatencyMs).to.be.below(1500);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ]
+}
