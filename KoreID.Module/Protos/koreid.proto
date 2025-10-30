@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-option csharp_namespace = "KoreID.Module";
+option csharp_namespace = "KoreID.Module.Protos";
 
 package koreid;
 
