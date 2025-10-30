@@ -164,7 +164,6 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapHealthChecks("/health");
-app.MapGrpcReflectionService();
 
 app.MapGet("/", () => new
 {
