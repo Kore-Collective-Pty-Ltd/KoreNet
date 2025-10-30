@@ -1,0 +1,249 @@
+{
+  "reportType": "S2S_IBAN_BATCH_TRANSFER_CONSOLIDATED",
+  "generatedAt": "2025-10-30T10:53:41.796796+00:00",
+  "summary": {
+    "totalPayments": 4,
+    "totalAmount": 6800000000000.0,
+    "currency": "EUR",
+    "fromVault": "MAHKOTA-VAULT-20251018225553",
+    "toBeneficiary": "Oracle Masterclass",
+    "bankName": "UBS Switzerland",
+    "iban": "CH93 0076 2011 6238 5295 7",
+    "swiftCode": "UBSWCHZH80A"
+  },
+  "transfers": [
+    {
+      "paymentNumber": 1,
+      "transferId": "S2SIBAN-1.7T-EUR-MAHKOTA-UBS-P1-20251030105223",
+      "status": "SUCCESS",
+      "settlementStatus": "FINALIZED",
+      "result": {
+        "message": "Transfer executed server-side",
+        "fromVault": "MAHKOTA-VAULT-20251018225553",
+        "toBeneficiary": "Oracle Masterclass",
+        "iban": "CH93 0076 2011 6238 5295 7",
+        "amount": 1700000000000.0,
+        "currency": "EUR"
+      },
+      "releaseCodes": {
+        "paymentNumber": 1,
+        "certificateHash": "CERT-09F3DDCDB3E74A1A",
+        "settlementTransactionId": "KESF-20251030105223-9b460100-af29-41ea-92c2-6b102f20fd31",
+        "releaseId": "REL-20251030105223-A7725216",
+        "complianceCertificateNumber": "CC-20251030105223-5541c3c8-b4fb-4dc9-81bf-42e5a7288c4b",
+        "primaryPID": "PID-P-C99AC5667C1A",
+        "secondaryPID": "PID-S-EB28978FDBC0",
+        "verificationHash": "078dc72e2dc8b65aba0d0121bf2abddbe36715f8f8fd30233ee58bc8a0acbe65",
+        "uetr": "30ac8b1c-e3a1-4cf6-a792-971c4243472c",
+        "koreid": "KORE-TXN-369669D0-0D79",
+        "transactionReference": "S2SIBAN-1.7T-EUR-MAHKOTA-UBS-P1-20251030105223",
+        "mt103Reference": "PAY-20251030105223-0001"
+      }
+    },
+    {
+      "paymentNumber": 2,
+      "transferId": "S2SIBAN-1.7T-EUR-MAHKOTA-UBS-P2-20251030105223",
+      "status": "SUCCESS",
+      "settlementStatus": "FINALIZED",
+      "result": {
+        "message": "Transfer executed server-side",
+        "fromVault": "MAHKOTA-VAULT-20251018225553",
+        "toBeneficiary": "Oracle Masterclass",
+        "iban": "CH93 0076 2011 6238 5295 7",
+        "amount": 1700000000000.0,
+        "currency": "EUR"
+      },
+      "releaseCodes": {
+        "paymentNumber": 2,
+        "certificateHash": "CERT-215C22545A484135",
+        "settlementTransactionId": "KESF-20251030105223-e8a5558a-e7fe-435c-8f2d-9058e1ec4c3e",
+        "releaseId": "REL-20251030105223-D41EB018",
+        "complianceCertificateNumber": "CC-20251030105223-92bdc6ad-b917-4942-93e0-365b9d70f954",
+        "primaryPID": "PID-P-5968FC5BEFBC",
+        "secondaryPID": "PID-S-65099610BE05",
+        "verificationHash": "cd79463550f58775b984315377c1a3f0e5ae3258eb9b453a49232f2e9950c1a7",
+        "uetr": "e4a27e95-2010-48ff-9648-1a2b9d24b3fd",
+        "koreid": "KORE-TXN-E31D80EC-722C",
+        "transactionReference": "S2SIBAN-1.7T-EUR-MAHKOTA-UBS-P2-20251030105223",
+        "mt103Reference": "PAY-20251030105223-0002"
+      }
+    },
+    {
+      "paymentNumber": 3,
+      "transferId": "S2SIBAN-1.7T-EUR-MAHKOTA-UBS-P3-20251030105223",
+      "status": "SUCCESS",
+      "settlementStatus": "FINALIZED",
+      "result": {
+        "message": "Transfer executed server-side",
+        "fromVault": "MAHKOTA-VAULT-20251018225553",
+        "toBeneficiary": "Oracle Masterclass",
+        "iban": "CH93 0076 2011 6238 5295 7",
+        "amount": 1700000000000.0,
+        "currency": "EUR"
+      },
+      "releaseCodes": {
+        "paymentNumber": 3,
+        "certificateHash": "CERT-A37BE21A93814173",
+        "settlementTransactionId": "KESF-20251030105223-0b4edef4-e698-4cde-89be-d3a812f094f9",
+        "releaseId": "REL-20251030105223-322EA1DF",
+        "complianceCertificateNumber": "CC-20251030105223-3676f9fb-f54b-4279-8938-6fb5e8530298",
+        "primaryPID": "PID-P-0A452E71BE92",
+        "secondaryPID": "PID-S-C85A17E83B84",
+        "verificationHash": "4680af9e47d77250a085427acc44ee4fdffab5eba36a98de3ad5d8107340919c",
+        "uetr": "d64c454e-ab8a-4904-be32-3adc739f896f",
+        "koreid": "KORE-TXN-E7ABC57C-1C1A",
+        "transactionReference": "S2SIBAN-1.7T-EUR-MAHKOTA-UBS-P3-20251030105223",
+        "mt103Reference": "PAY-20251030105223-0003"
+      }
+    },
+    {
+      "paymentNumber": 4,
+      "transferId": "S2SIBAN-1.7T-EUR-MAHKOTA-UBS-P4-20251030105223",
+      "status": "SUCCESS",
+      "settlementStatus": "FINALIZED",
+      "result": {
+        "message": "Transfer executed server-side",
+        "fromVault": "MAHKOTA-VAULT-20251018225553",
+        "toBeneficiary": "Oracle Masterclass",
+        "iban": "CH93 0076 2011 6238 5295 7",
+        "amount": 1700000000000.0,
+        "currency": "EUR"
+      },
+      "releaseCodes": {
+        "paymentNumber": 4,
+        "certificateHash": "CERT-5FC144437D524026",
+        "settlementTransactionId": "KESF-20251030105223-3c473b60-388f-4824-9375-a3e5b39a95f0",
+        "releaseId": "REL-20251030105223-CC5E8DA9",
+        "complianceCertificateNumber": "CC-20251030105223-d5fc5daa-c115-43b6-8f49-6ca29326db4b",
+        "primaryPID": "PID-P-76A1C96684FB",
+        "secondaryPID": "PID-S-28363FE9DFA7",
+        "verificationHash": "27124a198874ff76c102667788ec9f7a2612961ba61ddc695420a023d7f4383d",
+        "uetr": "433e2af1-3c52-47c0-bdc1-57db6d9bab81",
+        "koreid": "KORE-TXN-4B36CC64-E8DC",
+        "transactionReference": "S2SIBAN-1.7T-EUR-MAHKOTA-UBS-P4-20251030105223",
+        "mt103Reference": "PAY-20251030105223-0004"
+      }
+    }
+  ],
+  "documentation": [
+    {
+      "paymentNumber": 1,
+      "pdfFilename": "Mahkota_UBS_1.7T_EUR_Payment_1_Comprehensive_Pack_20251030_105327.pdf",
+      "components": [
+        "PACS008 Message",
+        "MT103 Official Confirmation",
+        "Payment Slip",
+        "Deep Ledger Trace (Levels 3-4)",
+        "Hummingbird Trace (Levels 1-6)",
+        "SniffSniff Trace (Levels 1-6)",
+        "Deep Downstream Trace",
+        "Sender Ledger (Verifiable Debit)",
+        "Receiver Ledger (Verifiable Credit)",
+        "AML Info and Certifications",
+        "Approvals and PID Codes",
+        "Compliance Certificate",
+        "OTT (One Time Token)",
+        "Remittance Advice",
+        "Release Notes with Digital Notarization",
+        "UETR Tracking Information",
+        "Black Screen Screenshots"
+      ],
+      "timestamp": "2025-10-30T10:53:27.965537+00:00"
+    },
+    {
+      "paymentNumber": 2,
+      "pdfFilename": "Mahkota_UBS_1.7T_EUR_Payment_2_Comprehensive_Pack_20251030_105332.pdf",
+      "components": [
+        "PACS008 Message",
+        "MT103 Official Confirmation",
+        "Payment Slip",
+        "Deep Ledger Trace (Levels 3-4)",
+        "Hummingbird Trace (Levels 1-6)",
+        "SniffSniff Trace (Levels 1-6)",
+        "Deep Downstream Trace",
+        "Sender Ledger (Verifiable Debit)",
+        "Receiver Ledger (Verifiable Credit)",
+        "AML Info and Certifications",
+        "Approvals and PID Codes",
+        "Compliance Certificate",
+        "OTT (One Time Token)",
+        "Remittance Advice",
+        "Release Notes with Digital Notarization",
+        "UETR Tracking Information",
+        "Black Screen Screenshots"
+      ],
+      "timestamp": "2025-10-30T10:53:32.074186+00:00"
+    },
+    {
+      "paymentNumber": 3,
+      "pdfFilename": "Mahkota_UBS_1.7T_EUR_Payment_3_Comprehensive_Pack_20251030_105336.pdf",
+      "components": [
+        "PACS008 Message",
+        "MT103 Official Confirmation",
+        "Payment Slip",
+        "Deep Ledger Trace (Levels 3-4)",
+        "Hummingbird Trace (Levels 1-6)",
+        "SniffSniff Trace (Levels 1-6)",
+        "Deep Downstream Trace",
+        "Sender Ledger (Verifiable Debit)",
+        "Receiver Ledger (Verifiable Credit)",
+        "AML Info and Certifications",
+        "Approvals and PID Codes",
+        "Compliance Certificate",
+        "OTT (One Time Token)",
+        "Remittance Advice",
+        "Release Notes with Digital Notarization",
+        "UETR Tracking Information",
+        "Black Screen Screenshots"
+      ],
+      "timestamp": "2025-10-30T10:53:36.182592+00:00"
+    },
+    {
+      "paymentNumber": 4,
+      "pdfFilename": "Mahkota_UBS_1.7T_EUR_Payment_4_Comprehensive_Pack_20251030_105340.pdf",
+      "components": [
+        "PACS008 Message",
+        "MT103 Official Confirmation",
+        "Payment Slip",
+        "Deep Ledger Trace (Levels 3-4)",
+        "Hummingbird Trace (Levels 1-6)",
+        "SniffSniff Trace (Levels 1-6)",
+        "Deep Downstream Trace",
+        "Sender Ledger (Verifiable Debit)",
+        "Receiver Ledger (Verifiable Credit)",
+        "AML Info and Certifications",
+        "Approvals and PID Codes",
+        "Compliance Certificate",
+        "OTT (One Time Token)",
+        "Remittance Advice",
+        "Release Notes with Digital Notarization",
+        "UETR Tracking Information",
+        "Black Screen Screenshots"
+      ],
+      "timestamp": "2025-10-30T10:53:40.291245+00:00"
+    }
+  ],
+  "broadcast": {
+    "broadcastId": "ULL-BROADCAST-20251030105341",
+    "status": "COMPLETED",
+    "targets": [
+      "ULL_SMART_CONTRACT",
+      "BLOCKCHAIN_ANCHOR",
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "KoreHQ",
+      "KoreNation",
+      "KoreVault",
+      "KoreLedger",
+      "KoreBridge",
+      "KoreOracle",
+      "Fabric",
+      "S2SIBAN"
+    ],
+    "timestamp": "2025-10-30T10:53:41.796498+00:00"
+  },
+  "status": "ALL_COMPLETED"
+}
