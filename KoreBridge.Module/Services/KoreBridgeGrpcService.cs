@@ -1,8 +1,10 @@
 using Grpc.Core;
+using KoreBridge.Module.Protos;
+using static KoreBridge.Module.Protos.KoreBridgeService;
 
 namespace KoreBridge.Module.Services;
 
-public class KoreBridgeGrpcService : KoreBridge.Module.KoreBridgeService.KoreBridgeServiceBase
+public class KoreBridgeGrpcService : KoreBridgeServiceBase
 {
     private readonly IKoreBridgeService _service;
 
