@@ -935,7 +935,11 @@ app.UseHttpMetrics();
 
 app.UseWhen(
     context => !context.Request.Path.StartsWithSegments("/health") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/treasury"),
+               !context.Request.Path.StartsWithSegments("/api/v1/treasury") &&
+               !context.Request.Path.StartsWithSegments("/api/transfer") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/transfer") &&
+               !context.Request.Path.StartsWithSegments("/api/vault") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/vault"),
     builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
 );
 
