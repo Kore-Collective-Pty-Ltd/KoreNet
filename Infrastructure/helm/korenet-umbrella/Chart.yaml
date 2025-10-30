@@ -150,7 +150,7 @@ dependencies:
     condition: cryptohostservice-module.enabled
   - name: koreorchestrator
     version: 7.7.7
-    repository: "file://../koreorchestrator"
+    repository: "file://./charts/koreorchestrator"
     condition: koreorchestrator.enabled
   - name: extensions
     version: 7.7.7
