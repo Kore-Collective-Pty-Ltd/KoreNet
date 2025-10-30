@@ -4,7 +4,7 @@ replicaCount: 2
 
 image:
   registry: korenetsacr.azurecr.io
-  repository: korenet/kores2siban-module
+  repository: kores2siban
   tag: "7.7.7"
   pullPolicy: Always
 
@@ -21,7 +21,7 @@ ingress:
   enabled: true
   className: nginx
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
+    cert-manager.io/cluster-issuer: akv-issuer
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -32,7 +32,7 @@ ingress:
           pathType: Prefix
           backend:
             service:
-              name: kores2siban-module
+              name: kores2siban
               port:
                 number: 8080
   tls:
@@ -61,7 +61,10 @@ env:
   - name: ASPNETCORE_URLS
     value: "http://+:8080"
   - name: ConnectionStrings__FabricDb
-    value: "Host=postgres.korenet.svc.cluster.local;Port=5432;Database=FabricDb;Username=korenet;Password="
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: FABRIC_DB_CONNECTION_STRING
   - name: ConnectionStrings__Redis
     value: "redis-master.korenet.svc.cluster.local:6379"
   - name: ConnectionStrings__RabbitMQ
