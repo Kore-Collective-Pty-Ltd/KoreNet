@@ -63,3 +63,72 @@ healthCheck:
   path: /health
   initialDelaySeconds: 30
   periodSeconds: 10
+monitoring:
+  enabled: true
+  prometheus:
+    enabled: true
+    port: 9090
+    path: /metrics
+  morrison:
+    enabled: true
+    dashboards:
+      e2ePaymentFlow:
+        enabled: true
+        title: "Omniversal E2E Payment Flow"
+        metrics:
+        - name: "e2e_payment_total"
+          type: "counter"
+          description: "Total E2E payments processed"
+        - name: "e2e_payment_duration_seconds"
+          type: "histogram"
+          description: "E2E payment processing duration"
+        - name: "e2e_payment_stage_duration_seconds"
+          type: "histogram"
+          description: "Individual stage processing duration"
+          labels: ["stage"]
+        - name: "e2e_payment_failures_total"
+          type: "counter"
+          description: "Total E2E payment failures"
+          labels: ["stage", "reason"]
+      aiAnalysis:
+        enabled: true
+        title: "AI/ML Fraud Detection"
+        metrics:
+        - name: "ai_analysis_total"
+          type: "counter"
+          description: "Total AI analyses performed"
+          labels: ["model"]
+        - name: "ai_fraud_score"
+          type: "gauge"
+          description: "AI fraud detection score"
+          labels: ["model"]
+        - name: "ai_recommendation"
+          type: "counter"
+          description: "AI recommendations"
+          labels: ["model", "recommendation"]
+      escrowOperations:
+        enabled: true
+        title: "Escrow Smart Contract Operations"
+        metrics:
+        - name: "escrow_lock_total"
+          type: "counter"
+          description: "Total escrow locks"
+        - name: "escrow_release_total"
+          type: "counter"
+          description: "Total escrow releases"
+        - name: "escrow_locked_amount"
+          type: "gauge"
+          description: "Total amount locked in escrow"
+          labels: ["currency"]
+      ullBroadcast:
+        enabled: true
+        title: "ULL Event Broadcasting"
+        metrics:
+        - name: "ull_broadcast_total"
+          type: "counter"
+          description: "Total ULL broadcasts"
+          labels: ["event_type"]
+        - name: "ull_broadcast_failures_total"
+          type: "counter"
+          description: "Total ULL broadcast failures"
+          labels: ["tier", "reason"]
