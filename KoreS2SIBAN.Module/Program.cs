@@ -124,7 +124,6 @@ builder.Services.AddOpenTelemetry()
             .SetResourceBuilder(ResourceBuilder.CreateDefault()
                 .AddService("KoreS2SIBAN.Module", serviceVersion: "7.7.7"))
             .AddAspNetCoreInstrumentation()
-            .AddHttpClientInstrumentation()
             .AddOtlpExporter();
     });
 

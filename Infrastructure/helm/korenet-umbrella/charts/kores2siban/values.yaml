@@ -118,7 +118,7 @@ affinity:
               - key: app
                 operator: In
                 values:
-                  - kores2siban-module
+                  - kores2siban
           topologyKey: kubernetes.io/hostname
 
 podAnnotations:
