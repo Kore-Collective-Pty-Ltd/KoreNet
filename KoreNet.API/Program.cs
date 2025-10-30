@@ -98,6 +98,9 @@ builder.Services.AddSingleton<KoreNet.API.Services.IBeneficiaryLookupService, Ko
 builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet.API.Services.VaultWithdrawalService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryRecipientService, KoreNet.API.Services.TreasuryRecipientService>();
+builder.Services.AddScoped<KoreNet.API.Services.IIbanParcelService, KoreNet.API.Services.IbanParcelService>();
+builder.Services.AddScoped<Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator, Common.Fabric.Services.GlobalPaymentEscrowOrchestrator>();
+builder.Services.AddScoped<Common.Fabric.Services.IUniversalLickService, Common.Fabric.Services.UniversalLickService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryReservationService, KoreNet.API.Services.TreasuryReservationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryTransferService, KoreNet.API.Services.TreasuryTransferService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelTracerService, KoreNet.API.Services.SentinelTracerService>();
@@ -153,7 +156,7 @@ builder.Services.AddHttpClient("SwiftGpi", client =>
     }
 });
 
-builder.Services.AddHostedService<ULLSchedulerHostedService>();
+// builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
 builder.Services.AddKoreVaultMasterServices();
 
