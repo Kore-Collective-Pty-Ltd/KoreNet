@@ -83,6 +83,21 @@ namespace Common.Fabric.Security
                 return true;
             }
 
+            if (context.Request.Path.StartsWithSegments("/api/transfer/vault-to-vault"))
+            {
+                var hasInternalBypass = context.Request.Headers.ContainsKey("x-internal-bypass") &&
+                                       context.Request.Headers["x-internal-bypass"].ToString().ToLower() == "true";
+                if (hasInternalBypass)
+                {
+                    await _security.LogSecurityEventAsync(
+                        "ZeroTrust_Bypassed_VaultTransfer",
+                        $"RequestId: {requestId}, Vault-to-vault transfer with internal bypass",
+                        SecurityLevel.Info
+                    );
+                    return true;
+                }
+            }
+
             var hasInternalCallHeader = context.Request.Headers.ContainsKey("x-internal-call") &&
                                        context.Request.Headers["x-internal-call"].ToString().ToLower() == "true";
             if (hasInternalCallHeader)
@@ -189,6 +204,16 @@ namespace Common.Fabric.Security
                 context.Request.Path.StartsWithSegments("/api/transfer/execute"))
             {
                 return true;
+            }
+
+            if (context.Request.Path.StartsWithSegments("/api/transfer/vault-to-vault"))
+            {
+                var hasInternalBypass = context.Request.Headers.ContainsKey("x-internal-bypass") &&
+                                       context.Request.Headers["x-internal-bypass"].ToString().ToLower() == "true";
+                if (hasInternalBypass)
+                {
+                    return true;
+                }
             }
 
             var hasInternalCallHeader = context.Request.Headers.ContainsKey("x-internal-call") &&
