@@ -43,6 +43,8 @@ namespace Common.Fabric.ULL
         public BiometricVerificationData BiometricData { get; set; } = new();
         public KYCAMLComplianceData KYCAMLData { get; set; } = new();
         public OFACScreeningData OFACData { get; set; } = new();
+        public SovereigntyComplianceData SovereigntyData { get; set; } = new();
+        public ProofOfReservesData ReservesData { get; set; } = new();
         public string BroadcastStatus { get; set; } = string.Empty;
         public List<string> Recipients { get; set; } = new();
     }
@@ -104,5 +106,48 @@ namespace Common.Fabric.ULL
         public bool ConsolidatedListMatch { get; set; }
         public bool SanctionsMatch { get; set; }
         public string RiskRating { get; set; } = string.Empty;
+    }
+
+    public class SovereigntyComplianceData
+    {
+        public string SovereigntyStatus { get; set; } = string.Empty;
+        public bool IsCompliant { get; set; }
+        public double ComplianceScore { get; set; }
+        public DateTime LastValidationDate { get; set; }
+        public List<string> RecognizedJurisdictions { get; set; } = new();
+        public List<string> RegulatoryAuthorities { get; set; } = new();
+        public List<string> CrossBorderPermissions { get; set; } = new();
+        public List<string> InternationalTreaties { get; set; } = new();
+        public string SovereignEntityClassification { get; set; } = string.Empty;
+        public bool MultiJurisdictionalCompliance { get; set; }
+        public Dictionary<string, double> JurisdictionScores { get; set; } = new();
+    }
+
+    public class ProofOfReservesData
+    {
+        public string AttestationStatus { get; set; } = string.Empty;
+        public bool IsAttested { get; set; }
+        public DateTime LastAuditDate { get; set; }
+        public string AuditorName { get; set; } = string.Empty;
+        public string AuditorFirm { get; set; } = string.Empty;
+        public List<ReserveAsset> ReservesByAsset { get; set; } = new();
+        public decimal TotalReservesUSD { get; set; }
+        public double ReserveCoverageRatio { get; set; }
+        public double CollateralizationLevel { get; set; }
+        public string ReserveProofType { get; set; } = string.Empty;
+        public string BlockchainProofHash { get; set; } = string.Empty;
+        public DateTime NextAuditDate { get; set; }
+    }
+
+    public class ReserveAsset
+    {
+        public string AssetType { get; set; } = string.Empty;
+        public string Currency { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public decimal ValueUSD { get; set; }
+        public string CustodianName { get; set; } = string.Empty;
+        public string StorageLocation { get; set; } = string.Empty;
+        public bool IsVerified { get; set; }
+        public DateTime LastVerificationDate { get; set; }
     }
 }
