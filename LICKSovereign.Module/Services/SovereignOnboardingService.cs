@@ -6,6 +6,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Common.Fabric.Audit;
+using Common.Fabric.Messaging;
+using Common.Fabric.Compliance;
+using Common.Fabric.ULL;
 
 namespace LICKSovereign.Module.Services
 {
@@ -17,6 +21,10 @@ namespace LICKSovereign.Module.Services
         private readonly ISLATrackingService _slaService;
         private readonly IJwtRevocationService _jwtRevocationService;
         private readonly IDocumentValidationService _documentValidationService;
+        private readonly IAuditTrail _auditTrail;
+        private readonly IMessageBus _messageBus;
+        private readonly IRegulatoryComplianceService _regulatoryCompliance;
+        private readonly IULLLiquidityService _ullLiquidityService;
 
         public SovereignOnboardingService(
             ILogger<SovereignOnboardingService> logger,
@@ -24,7 +32,11 @@ namespace LICKSovereign.Module.Services
             ICertificateAutomationService certificateService,
             ISLATrackingService slaService,
             IJwtRevocationService jwtRevocationService,
-            IDocumentValidationService documentValidationService)
+            IDocumentValidationService documentValidationService,
+            IAuditTrail auditTrail,
+            IMessageBus messageBus,
+            IRegulatoryComplianceService regulatoryCompliance,
+            IULLLiquidityService ullLiquidityService)
         {
             _logger = logger;
             _configuration = configuration;
@@ -32,6 +44,10 @@ namespace LICKSovereign.Module.Services
             _slaService = slaService;
             _jwtRevocationService = jwtRevocationService;
             _documentValidationService = documentValidationService;
+            _auditTrail = auditTrail;
+            _messageBus = messageBus;
+            _regulatoryCompliance = regulatoryCompliance;
+            _ullLiquidityService = ullLiquidityService;
         }
 
         public async Task<SovereignRegistrationResponse> RegisterSovereignAsync(SovereignRegistrationRequest request)
@@ -63,6 +79,8 @@ namespace LICKSovereign.Module.Services
                 response.ApiKey = GenerateApiKey();
                 response.Status = "Active";
 
+                await BroadcastAndSyncSovereignRegistrationAsync(response, request);
+
                 _logger.LogInformation("Successfully registered sovereign: {SovereignId}", response.SovereignId);
             }
             catch (Exception ex)
@@ -73,6 +91,81 @@ namespace LICKSovereign.Module.Services
             }
 
             return response;
+        }
+
+        private async Task BroadcastAndSyncSovereignRegistrationAsync(SovereignRegistrationResponse response, SovereignRegistrationRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogComplianceEventAsync("SOVEREIGN_REGISTRATION", new
+                {
+                    SovereignId = response.SovereignId,
+                    SovereignName = request.SovereignName,
+                    SovereignDomain = request.SovereignDomain,
+                    JwksUrl = request.JwksUrl,
+                    Issuer = request.Issuer,
+                    RegisteredAt = response.RegisteredAt,
+                    CertificateThumbprint = response.Certificate?.Thumbprint,
+                    Status = response.Status,
+                    Immutable = true,
+                    RetentionYears = 25
+                });
+
+                await _messageBus.PublishAsync("sovereign.verified", new
+                {
+                    SovereignId = response.SovereignId,
+                    SovereignName = request.SovereignName,
+                    Status = response.Status,
+                    Timestamp = DateTime.UtcNow,
+                    EventType = "SovereignVerified"
+                });
+
+                await _regulatoryCompliance.LogComplianceEventAsync(
+                    Common.Fabric.Models.JurisdictionType.International,
+                    "SOVEREIGN_ONBOARDING",
+                    new
+                    {
+                        SovereignId = response.SovereignId,
+                        SovereignName = request.SovereignName,
+                        ComplianceChecks = new[] { "DocumentValidation", "CertificateIssuance", "JWKSValidation" },
+                        Result = "PASSED"
+                    });
+
+                var ullSnapshot = new LiquiditySourceSnapshot
+                {
+                    InstitutionId = response.SovereignId,
+                    Timestamp = DateTime.UtcNow,
+                    Assets = new List<AssetLiquidity>
+                    {
+                        new AssetLiquidity
+                        {
+                            AssetId = "SOVEREIGN_LIQUIDITY",
+                            AmountUsd = 0m,
+                            Beta = 1.0m,
+                            Lambda = 0.1m
+                        }
+                    }
+                };
+
+                var liquidityScore = await _ullLiquidityService.ComputeQuantumLiquidityAsync(ullSnapshot);
+
+                _logger.LogInformation("Sovereign {SovereignId} registered with ULL liquidity score: {LiquidityScore}", 
+                    response.SovereignId, liquidityScore);
+
+                await _messageBus.PublishAsync("ull.sync.requested", new
+                {
+                    SovereignId = response.SovereignId,
+                    LiquidityScore = liquidityScore,
+                    Timestamp = DateTime.UtcNow,
+                    SyncType = "SOVEREIGN_REGISTRATION"
+                });
+
+                _logger.LogInformation("Broadcast and sync completed for sovereign: {SovereignId}", response.SovereignId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during broadcast and sync for sovereign: {SovereignId}", response.SovereignId);
+            }
         }
 
         public async Task<CertificateHealthResponse> GetCertificateHealthAsync(string sovereignId)
