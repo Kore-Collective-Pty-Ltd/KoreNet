@@ -1,8 +1,10 @@
 using Grpc.Core;
+using KoreGuard.Module.Protos;
+using static KoreGuard.Module.Protos.KoreGuardService;
 
 namespace KoreGuard.Module.Services;
 
-public class KoreGuardGrpcService : KoreGuardService.KoreGuardServiceBase
+public class KoreGuardGrpcService : KoreGuardServiceBase
 {
     private readonly IKoreGuardService _service;
 
