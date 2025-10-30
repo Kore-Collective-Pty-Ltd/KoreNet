@@ -56,6 +56,31 @@ namespace Fabric.Data.Entities
         public string OFACRiskRating { get; set; } = string.Empty;
         public string OFACScreeningResults { get; set; } = string.Empty; // JSON serialized
         
+        public string SovereigntyStatus { get; set; } = string.Empty;
+        public bool SovereigntyIsCompliant { get; set; }
+        public double SovereigntyComplianceScore { get; set; }
+        public DateTime SovereigntyLastValidationDate { get; set; }
+        public string SovereigntyRecognizedJurisdictions { get; set; } = string.Empty; // JSON serialized
+        public string SovereigntyRegulatoryAuthorities { get; set; } = string.Empty; // JSON serialized
+        public string SovereigntyCrossBorderPermissions { get; set; } = string.Empty; // JSON serialized
+        public string SovereigntyInternationalTreaties { get; set; } = string.Empty; // JSON serialized
+        public string SovereigntyEntityClassification { get; set; } = string.Empty;
+        public bool SovereigntyMultiJurisdictionalCompliance { get; set; }
+        public string SovereigntyJurisdictionScores { get; set; } = string.Empty; // JSON serialized
+        
+        public string ReservesAttestationStatus { get; set; } = string.Empty;
+        public bool ReservesIsAttested { get; set; }
+        public DateTime ReservesLastAuditDate { get; set; }
+        public string ReservesAuditorName { get; set; } = string.Empty;
+        public string ReservesAuditorFirm { get; set; } = string.Empty;
+        public string ReservesAssetsList { get; set; } = string.Empty; // JSON serialized
+        public decimal ReservesTotalReservesUSD { get; set; }
+        public double ReservesReserveCoverageRatio { get; set; }
+        public double ReservesCollateralizationLevel { get; set; }
+        public string ReservesProofType { get; set; } = string.Empty;
+        public string ReservesBlockchainProofHash { get; set; } = string.Empty;
+        public DateTime ReservesNextAuditDate { get; set; }
+        
         public string BroadcastStatus { get; set; } = string.Empty;
         public string Recipients { get; set; } = string.Empty; // JSON serialized
         public DateTime CreatedAt { get; set; }
