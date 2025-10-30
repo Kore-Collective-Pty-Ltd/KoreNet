@@ -1,0 +1,66 @@
+[
+  {
+    "test": 1,
+    "status": "FAILED",
+    "key": "LICK-KEY-BRYAN-MAIDEN",
+    "format": "hex",
+    "signer": "bryan-maiden",
+    "error": "LICK authentication failed"
+  },
+  {
+    "test": 2,
+    "status": "FAILED",
+    "key": "LICK-KEY-BRYAN-MAIDEN",
+    "format": "base64",
+    "signer": "bryan-maiden",
+    "error": "LICK authentication failed"
+  },
+  {
+    "test": 3,
+    "status": "FAILED",
+    "key": "KORE-LICK-HMAC-KEY",
+    "format": "hex",
+    "signer": "bryan-maiden",
+    "error": ""
+  },
+  {
+    "test": 4,
+    "status": "FAILED",
+    "key": "KORE-LICK-HMAC-KEY",
+    "format": "base64",
+    "signer": "bryan-maiden",
+    "error": ""
+  },
+  {
+    "test": 5,
+    "status": "FAILED",
+    "key": "LICK-KEY-BRYAN-MAIDEN",
+    "format": "hex",
+    "signer": "bryan@korenet.cloud",
+    "error": "LICK authentication failed"
+  },
+  {
+    "test": 6,
+    "status": "FAILED",
+    "key": "LICK-KEY-BRYAN-MAIDEN",
+    "format": "base64",
+    "signer": "bryan@korenet.cloud",
+    "error": "LICK authentication failed"
+  },
+  {
+    "test": 7,
+    "status": "FAILED",
+    "key": "KORE-LICK-HMAC-KEY",
+    "format": "hex",
+    "signer": "bryan@korenet.cloud",
+    "error": ""
+  },
+  {
+    "test": 8,
+    "status": "FAILED",
+    "key": "KORE-LICK-HMAC-KEY",
+    "format": "base64",
+    "signer": "bryan@korenet.cloud",
+    "error": ""
+  }
+]
