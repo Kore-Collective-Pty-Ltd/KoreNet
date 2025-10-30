@@ -1,8 +1,10 @@
 using KoreOrchestrator.Module.Services;
+using Common.Fabric;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Serilog;
+using RabbitMQ.Client;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +14,13 @@ Log.Logger = new LoggerConfiguration()
     .CreateLogger();
 
 builder.Host.UseSerilog();
+
+// Add Common Fabric services
+builder.Services.AddCommonFabric(builder.Configuration);
+
+// Add gRPC
+builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -41,14 +50,37 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
+builder.Services.AddScoped<IOmniversalOrchestrationService, OmniversalOrchestrationService>();
+builder.Services.AddScoped<IRouterIntegrationService, RouterIntegrationService>();
+builder.Services.AddScoped<IOracleIntegrationService, OracleIntegrationService>();
+builder.Services.AddScoped<ISettlementIntegrationService, SettlementIntegrationService>();
+builder.Services.AddScoped<IEscrowIntegrationService, EscrowIntegrationService>();
+builder.Services.AddScoped<IULLIntegrationService, ULLIntegrationService>();
+builder.Services.AddScoped<IAIIntegrationService, AIIntegrationService>();
+builder.Services.AddScoped<IPersonaValidationService, PersonaValidationService>();
+builder.Services.AddScoped<IKIPWorkflowService, KIPWorkflowService>();
+builder.Services.AddScoped<IReportPackGenerationService, ReportPackGenerationService>();
+
 builder.Services.AddScoped<IKoreOrchestratorService, KoreOrchestratorService>();
-builder.Services.AddScoped<IPersonaIntegrationService, PersonaIntegrationService>();
 builder.Services.AddScoped<ICrossLevelIntegrationService, CrossLevelIntegrationService>();
 builder.Services.AddScoped<IBlockchainIntegrationService, BlockchainIntegrationService>();
 builder.Services.AddScoped<IEscrowService, EscrowService>();
 builder.Services.AddScoped<IAIEnhancementService, AIEnhancementService>();
 builder.Services.AddScoped<IMonitoringService, MonitoringService>();
 builder.Services.AddScoped<IValidationService, ValidationService>();
+
+builder.Services.AddSingleton<IConnectionFactory>(sp =>
+{
+    return new ConnectionFactory
+    {
+        Uri = new Uri(builder.Configuration.GetConnectionString("RabbitMQ") ?? "amqp://rabbitmq.korenet.svc.cluster.local:5672")
+    };
+});
+
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = builder.Configuration.GetConnectionString("Redis");
+});
 
 builder.Services.AddCors(options =>
 {
@@ -77,5 +109,8 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapHealthChecks("/health");
 
-Log.Information("Kore Orchestrator v7.7.7 starting...");
+app.MapGrpcService<OmniversalOrchestratorGrpcService>();
+app.MapGrpcReflectionService();
+
+Log.Information("Kore Orchestrator v7.7.7 starting with Omniversal Integration...");
 app.Run();
