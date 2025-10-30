@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Text;
-using System.Text.RegularExpressions;
-using System.Security.Cryptography;
 using Newtonsoft.Json;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
@@ -13,45 +11,6 @@ using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services
 {
-    internal static class LogSanitizer
-    {
-        private static readonly Regex ControlCharsRegex = new Regex(@"[\r\n\t\x00-\x1F\x7F]", RegexOptions.Compiled);
-        
-        public static string Sanitize(string input, int maxLength = 100)
-        {
-            if (string.IsNullOrEmpty(input))
-                return "[empty]";
-            
-            var sanitized = ControlCharsRegex.Replace(input, "");
-            
-            if (sanitized.Length > maxLength)
-                sanitized = sanitized.Substring(0, maxLength) + "...";
-            
-            return sanitized;
-        }
-        
-        public static string MaskAddress(string address)
-        {
-            if (string.IsNullOrEmpty(address) || address.Length <= 12)
-                return Sanitize(address);
-            
-            return $"{address.Substring(0, 6)}...{address.Substring(address.Length - 6)}";
-        }
-        
-        public static string Hash(string input)
-        {
-            if (string.IsNullOrEmpty(input))
-                return "[empty]";
-            
-            using (var sha256 = SHA256.Create())
-            {
-                var bytes = Encoding.UTF8.GetBytes(input);
-                var hash = sha256.ComputeHash(bytes);
-                return BitConverter.ToString(hash).Replace("-", "").Substring(0, 16).ToLower();
-            }
-        }
-    }
-
     public interface IBitcoinWalletSyncService
     {
         Task<BitcoinWalletSyncResult> PairBitcoinWalletAsync(string vaultId, string bitcoinAddress, WalletSyncType syncType);
