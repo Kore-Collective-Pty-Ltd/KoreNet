@@ -72,7 +72,7 @@ env:
 - name: ASPNETCORE_ENVIRONMENT
   value: Production
 - name: ASPNETCORE_URLS
-  value: http://+:8081
+  value: http://+:80
 - name: Orchestration__WorkflowEnabled
   value: 'true'
 - name: Orchestration__MaxConcurrent
@@ -107,6 +107,12 @@ env:
   value: 'true'
 - name: AuditTrail__LogLevel
   value: INFO
+- name: JwtValidation__SecretKey
+  value: KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade
+- name: JwtValidation__Issuer
+  value: korenet.cloud
+- name: JwtValidation__Audience
+  value: api.korenet.cloud
 metrics:
   enabled: true
   port: 9090
