@@ -1,0 +1,46 @@
+{
+  "execution_timestamp": "2025-10-30T12:02:17.937763",
+  "total_payments": 4,
+  "successful": 0,
+  "failed": 4,
+  "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "source_vault": "MAHKOTA-VAULT-20251018225553",
+  "beneficiary": {
+    "name": "Oracle Masterclass",
+    "account": "dbe20edc8712ac3e471446db",
+    "iban": "CH93 0076 2011 6238 5295 7",
+    "swift_bic": "UBSWCHZH80A",
+    "bank_name": "UBS Switzerland",
+    "bank_address": "Europaallee 23, 8004 Z\u00fcrich, Switzerland"
+  },
+  "results": [
+    {
+      "success": false,
+      "error": "gRPC Error: StatusCode.UNAVAILABLE - failed to connect to all addresses; last error: UNKNOWN: ipv4:13.248.169.48:443: Ssl handshake failed (TSI_PROTOCOL_FAILURE): SSL_ERROR_SSL: error:10000458:SSL routines:OPENSSL_internal:TLSV1_ALERT_UNRECOGNIZED_NAME: Invalid certificate verification context",
+      "kore_id": "KORE-TXN-543D79C0",
+      "uetr": "754c3f7f-ed80-4c9a-8f92-4a416c759cc1",
+      "payment_num": 1
+    },
+    {
+      "success": false,
+      "error": "gRPC Error: StatusCode.UNAVAILABLE - failed to connect to all addresses; last error: UNKNOWN: ipv4:76.223.54.146:443: Ssl handshake failed (TSI_PROTOCOL_FAILURE): SSL_ERROR_SSL: error:10000458:SSL routines:OPENSSL_internal:TLSV1_ALERT_UNRECOGNIZED_NAME: Invalid certificate verification context",
+      "kore_id": "KORE-TXN-01844FFB",
+      "uetr": "cdaa6f34-5fcf-4d9a-8906-5b201550749b",
+      "payment_num": 2
+    },
+    {
+      "success": false,
+      "error": "gRPC Error: StatusCode.UNAVAILABLE - failed to connect to all addresses; last error: UNKNOWN: ipv4:76.223.54.146:443: Ssl handshake failed (TSI_PROTOCOL_FAILURE): SSL_ERROR_SSL: error:10000458:SSL routines:OPENSSL_internal:TLSV1_ALERT_UNRECOGNIZED_NAME: Invalid certificate verification context",
+      "kore_id": "KORE-TXN-2FE27319",
+      "uetr": "3b763b6d-91a2-4ee6-8f2f-d0d623249b42",
+      "payment_num": 3
+    },
+    {
+      "success": false,
+      "error": "gRPC Error: StatusCode.UNAVAILABLE - failed to connect to all addresses; last error: UNKNOWN: ipv4:13.248.169.48:443: Ssl handshake failed (TSI_PROTOCOL_FAILURE): SSL_ERROR_SSL: error:10000458:SSL routines:OPENSSL_internal:TLSV1_ALERT_UNRECOGNIZED_NAME: Invalid certificate verification context",
+      "kore_id": "KORE-TXN-8D819922",
+      "uetr": "d9e4e0fc-4583-4fb8-aad2-ab489b771f36",
+      "payment_num": 4
+    }
+  ]
+}
