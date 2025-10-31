@@ -13,14 +13,14 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
     nginx.ingress.kubernetes.io/auth-tls-verify-client: "optional"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "1"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "3"
     nginx.ingress.kubernetes.io/auth-tls-secret: "korenet/client-ca-secret"
 spec:
   ingressClassName: nginx
   tls:
     - hosts:
         - api.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   rules:
     - host: api.korenet.cloud
       http:
