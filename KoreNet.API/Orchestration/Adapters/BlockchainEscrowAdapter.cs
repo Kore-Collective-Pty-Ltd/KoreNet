@@ -40,27 +40,49 @@ namespace KoreNet.API.Orchestration.Adapters
             
             try
             {
-                var escrowId = await _escrowService.CreateEscrowAsync(
-                    request.Sender,
-                    request.Receiver,
-                    request.Amount,
-                    request.Currency
-                );
+                var escrowRequest = new Common.Fabric.Services.CreateEscrowRequest
+                {
+                    EscrowId = Guid.NewGuid().ToString(),
+                    Chain = request.Chain ?? "ethereum",
+                    Beneficiary = request.Receiver,
+                    Agent = request.Sender,
+                    Amount = request.Amount,
+                    TokenAddress = request.TokenAddress ?? "0x0000000000000000000000000000000000000000",
+                    Conditions = new List<string>(),
+                    Purpose = request.Purpose ?? "Orchestration escrow",
+                    IsRegulatory = true,
+                    AuthorizedSigners = new List<string> { request.Sender, request.Receiver }
+                };
+                
+                var result = await _escrowService.CreateEscrowAsync(escrowRequest);
+                
+                if (!result.Success)
+                {
+                    return new OrchestrationResult 
+                    { 
+                        Success = false, 
+                        Message = result.ErrorMessage 
+                    };
+                }
                 
                 await _auditTrail.LogAsync("OrchestrationEscrowCreated", new
                 {
-                    escrowId,
+                    escrowId = result.EscrowId,
                     sender = LogSanitizer.Hash(request.Sender),
                     receiver = LogSanitizer.Hash(request.Receiver),
                     amount = request.Amount,
-                    currency = request.Currency
+                    chain = result.Chain
                 });
                 
                 return new OrchestrationResult 
                 { 
                     Success = true, 
                     Message = "Escrow created successfully",
-                    Data = new { EscrowId = escrowId }
+                    Result = new { 
+                        EscrowId = result.EscrowId,
+                        TransactionHash = result.TransactionHash,
+                        ContractAddress = result.ContractAddress
+                    }
                 };
             }
             catch (Exception ex)
@@ -76,23 +98,32 @@ namespace KoreNet.API.Orchestration.Adapters
             
             try
             {
-                var txHash = await _escrowService.ReleaseEscrowAsync(
-                    request.EscrowId,
-                    request.Receiver
-                );
+                var result = await _escrowService.ReleaseEscrowAsync(request.EscrowId);
+                
+                if (!result.Success)
+                {
+                    return new OrchestrationResult 
+                    { 
+                        Success = false, 
+                        Message = result.ErrorMessage 
+                    };
+                }
                 
                 await _auditTrail.LogAsync("OrchestrationEscrowReleased", new
                 {
                     escrowId = request.EscrowId,
-                    receiver = LogSanitizer.Hash(request.Receiver),
-                    transactionHash = txHash
+                    transactionHash = result.TransactionHash,
+                    settlementId = result.SettlementId
                 });
                 
                 return new OrchestrationResult 
                 { 
                     Success = true, 
                     Message = "Escrow released successfully",
-                    Data = new { TransactionHash = txHash }
+                    Result = new { 
+                        TransactionHash = result.TransactionHash,
+                        SettlementId = result.SettlementId
+                    }
                 };
             }
             catch (Exception ex)
@@ -108,26 +139,33 @@ namespace KoreNet.API.Orchestration.Adapters
             
             try
             {
-                var txHash = await _blockchainService.CreateEthereumTransferAsync(
-                    request.FromAddress,
-                    request.ToAddress,
-                    request.Amount,
-                    request.ContractData
+                var result = await _blockchainService.CreateEthereumTransferAsync(
+                    (double)request.Amount,
+                    request.ToAddress
                 );
+                
+                if (!result.Success)
+                {
+                    return new OrchestrationResult 
+                    { 
+                        Success = false, 
+                        Message = result.ErrorMessage 
+                    };
+                }
                 
                 await _auditTrail.LogAsync("OrchestrationSmartContractExecuted", new
                 {
                     from = LogSanitizer.Hash(request.FromAddress),
                     to = LogSanitizer.Hash(request.ToAddress),
                     amount = request.Amount,
-                    transactionHash = txHash
+                    transactionHash = result.TransactionHash
                 });
                 
                 return new OrchestrationResult 
                 { 
                     Success = true, 
                     Message = "Smart contract executed successfully",
-                    Data = new { TransactionHash = txHash }
+                    Result = new { TransactionHash = result.TransactionHash }
                 };
             }
             catch (Exception ex)
@@ -143,26 +181,33 @@ namespace KoreNet.API.Orchestration.Adapters
             
             try
             {
-                string txHash = request.Chain switch
+                BlockchainTransactionResult result = request.Chain?.ToLower() switch
                 {
                     "ethereum" => await _blockchainService.CreateEthereumTransferAsync(
-                        request.FromAddress,
-                        request.ToAddress,
-                        request.Amount,
-                        request.Data
+                        (double)request.Amount,
+                        request.ToAddress
                     ),
-                    "usdt" => await _blockchainService.CreateUSDTTransferAsync(
-                        request.FromAddress,
-                        request.ToAddress,
-                        request.Amount
+                    "usdt" or "usdt-erc20" => await _blockchainService.CreateDirectUsdtErc20TransferAsync(
+                        (double)request.Amount,
+                        request.ToAddress
                     ),
-                    "tron" => await _blockchainService.CreateTronTransferAsync(
-                        request.FromAddress,
+                    "tron" or "usdt-tron" => await _blockchainService.CreateTronUsdtTransactionAsync(
                         request.ToAddress,
-                        request.Amount
+                        (double)request.Amount,
+                        request.FromAddress,
+                        "" // Private key would come from secure storage
                     ),
                     _ => throw new ArgumentException($"Unsupported blockchain: {request.Chain}")
                 };
+                
+                if (!result.Success)
+                {
+                    return new OrchestrationResult 
+                    { 
+                        Success = false, 
+                        Message = result.ErrorMessage 
+                    };
+                }
                 
                 await _auditTrail.LogAsync("OrchestrationUniversalBlockchainExecuted", new
                 {
@@ -170,14 +215,14 @@ namespace KoreNet.API.Orchestration.Adapters
                     from = LogSanitizer.Hash(request.FromAddress),
                     to = LogSanitizer.Hash(request.ToAddress),
                     amount = request.Amount,
-                    transactionHash = txHash
+                    transactionHash = result.TransactionHash
                 });
                 
                 return new OrchestrationResult 
                 { 
                     Success = true, 
                     Message = $"Universal blockchain operation on {request.Chain} completed",
-                    Data = new { TransactionHash = txHash, Chain = request.Chain }
+                    Result = new { TransactionHash = result.TransactionHash, Chain = request.Chain }
                 };
             }
             catch (Exception ex)
@@ -194,6 +239,9 @@ namespace KoreNet.API.Orchestration.Adapters
         public string Receiver { get; set; }
         public decimal Amount { get; set; }
         public string Currency { get; set; }
+        public string Chain { get; set; }
+        public string TokenAddress { get; set; }
+        public string Purpose { get; set; }
     }
     
     public class ReleaseEscrowRequest
