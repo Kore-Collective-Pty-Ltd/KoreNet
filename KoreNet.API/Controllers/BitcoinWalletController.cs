@@ -13,13 +13,16 @@ namespace KoreNet.API.Controllers
     public class BitcoinWalletController : ControllerBase
     {
         private readonly IBitcoinWalletSyncService _walletSyncService;
+        private readonly IBitcoinTransferReleaseService _transferReleaseService;
         private readonly IAuditTrail _auditTrail;
 
         public BitcoinWalletController(
             IBitcoinWalletSyncService walletSyncService,
+            IBitcoinTransferReleaseService transferReleaseService,
             IAuditTrail auditTrail)
         {
             _walletSyncService = walletSyncService;
+            _transferReleaseService = transferReleaseService;
             _auditTrail = auditTrail;
         }
 
@@ -174,6 +177,55 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
+
+        [HttpPost("transfer/t0-release")]
+        [AllowAnonymous] // Auto approval for internal operations as per user notes
+        public async Task<IActionResult> ExecuteT0TransferWithRelease([FromBody] T0TransferRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("T0TransferWithReleaseRequest", new
+                {
+                    toAddress = request.ToAddress,
+                    amountBTC = request.AmountBTC,
+                    fromVaultId = request.FromVaultId,
+                    timestamp = DateTime.UtcNow
+                });
+
+                var result = await _transferReleaseService.ExecuteT0TransferWithReleaseWorkflowAsync(
+                    request.ToAddress,
+                    request.AmountBTC,
+                    request.FromVaultId);
+
+                if (!result.Success)
+                {
+                    return BadRequest(new { error = result.Error });
+                }
+
+                return Ok(new
+                {
+                    success = result.Success,
+                    transferId = result.TransferId,
+                    transactionHash = result.TransactionHash,
+                    toAddress = result.ToAddress,
+                    amountBTC = result.AmountBTC,
+                    fromVaultId = result.FromVaultId,
+                    transferMode = result.TransferMode,
+                    feeRate = result.FeeRate,
+                    idempotencyKey = result.IdempotencyKey,
+                    preReleaseChecks = result.PreReleaseChecks,
+                    releaseWorkflow = result.ReleaseWorkflow,
+                    documentationPack = result.DocumentationPack,
+                    processingTime = (result.CompletedTime - result.StartTime).TotalSeconds,
+                    message = result.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("T0TransferWithReleaseError", new { error = ex.Message });
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
     }
 
     public class PairBitcoinWalletRequest
@@ -201,5 +253,12 @@ namespace KoreNet.API.Controllers
         public double CurrentBalance { get; set; }
         public double TargetBalance { get; set; }
         public string FundingVaultId { get; set; }
+    }
+
+    public class T0TransferRequest
+    {
+        public string ToAddress { get; set; }
+        public double AmountBTC { get; set; }
+        public string FromVaultId { get; set; }
     }
 }
