@@ -110,27 +110,24 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      - name: Azure Login
-        uses: azure/login@v2
-        with:
-          creds: |
-            {
-              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
-              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
-              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
-              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
-            }
+      - name: Azure CLI login (user)
+        run: |
+          az logout || true
+          az login -u "${{ secrets.AZURE_USERNAME }}" -p "${{ secrets.AZURE_PASSWORD }}" --tenant "${{ secrets.AZURE_TENANT_ID }}"
+          az account set -s "${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+          echo "✅ Logged in as user"
 
       - name: Verify Azure Login
         run: |
           echo "Verifying Azure authentication..."
           az account show
+          az ad signed-in-user show || echo "User info not available"
 
-      - name: Set AKS context
-        uses: azure/aks-set-context@v4
-        with:
-          resource-group: ${{ env.RESOURCE_GROUP }}
-          cluster-name: ${{ env.CLUSTER_NAME }}
+      - name: Get AKS credentials
+        run: |
+          echo "🔧 Getting AKS credentials..."
+          az aks get-credentials -g "${{ env.RESOURCE_GROUP }}" -n "${{ env.CLUSTER_NAME }}" --overwrite-existing
+          echo "✅ AKS credentials retrieved"
 
       - name: Convert kubeconfig to use Azure CLI token
         run: |
@@ -395,27 +392,24 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      - name: Azure Login
-        uses: azure/login@v2
-        with:
-          creds: |
-            {
-              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
-              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
-              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
-              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
-            }
+      - name: Azure CLI login (user)
+        run: |
+          az logout || true
+          az login -u "${{ secrets.AZURE_USERNAME }}" -p "${{ secrets.AZURE_PASSWORD }}" --tenant "${{ secrets.AZURE_TENANT_ID }}"
+          az account set -s "${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+          echo "✅ Logged in as user"
 
       - name: Verify Azure Login
         run: |
           echo "Verifying Azure authentication..."
           az account show
+          az ad signed-in-user show || echo "User info not available"
 
-      - name: Set AKS context
-        uses: azure/aks-set-context@v4
-        with:
-          resource-group: ${{ env.RESOURCE_GROUP }}
-          cluster-name: ${{ env.CLUSTER_NAME }}
+      - name: Get AKS credentials
+        run: |
+          echo "🔧 Getting AKS credentials..."
+          az aks get-credentials -g "${{ env.RESOURCE_GROUP }}" -n "${{ env.CLUSTER_NAME }}" --overwrite-existing
+          echo "✅ AKS credentials retrieved"
 
       - name: Convert kubeconfig to use Azure CLI token
         run: |
