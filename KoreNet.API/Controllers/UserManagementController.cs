@@ -1,0 +1,119 @@
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Services;
+using Common.Fabric.Audit;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/v1/[controller]")]
+    public class UserManagementController : ControllerBase
+    {
+        private readonly IClientCertificateService _certificateService;
+        private readonly IAuditTrail _auditTrail;
+        private readonly ILogger<UserManagementController> _logger;
+
+        public UserManagementController(
+            IClientCertificateService certificateService,
+            IAuditTrail auditTrail,
+            ILogger<UserManagementController> logger)
+        {
+            _certificateService = certificateService;
+            _auditTrail = auditTrail;
+            _logger = logger;
+        }
+
+        [HttpPost("create-user")]
+        public async Task<ActionResult> CreateUser([FromBody] CreateUserRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Creating user account for {Email}", request.Email);
+
+                var result = await _certificateService.CreateUserWithCertificateAsync(
+                    request.Email, 
+                    request.Password);
+
+                await _auditTrail.LogAsync("user_created_with_certificate", new
+                {
+                    email = request.Email,
+                    certificateThumbprint = result.CertificateThumbprint
+                });
+
+                return Ok(new
+                {
+                    success = true,
+                    email = result.Email,
+                    certificateThumbprint = result.CertificateThumbprint,
+                    certificatePem = result.CertificatePem,
+                    message = "User created successfully with client certificate"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to create user {Email}", request.Email);
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+
+        [HttpGet("certificate/{email}")]
+        public async Task<ActionResult> GetUserCertificate(string email)
+        {
+            try
+            {
+                _logger.LogInformation("Retrieving certificate for {Email}", email);
+
+                var certificate = await _certificateService.GetUserCertificateAsync(email);
+
+                if (certificate == null)
+                {
+                    return NotFound(new { success = false, error = "Certificate not found" });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    email = certificate.Email,
+                    certificateThumbprint = certificate.CertificateThumbprint,
+                    certificatePem = certificate.CertificatePem,
+                    issuedAt = certificate.IssuedAt,
+                    expiresAt = certificate.ExpiresAt
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to retrieve certificate for {Email}", email);
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+
+        [HttpGet("certificate/{email}/pdf")]
+        public async Task<ActionResult> GetUserCertificatePdf(string email)
+        {
+            try
+            {
+                _logger.LogInformation("Generating certificate PDF for {Email}", email);
+
+                var pdfBytes = await _certificateService.GenerateCertificatePdfAsync(email);
+
+                if (pdfBytes == null || pdfBytes.Length == 0)
+                {
+                    return NotFound(new { success = false, error = "Certificate not found" });
+                }
+
+                var fileName = $"client-certificate-{email.Replace("@", "-")}.pdf";
+                return File(pdfBytes, "application/pdf", fileName);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate certificate PDF for {Email}", email);
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+    }
+
+    public class CreateUserRequest
+    {
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+    }
+}
