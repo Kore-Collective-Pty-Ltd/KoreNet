@@ -149,7 +149,7 @@ namespace KoreNet.API.Orchestration.Adapters
                     return new OrchestrationResult 
                     { 
                         Success = false, 
-                        Message = result.ErrorMessage 
+                        Message = result.Error 
                     };
                 }
                 
@@ -158,14 +158,14 @@ namespace KoreNet.API.Orchestration.Adapters
                     from = LogSanitizer.Hash(request.FromAddress),
                     to = LogSanitizer.Hash(request.ToAddress),
                     amount = request.Amount,
-                    transactionHash = result.TransactionHash
+                    transactionId = result.TransactionId
                 });
                 
                 return new OrchestrationResult 
                 { 
                     Success = true, 
                     Message = "Smart contract executed successfully",
-                    Result = new { TransactionHash = result.TransactionHash }
+                    Result = new { TransactionId = result.TransactionId, Network = result.Network }
                 };
             }
             catch (Exception ex)
@@ -205,7 +205,7 @@ namespace KoreNet.API.Orchestration.Adapters
                     return new OrchestrationResult 
                     { 
                         Success = false, 
-                        Message = result.ErrorMessage 
+                        Message = result.Error 
                     };
                 }
                 
@@ -215,14 +215,14 @@ namespace KoreNet.API.Orchestration.Adapters
                     from = LogSanitizer.Hash(request.FromAddress),
                     to = LogSanitizer.Hash(request.ToAddress),
                     amount = request.Amount,
-                    transactionHash = result.TransactionHash
+                    transactionId = result.TransactionId
                 });
                 
                 return new OrchestrationResult 
                 { 
                     Success = true, 
                     Message = $"Universal blockchain operation on {request.Chain} completed",
-                    Result = new { TransactionHash = result.TransactionHash, Chain = request.Chain }
+                    Result = new { TransactionId = result.TransactionId, Network = result.Network, Chain = request.Chain }
                 };
             }
             catch (Exception ex)
