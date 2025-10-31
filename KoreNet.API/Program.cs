@@ -365,6 +365,20 @@ builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, Kor
 builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBitcoinWalletSyncService, KoreNet.API.Services.BitcoinWalletSyncService>();
+
+// Orchestration and Integration Services
+builder.Services.AddScoped<KoreNet.API.Orchestration.Interfaces.IOrchestrationEngine, KoreNet.API.Orchestration.Services.OrchestrationEngine>();
+builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IBenjiiAdapter, KoreNet.API.Orchestration.Adapters.BenjiiAdapter>();
+builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.ISentinelPersonaAdapter, KoreNet.API.Orchestration.Adapters.SentinelPersonaAdapter>();
+builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.INvidiaFoundryAdapter, KoreNet.API.Orchestration.Adapters.NvidiaFoundryAdapter>();
+builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IKoreServicesAdapter, KoreNet.API.Orchestration.Adapters.KoreServicesAdapter>();
+builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.ILickIntegrationAdapter, KoreNet.API.Orchestration.Adapters.LickIntegrationAdapter>();
+builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IBlockchainEscrowAdapter, KoreNet.API.Orchestration.Adapters.BlockchainEscrowAdapter>();
+builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IMLDataIntegrationAdapter, KoreNet.API.Orchestration.Adapters.MLDataIntegrationAdapter>();
+builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.BenjiiAdapter>();
+builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.SentinelPersonaAdapter>();
+builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.NvidiaFoundryAdapter>();
+builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.MLDataIntegrationAdapter>();
 builder.Services.AddScoped<KoreNet.API.Controllers.AutoApprovalController>();
 builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
 builder.Services.AddScoped<Stablecoin.Module.Services.StablecoinService>();
