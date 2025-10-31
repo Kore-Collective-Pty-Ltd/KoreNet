@@ -55,6 +55,8 @@ namespace KoreNet.API.Models
 
         public bool GeneratePain001 { get; set; } = false;
 
+        public bool BypassIbanValidation { get; set; } = false;
+
         public string? IdempotencyKey { get; set; }
 
         public Dictionary<string, string>? Metadata { get; set; }
