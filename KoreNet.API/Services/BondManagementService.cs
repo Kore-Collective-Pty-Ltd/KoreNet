@@ -13,6 +13,20 @@ namespace KoreNet.API.Services
         Task<bool> ExecuteDrawdownStageAsync(string bondId, string stageType);
         Task<AssayerResolution> InitiateDisputeResolutionAsync(DisputeResolutionRequest request);
         Task<bool> ValidateComplianceAsync(string bondId, string jurisdiction);
+        
+        Task<Models.BondSearchResult> SearchBondsAsync(Models.BondSearchCriteria criteria);
+        Task<Models.BondDetails> GetBondDetailsAsync(string bondId);
+        Task<Models.BondCallResult> CallBondAsync(Models.BondCallRequest request);
+        Task<Models.InsuranceClaimResult> ClaimInsuranceAsync(Models.InsuranceClaimRequest request);
+        Task<Models.DrawdownResult> DrawdownBondAsync(Models.DrawdownRequest request);
+        Task<Models.CedeResult> CedeBondAsync(Models.CedeRequest request);
+        Task<Models.VerificationResult> VerifyBondAsync(string bondId);
+        Task<Models.TokenizationResult> TokenizeBondAsync(Models.TokenizationRequest request);
+        Task<Models.TradeResult> TradeBondTokensAsync(Models.TradeRequest request);
+        Task<Models.ReturnResult> ReturnBondAsync(Models.ReturnRequest request);
+        Task<Models.DocumentListResult> GetBondDocumentsAsync(string bondId);
+        Task<Models.CashOutResult> CashOutTokensAsync(Models.CashOutRequest request);
+        Task<Models.BondCreationResult> CreateAcquisitionBondAsync(Models.AcquisitionBondRequest request);
     }
 
     public class BondManagementService : IBondManagementService
@@ -393,6 +407,138 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
 **STATUS:** {bond.Status.ToUpper()}";
 
             return certificate;
+        }
+
+        public async Task<Models.BondSearchResult> SearchBondsAsync(Models.BondSearchCriteria criteria)
+        {
+            await Task.Delay(10);
+            return new Models.BondSearchResult
+            {
+                Bonds = Array.Empty<Models.BondSummary>(),
+                TotalCount = 0,
+                Page = criteria.Page,
+                PageSize = criteria.PageSize
+            };
+        }
+
+        public async Task<Models.BondDetails> GetBondDetailsAsync(string bondId)
+        {
+            await Task.Delay(10);
+            return new Models.BondDetails
+            {
+                BondId = bondId,
+                Status = "not_found"
+            };
+        }
+
+        public async Task<Models.BondCallResult> CallBondAsync(Models.BondCallRequest request)
+        {
+            await Task.Delay(10);
+            return new Models.BondCallResult
+            {
+                Success = false,
+                Error = "Bond call functionality not yet implemented"
+            };
+        }
+
+        public async Task<Models.InsuranceClaimResult> ClaimInsuranceAsync(Models.InsuranceClaimRequest request)
+        {
+            await Task.Delay(10);
+            return new Models.InsuranceClaimResult
+            {
+                Success = false,
+                Error = "Insurance claim functionality not yet implemented"
+            };
+        }
+
+        public async Task<Models.DrawdownResult> DrawdownBondAsync(Models.DrawdownRequest request)
+        {
+            await Task.Delay(10);
+            return new Models.DrawdownResult
+            {
+                Success = false,
+                Error = "Drawdown functionality not yet implemented"
+            };
+        }
+
+        public async Task<Models.CedeResult> CedeBondAsync(Models.CedeRequest request)
+        {
+            await Task.Delay(10);
+            return new Models.CedeResult
+            {
+                Success = false,
+                Error = "Cede functionality not yet implemented"
+            };
+        }
+
+        public async Task<Models.VerificationResult> VerifyBondAsync(string bondId)
+        {
+            await Task.Delay(10);
+            return new Models.VerificationResult
+            {
+                IsValid = false,
+                VerificationId = Guid.NewGuid().ToString(),
+                VerificationTimestamp = DateTime.UtcNow
+            };
+        }
+
+        public async Task<Models.TokenizationResult> TokenizeBondAsync(Models.TokenizationRequest request)
+        {
+            await Task.Delay(10);
+            return new Models.TokenizationResult
+            {
+                Success = false,
+                Error = "Tokenization functionality not yet implemented"
+            };
+        }
+
+        public async Task<Models.TradeResult> TradeBondTokensAsync(Models.TradeRequest request)
+        {
+            await Task.Delay(10);
+            return new Models.TradeResult
+            {
+                Success = false,
+                Error = "Trading functionality not yet implemented"
+            };
+        }
+
+        public async Task<Models.ReturnResult> ReturnBondAsync(Models.ReturnRequest request)
+        {
+            await Task.Delay(10);
+            return new Models.ReturnResult
+            {
+                Success = false,
+                Error = "Return functionality not yet implemented"
+            };
+        }
+
+        public async Task<Models.DocumentListResult> GetBondDocumentsAsync(string bondId)
+        {
+            await Task.Delay(10);
+            return new Models.DocumentListResult
+            {
+                Documents = Array.Empty<Models.DocumentInfo>()
+            };
+        }
+
+        public async Task<Models.CashOutResult> CashOutTokensAsync(Models.CashOutRequest request)
+        {
+            await Task.Delay(10);
+            return new Models.CashOutResult
+            {
+                Success = false,
+                Error = "Cash out functionality not yet implemented"
+            };
+        }
+
+        public async Task<Models.BondCreationResult> CreateAcquisitionBondAsync(Models.AcquisitionBondRequest request)
+        {
+            await Task.Delay(10);
+            return new Models.BondCreationResult
+            {
+                Success = false,
+                Error = "Acquisition bond creation functionality not yet implemented"
+            };
         }
     }
 }
