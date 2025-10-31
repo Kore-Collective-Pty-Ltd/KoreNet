@@ -20,18 +20,31 @@ import requests
 import hmac
 import hashlib
 import time
-import urllib3
+import warnings
 from datetime import datetime
-
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 VAULT_ID = "INFINITY_MASTER_VAULT"
-WALLET_ADDRESS = "0x549"  # Placeholder - replace with actual wallet address
+WALLET_ADDRESS = os.getenv("WALLET_ADDRESS", "0x549")  # Set via environment variable
 SIGNER_ID = "bryan-maiden"
+
+VERIFY_TLS = True
+ca_bundle = os.getenv("REQUESTS_CA_BUNDLE") or os.getenv("KORENET_CA_BUNDLE")
+if ca_bundle and os.path.exists(ca_bundle):
+    VERIFY_TLS = ca_bundle
+    print(f"ℹ️  Using custom CA bundle: {ca_bundle}")
+elif os.getenv("KORENET_TLS_INSECURE") == "1":
+    VERIFY_TLS = False
+    warnings.warn(
+        "⚠️  TLS verification disabled by KORENET_TLS_INSECURE=1. NOT FOR PRODUCTION USE!",
+        RuntimeWarning,
+        stacklevel=2
+    )
 
 LICK_KEY = os.getenv("LICK_HMAC_SECRET")
 JWT_TOKEN = os.getenv("JWT_BEARER")
+
+session = requests.Session()
 
 if not JWT_TOKEN:
     print("❌ ERROR: JWT_BEARER environment variable not set")
@@ -92,9 +105,9 @@ def make_authenticated_request(method, endpoint, payload=None, description="API 
     
     try:
         if method == "GET":
-            response = requests.get(url, headers=headers, verify=False, timeout=30)
+            response = session.get(url, headers=headers, verify=VERIFY_TLS, timeout=30)
         elif method == "POST":
-            response = requests.post(url, headers=headers, json=payload, verify=False, timeout=30)
+            response = session.post(url, headers=headers, json=payload, verify=VERIFY_TLS, timeout=30)
         else:
             raise ValueError(f"Unsupported method: {method}")
         
