@@ -11,7 +11,7 @@ builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Conf
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c => { });
 
 builder.Services.AddScoped<ITreatmentProtocolService, TreatmentProtocolService>();
 builder.Services.AddScoped<IKoreDoctorDiagnosticService, KoreDoctorDiagnosticService>();
@@ -50,7 +50,7 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(c => { });
 }
 
 app.UseHttpsRedirection();

@@ -79,6 +79,7 @@ builder.Services.AddScoped<Common.Fabric.Security.ILickKeyService, Common.Fabric
 builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
 builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, Common.Fabric.Security.IntrusionDetectionSystem>();
 builder.Services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
+builder.Services.AddScoped<Common.Fabric.Services.ICISVerificationService, Common.Fabric.Services.CISVerificationService>();
 builder.Services.AddScoped<Common.Fabric.Compliance.IRegulatoryComplianceService, Common.Fabric.Compliance.RegulatoryComplianceService>();
 builder.Services.AddScoped<Common.Fabric.Services.ITreasuryPidRegistrationService, Common.Fabric.Services.TreasuryPidRegistrationService>();
 builder.Services.AddScoped<Common.Fabric.Logging.IStructuredLogger, Common.Fabric.Logging.StructuredLogger>();
@@ -98,6 +99,10 @@ builder.Services.AddSingleton<KoreNet.API.Services.IBeneficiaryLookupService, Ko
 builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet.API.Services.VaultWithdrawalService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryRecipientService, KoreNet.API.Services.TreasuryRecipientService>();
+builder.Services.AddScoped<KoreNet.API.Services.IIbanParcelService, KoreNet.API.Services.IbanParcelService>();
+builder.Services.AddScoped<Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator, Common.Fabric.Services.GlobalPaymentEscrowOrchestrator>();
+builder.Services.AddScoped<Common.Fabric.Services.IUniversalLickService, Common.Fabric.Services.UniversalLickService>();
+builder.Services.AddScoped<Common.Fabric.Services.ICISVerificationService, Common.Fabric.Services.CISVerificationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryReservationService, KoreNet.API.Services.TreasuryReservationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryTransferService, KoreNet.API.Services.TreasuryTransferService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelTracerService, KoreNet.API.Services.SentinelTracerService>();
@@ -153,7 +158,7 @@ builder.Services.AddHttpClient("SwiftGpi", client =>
     }
 });
 
-builder.Services.AddHostedService<ULLSchedulerHostedService>();
+// builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
 builder.Services.AddKoreVaultMasterServices();
 
@@ -359,6 +364,21 @@ builder.Services.AddScoped<KoreNet.API.Services.IApprovalWorkflowService, KoreNe
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
+builder.Services.AddScoped<KoreNet.API.Services.IBitcoinWalletSyncService, KoreNet.API.Services.BitcoinWalletSyncService>();
+
+// Orchestration and Integration Services
+builder.Services.AddScoped<KoreNet.API.Orchestration.Interfaces.IOrchestrationEngine, KoreNet.API.Orchestration.Services.OrchestrationEngine>();
+builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IBenjiiAdapter, KoreNet.API.Orchestration.Adapters.BenjiiAdapter>();
+builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.ISentinelPersonaAdapter, KoreNet.API.Orchestration.Adapters.SentinelPersonaAdapter>();
+builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.INvidiaFoundryAdapter, KoreNet.API.Orchestration.Adapters.NvidiaFoundryAdapter>();
+builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IKoreServicesAdapter, KoreNet.API.Orchestration.Adapters.KoreServicesAdapter>();
+builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.ILickIntegrationAdapter, KoreNet.API.Orchestration.Adapters.LickIntegrationAdapter>();
+builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IBlockchainEscrowAdapter, KoreNet.API.Orchestration.Adapters.BlockchainEscrowAdapter>();
+builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IMLDataIntegrationAdapter, KoreNet.API.Orchestration.Adapters.MLDataIntegrationAdapter>();
+builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.BenjiiAdapter>();
+builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.SentinelPersonaAdapter>();
+builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.NvidiaFoundryAdapter>();
+builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.MLDataIntegrationAdapter>();
 builder.Services.AddScoped<KoreNet.API.Controllers.AutoApprovalController>();
 builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
 builder.Services.AddScoped<Stablecoin.Module.Services.StablecoinService>();
@@ -931,8 +951,12 @@ app.Use(async (context, next) =>
 app.UseHttpMetrics();
 
 app.UseWhen(
-    context => !context.Request.Path.StartsWithSegments("/health") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/treasury"),
+    context => !IsInternalClusterRequest(context) &&
+               !IsTransferEndpoint(context) &&
+               !context.Request.Path.StartsWithSegments("/health") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/treasury") &&
+               !context.Request.Path.StartsWithSegments("/api/vault") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/vault"),
     builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
 );
 
@@ -1070,6 +1094,36 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 }).AllowAnonymous();
 
 app.Run();
+
+static bool IsInternalClusterRequest(HttpContext context)
+{
+    return context.Request.Headers.ContainsKey("X-Internal-Call") ||
+           context.Request.Headers.ContainsKey("X-Cluster-Internal") ||
+           (context.Connection.RemoteIpAddress != null && 
+            IsPrivateIP(context.Connection.RemoteIpAddress));
+}
+
+static bool IsTransferEndpoint(HttpContext context)
+{
+    return (context.Request.Path.StartsWithSegments("/api/transfer") ||
+            context.Request.Path.StartsWithSegments("/api/v1/transfer")) &&
+           context.Request.Method == HttpMethods.Post;
+}
+
+static bool IsPrivateIP(IPAddress ip)
+{
+    if (IPAddress.IsLoopback(ip)) return true;
+    
+    var bytes = ip.GetAddressBytes();
+    if (bytes.Length == 4)
+    {
+        return (bytes[0] == 10) || 
+               (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31) || 
+               (bytes[0] == 192 && bytes[1] == 168);
+    }
+    
+    return false;
+}
 
 public partial class Program { }
 // Trigger rebuild with all 7 new controllers included

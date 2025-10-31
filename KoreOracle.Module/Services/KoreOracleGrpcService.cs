@@ -1,8 +1,9 @@
 using Grpc.Core;
+using Company.Protos;
 
 namespace KoreOracle.Module.Services;
 
-public class KoreOracleGrpcService : KoreOracleService.KoreOracleServiceBase
+public class KoreOracleGrpcService : Company.Protos.KoreOracleService.KoreOracleServiceBase
 {
     private readonly IKoreOracleService _service;
 
