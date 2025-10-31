@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 
 namespace KoreNet.API.Orchestration.Adapters
 {
