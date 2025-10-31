@@ -320,11 +320,28 @@ builder.Services.AddCertificateForwarding(options =>
         if (string.IsNullOrWhiteSpace(header)) return null;
         try
         {
-            var pem = Uri.UnescapeDataString(header)
-                .Replace("-----BEGIN CERTIFICATE----- ", "-----BEGIN CERTIFICATE-----\n")
-                .Replace(" -----END CERTIFICATE-----", "\n-----END CERTIFICATE-----")
-                .Replace(" ", "\n");
-            return System.Security.Cryptography.X509Certificates.X509Certificate2.CreateFromPem(pem);
+            var pem = Uri.UnescapeDataString(header);
+            
+            var beginMarker = "-----BEGIN CERTIFICATE-----";
+            var endMarker = "-----END CERTIFICATE-----";
+            var startIndex = pem.IndexOf(beginMarker);
+            var endIndex = pem.IndexOf(endMarker);
+            
+            if (startIndex == -1 || endIndex == -1)
+            {
+                Console.WriteLine("Failed to find certificate markers in header");
+                return null;
+            }
+            
+            var base64Content = pem.Substring(startIndex + beginMarker.Length, endIndex - startIndex - beginMarker.Length)
+                .Replace(" ", "")
+                .Replace("\n", "")
+                .Replace("\r", "")
+                .Replace("\t", "");
+            
+            var derBytes = Convert.FromBase64String(base64Content);
+            
+            return new System.Security.Cryptography.X509Certificates.X509Certificate2(derBytes);
         }
         catch (Exception ex)
         {
