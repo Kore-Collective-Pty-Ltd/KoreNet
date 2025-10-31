@@ -14,19 +14,19 @@ namespace KoreNet.API.Services
         Task<AssayerResolution> InitiateDisputeResolutionAsync(DisputeResolutionRequest request);
         Task<bool> ValidateComplianceAsync(string bondId, string jurisdiction);
         
-        Task<Models.BondSearchResult> SearchBondsAsync(Models.BondSearchCriteria criteria);
-        Task<Models.BondDetails> GetBondDetailsAsync(string bondId);
-        Task<Models.BondCallResult> CallBondAsync(Models.BondCallRequest request);
-        Task<Models.InsuranceClaimResult> ClaimInsuranceAsync(Models.InsuranceClaimRequest request);
-        Task<Models.DrawdownResult> DrawdownBondAsync(Models.DrawdownRequest request);
-        Task<Models.CedeResult> CedeBondAsync(Models.CedeRequest request);
-        Task<Models.VerificationResult> VerifyBondAsync(string bondId);
-        Task<Models.TokenizationResult> TokenizeBondAsync(Models.TokenizationRequest request);
-        Task<Models.TradeResult> TradeBondTokensAsync(Models.TradeRequest request);
-        Task<Models.ReturnResult> ReturnBondAsync(Models.ReturnRequest request);
-        Task<Models.DocumentListResult> GetBondDocumentsAsync(string bondId);
-        Task<Models.CashOutResult> CashOutTokensAsync(Models.CashOutRequest request);
-        Task<Models.BondCreationResult> CreateAcquisitionBondAsync(Models.AcquisitionBondRequest request);
+        Task<Controllers.BondSearchResult> SearchBondsAsync(Controllers.BondSearchCriteria criteria);
+        Task<Controllers.BondDetails> GetBondDetailsAsync(string bondId);
+        Task<Controllers.BondCallResult> CallBondAsync(Controllers.BondCallRequest request);
+        Task<Controllers.InsuranceClaimResult> ClaimInsuranceAsync(Controllers.InsuranceClaimRequest request);
+        Task<Controllers.DrawdownResult> DrawdownBondAsync(Controllers.DrawdownRequest request);
+        Task<Controllers.CedeResult> CedeBondAsync(Controllers.CedeRequest request);
+        Task<Controllers.VerificationResult> VerifyBondAsync(string bondId);
+        Task<Controllers.TokenizationResult> TokenizeBondAsync(Controllers.TokenizationRequest request);
+        Task<Controllers.TradeResult> TradeBondTokensAsync(Controllers.TradeRequest request);
+        Task<Controllers.ReturnResult> ReturnBondAsync(Controllers.ReturnRequest request);
+        Task<Controllers.DocumentListResult> GetBondDocumentsAsync(string bondId);
+        Task<Controllers.CashOutResult> CashOutTokensAsync(Controllers.CashOutRequest request);
+        Task<Controllers.BondCreationResult> CreateAcquisitionBondAsync(Controllers.AcquisitionBondRequest request);
     }
 
     public class BondManagementService : IBondManagementService
@@ -409,72 +409,72 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
             return certificate;
         }
 
-        public async Task<Models.BondSearchResult> SearchBondsAsync(Models.BondSearchCriteria criteria)
+        public async Task<Controllers.BondSearchResult> SearchBondsAsync(Controllers.BondSearchCriteria criteria)
         {
             await Task.Delay(10);
-            return new Models.BondSearchResult
+            return new Controllers.BondSearchResult
             {
-                Bonds = Array.Empty<Models.BondSummary>(),
+                Bonds = Array.Empty<Controllers.BondSummary>(),
                 TotalCount = 0,
                 Page = criteria.Page,
                 PageSize = criteria.PageSize
             };
         }
 
-        public async Task<Models.BondDetails> GetBondDetailsAsync(string bondId)
+        public async Task<Controllers.BondDetails> GetBondDetailsAsync(string bondId)
         {
             await Task.Delay(10);
-            return new Models.BondDetails
+            return new Controllers.BondDetails
             {
                 BondId = bondId,
                 Status = "not_found"
             };
         }
 
-        public async Task<Models.BondCallResult> CallBondAsync(Models.BondCallRequest request)
+        public async Task<Controllers.BondCallResult> CallBondAsync(Controllers.BondCallRequest request)
         {
             await Task.Delay(10);
-            return new Models.BondCallResult
+            return new Controllers.BondCallResult
             {
                 Success = false,
                 Error = "Bond call functionality not yet implemented"
             };
         }
 
-        public async Task<Models.InsuranceClaimResult> ClaimInsuranceAsync(Models.InsuranceClaimRequest request)
+        public async Task<Controllers.InsuranceClaimResult> ClaimInsuranceAsync(Controllers.InsuranceClaimRequest request)
         {
             await Task.Delay(10);
-            return new Models.InsuranceClaimResult
+            return new Controllers.InsuranceClaimResult
             {
                 Success = false,
                 Error = "Insurance claim functionality not yet implemented"
             };
         }
 
-        public async Task<Models.DrawdownResult> DrawdownBondAsync(Models.DrawdownRequest request)
+        public async Task<Controllers.DrawdownResult> DrawdownBondAsync(Controllers.DrawdownRequest request)
         {
             await Task.Delay(10);
-            return new Models.DrawdownResult
+            return new Controllers.DrawdownResult
             {
                 Success = false,
                 Error = "Drawdown functionality not yet implemented"
             };
         }
 
-        public async Task<Models.CedeResult> CedeBondAsync(Models.CedeRequest request)
+        public async Task<Controllers.CedeResult> CedeBondAsync(Controllers.CedeRequest request)
         {
             await Task.Delay(10);
-            return new Models.CedeResult
+            return new Controllers.CedeResult
             {
                 Success = false,
                 Error = "Cede functionality not yet implemented"
             };
         }
 
-        public async Task<Models.VerificationResult> VerifyBondAsync(string bondId)
+        public async Task<Controllers.VerificationResult> VerifyBondAsync(string bondId)
         {
             await Task.Delay(10);
-            return new Models.VerificationResult
+            return new Controllers.VerificationResult
             {
                 IsValid = false,
                 VerificationId = Guid.NewGuid().ToString(),
@@ -482,59 +482,59 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
             };
         }
 
-        public async Task<Models.TokenizationResult> TokenizeBondAsync(Models.TokenizationRequest request)
+        public async Task<Controllers.TokenizationResult> TokenizeBondAsync(Controllers.TokenizationRequest request)
         {
             await Task.Delay(10);
-            return new Models.TokenizationResult
+            return new Controllers.TokenizationResult
             {
                 Success = false,
                 Error = "Tokenization functionality not yet implemented"
             };
         }
 
-        public async Task<Models.TradeResult> TradeBondTokensAsync(Models.TradeRequest request)
+        public async Task<Controllers.TradeResult> TradeBondTokensAsync(Controllers.TradeRequest request)
         {
             await Task.Delay(10);
-            return new Models.TradeResult
+            return new Controllers.TradeResult
             {
                 Success = false,
                 Error = "Trading functionality not yet implemented"
             };
         }
 
-        public async Task<Models.ReturnResult> ReturnBondAsync(Models.ReturnRequest request)
+        public async Task<Controllers.ReturnResult> ReturnBondAsync(Controllers.ReturnRequest request)
         {
             await Task.Delay(10);
-            return new Models.ReturnResult
+            return new Controllers.ReturnResult
             {
                 Success = false,
                 Error = "Return functionality not yet implemented"
             };
         }
 
-        public async Task<Models.DocumentListResult> GetBondDocumentsAsync(string bondId)
+        public async Task<Controllers.DocumentListResult> GetBondDocumentsAsync(string bondId)
         {
             await Task.Delay(10);
-            return new Models.DocumentListResult
+            return new Controllers.DocumentListResult
             {
-                Documents = Array.Empty<Models.DocumentInfo>()
+                Documents = Array.Empty<Controllers.DocumentInfo>()
             };
         }
 
-        public async Task<Models.CashOutResult> CashOutTokensAsync(Models.CashOutRequest request)
+        public async Task<Controllers.CashOutResult> CashOutTokensAsync(Controllers.CashOutRequest request)
         {
             await Task.Delay(10);
-            return new Models.CashOutResult
+            return new Controllers.CashOutResult
             {
                 Success = false,
                 Error = "Cash out functionality not yet implemented"
             };
         }
 
-        public async Task<Models.BondCreationResult> CreateAcquisitionBondAsync(Models.AcquisitionBondRequest request)
+        public async Task<Controllers.BondCreationResult> CreateAcquisitionBondAsync(Controllers.AcquisitionBondRequest request)
         {
             await Task.Delay(10);
-            return new Models.BondCreationResult
+            return new Controllers.BondCreationResult
             {
                 Success = false,
                 Error = "Acquisition bond creation functionality not yet implemented"
