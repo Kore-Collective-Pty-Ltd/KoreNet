@@ -22,6 +22,8 @@ builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServe
 
 builder.Services.AddScoped<ValuesService>();
 builder.Services.AddSingleton<LickSigner>();
+builder.Services.AddSingleton<ITierPolicyService, TierPolicyService>();
+builder.Services.AddScoped<IKoreValuesService, KoreValuesService>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
