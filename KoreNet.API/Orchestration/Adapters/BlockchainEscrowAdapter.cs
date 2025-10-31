@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 
 namespace KoreNet.API.Orchestration.Adapters
 {
@@ -29,27 +30,27 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<EscrowResponse> CreateEscrowAsync(CreateEscrowRequest request)
         {
-            _logger.LogInformation($"Creating escrow for vault {request.VaultId}");
+            _logger.LogInformation("Creating escrow for vault {VaultId}", LogSanitizer.MaskVaultId(request.VaultId));
             // Integrate with existing escrow smart contract service
             return new EscrowResponse { Success = true, EscrowId = Guid.NewGuid().ToString() };
         }
         
         public async Task<EscrowResponse> ReleaseEscrowAsync(ReleaseEscrowRequest request)
         {
-            _logger.LogInformation($"Releasing escrow {request.EscrowId}");
+            _logger.LogInformation("Releasing escrow {EscrowId}", LogSanitizer.Hash(request.EscrowId));
             return new EscrowResponse { Success = true, EscrowId = request.EscrowId };
         }
         
         public async Task<BlockchainResponse> ExecuteSmartContractAsync(SmartContractRequest request)
         {
-            _logger.LogInformation($"Executing smart contract: {request.ContractAddress}");
+            _logger.LogInformation("Executing smart contract: {ContractAddress}", LogSanitizer.MaskAddress(request.ContractAddress));
             // Integrate with production blockchain service
             return new BlockchainResponse { Success = true, TransactionHash = Guid.NewGuid().ToString() };
         }
         
         public async Task<BlockchainResponse> UniversalBlockchainAsync(UniversalBlockchainRequest request)
         {
-            _logger.LogInformation($"Processing universal blockchain operation: {request.Operation}");
+            _logger.LogInformation("Processing universal blockchain operation: {Operation}", LogSanitizer.SanitizeForLog(request.Operation));
             return new BlockchainResponse { Success = true, Message = "Universal blockchain operation completed" };
         }
     }
