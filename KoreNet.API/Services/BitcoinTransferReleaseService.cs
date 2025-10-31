@@ -348,7 +348,7 @@ namespace KoreNet.API.Services
             var checklist = new
             {
                 TransferId = result.TransferId,
-                ComplianceChecks = new[]
+                ComplianceChecks = new object[]
                 {
                     new { Check = "AML_SCREENING", Status = "PASSED", Timestamp = DateTime.UtcNow },
                     new { Check = "KYC_VERIFICATION", Status = "PASSED", Timestamp = DateTime.UtcNow },
