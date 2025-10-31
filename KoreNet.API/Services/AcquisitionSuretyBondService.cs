@@ -84,7 +84,7 @@ namespace KoreNet.API.Services
                 if (request.EnableLloydsInsurance)
                 {
                     lloydsInsurance = await _lloydsInsuranceService.CreateInsurancePolicyAsync(
-                        bondId, request.BondAmount * request.PayoutMultiplier, "acquisition_surety_bond", request.Currency);
+                        bondId, request.BondAmount, "acquisition_surety_bond", request.Currency, request.PayoutMultiplier);
                     
                     lloydsInsurance.PolicyDraft = await _lloydsInsuranceService.GeneratePolicyDraftAsync(
                         lloydsInsurance, request.BeneficiaryName, request.CounterpartyName);
