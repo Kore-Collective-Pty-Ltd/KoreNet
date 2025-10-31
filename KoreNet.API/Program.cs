@@ -365,6 +365,8 @@ builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, Kor
 builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBitcoinWalletSyncService, KoreNet.API.Services.BitcoinWalletSyncService>();
+builder.Services.AddScoped<KoreNet.API.Services.IBitcoinTransferReleaseService, KoreNet.API.Services.BitcoinTransferReleaseService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.BitcoinTransferReleaseService>();
 
 // Orchestration and Integration Services
 builder.Services.AddScoped<KoreNet.API.Orchestration.Interfaces.IOrchestrationEngine, KoreNet.API.Orchestration.Services.OrchestrationEngine>();
