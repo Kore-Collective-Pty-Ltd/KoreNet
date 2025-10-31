@@ -38,7 +38,10 @@ namespace KoreNet.API.Orchestration.Services
         
         public async Task<OrchestrationResult> ExecuteAsync(OrchestrationCommand command)
         {
-            _logger.LogInformation($"Executing orchestration command: {command.CommandType} at security level: {command.SecurityLevel}");
+            // Sanitize command type for logging to prevent log injection
+            var sanitizedCommandType = SanitizeForLogging(command.CommandType);
+            _logger.LogInformation("Executing orchestration command: {CommandType} at security level: {SecurityLevel}", 
+                sanitizedCommandType, command.SecurityLevel);
             
             var orchestrationId = Guid.NewGuid().ToString();
             
@@ -72,12 +75,11 @@ namespace KoreNet.API.Orchestration.Services
         
         private void ApplySecurityLevel(SecurityLevel level)
         {
-            _logger.LogInformation($"Applying security level: {level}");
+            _logger.LogInformation("Applying security level: {SecurityLevel}", level);
             
             switch (level)
             {
                 case SecurityLevel.Military:
-                    // Apply military-grade security policies
                     _logger.LogInformation("Military-grade security enabled: mTLS, client cert pinning, strict audit");
                     break;
                 case SecurityLevel.WorldExpert:
@@ -100,6 +102,16 @@ namespace KoreNet.API.Orchestration.Services
                     _logger.LogInformation("Basic security enabled");
                     break;
             }
+        }
+        
+        private static string SanitizeForLogging(string input)
+        {
+            if (string.IsNullOrEmpty(input))
+                return "[empty]";
+            
+            // Remove any control characters and limit length
+            var sanitized = new string(input.Where(c => !char.IsControl(c)).ToArray());
+            return sanitized.Length > 100 ? sanitized.Substring(0, 100) + "..." : sanitized;
         }
     }
 }
