@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Models;
 using Common.Fabric.Validators;
+using Common.Fabric.Services;
 
 namespace Common.Fabric.Compliance
 {
@@ -13,13 +14,15 @@ namespace Common.Fabric.Compliance
         private readonly RegulatoryComplianceCertificates _certificates;
         private readonly LinkedFundCertificates _linkedCertificates;
         private readonly LinkedSSIReports _linkedSSIReports;
+        private readonly ICISVerificationService _cisVerificationService;
 
-        public RegulatoryComplianceService(IAuditTrail auditTrail)
+        public RegulatoryComplianceService(IAuditTrail auditTrail, ICISVerificationService cisVerificationService)
         {
             _auditTrail = auditTrail;
             _certificates = new RegulatoryComplianceCertificates();
             _linkedCertificates = new LinkedFundCertificates();
             _linkedSSIReports = new LinkedSSIReports();
+            _cisVerificationService = cisVerificationService;
         }
 
         public async Task<bool> ValidateJurisdictionComplianceAsync(JurisdictionType jurisdiction, string operationType, double amount, string vaultId)
@@ -229,6 +232,31 @@ namespace Common.Fabric.Compliance
         public string GetMt103LinkedCertificatesSection()
         {
             return _linkedCertificates.GetMt103CertificatesSection();
+        }
+
+        public async Task<KYCVerificationResult> VerifyEntityKYCAsync(string entityId)
+        {
+            return await _cisVerificationService.VerifyKYCAsync(entityId);
+        }
+
+        public async Task<AMLScreeningResult> PerformEntityAMLScreeningAsync(string entityId)
+        {
+            return await _cisVerificationService.PerformAMLScreeningAsync(entityId);
+        }
+
+        public async Task<bool> ValidateCorporateInformationAsync(string registrationNumber)
+        {
+            return await _cisVerificationService.ValidateCorporateInformationAsync(registrationNumber);
+        }
+
+        public async Task<CorporateInformationSheet> GetCISDataAsync(string registrationNumber)
+        {
+            return await _cisVerificationService.GetCISDataAsync(registrationNumber);
+        }
+
+        public async Task<string> GenerateCISCertificateAsync(string registrationNumber)
+        {
+            return await _cisVerificationService.GenerateCISCertificateAsync(registrationNumber);
         }
     }
 }
