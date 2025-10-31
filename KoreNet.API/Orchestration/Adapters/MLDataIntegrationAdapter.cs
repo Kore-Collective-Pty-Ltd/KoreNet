@@ -26,14 +26,14 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<MLResponse> TrainModelAsync(MLTrainRequest request)
         {
-            _logger.LogInformation($"Training ML model: {request.ModelName}");
+            _logger.LogInformation("Training ML model: {ModelName}", LogSanitizer.SanitizeForLog(request.ModelName));
             // Integrate with ML training pipeline
             return new MLResponse { Success = true, ModelId = Guid.NewGuid().ToString() };
         }
         
         public async Task<MLResponse> PredictAsync(MLPredictRequest request)
         {
-            _logger.LogInformation($"Running ML prediction with model: {request.ModelId}");
+            _logger.LogInformation("Running ML prediction with model: {ModelId}", LogSanitizer.Hash(request.ModelId));
             return new MLResponse { Success = true, Prediction = new { } };
         }
         
