@@ -1,0 +1,34 @@
+{
+  "executionTime": "2025-10-30T12:53:36.810855+00:00",
+  "totalPayments": 4,
+  "successful": 0,
+  "failed": 4,
+  "totalAmount": 6800000000000,
+  "authMethod": "Production JWT",
+  "results": [
+    {
+      "paymentNumber": 1,
+      "status": "FAILED",
+      "error": "Access denied by Zero-Trust policy",
+      "statusCode": 403
+    },
+    {
+      "paymentNumber": 2,
+      "status": "FAILED",
+      "error": "Access denied by Zero-Trust policy",
+      "statusCode": 403
+    },
+    {
+      "paymentNumber": 3,
+      "status": "FAILED",
+      "error": "Access denied by Zero-Trust policy",
+      "statusCode": 403
+    },
+    {
+      "paymentNumber": 4,
+      "status": "FAILED",
+      "error": "Access denied by Zero-Trust policy",
+      "statusCode": 403
+    }
+  ]
+}

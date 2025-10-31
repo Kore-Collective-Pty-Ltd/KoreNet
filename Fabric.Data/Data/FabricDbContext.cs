@@ -40,6 +40,12 @@ namespace Fabric.Data.Data
         public DbSet<CardVaultPairing> CardVaultPairings { get; set; }
         public DbSet<CardTransaction> CardTransactions { get; set; }
 
+        public DbSet<CISRecord> CISRecords { get; set; }
+        public DbSet<CISOfficerRecord> CISOfficers { get; set; }
+        public DbSet<CISDocumentRecord> CISDocuments { get; set; }
+        public DbSet<CISBiometricRecord> CISBiometrics { get; set; }
+        public DbSet<ULLComplianceBroadcastEntity> ULLComplianceBroadcasts { get; set; }
+
         protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
@@ -235,6 +241,31 @@ namespace Fabric.Data.Data
 
             model.Entity<CardTransaction>()
                 .HasIndex(t => t.CreatedAt);
+
+            model.Entity<ULLComplianceBroadcastEntity>()
+                .HasKey(b => b.Id);
+
+            model.Entity<ULLComplianceBroadcastEntity>()
+                .HasIndex(b => b.BroadcastId)
+                .IsUnique();
+
+            model.Entity<ULLComplianceBroadcastEntity>()
+                .HasIndex(b => b.EntityId);
+
+            model.Entity<ULLComplianceBroadcastEntity>()
+                .HasIndex(b => b.Timestamp);
+
+            model.Entity<ULLComplianceBroadcastEntity>()
+                .HasIndex(b => new { b.EntityId, b.Timestamp });
+
+            model.Entity<ULLComplianceBroadcastEntity>()
+                .HasIndex(b => b.KYCStatus);
+
+            model.Entity<ULLComplianceBroadcastEntity>()
+                .HasIndex(b => b.AMLStatus);
+
+            model.Entity<ULLComplianceBroadcastEntity>()
+                .HasIndex(b => b.OFACScreeningStatus);
         }
     }
 }
