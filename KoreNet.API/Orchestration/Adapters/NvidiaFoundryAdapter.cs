@@ -16,7 +16,6 @@ namespace KoreNet.API.Orchestration.Adapters
         public NvidiaFoundryAdapter(ILogger<NvidiaFoundryAdapter> logger, IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
-            _logger;
             _httpClientFactory = httpClientFactory;
         }
         
