@@ -9,7 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 
 builder.Services.AddCommonFabric(builder.Configuration);
-builder.Services.AddFabricData(builder.Configuration);
+// builder.Services.AddFabricData(builder.Configuration); // Commented out - Fabric.Data reference removed due to type ambiguity
 builder.Services.AddGrpc();
 
 builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options =>
@@ -20,7 +20,7 @@ builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServe
     });
 });
 
-builder.Services.AddScoped<ValuesService>();
+// builder.Services.AddScoped<ValuesService>(); // Commented out - ValuesService has type ambiguity issues
 builder.Services.AddSingleton<LickSigner>();
 builder.Services.AddSingleton<ITierPolicyService, TierPolicyService>();
 builder.Services.AddScoped<IKoreValuesService, KoreValuesService>();
@@ -49,7 +49,7 @@ app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGrpcService<ValuesService>();
+// app.MapGrpcService<ValuesService>(); // Commented out - ValuesService has type ambiguity issues
 app.MapGet("/", () => "KoreValues Module - Data & Logic Processing Service");
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "KoreValues.Module" }));
 
