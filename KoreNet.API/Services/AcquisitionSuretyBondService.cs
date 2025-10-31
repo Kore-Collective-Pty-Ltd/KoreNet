@@ -100,6 +100,14 @@ namespace KoreNet.API.Services
                     _logger.LogInformation("KoreVault tracking created: {VaultId}", vaultId);
                 }
 
+                BinanceRegistryRecord? binanceRegistry = null;
+                if (request.EnableBinanceRegistry)
+                {
+                    binanceRegistry = await _binanceRegistryService.RegisterBondAsync(
+                        bondId, "acquisition_surety_bond", request.BondAmount, request.Currency);
+                    _logger.LogInformation("Bond registered on Binance Institutional Asset Registry: {RegistryId}", binanceRegistry.RegistryId);
+                }
+
                 PlatformAccessProvisioning? platformAccess = null;
                 if (request.EnablePlatformAccess)
                 {
@@ -202,6 +210,7 @@ namespace KoreNet.API.Services
                     MultiSignatureThreshold = request.MultiSignatureThreshold,
                     Status = "active",
                     NotarisedBy = "KoreChain-Blockchain-Authority",
+                    BinanceRegistry = binanceRegistry,
                     LloydsInsurance = lloydsInsurance,
                     PlatformAccess = platformAccess,
                     VaultTracking = vaultTracking,
@@ -249,6 +258,7 @@ namespace KoreNet.API.Services
                     Success = true,
                     BondId = bondId,
                     VaultId = vaultId,
+                    BinanceRegistry = binanceRegistry,
                     CertificateContent = GenerateBondCertificate(bond),
                     LloydsInsurance = lloydsInsurance,
                     PlatformAccess = platformAccess,
