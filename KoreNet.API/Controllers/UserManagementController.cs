@@ -23,7 +23,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("create-user")]
-        public async Task<ActionResult> CreateUser([FromBody] CreateUserRequest request)
+        public async Task<ActionResult> CreateUser([FromBody] CreateBondUserRequest request)
         {
             try
             {
@@ -111,7 +111,7 @@ namespace KoreNet.API.Controllers
         }
     }
 
-    public class CreateUserRequest
+    public class CreateBondUserRequest
     {
         public string Email { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
