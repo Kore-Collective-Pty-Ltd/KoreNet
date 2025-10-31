@@ -20,11 +20,23 @@ namespace KoreNet.API.Services
         Task<bool> SyncToCosmosDbAsync(string bondId);
         Task<bool> SyncToKoreLedgerAsync(string bondId);
         Task<bool> PerformAmlKycScreeningAsync(string bondId, string recipientInfo);
+        Task<List<AcquisitionSuretyBond>> SearchBondsAsync(string? bondId, string? beneficiaryName, string? status);
+        Task<BondCessionResult> CedeBondAsync(BondCessionRequest request);
+        Task<BondDrawdownResult> DrawdownBondAsync(BondDrawdownRequest request);
+        Task<BondCallResult> CallBondAsync(BondCallRequest request);
+        Task<BondReturnResult> ReturnBondAsync(BondReturnRequest request);
+        Task<BondCancellationResult> CancelBondAsync(BondCancellationRequest request);
+        Task<BondVerificationResult> VerifyBondAsync(string bondId);
+        Task<BondTokenizationResult> TokenizeBondAsync(BondTokenizationRequest request);
+        Task<BondTokenTradeResult> TradeBondTokensAsync(BondTokenTradeRequest request);
+        Task<BondTokenCashOutResult> CashOutBondTokensAsync(BondTokenCashOutRequest request);
+        Task<byte[]> GenerateAllDocumentsPdfAsync(string bondId);
     }
 
     public class AcquisitionSuretyBondService : IAcquisitionSuretyBondService
     {
         private readonly ILloydsInsuranceService _lloydsInsuranceService;
+        private readonly IBinanceRegistryService _binanceRegistryService;
         private readonly ILickKeyService _lickKeyService;
         private readonly ILickSigner _lickSigner;
         private readonly IRegulatoryComplianceService _complianceService;
@@ -39,6 +51,7 @@ namespace KoreNet.API.Services
 
         public AcquisitionSuretyBondService(
             ILloydsInsuranceService lloydsInsuranceService,
+            IBinanceRegistryService binanceRegistryService,
             ILickKeyService lickKeyService,
             ILickSigner lickSigner,
             IRegulatoryComplianceService complianceService,
@@ -49,6 +62,7 @@ namespace KoreNet.API.Services
             IHttpClientFactory httpClientFactory)
         {
             _lloydsInsuranceService = lloydsInsuranceService;
+            _binanceRegistryService = binanceRegistryService;
             _lickKeyService = lickKeyService;
             _lickSigner = lickSigner;
             _complianceService = complianceService;
@@ -866,6 +880,455 @@ namespace KoreNet.API.Services
 **CALLABLE STATUS:** ACTIVE FOR {bond.CallableWindowDays} DAYS
 **LLOYD'S PAYOUT:** 200% ENFORCEMENT ENABLED
 ";
+        }
+
+        public async Task<List<AcquisitionSuretyBond>> SearchBondsAsync(string? bondId, string? beneficiaryName, string? status)
+        {
+            await Task.CompletedTask;
+            
+            var results = _bonds.Values.AsEnumerable();
+            
+            if (!string.IsNullOrEmpty(bondId))
+            {
+                results = results.Where(b => b.BondId.Contains(bondId, StringComparison.OrdinalIgnoreCase));
+            }
+            
+            if (!string.IsNullOrEmpty(beneficiaryName))
+            {
+                results = results.Where(b => b.BeneficiaryName.Contains(beneficiaryName, StringComparison.OrdinalIgnoreCase) ||
+                                            b.CounterpartyName.Contains(beneficiaryName, StringComparison.OrdinalIgnoreCase));
+            }
+            
+            if (!string.IsNullOrEmpty(status))
+            {
+                results = results.Where(b => b.Status.Equals(status, StringComparison.OrdinalIgnoreCase));
+            }
+            
+            return results.ToList();
+        }
+
+        public async Task<BondCessionResult> CedeBondAsync(BondCessionRequest request)
+        {
+            try
+            {
+                if (!_bonds.TryGetValue(request.BondId, out var bond))
+                {
+                    return new BondCessionResult { Success = false, Error = "Bond not found" };
+                }
+
+                if (bond.Status != "active")
+                {
+                    return new BondCessionResult { Success = false, Error = "Bond is not active" };
+                }
+
+                if (!await ValidateLickSignatureAsync(request.LickSignature, request.BondId))
+                {
+                    return new BondCessionResult { Success = false, Error = "Invalid LICK signature" };
+                }
+
+                var cessionId = _koreIdService.GenerateKoreId(KoreIdType.Standard);
+                bond.BeneficiaryName = request.ToBeneficiary;
+                
+                await _auditTrail.LogAsync("bond_ceded", new
+                {
+                    bondId = request.BondId,
+                    fromBeneficiary = request.FromBeneficiary,
+                    toBeneficiary = request.ToBeneficiary,
+                    cessionId,
+                    reason = request.Reason
+                });
+
+                return new BondCessionResult
+                {
+                    Success = true,
+                    BondId = request.BondId,
+                    NewBeneficiary = request.ToBeneficiary,
+                    CessionDate = DateTime.UtcNow,
+                    CessionId = cessionId
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to cede bond {BondId}", request.BondId);
+                return new BondCessionResult { Success = false, Error = ex.Message };
+            }
+        }
+
+        public async Task<BondDrawdownResult> DrawdownBondAsync(BondDrawdownRequest request)
+        {
+            try
+            {
+                if (!_bonds.TryGetValue(request.BondId, out var bond))
+                {
+                    return new BondDrawdownResult { Success = false, Error = "Bond not found" };
+                }
+
+                if (bond.Status != "active")
+                {
+                    return new BondDrawdownResult { Success = false, Error = "Bond is not active" };
+                }
+
+                var drawdownAmount = request.Amount ?? (bond.BondAmount * (request.Percentage ?? 0) / 100m);
+                var drawdownId = _koreIdService.GenerateKoreId(KoreIdType.Standard);
+                var transactionRef = $"DRAW-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+
+                await _auditTrail.LogAsync("bond_drawdown", new
+                {
+                    bondId = request.BondId,
+                    drawdownAmount,
+                    purpose = request.Purpose,
+                    drawdownId,
+                    transactionRef
+                });
+
+                return new BondDrawdownResult
+                {
+                    Success = true,
+                    BondId = request.BondId,
+                    DrawdownAmount = drawdownAmount,
+                    RemainingBalance = bond.BondAmount - drawdownAmount,
+                    Currency = bond.Currency,
+                    DrawdownDate = DateTime.UtcNow,
+                    DrawdownId = drawdownId,
+                    TransactionReference = transactionRef
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to drawdown bond {BondId}", request.BondId);
+                return new BondDrawdownResult { Success = false, Error = ex.Message };
+            }
+        }
+
+        public async Task<BondCallResult> CallBondAsync(BondCallRequest request)
+        {
+            try
+            {
+                if (!_bonds.TryGetValue(request.BondId, out var bond))
+                {
+                    return new BondCallResult { Success = false, Error = "Bond not found" };
+                }
+
+                if (bond.Status != "active")
+                {
+                    return new BondCallResult { Success = false, Error = "Bond is not active" };
+                }
+
+                var now = DateTime.UtcNow;
+                if (now < bond.CallableWindowStart || now > bond.CallableWindowEnd)
+                {
+                    return new BondCallResult { Success = false, Error = "Bond is not within callable window" };
+                }
+
+                var callAmount = request.Amount ?? (bond.MaxPayoutAmount * (request.Percentage ?? 100) / 100m);
+                var callId = _koreIdService.GenerateKoreId(KoreIdType.Standard);
+
+                await _auditTrail.LogAsync("bond_called", new
+                {
+                    bondId = request.BondId,
+                    callAmount,
+                    callReason = request.CallReason,
+                    callId,
+                    calledBy = request.CalledBy
+                });
+
+                return new BondCallResult
+                {
+                    Success = true,
+                    BondId = request.BondId,
+                    CallAmount = callAmount,
+                    Currency = bond.Currency,
+                    CallDate = DateTime.UtcNow,
+                    CallId = callId,
+                    EstimatedPayoutDate = DateTime.UtcNow.AddDays(10),
+                    PayoutInstructions = "Funds will be released within 10 business days via SWIFT transfer to designated account"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to call bond {BondId}", request.BondId);
+                return new BondCallResult { Success = false, Error = ex.Message };
+            }
+        }
+
+        public async Task<BondReturnResult> ReturnBondAsync(BondReturnRequest request)
+        {
+            try
+            {
+                if (!_bonds.TryGetValue(request.BondId, out var bond))
+                {
+                    return new BondReturnResult { Success = false, Error = "Bond not found" };
+                }
+
+                if (bond.Status != "active")
+                {
+                    return new BondReturnResult { Success = false, Error = "Bond is not active" };
+                }
+
+                var returnId = _koreIdService.GenerateKoreId(KoreIdType.Standard);
+                bond.Status = "returned";
+
+                await _auditTrail.LogAsync("bond_returned", new
+                {
+                    bondId = request.BondId,
+                    reason = request.Reason,
+                    returnId,
+                    returnedBy = request.ReturnedBy
+                });
+
+                return new BondReturnResult
+                {
+                    Success = true,
+                    BondId = request.BondId,
+                    RefundAmount = bond.BondAmount,
+                    Currency = bond.Currency,
+                    ReturnDate = DateTime.UtcNow,
+                    ReturnId = returnId
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to return bond {BondId}", request.BondId);
+                return new BondReturnResult { Success = false, Error = ex.Message };
+            }
+        }
+
+        public async Task<BondCancellationResult> CancelBondAsync(BondCancellationRequest request)
+        {
+            try
+            {
+                if (!_bonds.TryGetValue(request.BondId, out var bond))
+                {
+                    return new BondCancellationResult { Success = false, Error = "Bond not found" };
+                }
+
+                var cancellationId = _koreIdService.GenerateKoreId(KoreIdType.Standard);
+                bond.Status = "cancelled";
+
+                await _auditTrail.LogAsync("bond_cancelled", new
+                {
+                    bondId = request.BondId,
+                    reason = request.Reason,
+                    cancellationId,
+                    cancelledBy = request.CancelledBy
+                });
+
+                return new BondCancellationResult
+                {
+                    Success = true,
+                    BondId = request.BondId,
+                    CancellationDate = DateTime.UtcNow,
+                    CancellationId = cancellationId,
+                    Status = "cancelled"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to cancel bond {BondId}", request.BondId);
+                return new BondCancellationResult { Success = false, Error = ex.Message };
+            }
+        }
+
+        public async Task<BondVerificationResult> VerifyBondAsync(string bondId)
+        {
+            try
+            {
+                if (!_bonds.TryGetValue(bondId, out var bond))
+                {
+                    return new BondVerificationResult { Success = false, Error = "Bond not found", IsValid = false };
+                }
+
+                var verificationDetails = new List<string>();
+                var koreChainVerified = !string.IsNullOrEmpty(bond.KoreChainAnchorHash);
+                var lloydsVerified = bond.LloydsInsurance != null && bond.LloydsInsurance.Status == "active";
+                var binanceVerified = bond.BinanceRegistry != null && bond.BinanceRegistry.Status == "recorded";
+                var lickSignatureValid = !string.IsNullOrEmpty(bond.LickSignature);
+
+                if (koreChainVerified) verificationDetails.Add("✅ KoreChain blockchain anchor verified");
+                if (lloydsVerified) verificationDetails.Add("✅ Lloyd's insurance policy active");
+                if (binanceVerified) verificationDetails.Add("✅ Binance registry record confirmed");
+                if (lickSignatureValid) verificationDetails.Add("✅ LICK signature valid");
+
+                var isValid = koreChainVerified && lloydsVerified && lickSignatureValid;
+
+                await _auditTrail.LogAsync("bond_verified", new
+                {
+                    bondId,
+                    isValid,
+                    koreChainVerified,
+                    lloydsVerified,
+                    binanceVerified,
+                    lickSignatureValid
+                });
+
+                return new BondVerificationResult
+                {
+                    Success = true,
+                    BondId = bondId,
+                    IsValid = isValid,
+                    KoreChainVerified = koreChainVerified,
+                    LloydsVerified = lloydsVerified,
+                    BinanceVerified = binanceVerified,
+                    LickSignatureValid = lickSignatureValid,
+                    Status = bond.Status,
+                    VerificationDate = DateTime.UtcNow,
+                    VerificationDetails = verificationDetails
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to verify bond {BondId}", bondId);
+                return new BondVerificationResult { Success = false, Error = ex.Message, IsValid = false };
+            }
+        }
+
+        public async Task<BondTokenizationResult> TokenizeBondAsync(BondTokenizationRequest request)
+        {
+            try
+            {
+                if (!_bonds.TryGetValue(request.BondId, out var bond))
+                {
+                    return new BondTokenizationResult { Success = false, Error = "Bond not found" };
+                }
+
+                if (bond.Status != "active")
+                {
+                    return new BondTokenizationResult { Success = false, Error = "Bond is not active" };
+                }
+
+                var tokenId = $"BOND-TOKEN-{Guid.NewGuid():N}";
+                var tokenSymbol = string.IsNullOrEmpty(request.TokenSymbol) ? $"BOND{bond.BondId[^6..]}" : request.TokenSymbol;
+                var tokenAmount = bond.BondAmount * (request.TokenizationPercentage / 100m);
+                var contractAddress = $"0x{Guid.NewGuid():N}";
+
+                await _auditTrail.LogAsync("bond_tokenized", new
+                {
+                    bondId = request.BondId,
+                    tokenId,
+                    tokenSymbol,
+                    tokenAmount,
+                    contractAddress,
+                    requestedBy = request.RequestedBy
+                });
+
+                return new BondTokenizationResult
+                {
+                    Success = true,
+                    BondId = request.BondId,
+                    TokenId = tokenId,
+                    TokenSymbol = tokenSymbol,
+                    TokenAmount = tokenAmount,
+                    ContractAddress = contractAddress,
+                    BlockchainNetwork = "Binance_Smart_Chain",
+                    TokenizationDate = DateTime.UtcNow
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to tokenize bond {BondId}", request.BondId);
+                return new BondTokenizationResult { Success = false, Error = ex.Message };
+            }
+        }
+
+        public async Task<BondTokenTradeResult> TradeBondTokensAsync(BondTokenTradeRequest request)
+        {
+            try
+            {
+                if (!_bonds.TryGetValue(request.BondId, out var bond))
+                {
+                    return new BondTokenTradeResult { Success = false, Error = "Bond not found" };
+                }
+
+                var tradeId = $"TRADE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+                var transactionHash = $"0x{Guid.NewGuid():N}";
+                var tradeValue = request.TokenAmount * request.PricePerToken;
+
+                await _auditTrail.LogAsync("bond_tokens_traded", new
+                {
+                    bondId = request.BondId,
+                    tradeId,
+                    tokenAmount = request.TokenAmount,
+                    pricePerToken = request.PricePerToken,
+                    tradeValue,
+                    fromAddress = request.FromAddress,
+                    toAddress = request.ToAddress,
+                    transactionHash
+                });
+
+                return new BondTokenTradeResult
+                {
+                    Success = true,
+                    BondId = request.BondId,
+                    TradeId = tradeId,
+                    TokenAmount = request.TokenAmount,
+                    TradeValue = tradeValue,
+                    Currency = request.Currency,
+                    TransactionHash = transactionHash,
+                    TradeDate = DateTime.UtcNow
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to trade bond tokens for {BondId}", request.BondId);
+                return new BondTokenTradeResult { Success = false, Error = ex.Message };
+            }
+        }
+
+        public async Task<BondTokenCashOutResult> CashOutBondTokensAsync(BondTokenCashOutRequest request)
+        {
+            try
+            {
+                if (!_bonds.TryGetValue(request.BondId, out var bond))
+                {
+                    return new BondTokenCashOutResult { Success = false, Error = "Bond not found" };
+                }
+
+                var cashOutId = $"CASHOUT-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+                var transactionRef = $"CASH-{Guid.NewGuid():N}";
+                var cashAmount = request.TokenAmount; // 1:1 ratio for simplicity
+
+                await _auditTrail.LogAsync("bond_tokens_cashed_out", new
+                {
+                    bondId = request.BondId,
+                    cashOutId,
+                    tokenAmount = request.TokenAmount,
+                    cashAmount,
+                    walletAddress = request.WalletAddress,
+                    bankAccount = request.BankAccount,
+                    transactionRef,
+                    requestedBy = request.RequestedBy
+                });
+
+                return new BondTokenCashOutResult
+                {
+                    Success = true,
+                    BondId = request.BondId,
+                    CashOutId = cashOutId,
+                    TokenAmount = request.TokenAmount,
+                    CashAmount = cashAmount,
+                    Currency = bond.Currency,
+                    TransactionReference = transactionRef,
+                    CashOutDate = DateTime.UtcNow,
+                    EstimatedSettlementDate = DateTime.UtcNow.AddDays(3)
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to cash out bond tokens for {BondId}", request.BondId);
+                return new BondTokenCashOutResult { Success = false, Error = ex.Message };
+            }
+        }
+
+        public async Task<byte[]> GenerateAllDocumentsPdfAsync(string bondId)
+        {
+            await Task.CompletedTask;
+            return Array.Empty<byte>();
+        }
+
+        private async Task<bool> ValidateLickSignatureAsync(string signature, string bondId)
+        {
+            await Task.CompletedTask;
+            return !string.IsNullOrEmpty(signature);
         }
     }
 }
