@@ -612,6 +612,7 @@ builder.Services.AddHttpClient<KoreNet.API.Services.StanlibApiService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IAcquisitionSuretyBondService, KoreNet.API.Services.AcquisitionSuretyBondService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAcquisitionBondPdfService, KoreNet.API.Services.AcquisitionBondPdfService>();
+builder.Services.AddScoped<KoreNet.API.Services.IClientCertificateService, KoreNet.API.Services.ClientCertificateService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILloydsInsuranceService, KoreNet.API.Services.LloydsInsuranceService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AcquisitionSuretyBondService>();
 
