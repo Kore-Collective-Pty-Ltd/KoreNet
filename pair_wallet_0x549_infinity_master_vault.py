@@ -10,7 +10,7 @@ This script implements the complete authentication fix for KoreNet vault operati
 
 Operator: bryan@korechain.cloud
 Vault: INFINITY_MASTER_VAULT
-Wallet: 0x549...
+Wallet: 0x8Eaf5842DbaC9B4a01D2303BbFd1bC291Ee2d443
 """
 
 import os
@@ -25,7 +25,7 @@ from datetime import datetime
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 VAULT_ID = "INFINITY_MASTER_VAULT"
-WALLET_ADDRESS = os.getenv("WALLET_ADDRESS", "0x549")  # Set via environment variable
+WALLET_ADDRESS = os.getenv("WALLET_ADDRESS", "0x8Eaf5842DbaC9B4a01D2303BbFd1bC291Ee2d443")  # Set via environment variable
 SIGNER_ID = "bryan-maiden"
 
 VERIFY_TLS = True
