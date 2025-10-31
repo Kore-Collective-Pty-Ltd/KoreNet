@@ -126,7 +126,7 @@ def generate_lick_signature(lick_secret_b64: str, body_json: str, timestamp: int
     """Generate LICK HMAC-SHA256 signature with base64 decoded secret"""
     lick_secret = base64.b64decode(lick_secret_b64)
     
-    message = f"{body_json}{timestamp}".encode()
+    message = f"{body_json}\n{timestamp}".encode()
     
     signature = hmac.new(lick_secret, message, hashlib.sha256).digest()
     
