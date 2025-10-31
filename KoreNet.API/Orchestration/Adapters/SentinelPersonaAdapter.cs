@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 
 namespace KoreNet.API.Orchestration.Adapters
 {
@@ -21,7 +22,7 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<SentinelResponse> ProcessAsync(SentinelRequest request)
         {
-            _logger.LogInformation($"Processing Sentinel persona: {request.Persona}");
+            _logger.LogInformation("Processing Sentinel persona: {Persona}", LogSanitizer.SanitizeForLog(request.Persona));
             // TODO: Implement Sentinel persona routing
             return new SentinelResponse { Success = true, Message = $"Sentinel {request.Persona} integration ready" };
         }
