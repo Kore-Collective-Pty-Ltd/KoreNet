@@ -228,16 +228,16 @@ class ChaseBusinessKIPResyncWorkflow:
         # try:
         # pdf_generator_script = f"""
 # import json
-from reportlab.lib.pagesizes import letter, A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-from reportlab.pdfgen import canvas
-import datetime
+# from reportlab.lib.pagesizes import letter, A4
+# from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+# from reportlab.lib.units import inch
+# from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+# from reportlab.lib import colors
+# from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+# from reportlab.pdfgen import canvas
+# import datetime
 
-class KIPResyncPDFGenerator:
+# class KIPResyncPDFGenerator:
     def __init__(self, report_data):
         # self.report_data = report_data
         # self.timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
@@ -416,7 +416,6 @@ if __name__ == "__main__":
             # return None
 
     # def save_resync_results(self, validation_data, resync_data, verification_data, report_data):
-        # """Save all resync results to JSON file"""
         # logger.info("💾 Saving KIP resync results...")
         
         # try:
