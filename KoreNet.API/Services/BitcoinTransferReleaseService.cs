@@ -23,7 +23,7 @@ namespace KoreNet.API.Services
 
     public class BitcoinTransferReleaseService : IBitcoinTransferReleaseService
     {
-        private readonly IBitcoinValidatorService _bitcoinValidator;
+        private readonly KoreChain.Validators.Services.IBitcoinValidatorService _bitcoinValidator;
         private readonly IProductionBlockchainService _blockchainService;
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
@@ -32,7 +32,7 @@ namespace KoreNet.API.Services
         private readonly HttpClient _httpClient;
 
         public BitcoinTransferReleaseService(
-            IBitcoinValidatorService bitcoinValidator,
+            KoreChain.Validators.Services.IBitcoinValidatorService bitcoinValidator,
             IProductionBlockchainService blockchainService,
             IAuditTrail auditTrail,
             IEncryptionService encryption,
