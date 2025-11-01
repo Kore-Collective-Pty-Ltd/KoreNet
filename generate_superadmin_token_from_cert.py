@@ -9,7 +9,7 @@ import base64
 import os
 
 # Read the certificate private key
-with open('korenet-client-key.pem', 'r') as f:
+with open("korenet-client-key.pem", "r") as f:
     cert_key = f.read()
 
 # Use the certificate key as the JWT secret (hash it for consistent length)
@@ -42,13 +42,13 @@ payload = {
         "universal-lick:authenticate",
         "swift:transmit",
         "banking:all",
-        "admin:all"
+        "admin:all",
     ],
     "iss": "korenet.cloud",
     "aud": "api.korenet.cloud",
     "iat": datetime.datetime.utcnow(),
     "exp": datetime.datetime.utcnow() + datetime.timedelta(days=365),  # 1 year validity
-    "jti": "superadmin-cert-token-2025"
+    "jti": "superadmin-cert-token-2025",
 }
 
 # Generate token
@@ -75,10 +75,10 @@ print(f"  Permissions: {len(payload['permissions'])} permissions")
 print()
 
 # Save to files
-with open('superadmin_jwt_token.txt', 'w') as f:
+with open("superadmin_jwt_token.txt", "w") as f:
     f.write(token)
 
-with open('jwt_secret_from_cert.txt', 'w') as f:
+with open("jwt_secret_from_cert.txt", "w") as f:
     f.write(jwt_secret)
 
 print("📁 Saved to files:")
@@ -92,4 +92,3 @@ print(f"export KORENET_PROD_TOKEN='{token}'")
 print()
 print(f"export JWT_SECRET_KEY='{jwt_secret}'")
 print()
-

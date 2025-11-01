@@ -13,7 +13,7 @@ import grpc
 from datetime import datetime, timezone
 
 # Add proto path
-sys.path.insert(0, '/home/ubuntu/repos/KoreNet/Fabric.Data/Protos')
+sys.path.insert(0, "/home/ubuntu/repos/KoreNet/Fabric.Data/Protos")
 import payments_pb2
 import payments_pb2_grpc
 
@@ -24,26 +24,28 @@ JWT_SECRET = "4CIMo+zIZ2ASi2o+b7dipEZyUgss3fo3Gwy4SNT62Wg"
 # Fabric gRPC endpoint
 FABRIC_GRPC_ENDPOINT = "fabric.korenet.com:443"
 
+
 def generate_lick_signature(payload_dict: dict, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     import base64
-    
+
     # Decode base64 HMAC key
     key = base64.b64decode(LICK_HMAC_KEY)
-    
+
     # Canonical string: compact JSON + newline + timestamp
-    payload_json = json.dumps(payload_dict, separators=(',', ':'), sort_keys=True)
+    payload_json = json.dumps(payload_dict, separators=(",", ":"), sort_keys=True)
     canonical = payload_json + "\n" + timestamp
     signature = hmac.new(key, canonical.encode(), hashlib.sha256).hexdigest()
     return signature
 
+
 def execute_swift_transfer_via_grpc(transfer_data: dict, transfer_name: str) -> dict:
     """Execute SWIFT transfer via Fabric gRPC"""
-    
+
     print(f"\n{'='*80}")
     print(f"🚀 EXECUTING PRODUCTION SWIFT TRANSFER VIA FABRIC gRPC: {transfer_name}")
     print(f"{'='*80}")
-    
+
     # Prepare payload for LICK signature
     payload_dict = {
         "account_holder": transfer_data["beneficiary"]["accountHolder"],
@@ -59,33 +61,33 @@ def execute_swift_transfer_via_grpc(transfer_data: dict, transfer_name: str) -> 
         "payout_route": "swift-mt103",
         "signers": ["bryan-maiden", "general-benjii"],
         "approved_execution": True,
-        "dry_run": False
+        "dry_run": False,
     }
-    
+
     # Generate LICK authentication
     timestamp = str(int(time.time() * 1000))
     lick_signature = generate_lick_signature(payload_dict, timestamp)
-    
+
     print(f"\n📝 Transfer Details:")
     print(f"   Amount: {payload_dict['amount']:,.2f} {payload_dict['currency']}")
     print(f"   Beneficiary: {payload_dict['account_holder']}")
     print(f"   Bank: {payload_dict['bank_name']}")
     print(f"   SWIFT: {payload_dict['swift_bic']}")
     print(f"   UETR: {transfer_data.get('uetr', 'N/A')}")
-    
+
     print(f"\n🔐 Authentication:")
     print(f"   LICK Timestamp: {timestamp}")
     print(f"   LICK Signature: {lick_signature[:32]}...")
     print(f"   Endpoint: {FABRIC_GRPC_ENDPOINT}")
-    
+
     try:
         # Create gRPC channel with SSL
         credentials = grpc.ssl_channel_credentials()
         channel = grpc.secure_channel(FABRIC_GRPC_ENDPOINT, credentials)
-        
+
         # Create stub
         stub = payments_pb2_grpc.PaymentsStub(channel)
-        
+
         # Prepare request
         request = payments_pb2.ExecuteTreasuryTransferRequest(
             account_holder=payload_dict["account_holder"],
@@ -102,23 +104,23 @@ def execute_swift_transfer_via_grpc(transfer_data: dict, transfer_name: str) -> 
             signers=payload_dict["signers"],
             approved_execution=payload_dict["approved_execution"],
             dry_run=payload_dict["dry_run"],
-            transfer_type="SWIFT_MT103"
+            transfer_type="SWIFT_MT103",
         )
-        
+
         # Prepare metadata with LICK authentication
         metadata = [
-            ('x-lick-ts', timestamp),
-            ('x-lick-sig', lick_signature),
-            ('x-sentinel-trace', transfer_data.get('uetr', '')),
-            ('idempotency-key', transfer_data.get('uetr', '')),
-            ('audit-tags', 'org=KORE,env=prod,team=payments,user=bryan@korenet.cloud')
+            ("x-lick-ts", timestamp),
+            ("x-lick-sig", lick_signature),
+            ("x-sentinel-trace", transfer_data.get("uetr", "")),
+            ("idempotency-key", transfer_data.get("uetr", "")),
+            ("audit-tags", "org=KORE,env=prod,team=payments,user=bryan@korenet.cloud"),
         ]
-        
+
         print(f"\n🌐 Executing gRPC call to Fabric...")
-        
+
         # Execute transfer
         response = stub.ExecuteTreasuryTransfer(request, metadata=metadata, timeout=60)
-        
+
         print(f"   ✅ SUCCESS!")
         print(f"\n📊 Response:")
         print(f"   Transfer ID: {response.transfer_id}")
@@ -127,122 +129,119 @@ def execute_swift_transfer_via_grpc(transfer_data: dict, transfer_name: str) -> 
         print(f"   Provider Reference: {response.provider_reference}")
         print(f"   Created At: {response.created_at}")
         print(f"   Completed At: {response.completed_at}")
-        
+
         # Save MT103 PDF if available
         if response.mt103_base64:
             import base64
+
             pdf_data = base64.b64decode(response.mt103_base64)
             pdf_filename = f"{transfer_name.replace(' ', '-')}_MT103_PRODUCTION.pdf"
-            with open(pdf_filename, 'wb') as f:
+            with open(pdf_filename, "wb") as f:
                 f.write(pdf_data)
             print(f"   📄 MT103 PDF saved: {pdf_filename}")
-        
+
         channel.close()
-        
+
         return {
             "status": "SUCCESS",
             "transfer_id": response.transfer_id,
             "kore_id": response.kore_id,
             "provider_reference": response.provider_reference,
-            "uetr": transfer_data.get('uetr', ''),
-            "mt103_pdf": pdf_filename if response.mt103_base64 else None
+            "uetr": transfer_data.get("uetr", ""),
+            "mt103_pdf": pdf_filename if response.mt103_base64 else None,
         }
-        
+
     except grpc.RpcError as e:
         print(f"   ❌ gRPC Error: {e.code()}")
         print(f"   Details: {e.details()}")
-        return {
-            "status": "FAILED",
-            "error": str(e),
-            "transfer_data": transfer_data
-        }
+        return {"status": "FAILED", "error": str(e), "transfer_data": transfer_data}
     except Exception as e:
         print(f"   ❌ Error: {str(e)}")
-        return {
-            "status": "FAILED",
-            "error": str(e),
-            "transfer_data": transfer_data
-        }
+        return {"status": "FAILED", "error": str(e), "transfer_data": transfer_data}
+
 
 def main():
-    print("\n" + "="*80)
+    print("\n" + "=" * 80)
     print("🚀 KORENET PRODUCTION SWIFT TRANSFER EXECUTION")
     print("   VIA FABRIC gRPC WITH LICK AUTHENTICATION")
-    print("="*80)
+    print("=" * 80)
     print(f"⏰ Execution Time: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"👤 User: bryan@korenet.cloud")
     print(f"🔐 Authentication: LICK HMAC-SHA256 (Azure Key Vault)")
     print(f"🌐 Fabric gRPC: {FABRIC_GRPC_ENDPOINT}")
-    print("="*80)
-    
+    print("=" * 80)
+
     # Load transfer data
     transfers = []
-    
+
     # 1. Barclays 5B GBP
     try:
-        with open('BARCLAYS-BANK-(SUISSE)-SA-GBP-20251020020429.json', 'r') as f:
+        with open("BARCLAYS-BANK-(SUISSE)-SA-GBP-20251020020429.json", "r") as f:
             barclays_data = json.load(f)
-            transfers.append({
-                "name": "Barclays-Suisse-5B-GBP",
-                "data": {
-                    "amount": barclays_data["transferExecution"]["amount"],
-                    "currency": barclays_data["transferExecution"]["currency"],
-                    "beneficiary": barclays_data["beneficiaryDetails"],
-                    "reference": "FOUNDATION THE ONE AND ONLY STAR - 5B GBP T+0 Settlement via SWIFT MT103",
-                    "uetr": barclays_data["transferExecution"]["uetr"]
+            transfers.append(
+                {
+                    "name": "Barclays-Suisse-5B-GBP",
+                    "data": {
+                        "amount": barclays_data["transferExecution"]["amount"],
+                        "currency": barclays_data["transferExecution"]["currency"],
+                        "beneficiary": barclays_data["beneficiaryDetails"],
+                        "reference": "FOUNDATION THE ONE AND ONLY STAR - 5B GBP T+0 Settlement via SWIFT MT103",
+                        "uetr": barclays_data["transferExecution"]["uetr"],
+                    },
                 }
-            })
+            )
     except Exception as e:
         print(f"⚠️  Could not load Barclays transfer: {e}")
-    
+
     # 2. Emirates 50M USD
     try:
-        with open('emirates_50m_usd_EMIRATES-USD-20251020005801.json', 'r') as f:
+        with open("emirates_50m_usd_EMIRATES-USD-20251020005801.json", "r") as f:
             emirates_50m = json.load(f)
-            transfers.append({
-                "name": "Emirates-Islamic-50M-USD",
-                "data": {
-                    "amount": emirates_50m["transferExecution"]["amount"],
-                    "currency": emirates_50m["transferExecution"]["currency"],
-                    "beneficiary": emirates_50m["beneficiaryDetails"],
-                    "reference": "Emirates Islamic 50M USD T+0 Settlement via SWIFT MT103",
-                    "uetr": emirates_50m["transferExecution"]["uetr"]
+            transfers.append(
+                {
+                    "name": "Emirates-Islamic-50M-USD",
+                    "data": {
+                        "amount": emirates_50m["transferExecution"]["amount"],
+                        "currency": emirates_50m["transferExecution"]["currency"],
+                        "beneficiary": emirates_50m["beneficiaryDetails"],
+                        "reference": "Emirates Islamic 50M USD T+0 Settlement via SWIFT MT103",
+                        "uetr": emirates_50m["transferExecution"]["uetr"],
+                    },
                 }
-            })
+            )
     except Exception as e:
         print(f"⚠️  Could not load Emirates 50M transfer: {e}")
-    
+
     # 3. Emirates 25M USD
     try:
-        with open('EMIRATES-ISLAMIC-BANK-USD-20251020012722.json', 'r') as f:
+        with open("EMIRATES-ISLAMIC-BANK-USD-20251020012722.json", "r") as f:
             emirates_25m = json.load(f)
-            transfers.append({
-                "name": "Emirates-Islamic-25M-USD",
-                "data": {
-                    "amount": emirates_25m["transferExecution"]["amount"],
-                    "currency": emirates_25m["transferExecution"]["currency"],
-                    "beneficiary": emirates_25m["beneficiaryDetails"],
-                    "reference": "Emirates Islamic 25M USD ITT Transfer via SWIFT MT103",
-                    "uetr": emirates_25m["transferExecution"]["uetr"]
+            transfers.append(
+                {
+                    "name": "Emirates-Islamic-25M-USD",
+                    "data": {
+                        "amount": emirates_25m["transferExecution"]["amount"],
+                        "currency": emirates_25m["transferExecution"]["currency"],
+                        "beneficiary": emirates_25m["beneficiaryDetails"],
+                        "reference": "Emirates Islamic 25M USD ITT Transfer via SWIFT MT103",
+                        "uetr": emirates_25m["transferExecution"]["uetr"],
+                    },
                 }
-            })
+            )
     except Exception as e:
         print(f"⚠️  Could not load Emirates 25M transfer: {e}")
-    
+
     # Execute all transfers
     results = []
     for transfer in transfers:
         result = execute_swift_transfer_via_grpc(transfer["data"], transfer["name"])
-        results.append({
-            "name": transfer["name"],
-            "result": result
-        })
+        results.append({"name": transfer["name"], "result": result})
         time.sleep(2)
-    
+
     # Summary
-    print("\n" + "="*80)
+    print("\n" + "=" * 80)
     print("📊 EXECUTION SUMMARY")
-    print("="*80)
+    print("=" * 80)
     for r in results:
         status = r["result"].get("status", "UNKNOWN")
         print(f"\n{r['name']}")
@@ -255,16 +254,16 @@ def main():
             print(f"   UETR: {r['result']['uetr']}")
         if "mt103_pdf" in r["result"] and r["result"]["mt103_pdf"]:
             print(f"   MT103 PDF: {r['result']['mt103_pdf']}")
-    
-    print("\n" + "="*80)
+
+    print("\n" + "=" * 80)
     print("✅ PRODUCTION SWIFT TRANSFER EXECUTION COMPLETE VIA FABRIC gRPC")
-    print("="*80)
-    
+    print("=" * 80)
+
     # Save results
-    with open('production_swift_fabric_grpc_results.json', 'w') as f:
+    with open("production_swift_fabric_grpc_results.json", "w") as f:
         json.dump(results, f, indent=2)
     print(f"\n💾 Results saved: production_swift_fabric_grpc_results.json")
 
+
 if __name__ == "__main__":
     main()
-

@@ -479,7 +479,7 @@ def generate_comprehensive_pdf(auth_token, transfer_id, vault_id, transfer_detai
             "fundsWithdrawn": True,
             "recipientAccountCredited": True
         }
-    }
+    # }
     
     logger.info(f"ðŸ“‹ Generating comprehensive PDF for transfer {transfer_id}...")
     
@@ -579,7 +579,7 @@ def execute_comprehensive_release_workflow(transfer_configs):
         future_to_transfer = {
             executor.submit(execute_single_transfer_release_workflow, auth_token, config): config
             for config in transfer_configs
-        }
+        # }
         
         for future in concurrent.futures.as_completed(future_to_transfer):
             config = future_to_transfer[future]
@@ -713,7 +713,7 @@ def main():
                 "destination": "Emirates Bank Account",
                 "account": "EMIRATES-BANK-ACCOUNT"
             }
-        }
+        # }
             {
                 "transfer_id": "5B-USD-DIXON-ATTORNEYS",
                 "vault_id": "dixon-attorneys-vault",

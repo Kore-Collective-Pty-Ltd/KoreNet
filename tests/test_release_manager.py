@@ -4,7 +4,15 @@ from scripts import release_manager
 
 
 def make_tx():
-    return {"transaction": {"koreId": "K-1", "uetr": "U-1", "amount": "10", "currency": "USD", "destination": {"vaultId": "V-1", "pid": "P-1"}}}
+    return {
+        "transaction": {
+            "koreId": "K-1",
+            "uetr": "U-1",
+            "amount": "10",
+            "currency": "USD",
+            "destination": {"vaultId": "V-1", "pid": "P-1"},
+        }
+    }
 
 
 def test_build_recon_report_empty():

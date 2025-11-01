@@ -45,14 +45,17 @@ print(f"\n{'='*100}")
 print("EMIRATES 19M USD - COMPREHENSIVE SETTLEMENT PRODUCTION EXECUTION")
 print(f"{'='*100}\n")
 
+
 def generate_kore_id():
     timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
     unique_id = str(uuid.uuid4())[:8].upper()
     return f"KORE-EMR-{timestamp}-{unique_id}"
 
+
 def generate_lick_sig(body_json: str, timestamp: str) -> str:
     canonical = f"{body_json}\n{timestamp}".encode()
     return hmac.new(JWT_SECRET, canonical, hashlib.sha256).hexdigest()
+
 
 kore_id = generate_kore_id()
 trace_id = str(uuid.uuid4())
@@ -89,14 +92,12 @@ payment_req = {
     "trace_id": trace_id,
     "amount": AMOUNT,
     "currency": CURRENCY,
-    
     # Sender
     "sender_vault": SENDER_VAULT,
     "sender_bank": SENDER_BANK,
     "sender_swift": SENDER_SWIFT,
     "sender_branch": SENDER_BRANCH,
     "sender_country": SENDER_COUNTRY,
-    
     # Beneficiary
     "beneficiary_name": BENEFICIARY_NAME,
     "beneficiary_account": BENEFICIARY_ACCOUNT,
@@ -105,12 +106,10 @@ payment_req = {
     "beneficiary_bank_location": BENEFICIARY_BANK_LOCATION,
     "beneficiary_swift": BENEFICIARY_SWIFT,
     "beneficiary_country": BENEFICIARY_COUNTRY,
-    
     # Settlement Configuration
     "settlement_type": "T+0",
     "settlement_first": True,
     "flash_settle": True,
-    
     # Production Mode - ALL ENABLED
     "production_mode": True,
     "dry_run": False,
@@ -119,22 +118,28 @@ payment_req = {
     "auto_clearing": False,
     "auto_finalization": False,
     "auto_processing": False,
-    
     # System Sync
     "sync_systems": [
-        "koreid", "korenow", "korenation", "korerouter", 
-        "koreoracle", "koreledger", "ull", "universal_settlement",
-        "payment_reconciler", "payment_gateway", "visibility",
-        "escrow_contract", "barclays_suisse"
+        "koreid",
+        "korenow",
+        "korenation",
+        "korerouter",
+        "koreoracle",
+        "koreledger",
+        "ull",
+        "universal_settlement",
+        "payment_reconciler",
+        "payment_gateway",
+        "visibility",
+        "escrow_contract",
+        "barclays_suisse",
     ],
-    
     # Ledger Operations
     "ledger_operations": {
         "merge_settlement_ledger": True,
         "merge_deposit_ledger": True,
-        "sync_account_ledger": True
+        "sync_account_ledger": True,
     },
-    
     # PDF Generation
     "generate_pdf": True,
     "pdf_config": {
@@ -142,11 +147,11 @@ payment_req = {
         "include_settlement_proof": True,
         "include_vault_proof": True,
         "include_bank_confirmation": True,
-        "comprehensive": True
-    }
+        "comprehensive": True,
+    },
 }
 
-body_json = json.dumps(payment_req, separators=(',', ':'))
+body_json = json.dumps(payment_req, separators=(",", ":"))
 timestamp = str(int(time.time() * 1000))
 signature = generate_lick_sig(body_json, timestamp)
 
@@ -156,19 +161,23 @@ metadata = [
     f"x-sentinel-trace:{trace_id}",
     f"authority:fabric.korenet.com",
     f"idempotency_key:{idempotency_key}",
-    f"audit_tags:org=KORE,env=prod,team=payments,type=international,region=ZA-AE"
+    f"audit_tags:org=KORE,env=prod,team=payments,type=international,region=ZA-AE",
 ]
 
 cmd = [
     "grpcurl",
-    "-d", body_json,
+    "-d",
+    body_json,
     *sum([["-H", m] for m in metadata], []),
-    "-servername", "fabric.korenet.com",
-    "-format", "json",
+    "-servername",
+    "fabric.korenet.com",
+    "-format",
+    "json",
     "-insecure",
-    "-max-time", "300",
+    "-max-time",
+    "300",
     GRPC_ENDPOINT,
-    "fabric.payments.v1.Payments/ExecuteInternationalPayment"
+    "fabric.payments.v1.Payments/ExecuteInternationalPayment",
 ]
 
 print("Executing payment via gRPC...")
@@ -180,54 +189,56 @@ print(f"\nInitiating transfer...\n")
 
 try:
     result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
-    
+
     timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
-    
+
     if result.returncode == 0:
         print(f"\n{'='*100}")
         print("✅ PAYMENT EXECUTED SUCCESSFULLY")
         print(f"{'='*100}\n")
-        
+
         if result.stdout:
             try:
                 response = json.loads(result.stdout)
-                
+
                 print(f"Response Summary:")
                 print(f"  Status: {response.get('status', 'SUCCESS')}")
                 print(f"  KoreID: {response.get('kore_id', kore_id)}")
                 print(f"  Transaction Hash: {response.get('transaction_hash', 'N/A')}")
-                print(f"  Settlement Status: {response.get('settlement_status', 'COMPLETED')}")
-                
+                print(
+                    f"  Settlement Status: {response.get('settlement_status', 'COMPLETED')}"
+                )
+
                 # Save full response
                 response_file = f"emirates_19m_response_{timestamp_str}.json"
-                with open(response_file, 'w') as f:
+                with open(response_file, "w") as f:
                     json.dump(response, f, indent=2)
                 print(f"\n  📄 Full Response: {response_file}")
-                
+
                 # Extract and save PDF if present
-                if 'pdf_base64' in response:
+                if "pdf_base64" in response:
                     pdf_file = f"emirates_19m_comprehensive_{timestamp_str}.pdf"
-                    pdf_data = base64.b64decode(response['pdf_base64'])
-                    with open(pdf_file, 'wb') as f:
+                    pdf_data = base64.b64decode(response["pdf_base64"])
+                    with open(pdf_file, "wb") as f:
                         f.write(pdf_data)
                     print(f"  📄 Settlement PDF: {pdf_file}")
-                
+
                 # Extract MT103 if present
-                if 'mt103_base64' in response:
+                if "mt103_base64" in response:
                     mt103_file = f"emirates_19m_mt103_{timestamp_str}.pdf"
-                    mt103_data = base64.b64decode(response['mt103_base64'])
-                    with open(mt103_file, 'wb') as f:
+                    mt103_data = base64.b64decode(response["mt103_base64"])
+                    with open(mt103_file, "wb") as f:
                         f.write(mt103_data)
                     print(f"  📄 MT103 Document: {mt103_file}")
-                
+
                 print(f"\n{json.dumps(response, indent=2)}")
-                
+
             except json.JSONDecodeError:
                 print(f"Response (non-JSON):\n{result.stdout}")
-                
+
                 # Save raw response
                 response_file = f"emirates_19m_response_{timestamp_str}.txt"
-                with open(response_file, 'w') as f:
+                with open(response_file, "w") as f:
                     f.write(result.stdout)
                 print(f"\n  📄 Raw Response: {response_file}")
     else:
@@ -235,41 +246,45 @@ try:
         print("⚠️  PAYMENT EXECUTION ERROR")
         print(f"{'='*100}\n")
         print(f"Return Code: {result.returncode}")
-        
+
         if result.stderr:
             print(f"\nError Details:\n{result.stderr}")
         if result.stdout:
             print(f"\nOutput:\n{result.stdout}")
-    
+
     # Save execution log
     log_file = f"emirates_19m_execution_log_{timestamp_str}.json"
-    with open(log_file, 'w') as f:
-        json.dump({
-            "kore_id": kore_id,
-            "trace_id": trace_id,
-            "timestamp": datetime.now().isoformat(),
-            "amount": AMOUNT,
-            "currency": CURRENCY,
-            "sender_vault": SENDER_VAULT,
-            "beneficiary": {
-                "name": BENEFICIARY_NAME,
-                "iban": BENEFICIARY_IBAN,
-                "bank": BENEFICIARY_BANK,
-                "swift": BENEFICIARY_SWIFT
+    with open(log_file, "w") as f:
+        json.dump(
+            {
+                "kore_id": kore_id,
+                "trace_id": trace_id,
+                "timestamp": datetime.now().isoformat(),
+                "amount": AMOUNT,
+                "currency": CURRENCY,
+                "sender_vault": SENDER_VAULT,
+                "beneficiary": {
+                    "name": BENEFICIARY_NAME,
+                    "iban": BENEFICIARY_IBAN,
+                    "bank": BENEFICIARY_BANK,
+                    "swift": BENEFICIARY_SWIFT,
+                },
+                "endpoint": GRPC_ENDPOINT,
+                "return_code": result.returncode,
+                "success": result.returncode == 0,
+                "stdout": result.stdout[:5000] if result.stdout else None,
+                "stderr": result.stderr[:5000] if result.stderr else None,
             },
-            "endpoint": GRPC_ENDPOINT,
-            "return_code": result.returncode,
-            "success": result.returncode == 0,
-            "stdout": result.stdout[:5000] if result.stdout else None,
-            "stderr": result.stderr[:5000] if result.stderr else None
-        }, f, indent=2)
-    
+            f,
+            indent=2,
+        )
+
     print(f"\n{'='*100}")
     print(f"📋 Execution Log: {log_file}")
     print(f"{'='*100}\n")
-    
+
     sys.exit(result.returncode)
-    
+
 except subprocess.TimeoutExpired:
     print(f"\n{'='*100}")
     print("⏱️  TIMEOUT ERROR")
@@ -280,12 +295,13 @@ except subprocess.TimeoutExpired:
     print("  - gRPC service not responding")
     print("  - Backend processing delay")
     sys.exit(1)
-    
+
 except Exception as e:
     print(f"\n{'='*100}")
     print("❌ EXECUTION ERROR")
     print(f"{'='*100}\n")
     print(f"Error: {e}")
     import traceback
+
     traceback.print_exc()
     sys.exit(1)

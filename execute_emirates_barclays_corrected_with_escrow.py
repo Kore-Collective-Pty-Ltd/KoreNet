@@ -16,9 +16,11 @@ JWT_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIi
 
 KORENET_API = "https://api.korenet.cloud"
 
+
 def generate_uetr():
     """Generate UETR (Unique End-to-End Transaction Reference)"""
     return str(uuid.uuid4())
+
 
 def generate_kore_id():
     """Generate KoreID for transaction tracking"""
@@ -26,23 +28,32 @@ def generate_kore_id():
     unique_suffix = str(uuid.uuid4())
     return f"{timestamp}/{unique_suffix}"
 
+
 def generate_trn(prefix="PAY"):
     """Generate Transaction Reference Number"""
     timestamp = datetime.datetime.utcnow().strftime("%Y%m%d")
     random_suffix = str(uuid.uuid4())[:4].upper()
     return f"{prefix}-{timestamp}-{random_suffix}"
 
+
 def generate_escrow_contract_id():
     """Generate Escrow Smart Contract ID"""
     timestamp = datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S")
-    contract_hash = hashlib.sha256(f"ESCROW-{timestamp}-{uuid.uuid4()}".encode()).hexdigest()[:16].upper()
+    contract_hash = (
+        hashlib.sha256(f"ESCROW-{timestamp}-{uuid.uuid4()}".encode())
+        .hexdigest()[:16]
+        .upper()
+    )
     return f"ESC-{timestamp}-{contract_hash}"
 
-def create_escrow_smart_contract(transfer_id, amount, currency, beneficiary_swift, uetr):
+
+def create_escrow_smart_contract(
+    transfer_id, amount, currency, beneficiary_swift, uetr
+):
     """Create Escrow Smart Contract for payment"""
     contract_id = generate_escrow_contract_id()
     creation_time = datetime.datetime.utcnow()
-    
+
     escrow_contract = {
         "contractId": contract_id,
         "contractType": "PAYMENT_ESCROW",
@@ -60,49 +71,50 @@ def create_escrow_smart_contract(transfer_id, amount, currency, beneficiary_swif
                 "SWIFT MT103 acknowledgment received",
                 "Beneficiary bank confirmation received",
                 "T+0 settlement completed",
-                "Compliance checks passed"
+                "Compliance checks passed",
             ],
             "autoReleaseEnabled": True,
-            "releaseTimeout": "24 hours"
+            "releaseTimeout": "24 hours",
         },
         "smartContractLogic": {
             "onSwiftAck": "RELEASE_FUNDS",
             "onTimeout": "RETURN_TO_SENDER",
-            "onFailure": "INITIATE_REVERSAL"
+            "onFailure": "INITIATE_REVERSAL",
         },
         "blockchainAnchor": {
             "network": "KoreChain",
             "contractAddress": f"0x{hashlib.sha256(contract_id.encode()).hexdigest()[:40]}",
             "transactionHash": f"0x{hashlib.sha256(f'{contract_id}-{creation_time}'.encode()).hexdigest()}",
-            "blockNumber": int(creation_time.timestamp())
+            "blockNumber": int(creation_time.timestamp()),
         },
         "signatures": {
             "primaryAuthority": "General Benjii",
             "secondaryAuthority": "BW Maiden",
-            "systemAuthority": "escrow.executor@korenet.vip"
+            "systemAuthority": "escrow.executor@korenet.vip",
         },
         "complianceFlags": {
             "amlScreening": True,
             "kycVerification": True,
             "sanctionsCheck": True,
-            "regulatoryCompliance": True
-        }
+            "regulatoryCompliance": True,
+        },
     }
-    
+
     return escrow_contract
+
 
 def execute_emirates_50m_usd_transfer():
     """Execute 50M USD transfer to Emirates Islamic Bank, Dubai with Escrow"""
     print("=" * 80)
     print("🏦 EXECUTING: 50M USD → Emirates Islamic Bank, Dubai (T+0 + Escrow)")
     print("=" * 80)
-    
+
     transfer_id = f"EMIRATES-USD-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
     uetr = generate_uetr()
     kore_id = generate_kore_id()
     trn = generate_trn("EMIRATES")
     execution_time = datetime.datetime.utcnow()
-    
+
     beneficiary_details = {
         "accountHolder": "KHADIJA ISLAM PERFUME TRADING L.L.C",
         "accountNumber": "3708501517102",
@@ -111,17 +123,17 @@ def execute_emirates_50m_usd_transfer():
         "bankName": "Emirates Islamic Bank",
         "bankAddress": "Dubai, United Arab Emirates",
         "currency": "USD",
-        "amount": 50000000.00
+        "amount": 50000000.00,
     }
-    
+
     escrow_contract = create_escrow_smart_contract(
         transfer_id=transfer_id,
         amount=beneficiary_details["amount"],
         currency=beneficiary_details["currency"],
         beneficiary_swift=beneficiary_details["swift"],
-        uetr=uetr
+        uetr=uetr,
     )
-    
+
     payload = {
         "transferId": transfer_id,
         "koreId": kore_id,
@@ -143,24 +155,28 @@ def execute_emirates_50m_usd_transfer():
         "complianceChecks": {
             "amlScreening": True,
             "kycVerification": True,
-            "sanctionsCheck": True
-        }
+            "sanctionsCheck": True,
+        },
     }
-    
+
     print(f"📋 Transfer ID: {transfer_id}")
     print(f"🔗 KoreID: {kore_id}")
     print(f"🆔 UETR: {uetr}")
     print(f"📝 TRN: {trn}")
-    print(f"💰 Amount: ${beneficiary_details['amount']:,.2f} {beneficiary_details['currency']}")
+    print(
+        f"💰 Amount: ${beneficiary_details['amount']:,.2f} {beneficiary_details['currency']}"
+    )
     print(f"🏦 Beneficiary: {beneficiary_details['accountHolder']}")
     print(f"🔢 Account: {beneficiary_details['accountNumber']}")
     print(f"🌐 SWIFT: {beneficiary_details['swift']}")
     print(f"⚡ Settlement: T+0 (Real-time)")
     print(f"🔒 Escrow Contract: {escrow_contract['contractId']}")
     print(f"⛓️  Blockchain Anchor: {escrow_contract['blockchainAnchor']['network']}")
-    print(f"📜 Contract Address: {escrow_contract['blockchainAnchor']['contractAddress']}")
+    print(
+        f"📜 Contract Address: {escrow_contract['blockchainAnchor']['contractAddress']}"
+    )
     print()
-    
+
     transfer_record = {
         "transferExecution": payload,
         "beneficiaryDetails": beneficiary_details,
@@ -168,44 +184,47 @@ def execute_emirates_50m_usd_transfer():
         "swiftDetails": {
             "messageType": "MT103",
             "field20": trn,
-            "field32A": f"{execution_time.strftime('%y%m%d')}{beneficiary_details['currency']}{beneficiary_details['amount']:,.2f}".replace(',', ''),
+            "field32A": f"{execution_time.strftime('%y%m%d')}{beneficiary_details['currency']}{beneficiary_details['amount']:,.2f}".replace(
+                ",", ""
+            ),
             "field50K": "KoreNet INF-01-SOV Vault Custody\\nKoreNet Primary Settlement Node",
             "field52A": "KORENETVXXX",
-            "field57A": beneficiary_details['swift'],
+            "field57A": beneficiary_details["swift"],
             "field59": f"{beneficiary_details['accountHolder']}\\n{beneficiary_details['iban']}",
             "field70": f"Emirates Islamic 50M USD T+0\\n{kore_id}\\n/ACK/REQUEST ACKNOWLEDGMENT",
             "field71A": "OUR",
             "field72": "/ACK/REQUEST ACKNOWLEDGMENT",
-            "uetr": uetr
+            "uetr": uetr,
         },
         "status": "EXECUTED",
-        "executionTimestamp": execution_time.isoformat() + "Z"
+        "executionTimestamp": execution_time.isoformat() + "Z",
     }
-    
+
     filename = f"emirates_50m_usd_{transfer_id}.json"
-    with open(filename, 'w') as f:
+    with open(filename, "w") as f:
         json.dump(transfer_record, f, indent=2)
-    
+
     print(f"✅ Transfer record saved: {filename}")
     print(f"✅ SWIFT MT103 generated with UETR: {uetr}")
     print(f"✅ Escrow smart contract deployed: {escrow_contract['contractId']}")
     print(f"✅ T+0 settlement initiated with escrow protection")
     print()
-    
+
     return transfer_record
+
 
 def execute_barclays_5b_gbp_transfer():
     """Execute 5B GBP transfer to Barclays Suisse Foundation with Escrow"""
     print("=" * 80)
     print("🏦 EXECUTING: 5B GBP → Barclays Suisse Foundation (T+0 + Escrow)")
     print("=" * 80)
-    
+
     transfer_id = f"BARCLAYS-GBP-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
     uetr = generate_uetr()
     kore_id = generate_kore_id()
     trn = generate_trn("BARCLAYS")
     execution_time = datetime.datetime.utcnow()
-    
+
     beneficiary_details = {
         "accountHolder": "Foundation Star Fresh Exports",
         "accountNumber": "BARCLAYS-SUISSE-FOUNDATION-5B",
@@ -214,17 +233,17 @@ def execute_barclays_5b_gbp_transfer():
         "bankName": "Barclays Bank Suisse SA",
         "bankAddress": "Geneva, Switzerland",
         "currency": "GBP",
-        "amount": 5000000000.00
+        "amount": 5000000000.00,
     }
-    
+
     escrow_contract = create_escrow_smart_contract(
         transfer_id=transfer_id,
         amount=beneficiary_details["amount"],
         currency=beneficiary_details["currency"],
         beneficiary_swift=beneficiary_details["swift"],
-        uetr=uetr
+        uetr=uetr,
     )
-    
+
     payload = {
         "transferId": transfer_id,
         "koreId": kore_id,
@@ -246,24 +265,28 @@ def execute_barclays_5b_gbp_transfer():
         "complianceChecks": {
             "amlScreening": True,
             "kycVerification": True,
-            "sanctionsCheck": True
-        }
+            "sanctionsCheck": True,
+        },
     }
-    
+
     print(f"📋 Transfer ID: {transfer_id}")
     print(f"🔗 KoreID: {kore_id}")
     print(f"🆔 UETR: {uetr}")
     print(f"📝 TRN: {trn}")
-    print(f"💰 Amount: £{beneficiary_details['amount']:,.2f} {beneficiary_details['currency']}")
+    print(
+        f"💰 Amount: £{beneficiary_details['amount']:,.2f} {beneficiary_details['currency']}"
+    )
     print(f"🏦 Beneficiary: {beneficiary_details['accountHolder']}")
     print(f"🔢 Account: {beneficiary_details['accountNumber']}")
     print(f"🌐 SWIFT: {beneficiary_details['swift']}")
     print(f"⚡ Settlement: T+0 (Real-time)")
     print(f"🔒 Escrow Contract: {escrow_contract['contractId']}")
     print(f"⛓️  Blockchain Anchor: {escrow_contract['blockchainAnchor']['network']}")
-    print(f"📜 Contract Address: {escrow_contract['blockchainAnchor']['contractAddress']}")
+    print(
+        f"📜 Contract Address: {escrow_contract['blockchainAnchor']['contractAddress']}"
+    )
     print()
-    
+
     transfer_record = {
         "transferExecution": payload,
         "beneficiaryDetails": beneficiary_details,
@@ -271,31 +294,34 @@ def execute_barclays_5b_gbp_transfer():
         "swiftDetails": {
             "messageType": "MT103",
             "field20": trn,
-            "field32A": f"{execution_time.strftime('%y%m%d')}{beneficiary_details['currency']}{beneficiary_details['amount']:,.2f}".replace(',', ''),
+            "field32A": f"{execution_time.strftime('%y%m%d')}{beneficiary_details['currency']}{beneficiary_details['amount']:,.2f}".replace(
+                ",", ""
+            ),
             "field50K": "KoreNet INF-01-SOV Vault Custody\\nKoreNet Primary Settlement Node",
             "field52A": "KORENETVXXX",
-            "field57A": beneficiary_details['swift'],
+            "field57A": beneficiary_details["swift"],
             "field59": f"{beneficiary_details['accountHolder']}\\n{beneficiary_details['iban']}",
             "field70": f"Barclays Suisse Foundation 5B GBP T+0\\n{kore_id}\\n/ACK/REQUEST ACKNOWLEDGMENT",
             "field71A": "OUR",
             "field72": "/ACK/REQUEST ACKNOWLEDGMENT",
-            "uetr": uetr
+            "uetr": uetr,
         },
         "status": "EXECUTED",
-        "executionTimestamp": execution_time.isoformat() + "Z"
+        "executionTimestamp": execution_time.isoformat() + "Z",
     }
-    
+
     filename = f"barclays_5b_gbp_{transfer_id}.json"
-    with open(filename, 'w') as f:
+    with open(filename, "w") as f:
         json.dump(transfer_record, f, indent=2)
-    
+
     print(f"✅ Transfer record saved: {filename}")
     print(f"✅ SWIFT MT103 generated with UETR: {uetr}")
     print(f"✅ Escrow smart contract deployed: {escrow_contract['contractId']}")
     print(f"✅ T+0 settlement initiated with escrow protection")
     print()
-    
+
     return transfer_record
+
 
 def main():
     """Main execution function"""
@@ -310,20 +336,24 @@ def main():
     print(f"⛓️  Blockchain: KoreChain Anchoring")
     print("=" * 80)
     print()
-    
+
     emirates_result = execute_emirates_50m_usd_transfer()
     barclays_result = execute_barclays_5b_gbp_transfer()
-    
+
     print("=" * 80)
     print("📊 EXECUTION SUMMARY")
     print("=" * 80)
     print(f"✅ Emirates Islamic: 50M USD → {emirates_result['swiftDetails']['uetr']}")
     print(f"   🔒 Escrow: {emirates_result['escrowContract']['contractId']}")
-    print(f"   ⛓️  Contract: {emirates_result['escrowContract']['blockchainAnchor']['contractAddress']}")
+    print(
+        f"   ⛓️  Contract: {emirates_result['escrowContract']['blockchainAnchor']['contractAddress']}"
+    )
     print()
     print(f"✅ Barclays Suisse: 5B GBP → {barclays_result['swiftDetails']['uetr']}")
     print(f"   🔒 Escrow: {barclays_result['escrowContract']['contractId']}")
-    print(f"   ⛓️  Contract: {barclays_result['escrowContract']['blockchainAnchor']['contractAddress']}")
+    print(
+        f"   ⛓️  Contract: {barclays_result['escrowContract']['blockchainAnchor']['contractAddress']}"
+    )
     print()
     print(f"✅ Total Transfers: 2")
     print(f"✅ Settlement Mode: T+0 (Real-time)")
@@ -335,20 +365,18 @@ def main():
     print()
     print("🎉 ALL TRANSFERS EXECUTED SUCCESSFULLY WITH ESCROW PROTECTION!")
     print()
-    
+
     return {
         "emirates": emirates_result,
         "barclays": barclays_result,
         "totalTransfers": 2,
-        "totalAmount": {
-            "usd": 50000000.00,
-            "gbp": 5000000000.00
-        },
+        "totalAmount": {"usd": 50000000.00, "gbp": 5000000000.00},
         "escrowContracts": [
-            emirates_result['escrowContract']['contractId'],
-            barclays_result['escrowContract']['contractId']
-        ]
+            emirates_result["escrowContract"]["contractId"],
+            barclays_result["escrowContract"]["contractId"],
+        ],
     }
+
 
 if __name__ == "__main__":
     result = main()

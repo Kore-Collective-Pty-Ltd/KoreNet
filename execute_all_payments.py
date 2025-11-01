@@ -26,157 +26,157 @@ class MasterPaymentExecutor:
 
     def __init__(self):
 
-        self.payment_scripts = [
+        # self.payment_scripts = [
 
             {
 
-                "script": "process_capitec_zar_payment.py",
+                # "script": "process_capitec_zar_payment.py",
 
-                "description": "Capitec ZAR 50,000 Payment to BW Maiden",
+                # "description": "Capitec ZAR 50,000 Payment to BW Maiden",
 
-                "amount": "ZAR 50,000",
+                # "amount": "ZAR 50,000",
 
-                "beneficiary": "BW Maiden (Account: 1560706447)"
+                # "beneficiary": "BW Maiden (Account: 1560706447)"
 
             },
 
             {
 
-                "script": "process_hamilton_ultra_high_value.py", 
+                # "script": "process_hamilton_ultra_high_value.py", 
 
-                "description": "Hamilton Reserve Ultra High-Value Transfers",
+                # "description": "Hamilton Reserve Ultra High-Value Transfers",
 
-                "amount": "$10.32B + $150M USD",
+                # "amount": "$10.32B + $150M USD",
 
-                "beneficiary": "AMBIENT MORRISON CONNECT CC + Denzil Thomas"
-
-            },
-
-            {
-
-                "script": "process_wise_eur_transfer.py",
-
-                "description": "Wise EUR Transfer to Brussels",
-
-                "amount": "€7.777M EUR",
-
-                "beneficiary": "Luke Ly (IBAN: BE14967056650083)"
+                # "beneficiary": "AMBIENT MORRISON CONNECT CC + Denzil Thomas"
 
             },
 
             {
 
-                "script": "process_legal_trust_transfers.py",
+                # "script": "process_wise_eur_transfer.py",
 
-                "description": "Legal Trust Account ZAR Transfers",
+                # "description": "Wise EUR Transfer to Brussels",
 
-                "amount": "ZAR 48.98M + ZAR 49M",
+                # "amount": "€7.777M EUR",
 
-                "beneficiary": "Buang Jones Attorneys Inc"
-
-            },
-
-            {
-
-                "script": "process_philippines_usd_transfer.py",
-
-                "description": "Philippines USD International Transfer",
-
-                "amount": "$500M USD",
-
-                "beneficiary": "First Fideliter Holdings Inc"
+                # "beneficiary": "Luke Ly (IBAN: BE14967056650083)"
 
             },
 
             {
 
-                "script": "process_tymebank_zar_payment.py",
+                # "script": "process_legal_trust_transfers.py",
 
-                "description": "TymeBank ZAR 973,000 Payment",
+                # "description": "Legal Trust Account ZAR Transfers",
 
-                "amount": "ZAR 973,000",
+                # "amount": "ZAR 48.98M + ZAR 49M",
 
-                "beneficiary": "Monjenverley Cleo-ann Sasha-lee Van Heerden (Account: 51092117291)"
-
-            },
-
-            {
-
-                "script": "process_tymebank_tm_mokoena.py",
-
-                "description": "TymeBank ZAR 978,000 Payment - TM Mokoena",
-
-                "amount": "ZAR 978,000",
-
-                "beneficiary": "TM Mokoena (Account: 510-022-85785)"
+                # "beneficiary": "Buang Jones Attorneys Inc"
 
             },
 
             {
 
-                "script": "process_nedbank_zar_payment.py",
+                # "script": "process_philippines_usd_transfer.py",
 
-                "description": "Nedbank ZAR 5,000,000 Payment to B Riley",
+                # "description": "Philippines USD International Transfer",
 
-                "amount": "ZAR 5,000,000",
+                # "amount": "$500M USD",
 
-                "beneficiary": "B Riley (Account: 1987429796)"
-
-            },
-
-            {
-
-                "script": "process_stanbic_uganda_55m_usd.py",
-
-                "description": "Stanbic Uganda $55M USD Payment to Real Sunex Limited",
-
-                "amount": "$55,000,000 USD",
-
-                "beneficiary": "Real Sunex Limited (Account: 9030018774606)"
+                # "beneficiary": "First Fideliter Holdings Inc"
 
             },
 
             {
 
-                "script": "process_stanbic_uganda_255m_usd.py",
+                # "script": "process_tymebank_zar_payment.py",
 
-                "description": "Stanbic Uganda $255M USD Payment to Real Sunnex Limited",
+                # "description": "TymeBank ZAR 973,000 Payment",
 
-                "amount": "$255,000,000 USD",
+                # "amount": "ZAR 973,000",
 
-                "beneficiary": "Real Sunnex Limited (Account: 9030018774606)"
-
-            },
-
-            {
-
-                "script": "process_usdt_trc20_10m.py",
-
-                "description": "USDT TRC20 10M Payment to Blockchain Address",
-
-                "amount": "10,000,000 USDT",
-
-                "beneficiary": "TNkJqKEeWXP5wwjBXWFGj2RC1Qp37xjySp"
+                # "beneficiary": "Monjenverley Cleo-ann Sasha-lee Van Heerden (Account: 51092117291)"
 
             },
 
             {
 
-                "script": "process_media_law_group_100m_usd.py",
+                # "script": "process_tymebank_tm_mokoena.py",
 
-                "description": "Media Law Group $100M USD Sovereign Surety Bond",
+                # "description": "TymeBank ZAR 978,000 Payment - TM Mokoena",
 
-                "amount": "$100,000,000 USD",
+                # "amount": "ZAR 978,000",
 
-                "beneficiary": "Media Law Group (Account: MEDIA-LAW-GROUP-USD)"
+                # "beneficiary": "TM Mokoena (Account: 510-022-85785)"
 
-            }
+            },
+
+            {
+
+                # "script": "process_nedbank_zar_payment.py",
+
+                # "description": "Nedbank ZAR 5,000,000 Payment to B Riley",
+
+                # "amount": "ZAR 5,000,000",
+
+                # "beneficiary": "B Riley (Account: 1987429796)"
+
+            },
+
+            {
+
+                # "script": "process_stanbic_uganda_55m_usd.py",
+
+                # "description": "Stanbic Uganda $55M USD Payment to Real Sunex Limited",
+
+                # "amount": "$55,000,000 USD",
+
+                # "beneficiary": "Real Sunex Limited (Account: 9030018774606)"
+
+            },
+
+            {
+
+                # "script": "process_stanbic_uganda_255m_usd.py",
+
+                # "description": "Stanbic Uganda $255M USD Payment to Real Sunnex Limited",
+
+                # "amount": "$255,000,000 USD",
+
+                # "beneficiary": "Real Sunnex Limited (Account: 9030018774606)"
+
+            },
+
+            {
+
+                # "script": "process_usdt_trc20_10m.py",
+
+                # "description": "USDT TRC20 10M Payment to Blockchain Address",
+
+                # "amount": "10,000,000 USDT",
+
+                # "beneficiary": "TNkJqKEeWXP5wwjBXWFGj2RC1Qp37xjySp"
+
+            },
+
+            {
+
+                # "script": "process_media_law_group_100m_usd.py",
+
+                # "description": "Media Law Group $100M USD Sovereign Surety Bond",
+
+                # "amount": "$100,000,000 USD",
+
+                # "beneficiary": "Media Law Group (Account: MEDIA-LAW-GROUP-USD)"
+
+            # }
 
         ]
 
         
 
-        self.execution_results = []
+        # self.execution_results = []
 
     
 
@@ -234,7 +234,7 @@ class MasterPaymentExecutor:
 
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
 
-            }
+            # }
 
             
 
@@ -266,13 +266,13 @@ class MasterPaymentExecutor:
 
                 "description": script_info['description'],
 
-                "error": "Timeout after 120 seconds",
+                # "error": "Timeout after 120 seconds",
 
                 "success": False,
 
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
 
-            }
+            # }
 
         except Exception as e:
 
@@ -290,7 +290,7 @@ class MasterPaymentExecutor:
 
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
 
-            }
+            # }
 
     
 
@@ -562,145 +562,145 @@ class MasterPaymentExecutor:
 
     def __init__(self):
 
-        self.payment_scripts = [
+        # self.payment_scripts = [
 
             {
 
-                "script": "process_capitec_zar_payment.py",
+                # "script": "process_capitec_zar_payment.py",
 
-                "description": "Capitec ZAR 50,000 Payment to BW Maiden",
+                # "description": "Capitec ZAR 50,000 Payment to BW Maiden",
 
-                "amount": "ZAR 50,000",
+                # "amount": "ZAR 50,000",
 
-                "beneficiary": "BW Maiden (Account: 1560706447)"
+                # "beneficiary": "BW Maiden (Account: 1560706447)"
 
             },
 
             {
 
-                "script": "process_hamilton_ultra_high_value.py", 
+                # "script": "process_hamilton_ultra_high_value.py", 
 
-                "description": "Hamilton Reserve Ultra High-Value Transfers",
+                # "description": "Hamilton Reserve Ultra High-Value Transfers",
 
-                "amount": "$10.32B + $150M USD",
+                # "amount": "$10.32B + $150M USD",
 
-                "beneficiary": "AMBIENT MORRISON CONNECT CC + Denzil Thomas"
-
-            },
-
-            {
-
-                "script": "process_wise_eur_transfer.py",
-
-                "description": "Wise EUR Transfer to Brussels",
-
-                "amount": "€7.777M EUR",
-
-                "beneficiary": "Luke Ly (IBAN: BE14967056650083)"
+                # "beneficiary": "AMBIENT MORRISON CONNECT CC + Denzil Thomas"
 
             },
 
             {
 
-                "script": "process_legal_trust_transfers.py",
+                # "script": "process_wise_eur_transfer.py",
 
-                "description": "Legal Trust Account ZAR Transfers",
+                # "description": "Wise EUR Transfer to Brussels",
 
-                "amount": "ZAR 48.98M + ZAR 49M",
+                # "amount": "€7.777M EUR",
 
-                "beneficiary": "Buang Jones Attorneys Inc"
-
-            },
-
-            {
-
-                "script": "process_philippines_usd_transfer.py",
-
-                "description": "Philippines USD International Transfer",
-
-                "amount": "$500M USD",
-
-                "beneficiary": "First Fideliter Holdings Inc"
+                # "beneficiary": "Luke Ly (IBAN: BE14967056650083)"
 
             },
 
             {
 
-                "script": "process_tymebank_zar_payment.py",
+                # "script": "process_legal_trust_transfers.py",
 
-                "description": "TymeBank ZAR 973,000 Payment",
+                # "description": "Legal Trust Account ZAR Transfers",
 
-                "amount": "ZAR 973,000",
+                # "amount": "ZAR 48.98M + ZAR 49M",
 
-                "beneficiary": "Monjenverley Cleo-ann Sasha-lee Van Heerden (Account: 51092117291)"
-
-            },
-
-            {
-
-                "script": "process_tymebank_tm_mokoena.py",
-
-                "description": "TymeBank ZAR 978,000 Payment - TM Mokoena",
-
-                "amount": "ZAR 978,000",
-
-                "beneficiary": "TM Mokoena (Account: 510-022-85785)"
+                # "beneficiary": "Buang Jones Attorneys Inc"
 
             },
 
             {
 
-                "script": "process_nedbank_zar_payment.py",
+                # "script": "process_philippines_usd_transfer.py",
 
-                "description": "Nedbank ZAR 5,000,000 Payment to B Riley",
+                # "description": "Philippines USD International Transfer",
 
-                "amount": "ZAR 5,000,000",
+                # "amount": "$500M USD",
 
-                "beneficiary": "B Riley (Account: 1987429796)"
-
-            },
-
-            {
-
-                "script": "process_stanbic_uganda_55m_usd.py",
-
-                "description": "Stanbic Uganda $55M USD Payment to Real Sunex Limited",
-
-                "amount": "$55,000,000 USD",
-
-                "beneficiary": "Real Sunex Limited (Account: 9030018774606)"
+                # "beneficiary": "First Fideliter Holdings Inc"
 
             },
 
             {
 
-                "script": "process_stanbic_uganda_255m_usd.py",
+                # "script": "process_tymebank_zar_payment.py",
 
-                "description": "Stanbic Uganda $255M USD Payment to Real Sunnex Limited",
+                # "description": "TymeBank ZAR 973,000 Payment",
 
-                "amount": "$255,000,000 USD",
+                # "amount": "ZAR 973,000",
 
-                "beneficiary": "Real Sunnex Limited (Account: 9030018774606)"
+                # "beneficiary": "Monjenverley Cleo-ann Sasha-lee Van Heerden (Account: 51092117291)"
 
             },
 
             {
 
-                "script": "process_usdt_trc20_10m.py",
+                # "script": "process_tymebank_tm_mokoena.py",
 
-                "description": "USDT TRC20 10M Payment to Blockchain Address",
+                # "description": "TymeBank ZAR 978,000 Payment - TM Mokoena",
 
-                "amount": "10,000,000 USDT",
+                # "amount": "ZAR 978,000",
 
-                "beneficiary": "TNkJqKEeWXP5wwjBXWFGj2RC1Qp37xjySp"
+                # "beneficiary": "TM Mokoena (Account: 510-022-85785)"
 
-            }
+            },
+
+            {
+
+                # "script": "process_nedbank_zar_payment.py",
+
+                # "description": "Nedbank ZAR 5,000,000 Payment to B Riley",
+
+                # "amount": "ZAR 5,000,000",
+
+                # "beneficiary": "B Riley (Account: 1987429796)"
+
+            },
+
+            {
+
+                # "script": "process_stanbic_uganda_55m_usd.py",
+
+                # "description": "Stanbic Uganda $55M USD Payment to Real Sunex Limited",
+
+                # "amount": "$55,000,000 USD",
+
+                # "beneficiary": "Real Sunex Limited (Account: 9030018774606)"
+
+            },
+
+            {
+
+                # "script": "process_stanbic_uganda_255m_usd.py",
+
+                # "description": "Stanbic Uganda $255M USD Payment to Real Sunnex Limited",
+
+                # "amount": "$255,000,000 USD",
+
+                # "beneficiary": "Real Sunnex Limited (Account: 9030018774606)"
+
+            },
+
+            {
+
+                # "script": "process_usdt_trc20_10m.py",
+
+                # "description": "USDT TRC20 10M Payment to Blockchain Address",
+
+                # "amount": "10,000,000 USDT",
+
+                # "beneficiary": "TNkJqKEeWXP5wwjBXWFGj2RC1Qp37xjySp"
+
+            # }
 
         ]
 
         
 
-        self.execution_results = []
+        # self.execution_results = []
 
     
 
@@ -758,7 +758,7 @@ class MasterPaymentExecutor:
 
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
 
-            }
+            # }
 
             
 
@@ -790,13 +790,13 @@ class MasterPaymentExecutor:
 
                 "description": script_info['description'],
 
-                "error": "Timeout after 120 seconds",
+                # "error": "Timeout after 120 seconds",
 
                 "success": False,
 
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
 
-            }
+            # }
 
         except Exception as e:
 
@@ -814,7 +814,7 @@ class MasterPaymentExecutor:
 
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
 
-            }
+            # }
 
     
 

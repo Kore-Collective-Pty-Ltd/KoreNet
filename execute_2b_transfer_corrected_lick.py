@@ -14,7 +14,10 @@ from datetime import datetime, timezone
 
 # Configuration
 API_BASE_URL = "https://api.korenet.cloud/api"
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwibmFtZSI6IkJyeWFuIE1haWRlbiIsInJvbGUiOiJzdXBlcmFkbWluIiwicm9sZXMiOiJrb3JldmF1bHQud3JpdGUsdHJhbnNmZXJzLnJlYWQsdHJhbnNmZXJzLndyaXRlLGJsb2NrY2hhaW46cHJvZHVjdGlvbix2YXVsdDpjcmVhdGUsdHJhbnNmZXI6ZXhlY3V0ZSx2YXVsdF9hZG1pbjphY2Nlc3MiLCJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJpYXQiOjE3NjE0MzExNDcsImV4cCI6MTc2MTUxNzU0Nywic3VwZXJhZG1pbk92ZXJyaWRlIjp0cnVlfQ.vxhae-BiFqKVufNK5R25IytodxUUxx5p3LoHRXPNM20")
+KORENET_PROD_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN",
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwibmFtZSI6IkJyeWFuIE1haWRlbiIsInJvbGUiOiJzdXBlcmFkbWluIiwicm9sZXMiOiJrb3JldmF1bHQud3JpdGUsdHJhbnNmZXJzLnJlYWQsdHJhbnNmZXJzLndyaXRlLGJsb2NrY2hhaW46cHJvZHVjdGlvbix2YXVsdDpjcmVhdGUsdHJhbnNmZXI6ZXhlY3V0ZSx2YXVsdF9hZG1pbjphY2Nlc3MiLCJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJpYXQiOjE3NjE0MzExNDcsImV4cCI6MTc2MTUxNzU0Nywic3VwZXJhZG1pbk92ZXJyaWRlIjp0cnVlfQ.vxhae-BiFqKVufNK5R25IytodxUUxx5p3LoHRXPNM20",
+)
 
 # LICK HMAC Key from Azure Key Vault - use as UTF-8 bytes (NOT base64 decoded)
 LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
@@ -53,7 +56,7 @@ transfer_payload = {
     "beneficiaryContact": {
         "name": "Bob Beringer",
         "email": "bob@hireonevet.com",
-        "phone": "+12404756858"
+        "phone": "+12404756858",
     },
     "amount": 2000000000.00,
     "currency": "USD",
@@ -74,12 +77,12 @@ transfer_payload = {
     "generateComprehensivePack": True,
     "includeBankBranding": True,
     "includeReleaseNotes": True,
-    "includeDigitalNotarization": True
+    "includeDigitalNotarization": True,
 }
 
 # CORRECTED LICK Signature Generation based on LickHmac.cs
 # 1. Canonicalize: compact JSON with camelCase (separators without spaces)
-canonical_json = json.dumps(transfer_payload, separators=(',', ':'), ensure_ascii=False)
+canonical_json = json.dumps(transfer_payload, separators=(",", ":"), ensure_ascii=False)
 
 # 2. Timestamp: Unix seconds (not milliseconds)
 timestamp = str(int(time.time()))
@@ -88,14 +91,14 @@ timestamp = str(int(time.time()))
 canonical_string = canonical_json + "\n" + timestamp
 
 # 4. Key: UTF-8 encode the LICK key string (NOT base64 decode)
-key_bytes = LICK_HMAC_KEY.encode('utf-8')
+key_bytes = LICK_HMAC_KEY.encode("utf-8")
 
 # 5. Signature: HMAC-SHA256, output as lowercase hex
-signature = hmac.new(
-    key_bytes,
-    canonical_string.encode('utf-8'),
-    hashlib.sha256
-).hexdigest().lower()
+signature = (
+    hmac.new(key_bytes, canonical_string.encode("utf-8"), hashlib.sha256)
+    .hexdigest()
+    .lower()
+)
 
 print(f"\n🔐 CORRECTED LICK Authentication:")
 print(f"  Timestamp: {timestamp}")
@@ -115,7 +118,7 @@ headers = {
     "x-sentinel-trace": str(uuid.uuid4()),
     "x-krpt-route": "universal-settlement",
     "idempotency_key": str(uuid.uuid4()),
-    "audit_tags": "org=KORE,env=prod,team=treasury,operation=escrow-settlement,bank=absa"
+    "audit_tags": "org=KORE,env=prod,team=treasury,operation=escrow-settlement,bank=absa",
 }
 
 print("\n🚀 Executing transfer with corrected LICK authentication...")
@@ -127,14 +130,14 @@ endpoints = [
     "/transfer/execute",
     "/settlement/initiate",
     "/transfer/straight-bank-transfer",
-    "/transfer/vault-to-bank"
+    "/transfer/vault-to-bank",
 ]
 
 success = False
 for endpoint in endpoints:
     try:
         print(f"\n📡 Trying endpoint: {endpoint}")
-        
+
         # IMPORTANT: Use data= with the exact canonical JSON string, not json=
         # This ensures the request body matches what we signed
         response = requests.post(
@@ -142,44 +145,48 @@ for endpoint in endpoints:
             data=canonical_json,
             headers=headers,
             timeout=120,
-            verify=True
+            verify=True,
         )
-        
+
         print(f"  Status Code: {response.status_code}")
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"\n✅ TRANSFER SUCCESSFUL via {endpoint}")
             print(json.dumps(result, indent=2))
-            
+
             # Save result
             output_file = f"absa_hireonevet_2b_success_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-            with open(output_file, 'w') as f:
-                json.dump({
-                    "success": True,
-                    "endpoint": endpoint,
-                    "kore_id": kore_id,
-                    "uetr": uetr,
-                    "transaction_ref": transaction_ref,
-                    "amount": 2000000000.00,
-                    "currency": "USD",
-                    "source_bank": "Absa Bank",
-                    "source_account": "1761052751",
-                    "beneficiary": "Hire One Vet",
-                    "destination_bank": "Chase Bank",
-                    "destination_account": "701988997",
-                    "api_response": result,
-                    "timestamp": datetime.now(timezone.utc).isoformat()
-                }, f, indent=2)
+            with open(output_file, "w") as f:
+                json.dump(
+                    {
+                        "success": True,
+                        "endpoint": endpoint,
+                        "kore_id": kore_id,
+                        "uetr": uetr,
+                        "transaction_ref": transaction_ref,
+                        "amount": 2000000000.00,
+                        "currency": "USD",
+                        "source_bank": "Absa Bank",
+                        "source_account": "1761052751",
+                        "beneficiary": "Hire One Vet",
+                        "destination_bank": "Chase Bank",
+                        "destination_account": "701988997",
+                        "api_response": result,
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    },
+                    f,
+                    indent=2,
+                )
             print(f"\n📄 Result saved to: {output_file}")
-            
+
             success = True
             break
-            
+
         else:
             response_text = response.text[:500]
             print(f"  Response: {response_text}")
-            
+
             # Check if it's still Zero-Trust blocking or LICK auth failure
             if "Access denied by Zero-Trust policy" in response_text:
                 print(f"  ❌ Still blocked by Zero-Trust (LICK headers not bypassing)")
@@ -187,7 +194,7 @@ for endpoint in endpoints:
                 print(f"  ❌ LICK signature validation failed")
             elif "401" in str(response.status_code):
                 print(f"  ❌ Authentication failed")
-            
+
     except Exception as e:
         print(f"  Exception: {str(e)[:300]}")
         continue
@@ -195,15 +202,19 @@ for endpoint in endpoints:
 if not success:
     print(f"\n❌ ALL ENDPOINTS FAILED")
     error_file = f"absa_hireonevet_2b_error_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-    with open(error_file, 'w') as f:
-        json.dump({
-            "success": False,
-            "kore_id": kore_id,
-            "uetr": uetr,
-            "endpoints_tried": endpoints,
-            "lick_authentication": "corrected",
-            "timestamp": datetime.now(timezone.utc).isoformat()
-        }, f, indent=2)
+    with open(error_file, "w") as f:
+        json.dump(
+            {
+                "success": False,
+                "kore_id": kore_id,
+                "uetr": uetr,
+                "endpoints_tried": endpoints,
+                "lick_authentication": "corrected",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            f,
+            indent=2,
+        )
     print(f"\n📄 Error saved to: {error_file}")
 
 print("\n" + "=" * 80)

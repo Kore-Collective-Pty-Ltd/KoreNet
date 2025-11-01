@@ -3,16 +3,16 @@ import ast
 import sys
 
 files_to_check = [
-    'test_hamilton_reserve_payment.py',
-    'test_validator_coordination.py',
-    'test_tyme_card_morrison_integration.py',
-    'test_vault_endpoint.py'
+    "test_hamilton_reserve_payment.py",
+    "test_validator_coordination.py",
+    "test_tyme_card_morrison_integration.py",
+    "test_vault_endpoint.py",
 ]
 
 all_passed = True
 for filename in files_to_check:
     try:
-        with open(filename, 'r') as f:
+        with open(filename, "r") as f:
             ast.parse(f.read())
         print(f"✅ {filename}")
     except SyntaxError as e:

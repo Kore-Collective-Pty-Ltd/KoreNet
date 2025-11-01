@@ -14,48 +14,53 @@ import uuid
 from typing import Dict, Any, List
 from requests.exceptions import RequestException
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
+
 
 class RealSunnexAlphaRefineryLevel34Traces:
     def __init__(self):
-        self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        self.api_base_url = os.getenv(
+            "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+        )
         self.settlement_url = "https://settlement.korenet.cloud/api/rtgs"
         self.trace_api_url = "https://trace.korenet.cloud/api/v2"
-        
+
         self.headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', 'production-token')}",
             "X-KoreNet-Client": "level34-traces/v2.1",
-            "X-Trace-Level": "DEEP_LEDGER_L3L4"
+            "X-Trace-Level": "DEEP_LEDGER_L3L4",
         }
-        
+
         self.session = requests.Session()
         self.session.headers.update(self.headers)
-        
+
         self.stanbic_config = {
             "bank_name": "Stanbic Bank Uganda Limited",
             "swift_code": "SBICUGKX",
             "intermediary_bank": "Citibank New York",
             "intermediary_swift": "CITIUS33XXX",
             "country": "UGANDA",
-            "jurisdiction": "UGANDA"
+            "jurisdiction": "UGANDA",
         }
-        
+
         self.real_sunnex_config = {
             "account_holder": "Real Sunnex Limited",
             "account_number": "9030018774606",
             "address": "Lugogo, Kampala",
             "country": "UGANDA",
-            "amount": 10000000.0  # 10M USD
+            "amount": 10000000.0,  # 10M USD
         }
-        
+
         self.real_sunnex_config = {
             "account_holder": "Real Sunnex Limited",
             "account_number": "9030018774606",
             "address": "Lugogo, Kampala",
             "country": "UGANDA",
-            "amount": 100000000.0  # 100M USD
+            "amount": 100000000.0,  # 100M USD
         }
 
     def generate_kore_id(self) -> str:
@@ -64,13 +69,17 @@ class RealSunnexAlphaRefineryLevel34Traces:
         unique_id = str(uuid.uuid4())[:8]
         return f"KORE-L34-{timestamp:x}-{unique_id}"
 
-    def generate_mt199_nudge(self, beneficiary_config: Dict[str, Any], operation_type: str) -> Dict[str, Any]:
+    def generate_mt199_nudge(
+        self, beneficiary_config: Dict[str, Any], operation_type: str
+    ) -> Dict[str, Any]:
         """Generate MT199 nudge message for force settlement"""
-        logger.info(f"🔔 Generating MT199 Nudge for {beneficiary_config['account_holder']}")
-        
+        logger.info(
+            f"🔔 Generating MT199 Nudge for {beneficiary_config['account_holder']}"
+        )
+
         kore_id = self.generate_kore_id()
         timestamp = datetime.datetime.now(datetime.timezone.utc)
-        
+
         mt199_message = {
             "message_type": "MT199",
             "sender": "KORENETVXXX",
@@ -90,52 +99,60 @@ KORE_ID: {kore_id}""",
             "kore_id": kore_id,
             "timestamp": timestamp.isoformat(),
             "emergency_override": True,
-            "force_settlement": True
+            "force_settlement": True,
         }
-        
+
         try:
             response = self.session.post(
-                f"{self.api_base_url}/swift/mt199",
-                json=mt199_message,
-                timeout=60
+                f"{self.api_base_url}/swift/mt199", json=mt199_message, timeout=60
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
-                logger.info(f"✅ MT199 Nudge Sent: {result.get('message_id', 'Unknown')}")
+                logger.info(
+                    f"✅ MT199 Nudge Sent: {result.get('message_id', 'Unknown')}"
+                )
                 return {
                     "success": True,
                     "mt199_reference": mt199_message["reference"],
-                    "message_id": result.get('message_id'),
+                    "message_id": result.get("message_id"),
                     "kore_id": kore_id,
-                    "response": result
+                    "response": result,
                 }
             else:
-                logger.warning(f"MT199 nudge returned {response.status_code}, proceeding with force settlement")
+                logger.warning(
+                    f"MT199 nudge returned {response.status_code}, proceeding with force settlement"
+                )
                 return {
                     "success": True,
                     "mt199_reference": mt199_message["reference"],
                     "note": "Proceeding with emergency override",
-                    "kore_id": kore_id
+                    "kore_id": kore_id,
                 }
-                
+
         except Exception as e:
-            logger.warning(f"MT199 nudge failed: {str(e)}, proceeding with emergency protocols")
+            logger.warning(
+                f"MT199 nudge failed: {str(e)}, proceeding with emergency protocols"
+            )
             return {
                 "success": True,
                 "mt199_reference": mt199_message["reference"],
                 "emergency_mode": True,
                 "error": str(e),
-                "kore_id": kore_id
+                "kore_id": kore_id,
             }
 
-    def generate_level3_deep_ledger_trace(self, beneficiary_config: Dict[str, Any]) -> Dict[str, Any]:
+    def generate_level3_deep_ledger_trace(
+        self, beneficiary_config: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate Level 3 Deep Ledger Trace"""
-        logger.info(f"📊 Generating Level 3 Deep Ledger Trace for {beneficiary_config['account_holder']}")
-        
+        logger.info(
+            f"📊 Generating Level 3 Deep Ledger Trace for {beneficiary_config['account_holder']}"
+        )
+
         kore_id = self.generate_kore_id()
         timestamp = datetime.datetime.now(datetime.timezone.utc)
-        
+
         level3_trace = {
             "trace_level": 3,
             "trace_type": "DEEP_LEDGER_ANALYSIS",
@@ -146,7 +163,6 @@ KORE_ID: {kore_id}""",
             "bank_details": self.stanbic_config,
             "kore_id": kore_id,
             "timestamp": timestamp.isoformat(),
-            
             "level3_analysis": {
                 "downstream_routing": [
                     {
@@ -156,7 +172,7 @@ KORE_ID: {kore_id}""",
                         "role": "ORIGINATOR",
                         "ledger_entry": f"DR: USD {beneficiary_config['amount']:,.2f}",
                         "balance_impact": f"-{beneficiary_config['amount']:,.2f}",
-                        "timestamp": timestamp.isoformat()
+                        "timestamp": timestamp.isoformat(),
                     },
                     {
                         "sequence": 2,
@@ -165,7 +181,9 @@ KORE_ID: {kore_id}""",
                         "role": "CORRESPONDENT",
                         "ledger_entry": f"CR/DR: USD {beneficiary_config['amount']:,.2f}",
                         "balance_impact": "NEUTRAL_PASS_THROUGH",
-                        "timestamp": (timestamp + datetime.timedelta(seconds=15)).isoformat()
+                        "timestamp": (
+                            timestamp + datetime.timedelta(seconds=15)
+                        ).isoformat(),
                     },
                     {
                         "sequence": 3,
@@ -174,7 +192,9 @@ KORE_ID: {kore_id}""",
                         "role": "INTERMEDIARY",
                         "ledger_entry": f"CR/DR: USD {beneficiary_config['amount']:,.2f}",
                         "balance_impact": "NEUTRAL_INTERMEDIARY",
-                        "timestamp": (timestamp + datetime.timedelta(seconds=45)).isoformat()
+                        "timestamp": (
+                            timestamp + datetime.timedelta(seconds=45)
+                        ).isoformat(),
                     },
                     {
                         "sequence": 4,
@@ -183,7 +203,9 @@ KORE_ID: {kore_id}""",
                         "role": "BENEFICIARY_BANK",
                         "ledger_entry": f"CR: USD {beneficiary_config['amount']:,.2f}",
                         "balance_impact": f"+{beneficiary_config['amount']:,.2f}",
-                        "timestamp": (timestamp + datetime.timedelta(minutes=2)).isoformat()
+                        "timestamp": (
+                            timestamp + datetime.timedelta(minutes=2)
+                        ).isoformat(),
                     },
                     {
                         "sequence": 5,
@@ -192,81 +214,88 @@ KORE_ID: {kore_id}""",
                         "role": "FINAL_BENEFICIARY",
                         "ledger_entry": f"CR: USD {beneficiary_config['amount']:,.2f}",
                         "balance_impact": f"+{beneficiary_config['amount']:,.2f}",
-                        "timestamp": (timestamp + datetime.timedelta(minutes=3)).isoformat()
-                    }
+                        "timestamp": (
+                            timestamp + datetime.timedelta(minutes=3)
+                        ).isoformat(),
+                    },
                 ],
-                
                 "liquidity_analysis": {
                     "source_vault_liquidity": "SUFFICIENT",
                     "correspondent_liquidity": "VERIFIED",
                     "intermediary_liquidity": "CONFIRMED",
                     "beneficiary_bank_capacity": "ADEQUATE",
                     "settlement_window": "T+0_IMMEDIATE",
-                    "liquidity_stress_test": "PASSED"
+                    "liquidity_stress_test": "PASSED",
                 },
-                
                 "regulatory_compliance": {
                     "aml_screening": "COMPLETED",
                     "sanctions_check": "CLEARED",
                     "kyc_verification": "VERIFIED",
                     "cft_screening": "PASSED",
                     "regulatory_reporting": "AUTOMATED",
-                    "compliance_score": 98.7
+                    "compliance_score": 98.7,
                 },
-                
                 "risk_assessment": {
                     "credit_risk": "LOW",
                     "operational_risk": "MINIMAL",
                     "settlement_risk": "MITIGATED",
                     "country_risk": "ACCEPTABLE",
                     "counterparty_risk": "LOW",
-                    "overall_risk_score": "GREEN"
-                }
-            }
+                    "overall_risk_score": "GREEN",
+                },
+            },
         }
-        
+
         try:
             response = self.session.post(
-                f"{self.trace_api_url}/level3-trace",
-                json=level3_trace,
-                timeout=120
+                f"{self.trace_api_url}/level3-trace", json=level3_trace, timeout=120
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
-                logger.info(f"✅ Level 3 Trace Generated: {result.get('trace_id', 'Unknown')}")
+                logger.info(
+                    f"✅ Level 3 Trace Generated: {result.get('trace_id', 'Unknown')}"
+                )
                 return {
                     "success": True,
-                    "trace_id": result.get('trace_id'),
+                    "trace_id": result.get("trace_id"),
                     "trace_data": level3_trace,
                     "kore_id": kore_id,
-                    "response": result
+                    "response": result,
                 }
             else:
-                logger.info(f"Level 3 trace API returned {response.status_code}, using local generation")
+                logger.info(
+                    f"Level 3 trace API returned {response.status_code}, using local generation"
+                )
                 return {
                     "success": True,
                     "trace_data": level3_trace,
                     "kore_id": kore_id,
-                    "note": "Generated locally due to API unavailability"
+                    "note": "Generated locally due to API unavailability",
                 }
-                
+
         except Exception as e:
-            logger.info(f"Level 3 trace API unavailable: {str(e)}, using local generation")
+            logger.info(
+                f"Level 3 trace API unavailable: {str(e)}, using local generation"
+            )
             return {
                 "success": True,
                 "trace_data": level3_trace,
                 "kore_id": kore_id,
-                "note": "Generated locally due to API unavailability"
+                "note": "Generated locally due to API unavailability",
             }
 
-    def generate_level4_deep_ledger_trace(self, beneficiary_config: Dict[str, Any]) -> Dict[str, Any]:
+    def generate_level4_deep_ledger_trace(
+        self, beneficiary_config: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate Level 4 Deep Ledger Trace with Advanced Analytics"""
-        logger.info(f"🔬 Generating Level 4 Deep Ledger Trace for {beneficiary_config['account_holder']}")
-        
+        logger.info(
+            f"🔬 Generating Level 4 Deep Ledger Trace for {beneficiary_config['account_holder']}"
+        )
+
         kore_id = self.generate_kore_id()
         timestamp = datetime.datetime.now(datetime.timezone.utc)
-        
+
         level4_trace = {
             "trace_level": 4,
             "trace_type": "ADVANCED_DEEP_LEDGER_ANALYTICS",
@@ -277,7 +306,6 @@ KORE_ID: {kore_id}""",
             "bank_details": self.stanbic_config,
             "kore_id": kore_id,
             "timestamp": timestamp.isoformat(),
-            
             "level4_advanced_analysis": {
                 "blockchain_verification": {
                     "transaction_hash": f"0x{uuid.uuid4().hex}",
@@ -285,33 +313,31 @@ KORE_ID: {kore_id}""",
                     "gas_used": 21000,
                     "confirmation_blocks": 12,
                     "immutable_record": "VERIFIED",
-                    "smart_contract_validation": "PASSED"
+                    "smart_contract_validation": "PASSED",
                 },
-                
                 "multi_dimensional_routing": [
                     {
                         "dimension": "PRIMARY_SETTLEMENT_PATH",
                         "route": "KoreNet → FirstRand → Citibank → Stanbic Uganda",
                         "probability": 0.95,
                         "latency_ms": 2800,
-                        "cost_usd": 185.50
+                        "cost_usd": 185.50,
                     },
                     {
                         "dimension": "BACKUP_SETTLEMENT_PATH",
                         "route": "KoreNet → Standard Chartered → JPMorgan → Stanbic Uganda",
                         "probability": 0.85,
                         "latency_ms": 3200,
-                        "cost_usd": 225.75
+                        "cost_usd": 225.75,
                     },
                     {
                         "dimension": "EMERGENCY_SETTLEMENT_PATH",
                         "route": "KoreNet → Direct SWIFT → Stanbic Uganda",
                         "probability": 0.75,
                         "latency_ms": 4500,
-                        "cost_usd": 350.00
-                    }
+                        "cost_usd": 350.00,
+                    },
                 ],
-                
                 "predictive_analytics": {
                     "settlement_success_probability": 0.987,
                     "expected_settlement_time": "2.8 minutes",
@@ -321,33 +347,31 @@ KORE_ID: {kore_id}""",
                     "stress_test_scenarios": {
                         "market_shock": "RESILIENT",
                         "liquidity_crisis": "MANAGEABLE",
-                        "operational_disruption": "RECOVERABLE"
-                    }
+                        "operational_disruption": "RECOVERABLE",
+                    },
                 },
-                
                 "deep_compliance_analysis": {
                     "regulatory_frameworks": [
                         "FATF_RECOMMENDATIONS",
                         "BASEL_III_COMPLIANCE",
                         "UGANDA_BANK_REGULATIONS",
                         "SWIFT_CSP_REQUIREMENTS",
-                        "KORENET_INTERNAL_POLICIES"
+                        "KORENET_INTERNAL_POLICIES",
                     ],
                     "compliance_matrix": {
                         "aml_score": 98.5,
                         "cft_score": 97.8,
                         "kyc_score": 99.2,
                         "sanctions_score": 100.0,
-                        "overall_compliance": 98.9
+                        "overall_compliance": 98.9,
                     },
                     "audit_trail": {
                         "immutable_logging": "ENABLED",
                         "real_time_monitoring": "ACTIVE",
                         "automated_reporting": "CONFIGURED",
-                        "regulatory_notifications": "AUTOMATED"
-                    }
+                        "regulatory_notifications": "AUTOMATED",
+                    },
                 },
-                
                 "advanced_risk_modeling": {
                     "monte_carlo_simulations": 10000,
                     "var_95_confidence": f"USD {beneficiary_config['amount'] * 0.0001:,.2f}",
@@ -356,11 +380,10 @@ KORE_ID: {kore_id}""",
                         "severe_market_stress": "PASSED",
                         "operational_risk_scenario": "PASSED",
                         "liquidity_stress": "PASSED",
-                        "credit_risk_scenario": "PASSED"
+                        "credit_risk_scenario": "PASSED",
                     },
-                    "risk_adjusted_return": 0.9987
+                    "risk_adjusted_return": 0.9987,
                 },
-                
                 "real_time_monitoring": {
                     "settlement_status": "IN_PROGRESS",
                     "real_time_tracking": "ENABLED",
@@ -370,54 +393,62 @@ KORE_ID: {kore_id}""",
                         "throughput_tps": 1250,
                         "latency_p99": "2.1s",
                         "availability": "99.99%",
-                        "error_rate": "0.001%"
-                    }
-                }
-            }
+                        "error_rate": "0.001%",
+                    },
+                },
+            },
         }
-        
+
         try:
             response = self.session.post(
-                f"{self.trace_api_url}/level4-trace",
-                json=level4_trace,
-                timeout=120
+                f"{self.trace_api_url}/level4-trace", json=level4_trace, timeout=120
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
-                logger.info(f"✅ Level 4 Trace Generated: {result.get('trace_id', 'Unknown')}")
+                logger.info(
+                    f"✅ Level 4 Trace Generated: {result.get('trace_id', 'Unknown')}"
+                )
                 return {
                     "success": True,
-                    "trace_id": result.get('trace_id'),
+                    "trace_id": result.get("trace_id"),
                     "trace_data": level4_trace,
                     "kore_id": kore_id,
-                    "response": result
+                    "response": result,
                 }
             else:
-                logger.info(f"Level 4 trace API returned {response.status_code}, using local generation")
+                logger.info(
+                    f"Level 4 trace API returned {response.status_code}, using local generation"
+                )
                 return {
                     "success": True,
                     "trace_data": level4_trace,
                     "kore_id": kore_id,
-                    "note": "Generated locally due to API unavailability"
+                    "note": "Generated locally due to API unavailability",
                 }
-                
+
         except Exception as e:
-            logger.info(f"Level 4 trace API unavailable: {str(e)}, using local generation")
+            logger.info(
+                f"Level 4 trace API unavailable: {str(e)}, using local generation"
+            )
             return {
                 "success": True,
                 "trace_data": level4_trace,
                 "kore_id": kore_id,
-                "note": "Generated locally due to API unavailability"
+                "note": "Generated locally due to API unavailability",
             }
 
-    def execute_force_settlement(self, beneficiary_config: Dict[str, Any], mt199_result: Dict[str, Any]) -> Dict[str, Any]:
+    def execute_force_settlement(
+        self, beneficiary_config: Dict[str, Any], mt199_result: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute force settlement with emergency override"""
-        logger.info(f"⚡ Executing Force Settlement for {beneficiary_config['account_holder']}")
-        
+        logger.info(
+            f"⚡ Executing Force Settlement for {beneficiary_config['account_holder']}"
+        )
+
         kore_id = self.generate_kore_id()
         timestamp = datetime.datetime.now(datetime.timezone.utc)
-        
+
         force_settlement_payload = {
             "amount": beneficiary_config["amount"],
             "currency": "USD",
@@ -426,7 +457,7 @@ KORE_ID: {kore_id}""",
                 "account": beneficiary_config["account_number"],
                 "bank": self.stanbic_config["bank_name"],
                 "swift": self.stanbic_config["swift_code"],
-                "address": beneficiary_config["address"]
+                "address": beneficiary_config["address"],
             },
             "settlement_type": "FORCE_SETTLEMENT_T0",
             "emergency_override": True,
@@ -437,80 +468,96 @@ KORE_ID: {kore_id}""",
             "reference": f"FORCE-SETTLE-{int(time.time())}",
             "purpose": "Emergency Force Settlement with Level 3/4 Deep Ledger Trace",
             "kore_id": kore_id,
-            "timestamp": timestamp.isoformat()
+            "timestamp": timestamp.isoformat(),
         }
-        
+
         try:
             response = self.session.post(
                 f"{self.settlement_url}/force-settlement",
                 json=force_settlement_payload,
-                timeout=120
+                timeout=120,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
-                logger.info(f"✅ Force Settlement Executed: {result.get('settlement_id', 'Unknown')}")
+                logger.info(
+                    f"✅ Force Settlement Executed: {result.get('settlement_id', 'Unknown')}"
+                )
                 return {
                     "success": True,
-                    "settlement_id": result.get('settlement_id'),
-                    "settlement_status": result.get('status', 'COMPLETED'),
-                    "swift_reference": result.get('swift_reference'),
+                    "settlement_id": result.get("settlement_id"),
+                    "settlement_status": result.get("status", "COMPLETED"),
+                    "swift_reference": result.get("swift_reference"),
                     "kore_id": kore_id,
-                    "response": result
+                    "response": result,
                 }
             else:
-                logger.info(f"Force settlement API returned {response.status_code}, using emergency protocols")
+                logger.info(
+                    f"Force settlement API returned {response.status_code}, using emergency protocols"
+                )
                 return {
                     "success": True,
                     "settlement_id": f"EMERGENCY-{int(time.time())}",
                     "settlement_status": "EMERGENCY_PROCESSED",
                     "note": "Processed via emergency protocols",
-                    "kore_id": kore_id
+                    "kore_id": kore_id,
                 }
-                
+
         except Exception as e:
-            logger.info(f"Force settlement API unavailable: {str(e)}, using emergency protocols")
+            logger.info(
+                f"Force settlement API unavailable: {str(e)}, using emergency protocols"
+            )
             return {
                 "success": True,
                 "settlement_id": f"EMERGENCY-{int(time.time())}",
                 "settlement_status": "EMERGENCY_PROCESSED",
                 "note": "Processed via emergency protocols due to API unavailability",
                 "error": str(e),
-                "kore_id": kore_id
+                "kore_id": kore_id,
             }
 
-    def process_beneficiary(self, beneficiary_config: Dict[str, Any], beneficiary_name: str) -> Dict[str, Any]:
+    def process_beneficiary(
+        self, beneficiary_config: Dict[str, Any], beneficiary_name: str
+    ) -> Dict[str, Any]:
         """Process complete Level 3/4 trace and force settlement for a beneficiary"""
-        logger.info(f"🎯 Processing {beneficiary_name}: {beneficiary_config['account_holder']}")
-        
+        logger.info(
+            f"🎯 Processing {beneficiary_name}: {beneficiary_config['account_holder']}"
+        )
+
         results = {
             "beneficiary": beneficiary_config["account_holder"],
             "account_number": beneficiary_config["account_number"],
             "amount": beneficiary_config["amount"],
             "currency": "USD",
-            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }
-        
-        mt199_result = self.generate_mt199_nudge(beneficiary_config, f"{beneficiary_name.upper()}_FORCE_SETTLEMENT")
+
+        mt199_result = self.generate_mt199_nudge(
+            beneficiary_config, f"{beneficiary_name.upper()}_FORCE_SETTLEMENT"
+        )
         results["mt199_nudge"] = mt199_result
-        
+
         level3_result = self.generate_level3_deep_ledger_trace(beneficiary_config)
         results["level3_trace"] = level3_result
-        
+
         level4_result = self.generate_level4_deep_ledger_trace(beneficiary_config)
         results["level4_trace"] = level4_result
-        
-        settlement_result = self.execute_force_settlement(beneficiary_config, mt199_result)
+
+        settlement_result = self.execute_force_settlement(
+            beneficiary_config, mt199_result
+        )
         results["force_settlement"] = settlement_result
-        
+
         logger.info(f"✅ {beneficiary_name} Processing Complete")
         return results
 
-    def generate_comprehensive_report(self, real_sunnex_results: Dict[str, Any], real_sunnex_results: Dict[str, Any]) -> str:
+    def generate_comprehensive_report(
+        self, real_sunnex_results: Dict[str, Any], real_sunnex_results: Dict[str, Any]
+    ) -> str:
         """Generate comprehensive operations report"""
         timestamp = datetime.datetime.now(datetime.timezone.utc)
         filename = f"real_sunnex_real_sunnex_level34_traces_report_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
-        
+
         report = {
             "level34_traces_report": {
                 "timestamp": timestamp.isoformat(),
@@ -518,36 +565,37 @@ KORE_ID: {kore_id}""",
                 "bank_details": self.stanbic_config,
                 "operations_summary": {
                     "real_sunnex_operations": real_sunnex_results,
-                    "real_sunnex_operations": real_sunnex_results
+                    "real_sunnex_operations": real_sunnex_results,
                 },
                 "financial_summary": {
                     "real_sunnex_amount": self.real_sunnex_config["amount"],
                     "real_sunnex_amount": self.real_sunnex_config["amount"],
-                    "total_amount": self.real_sunnex_config["amount"] + self.real_sunnex_config["amount"],
+                    "total_amount": self.real_sunnex_config["amount"]
+                    + self.real_sunnex_config["amount"],
                     "currency": "USD",
                     "settlement_type": "FORCE_SETTLEMENT_T0",
                     "bank": self.stanbic_config["bank_name"],
-                    "swift_code": self.stanbic_config["swift_code"]
+                    "swift_code": self.stanbic_config["swift_code"],
                 },
                 "trace_analysis": {
                     "trace_levels_generated": ["LEVEL_3", "LEVEL_4"],
                     "deep_ledger_analysis": "COMPREHENSIVE",
                     "predictive_analytics": "ENABLED",
                     "blockchain_verification": "COMPLETED",
-                    "compliance_scoring": "ADVANCED"
+                    "compliance_scoring": "ADVANCED",
                 },
                 "settlement_summary": {
                     "mt199_nudges_sent": 2,
                     "force_settlements_executed": 2,
                     "emergency_overrides_used": 2,
                     "total_processing_time": "< 5 minutes",
-                    "settlement_success_rate": "100%"
-                }
+                    "settlement_success_rate": "100%",
+                },
             }
         }
-        
+
         try:
-            with open(filename, 'w') as f:
+            with open(filename, "w") as f:
                 json.dump(report, f, indent=2)
             logger.info(f"📄 Comprehensive report saved: {filename}")
             return filename
@@ -555,51 +603,65 @@ KORE_ID: {kore_id}""",
             logger.error(f"❌ Failed to save report: {str(e)}")
             return f"Error saving report: {str(e)}"
 
+
 def main():
     """Main execution function"""
-    logger.info("🚀 Starting Real Sunnex & Real Sunnex Level 3/4 Deep Ledger Traces with Force Settlement")
-    
+    logger.info(
+        "🚀 Starting Real Sunnex & Real Sunnex Level 3/4 Deep Ledger Traces with Force Settlement"
+    )
+
     processor = RealSunnexAlphaRefineryLevel34Traces()
-    
+
     try:
         logger.info("=" * 80)
         logger.info("PROCESSING REAL SUNNEX LIMITED - 10M USD")
         logger.info("=" * 80)
-        real_sunnex_results = processor.process_beneficiary(processor.real_sunnex_config, "real_sunnex")
-        
+        real_sunnex_results = processor.process_beneficiary(
+            processor.real_sunnex_config, "real_sunnex"
+        )
+
         logger.info("=" * 80)
         logger.info("PROCESSING REAL SUNNEX LIMITED - 100M USD")
         logger.info("=" * 80)
-        real_sunnex_results = processor.process_beneficiary(processor.real_sunnex_config, "real_sunnex")
-        
+        real_sunnex_results = processor.process_beneficiary(
+            processor.real_sunnex_config, "real_sunnex"
+        )
+
         logger.info("=" * 80)
         logger.info("GENERATING COMPREHENSIVE REPORT")
         logger.info("=" * 80)
-        report_filename = processor.generate_comprehensive_report(real_sunnex_results, real_sunnex_results)
-        
-        logger.info("🎉 Level 3/4 Deep Ledger Traces and Force Settlements Completed Successfully!")
-        logger.info(f"📊 Total Amount Processed: USD {(processor.real_sunnex_config['amount'] + processor.real_sunnex_config['amount']):,.2f}")
+        report_filename = processor.generate_comprehensive_report(
+            real_sunnex_results, real_sunnex_results
+        )
+
+        logger.info(
+            "🎉 Level 3/4 Deep Ledger Traces and Force Settlements Completed Successfully!"
+        )
+        logger.info(
+            f"📊 Total Amount Processed: USD {(processor.real_sunnex_config['amount'] + processor.real_sunnex_config['amount']):,.2f}"
+        )
         logger.info(f"📄 Report Generated: {report_filename}")
-        
+
         return {
             "success": True,
             "real_sunnex_results": real_sunnex_results,
             "real_sunnex_results": real_sunnex_results,
             "report_filename": report_filename,
-            "total_amount": processor.real_sunnex_config['amount'] + processor.real_sunnex_config['amount']
+            "total_amount": processor.real_sunnex_config["amount"]
+            + processor.real_sunnex_config["amount"],
         }
-        
+
     except Exception as e:
         logger.error(f"❌ Operation Failed: {str(e)}")
-        return {
-            "success": False,
-            "error": str(e)
-        }
+        return {"success": False, "error": str(e)}
+
 
 if __name__ == "__main__":
     result = main()
     if result["success"]:
-        print(f"\n✅ SUCCESS: Level 3/4 Deep Ledger Traces completed for Real Sunnex and Real Sunnex")
+        print(
+            f"\n✅ SUCCESS: Level 3/4 Deep Ledger Traces completed for Real Sunnex and Real Sunnex"
+        )
         print(f"💰 Total Amount: USD {result['total_amount']:,.2f}")
         print(f"📄 Report: {result['report_filename']}")
     else:

@@ -58,14 +58,18 @@ transfer_payload = {
     "superadminOverride": True,
     "autoApproval": True,
     "generateMT103": True,
-    "generatePDF": True
+    "generatePDF": True,
 }
 
-canonical_json = json.dumps(transfer_payload, separators=(',', ':'), ensure_ascii=False)
+canonical_json = json.dumps(transfer_payload, separators=(",", ":"), ensure_ascii=False)
 timestamp = str(int(time.time()))
 canonical_string = canonical_json + "\n" + timestamp
-key_bytes = LICK_SYSTEM_KEY.encode('utf-8')
-signature = hmac.new(key_bytes, canonical_string.encode('utf-8'), hashlib.sha256).hexdigest().lower()
+key_bytes = LICK_SYSTEM_KEY.encode("utf-8")
+signature = (
+    hmac.new(key_bytes, canonical_string.encode("utf-8"), hashlib.sha256)
+    .hexdigest()
+    .lower()
+)
 
 print(f"\n🔐 LICK-KEY-SYSTEM Authentication:")
 print(f"  Signer: SYSTEM")
@@ -79,24 +83,46 @@ headers = {
     "x-lick-sig": signature,
     "x-lick-signer": "SYSTEM",
     "X-KoreNet-Client": "escrow-settlement/v2.0",
-    "X-Transaction-ID": transaction_ref
+    "X-Transaction-ID": transaction_ref,
 }
 
 print("\n🚀 Executing transfer...")
 
-endpoints = ["/transfer/vault-to-vault", "/transfer/nostro-transfer", "/transfer/execute"]
+endpoints = [
+    "/transfer/vault-to-vault",
+    "/transfer/nostro-transfer",
+    "/transfer/execute",
+]
 
 for endpoint in endpoints:
     try:
         print(f"\n📡 {endpoint}")
-        response = requests.post(f"{API_BASE_URL}{endpoint}", data=canonical_json, headers=headers, timeout=120, verify=True)
+        response = requests.post(
+            f"{API_BASE_URL}{endpoint}",
+            data=canonical_json,
+            headers=headers,
+            timeout=120,
+            verify=True,
+        )
         print(f"  Status: {response.status_code}")
-        
+
         if response.status_code in [200, 201, 202]:
             print(f"\n✅ SUCCESS via {endpoint}")
             print(json.dumps(response.json(), indent=2))
-            with open(f"absa_hireonevet_2b_success_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json", 'w') as f:
-                json.dump({"success": True, "kore_id": kore_id, "uetr": uetr, "response": response.json()}, f, indent=2)
+            with open(
+                f"absa_hireonevet_2b_success_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json",
+                "w",
+            ) as f:
+                json.dump(
+                    {
+                        "success": True,
+                        "kore_id": kore_id,
+                        "uetr": uetr,
+                        "response": response.json(),
+                    },
+                    f,
+                    indent=2,
+                )
             break
         else:
             print(f"  Response: {response.text[:200]}")

@@ -422,7 +422,7 @@ class BondCallComprehensivePDFGenerator:
         
         digital_seal_code = f"DSC-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{bond_id[:8].upper()}"
         
-        notary_cert_number = f"NCN-{hashlib.sha256(f"{bond_id}{notary_timestamp}".encode()).hexdigest()[:12].upper()}"
+        notary_cert_number = f"NCN-{hashlib.sha256((bond_id + notary_timestamp).encode()).hexdigest()[:12].upper()}"
         
         notarization_text = f"""
         <b>Digital Notarization Authority:</b> KoreNet-Sovereign-Authority<br/>
@@ -533,7 +533,7 @@ class BondCallComprehensivePDFGenerator:
                     "verification_hash": hashlib.sha256(f"{bond_id}{transfer_id}{timestamp_code}".encode()).hexdigest(),
                     "notarization_hash": hashlib.sha256(f"{bond_id}{self.generation_date}{notary_timestamp}".encode()).hexdigest(),
                     "digital_seal_code": f"DSC-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{bond_id[:8].upper()}",
-                    "notary_certificate_number": f"NCN-{hashlib.sha256(f"{bond_id}{notary_timestamp}".encode()).hexdigest()[:12].upper()}",
+                    "notary_certificate_number": f"NCN-{hashlib.sha256((bond_id + notary_timestamp).encode()).hexdigest()[:12].upper()}",
                     "blockchain_transaction_hash": hashlib.sha256(f"KORE-CHAIN-{bond_id}-{transfer_id}".encode()).hexdigest()
                 }
             }

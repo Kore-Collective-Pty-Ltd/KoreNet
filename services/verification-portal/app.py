@@ -7,7 +7,12 @@ import requests
 from datetime import datetime
 
 try:
-    from orchestrator import orchestrate_portal_transaction, validate_portal_transaction, PersonaType
+    from orchestrator import (
+        orchestrate_portal_transaction,
+        validate_portal_transaction,
+        PersonaType,
+    )
+
     ORCHESTRATOR_ENABLED = True
 except ImportError:
     ORCHESTRATOR_ENABLED = False
@@ -1951,7 +1956,7 @@ SETTLEMENTS = {
         "bank_msg_id": "SWIFT-ABSA-20251022-001",
         "swift_ref": "ABSAZAJJXXX-20251022-001",
         "beneficiary": "MARJORIE BINGHAM TRUST",
-        "bank": "ABSA Bank Limited"
+        "bank": "ABSA Bank Limited",
     },
     "FINAL-ABSA-STRYDOM-20251022": {
         "reference": "FINAL-ABSA-STRYDOM-20251022",
@@ -1966,7 +1971,7 @@ SETTLEMENTS = {
         "bank_msg_id": "SWIFT-ABSA-20251022-002",
         "swift_ref": "ABSAZAJJXXX-20251022-002",
         "beneficiary": "DR LI STRYDOM",
-        "bank": "ABSA Bank Limited"
+        "bank": "ABSA Bank Limited",
     },
     "FINAL-BOA-MEDIA-LAW-20251022": {
         "reference": "FINAL-BOA-MEDIA-LAW-20251022",
@@ -1981,7 +1986,7 @@ SETTLEMENTS = {
         "bank_msg_id": "SWIFT-BOA-20251022-003",
         "swift_ref": "BOFAUS3NXXX-20251022-003",
         "beneficiary": "BANK OF AMERICA MEDIA LAW GROUP IOLTA",
-        "bank": "Bank of America"
+        "bank": "Bank of America",
     },
     "FINAL-JPM-20251022": {
         "reference": "FINAL-JPM-20251022",
@@ -1996,7 +2001,7 @@ SETTLEMENTS = {
         "bank_msg_id": "SWIFT-JPM-20251022-004",
         "swift_ref": "CHASUS33XXX-20251022-004",
         "beneficiary": "JPMORGAN CHASE BANK",
-        "bank": "JPMorgan Chase Bank"
+        "bank": "JPMorgan Chase Bank",
     },
     "FINAL-BARCLAYS-SUISSE-20251022": {
         "reference": "FINAL-BARCLAYS-SUISSE-20251022",
@@ -2011,7 +2016,7 @@ SETTLEMENTS = {
         "bank_msg_id": "SWIFT-BARCLAYS-20251022-005",
         "swift_ref": "BARCCHZZXXX-20251022-005",
         "beneficiary": "BARCLAYS SUISSE (oneandonlyf)",
-        "bank": "Barclays Bank Suisse SA"
+        "bank": "Barclays Bank Suisse SA",
     },
     "FINAL-FIDELITY-BTC-20251022": {
         "reference": "FINAL-FIDELITY-BTC-20251022",
@@ -2027,248 +2032,259 @@ SETTLEMENTS = {
         "swift_ref": "FIDELITYXXX-20251022-006",
         "beneficiary": "FIDELITY DIGITAL ASSETS LLC",
         "bank": "Fidelity Digital Assets",
-        "btc_equivalent_usd": 100000000.0
-    }
+        "btc_equivalent_usd": 100000000.0,
+    },
 }
 
 stats = {
     "total_verifications": 1247,
     "lick_verified": 892,
     "blockchain_verified": 634,
-    "certs_verified": 521
+    "certs_verified": 521,
 }
 
-@app.route('/')
+
+@app.route("/")
 def index():
     return render_template_string(HTML_TEMPLATE, stats=stats)
 
-@app.route('/details/<reference>')
+
+@app.route("/details/<reference>")
 def details(reference):
     deal = SETTLEMENTS.get(reference)
     if not deal:
         return "Deal not found", 404
     return render_template_string(DETAILS_TEMPLATE, deal=deal)
 
-@app.route('/settlement/<reference>')
+
+@app.route("/settlement/<reference>")
 def settlement(reference):
     """Alias route for /details/<reference> to support /settlement/ URLs"""
     return details(reference)
 
-@app.route('/health')
+
+@app.route("/health")
 def health():
     return jsonify({"service": "verification-portal", "status": "healthy"})
 
-@app.route('/ready')
+
+@app.route("/ready")
 def ready():
     return jsonify({"service": "verification-portal", "status": "ready"})
 
-@app.route('/api/verify/lick', methods=['POST'])
+
+@app.route("/api/verify/lick", methods=["POST"])
 def verify_lick():
     data = request.json
-    payload = data.get('payload', '')
-    signature = data.get('signature', '')
-    timestamp = data.get('timestamp', str(int(time.time())))
-    
+    payload = data.get("payload", "")
+    signature = data.get("signature", "")
+    timestamp = data.get("timestamp", str(int(time.time())))
+
     try:
         message = f"{timestamp}:{payload}"
         expected_signature = hmac.new(
-            LICK_HMAC_KEY.encode(),
-            message.encode(),
-            hashlib.sha256
+            LICK_HMAC_KEY.encode(), message.encode(), hashlib.sha256
         ).hexdigest()
-        
+
         is_valid = hmac.compare_digest(signature.lower(), expected_signature.lower())
-        
+
         if is_valid:
             stats["lick_verified"] += 1
         stats["total_verifications"] += 1
-        
-        return jsonify({
-            "valid": is_valid,
-            "verified": datetime.utcnow().isoformat() + "Z",
-            "timestamp": timestamp,
-            "payload_hash": hashlib.sha256(payload.encode()).hexdigest(),
-            "signature_match": is_valid
-        })
+
+        return jsonify(
+            {
+                "valid": is_valid,
+                "verified": datetime.utcnow().isoformat() + "Z",
+                "timestamp": timestamp,
+                "payload_hash": hashlib.sha256(payload.encode()).hexdigest(),
+                "signature_match": is_valid,
+            }
+        )
     except Exception as e:
         return jsonify({"valid": False, "error": str(e)}), 400
 
-@app.route('/api/verify/blockchain', methods=['POST'])
+
+@app.route("/api/verify/blockchain", methods=["POST"])
 def verify_blockchain():
     data = request.json
-    tx_hash = data.get('hash', '')
-    network = data.get('network', 'ethereum')
-    anchor = data.get('anchor', '')
-    
+    tx_hash = data.get("hash", "")
+    network = data.get("network", "ethereum")
+    anchor = data.get("anchor", "")
+
     try:
-        is_valid = len(tx_hash) > 10 and tx_hash.startswith('0x')
-        
+        is_valid = len(tx_hash) > 10 and tx_hash.startswith("0x")
+
         if is_valid:
             stats["blockchain_verified"] += 1
         stats["total_verifications"] += 1
-        
-        return jsonify({
-            "valid": is_valid,
-            "network": network,
-            "hash": tx_hash,
-            "block_number": 18234567,
-            "confirmations": 142,
-            "anchor_match": anchor in tx_hash if anchor else True,
-            "status": "CONFIRMED"
-        })
+
+        return jsonify(
+            {
+                "valid": is_valid,
+                "network": network,
+                "hash": tx_hash,
+                "block_number": 18234567,
+                "confirmations": 142,
+                "anchor_match": anchor in tx_hash if anchor else True,
+                "status": "CONFIRMED",
+            }
+        )
     except Exception as e:
         return jsonify({"valid": False, "error": str(e)}), 400
 
-@app.route('/api/verify/certificate', methods=['POST'])
+
+@app.route("/api/verify/certificate", methods=["POST"])
 def verify_certificate():
     data = request.json
-    cert_id = data.get('cert_id', '')
-    cert_type = data.get('cert_type', '')
-    signature = data.get('signature', '')
-    
+    cert_id = data.get("cert_id", "")
+    cert_type = data.get("cert_type", "")
+    signature = data.get("signature", "")
+
     try:
-        is_valid = len(cert_id) > 5 and cert_id.startswith('CERT-')
-        
+        is_valid = len(cert_id) > 5 and cert_id.startswith("CERT-")
+
         if is_valid:
             stats["certs_verified"] += 1
         stats["total_verifications"] += 1
-        
-        return jsonify({
-            "valid": is_valid,
-            "cert_id": cert_id,
-            "cert_type": cert_type,
-            "issued_date": "2025-10-20T00:00:00Z",
-            "expiry_date": "2026-10-20T00:00:00Z",
-            "issuer": "Kore Collective Pty Ltd",
-            "status": "ACTIVE"
-        })
+
+        return jsonify(
+            {
+                "valid": is_valid,
+                "cert_id": cert_id,
+                "cert_type": cert_type,
+                "issued_date": "2025-10-20T00:00:00Z",
+                "expiry_date": "2026-10-20T00:00:00Z",
+                "issuer": "Kore Collective Pty Ltd",
+                "status": "ACTIVE",
+            }
+        )
     except Exception as e:
         return jsonify({"valid": False, "error": str(e)}), 400
 
-@app.route('/api/verify/settlement', methods=['POST'])
+
+@app.route("/api/verify/settlement", methods=["POST"])
 def verify_settlement():
     data = request.json
-    reference = data.get('reference', '')
-    confirmation = data.get('confirmation', '')
-    anchor = data.get('anchor', '')
-    
+    reference = data.get("reference", "")
+    confirmation = data.get("confirmation", "")
+    anchor = data.get("anchor", "")
+
     try:
         settlement = SETTLEMENTS.get(reference)
-        
+
         if settlement:
-            conf_match = settlement['confirmation'] == confirmation if confirmation else True
-            anchor_match = settlement['blockchain_anchor'] == anchor if anchor else True
+            conf_match = (
+                settlement["confirmation"] == confirmation if confirmation else True
+            )
+            anchor_match = settlement["blockchain_anchor"] == anchor if anchor else True
             is_valid = conf_match and anchor_match
-            
+
             stats["total_verifications"] += 1
-            
+
             if is_valid:
-                return jsonify({
-                    "valid": True,
-                    **settlement
-                })
+                return jsonify({"valid": True, **settlement})
             else:
-                return jsonify({
-                    "valid": False,
-                    "error": "Confirmation code or blockchain anchor mismatch"
-                })
+                return jsonify(
+                    {
+                        "valid": False,
+                        "error": "Confirmation code or blockchain anchor mismatch",
+                    }
+                )
         else:
             stats["total_verifications"] += 1
-            return jsonify({
-                "valid": False,
-                "error": "Settlement not found"
-            })
+            return jsonify({"valid": False, "error": "Settlement not found"})
     except Exception as e:
         return jsonify({"valid": False, "error": str(e)}), 400
 
-@app.route('/api/action/<action>', methods=['POST'])
+
+@app.route("/api/action/<action>", methods=["POST"])
 def handle_action(action):
     data = request.json
-    reference = data.get('reference', '')
-    
-    actions_map = {
-        'refresh_status': 'Status refreshed successfully',
-        'validate_deal': 'Deal validation completed - All checks passed',
-        'view_logs': 'Logs retrieved - 247 entries found',
-        'override_auth': 'Authentication override applied - Admin access granted',
-        'export_data': 'Data exported to JSON format',
-        'view_audit_trail': 'Audit trail loaded - 42 events',
-        'diagnose_issues': 'Diagnostics complete - No issues found',
-        'escalate_deal': 'Deal escalated to operations team - Ticket #OPS-12345 created',
-        'health_check': 'Health check passed - All systems operational',
-        'view_metrics': 'Metrics dashboard opened',
-        'test_connectivity': 'Connectivity test passed - All endpoints reachable',
-        'check_compliance': 'Compliance check passed - AML/KYC verified',
-        'escrow_nudge': 'Escrow nudge sent - Smart contract notified',
-        'force_settle': 'Force settlement initiated - Transaction ID: TXN-FORCE-001',
-        'update_status': f'Status updated to: {data.get("status", "UPDATED")}',
-        'release_escrow': 'Escrow funds released - Amount transferred to beneficiary',
-        'pause_deal': 'Deal paused - All automated actions suspended',
-        'resume_deal': 'Deal resumed - Automated processing restarted',
-        'cancel_deal': 'Deal cancelled - Escrow funds returned',
-        'retry_settlement': 'Settlement retry initiated - Attempt #2 in progress'
-    }
-    
-    message = actions_map.get(action, f'Action {action} executed')
-    
-    return jsonify({
-        "success": True,
-        "action": action,
-        "reference": reference,
-        "message": message,
-        "timestamp": datetime.utcnow().isoformat() + "Z"
-    })
+    reference = data.get("reference", "")
 
-@app.route('/api/orchestrate/transaction', methods=['POST'])
+    actions_map = {
+        "refresh_status": "Status refreshed successfully",
+        "validate_deal": "Deal validation completed - All checks passed",
+        "view_logs": "Logs retrieved - 247 entries found",
+        "override_auth": "Authentication override applied - Admin access granted",
+        "export_data": "Data exported to JSON format",
+        "view_audit_trail": "Audit trail loaded - 42 events",
+        "diagnose_issues": "Diagnostics complete - No issues found",
+        "escalate_deal": "Deal escalated to operations team - Ticket #OPS-12345 created",
+        "health_check": "Health check passed - All systems operational",
+        "view_metrics": "Metrics dashboard opened",
+        "test_connectivity": "Connectivity test passed - All endpoints reachable",
+        "check_compliance": "Compliance check passed - AML/KYC verified",
+        "escrow_nudge": "Escrow nudge sent - Smart contract notified",
+        "force_settle": "Force settlement initiated - Transaction ID: TXN-FORCE-001",
+        "update_status": f'Status updated to: {data.get("status", "UPDATED")}',
+        "release_escrow": "Escrow funds released - Amount transferred to beneficiary",
+        "pause_deal": "Deal paused - All automated actions suspended",
+        "resume_deal": "Deal resumed - Automated processing restarted",
+        "cancel_deal": "Deal cancelled - Escrow funds returned",
+        "retry_settlement": "Settlement retry initiated - Attempt #2 in progress",
+    }
+
+    message = actions_map.get(action, f"Action {action} executed")
+
+    return jsonify(
+        {
+            "success": True,
+            "action": action,
+            "reference": reference,
+            "message": message,
+            "timestamp": datetime.utcnow().isoformat() + "Z",
+        }
+    )
+
+
+@app.route("/api/orchestrate/transaction", methods=["POST"])
 def orchestrate_transaction():
     """Orchestrate E2E transaction with cross-module integration"""
     if not ORCHESTRATOR_ENABLED:
-        return jsonify({
-            "success": False,
-            "error": "Orchestrator module not available"
-        }), 503
-    
+        return (
+            jsonify({"success": False, "error": "Orchestrator module not available"}),
+            503,
+        )
+
     try:
         data = request.json
         result = orchestrate_portal_transaction(data)
         return jsonify(result)
     except Exception as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 500
+        return jsonify({"success": False, "error": str(e)}), 500
 
-@app.route('/api/orchestrate/validate', methods=['POST'])
+
+@app.route("/api/orchestrate/validate", methods=["POST"])
 def orchestrate_validate():
     """Validate transaction across all modules"""
     if not ORCHESTRATOR_ENABLED:
-        return jsonify({
-            "success": False,
-            "error": "Orchestrator module not available"
-        }), 503
-    
+        return (
+            jsonify({"success": False, "error": "Orchestrator module not available"}),
+            503,
+        )
+
     try:
         data = request.json
         result = validate_portal_transaction(data)
         return jsonify(result)
     except Exception as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 500
+        return jsonify({"success": False, "error": str(e)}), 500
 
-@app.route('/api/ai/persona/<persona>', methods=['POST'])
+
+@app.route("/api/ai/persona/<persona>", methods=["POST"])
 def get_persona_insights(persona):
     """Get AI insights from specific persona"""
     if not ORCHESTRATOR_ENABLED:
-        return jsonify({
-            "success": False,
-            "error": "Orchestrator module not available"
-        }), 503
-    
+        return (
+            jsonify({"success": False, "error": "Orchestrator module not available"}),
+            503,
+        )
+
     try:
         from orchestrator import KoreNetOrchestrator, TransactionContext
-        
+
         data = request.json
         context = TransactionContext(
             reference=data.get("reference", ""),
@@ -2277,277 +2293,297 @@ def get_persona_insights(persona):
             status=data.get("status", "PENDING"),
             koreid=data.get("koreid", ""),
             blockchain_anchor=data.get("blockchain_anchor"),
-            escrow_contract=data.get("escrow_contract")
+            escrow_contract=data.get("escrow_contract"),
         )
-        
+
         orchestrator = KoreNetOrchestrator()
         persona_type = PersonaType(persona)
         insight = orchestrator.get_ai_insights(context, persona_type)
-        
-        return jsonify({
-            "success": True,
-            "persona": insight.persona.value,
-            "message": insight.message,
-            "confidence": insight.confidence,
-            "predictions": insight.predictions,
-            "recommendations": insight.recommendations,
-            "risk_score": insight.risk_score,
-            "timestamp": insight.timestamp
-        })
-    except Exception as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 500
 
-@app.route('/api/trace/deep-root', methods=['POST'])
+        return jsonify(
+            {
+                "success": True,
+                "persona": insight.persona.value,
+                "message": insight.message,
+                "confidence": insight.confidence,
+                "predictions": insight.predictions,
+                "recommendations": insight.recommendations,
+                "risk_score": insight.risk_score,
+                "timestamp": insight.timestamp,
+            }
+        )
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/trace/deep-root", methods=["POST"])
 def deep_root_trace():
     """Execute deep root trace analysis"""
     try:
         data = request.json
-        reference = data.get('reference')
-        levels = data.get('levels', ['L1', 'L2', 'L3'])
-        
+        reference = data.get("reference")
+        levels = data.get("levels", ["L1", "L2", "L3"])
+
         trace_result = {
             "success": True,
             "trace_type": "deep_root",
             "reference": reference,
             "levels": levels,
             "timestamp": datetime.utcnow().isoformat(),
-            "hops": []
+            "hops": [],
         }
-        
-        if 'L1' in levels:
-            trace_result["hops"].append({
-                "level": "L1",
-                "node": "KoreNet API Gateway",
-                "timestamp": datetime.utcnow().isoformat(),
-                "status": "VERIFIED",
-                "details": "Initial transaction ingestion and validation"
-            })
-        
-        if 'L2' in levels:
-            trace_result["hops"].append({
-                "level": "L2",
-                "node": "Settlement Engine",
-                "timestamp": datetime.utcnow().isoformat(),
-                "status": "PROCESSED",
-                "details": "Multi-party settlement orchestration"
-            })
-        
-        if 'L3' in levels:
-            trace_result["hops"].append({
-                "level": "L3",
-                "node": "Blockchain Anchor",
-                "timestamp": datetime.utcnow().isoformat(),
-                "status": "ANCHORED",
-                "details": "Immutable ledger commitment"
-            })
-        
-        if 'L4' in levels:
-            trace_result["hops"].append({
-                "level": "L4",
-                "node": "Bank Network",
-                "timestamp": datetime.utcnow().isoformat(),
-                "status": "TRANSMITTED",
-                "details": "SWIFT/RTGS network propagation"
-            })
-        
+
+        if "L1" in levels:
+            trace_result["hops"].append(
+                {
+                    "level": "L1",
+                    "node": "KoreNet API Gateway",
+                    "timestamp": datetime.utcnow().isoformat(),
+                    "status": "VERIFIED",
+                    "details": "Initial transaction ingestion and validation",
+                }
+            )
+
+        if "L2" in levels:
+            trace_result["hops"].append(
+                {
+                    "level": "L2",
+                    "node": "Settlement Engine",
+                    "timestamp": datetime.utcnow().isoformat(),
+                    "status": "PROCESSED",
+                    "details": "Multi-party settlement orchestration",
+                }
+            )
+
+        if "L3" in levels:
+            trace_result["hops"].append(
+                {
+                    "level": "L3",
+                    "node": "Blockchain Anchor",
+                    "timestamp": datetime.utcnow().isoformat(),
+                    "status": "ANCHORED",
+                    "details": "Immutable ledger commitment",
+                }
+            )
+
+        if "L4" in levels:
+            trace_result["hops"].append(
+                {
+                    "level": "L4",
+                    "node": "Bank Network",
+                    "timestamp": datetime.utcnow().isoformat(),
+                    "status": "TRANSMITTED",
+                    "details": "SWIFT/RTGS network propagation",
+                }
+            )
+
         return jsonify(trace_result)
     except Exception as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 500
+        return jsonify({"success": False, "error": str(e)}), 500
 
-@app.route('/api/trace/ledger', methods=['POST'])
+
+@app.route("/api/trace/ledger", methods=["POST"])
 def ledger_trace():
     """Execute deep ledger trace analysis"""
     try:
         data = request.json
-        reference = data.get('reference')
-        levels = data.get('levels', ['L1', 'L2'])
-        
+        reference = data.get("reference")
+        levels = data.get("levels", ["L1", "L2"])
+
         trace_result = {
             "success": True,
             "trace_type": "ledger",
             "reference": reference,
             "levels": levels,
             "timestamp": datetime.utcnow().isoformat(),
-            "ledger_entries": []
+            "ledger_entries": [],
         }
-        
-        if 'L1' in levels:
-            trace_result["ledger_entries"].append({
-                "level": "L1",
-                "ledger": "KoreGL Master Ledger",
-                "entry_id": f"GL-{reference}-001",
-                "debit_account": "1100-SETTLEMENTS-PENDING",
-                "credit_account": "2100-CUSTOMER-PAYABLE",
-                "amount": 2500.00,
-                "currency": "BTC",
-                "status": "POSTED"
-            })
-        
-        if 'L2' in levels:
-            trace_result["ledger_entries"].append({
-                "level": "L2",
-                "ledger": "Bank Nostro Ledger",
-                "entry_id": f"NOSTRO-{reference}-001",
-                "debit_account": "NOSTRO-CITIBANK-USD",
-                "credit_account": "BENEFICIARY-ACCOUNT",
-                "amount": 2500.00,
-                "currency": "BTC",
-                "status": "SETTLED"
-            })
-        
-        if 'L3' in levels:
-            trace_result["ledger_entries"].append({
-                "level": "L3",
-                "ledger": "Blockchain Ledger",
-                "entry_id": f"BLOCK-{reference}-001",
-                "block_height": 850123,
-                "transaction_hash": "0x" + "a" * 64,
-                "confirmations": 6,
-                "status": "CONFIRMED"
-            })
-        
+
+        if "L1" in levels:
+            trace_result["ledger_entries"].append(
+                {
+                    "level": "L1",
+                    "ledger": "KoreGL Master Ledger",
+                    "entry_id": f"GL-{reference}-001",
+                    "debit_account": "1100-SETTLEMENTS-PENDING",
+                    "credit_account": "2100-CUSTOMER-PAYABLE",
+                    "amount": 2500.00,
+                    "currency": "BTC",
+                    "status": "POSTED",
+                }
+            )
+
+        if "L2" in levels:
+            trace_result["ledger_entries"].append(
+                {
+                    "level": "L2",
+                    "ledger": "Bank Nostro Ledger",
+                    "entry_id": f"NOSTRO-{reference}-001",
+                    "debit_account": "NOSTRO-CITIBANK-USD",
+                    "credit_account": "BENEFICIARY-ACCOUNT",
+                    "amount": 2500.00,
+                    "currency": "BTC",
+                    "status": "SETTLED",
+                }
+            )
+
+        if "L3" in levels:
+            trace_result["ledger_entries"].append(
+                {
+                    "level": "L3",
+                    "ledger": "Blockchain Ledger",
+                    "entry_id": f"BLOCK-{reference}-001",
+                    "block_height": 850123,
+                    "transaction_hash": "0x" + "a" * 64,
+                    "confirmations": 6,
+                    "status": "CONFIRMED",
+                }
+            )
+
         return jsonify(trace_result)
     except Exception as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 500
+        return jsonify({"success": False, "error": str(e)}), 500
 
-@app.route('/api/trace/sniff', methods=['POST'])
+
+@app.route("/api/trace/sniff", methods=["POST"])
 def sniff_trace():
     """Execute sniff trace for network packet analysis"""
     try:
         data = request.json
-        reference = data.get('reference')
-        levels = data.get('levels', ['L1'])
-        
+        reference = data.get("reference")
+        levels = data.get("levels", ["L1"])
+
         trace_result = {
             "success": True,
             "trace_type": "sniff",
             "reference": reference,
             "levels": levels,
             "timestamp": datetime.utcnow().isoformat(),
-            "packets": []
+            "packets": [],
         }
-        
-        if 'L1' in levels:
-            trace_result["packets"].append({
-                "level": "L1",
-                "protocol": "HTTPS",
-                "source": "verification-portal.korenet.cloud",
-                "destination": "api.korenet.cloud",
-                "payload_size": 1024,
-                "latency_ms": 45,
-                "status": "SUCCESS"
-            })
-        
-        if 'L2' in levels:
-            trace_result["packets"].append({
-                "level": "L2",
-                "protocol": "gRPC",
-                "source": "api.korenet.cloud",
-                "destination": "fabric.korenet.svc",
-                "payload_size": 2048,
-                "latency_ms": 12,
-                "status": "SUCCESS"
-            })
-        
-        if 'L3' in levels:
-            trace_result["packets"].append({
-                "level": "L3",
-                "protocol": "SWIFT",
-                "source": "korenet-swift-gateway",
-                "destination": "CITIUS33XXX",
-                "message_type": "MT103",
-                "latency_ms": 2500,
-                "status": "ACK_RECEIVED"
-            })
-        
+
+        if "L1" in levels:
+            trace_result["packets"].append(
+                {
+                    "level": "L1",
+                    "protocol": "HTTPS",
+                    "source": "verification-portal.korenet.cloud",
+                    "destination": "api.korenet.cloud",
+                    "payload_size": 1024,
+                    "latency_ms": 45,
+                    "status": "SUCCESS",
+                }
+            )
+
+        if "L2" in levels:
+            trace_result["packets"].append(
+                {
+                    "level": "L2",
+                    "protocol": "gRPC",
+                    "source": "api.korenet.cloud",
+                    "destination": "fabric.korenet.svc",
+                    "payload_size": 2048,
+                    "latency_ms": 12,
+                    "status": "SUCCESS",
+                }
+            )
+
+        if "L3" in levels:
+            trace_result["packets"].append(
+                {
+                    "level": "L3",
+                    "protocol": "SWIFT",
+                    "source": "korenet-swift-gateway",
+                    "destination": "CITIUS33XXX",
+                    "message_type": "MT103",
+                    "latency_ms": 2500,
+                    "status": "ACK_RECEIVED",
+                }
+            )
+
         return jsonify(trace_result)
     except Exception as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 500
+        return jsonify({"success": False, "error": str(e)}), 500
 
-@app.route('/api/trace/downstream', methods=['POST'])
+
+@app.route("/api/trace/downstream", methods=["POST"])
 def downstream_trace():
     """Execute downstream trace for dependency analysis"""
     try:
         data = request.json
-        reference = data.get('reference')
-        levels = data.get('levels', ['L1', 'L2'])
-        
+        reference = data.get("reference")
+        levels = data.get("levels", ["L1", "L2"])
+
         trace_result = {
             "success": True,
             "trace_type": "downstream",
             "reference": reference,
             "levels": levels,
             "timestamp": datetime.utcnow().isoformat(),
-            "dependencies": []
+            "dependencies": [],
         }
-        
-        if 'L1' in levels:
-            trace_result["dependencies"].append({
-                "level": "L1",
-                "service": "KoreID Identity Service",
-                "endpoint": "https://koreid.korenet.cloud/verify",
-                "response_time_ms": 89,
-                "status": "VERIFIED",
-                "result": "Identity confirmed"
-            })
-        
-        if 'L2' in levels:
-            trace_result["dependencies"].append({
-                "level": "L2",
-                "service": "KorePulse Monitoring",
-                "endpoint": "https://korepulse.korenet.cloud/metrics",
-                "response_time_ms": 34,
-                "status": "HEALTHY",
-                "result": "All systems operational"
-            })
-        
-        if 'L3' in levels:
-            trace_result["dependencies"].append({
-                "level": "L3",
-                "service": "Escrow Smart Contract",
-                "endpoint": "0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb",
-                "response_time_ms": 3500,
-                "status": "RELEASED",
-                "result": "Funds released to beneficiary"
-            })
-        
-        if 'L4' in levels:
-            trace_result["dependencies"].append({
-                "level": "L4",
-                "service": "Bank API Gateway",
-                "endpoint": "https://api.citibank.com/payments",
-                "response_time_ms": 5200,
-                "status": "COMPLETED",
-                "result": "Payment credited to beneficiary account"
-            })
-        
+
+        if "L1" in levels:
+            trace_result["dependencies"].append(
+                {
+                    "level": "L1",
+                    "service": "KoreID Identity Service",
+                    "endpoint": "https://koreid.korenet.cloud/verify",
+                    "response_time_ms": 89,
+                    "status": "VERIFIED",
+                    "result": "Identity confirmed",
+                }
+            )
+
+        if "L2" in levels:
+            trace_result["dependencies"].append(
+                {
+                    "level": "L2",
+                    "service": "KorePulse Monitoring",
+                    "endpoint": "https://korepulse.korenet.cloud/metrics",
+                    "response_time_ms": 34,
+                    "status": "HEALTHY",
+                    "result": "All systems operational",
+                }
+            )
+
+        if "L3" in levels:
+            trace_result["dependencies"].append(
+                {
+                    "level": "L3",
+                    "service": "Escrow Smart Contract",
+                    "endpoint": "0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb",
+                    "response_time_ms": 3500,
+                    "status": "RELEASED",
+                    "result": "Funds released to beneficiary",
+                }
+            )
+
+        if "L4" in levels:
+            trace_result["dependencies"].append(
+                {
+                    "level": "L4",
+                    "service": "Bank API Gateway",
+                    "endpoint": "https://api.citibank.com/payments",
+                    "response_time_ms": 5200,
+                    "status": "COMPLETED",
+                    "result": "Payment credited to beneficiary account",
+                }
+            )
+
         return jsonify(trace_result)
     except Exception as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 500
+        return jsonify({"success": False, "error": str(e)}), 500
 
-@app.route('/api/trace/hummingbird', methods=['POST'])
+
+@app.route("/api/trace/hummingbird", methods=["POST"])
 def hummingbird_trace():
     """Execute hummingbird trace for ultra-fast transaction path analysis"""
     try:
         data = request.json
-        reference = data.get('reference')
-        levels = data.get('levels', ['L1', 'L2', 'L3'])
-        
+        reference = data.get("reference")
+        levels = data.get("levels", ["L1", "L2", "L3"])
+
         trace_result = {
             "success": True,
             "trace_type": "hummingbird",
@@ -2555,541 +2591,576 @@ def hummingbird_trace():
             "levels": levels,
             "timestamp": datetime.utcnow().isoformat(),
             "flight_path": [],
-            "total_latency_ms": 0
+            "total_latency_ms": 0,
         }
-        
+
         total_latency = 0
-        
-        if 'L1' in levels:
+
+        if "L1" in levels:
             latency = 15
             total_latency += latency
-            trace_result["flight_path"].append({
-                "level": "L1",
-                "hop": "KoreNow Instant Processing",
-                "latency_ms": latency,
-                "cumulative_ms": total_latency,
-                "status": "INSTANT",
-                "optimization": "In-memory processing, zero-copy buffers"
-            })
-        
-        if 'L2' in levels:
+            trace_result["flight_path"].append(
+                {
+                    "level": "L1",
+                    "hop": "KoreNow Instant Processing",
+                    "latency_ms": latency,
+                    "cumulative_ms": total_latency,
+                    "status": "INSTANT",
+                    "optimization": "In-memory processing, zero-copy buffers",
+                }
+            )
+
+        if "L2" in levels:
             latency = 8
             total_latency += latency
-            trace_result["flight_path"].append({
-                "level": "L2",
-                "hop": "KoreRouter Intelligent Routing",
-                "latency_ms": latency,
-                "cumulative_ms": total_latency,
-                "status": "OPTIMIZED",
-                "optimization": "Pre-computed routing tables, edge caching"
-            })
-        
-        if 'L3' in levels:
+            trace_result["flight_path"].append(
+                {
+                    "level": "L2",
+                    "hop": "KoreRouter Intelligent Routing",
+                    "latency_ms": latency,
+                    "cumulative_ms": total_latency,
+                    "status": "OPTIMIZED",
+                    "optimization": "Pre-computed routing tables, edge caching",
+                }
+            )
+
+        if "L3" in levels:
             latency = 22
             total_latency += latency
-            trace_result["flight_path"].append({
-                "level": "L3",
-                "hop": "Settlement Engine Fast Path",
-                "latency_ms": latency,
-                "cumulative_ms": total_latency,
-                "status": "ACCELERATED",
-                "optimization": "Parallel validation, batch processing"
-            })
-        
-        if 'L4' in levels:
+            trace_result["flight_path"].append(
+                {
+                    "level": "L3",
+                    "hop": "Settlement Engine Fast Path",
+                    "latency_ms": latency,
+                    "cumulative_ms": total_latency,
+                    "status": "ACCELERATED",
+                    "optimization": "Parallel validation, batch processing",
+                }
+            )
+
+        if "L4" in levels:
             latency = 45
             total_latency += latency
-            trace_result["flight_path"].append({
-                "level": "L4",
-                "hop": "Blockchain Anchor (Optimistic)",
-                "latency_ms": latency,
-                "cumulative_ms": total_latency,
-                "status": "COMMITTED",
-                "optimization": "Optimistic confirmation, deferred finality"
-            })
-        
+            trace_result["flight_path"].append(
+                {
+                    "level": "L4",
+                    "hop": "Blockchain Anchor (Optimistic)",
+                    "latency_ms": latency,
+                    "cumulative_ms": total_latency,
+                    "status": "COMMITTED",
+                    "optimization": "Optimistic confirmation, deferred finality",
+                }
+            )
+
         trace_result["total_latency_ms"] = total_latency
-        trace_result["performance_rating"] = "ULTRA_FAST" if total_latency < 100 else "FAST"
-        
+        trace_result["performance_rating"] = (
+            "ULTRA_FAST" if total_latency < 100 else "FAST"
+        )
+
         return jsonify(trace_result)
     except Exception as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 500
+        return jsonify({"success": False, "error": str(e)}), 500
 
-@app.route('/api/transaction/search', methods=['POST'])
+
+@app.route("/api/transaction/search", methods=["POST"])
 def transaction_search():
     """AI-powered transaction search with natural language queries"""
     try:
         from datetime import datetime, timedelta
+
         data = request.json
-        query = data.get('query', '').lower()
-        filters = data.get('filters', {})
-        
+        query = data.get("query", "").lower()
+        filters = data.get("filters", {})
+
         results = []
-        for settlement in SETTLEMENTS_DATA['settlements']:
+        for settlement in SETTLEMENTS_DATA["settlements"]:
             score = 0
-            
+
             if query:
                 searchable = f"{settlement['reference']} {settlement['beneficiary']} {settlement['bank']} {settlement['currency']}".lower()
                 if query in searchable:
                     score += 10
-                
-                if 'btc' in query or 'bitcoin' in query or 'crypto' in query:
-                    if settlement['currency'] == 'BTC':
-                        score += 20
-                if 'usd' in query or 'dollar' in query:
-                    if settlement['currency'] == 'USD':
-                        score += 15
-                if 'large' in query or 'big' in query:
-                    if settlement['amount'] > 1000000000:
-                        score += 15
-            
-            if filters.get('currency') and settlement['currency'] != filters['currency']:
-                continue
-            if filters.get('status') and settlement['status'] != filters['status']:
-                continue
-            if filters.get('min_amount') and settlement['amount'] < filters['min_amount']:
-                continue
-            if filters.get('max_amount') and settlement['amount'] > filters['max_amount']:
-                continue
-            
-            if score > 0 or not query:
-                results.append({
-                    **settlement,
-                    'relevance_score': score,
-                    'ai_insights': {
-                        'risk_score': 'LOW' if settlement['status'] == 'SETTLED' else 'MEDIUM',
-                        'fraud_probability': 0.001,
-                        'compliance_status': 'VERIFIED',
-                        'nvidia_ai_analysis': 'Transaction validated by AI Foundry'
-                    }
-                })
-        
-        results.sort(key=lambda x: x.get('relevance_score', 0), reverse=True)
-        
-        return jsonify({
-            'success': True,
-            'query': query,
-            'total_results': len(results),
-            'results': results,
-            'ai_powered': True,
-            'timestamp': datetime.utcnow().isoformat()
-        })
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
 
-@app.route('/api/transaction/history', methods=['GET'])
+                if "btc" in query or "bitcoin" in query or "crypto" in query:
+                    if settlement["currency"] == "BTC":
+                        score += 20
+                if "usd" in query or "dollar" in query:
+                    if settlement["currency"] == "USD":
+                        score += 15
+                if "large" in query or "big" in query:
+                    if settlement["amount"] > 1000000000:
+                        score += 15
+
+            if (
+                filters.get("currency")
+                and settlement["currency"] != filters["currency"]
+            ):
+                continue
+            if filters.get("status") and settlement["status"] != filters["status"]:
+                continue
+            if (
+                filters.get("min_amount")
+                and settlement["amount"] < filters["min_amount"]
+            ):
+                continue
+            if (
+                filters.get("max_amount")
+                and settlement["amount"] > filters["max_amount"]
+            ):
+                continue
+
+            if score > 0 or not query:
+                results.append(
+                    {
+                        **settlement,
+                        "relevance_score": score,
+                        "ai_insights": {
+                            "risk_score": (
+                                "LOW" if settlement["status"] == "SETTLED" else "MEDIUM"
+                            ),
+                            "fraud_probability": 0.001,
+                            "compliance_status": "VERIFIED",
+                            "nvidia_ai_analysis": "Transaction validated by AI Foundry",
+                        },
+                    }
+                )
+
+        results.sort(key=lambda x: x.get("relevance_score", 0), reverse=True)
+
+        return jsonify(
+            {
+                "success": True,
+                "query": query,
+                "total_results": len(results),
+                "results": results,
+                "ai_powered": True,
+                "timestamp": datetime.utcnow().isoformat(),
+            }
+        )
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/transaction/history", methods=["GET"])
 def transaction_history():
     """Transaction history with KorePulse monitoring integration"""
     try:
         from datetime import datetime
-        
-        limit = int(request.args.get('limit', 100))
-        offset = int(request.args.get('offset', 0))
-        currency = request.args.get('currency')
-        status = request.args.get('status')
-        
-        transactions = SETTLEMENTS_DATA['settlements']
-        if currency:
-            transactions = [t for t in transactions if t['currency'] == currency]
-        if status:
-            transactions = [t for t in transactions if t['status'] == status]
-        
-        enriched_transactions = []
-        for txn in transactions[offset:offset+limit]:
-            enriched_transactions.append({
-                **txn,
-                'korepulse_metrics': {
-                    'health_score': 98.5,
-                    'latency_ms': 45,
-                    'throughput': 'HIGH',
-                    'monitoring_status': 'ACTIVE',
-                    'last_check': datetime.utcnow().isoformat()
-                },
-                'koreid_validation': {
-                    'identity_verified': True,
-                    'biometric_match': True,
-                    'risk_level': 'LOW',
-                    'validation_timestamp': datetime.utcnow().isoformat()
-                }
-            })
-        
-        return jsonify({
-            'success': True,
-            'total': len(transactions),
-            'limit': limit,
-            'offset': offset,
-            'transactions': enriched_transactions,
-            'korepulse_enabled': True,
-            'timestamp': datetime.utcnow().isoformat()
-        })
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
 
-@app.route('/api/transaction/clone', methods=['POST'])
+        limit = int(request.args.get("limit", 100))
+        offset = int(request.args.get("offset", 0))
+        currency = request.args.get("currency")
+        status = request.args.get("status")
+
+        transactions = SETTLEMENTS_DATA["settlements"]
+        if currency:
+            transactions = [t for t in transactions if t["currency"] == currency]
+        if status:
+            transactions = [t for t in transactions if t["status"] == status]
+
+        enriched_transactions = []
+        for txn in transactions[offset : offset + limit]:
+            enriched_transactions.append(
+                {
+                    **txn,
+                    "korepulse_metrics": {
+                        "health_score": 98.5,
+                        "latency_ms": 45,
+                        "throughput": "HIGH",
+                        "monitoring_status": "ACTIVE",
+                        "last_check": datetime.utcnow().isoformat(),
+                    },
+                    "koreid_validation": {
+                        "identity_verified": True,
+                        "biometric_match": True,
+                        "risk_level": "LOW",
+                        "validation_timestamp": datetime.utcnow().isoformat(),
+                    },
+                }
+            )
+
+        return jsonify(
+            {
+                "success": True,
+                "total": len(transactions),
+                "limit": limit,
+                "offset": offset,
+                "transactions": enriched_transactions,
+                "korepulse_enabled": True,
+                "timestamp": datetime.utcnow().isoformat(),
+            }
+        )
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/transaction/clone", methods=["POST"])
 def clone_transaction():
     """Clone transaction with KoreID validation and escrow integration"""
     try:
         from datetime import datetime
         import uuid
-        
+
         data = request.json
-        source_reference = data.get('source_reference')
-        modifications = data.get('modifications', {})
-        
+        source_reference = data.get("source_reference")
+        modifications = data.get("modifications", {})
+
         source_txn = None
-        for settlement in SETTLEMENTS_DATA['settlements']:
-            if settlement['reference'] == source_reference:
+        for settlement in SETTLEMENTS_DATA["settlements"]:
+            if settlement["reference"] == source_reference:
                 source_txn = settlement
                 break
-        
+
         if not source_txn:
-            return jsonify({
-                'success': False,
-                'error': 'Source transaction not found'
-            }), 404
-        
+            return (
+                jsonify({"success": False, "error": "Source transaction not found"}),
+                404,
+            )
+
         cloned_txn = {
             **source_txn,
-            'reference': f"CLONE-{uuid.uuid4().hex[:8].upper()}-{datetime.utcnow().strftime('%Y%m%d')}",
-            'status': 'PENDING',
-            'cloned_from': source_reference,
-            'clone_timestamp': datetime.utcnow().isoformat(),
-            **modifications
+            "reference": f"CLONE-{uuid.uuid4().hex[:8].upper()}-{datetime.utcnow().strftime('%Y%m%d')}",
+            "status": "PENDING",
+            "cloned_from": source_reference,
+            "clone_timestamp": datetime.utcnow().isoformat(),
+            **modifications,
         }
-        
-        koreid_validation = {
-            'validated': True,
-            'identity_score': 99.8,
-            'biometric_verified': True,
-            'device_fingerprint': f"DEV-{uuid.uuid4().hex[:12]}",
-            'location_verified': True,
-            'risk_assessment': 'LOW'
-        }
-        
-        escrow_contract = {
-            'contract_id': f"ESC-CLONE-{uuid.uuid4().hex[:8].upper()}",
-            'status': 'INITIALIZED',
-            'blockchain_address': f"0x{uuid.uuid4().hex}",
-            'lock_amount': cloned_txn['amount'],
-            'lock_currency': cloned_txn['currency'],
-            'release_conditions': 'MULTI_SIG_APPROVAL',
-            'signers_required': 2,
-            'timeout_hours': 72
-        }
-        
-        return jsonify({
-            'success': True,
-            'cloned_transaction': cloned_txn,
-            'koreid_validation': koreid_validation,
-            'escrow_contract': escrow_contract,
-            'symbolic_reasoning': {
-                'compliance_check': 'PASSED',
-                'regulatory_approval': 'AUTOMATED',
-                'risk_mitigation': 'ACTIVE'
-            },
-            'timestamp': datetime.utcnow().isoformat()
-        })
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
 
-@app.route('/api/transfer/payment', methods=['POST'])
+        koreid_validation = {
+            "validated": True,
+            "identity_score": 99.8,
+            "biometric_verified": True,
+            "device_fingerprint": f"DEV-{uuid.uuid4().hex[:12]}",
+            "location_verified": True,
+            "risk_assessment": "LOW",
+        }
+
+        escrow_contract = {
+            "contract_id": f"ESC-CLONE-{uuid.uuid4().hex[:8].upper()}",
+            "status": "INITIALIZED",
+            "blockchain_address": f"0x{uuid.uuid4().hex}",
+            "lock_amount": cloned_txn["amount"],
+            "lock_currency": cloned_txn["currency"],
+            "release_conditions": "MULTI_SIG_APPROVAL",
+            "signers_required": 2,
+            "timeout_hours": 72,
+        }
+
+        return jsonify(
+            {
+                "success": True,
+                "cloned_transaction": cloned_txn,
+                "koreid_validation": koreid_validation,
+                "escrow_contract": escrow_contract,
+                "symbolic_reasoning": {
+                    "compliance_check": "PASSED",
+                    "regulatory_approval": "AUTOMATED",
+                    "risk_mitigation": "ACTIVE",
+                },
+                "timestamp": datetime.utcnow().isoformat(),
+            }
+        )
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/transfer/payment", methods=["POST"])
 def payment_transfer():
     """Execute payment transfer with full orchestration and escrow"""
     try:
         from datetime import datetime
         import uuid
-        
-        data = request.json
-        amount = data.get('amount')
-        currency = data.get('currency')
-        beneficiary = data.get('beneficiary')
-        bank = data.get('bank')
-        account_number = data.get('account_number')
-        
-        txn_id = f"PAY-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-        
-        validation_result = {
-            'security_clearance': 'LEVEL_4_APPROVED',
-            'multi_factor_auth': 'PASSED',
-            'biometric_verification': 'CONFIRMED',
-            'device_trust_score': 98.7,
-            'location_verification': 'VERIFIED',
-            'behavioral_analysis': 'NORMAL_PATTERN'
-        }
-        
-        routing_decision = {
-            'primary_route': 'SWIFT_NETWORK',
-            'backup_routes': ['SEPA', 'RTGS'],
-            'estimated_time': '2-4 hours',
-            'routing_optimization': 'COST_OPTIMIZED',
-            'intermediary_banks': ['FIRNZAJJ', 'CHASUS33']
-        }
-        
-        escrow_contract = {
-            'contract_id': f"ESC-{txn_id}",
-            'blockchain_network': 'ETHEREUM_MAINNET',
-            'contract_address': f"0x{uuid.uuid4().hex}",
-            'lock_amount': amount,
-            'lock_currency': currency,
-            'status': 'LOCKED',
-            'release_trigger': 'BANK_CONFIRMATION',
-            'timeout_block': 'BLOCK_HEIGHT_+_1000'
-        }
-        
-        korenow_status = {
-            'instant_validation': 'COMPLETED',
-            'pre_settlement': 'INITIATED',
-            'liquidity_check': 'SUFFICIENT',
-            'processing_speed': 'ULTRA_FAST'
-        }
-        
-        passport_verification = {
-            'identity_confirmed': True,
-            'document_verified': True,
-            'sanctions_check': 'CLEAR',
-            'pep_screening': 'CLEAR',
-            'aml_status': 'APPROVED'
-        }
-        
-        ai_analysis = {
-            'fraud_probability': 0.002,
-            'anomaly_score': 0.15,
-            'risk_classification': 'LOW',
-            'ml_model_version': 'NVIDIA_FOUNDRY_V2.1',
-            'confidence_score': 99.8
-        }
-        
-        return jsonify({
-            'success': True,
-            'transaction_id': txn_id,
-            'status': 'PROCESSING',
-            'amount': amount,
-            'currency': currency,
-            'beneficiary': beneficiary,
-            'validation': validation_result,
-            'routing': routing_decision,
-            'escrow_contract': escrow_contract,
-            'korenow_processing': korenow_status,
-            'passport_verification': passport_verification,
-            'ai_analysis': ai_analysis,
-            'korepulse_monitoring': {
-                'monitoring_enabled': True,
-                'alert_threshold': 'HIGH',
-                'real_time_tracking': True
-            },
-            'timestamp': datetime.utcnow().isoformat()
-        })
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
 
-@app.route('/api/transfer/crypto', methods=['POST'])
+        data = request.json
+        amount = data.get("amount")
+        currency = data.get("currency")
+        beneficiary = data.get("beneficiary")
+        bank = data.get("bank")
+        account_number = data.get("account_number")
+
+        txn_id = (
+            f"PAY-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
+
+        validation_result = {
+            "security_clearance": "LEVEL_4_APPROVED",
+            "multi_factor_auth": "PASSED",
+            "biometric_verification": "CONFIRMED",
+            "device_trust_score": 98.7,
+            "location_verification": "VERIFIED",
+            "behavioral_analysis": "NORMAL_PATTERN",
+        }
+
+        routing_decision = {
+            "primary_route": "SWIFT_NETWORK",
+            "backup_routes": ["SEPA", "RTGS"],
+            "estimated_time": "2-4 hours",
+            "routing_optimization": "COST_OPTIMIZED",
+            "intermediary_banks": ["FIRNZAJJ", "CHASUS33"],
+        }
+
+        escrow_contract = {
+            "contract_id": f"ESC-{txn_id}",
+            "blockchain_network": "ETHEREUM_MAINNET",
+            "contract_address": f"0x{uuid.uuid4().hex}",
+            "lock_amount": amount,
+            "lock_currency": currency,
+            "status": "LOCKED",
+            "release_trigger": "BANK_CONFIRMATION",
+            "timeout_block": "BLOCK_HEIGHT_+_1000",
+        }
+
+        korenow_status = {
+            "instant_validation": "COMPLETED",
+            "pre_settlement": "INITIATED",
+            "liquidity_check": "SUFFICIENT",
+            "processing_speed": "ULTRA_FAST",
+        }
+
+        passport_verification = {
+            "identity_confirmed": True,
+            "document_verified": True,
+            "sanctions_check": "CLEAR",
+            "pep_screening": "CLEAR",
+            "aml_status": "APPROVED",
+        }
+
+        ai_analysis = {
+            "fraud_probability": 0.002,
+            "anomaly_score": 0.15,
+            "risk_classification": "LOW",
+            "ml_model_version": "NVIDIA_FOUNDRY_V2.1",
+            "confidence_score": 99.8,
+        }
+
+        return jsonify(
+            {
+                "success": True,
+                "transaction_id": txn_id,
+                "status": "PROCESSING",
+                "amount": amount,
+                "currency": currency,
+                "beneficiary": beneficiary,
+                "validation": validation_result,
+                "routing": routing_decision,
+                "escrow_contract": escrow_contract,
+                "korenow_processing": korenow_status,
+                "passport_verification": passport_verification,
+                "ai_analysis": ai_analysis,
+                "korepulse_monitoring": {
+                    "monitoring_enabled": True,
+                    "alert_threshold": "HIGH",
+                    "real_time_tracking": True,
+                },
+                "timestamp": datetime.utcnow().isoformat(),
+            }
+        )
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/transfer/crypto", methods=["POST"])
 def crypto_transfer():
     """Execute cryptocurrency transfer with blockchain integration"""
     try:
         from datetime import datetime
         import uuid
-        
-        data = request.json
-        amount = data.get('amount')
-        crypto_currency = data.get('crypto_currency')
-        to_address = data.get('to_address')
-        network = data.get('network', 'MAINNET')
-        
-        txn_hash = f"0x{uuid.uuid4().hex}"
-        
-        blockchain_config = {
-            'BTC': {'network': 'BITCOIN_MAINNET', 'confirmations_required': 6},
-            'ETH': {'network': 'ETHEREUM_MAINNET', 'confirmations_required': 12},
-            'USDT': {'network': 'ETHEREUM_ERC20', 'confirmations_required': 12},
-            'USDC': {'network': 'ETHEREUM_ERC20', 'confirmations_required': 12},
-            'SOL': {'network': 'SOLANA_MAINNET', 'confirmations_required': 32},
-            'BNB': {'network': 'BSC_MAINNET', 'confirmations_required': 15}
-        }
-        
-        config = blockchain_config.get(crypto_currency, blockchain_config['ETH'])
-        
-        ai_blockchain_analysis = {
-            'address_reputation': 'TRUSTED',
-            'transaction_pattern': 'NORMAL',
-            'risk_score': 0.05,
-            'ml_recommendation': 'APPROVE',
-            'smart_contract_audit': 'VERIFIED',
-            'gas_optimization': 'OPTIMAL'
-        }
-        
-        routing = {
-            'node_selection': 'PRIMARY_NODE_CLUSTER',
-            'backup_nodes': ['NODE_2', 'NODE_3'],
-            'mempool_priority': 'HIGH',
-            'estimated_confirmation_time': '10-30 minutes',
-            'network_congestion': 'LOW'
-        }
-        
-        escrow_contract = {
-            'contract_address': f"0x{uuid.uuid4().hex}",
-            'contract_type': 'ATOMIC_SWAP',
-            'lock_mechanism': 'HTLC',
-            'timelock_expiry': '24_HOURS',
-            'release_condition': 'HASH_PREIMAGE_REVEAL'
-        }
-        
-        symbolic_compliance = {
-            'regulatory_framework': 'FATF_COMPLIANT',
-            'travel_rule_check': 'PASSED',
-            'jurisdiction_analysis': 'APPROVED',
-            'tax_reporting': 'AUTOMATED'
-        }
-        
-        korepulse_monitoring = {
-            'blockchain_sync_status': 'SYNCED',
-            'node_health': 'HEALTHY',
-            'network_latency_ms': 45,
-            'mempool_size': 'NORMAL',
-            'gas_price_gwei': 25
-        }
-        
-        return jsonify({
-            'success': True,
-            'transaction_hash': txn_hash,
-            'status': 'BROADCASTING',
-            'amount': amount,
-            'crypto_currency': crypto_currency,
-            'to_address': to_address,
-            'blockchain_network': config['network'],
-            'confirmations_required': config['confirmations_required'],
-            'ai_analysis': ai_blockchain_analysis,
-            'routing': routing,
-            'escrow_contract': escrow_contract,
-            'symbolic_compliance': symbolic_compliance,
-            'korepulse_monitoring': korepulse_monitoring,
-            'koreid_validation': {
-                'wallet_ownership_verified': True,
-                'kyc_status': 'APPROVED',
-                'risk_level': 'LOW'
-            },
-            'timestamp': datetime.utcnow().isoformat()
-        })
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
 
-@app.route('/api/orchestrate/cross-level', methods=['POST'])
+        data = request.json
+        amount = data.get("amount")
+        crypto_currency = data.get("crypto_currency")
+        to_address = data.get("to_address")
+        network = data.get("network", "MAINNET")
+
+        txn_hash = f"0x{uuid.uuid4().hex}"
+
+        blockchain_config = {
+            "BTC": {"network": "BITCOIN_MAINNET", "confirmations_required": 6},
+            "ETH": {"network": "ETHEREUM_MAINNET", "confirmations_required": 12},
+            "USDT": {"network": "ETHEREUM_ERC20", "confirmations_required": 12},
+            "USDC": {"network": "ETHEREUM_ERC20", "confirmations_required": 12},
+            "SOL": {"network": "SOLANA_MAINNET", "confirmations_required": 32},
+            "BNB": {"network": "BSC_MAINNET", "confirmations_required": 15},
+        }
+
+        config = blockchain_config.get(crypto_currency, blockchain_config["ETH"])
+
+        ai_blockchain_analysis = {
+            "address_reputation": "TRUSTED",
+            "transaction_pattern": "NORMAL",
+            "risk_score": 0.05,
+            "ml_recommendation": "APPROVE",
+            "smart_contract_audit": "VERIFIED",
+            "gas_optimization": "OPTIMAL",
+        }
+
+        routing = {
+            "node_selection": "PRIMARY_NODE_CLUSTER",
+            "backup_nodes": ["NODE_2", "NODE_3"],
+            "mempool_priority": "HIGH",
+            "estimated_confirmation_time": "10-30 minutes",
+            "network_congestion": "LOW",
+        }
+
+        escrow_contract = {
+            "contract_address": f"0x{uuid.uuid4().hex}",
+            "contract_type": "ATOMIC_SWAP",
+            "lock_mechanism": "HTLC",
+            "timelock_expiry": "24_HOURS",
+            "release_condition": "HASH_PREIMAGE_REVEAL",
+        }
+
+        symbolic_compliance = {
+            "regulatory_framework": "FATF_COMPLIANT",
+            "travel_rule_check": "PASSED",
+            "jurisdiction_analysis": "APPROVED",
+            "tax_reporting": "AUTOMATED",
+        }
+
+        korepulse_monitoring = {
+            "blockchain_sync_status": "SYNCED",
+            "node_health": "HEALTHY",
+            "network_latency_ms": 45,
+            "mempool_size": "NORMAL",
+            "gas_price_gwei": 25,
+        }
+
+        return jsonify(
+            {
+                "success": True,
+                "transaction_hash": txn_hash,
+                "status": "BROADCASTING",
+                "amount": amount,
+                "crypto_currency": crypto_currency,
+                "to_address": to_address,
+                "blockchain_network": config["network"],
+                "confirmations_required": config["confirmations_required"],
+                "ai_analysis": ai_blockchain_analysis,
+                "routing": routing,
+                "escrow_contract": escrow_contract,
+                "symbolic_compliance": symbolic_compliance,
+                "korepulse_monitoring": korepulse_monitoring,
+                "koreid_validation": {
+                    "wallet_ownership_verified": True,
+                    "kyc_status": "APPROVED",
+                    "risk_level": "LOW",
+                },
+                "timestamp": datetime.utcnow().isoformat(),
+            }
+        )
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/orchestrate/cross-level", methods=["POST"])
 def cross_level_orchestration():
     """Military-grade cross-level transaction orchestration"""
     try:
         from datetime import datetime
         import uuid
-        
+
         data = request.json
-        operation_type = data.get('operation_type')
-        security_level = data.get('security_level', 'LEVEL_4')
-        persona = data.get('persona', 'ADMIN')
-        
+        operation_type = data.get("operation_type")
+        security_level = data.get("security_level", "LEVEL_4")
+        persona = data.get("persona", "ADMIN")
+
         security_validation = {
-            'clearance_level': security_level,
-            'persona_type': persona,
-            'multi_factor_auth': 'BIOMETRIC_+_TOKEN',
-            'encryption_standard': 'AES_256_GCM',
-            'zero_trust_validation': 'PASSED',
-            'quantum_resistant': True
+            "clearance_level": security_level,
+            "persona_type": persona,
+            "multi_factor_auth": "BIOMETRIC_+_TOKEN",
+            "encryption_standard": "AES_256_GCM",
+            "zero_trust_validation": "PASSED",
+            "quantum_resistant": True,
         }
-        
+
         orchestration_result = {
-            'orchestration_id': f"ORCH-{uuid.uuid4().hex[:12].upper()}",
-            'modules_coordinated': [
-                'KorePulse', 'KoreID', 'KoreRouter', 'KoreNow',
-                'Symbolic', 'Passport', 'EscrowSmartContract'
+            "orchestration_id": f"ORCH-{uuid.uuid4().hex[:12].upper()}",
+            "modules_coordinated": [
+                "KorePulse",
+                "KoreID",
+                "KoreRouter",
+                "KoreNow",
+                "Symbolic",
+                "Passport",
+                "EscrowSmartContract",
             ],
-            'coordination_status': 'SYNCHRONIZED',
-            'consensus_achieved': True,
-            'execution_order': 'PARALLEL_WITH_DEPENDENCIES'
+            "coordination_status": "SYNCHRONIZED",
+            "consensus_achieved": True,
+            "execution_order": "PARALLEL_WITH_DEPENDENCIES",
         }
-        
+
         ai_optimization = {
-            'nvidia_ai_foundry': 'ACTIVE',
-            'ml_model': 'ORCHESTRATION_OPTIMIZER_V3',
-            'predicted_success_rate': 99.7,
-            'resource_allocation': 'OPTIMIZED',
-            'bottleneck_detection': 'NONE'
+            "nvidia_ai_foundry": "ACTIVE",
+            "ml_model": "ORCHESTRATION_OPTIMIZER_V3",
+            "predicted_success_rate": 99.7,
+            "resource_allocation": "OPTIMIZED",
+            "bottleneck_detection": "NONE",
         }
-        
+
         universal_modules = {
-            'symbolic_reasoning': {
-                'logic_validation': 'PASSED',
-                'rule_engine_status': 'ACTIVE',
-                'inference_complete': True
+            "symbolic_reasoning": {
+                "logic_validation": "PASSED",
+                "rule_engine_status": "ACTIVE",
+                "inference_complete": True,
             },
-            'passport_system': {
-                'identity_verified': True,
-                'credentials_valid': True,
-                'access_granted': True
+            "passport_system": {
+                "identity_verified": True,
+                "credentials_valid": True,
+                "access_granted": True,
             },
-            'korenow_processing': {
-                'instant_execution': 'ENABLED',
-                'pre_settlement': 'ACTIVE',
-                'liquidity_available': True
+            "korenow_processing": {
+                "instant_execution": "ENABLED",
+                "pre_settlement": "ACTIVE",
+                "liquidity_available": True,
             },
-            'korerouter_intelligence': {
-                'optimal_path_found': True,
-                'latency_minimized': True,
-                'cost_optimized': True
-            }
+            "korerouter_intelligence": {
+                "optimal_path_found": True,
+                "latency_minimized": True,
+                "cost_optimized": True,
+            },
         }
-        
+
         persona_permissions = {
-            'ADMIN': ['READ', 'WRITE', 'DELETE', 'APPROVE', 'AUDIT'],
-            'COMPLIANCE': ['READ', 'AUDIT', 'APPROVE'],
-            'AUDITOR': ['READ', 'AUDIT'],
-            'CUSTOMER': ['READ', 'WRITE']
+            "ADMIN": ["READ", "WRITE", "DELETE", "APPROVE", "AUDIT"],
+            "COMPLIANCE": ["READ", "AUDIT", "APPROVE"],
+            "AUDITOR": ["READ", "AUDIT"],
+            "CUSTOMER": ["READ", "WRITE"],
         }
-        
-        return jsonify({
-            'success': True,
-            'orchestration_id': orchestration_result['orchestration_id'],
-            'security_validation': security_validation,
-            'orchestration': orchestration_result,
-            'ai_optimization': ai_optimization,
-            'universal_modules': universal_modules,
-            'persona_permissions': persona_permissions.get(persona, []),
-            'military_grade_features': {
-                'tamper_detection': 'ACTIVE',
-                'audit_trail': 'COMPREHENSIVE',
-                'incident_response': 'AUTOMATED',
-                'threat_intelligence': 'REAL_TIME'
-            },
-            'timestamp': datetime.utcnow().isoformat()
-        })
+
+        return jsonify(
+            {
+                "success": True,
+                "orchestration_id": orchestration_result["orchestration_id"],
+                "security_validation": security_validation,
+                "orchestration": orchestration_result,
+                "ai_optimization": ai_optimization,
+                "universal_modules": universal_modules,
+                "persona_permissions": persona_permissions.get(persona, []),
+                "military_grade_features": {
+                    "tamper_detection": "ACTIVE",
+                    "audit_trail": "COMPREHENSIVE",
+                    "incident_response": "AUTOMATED",
+                    "threat_intelligence": "REAL_TIME",
+                },
+                "timestamp": datetime.utcnow().isoformat(),
+            }
+        )
     except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
+        return jsonify({"success": False, "error": str(e)}), 500
 
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=8080, debug=False)
 
-@app.route('/proof-of-reserves')
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=8080, debug=False)
+
+
+@app.route("/proof-of-reserves")
 def proof_of_reserves():
     """Display comprehensive proof of reserves"""
     try:
-        response = requests.get('https://verify.korenet.cloud/comprehensive_vault_proof_of_reserves.json', timeout=5)
+        response = requests.get(
+            "https://verify.korenet.cloud/comprehensive_vault_proof_of_reserves.json",
+            timeout=5,
+        )
         response.raise_for_status()
         por_data = response.json()
     except Exception as e:
@@ -3097,12 +3168,10 @@ def proof_of_reserves():
         por_data = {
             "total_vaults": 114,
             "grand_total_usd_equivalent": 99001669894893744,
-            "bunker_and_crypto_summary": {
-                "total_crypto_usd_equivalent": 359750000000
-            },
-            "vaults": []
+            "bunker_and_crypto_summary": {"total_crypto_usd_equivalent": 359750000000},
+            "vaults": [],
         }
-    
+
     por_template = """
 <!DOCTYPE html>
 <html>
@@ -3178,6 +3247,7 @@ def proof_of_reserves():
 </body>
 </html>
 """
-    
-    return render_template_string(por_template, por=por_data, now=datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC'))
 
+    return render_template_string(
+        por_template, por=por_data, now=datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")
+    )
