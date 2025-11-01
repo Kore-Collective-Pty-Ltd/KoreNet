@@ -39,7 +39,7 @@ namespace KoreNet.API.Orchestration.Services
         public async Task<OrchestrationResult> ExecuteAsync(OrchestrationCommand command)
         {
             // Sanitize command type for logging to prevent log injection
-            var sanitizedCommandType = SanitizeForLogging(command.CommandType);
+            var sanitizedCommandType = SanitizeForLogging(command.CommandType.ToString());
             _logger.LogInformation("Executing orchestration command: {CommandType} at security level: {SecurityLevel}", 
                 sanitizedCommandType, command.SecurityLevel);
             
