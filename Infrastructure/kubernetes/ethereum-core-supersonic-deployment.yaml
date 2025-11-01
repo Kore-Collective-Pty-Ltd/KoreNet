@@ -9,10 +9,10 @@ data:
     NetworkId = 1
     SyncMode = "snap"
     NoPruning = false
-    DatabaseCache = 32768
-    TrieCleanCache = 16384
-    TrieDirtyCache = 8192
-    SnapshotCache = 8192
+    DatabaseCache = 65536
+    TrieCleanCache = 32768
+    TrieDirtyCache = 16384
+    SnapshotCache = 16384
     
     [Eth.Miner]
     GasFloor = 30000000
@@ -51,7 +51,7 @@ metadata:
     app: ethereum-core-supersonic
     mode: supersonic
 spec:
-  replicas: 4
+  replicas: 2
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -78,6 +78,8 @@ spec:
                   values:
                   - ethereum-core-supersonic
               topologyKey: kubernetes.io/hostname
+      nodeSelector:
+        workload: supersonic
       containers:
       - name: geth
         image: ethereum/client-go:v1.13.5
@@ -85,13 +87,18 @@ spec:
         args:
         - "--config=/config/ethereum.toml"
         - "--datadir=/data"
-        - "--cache=32768"
+        - "--cache=65536"
         - "--maxpeers=500"
+        - "--syncmode=snap"
+        - "--gcmode=archive"
+        - "--txlookuplimit=0"
         env:
         - name: SYNC_MODE
           value: "supersonic"
         - name: MULTICHAIN_FAST_SYNC
           value: "enabled"
+        - name: GETH_CACHE_SIZE
+          value: "65536"
         ports:
         - containerPort: 8545
           name: rpc
@@ -104,11 +111,11 @@ spec:
           protocol: TCP
         resources:
           requests:
-            memory: "32Gi"
-            cpu: "8000m"
+            memory: "4Gi"
+            cpu: "1000m"
           limits:
-            memory: "128Gi"
-            cpu: "32000m"
+            memory: "16Gi"
+            cpu: "4000m"
         volumeMounts:
         - name: ethereum-config
           mountPath: /config
