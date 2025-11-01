@@ -1,5 +1,6 @@
 using InspectorGadget.Module.Models;
 using Sentinel.Core.Models;
+using CorePersonaStatus = Sentinel.Core.Models.PersonaStatus;
 
 namespace InspectorGadget.Module.Services;
 
@@ -117,15 +118,15 @@ public class InspectorGadgetService : IInspectorGadgetService
         
         try
         {
-            _persona.Status = PersonaStatus.Training;
+            _persona.Status = CorePersonaStatus.Training;
             var result = await _persona.ExecuteTrainingModule(moduleName);
-            _persona.Status = PersonaStatus.Active;
+            _persona.Status = CorePersonaStatus.Active;
 
             return new TrainingResult
             {
                 Success = result.IsSuccess,
                 ModuleName = moduleName,
-                Status = result.Status,
+                Status = result.Status.ToString(),
                 Message = result.Message,
                 CompletionTime = result.Timestamp
             };
@@ -133,7 +134,7 @@ public class InspectorGadgetService : IInspectorGadgetService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Training module execution failed");
-            _persona.Status = PersonaStatus.Active;
+            _persona.Status = CorePersonaStatus.Active;
             return new TrainingResult
             {
                 Success = false,
@@ -145,9 +146,9 @@ public class InspectorGadgetService : IInspectorGadgetService
         }
     }
 
-    public Task<PersonaStatus> GetPersonaStatusAsync()
+    public Task<PersonaStatusDto> GetPersonaStatusAsync()
     {
-        var status = new PersonaStatus
+        var status = new PersonaStatusDto
         {
             PersonaName = _persona.Name,
             Status = _persona.Status.ToString(),
