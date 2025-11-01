@@ -4681,7 +4681,7 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("call-sovereign-surety-bond")]
         [AllowAnonymous]
-        public async Task<IActionResult> CallSovereignSuretyBond([FromBody] BondCallRequest request)
+        public async Task<IActionResult> CallSovereignSuretyBond([FromBody] Models.BondCallRequest request)
         {
             try
             {
@@ -4704,7 +4704,7 @@ namespace KoreNet.API.Controllers
 
                 if (!isValidSignature)
                 {
-                    return BadRequest(new BondCallResult
+                    return BadRequest(new Models.BondCallResult
                     {
                         Success = false,
                         Error = "Bond call requires dual signature authorization"
@@ -4732,7 +4732,7 @@ namespace KoreNet.API.Controllers
 
                 if (!transferResult.Success)
                 {
-                    return BadRequest(new BondCallResult
+                    return BadRequest(new Models.BondCallResult
                     {
                         Success = false,
                         Error = $"Bond call transfer failed: {transferResult.Error}"
@@ -4764,7 +4764,7 @@ namespace KoreNet.API.Controllers
                     settlementStatus = settlementResult.Status
                 });
 
-                return Ok(new BondCallResult
+                return Ok(new Models.BondCallResult
                 {
                     Success = true,
                     CallKoreID = callKoreID,
@@ -4776,7 +4776,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new BondCallResult
+                return BadRequest(new Models.BondCallResult
                 {
                     Success = false,
                     Error = ex.Message
