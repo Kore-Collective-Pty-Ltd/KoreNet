@@ -8,12 +8,13 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using KoreNet.API.Services;
 using Common.Fabric.Audit;
+using KoreNet.API.Orchestration.Interfaces;
 
 namespace KoreNet.API.Orchestration.Adapters
 {
     public interface ISentinelPersonaAdapter
     {
-        Task<SentinelResponse> ProcessAsync(SentinelRequest request);
+        Task<OrchestrationResult> ProcessAsync(SentinelRequest request);
     }
     
     public class SentinelPersonaAdapter : ISentinelPersonaAdapter
@@ -35,7 +36,7 @@ namespace KoreNet.API.Orchestration.Adapters
             _auditTrail = auditTrail;
         }
         
-        public async Task<SentinelResponse> ProcessAsync(SentinelRequest request)
+        public async Task<OrchestrationResult> ProcessAsync(SentinelRequest request)
         {
             _logger.LogInformation("Processing Sentinel persona: {Persona}", LogSanitizer.SanitizeForLog(request.Persona));
             
@@ -47,7 +48,7 @@ namespace KoreNet.API.Orchestration.Adapters
                 if (string.IsNullOrEmpty(bearerToken))
                 {
                     _logger.LogWarning("Sentinel bearer token not configured");
-                    return new SentinelResponse 
+                    return new OrchestrationResult 
                     { 
                         Success = false, 
                         Message = "Sentinel bearer token not configured" 
@@ -84,7 +85,7 @@ namespace KoreNet.API.Orchestration.Adapters
                     success = true
                 });
                 
-                return new SentinelResponse 
+                return new OrchestrationResult 
                 { 
                     Success = true, 
                     Message = $"Sentinel {request.Persona} processed successfully",
@@ -94,7 +95,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (HttpRequestException ex)
             {
                 _logger.LogError(ex, "Sentinel API request failed");
-                return new SentinelResponse 
+                return new OrchestrationResult 
                 { 
                     Success = false, 
                     Message = $"Sentinel API error: {ex.Message}" 
@@ -103,7 +104,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to process Sentinel persona");
-                return new SentinelResponse { Success = false, Message = ex.Message };
+                return new OrchestrationResult { Success = false, Message = ex.Message };
             }
         }
     }
