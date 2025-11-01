@@ -52,7 +52,14 @@ namespace KoreNet.API.Orchestration.Interfaces
         RRRExecute,
         SymbolicProcess,
         PassportVerify,
-        SatelliteSync
+        SatelliteSync,
+        
+        KoreNationGovernance,
+        KoreNationPolicy,
+        KoreSocietyManage,
+        KoreSocietyCommunity,
+        KoreChainSync,
+        KoreChainValidate
     }
     
     public static class CommandTypeExtensions
