@@ -79,7 +79,7 @@ def generate_jwt_token():
 
     
 
-    return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
+    #     return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
 
 
 
@@ -556,7 +556,7 @@ def generate_jwt_token():
 
     
 
-    return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
+    #     return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
 
 
 

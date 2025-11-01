@@ -30,7 +30,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
     # KORENET_API_BASE = "http://localhost:8081/api"
 
-WEBHOOK_SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/open-banking/webhooks/settlement"
+# WEBHOOK_SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/open-banking/webhooks/settlement"
 
 PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
@@ -363,7 +363,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
     # KORENET_API_BASE = "http://localhost:8081/api"
 
-WEBHOOK_SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/open-banking/webhooks/settlement"
+# WEBHOOK_SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/open-banking/webhooks/settlement"
 
 PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
