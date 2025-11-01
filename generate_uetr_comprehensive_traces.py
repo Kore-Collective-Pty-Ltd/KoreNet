@@ -143,7 +143,7 @@ def generate_level_4_deep_ledger_trace(payment_data):
         }
     # }
     
-    return level_4_trace
+#     return level_4_trace
 
 def generate_level_5_hummingbird_trace(payment_data):
     """Generate Level 5 Hummingbird Trace with quantum behavioral analysis and predictive modeling"""

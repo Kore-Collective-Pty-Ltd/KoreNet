@@ -443,7 +443,7 @@ if __name__ == '__main__':
 
 #         if __name__ == '__main__':
 #             main()
-    )
+#     )
 
     tag_re = re.compile(r"^(?P<prefix>\s*tag:\s*)(?P<quote>[\"']?)(?P<tag>[^\"']+)(?(quote)(?P=quote))\s*$")
 
