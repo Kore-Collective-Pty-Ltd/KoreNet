@@ -98,7 +98,7 @@ public class TrainingResult
     public DateTime CompletionTime { get; set; }
 }
 
-public class PersonaStatus
+public class PersonaStatusDto
 {
     public string PersonaName { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
