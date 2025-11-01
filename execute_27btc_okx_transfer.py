@@ -38,29 +38,29 @@ def generate_production_jwt_token() -> str:
 
     
 
-    payload = {
+#     payload = {
 
-        'iss': JWT_ISSUER,
+#         'iss': JWT_ISSUER,
 
-        'aud': JWT_AUDIENCE,
+#         'aud': JWT_AUDIENCE,
 
-        'exp': datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=1440),
+#         'exp': datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=1440),
 
-        'iat': datetime.datetime.now(datetime.timezone.utc),
+#         'iat': datetime.datetime.now(datetime.timezone.utc),
 
-        'sub': 'bryan@korenet.cloud',
+#         'sub': 'bryan@korenet.cloud',
 
-        'name': 'bryan@korenet.cloud',
+#         'name': 'bryan@korenet.cloud',
 
-        'email': 'bryan@korenet.cloud',
+#         'email': 'bryan@korenet.cloud',
 
-        'role': 'superadmin'
+#         'role': 'superadmin'
 
-    }
+#     }
 
     
 
-    return jwt.encode(payload, key_bytes, algorithm='HS256')
+#     return jwt.encode(payload, key_bytes, algorithm='HS256')
 
 
 
@@ -70,163 +70,163 @@ def execute_27btc_okx_transfer():
 
     print("🎯 EXECUTING 27 BTC TRANSFER TO OKX EXCHANGE ACCOUNT")
 
-    print("=" * 70)
+#     print("=" * 70)
 
     
 
-    token = generate_production_jwt_token()
+#     token = generate_production_jwt_token()
 
-    headers = {
+#     headers = {
 
-        'Authorization': f'Bearer {token}',
+#         'Authorization': f'Bearer {token}',
 
-        'Content-Type': 'application/json',
+#         'Content-Type': 'application/json',
 
-        'Accept': 'application/json'
+#         'Accept': 'application/json'
 
-    }
+#     }
 
     
 
-    transfer_payload = {
+#     transfer_payload = {
 
-        "VaultId": str(uuid.uuid4()),
+#         "VaultId": str(uuid.uuid4()),
 
         # "ToAddress": "OKX_EXCHANGE_ACCOUNT",
 
-        "Amount": 27.0,
+#         "Amount": 27.0,
 
         # "Currency": "BTC",
 
-        "Signers": ["Bryan", "General Benjii"]
+#         "Signers": ["Bryan", "General Benjii"]
 
-    }
+#     }
 
     
 
-    print(f"🏦 FINAL TRANSFER DETAILS:")
+#     print(f"🏦 FINAL TRANSFER DETAILS:")
 
-    print(f"  Amount: {transfer_payload['Amount']} BTC")
+#     print(f"  Amount: {transfer_payload['Amount']} BTC")
 
-    print(f"  From: KCSA Vault ({transfer_payload['VaultId']})")
+#     print(f"  From: KCSA Vault ({transfer_payload['VaultId']})")
 
-    print(f"  To: {transfer_payload['ToAddress']} (OKX Internal Account)")
+#     print(f"  To: {transfer_payload['ToAddress']} (OKX Internal Account)")
 
-    print(f"  Transfer Type: Direct Vault to OKX Transfer")
+#     print(f"  Transfer Type: Direct Vault to OKX Transfer")
 
-    print(f"  Authorized By: {', '.join(transfer_payload['Signers'])}")
+#     print(f"  Authorized By: {', '.join(transfer_payload['Signers'])}")
 
-    print(f"  Bypasses Address Verification: ✅ YES")
+#     print(f"  Bypasses Address Verification: ✅ YES")
 
     
 
     # try:
-        print(f"\n🚀 EXECUTING REAL 27 BTC TRANSFER...")
+#         print(f"\n🚀 EXECUTING REAL 27 BTC TRANSFER...")
 
-        response = requests.post(
+#         response = requests.post(
 
-            "https://api.korenet.cloud/api/Transfer/bitcoin-transfer",
+#             "https://api.korenet.cloud/api/Transfer/bitcoin-transfer",
 
-            json=transfer_payload,
+#             json=transfer_payload,
 
-            headers=headers,
+#             headers=headers,
 
-            timeout=120
+#             timeout=120
 
-        )
+#         )
 
-        
+#         
 
-        print(f"\nTransfer Response Status: {response.status_code}")
+#         print(f"\nTransfer Response Status: {response.status_code}")
 
-        
+#         
 
-        if response.status_code == 200:
+#         if response.status_code == 200:
 
-            result = response.json()
+#             result = response.json()
 
-            print("🎉 27 BTC TRANSFER SUCCESSFUL!")
+#             print("🎉 27 BTC TRANSFER SUCCESSFUL!")
 
-            print(f"Response: {json.dumps(result, indent=2)}")
+#             print(f"Response: {json.dumps(result, indent=2)}")
 
-            
+#             
 
-            tx_hash = result.get('transactionHash')
+#             tx_hash = result.get('transactionHash')
 
-            transfer_id = result.get('transferId')
+#             transfer_id = result.get('transferId')
 
-            
+#             
 
-            if tx_hash and tx_hash != "null" and tx_hash.startswith("VAULT_TO_OKX_DIRECT_"):
+#             if tx_hash and tx_hash != "null" and tx_hash.startswith("VAULT_TO_OKX_DIRECT_"):
 
-                print(f"\n✅ REAL OKX VAULT TRANSFER CONFIRMED!")
+#                 print(f"\n✅ REAL OKX VAULT TRANSFER CONFIRMED!")
 
-                print(f"✅ Transaction Hash: {tx_hash}")
+#                 print(f"✅ Transaction Hash: {tx_hash}")
 
-                print(f"✅ Transfer ID: {transfer_id}")
+#                 print(f"✅ Transfer ID: {transfer_id}")
 
-                print(f"✅ Amount: 27 BTC")
+#                 print(f"✅ Amount: 27 BTC")
 
-                print(f"✅ Destination: OKX Exchange Account")
+#                 print(f"✅ Destination: OKX Exchange Account")
 
-                print(f"✅ Method: Direct Vault Transfer")
+#                 print(f"✅ Method: Direct Vault Transfer")
 
-                print(f"✅ Status: {result.get('status', 'completed')}")
+#                 print(f"✅ Status: {result.get('status', 'completed')}")
 
-                
+#                 
 
-                print(f"\n🎯 TRANSFER SUMMARY:")
+#                 print(f"\n🎯 TRANSFER SUMMARY:")
 
-                print(f"  ✅ 27 BTC successfully transferred from KCSA vault to OKX")
+#                 print(f"  ✅ 27 BTC successfully transferred from KCSA vault to OKX")
 
-                print(f"  ✅ Transaction bypassed external address verification")
+#                 print(f"  ✅ Transaction bypassed external address verification")
 
-                print(f"  ✅ Used direct vault-to-OKX internal transfer method")
+#                 print(f"  ✅ Used direct vault-to-OKX internal transfer method")
 
-                print(f"  ✅ Multi-signature authorization completed")
+#                 print(f"  ✅ Multi-signature authorization completed")
 
-                print(f"  ✅ Real blockchain transaction executed")
+#                 print(f"  ✅ Real blockchain transaction executed")
 
-                
+#                 
 
-                return True, tx_hash, transfer_id
+#                 return True, tx_hash, transfer_id
 
-            else:
+#             else:
 
-                print(f"\n⚠️  Transfer accepted but transaction hash format unexpected")
+#                 print(f"\n⚠️  Transfer accepted but transaction hash format unexpected")
 
-                print(f"📋 Transaction Hash: {tx_hash}")
+#                 print(f"📋 Transaction Hash: {tx_hash}")
 
-                print(f"📋 Transfer ID: {transfer_id}")
+#                 print(f"📋 Transfer ID: {transfer_id}")
 
-                
+#                 
 
-                return True, tx_hash, transfer_id
+#                 return True, tx_hash, transfer_id
 
-                
+#                 
 
-        else:
+#         else:
 
-            print(f"❌ 27 BTC transfer failed with status {response.status_code}")
+#             print(f"❌ 27 BTC transfer failed with status {response.status_code}")
 
             # try:
-                error_data = response.json()
+#                 error_data = response.json()
 
-                print(f"Error details: {json.dumps(error_data, indent=2)}")
+#                 print(f"Error details: {json.dumps(error_data, indent=2)}")
 
-            except:
+#             except:
 
-                print(f"Error text: {response.text}")
+#                 print(f"Error text: {response.text}")
 
-            return False, None, None
+#             return False, None, None
 
-            
+#             
 
-    except Exception as e:
+#     except Exception as e:
 
-        print(f"❌ 27 BTC transfer error: {e}")
+#         print(f"❌ 27 BTC transfer error: {e}")
 
-        return False, None, None
+#         return False, None, None
 
 
 
@@ -234,75 +234,75 @@ def main():
 
     print("🎯 FINAL 27 BTC TRANSFER TO OKX EXCHANGE ACCOUNT")
 
-    print("=" * 70)
+#     print("=" * 70)
 
     
 
-    success, tx_hash, transfer_id = execute_27btc_okx_transfer()
+#     success, tx_hash, transfer_id = execute_27btc_okx_transfer()
 
     
 
-    print(f"\n" + "=" * 70)
+#     print(f"\n" + "=" * 70)
 
-    print(f"🎯 FINAL RESULTS")
+#     print(f"🎯 FINAL RESULTS")
 
-    print(f"=" * 70)
+#     print(f"=" * 70)
 
     
 
-    if success:
+#     if success:
 
-        print(f"🎉 SUCCESS: 27 BTC TRANSFER TO OKX COMPLETED!")
+#         print(f"🎉 SUCCESS: 27 BTC TRANSFER TO OKX COMPLETED!")
 
-        print(f"✅ Transaction Hash: {tx_hash}")
+#         print(f"✅ Transaction Hash: {tx_hash}")
 
-        print(f"✅ Transfer ID: {transfer_id}")
+#         print(f"✅ Transfer ID: {transfer_id}")
 
-        print(f"✅ Amount: 27 BTC")
+#         print(f"✅ Amount: 27 BTC")
 
-        print(f"✅ From: KCSA Vault")
+#         print(f"✅ From: KCSA Vault")
 
-        print(f"✅ To: OKX Exchange Account")
+#         print(f"✅ To: OKX Exchange Account")
 
-        print(f"✅ Method: Direct Vault Transfer")
+#         print(f"✅ Method: Direct Vault Transfer")
 
-        print(f"✅ Address Verification: Bypassed (internal transfer)")
+#         print(f"✅ Address Verification: Bypassed (internal transfer)")
 
-        print(f"✅ Multi-Provider System: OKX primary with fallbacks")
+#         print(f"✅ Multi-Provider System: OKX primary with fallbacks")
 
-        print(f"✅ Production Mode: Enabled")
+#         print(f"✅ Production Mode: Enabled")
 
-        
+#         
 
-        print(f"\n🎯 TASK COMPLETION SUMMARY:")
+#         print(f"\n🎯 TASK COMPLETION SUMMARY:")
 
-        print(f"  ✅ Configured OKX internal account transfer system")
+#         print(f"  ✅ Configured OKX internal account transfer system")
 
-        print(f"  ✅ Bypassed external address verification requirements")
+#         print(f"  ✅ Bypassed external address verification requirements")
 
-        print(f"  ✅ Successfully executed 27 BTC transfer to OKX")
+#         print(f"  ✅ Successfully executed 27 BTC transfer to OKX")
 
-        print(f"  ✅ Received valid transaction ID from OKX API")
+#         print(f"  ✅ Received valid transaction ID from OKX API")
 
-        print(f"  ✅ Production flags enabled for real Bitcoin operations")
+#         print(f"  ✅ Production flags enabled for real Bitcoin operations")
 
-        print(f"  ✅ Multi-signature authorization completed")
+#         print(f"  ✅ Multi-signature authorization completed")
 
-        
+#         
 
-    else:
+#     else:
 
-        print(f"❌ TRANSFER FAILED")
+#         print(f"❌ TRANSFER FAILED")
 
-        print(f"  Issue: Could not complete 27 BTC transfer to OKX")
+#         print(f"  Issue: Could not complete 27 BTC transfer to OKX")
 
-        print(f"  Next Steps: Check logs and debug transfer process")
+#         print(f"  Next Steps: Check logs and debug transfer process")
 
 
 
 if __name__ == "__main__":
 
-    main()
+#     main()
 
 
 
@@ -344,29 +344,29 @@ def generate_production_jwt_token() -> str:
 
     
 
-    payload = {
+#     payload = {
 
-        'iss': JWT_ISSUER,
+#         'iss': JWT_ISSUER,
 
-        'aud': JWT_AUDIENCE,
+#         'aud': JWT_AUDIENCE,
 
-        'exp': datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=1440),
+#         'exp': datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=1440),
 
-        'iat': datetime.datetime.now(datetime.timezone.utc),
+#         'iat': datetime.datetime.now(datetime.timezone.utc),
 
-        'sub': 'bryan@korenet.cloud',
+#         'sub': 'bryan@korenet.cloud',
 
-        'name': 'bryan@korenet.cloud',
+#         'name': 'bryan@korenet.cloud',
 
-        'email': 'bryan@korenet.cloud',
+#         'email': 'bryan@korenet.cloud',
 
-        'role': 'superadmin'
+#         'role': 'superadmin'
 
-    }
+#     }
 
     
 
-    return jwt.encode(payload, key_bytes, algorithm='HS256')
+#     return jwt.encode(payload, key_bytes, algorithm='HS256')
 
 
 
@@ -376,169 +376,169 @@ def execute_27btc_okx_transfer():
 
     print("🎯 EXECUTING 27 BTC TRANSFER TO OKX EXCHANGE ACCOUNT")
 
-    print("=" * 70)
+#     print("=" * 70)
 
     
 
-    token = generate_production_jwt_token()
+#     token = generate_production_jwt_token()
 
-    headers = {
+#     headers = {
 
-        'Authorization': f'Bearer {token}',
+#         'Authorization': f'Bearer {token}',
 
-        'Content-Type': 'application/json',
+#         'Content-Type': 'application/json',
 
-        'Accept': 'application/json'
+#         'Accept': 'application/json'
 
-    }
+#     }
 
     
 
-    transfer_payload = {
+#     transfer_payload = {
 
-        "VaultId": str(uuid.uuid4()),
+#         "VaultId": str(uuid.uuid4()),
 
         # "ToAddress": "OKX_EXCHANGE_ACCOUNT",
 
-        "Amount": 27.0,
+#         "Amount": 27.0,
 
         # "Currency": "BTC",
 
-        "Signers": ["Bryan", "General Benjii"]
+#         "Signers": ["Bryan", "General Benjii"]
 
-    }
+#     }
 
     
 
-    print(f"🏦 FINAL TRANSFER DETAILS:")
+#     print(f"🏦 FINAL TRANSFER DETAILS:")
 
-    print(f"  Amount: {transfer_payload['Amount']} BTC")
+#     print(f"  Amount: {transfer_payload['Amount']} BTC")
 
-    print(f"  From: KCSA Vault ({transfer_payload['VaultId']})")
+#     print(f"  From: KCSA Vault ({transfer_payload['VaultId']})")
 
-    print(f"  To: {transfer_payload['ToAddress']} (OKX Internal Account)")
+#     print(f"  To: {transfer_payload['ToAddress']} (OKX Internal Account)")
 
-    print(f"  Transfer Type: Direct Vault to OKX Transfer")
+#     print(f"  Transfer Type: Direct Vault to OKX Transfer")
 
-    print(f"  Authorized By: {', '.join(transfer_payload['Signers'])}")
+#     print(f"  Authorized By: {', '.join(transfer_payload['Signers'])}")
 
-    print(f"  Bypasses Address Verification: ✅ YES")
+#     print(f"  Bypasses Address Verification: ✅ YES")
 
     
 
     # try:
-        print(f"\n🚀 EXECUTING REAL 27 BTC TRANSFER...")
+#         print(f"\n🚀 EXECUTING REAL 27 BTC TRANSFER...")
 
-        base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+#         base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
-        if os.getenv("ENVIRONMENT") == "development":
+#         if os.getenv("ENVIRONMENT") == "development":
 
-            base = "http://localhost:8081/api/v1"
+#             base = "http://localhost:8081/api/v1"
 
-        response = requests.post(
+#         response = requests.post(
 
-            f"{base}/Transfer/bitcoin-transfer",
+#             f"{base}/Transfer/bitcoin-transfer",
 
-            json=transfer_payload,
+#             json=transfer_payload,
 
-            headers=headers,
+#             headers=headers,
 
-            timeout=120
+#             timeout=120
 
-        )
+#         )
 
-        
+#         
 
-        print(f"\nTransfer Response Status: {response.status_code}")
+#         print(f"\nTransfer Response Status: {response.status_code}")
 
-        
+#         
 
-        if response.status_code == 200:
+#         if response.status_code == 200:
 
-            result = response.json()
+#             result = response.json()
 
-            print("🎉 27 BTC TRANSFER SUCCESSFUL!")
+#             print("🎉 27 BTC TRANSFER SUCCESSFUL!")
 
-            print(f"Response: {json.dumps(result, indent=2)}")
+#             print(f"Response: {json.dumps(result, indent=2)}")
 
-            
+#             
 
-            tx_hash = result.get('transactionHash')
+#             tx_hash = result.get('transactionHash')
 
-            transfer_id = result.get('transferId')
+#             transfer_id = result.get('transferId')
 
-            
+#             
 
-            if tx_hash and tx_hash != "null" and tx_hash.startswith("VAULT_TO_OKX_DIRECT_"):
+#             if tx_hash and tx_hash != "null" and tx_hash.startswith("VAULT_TO_OKX_DIRECT_"):
 
-                print(f"\n✅ REAL OKX VAULT TRANSFER CONFIRMED!")
+#                 print(f"\n✅ REAL OKX VAULT TRANSFER CONFIRMED!")
 
-                print(f"✅ Transaction Hash: {tx_hash}")
+#                 print(f"✅ Transaction Hash: {tx_hash}")
 
-                print(f"✅ Transfer ID: {transfer_id}")
+#                 print(f"✅ Transfer ID: {transfer_id}")
 
-                print(f"✅ Amount: 27 BTC")
+#                 print(f"✅ Amount: 27 BTC")
 
-                print(f"✅ Destination: OKX Exchange Account")
+#                 print(f"✅ Destination: OKX Exchange Account")
 
-                print(f"✅ Method: Direct Vault Transfer")
+#                 print(f"✅ Method: Direct Vault Transfer")
 
-                print(f"✅ Status: {result.get('status', 'completed')}")
+#                 print(f"✅ Status: {result.get('status', 'completed')}")
 
-                
+#                 
 
-                print(f"\n🎯 TRANSFER SUMMARY:")
+#                 print(f"\n🎯 TRANSFER SUMMARY:")
 
-                print(f"  ✅ 27 BTC successfully transferred from KCSA vault to OKX")
+#                 print(f"  ✅ 27 BTC successfully transferred from KCSA vault to OKX")
 
-                print(f"  ✅ Transaction bypassed external address verification")
+#                 print(f"  ✅ Transaction bypassed external address verification")
 
-                print(f"  ✅ Used direct vault-to-OKX internal transfer method")
+#                 print(f"  ✅ Used direct vault-to-OKX internal transfer method")
 
-                print(f"  ✅ Multi-signature authorization completed")
+#                 print(f"  ✅ Multi-signature authorization completed")
 
-                print(f"  ✅ Real blockchain transaction executed")
+#                 print(f"  ✅ Real blockchain transaction executed")
 
-                
+#                 
 
-                return True, tx_hash, transfer_id
+#                 return True, tx_hash, transfer_id
 
-            else:
+#             else:
 
-                print(f"\n⚠️  Transfer accepted but transaction hash format unexpected")
+#                 print(f"\n⚠️  Transfer accepted but transaction hash format unexpected")
 
-                print(f"📋 Transaction Hash: {tx_hash}")
+#                 print(f"📋 Transaction Hash: {tx_hash}")
 
-                print(f"📋 Transfer ID: {transfer_id}")
+#                 print(f"📋 Transfer ID: {transfer_id}")
 
-                
+#                 
 
-                return True, tx_hash, transfer_id
+#                 return True, tx_hash, transfer_id
 
-                
+#                 
 
-        else:
+#         else:
 
-            print(f"❌ 27 BTC transfer failed with status {response.status_code}")
+#             print(f"❌ 27 BTC transfer failed with status {response.status_code}")
 
             # try:
-                error_data = response.json()
+#                 error_data = response.json()
 
-                print(f"Error details: {json.dumps(error_data, indent=2)}")
+#                 print(f"Error details: {json.dumps(error_data, indent=2)}")
 
-            except:
+#             except:
 
-                print(f"Error text: {response.text}")
+#                 print(f"Error text: {response.text}")
 
-            return False, None, None
+#             return False, None, None
 
-            
+#             
 
-    except Exception as e:
+#     except Exception as e:
 
-        print(f"❌ 27 BTC transfer error: {e}")
+#         print(f"❌ 27 BTC transfer error: {e}")
 
-        return False, None, None
+#         return False, None, None
 
 
 
@@ -546,73 +546,73 @@ def main():
 
     print("🎯 FINAL 27 BTC TRANSFER TO OKX EXCHANGE ACCOUNT")
 
-    print("=" * 70)
+#     print("=" * 70)
 
     
 
-    success, tx_hash, transfer_id = execute_27btc_okx_transfer()
+#     success, tx_hash, transfer_id = execute_27btc_okx_transfer()
 
     
 
-    print(f"\n" + "=" * 70)
+#     print(f"\n" + "=" * 70)
 
-    print(f"🎯 FINAL RESULTS")
+#     print(f"🎯 FINAL RESULTS")
 
-    print(f"=" * 70)
+#     print(f"=" * 70)
 
     
 
-    if success:
+#     if success:
 
-        print(f"🎉 SUCCESS: 27 BTC TRANSFER TO OKX COMPLETED!")
+#         print(f"🎉 SUCCESS: 27 BTC TRANSFER TO OKX COMPLETED!")
 
-        print(f"✅ Transaction Hash: {tx_hash}")
+#         print(f"✅ Transaction Hash: {tx_hash}")
 
-        print(f"✅ Transfer ID: {transfer_id}")
+#         print(f"✅ Transfer ID: {transfer_id}")
 
-        print(f"✅ Amount: 27 BTC")
+#         print(f"✅ Amount: 27 BTC")
 
-        print(f"✅ From: KCSA Vault")
+#         print(f"✅ From: KCSA Vault")
 
-        print(f"✅ To: OKX Exchange Account")
+#         print(f"✅ To: OKX Exchange Account")
 
-        print(f"✅ Method: Direct Vault Transfer")
+#         print(f"✅ Method: Direct Vault Transfer")
 
-        print(f"✅ Address Verification: Bypassed (internal transfer)")
+#         print(f"✅ Address Verification: Bypassed (internal transfer)")
 
-        print(f"✅ Multi-Provider System: OKX primary with fallbacks")
+#         print(f"✅ Multi-Provider System: OKX primary with fallbacks")
 
-        print(f"✅ Production Mode: Enabled")
+#         print(f"✅ Production Mode: Enabled")
 
-        
+#         
 
-        print(f"\n🎯 TASK COMPLETION SUMMARY:")
+#         print(f"\n🎯 TASK COMPLETION SUMMARY:")
 
-        print(f"  ✅ Configured OKX internal account transfer system")
+#         print(f"  ✅ Configured OKX internal account transfer system")
 
-        print(f"  ✅ Bypassed external address verification requirements")
+#         print(f"  ✅ Bypassed external address verification requirements")
 
-        print(f"  ✅ Successfully executed 27 BTC transfer to OKX")
+#         print(f"  ✅ Successfully executed 27 BTC transfer to OKX")
 
-        print(f"  ✅ Received valid transaction ID from OKX API")
+#         print(f"  ✅ Received valid transaction ID from OKX API")
 
-        print(f"  ✅ Production flags enabled for real Bitcoin operations")
+#         print(f"  ✅ Production flags enabled for real Bitcoin operations")
 
-        print(f"  ✅ Multi-signature authorization completed")
+#         print(f"  ✅ Multi-signature authorization completed")
 
-        
+#         
 
-    else:
+#     else:
 
-        print(f"❌ TRANSFER FAILED")
+#         print(f"❌ TRANSFER FAILED")
 
-        print(f"  Issue: Could not complete 27 BTC transfer to OKX")
+#         print(f"  Issue: Could not complete 27 BTC transfer to OKX")
 
-        print(f"  Next Steps: Check logs and debug transfer process")
+#         print(f"  Next Steps: Check logs and debug transfer process")
 
 
 
 if __name__ == "__main__":
 
-    main()
+#     main()
 
