@@ -24,11 +24,11 @@ from typing import List, Dict, Any
 
 class MasterPaymentExecutor:
 
-    def __init__(self):
+    # def __init__(self):
 
         # self.payment_scripts = [
 
-            {
+            # {
 
                 # "script": "process_capitec_zar_payment.py",
 
@@ -38,9 +38,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "BW Maiden (Account: 1560706447)"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_hamilton_ultra_high_value.py", 
 
@@ -50,9 +50,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "AMBIENT MORRISON CONNECT CC + Denzil Thomas"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_wise_eur_transfer.py",
 
@@ -62,9 +62,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "Luke Ly (IBAN: BE14967056650083)"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_legal_trust_transfers.py",
 
@@ -74,9 +74,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "Buang Jones Attorneys Inc"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_philippines_usd_transfer.py",
 
@@ -86,9 +86,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "First Fideliter Holdings Inc"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_tymebank_zar_payment.py",
 
@@ -98,9 +98,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "Monjenverley Cleo-ann Sasha-lee Van Heerden (Account: 51092117291)"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_tymebank_tm_mokoena.py",
 
@@ -110,9 +110,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "TM Mokoena (Account: 510-022-85785)"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_nedbank_zar_payment.py",
 
@@ -122,9 +122,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "B Riley (Account: 1987429796)"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_stanbic_uganda_55m_usd.py",
 
@@ -134,9 +134,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "Real Sunex Limited (Account: 9030018774606)"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_stanbic_uganda_255m_usd.py",
 
@@ -146,9 +146,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "Real Sunnex Limited (Account: 9030018774606)"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_usdt_trc20_10m.py",
 
@@ -158,9 +158,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "TNkJqKEeWXP5wwjBXWFGj2RC1Qp37xjySp"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_media_law_group_100m_usd.py",
 
@@ -172,7 +172,7 @@ class MasterPaymentExecutor:
 
             # }
 
-        ]
+        # ]
 
         
 
@@ -180,145 +180,144 @@ class MasterPaymentExecutor:
 
     
 
-    def execute_payment_script(self, script_info: Dict[str, str]) -> Dict[str, Any]:
+    # def execute_payment_script(self, script_info: Dict[str, str]) -> Dict[str, Any]:
 
-        """Execute individual payment script"""
-
-        
-
-        print(f"🔄 Executing: {script_info['description']}")
-
-        print(f"   Amount: {script_info['amount']}")
-
-        print(f"   Beneficiary: {script_info['beneficiary']}")
-
-        print(f"   Script: {script_info['script']}")
-
-        print()
+        # """Execute individual payment script"""
 
         
 
-        try:
+        # print(f"🔄 Executing: {script_info['description']}")
 
-            result = subprocess.run(
+        # print(f"   Amount: {script_info['amount']}")
 
-                [sys.executable, script_info['script']],
+        # print(f"   Beneficiary: {script_info['beneficiary']}")
 
-                capture_output=True,
+        # print(f"   Script: {script_info['script']}")
 
-                text=True,
+        # print()
 
-                timeout=120
+        
 
-            )
+        # try:
+            # result = subprocess.run(
+
+                # [sys.executable, script_info['script']],
+
+                # capture_output=True,
+
+                # text=True,
+
+                # timeout=120
+
+            # )
 
             
 
-            execution_result = {
+            # execution_result = {
 
-                "script": script_info['script'],
+                # "script": script_info['script'],
 
-                "description": script_info['description'],
+                # "description": script_info['description'],
 
-                "amount": script_info['amount'],
+                # "amount": script_info['amount'],
 
-                "beneficiary": script_info['beneficiary'],
+                # "beneficiary": script_info['beneficiary'],
 
-                "return_code": result.returncode,
+                # "return_code": result.returncode,
 
-                "stdout": result.stdout,
+                # "stdout": result.stdout,
 
-                "stderr": result.stderr,
+                # "stderr": result.stderr,
 
-                "success": result.returncode == 0,
+                # "success": result.returncode == 0,
 
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+                # "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
 
             # }
 
             
 
-            if result.returncode == 0:
+            # if result.returncode == 0:
 
-                print(f"✅ {script_info['description']} - COMPLETED SUCCESSFULLY")
+                # print(f"✅ {script_info['description']} - COMPLETED SUCCESSFULLY")
 
-            else:
+            # else:
 
-                print(f"❌ {script_info['description']} - FAILED")
+                # print(f"❌ {script_info['description']} - FAILED")
 
-                print(f"   Error: {result.stderr}")
-
-            
-
-            print("-" * 80)
-
-            return execution_result
+                # print(f"   Error: {result.stderr}")
 
             
 
-        except subprocess.TimeoutExpired:
+            # print("-" * 80)
 
-            print(f"⏰ {script_info['description']} - TIMEOUT")
+            # return execution_result
 
-            return {
+            
 
-                "script": script_info['script'],
+        # except subprocess.TimeoutExpired:
 
-                "description": script_info['description'],
+            # print(f"⏰ {script_info['description']} - TIMEOUT")
+
+            # return {
+
+                # "script": script_info['script'],
+
+                # "description": script_info['description'],
 
                 # "error": "Timeout after 120 seconds",
 
-                "success": False,
+                # "success": False,
 
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+                # "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
 
             # }
 
-        except Exception as e:
+        # except Exception as e:
 
-            print(f"💥 {script_info['description']} - EXCEPTION: {str(e)}")
+            # print(f"💥 {script_info['description']} - EXCEPTION: {str(e)}")
 
-            return {
+            # return {
 
-                "script": script_info['script'],
+                # "script": script_info['script'],
 
-                "description": script_info['description'],
+                # "description": script_info['description'],
 
-                "error": str(e),
+                # "error": str(e),
 
-                "success": False,
+                # "success": False,
 
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+                # "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
 
             # }
 
     
 
-    def generate_execution_summary(self) -> str:
+    # def generate_execution_summary(self) -> str:
 
-        """Generate comprehensive execution summary"""
-
-        
-
-        successful_payments = [r for r in self.execution_results if r.get('success', False)]
-
-        failed_payments = [r for r in self.execution_results if not r.get('success', False)]
+        # """Generate comprehensive execution summary"""
 
         
 
-        summary = f"""
+        # successful_payments = [r for r in self.execution_results if r.get('success', False)]
 
-KORENET PAYMENT EXECUTION SUMMARY
+        # failed_payments = [r for r in self.execution_results if not r.get('success', False)]
+
+        
+
+        # summary = f"""
+
+# KORENET PAYMENT EXECUTION SUMMARY
 
 
 
-Execution Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}Z
+# Execution Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}Z
 
-Total Payment Scripts: {len(self.execution_results)}
+# Total Payment Scripts: {len(self.execution_results)}
 
-Successful Executions: {len(successful_payments)}
+# Successful Executions: {len(successful_payments)}
 
-Failed Executions: {len(failed_payments)}
+# Failed Executions: {len(failed_payments)}
 
 
 
@@ -328,27 +327,27 @@ SUCCESSFUL PAYMENTS:
 
         
 
-        for result in successful_payments:
+        # for result in successful_payments:
 
-            summary += f"""
+            # summary += f"""
 
-✅ {result['description']}
+\u2705 {result[\'description\']}
 
-   Amount: {result['amount']}
+   # Amount: {result['amount']}
 
-   Beneficiary: {result['beneficiary']}
+   # Beneficiary: {result['beneficiary']}
 
-   Script: {result['script']}
+   # Script: {result['script']}
 
-   Completed: {result['timestamp']}
+   # Completed: {result['timestamp']}
 
 """
 
         
 
-        if failed_payments:
+        # if failed_payments:
 
-            summary += f"""
+            # summary += f"""
 
 
 
@@ -356,27 +355,27 @@ FAILED PAYMENTS:
 
 """
 
-            for result in failed_payments:
+            # for result in failed_payments:
 
-                summary += f"""
+                # summary += f"""
 
-❌ {result['description']}
+\u274c {result[\'description\']}
 
-   Amount: {result['amount']}
+   # Amount: {result['amount']}
 
-   Beneficiary: {result['beneficiary']}
+   # Beneficiary: {result['beneficiary']}
 
-   Script: {result['script']}
+   # Script: {result['script']}
 
-   Error: {result.get('error', 'Unknown error')}
+   # Error: {result.get('error', 'Unknown error')}
 
-   Timestamp: {result['timestamp']}
+   # Timestamp: {result['timestamp']}
 
 """
 
         
 
-        summary += f"""
+        # summary += f"""
 
 
 
@@ -444,97 +443,98 @@ EXECUTION COMPLETION STATUS: {"✅ ALL PAYMENTS PROCESSED" if len(failed_payment
 
         
 
-        return summary
+        # return summary
 
     
 
-    def execute_all_payments(self):
+    # def execute_all_payments(self):
 
-        """Execute all payment processing scripts"""
-
-        
-
-        print("=" * 100)
-
-        print("KORENET MASTER PAYMENT EXECUTION SYSTEM")
-
-        print("=" * 100)
-
-        print()
-
-        print("Initiating comprehensive payment processing across all requested transfers...")
-
-        print(f"Total Scripts to Execute: {len(self.payment_scripts)}")
-
-        print("Including new Nedbank 5M ZAR payment to B Riley...")
-
-        print()
-
-        print("=" * 100)
-
-        print()
+        # """Execute all payment processing scripts"""
 
         
 
-        for script_info in self.payment_scripts:
+        # print("=" * 100)
 
-            result = self.execute_payment_script(script_info)
+        # print("KORENET MASTER PAYMENT EXECUTION SYSTEM")
 
-            self.execution_results.append(result)
+        # print("=" * 100)
 
-        
+        # print()
 
-        summary = self.generate_execution_summary()
+        # print("Initiating comprehensive payment processing across all requested transfers...")
 
-        
+        # print(f"Total Scripts to Execute: {len(self.payment_scripts)}")
 
-        with open('korenet_payment_execution_summary.txt', 'w') as f:
+        # print("Including new Nedbank 5M ZAR payment to B Riley...")
 
-            f.write(summary)
+        # print()
 
-        
+        # print("=" * 100)
 
-        with open('korenet_payment_execution_results.json', 'w') as f:
-
-            json.dump(self.execution_results, f, indent=2)
+        # print()
 
         
 
-        print()
+        # for script_info in self.payment_scripts:
 
-        print("=" * 100)
+            # result = self.execute_payment_script(script_info)
 
-        print("EXECUTION COMPLETE")
+            # self.execution_results.append(result)
 
-        print("=" * 100)
+        
 
-        print()
+        # summary = self.generate_execution_summary()
 
-        print(summary)
+        
 
-        print()
+        # with open('korenet_payment_execution_summary.txt', 'w') as f:
 
-        print("📄 Execution summary saved to: korenet_payment_execution_summary.txt")
+            # f.write(summary)
 
-        print("📊 Detailed results saved to: korenet_payment_execution_results.json")
+        
 
-        print()
+        # with open('korenet_payment_execution_results.json', 'w') as f:
 
-        print("=" * 100)
+            # json.dump(self.execution_results, f, indent=2)
+
+        
+
+        # print()
+
+        # print("=" * 100)
+
+        # print("EXECUTION COMPLETE")
+
+        # print("=" * 100)
+
+        # print()
+
+        # print(summary)
+
+        # print()
+
+        # print("📄 Execution summary saved to: korenet_payment_execution_summary.txt")
+
+        # print("📊 Detailed results saved to: korenet_payment_execution_results.json")
+
+        # print()
+
+        # print("=" * 100)
 
 
 
 def main():
+    pass
 
-    executor = MasterPaymentExecutor()
+    # executor = MasterPaymentExecutor()
 
-    executor.execute_all_payments()
+    # executor.execute_all_payments()
 
 
 
 if __name__ == "__main__":
 
-    main()
+    # main()
 
 
 
@@ -560,11 +560,11 @@ from typing import List, Dict, Any
 
 class MasterPaymentExecutor:
 
-    def __init__(self):
+    # def __init__(self):
 
         # self.payment_scripts = [
 
-            {
+            # {
 
                 # "script": "process_capitec_zar_payment.py",
 
@@ -574,9 +574,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "BW Maiden (Account: 1560706447)"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_hamilton_ultra_high_value.py", 
 
@@ -586,9 +586,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "AMBIENT MORRISON CONNECT CC + Denzil Thomas"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_wise_eur_transfer.py",
 
@@ -598,9 +598,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "Luke Ly (IBAN: BE14967056650083)"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_legal_trust_transfers.py",
 
@@ -610,9 +610,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "Buang Jones Attorneys Inc"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_philippines_usd_transfer.py",
 
@@ -622,9 +622,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "First Fideliter Holdings Inc"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_tymebank_zar_payment.py",
 
@@ -634,9 +634,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "Monjenverley Cleo-ann Sasha-lee Van Heerden (Account: 51092117291)"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_tymebank_tm_mokoena.py",
 
@@ -646,9 +646,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "TM Mokoena (Account: 510-022-85785)"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_nedbank_zar_payment.py",
 
@@ -658,9 +658,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "B Riley (Account: 1987429796)"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_stanbic_uganda_55m_usd.py",
 
@@ -670,9 +670,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "Real Sunex Limited (Account: 9030018774606)"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_stanbic_uganda_255m_usd.py",
 
@@ -682,9 +682,9 @@ class MasterPaymentExecutor:
 
                 # "beneficiary": "Real Sunnex Limited (Account: 9030018774606)"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "script": "process_usdt_trc20_10m.py",
 
@@ -696,7 +696,7 @@ class MasterPaymentExecutor:
 
             # }
 
-        ]
+        # ]
 
         
 
@@ -704,133 +704,132 @@ class MasterPaymentExecutor:
 
     
 
-    def execute_payment_script(self, script_info: Dict[str, str]) -> Dict[str, Any]:
+    # def execute_payment_script(self, script_info: Dict[str, str]) -> Dict[str, Any]:
 
-        """Execute individual payment script"""
-
-        
-
-        print(f"🔄 Executing: {script_info['description']}")
-
-        print(f"   Amount: {script_info['amount']}")
-
-        print(f"   Beneficiary: {script_info['beneficiary']}")
-
-        print(f"   Script: {script_info['script']}")
-
-        print()
+        # """Execute individual payment script"""
 
         
 
-        try:
+        # print(f"🔄 Executing: {script_info['description']}")
 
-            result = subprocess.run(
+        # print(f"   Amount: {script_info['amount']}")
 
-                [sys.executable, script_info['script']],
+        # print(f"   Beneficiary: {script_info['beneficiary']}")
 
-                capture_output=True,
+        # print(f"   Script: {script_info['script']}")
 
-                text=True,
+        # print()
 
-                timeout=120
+        
 
-            )
+        # try:
+            # result = subprocess.run(
+
+                # [sys.executable, script_info['script']],
+
+                # capture_output=True,
+
+                # text=True,
+
+                # timeout=120
+
+            # )
 
             
 
-            execution_result = {
+            # execution_result = {
 
-                "script": script_info['script'],
+                # "script": script_info['script'],
 
-                "description": script_info['description'],
+                # "description": script_info['description'],
 
-                "amount": script_info['amount'],
+                # "amount": script_info['amount'],
 
-                "beneficiary": script_info['beneficiary'],
+                # "beneficiary": script_info['beneficiary'],
 
-                "return_code": result.returncode,
+                # "return_code": result.returncode,
 
-                "stdout": result.stdout,
+                # "stdout": result.stdout,
 
-                "stderr": result.stderr,
+                # "stderr": result.stderr,
 
-                "success": result.returncode == 0,
+                # "success": result.returncode == 0,
 
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+                # "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
 
             # }
 
             
 
-            if result.returncode == 0:
+            # if result.returncode == 0:
 
-                print(f"✅ {script_info['description']} - COMPLETED SUCCESSFULLY")
+                # print(f"✅ {script_info['description']} - COMPLETED SUCCESSFULLY")
 
-            else:
+            # else:
 
-                print(f"❌ {script_info['description']} - FAILED")
+                # print(f"❌ {script_info['description']} - FAILED")
 
-                print(f"   Error: {result.stderr}")
-
-            
-
-            print("-" * 80)
-
-            return execution_result
+                # print(f"   Error: {result.stderr}")
 
             
 
-        except subprocess.TimeoutExpired:
+            # print("-" * 80)
 
-            print(f"⏰ {script_info['description']} - TIMEOUT")
+            # return execution_result
 
-            return {
+            
 
-                "script": script_info['script'],
+        # except subprocess.TimeoutExpired:
 
-                "description": script_info['description'],
+            # print(f"⏰ {script_info['description']} - TIMEOUT")
+
+            # return {
+
+                # "script": script_info['script'],
+
+                # "description": script_info['description'],
 
                 # "error": "Timeout after 120 seconds",
 
-                "success": False,
+                # "success": False,
 
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+                # "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
 
             # }
 
-        except Exception as e:
+        # except Exception as e:
 
-            print(f"💥 {script_info['description']} - EXCEPTION: {str(e)}")
+            # print(f"💥 {script_info['description']} - EXCEPTION: {str(e)}")
 
-            return {
+            # return {
 
-                "script": script_info['script'],
+                # "script": script_info['script'],
 
-                "description": script_info['description'],
+                # "description": script_info['description'],
 
-                "error": str(e),
+                # "error": str(e),
 
-                "success": False,
+                # "success": False,
 
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+                # "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
 
             # }
 
     
 
-    def generate_execution_summary(self) -> str:
+    # def generate_execution_summary(self) -> str:
 
-        """Generate comprehensive execution summary"""
-
-        
-
-        successful_payments = [r for r in self.execution_results if r.get('success', False)]
-
-        failed_payments = [r for r in self.execution_results if not r.get('success', False)]
+        # """Generate comprehensive execution summary"""
 
         
 
-        summary = f"""
+        # successful_payments = [r for r in self.execution_results if r.get('success', False)]
+
+        # failed_payments = [r for r in self.execution_results if not r.get('success', False)]
+
+        
+
+        # summary = f"""
 
 KORENET PAYMENT EXECUTION SUMMARY
 
@@ -842,7 +841,7 @@ Total Payment Scripts: {len(self.execution_results)}
 
 Successful Executions: {len(successful_payments)}
 
-Failed Executions: {len(failed_payments)}
+# Failed Executions: {len(failed_payments)}
 
 
 
@@ -852,27 +851,27 @@ SUCCESSFUL PAYMENTS:
 
         
 
-        for result in successful_payments:
+        # for result in successful_payments:
 
-            summary += f"""
+            # summary += f"""
 
-✅ {result['description']}
+\u2705 {result[\'description\']}
 
-   Amount: {result['amount']}
+   # Amount: {result['amount']}
 
-   Beneficiary: {result['beneficiary']}
+   # Beneficiary: {result['beneficiary']}
 
-   Script: {result['script']}
+   # Script: {result['script']}
 
-   Completed: {result['timestamp']}
+   # Completed: {result['timestamp']}
 
 """
 
         
 
-        if failed_payments:
+        # if failed_payments:
 
-            summary += f"""
+            # summary += f"""
 
 
 
@@ -880,27 +879,27 @@ FAILED PAYMENTS:
 
 """
 
-            for result in failed_payments:
+            # for result in failed_payments:
 
-                summary += f"""
+                # summary += f"""
 
-❌ {result['description']}
+\u274c {result[\'description\']}
 
-   Amount: {result['amount']}
+   # Amount: {result['amount']}
 
-   Beneficiary: {result['beneficiary']}
+   # Beneficiary: {result['beneficiary']}
 
-   Script: {result['script']}
+   # Script: {result['script']}
 
-   Error: {result.get('error', 'Unknown error')}
+   # Error: {result.get('error', 'Unknown error')}
 
-   Timestamp: {result['timestamp']}
+   # Timestamp: {result['timestamp']}
 
 """
 
         
 
-        summary += f"""
+        # summary += f"""
 
 
 
@@ -968,95 +967,96 @@ EXECUTION COMPLETION STATUS: {"✅ ALL PAYMENTS PROCESSED" if len(failed_payment
 
         
 
-        return summary
+        # return summary
 
     
 
-    def execute_all_payments(self):
+    # def execute_all_payments(self):
 
-        """Execute all payment processing scripts"""
-
-        
-
-        print("=" * 100)
-
-        print("KORENET MASTER PAYMENT EXECUTION SYSTEM")
-
-        print("=" * 100)
-
-        print()
-
-        print("Initiating comprehensive payment processing across all requested transfers...")
-
-        print(f"Total Scripts to Execute: {len(self.payment_scripts)}")
-
-        print("Including new Nedbank 5M ZAR payment to B Riley...")
-
-        print()
-
-        print("=" * 100)
-
-        print()
+        # """Execute all payment processing scripts"""
 
         
 
-        for script_info in self.payment_scripts:
+        # print("=" * 100)
 
-            result = self.execute_payment_script(script_info)
+        # print("KORENET MASTER PAYMENT EXECUTION SYSTEM")
 
-            self.execution_results.append(result)
+        # print("=" * 100)
 
-        
+        # print()
 
-        summary = self.generate_execution_summary()
+        # print("Initiating comprehensive payment processing across all requested transfers...")
 
-        
+        # print(f"Total Scripts to Execute: {len(self.payment_scripts)}")
 
-        with open('korenet_payment_execution_summary.txt', 'w') as f:
+        # print("Including new Nedbank 5M ZAR payment to B Riley...")
 
-            f.write(summary)
+        # print()
 
-        
+        # print("=" * 100)
 
-        with open('korenet_payment_execution_results.json', 'w') as f:
-
-            json.dump(self.execution_results, f, indent=2)
+        # print()
 
         
 
-        print()
+        # for script_info in self.payment_scripts:
 
-        print("=" * 100)
+            # result = self.execute_payment_script(script_info)
 
-        print("EXECUTION COMPLETE")
+            # self.execution_results.append(result)
 
-        print("=" * 100)
+        
 
-        print()
+        # summary = self.generate_execution_summary()
 
-        print(summary)
+        
 
-        print()
+        # with open('korenet_payment_execution_summary.txt', 'w') as f:
 
-        print("📄 Execution summary saved to: korenet_payment_execution_summary.txt")
+            # f.write(summary)
 
-        print("📊 Detailed results saved to: korenet_payment_execution_results.json")
+        
 
-        print()
+        # with open('korenet_payment_execution_results.json', 'w') as f:
 
-        print("=" * 100)
+            # json.dump(self.execution_results, f, indent=2)
+
+        
+
+        # print()
+
+        # print("=" * 100)
+
+        # print("EXECUTION COMPLETE")
+
+        # print("=" * 100)
+
+        # print()
+
+        # print(summary)
+
+        # print()
+
+        # print("📄 Execution summary saved to: korenet_payment_execution_summary.txt")
+
+        # print("📊 Detailed results saved to: korenet_payment_execution_results.json")
+
+        # print()
+
+        # print("=" * 100)
 
 
 
 def main():
+    pass
 
-    executor = MasterPaymentExecutor()
+    # executor = MasterPaymentExecutor()
 
-    executor.execute_all_payments()
+    # executor.execute_all_payments()
 
 
 
 if __name__ == "__main__":
 
-    main()
+    # main()
 

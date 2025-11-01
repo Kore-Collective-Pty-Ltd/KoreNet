@@ -55,6 +55,7 @@ JWT_AUDIENCE = "api.korenet.cloud"
 
 
 def generate_jwt_token():
+    pass
 
     """Generate JWT token for KoreNet API authentication using same logic as Program.cs"""
 
@@ -139,6 +140,7 @@ def generate_jwt_token():
 
 
 def execute_uganda_rtgs_transfer():
+    pass
 
     """Execute 500K USD RTGS transfer to Uganda via NCBA Bank using LOCAL API"""
 
@@ -327,6 +329,7 @@ def execute_uganda_rtgs_transfer():
 
 
 def check_vault_balance():
+    pass
 
     """Check KCSA vault balance before transfer"""
 
@@ -395,6 +398,7 @@ def check_vault_balance():
 
 
 def generate_transfer_confirmation(result, request):
+    pass
 
     """Generate transfer confirmation document"""
 
@@ -601,6 +605,7 @@ JWT_AUDIENCE = "api.korenet.cloud"
 
 
 def generate_jwt_token():
+    pass
 
     """Generate JWT token for KoreNet API authentication using same logic as Program.cs"""
 
@@ -685,8 +690,9 @@ def generate_jwt_token():
 
 
 def execute_uganda_rtgs_transfer():
+    pass
 
-    """Execute 500K USD RTGS transfer to Uganda via NCBA Bank using LOCAL API"""
+#     """Execute 500K USD RTGS transfer to Uganda via NCBA Bank using LOCAL API"""
 
     
 
@@ -873,6 +879,7 @@ def execute_uganda_rtgs_transfer():
 
 
 def check_vault_balance():
+    pass
 
     """Check KCSA vault balance before transfer"""
 
@@ -941,6 +948,7 @@ def check_vault_balance():
 
 
 def generate_transfer_confirmation(result, request):
+    pass
 
     """Generate transfer confirmation document"""
 
