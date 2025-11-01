@@ -1,0 +1,89 @@
+using InspectorGadget.Module.Services;
+using Common.Fabric;
+using Sentinel.Core.Services;
+using Sentinel.Core.Models;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add Common Fabric services
+builder.Services.AddCommonFabric(builder.Configuration);
+
+builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
+
+// Add controllers
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new() { 
+        Title = "Inspector Gadget Intelligence API", 
+        Version = "7.7.7",
+        Description = "Intelligence Investigator & Forensics Specialist - SS7 Exploitation, Cellular Geolocation, OSINT Profiling, Multi-Blockchain Tracking"
+    });
+});
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowGadgetFrontend", policy =>
+    {
+        policy.WithOrigins("https://gadget.korenet.cloud", "http://localhost:5173")
+              .AllowAnyMethod()
+              .AllowAnyHeader()
+              .AllowCredentials();
+    });
+});
+
+// Configure SentinelConfig for AI services
+var sentinelConfig = new SentinelConfig
+{
+    KoreAIEndpoint = builder.Configuration["Sentinel:KoreAIEndpoint"] ?? "https://api.korenet.cloud/ai",
+    ModelRouterEndpoint = builder.Configuration["Sentinel:ModelRouterEndpoint"] ?? "https://model-router.korenet.cloud",
+    OpenAIEndpoint = builder.Configuration["Sentinel:OpenAIEndpoint"] ?? "https://api.openai.com/v1",
+    SoraEndpoint = builder.Configuration["Sentinel:SoraEndpoint"] ?? "https://sora.korenet.cloud",
+    DalleEndpoint = builder.Configuration["Sentinel:DalleEndpoint"] ?? "https://dalle.korenet.cloud"
+};
+builder.Services.AddSingleton(sentinelConfig);
+
+builder.Services.AddHttpClient<IKoreAIService, KoreAIService>();
+
+builder.Services.AddHttpClient();
+builder.Services.AddHttpClient<ICellularGeolocationService, CellularGeolocationService>();
+builder.Services.AddHttpClient<IBlockchainTrackingService, BlockchainTrackingService>();
+
+// Add module services
+builder.Services.AddScoped<IInspectorGadgetService, InspectorGadgetService>();
+builder.Services.AddScoped<ISS7ExploitationService, SS7ExploitationService>();
+builder.Services.AddScoped<IOSINTProfilingService, OSINTProfilingService>();
+
+var app = builder.Build();
+
+// Configure HTTP pipeline
+app.UseSwagger();
+app.UseSwaggerUI(c =>
+{
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Inspector Gadget Intelligence API v7.7.7");
+});
+
+app.UseCors("AllowGadgetFrontend");
+app.UseHttpsRedirection();
+app.UseAuthorization();
+app.MapControllers();
+app.MapGrpcService<InspectorGadgetGrpcService>();
+app.MapGrpcReflectionService();
+
+app.MapGet("/health", () => Results.Ok(new { 
+    status = "healthy", 
+    module = "InspectorGadget", 
+    version = "7.7.7",
+    capabilities = new[] { 
+        "SS7 Exploitation", 
+        "Cellular Geolocation", 
+        "OSINT Profiling", 
+        "Multi-Blockchain Tracking",
+        "Network Penetration",
+        "Advanced Forensics"
+    }
+}));
+
+app.Run();
