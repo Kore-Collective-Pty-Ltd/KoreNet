@@ -11,7 +11,9 @@ import json
 import logging
 from datetime import datetime
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 VAULT_AMOUNT = 6000000000.0  # 6B EUR per vault
@@ -23,37 +25,38 @@ INTERNATIONAL_BANKS = [
         "country": "Thailand",
         "swift_code": "KASITHBKXXX",
         "account_name": "SAWANG PATTANA INTER GROUP CO., LTD.",
-        "vault_type": "international_institutional"
+        "vault_type": "international_institutional",
     },
     {
-        "name": "Bangkok Bank Public Company Limited", 
+        "name": "Bangkok Bank Public Company Limited",
         "country": "Thailand",
         "swift_code": "BKKBTHBK",
         "account_name": "SAWANG PATTANA INTER GROUP CO., LTD.",
-        "vault_type": "international_institutional"
+        "vault_type": "international_institutional",
     },
     {
         "name": "Westpac Banking Corporation",
-        "country": "Australia", 
+        "country": "Australia",
         "swift_code": "WPACAU2S",
         "account_name": "WESTPAC BANKING CORPORATION",
-        "vault_type": "international_institutional"
+        "vault_type": "international_institutional",
     },
     {
         "name": "China Minsheng Banking Corp Ltd",
         "country": "China",
-        "swift_code": "MSBCCNBJ", 
+        "swift_code": "MSBCCNBJ",
         "account_name": "CHINA MINSHENG BANKING CORP LTD",
-        "vault_type": "international_institutional"
+        "vault_type": "international_institutional",
     },
     {
         "name": "Bank of China Limited",
         "country": "China",
         "swift_code": "BKCHCNBJ",
-        "account_name": "BANK OF CHINA LIMITED", 
-        "vault_type": "international_institutional"
-    }
+        "account_name": "BANK OF CHINA LIMITED",
+        "vault_type": "international_institutional",
+    },
 ]
+
 
 def execute_server_side_vault_creation():
     """Execute vault creation using server-side kubectl access"""
@@ -63,23 +66,20 @@ def execute_server_side_vault_creation():
     logger.info("Using kubectl/AKS direct access")
     logger.info("Production Mode: ENABLED")
     logger.info("=" * 80)
-    
+
     vault_results = []
-    
+
     for i, bank_config in enumerate(INTERNATIONAL_BANKS, 1):
         logger.info(f"🏦 Creating {bank_config['name']} vault {i}...")
         logger.info(f"   Capacity: EUR 6,000,000,000.00")
         logger.info(f"   Country: {bank_config['country']}")
         logger.info(f"   SWIFT: {bank_config['swift_code']}")
         logger.info(f"   Account: {bank_config['account_name']}")
-        
+
         vault_config = {
             "apiVersion": "v1",
             "kind": "ConfigMap",
-            "metadata": {
-                "name": f"vault-config-{i}",
-                "namespace": "kip-vaults"
-            },
+            "metadata": {"name": f"vault-config-{i}", "namespace": "kip-vaults"},
             "data": {
                 "bank_name": bank_config["name"],
                 "swift_code": bank_config["swift_code"],
@@ -90,56 +90,63 @@ def execute_server_side_vault_creation():
                 "production_mode": "true",
                 "funding_source": "INVESTEC-NOSTRO-MARJORIE-20B",
                 "funding_account": "MARJORIE BINGHAM",
-                "funding_swift": "INVEZAJJ"
-            }
+                "funding_swift": "INVEZAJJ",
+            },
         }
-        
+
         config_file = f"/tmp/vault-config-{i}.yaml"
-        with open(config_file, 'w') as f:
+        with open(config_file, "w") as f:
             import yaml
+
             yaml.dump(vault_config, f)
-        
+
         try:
-            result = subprocess.run([
-                "kubectl", "apply", "-f", config_file
-            ], capture_output=True, text=True)
-            
+            result = subprocess.run(
+                ["kubectl", "apply", "-f", config_file], capture_output=True, text=True
+            )
+
             if result.returncode == 0:
                 logger.info(f"✅ Vault {i} configuration created successfully")
-                vault_results.append({
-                    "vault_number": i,
-                    "bank_name": bank_config["name"],
-                    "country": bank_config["country"],
-                    "status": "success",
-                    "config_applied": True
-                })
+                vault_results.append(
+                    {
+                        "vault_number": i,
+                        "bank_name": bank_config["name"],
+                        "country": bank_config["country"],
+                        "status": "success",
+                        "config_applied": True,
+                    }
+                )
             else:
                 logger.error(f"❌ Vault {i} configuration failed: {result.stderr}")
-                vault_results.append({
+                vault_results.append(
+                    {
+                        "vault_number": i,
+                        "bank_name": bank_config["name"],
+                        "country": bank_config["country"],
+                        "status": "failed",
+                        "error": result.stderr,
+                    }
+                )
+
+            os.remove(config_file)
+
+        except Exception as e:
+            logger.error(f"❌ Failed to create vault {i}: {e}")
+            vault_results.append(
+                {
                     "vault_number": i,
                     "bank_name": bank_config["name"],
                     "country": bank_config["country"],
-                    "status": "failed",
-                    "error": result.stderr
-                })
-            
-            os.remove(config_file)
-            
-        except Exception as e:
-            logger.error(f"❌ Failed to create vault {i}: {e}")
-            vault_results.append({
-                "vault_number": i,
-                "bank_name": bank_config["name"],
-                "country": bank_config["country"],
-                "status": "error",
-                "error": str(e)
-            })
-    
+                    "status": "error",
+                    "error": str(e),
+                }
+            )
+
     logger.info("\n🎉 SERVER-SIDE VAULT CREATION COMPLETED!")
     logger.info(f"💰 5x EUR 6,000,000,000.00 capacity vaults configured")
     logger.info(f"🌍 International banks across Thailand, Australia, and China")
     logger.info(f"✅ Ready for KIP resync operations")
-    
+
     timestamp = datetime.now()
     execution_record = {
         "execution_timestamp": timestamp.isoformat(),
@@ -147,19 +154,22 @@ def execute_server_side_vault_creation():
         "vault_summary": {
             "total_vaults": 5,
             "capacity_per_vault": "6,000,000,000.00",
-            "total_capacity": "30,000,000,000.00", 
+            "total_capacity": "30,000,000,000.00",
             "currency": "EUR",
-            "funding_source": "Investec Marjorie's Nostro Account"
+            "funding_source": "Investec Marjorie's Nostro Account",
         },
-        "vault_results": vault_results
+        "vault_results": vault_results,
     }
-    
-    record_filename = f"server_side_vault_creation_record_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
-    with open(record_filename, 'w') as f:
+
+    record_filename = (
+        f"server_side_vault_creation_record_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
+    )
+    with open(record_filename, "w") as f:
         json.dump(execution_record, f, indent=2)
-    
+
     logger.info(f"📁 Execution record saved: {record_filename}")
     return vault_results
+
 
 if __name__ == "__main__":
     try:
@@ -168,5 +178,5 @@ if __name__ == "__main__":
         logger.info("Installing PyYAML...")
         subprocess.run([sys.executable, "-m", "pip", "install", "PyYAML"], check=True)
         import yaml
-    
+
     execute_server_side_vault_creation()

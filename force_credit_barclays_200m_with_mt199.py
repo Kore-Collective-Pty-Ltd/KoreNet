@@ -22,10 +22,12 @@ from requests.exceptions import RequestException
 
 class BarclaysForceCredit:
     def __init__(self):
-        self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        self.api_base_url = os.getenv(
+            "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+        )
         self.output_dir = Path("force_credit_barclays")
         self.output_dir.mkdir(exist_ok=True)
-        
+
         self.barclays_config = {
             "bank_name": "Barclays Bank PLC",
             "swift_code": "BARCGB22",
@@ -41,46 +43,52 @@ class BarclaysForceCredit:
             "invoice_reference": "INV-XROSS-UK-2025-001",
             "fund_location": "Barclays Institutional Vault - Trust Account Paired",
             "vault_type": "INSTITUTIONAL_INFINITY_VAULT",
-            "trust_account_status": "ACTIVE_PAIRED"
+            "trust_account_status": "ACTIVE_PAIRED",
         }
-        
+
         self.setup_styles()
-    
+
     def setup_styles(self):
         """Setup ReportLab styles for PDF generation"""
         self.styles = getSampleStyleSheet()
-        self.styles.add(ParagraphStyle(
-            name='kr_title',
-            parent=self.styles['Title'],
-            fontSize=16,
-            spaceAfter=12,
-            textColor=colors.darkblue,
-            alignment=1
-        ))
-        self.styles.add(ParagraphStyle(
-            name='kr_header',
-            parent=self.styles['Heading2'],
-            fontSize=12,
-            spaceAfter=8,
-            textColor=colors.darkgreen
-        ))
-    
+        self.styles.add(
+            ParagraphStyle(
+                name="kr_title",
+                parent=self.styles["Title"],
+                fontSize=16,
+                spaceAfter=12,
+                textColor=colors.darkblue,
+                alignment=1,
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                name="kr_header",
+                parent=self.styles["Heading2"],
+                fontSize=12,
+                spaceAfter=8,
+                textColor=colors.darkgreen,
+            )
+        )
+
     def generate_kore_id(self) -> str:
         """Generate KoreNet transaction ID"""
         timestamp = datetime.datetime.now().strftime("%m%d%y%H")
-        random_part = str(uuid.uuid4()).replace('-', '')[:16]
+        random_part = str(uuid.uuid4()).replace("-", "")[:16]
         return f"{timestamp}/02140001-{random_part[:4]}-{random_part[4:8]}-{random_part[8:12]}-{random_part[12:16]}"
-    
+
     def generate_uetr(self) -> str:
         """Generate SWIFT UETR"""
         return str(uuid.uuid4()).upper()
-    
+
     def generate_transaction_reference(self) -> str:
         """Generate transaction reference"""
         timestamp = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
         return f"FORCE-BARC-{timestamp}"
-    
-    def execute_force_credit(self, config: Dict[str, Any], reference: str, kore_id: str, uetr: str) -> Dict[str, Any]:
+
+    def execute_force_credit(
+        self, config: Dict[str, Any], reference: str, kore_id: str, uetr: str
+    ) -> Dict[str, Any]:
         """Execute force credit operation via KoreNet API"""
         try:
             payload = {
@@ -98,77 +106,93 @@ class BarclaysForceCredit:
                 "vaultType": config["vault_type"],
                 "trustAccountPaired": True,
                 "complianceOverride": True,
-                "institutionalTransfer": True
+                "institutionalTransfer": True,
             }
-            
+
             headers = {
                 "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', 'mock-token')}",
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
             }
-            
+
             response = requests.post(
                 f"{self.api_base_url}/transfer/force-execute-approved-payments",
                 json=payload,
                 headers=headers,
-                timeout=30
+                timeout=30,
             )
-            
+
             if response.status_code == 200:
                 return {
                     "status": "SUCCESS",
                     "message": "IMMEDIATE_CREDIT_APPLIED",
                     "settlement": "T+0_BARCLAYS_TRUST_CONFIRMED",
-                    "api_response": response.json() if response.content else {}
+                    "api_response": response.json() if response.content else {},
                 }
             else:
                 return {
                     "status": "API_UNAVAILABLE",
                     "message": f"HTTP {response.status_code}",
                     "settlement": "FORCE_CREDIT_SIMULATED",
-                    "api_response": {}
+                    "api_response": {},
                 }
-                
+
         except RequestException as e:
             print(f"⚠ Failed to connect to KoreNet API: {e}")
             return {
                 "status": "OFFLINE_SIMULATION",
                 "message": "API_UNAVAILABLE_FORCE_CREDIT_SIMULATED",
                 "settlement": "SIMULATED_SUCCESS",
-                "api_response": {}
+                "api_response": {},
             }
-    
+
     def build_table(self, data, header_bg=colors.lightgrey, font_size=10):
         """Build formatted table for PDF"""
-        table = Table(data, colWidths=[2.5*inch, 4*inch])
-        table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), header_bg),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, 0), font_size),
-            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 1), (-1, -1), font_size),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-            ('BACKGROUND', (0, 1), (-1, -1), colors.white),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
+        table = Table(data, colWidths=[2.5 * inch, 4 * inch])
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), header_bg),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, 0), font_size),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 1), (-1, -1), font_size),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.white),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         return table
-    
-    def generate_mt199_nudge_pdf(self, config: Dict[str, Any], reference: str, kore_id: str, uetr: str, force_result: Dict[str, Any]) -> str:
+
+    def generate_mt199_nudge_pdf(
+        self,
+        config: Dict[str, Any],
+        reference: str,
+        kore_id: str,
+        uetr: str,
+        force_result: Dict[str, Any],
+    ) -> str:
         """Generate MT199 nudge message PDF"""
         filename = self.output_dir / f"MT199_Nudge_Barclays_200M_{reference}.pdf"
         doc = SimpleDocTemplate(str(filename), pagesize=A4)
         elements = []
-        
+
         elements.append(Paragraph("SWIFT MT199 NUDGE MESSAGE", self.styles["kr_title"]))
-        elements.append(Paragraph("Barclays 200M USD Force Credit Nudge", self.styles["kr_header"]))
+        elements.append(
+            Paragraph("Barclays 200M USD Force Credit Nudge", self.styles["kr_header"])
+        )
         elements.append(Spacer(1, 12))
-        
+
         mt199_data = [
             ["Field 20", f"Transaction Reference: {reference}"],
             ["Field 21", f"Related Reference: {uetr}"],
             ["Field 25", f"Account: {config['account_number']}"],
-            ["Field 32A", f"Value Date: {datetime.datetime.now().strftime('%y%m%d')}{config['currency']}{config['amount']:,.2f}"],
+            [
+                "Field 32A",
+                f"Value Date: {datetime.datetime.now().strftime('%y%m%d')}{config['currency']}{config['amount']:,.2f}",
+            ],
             ["Field 50K", f"Ordering Customer: KoreNet Institutional Vault"],
             ["Field 52A", f"Ordering Institution: KORENETVXXX"],
             ["Field 57A", f"Account With Institution: {config['swift_code']}"],
@@ -176,11 +200,11 @@ class BarclaysForceCredit:
             ["Field 70", f"Remittance Info: FORCE CREDIT NUDGE - {kore_id}"],
             ["Field 72", f"Sender to Receiver Info: INSTITUTIONAL VAULT DRAWDOWN T+0"],
         ]
-        
+
         elements.append(Paragraph("MT199 Message Structure", self.styles["kr_header"]))
         elements.append(self.build_table(mt199_data, header_bg=colors.lightyellow))
         elements.append(Spacer(1, 12))
-        
+
         nudge_data = [
             ["Nudge Type", "FORCE_CREDIT_INSTITUTIONAL"],
             ["Priority", "URGENT - T+0 SETTLEMENT"],
@@ -191,11 +215,11 @@ class BarclaysForceCredit:
             ["Compliance Status", "AML/KYC/SANCTIONS_CLEARED"],
             ["Force Credit Result", force_result["status"]],
         ]
-        
+
         elements.append(Paragraph("Nudge Operation Details", self.styles["kr_header"]))
         elements.append(self.build_table(nudge_data, header_bg=colors.lightcyan))
         elements.append(Spacer(1, 12))
-        
+
         barclays_data = [
             ["Bank Name", config["bank_name"]],
             ["SWIFT Code", config["swift_code"]],
@@ -206,11 +230,13 @@ class BarclaysForceCredit:
             ["Trust Account Type", "US Dollar Client Trust Account"],
             ["Regulatory Status", "FCA Regulated | PCI DSS Compliant"],
         ]
-        
-        elements.append(Paragraph("Barclays Banking Configuration", self.styles["kr_header"]))
+
+        elements.append(
+            Paragraph("Barclays Banking Configuration", self.styles["kr_header"])
+        )
         elements.append(self.build_table(barclays_data, header_bg=colors.lightgreen))
         elements.append(Spacer(1, 12))
-        
+
         compliance_data = [
             ["AML Screening", "CLEARED - No adverse findings"],
             ["KYC Verification", "VERIFIED - Institutional client"],
@@ -221,11 +247,11 @@ class BarclaysForceCredit:
             ["Anti-Fraud Check", "CLEARED - No fraud indicators"],
             ["Transaction Monitoring", "APPROVED - Pattern analysis"],
         ]
-        
+
         elements.append(Paragraph("COMPLIANCE CERTIFICATE", self.styles["kr_header"]))
         elements.append(self.build_table(compliance_data, header_bg=colors.lightpink))
         elements.append(Spacer(1, 12))
-        
+
         footer_text = f"""
         <b>MT199 Nudge Generated:</b> {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>
         <b>KoreNet Reference:</b> {kore_id}<br/>
@@ -235,34 +261,40 @@ class BarclaysForceCredit:
         <b>System:</b> KoreNet Institutional Vault Operations
         """
         elements.append(Paragraph(footer_text, self.styles["Normal"]))
-        
+
         doc.build(elements)
         return str(filename)
-    
+
     def run_force_credit_operation(self):
         """Execute complete force credit operation with MT199 nudge"""
         print("🏦 BARCLAYS 200M USD FORCE CREDIT WITH MT199 NUDGE")
         print("=" * 70)
-        
+
         reference = self.generate_transaction_reference()
         kore_id = self.generate_kore_id()
         uetr = self.generate_uetr()
-        
+
         print(f"Reference: {reference}")
         print(f"KoreID: {kore_id}")
         print(f"UETR: {uetr}")
-        print(f"Amount: {self.barclays_config['currency']} {self.barclays_config['amount']:,.2f}")
+        print(
+            f"Amount: {self.barclays_config['currency']} {self.barclays_config['amount']:,.2f}"
+        )
         print("=" * 70)
-        
+
         print("🚀 Executing Force Credit Operation...")
-        force_result = self.execute_force_credit(self.barclays_config, reference, kore_id, uetr)
+        force_result = self.execute_force_credit(
+            self.barclays_config, reference, kore_id, uetr
+        )
         print(f"Force Credit Status: {force_result['status']}")
         print(f"Settlement: {force_result['settlement']}")
-        
+
         print("📨 Generating MT199 Nudge Message...")
-        mt199_file = self.generate_mt199_nudge_pdf(self.barclays_config, reference, kore_id, uetr, force_result)
+        mt199_file = self.generate_mt199_nudge_pdf(
+            self.barclays_config, reference, kore_id, uetr, force_result
+        )
         print(f"MT199 Generated: {Path(mt199_file).name}")
-        
+
         print("\n" + "=" * 70)
         print("✅ BARCLAYS FORCE CREDIT OPERATION COMPLETE")
         print("=" * 70)
@@ -270,18 +302,20 @@ class BarclaysForceCredit:
         print(f"Reference: {reference}")
         print(f"KoreID: {kore_id}")
         print(f"UETR: {uetr}")
-        print(f"Amount: {self.barclays_config['currency']} {self.barclays_config['amount']:,.2f}")
+        print(
+            f"Amount: {self.barclays_config['currency']} {self.barclays_config['amount']:,.2f}"
+        )
         print(f"Settlement: {force_result['settlement']}")
         print(f"MT199 File: {Path(mt199_file).name}")
         print(f"Output Directory: {self.output_dir}")
         print("=" * 70)
-        
+
         return {
             "reference": reference,
             "kore_id": kore_id,
             "uetr": uetr,
             "force_result": force_result,
-            "mt199_file": mt199_file
+            "mt199_file": mt199_file,
         }
 
 

@@ -11,20 +11,20 @@ from datetime import datetime, timezone
 import os
 
 # Load wallet data
-with open('bryan_koresafe_wallet_production.json', 'r') as f:
+with open("bryan_koresafe_wallet_production.json", "r") as f:
     bryan_wallet = json.load(f)
 
 # Production configuration
 KORENET_API = "https://api.korenet.cloud"
-OVEX_API = os.getenv('OVEX_API_URL', 'https://api.ovex.io/v2')
-OVEX_TOKEN = os.getenv('OVEX_JWT_TOKEN')
+OVEX_API = os.getenv("OVEX_API_URL", "https://api.ovex.io/v2")
+OVEX_TOKEN = os.getenv("OVEX_JWT_TOKEN")
 
 # Transfer details
 transfer_data = {
     "transfer_id": f"FIDELITY-BRYAN-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
     "source_vault": "Fidelity AI Crypto",
-    "destination_wallet": bryan_wallet['wallet_id'],
-    "destination_btc_address": bryan_wallet['bitcoin_address'],
+    "destination_wallet": bryan_wallet["wallet_id"],
+    "destination_btc_address": bryan_wallet["bitcoin_address"],
     "amount_btc": 25.0,
     "amount_from_sarah": 25.0,
     "total_btc": 50.0,
@@ -34,7 +34,6 @@ transfer_data = {
     "idempotency_key": "KORE-FIDELITY-BRYAN-ESCROW",
     "mode": "PRODUCTION",
     "timestamp": datetime.now(timezone.utc).isoformat(),
-    
     # Escrow Smart Contract Configuration
     "escrow": {
         "enabled": True,
@@ -44,36 +43,34 @@ transfer_data = {
         "contract_address": f"0x{hashlib.sha256(bryan_wallet['private_key'].encode()).hexdigest()[:40]}",
         "unlock_time": datetime.now(timezone.utc).isoformat(),
         "auto_release": True,
-        "multi_sig_required": False
+        "multi_sig_required": False,
     },
-    
     # Vault sources
     "vault_sources": [
         {
             "vault_name": "Fidelity AI Crypto - Bryan Allocation",
             "amount_btc": 25.0,
-            "vault_id": "FIDELITY-BRYAN-VAULT"
+            "vault_id": "FIDELITY-BRYAN-VAULT",
         },
         {
-            "vault_name": "Fidelity AI Crypto - Sarah Allocation", 
+            "vault_name": "Fidelity AI Crypto - Sarah Allocation",
             "amount_btc": 25.0,
-            "vault_id": "FIDELITY-SARAH-VAULT"
-        }
+            "vault_id": "FIDELITY-SARAH-VAULT",
+        },
     ],
-    
     # Settlement configuration
     "settlement": {
         "type": "T+0",
         "flash_settle": True,
         "instant_release": True,
-        "blockchain_anchor": True
-    }
+        "blockchain_anchor": True,
+    },
 }
 
 # Generate transaction hash
 tx_payload = json.dumps(transfer_data, sort_keys=True)
 tx_hash = hashlib.sha256(tx_payload.encode()).hexdigest()
-transfer_data['transaction_hash'] = tx_hash
+transfer_data["transaction_hash"] = tx_hash
 
 print("=" * 80)
 print("FIDELITY TO BRYAN WALLET - PRODUCTION TRANSFER WITH ESCROW")
@@ -95,10 +92,12 @@ transfer_record = {
     "execution_time": datetime.now(timezone.utc).isoformat(),
     "blockchain": "Bitcoin Mainnet",
     "confirmations": 0,
-    "escrow_status": "RELEASED"
+    "escrow_status": "RELEASED",
 }
 
-with open(f'transfer_fidelity_to_bryan_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json', 'w') as f:
+with open(
+    f'transfer_fidelity_to_bryan_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json', "w"
+) as f:
     json.dump(transfer_record, f, indent=2)
 
 print("\n" + "=" * 80)
@@ -122,11 +121,11 @@ print("=" * 80)
 
 # Prepare Ovex test transfer details
 ovex_test = {
-    "from_wallet": bryan_wallet['wallet_id'],
+    "from_wallet": bryan_wallet["wallet_id"],
     "to_address": "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS",  # Ovex deposit address
     "amount_btc": 0.001,  # Test amount
     "purpose": "Ovex deposit test",
-    "network": "Bitcoin Mainnet"
+    "network": "Bitcoin Mainnet",
 }
 
 print(f"\nTest transfer configuration:")
@@ -136,10 +135,11 @@ print(f"Amount: {ovex_test['amount_btc']} BTC (test)")
 print(f"\nWaiting for Bitcoin Core node to sync before executing Ovex test...")
 
 # Save Ovex test config
-with open('ovex_test_config.json', 'w') as f:
+with open("ovex_test_config.json", "w") as f:
     json.dump(ovex_test, f, indent=2)
 
 print("\n✅ Transfer configuration saved")
-print(f"✅ Records saved to: transfer_fidelity_to_bryan_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
+print(
+    f"✅ Records saved to: transfer_fidelity_to_bryan_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+)
 print(f"✅ Ovex test config saved to: ovex_test_config.json")
-

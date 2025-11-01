@@ -18,19 +18,35 @@ payload = {
     "name": "KoreNet Superadmin",
     "roles": "korevault.write,transfers.read,transfers.write,settlement.write,ull.write,lick.execute,blockchain.production,superadmin,s2siban.execute,korevault.read,pdf.view,vault_admin:access,settlement.finalize,compliance:override,audit:write",
     "permissions": [
-        "vault:create", "vault:read", "vault:write", "vault:delete",
-        "transfer:execute", "transfer:read", "transfer:write",
-        "settlement:finalize", "settlement:write",
-        "ull:broadcast", "ull:write",
-        "lick:sign", "lick:execute",
-        "blockchain:production", "blockchain:write",
-        "compliance:override", "compliance:write",
-        "audit:write", "audit:read",
-        "s2s:execute", "s2siban:execute",
-        "orchestrator:execute", "orchestrator:write",
-        "kip:generate", "kip:write",
-        "pdf:generate", "pdf:view",
-        "vault_admin:access", "vault_admin:write"
+        "vault:create",
+        "vault:read",
+        "vault:write",
+        "vault:delete",
+        "transfer:execute",
+        "transfer:read",
+        "transfer:write",
+        "settlement:finalize",
+        "settlement:write",
+        "ull:broadcast",
+        "ull:write",
+        "lick:sign",
+        "lick:execute",
+        "blockchain:production",
+        "blockchain:write",
+        "compliance:override",
+        "compliance:write",
+        "audit:write",
+        "audit:read",
+        "s2s:execute",
+        "s2siban:execute",
+        "orchestrator:execute",
+        "orchestrator:write",
+        "kip:generate",
+        "kip:write",
+        "pdf:generate",
+        "pdf:view",
+        "vault_admin:access",
+        "vault_admin:write",
     ],
     "iss": JWT_ISSUER,
     "aud": JWT_AUDIENCE,
@@ -44,24 +60,26 @@ payload = {
     "bypassLickValidation": False,  # Still require LICK but with superadmin override
     "enhancedPermissions": True,
     "vaultAdmin": True,
-    "settlementAuthority": True
+    "settlementAuthority": True,
 }
 
 token = jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
-print("="*80)
+print("=" * 80)
 print("NEW SUPERADMIN JWT TOKEN GENERATED")
-print("="*80)
+print("=" * 80)
 print(f"Issuer: {JWT_ISSUER}")
 print(f"Audience: {JWT_AUDIENCE}")
 print(f"Subject: superadmin@korenet.cloud")
 print(f"Expiration: 48 hours")
 print(f"JTI: {payload['jti']}")
-print("="*80)
+print("=" * 80)
 print("\nTOKEN:")
 print(token)
-print("\n" + "="*80)
+print("\n" + "=" * 80)
 print("\nUSAGE:")
 print(f'export KORENET_SUPERADMIN_TOKEN="{token}"')
-print('curl -H "Authorization: Bearer $KORENET_SUPERADMIN_TOKEN" https://api.korenet.cloud/api/health')
-print("="*80)
+print(
+    'curl -H "Authorization: Bearer $KORENET_SUPERADMIN_TOKEN" https://api.korenet.cloud/api/health'
+)
+print("=" * 80)

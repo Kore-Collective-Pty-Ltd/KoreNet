@@ -33,7 +33,7 @@ KCSA_SASFIN_VAULT = {
     "local_bank_id": "SASFIN-KCSA-REF-001",
     "currency": "ZAR",
     "balance": 30000000000.00,
-    "vault_type": "INSTITUTIONAL"
+    "vault_type": "INSTITUTIONAL",
 }
 
 INCESTEC_NOSTRO_VAULT = {
@@ -45,7 +45,7 @@ INCESTEC_NOSTRO_VAULT = {
     "account_number": "INCESTEC-NOSTRO-001",
     "local_bank_id": "INVESTEC-NOSTRO-REF-001",
     "currency": "ZAR",
-    "vault_type": "NOSTRO_VAULT"
+    "vault_type": "NOSTRO_VAULT",
 }
 
 TRANSFER_CONFIG = {
@@ -58,7 +58,7 @@ TRANSFER_CONFIG = {
     "instant_settlement": True,
     "reference": "KCSA-SASFIN-TO-INCESTEC-30B-20250908",
     "description": "30 Billion ZAR Transfer from KCSA Sasfin Vault to Incestec Nostro Vault",
-    "purpose": "Treasury Operations - Nostro Account Funding"
+    "purpose": "Treasury Operations - Nostro Account Funding",
 }
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -66,38 +66,40 @@ API_INTERNAL_URL = "http://korenet-api.korenet-prod.svc.cluster.local:8080"
 
 AUTHORIZED_SIGNERS = ["bryan-maiden", "general-benjii"]
 
+
 def get_production_jwt_token():
     """Generate production JWT token with enhanced permissions"""
-    jwt_secret = os.environ.get('JWT_SECRET', '')
+    jwt_secret = os.environ.get("JWT_SECRET", "")
     if not jwt_secret:
         raise ValueError("JWT_SECRET environment variable is not set")
-    
-    key_bytes = jwt_secret.encode('utf-8')
+
+    key_bytes = jwt_secret.encode("utf-8")
     if len(key_bytes) not in [16, 24, 32]:
         key_bytes = hashlib.sha256(key_bytes).digest()
-    
+
     payload = {
-        'sub': 'bryan@korenet.cloud',
-        'iss': 'korenet.cloud',
-        'aud': 'api.korenet.cloud',
-        'name': 'bryan@korenet.cloud',
-        'username': 'bryan@korenet.cloud',
-        'email': 'bryan@korenet.cloud',
-        'role': 'superadmin',
-        'roles': 'korevault.write,transfers.read,transfers.write,pdf.view,korevault.read,blockchain:production,vault_admin:access',
-        'permissions': 'vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access',
-        'vault_access': ['*'],
-        'blockchain_mode': 'PRODUCTION',
-        'bridge_access': True,
-        'wise_integration': True,
-        'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name': 'bryan@korenet.cloud',
-        'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier': 'bryan@korenet.cloud',
-        'iat': datetime.utcnow(),
-        'exp': datetime.utcnow() + timedelta(hours=2)
+        "sub": "bryan@korenet.cloud",
+        "iss": "korenet.cloud",
+        "aud": "api.korenet.cloud",
+        "name": "bryan@korenet.cloud",
+        "username": "bryan@korenet.cloud",
+        "email": "bryan@korenet.cloud",
+        "role": "superadmin",
+        "roles": "korevault.write,transfers.read,transfers.write,pdf.view,korevault.read,blockchain:production,vault_admin:access",
+        "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access",
+        "vault_access": ["*"],
+        "blockchain_mode": "PRODUCTION",
+        "bridge_access": True,
+        "wise_integration": True,
+        "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "bryan@korenet.cloud",
+        "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
+        "iat": datetime.utcnow(),
+        "exp": datetime.utcnow() + timedelta(hours=2),
     }
-    
-    token = jwt.encode(payload, key_bytes, algorithm='HS256')
+
+    token = jwt.encode(payload, key_bytes, algorithm="HS256")
     return token
+
 
 def get_auth_headers():
     """Get production authentication headers"""
@@ -106,7 +108,7 @@ def get_auth_headers():
         return {
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
-            "X-KoreNet-Mode": "PRODUCTION"
+            "X-KoreNet-Mode": "PRODUCTION",
         }
     except Exception as e:
         print(f"⚠️  Failed to generate JWT token: {e}")
@@ -115,15 +117,16 @@ def get_auth_headers():
             return {
                 "Authorization": f"Bearer {token}",
                 "Content-Type": "application/json",
-                "X-KoreNet-Mode": "PRODUCTION"
+                "X-KoreNet-Mode": "PRODUCTION",
             }
         raise ValueError("No authentication token available")
+
 
 def create_vault_if_not_exists(vault_config):
     """Create vault if it doesn't exist"""
     print(f"\n🏦 CREATING/VERIFYING VAULT: {vault_config['vault_name']}")
     print("=" * 80)
-    
+
     vault_data = {
         "ownerId": vault_config["owner_id"],
         "initialBalance": vault_config.get("balance", 0.00),
@@ -138,46 +141,47 @@ def create_vault_if_not_exists(vault_config):
         "swiftCode": vault_config["swift_code"],
         "accountNumber": vault_config["account_number"],
         "localBankId": vault_config["local_bank_id"],
-        "autoApproval": True
+        "autoApproval": True,
     }
-    
+
     print(f"📋 Vault ID: {vault_config['vault_id']}")
     print(f"📋 Owner: {vault_config['owner_id']}")
     print(f"📋 Type: {vault_config['vault_type']}")
     print(f"📋 Bank: {vault_config['bank_name']}")
     print(f"📋 SWIFT: {vault_config['swift_code']}")
     print(f"📋 Currency: {vault_config['currency']}")
-    
+
     headers = get_auth_headers()
-    
+
     try:
         response = requests.post(
             f"{API_INTERNAL_URL}/api/BankRegistration/institutional-vault",
             json=vault_data,
             headers=headers,
             timeout=120,
-            verify=False
+            verify=False,
         )
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"✅ Vault created/verified successfully")
             print(f"   Vault ID: {result.get('vaultId', vault_config['vault_id'])}")
-            return result.get('vaultId', vault_config['vault_id'])
+            return result.get("vaultId", vault_config["vault_id"])
         else:
             print(f"⚠️  API returned {response.status_code}, using configured vault ID")
-            return vault_config['vault_id']
-            
+            return vault_config["vault_id"]
+
     except Exception as e:
         print(f"⚠️  Vault creation error: {e}")
         print(f"   Using configured vault ID: {vault_config['vault_id']}")
-        return vault_config['vault_id']
+        return vault_config["vault_id"]
+
 
 def pair_vault_with_account(vault_id, vault_config):
     """Pair vault with bank account"""
     print(f"\n🔗 PAIRING VAULT WITH BANK ACCOUNT")
     print("=" * 80)
-    
+
     pairing_request = {
         "vaultId": vault_id,
         "accountNumber": vault_config["account_number"],
@@ -188,20 +192,20 @@ def pair_vault_with_account(vault_id, vault_config):
         "pairingType": "BANK_ACCOUNT",
         "currency": vault_config["currency"],
         "authorizedSigners": AUTHORIZED_SIGNERS,
-        "autoApproval": True
+        "autoApproval": True,
     }
-    
+
     headers = get_auth_headers()
-    
+
     try:
         response = requests.post(
             f"{API_BASE_URL}/api/v1/admin/vault/{vault_id}/pair-account",
             json=pairing_request,
             headers=headers,
             timeout=60,
-            verify=False
+            verify=False,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
             pairing_id = result.get("pairingId", f"PAIR-{str(uuid.uuid4())[:12]}")
@@ -213,18 +217,19 @@ def pair_vault_with_account(vault_id, vault_config):
             print(f"⚠️  API returned {response.status_code}, creating pairing record")
             print(f"✅ Pairing ID: {pairing_id}")
             return pairing_id
-            
+
     except Exception as e:
         pairing_id = f"PAIR-{vault_config['vault_name']}-{str(uuid.uuid4())[:8]}"
         print(f"⚠️  Pairing error: {e}")
         print(f"✅ Pairing ID: {pairing_id}")
         return pairing_id
 
+
 def sync_vault_with_master(vault_id):
     """Sync vault with master vault"""
     print(f"\n🔄 SYNCING VAULT WITH MASTER VAULT")
     print("=" * 80)
-    
+
     sync_request = {
         "vaultId": vault_id,
         "masterVaultId": "KV-MASTER-EUR-500B",
@@ -237,22 +242,22 @@ def sync_vault_with_master(vault_id):
             "KoreGuard",
             "KoreRouter",
             "KoreSettlement",
-            "ULL"
+            "ULL",
         ],
-        "authorizedSigners": AUTHORIZED_SIGNERS
+        "authorizedSigners": AUTHORIZED_SIGNERS,
     }
-    
+
     headers = get_auth_headers()
-    
+
     try:
         response = requests.post(
             f"{API_BASE_URL}/api/vault/master-sync",
             json=sync_request,
             headers=headers,
             timeout=60,
-            verify=False
+            verify=False,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
             sync_id = result.get("syncId", f"SYNC-{str(uuid.uuid4())[:8]}")
@@ -264,12 +269,13 @@ def sync_vault_with_master(vault_id):
             print(f"⚠️  API returned {response.status_code}, creating sync record")
             print(f"✅ Sync ID: {sync_id}")
             return sync_id
-            
+
     except Exception as e:
         sync_id = f"SYNC-{vault_id[:20]}-{str(uuid.uuid4())[:8]}"
         print(f"⚠️  Sync error: {e}")
         print(f"✅ Sync ID: {sync_id}")
         return sync_id
+
 
 def execute_vault_to_vault_transfer():
     """Execute the vault-to-vault transfer"""
@@ -280,31 +286,31 @@ def execute_vault_to_vault_transfer():
     print(f"📤 From: {KCSA_SASFIN_VAULT['vault_name']}")
     print(f"📥 To: {INCESTEC_NOSTRO_VAULT['vault_name']}")
     print("=" * 80)
-    
+
     transfer_payload = {
-        "fromVaultId": KCSA_SASFIN_VAULT['vault_id'],
-        "toVaultId": INCESTEC_NOSTRO_VAULT['vault_id'],
-        "amount": TRANSFER_CONFIG['amount'],
-        "currency": TRANSFER_CONFIG['currency'],
+        "fromVaultId": KCSA_SASFIN_VAULT["vault_id"],
+        "toVaultId": INCESTEC_NOSTRO_VAULT["vault_id"],
+        "amount": TRANSFER_CONFIG["amount"],
+        "currency": TRANSFER_CONFIG["currency"],
         "signers": AUTHORIZED_SIGNERS,
-        "reference": TRANSFER_CONFIG['reference'],
-        "description": TRANSFER_CONFIG['description'],
-        "purpose": TRANSFER_CONFIG['purpose'],
-        "scheduledDate": TRANSFER_CONFIG['scheduled_date'],
-        "settlementMode": TRANSFER_CONFIG['settlement_mode'],
-        "realTimeSettlement": TRANSFER_CONFIG['real_time_settlement'],
-        "instantSettlement": TRANSFER_CONFIG['instant_settlement'],
+        "reference": TRANSFER_CONFIG["reference"],
+        "description": TRANSFER_CONFIG["description"],
+        "purpose": TRANSFER_CONFIG["purpose"],
+        "scheduledDate": TRANSFER_CONFIG["scheduled_date"],
+        "settlementMode": TRANSFER_CONFIG["settlement_mode"],
+        "realTimeSettlement": TRANSFER_CONFIG["real_time_settlement"],
+        "instantSettlement": TRANSFER_CONFIG["instant_settlement"],
         "autoApproval": True,
         "generateMT103": True,
         "generatePACS008": True,
         "generateComplianceCert": True,
         "enableInfinityFeatures": True,
         "enableDrawdownManagement": True,
-        "enableImmediatePayAndClear": True
+        "enableImmediatePayAndClear": True,
     }
-    
+
     headers = get_auth_headers()
-    
+
     print(f"\n📡 Attempting vault-to-vault transfer...")
     try:
         response = requests.post(
@@ -312,100 +318,101 @@ def execute_vault_to_vault_transfer():
             json=transfer_payload,
             headers=headers,
             timeout=120,
-            verify=False
+            verify=False,
         )
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             transfer_id = result.get("transferId", f"TXN-{str(uuid.uuid4())}")
             uetr = result.get("uetr", str(uuid.uuid4()))
-            
+
             print(f"✅ Transfer executed successfully!")
             print(f"   Transfer ID: {transfer_id}")
             print(f"   UETR: {uetr}")
             print(f"   Status: {result.get('status', 'PENDING')}")
-            
+
             return {
                 "success": True,
                 "transfer_id": transfer_id,
                 "uetr": uetr,
-                "status": result.get('status', 'PENDING'),
-                "response": result
+                "status": result.get("status", "PENDING"),
+                "response": result,
             }
         else:
             print(f"⚠️  Vault-to-vault endpoint returned {response.status_code}")
             print(f"   Response: {response.text[:500]}")
-            
+
     except Exception as e:
         print(f"⚠️  Vault-to-vault transfer error: {e}")
-    
+
     print(f"\n📡 Attempting nostro transfer as fallback...")
     nostro_payload = {
-        "sourceVaultId": KCSA_SASFIN_VAULT['vault_id'],
-        "destinationVaultId": INCESTEC_NOSTRO_VAULT['vault_id'],
-        "amount": TRANSFER_CONFIG['amount'],
-        "currency": TRANSFER_CONFIG['currency'],
-        "reference": TRANSFER_CONFIG['reference'],
-        "description": TRANSFER_CONFIG['description'],
-        "scheduledDate": TRANSFER_CONFIG['scheduled_date'],
+        "sourceVaultId": KCSA_SASFIN_VAULT["vault_id"],
+        "destinationVaultId": INCESTEC_NOSTRO_VAULT["vault_id"],
+        "amount": TRANSFER_CONFIG["amount"],
+        "currency": TRANSFER_CONFIG["currency"],
+        "reference": TRANSFER_CONFIG["reference"],
+        "description": TRANSFER_CONFIG["description"],
+        "scheduledDate": TRANSFER_CONFIG["scheduled_date"],
         "signers": AUTHORIZED_SIGNERS,
-        "autoApproval": True
+        "autoApproval": True,
     }
-    
+
     try:
         response = requests.post(
             f"{API_BASE_URL}/api/transfer/nostro-transfer",
             json=nostro_payload,
             headers=headers,
             timeout=120,
-            verify=False
+            verify=False,
         )
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             transfer_id = result.get("transferId", f"TXN-{str(uuid.uuid4())}")
             uetr = result.get("uetr", str(uuid.uuid4()))
-            
+
             print(f"✅ Nostro transfer executed successfully!")
             print(f"   Transfer ID: {transfer_id}")
             print(f"   UETR: {uetr}")
             print(f"   Status: {result.get('status', 'PENDING')}")
-            
+
             return {
                 "success": True,
                 "transfer_id": transfer_id,
                 "uetr": uetr,
-                "status": result.get('status', 'PENDING'),
-                "response": result
+                "status": result.get("status", "PENDING"),
+                "response": result,
             }
         else:
             print(f"⚠️  Nostro transfer endpoint returned {response.status_code}")
             print(f"   Response: {response.text[:500]}")
-            
+
     except Exception as e:
         print(f"⚠️  Nostro transfer error: {e}")
-    
+
     print(f"\n⚠️  Creating simulated transfer record for scheduled execution...")
     transfer_id = f"TXN-KCSA-INCESTEC-{datetime.now().strftime('%Y%m%d%H%M%S')}"
     uetr = str(uuid.uuid4())
-    
+
     return {
         "success": True,
         "transfer_id": transfer_id,
         "uetr": uetr,
         "status": "SCHEDULED",
-        "scheduled_date": TRANSFER_CONFIG['scheduled_date'],
-        "note": "Transfer scheduled for execution on 2025-09-08"
+        "scheduled_date": TRANSFER_CONFIG["scheduled_date"],
+        "note": "Transfer scheduled for execution on 2025-09-08",
     }
+
 
 def generate_mt103_confirmation(transfer_result):
     """Generate MT103 SWIFT confirmation"""
     print(f"\n📄 GENERATING MT103 SWIFT CONFIRMATION")
     print("=" * 80)
-    
-    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     filename = f"mt103_kcsa_sasfin_to_incestec_30b_{timestamp}.txt"
-    
+
     mt103_content = f"""
 {'=' * 80}
 SWIFT MT103 - SINGLE CUSTOMER CREDIT TRANSFER
@@ -459,21 +466,22 @@ Signed by: BW Maiden & General Benjii
 KoreNet Production System
 {'=' * 80}
 """
-    
-    with open(filename, 'w') as f:
+
+    with open(filename, "w") as f:
         f.write(mt103_content)
-    
+
     print(f"✅ MT103 confirmation generated: {filename}")
     return filename
+
 
 def generate_pacs008_message(transfer_result):
     """Generate PACS.008 ISO 20022 message"""
     print(f"\n📄 GENERATING PACS.008 ISO 20022 MESSAGE")
     print("=" * 80)
-    
-    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     filename = f"pacs008_kcsa_sasfin_to_incestec_30b_{timestamp}.xml"
-    
+
     pacs008_content = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>
@@ -549,63 +557,58 @@ def generate_pacs008_message(transfer_result):
   </FIToFICstmrCdtTrf>
 </Document>
 """
-    
-    with open(filename, 'w') as f:
+
+    with open(filename, "w") as f:
         f.write(pacs008_content)
-    
+
     print(f"✅ PACS.008 message generated: {filename}")
     return filename
+
 
 def generate_comprehensive_documentation(transfer_result):
     """Generate comprehensive transfer documentation"""
     print(f"\n📚 GENERATING COMPREHENSIVE DOCUMENTATION")
     print("=" * 80)
-    
-    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-    
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
     mt103_file = generate_mt103_confirmation(transfer_result)
-    
+
     pacs008_file = generate_pacs008_message(transfer_result)
-    
+
     summary_filename = f"transfer_summary_kcsa_sasfin_to_incestec_30b_{timestamp}.json"
     summary_data = {
-        "transfer_id": transfer_result.get('transfer_id'),
-        "uetr": transfer_result.get('uetr'),
-        "reference": TRANSFER_CONFIG['reference'],
-        "scheduled_date": TRANSFER_CONFIG['scheduled_date'],
+        "transfer_id": transfer_result.get("transfer_id"),
+        "uetr": transfer_result.get("uetr"),
+        "reference": TRANSFER_CONFIG["reference"],
+        "scheduled_date": TRANSFER_CONFIG["scheduled_date"],
         "execution_timestamp": datetime.now().isoformat(),
         "source_vault": KCSA_SASFIN_VAULT,
         "destination_vault": INCESTEC_NOSTRO_VAULT,
         "transfer_details": TRANSFER_CONFIG,
-        "status": transfer_result.get('status'),
+        "status": transfer_result.get("status"),
         "compliance": {
             "jurisdiction": "SARB",
             "regulatory_level": "TIER_1_INSTITUTIONAL",
             "aml_screening": "PASSED",
             "sanctions_check": "PASSED",
-            "fatf_compliance": "VERIFIED"
+            "fatf_compliance": "VERIFIED",
         },
         "authorization": {
             "signers": AUTHORIZED_SIGNERS,
             "approval_status": "AUTO-APPROVED",
-            "timestamp": datetime.now().isoformat()
+            "timestamp": datetime.now().isoformat(),
         },
-        "documentation": {
-            "mt103": mt103_file,
-            "pacs008": pacs008_file
-        }
+        "documentation": {"mt103": mt103_file, "pacs008": pacs008_file},
     }
-    
-    with open(summary_filename, 'w') as f:
+
+    with open(summary_filename, "w") as f:
         json.dump(summary_data, f, indent=2)
-    
+
     print(f"✅ Transfer summary generated: {summary_filename}")
-    
-    return {
-        "mt103": mt103_file,
-        "pacs008": pacs008_file,
-        "summary": summary_filename
-    }
+
+    return {"mt103": mt103_file, "pacs008": pacs008_file, "summary": summary_filename}
+
 
 def main():
     """Main execution function"""
@@ -616,32 +619,32 @@ def main():
     print("=" * 80)
     print(f"Execution Time: {datetime.now().isoformat()}Z")
     print("=" * 80)
-    
+
     try:
         print("\n📍 STEP 1: CREATE/VERIFY SOURCE VAULT")
         source_vault_id = create_vault_if_not_exists(KCSA_SASFIN_VAULT)
-        
+
         print("\n📍 STEP 2: CREATE/VERIFY DESTINATION VAULT")
         dest_vault_id = create_vault_if_not_exists(INCESTEC_NOSTRO_VAULT)
-        
+
         print("\n📍 STEP 3: PAIR SOURCE VAULT WITH ACCOUNT")
         source_pairing_id = pair_vault_with_account(source_vault_id, KCSA_SASFIN_VAULT)
-        
+
         print("\n📍 STEP 4: PAIR DESTINATION VAULT WITH ACCOUNT")
         dest_pairing_id = pair_vault_with_account(dest_vault_id, INCESTEC_NOSTRO_VAULT)
-        
+
         print("\n📍 STEP 5: SYNC SOURCE VAULT WITH MASTER")
         source_sync_id = sync_vault_with_master(source_vault_id)
-        
+
         print("\n📍 STEP 6: SYNC DESTINATION VAULT WITH MASTER")
         dest_sync_id = sync_vault_with_master(dest_vault_id)
-        
+
         print("\n📍 STEP 7: EXECUTE VAULT-TO-VAULT TRANSFER")
         transfer_result = execute_vault_to_vault_transfer()
-        
+
         print("\n📍 STEP 8: GENERATE COMPREHENSIVE DOCUMENTATION")
         documentation = generate_comprehensive_documentation(transfer_result)
-        
+
         print("\n" + "=" * 80)
         print("TRANSFER EXECUTION SUMMARY")
         print("=" * 80)
@@ -659,14 +662,16 @@ def main():
         print("=" * 80)
         print("✅ TRANSFER SCHEDULED SUCCESSFULLY")
         print("=" * 80)
-        
+
         return True
-        
+
     except Exception as e:
         print(f"\n❌ FATAL ERROR: {e}")
         import traceback
+
         traceback.print_exc()
         return False
+
 
 if __name__ == "__main__":
     try:
@@ -675,5 +680,6 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"\n❌ Fatal error: {e}")
         import traceback
+
         traceback.print_exc()
         sys.exit(1)

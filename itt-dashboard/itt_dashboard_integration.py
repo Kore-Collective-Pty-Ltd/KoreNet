@@ -14,6 +14,7 @@ from dataclasses import dataclass, asdict
 @dataclass
 class DashboardMetrics:
     """Dashboard metrics structure"""
+
     total_transfers: int
     total_volume_usd: float
     active_transfers: int
@@ -31,6 +32,7 @@ class DashboardMetrics:
 @dataclass
 class TransferDashboardCard:
     """Individual transfer dashboard card"""
+
     itt_id: str
     transfer_id: str
     uetr: str
@@ -50,44 +52,97 @@ class TransferDashboardCard:
 
 class ITTDashboard:
     """ITT Dashboard integration and visualization"""
-    
+
     def __init__(self):
         self.transfers: Dict[str, Dict[str, Any]] = {}
-        self.dashboard_id = f"DASHBOARD-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
-    
+        self.dashboard_id = (
+            f"DASHBOARD-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+        )
+
     def register_transfer(self, transfer_data: Dict[str, Any]):
         """Register transfer for dashboard monitoring"""
         itt_id = transfer_data.get("ittMetadata", {}).get("ittId")
         self.transfers[itt_id] = transfer_data
-    
+
     def get_dashboard_metrics(self) -> DashboardMetrics:
         """Calculate dashboard metrics"""
         total_transfers = len(self.transfers)
-        total_volume = sum(t.get("transferExecution", {}).get("amount", 0) for t in self.transfers.values())
-        
-        active = sum(1 for t in self.transfers.values() 
-                     if t.get("ittMetadata", {}).get("status") in ["INITIATED", "VALIDATED", "ESCROW_LOCKED", 
-                                                                      "BLOCKCHAIN_ANCHORED", "LEDGER_POSTED", 
-                                                                      "SWIFT_TRANSMITTED", "IN_TRANSIT"])
-        
-        completed = sum(1 for t in self.transfers.values() 
-                        if t.get("ittMetadata", {}).get("status") in ["ACKNOWLEDGED", "SETTLED"])
-        
-        failed = sum(1 for t in self.transfers.values() 
-                     if t.get("ittMetadata", {}).get("status") == "FAILED")
-        
-        validation_results = [t.get("validationResults", [{}])[0] for t in self.transfers.values() if t.get("validationResults")]
-        validation_rate = (sum(1 for v in validation_results if v.get("passed", False)) / len(validation_results) * 100) if validation_results else 100.0
-        
-        escrow_active = sum(1 for t in self.transfers.values() 
-                            if t.get("escrowContract", {}).get("status") == "ACTIVE")
-        
-        blockchain_confs = [t.get("blockSync", {}).get("confirmations", 0) for t in self.transfers.values()]
-        avg_confirmations = sum(blockchain_confs) // len(blockchain_confs) if blockchain_confs else 0
-        
-        swift_transmissions = [t.get("swiftTransmission", {}) for t in self.transfers.values() if t.get("swiftTransmission")]
-        swift_success_rate = (sum(1 for s in swift_transmissions if s.get("status") == "TRANSMITTED") / len(swift_transmissions) * 100) if swift_transmissions else 100.0
-        
+        total_volume = sum(
+            t.get("transferExecution", {}).get("amount", 0)
+            for t in self.transfers.values()
+        )
+
+        active = sum(
+            1
+            for t in self.transfers.values()
+            if t.get("ittMetadata", {}).get("status")
+            in [
+                "INITIATED",
+                "VALIDATED",
+                "ESCROW_LOCKED",
+                "BLOCKCHAIN_ANCHORED",
+                "LEDGER_POSTED",
+                "SWIFT_TRANSMITTED",
+                "IN_TRANSIT",
+            ]
+        )
+
+        completed = sum(
+            1
+            for t in self.transfers.values()
+            if t.get("ittMetadata", {}).get("status") in ["ACKNOWLEDGED", "SETTLED"]
+        )
+
+        failed = sum(
+            1
+            for t in self.transfers.values()
+            if t.get("ittMetadata", {}).get("status") == "FAILED"
+        )
+
+        validation_results = [
+            t.get("validationResults", [{}])[0]
+            for t in self.transfers.values()
+            if t.get("validationResults")
+        ]
+        validation_rate = (
+            (
+                sum(1 for v in validation_results if v.get("passed", False))
+                / len(validation_results)
+                * 100
+            )
+            if validation_results
+            else 100.0
+        )
+
+        escrow_active = sum(
+            1
+            for t in self.transfers.values()
+            if t.get("escrowContract", {}).get("status") == "ACTIVE"
+        )
+
+        blockchain_confs = [
+            t.get("blockSync", {}).get("confirmations", 0)
+            for t in self.transfers.values()
+        ]
+        avg_confirmations = (
+            sum(blockchain_confs) // len(blockchain_confs) if blockchain_confs else 0
+        )
+
+        swift_transmissions = [
+            t.get("swiftTransmission", {})
+            for t in self.transfers.values()
+            if t.get("swiftTransmission")
+        ]
+        swift_success_rate = (
+            (
+                sum(1 for s in swift_transmissions if s.get("status") == "TRANSMITTED")
+                / len(swift_transmissions)
+                * 100
+            )
+            if swift_transmissions
+            else 100.0
+        )
+
         return DashboardMetrics(
             total_transfers=total_transfers,
             total_volume_usd=total_volume,
@@ -100,17 +155,17 @@ class ITTDashboard:
             blockchain_confirmations_avg=avg_confirmations,
             swift_transmission_success_rate=swift_success_rate,
             monitoring_events_total=0,  # Would aggregate from monitoring system
-            last_updated=datetime.datetime.utcnow().isoformat() + "Z"
+            last_updated=datetime.datetime.utcnow().isoformat() + "Z",
         )
-    
+
     def get_transfer_card(self, itt_id: str) -> TransferDashboardCard:
         """Get dashboard card for specific transfer"""
         transfer = self.transfers.get(itt_id)
         if not transfer:
             return None
-        
+
         status = transfer.get("ittMetadata", {}).get("status", "UNKNOWN")
-        
+
         status_progress = {
             "INITIATED": 10,
             "VALIDATED": 20,
@@ -121,35 +176,41 @@ class ITTDashboard:
             "IN_TRANSIT": 90,
             "ACKNOWLEDGED": 95,
             "SETTLED": 100,
-            "FAILED": 0
+            "FAILED": 0,
         }
         progress = status_progress.get(status, 0)
-        
+
         validation_results = transfer.get("validationResults", [{}])[0]
         validation_score = f"{validation_results.get('checks_passed', 0)}/{validation_results.get('checks_performed', 0)}"
-        
+
         return TransferDashboardCard(
             itt_id=itt_id,
             transfer_id=transfer.get("transferExecution", {}).get("transferId", ""),
             uetr=transfer.get("transferExecution", {}).get("uetr", ""),
             amount=transfer.get("transferExecution", {}).get("amount", 0),
             currency=transfer.get("transferExecution", {}).get("currency", ""),
-            beneficiary_name=transfer.get("beneficiaryDetails", {}).get("accountHolder", ""),
+            beneficiary_name=transfer.get("beneficiaryDetails", {}).get(
+                "accountHolder", ""
+            ),
             beneficiary_bank=transfer.get("beneficiaryDetails", {}).get("bankName", ""),
             status=status,
             progress_percentage=progress,
             initiated_at=transfer.get("ittMetadata", {}).get("initiatedAt", ""),
-            swift_reference=transfer.get("swiftTransmission", {}).get("swiftReference", "PENDING"),
+            swift_reference=transfer.get("swiftTransmission", {}).get(
+                "swiftReference", "PENDING"
+            ),
             validation_score=validation_score,
             escrow_status=transfer.get("escrowContract", {}).get("status", ""),
-            blockchain_confirmations=transfer.get("blockSync", {}).get("confirmations", 0),
-            monitoring_alerts=0  # Would come from monitoring system
+            blockchain_confirmations=transfer.get("blockSync", {}).get(
+                "confirmations", 0
+            ),
+            monitoring_alerts=0,  # Would come from monitoring system
         )
-    
+
     def generate_dashboard_html(self) -> str:
         """Generate HTML dashboard visualization"""
         metrics = self.get_dashboard_metrics()
-        
+
         html = f"""
 <!DOCTYPE html>
 <html>
@@ -344,7 +405,7 @@ class ITTDashboard:
     <div class="transfers-section">
         <h2>Active Transfers</h2>
 """
-        
+
         for itt_id in self.transfers.keys():
             card = self.get_transfer_card(itt_id)
             if card:
@@ -353,7 +414,7 @@ class ITTDashboard:
                     status_class = "status-settled"
                 elif card.status == "FAILED":
                     status_class = "status-failed"
-                
+
                 html += f"""
         <div class="transfer-card">
             <div class="transfer-header">
@@ -399,7 +460,7 @@ class ITTDashboard:
             </div>
         </div>
 """
-        
+
         html += """
     </div>
     
@@ -411,11 +472,11 @@ class ITTDashboard:
 </html>
 """
         return html
-    
+
     def save_dashboard(self, filename: str = "itt_dashboard.html"):
         """Save dashboard HTML to file"""
         html = self.generate_dashboard_html()
-        with open(filename, 'w') as f:
+        with open(filename, "w") as f:
             f.write(html)
         print(f"✅ Dashboard saved: {filename}")
         return filename
@@ -424,33 +485,33 @@ class ITTDashboard:
 def main():
     """Test dashboard with existing transfers"""
     import glob
-    
-    print("\n" + "="*80)
+
+    print("\n" + "=" * 80)
     print("🚀 ITT DASHBOARD INTEGRATION")
-    print("="*80)
+    print("=" * 80)
     print()
-    
+
     dashboard = ITTDashboard()
-    
+
     transfer_files = glob.glob("*ISLAMIC-BANK-USD-*.json")
-    
+
     print(f"📊 Loading {len(transfer_files)} transfers...")
     for filename in transfer_files:
-        with open(filename, 'r') as f:
+        with open(filename, "r") as f:
             transfer_data = json.load(f)
             dashboard.register_transfer(transfer_data)
             print(f"   ✅ Loaded: {filename}")
-    
+
     print()
-    
+
     print("🎨 Generating dashboard HTML...")
     dashboard_file = dashboard.save_dashboard()
-    
+
     metrics = dashboard.get_dashboard_metrics()
     print()
-    print("="*80)
+    print("=" * 80)
     print("📊 DASHBOARD METRICS")
-    print("="*80)
+    print("=" * 80)
     print(f"Total Transfers: {metrics.total_transfers}")
     print(f"Total Volume: ${metrics.total_volume_usd:,.2f} USD")
     print(f"Active Transfers: {metrics.active_transfers}")
@@ -458,7 +519,7 @@ def main():
     print(f"Escrow Active: {metrics.escrow_active_count}")
     print(f"Blockchain Confirmations (Avg): {metrics.blockchain_confirmations_avg}")
     print(f"SWIFT Success Rate: {metrics.swift_transmission_success_rate:.1f}%")
-    print("="*80)
+    print("=" * 80)
     print()
     print(f"🎉 Dashboard ready: {dashboard_file}")
     print()

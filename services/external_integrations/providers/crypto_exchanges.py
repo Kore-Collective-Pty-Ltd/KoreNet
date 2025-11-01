@@ -14,83 +14,84 @@ import hashlib
 import hmac
 from urllib.parse import urljoin
 
+
 class CryptoExchangeManager:
     """
     Manager for all cryptocurrency exchange integrations
     Supports: OVEX, OKX, Coinbase, Kraken, Binance, NOWPayments, SpectraCoin
     """
-    
+
     def __init__(self, fabric_channel_manager):
         self.logger = logging.getLogger(__name__)
         self.fabric_channel_manager = fabric_channel_manager
-        
+
         # Exchange configurations
         self.exchanges = {
             "ovex": {
                 "name": "OVEX",
                 "api_base": "https://api.ovex.io/v2",
                 "websocket": "wss://stream.ovex.io",
-                "supported_pairs": ["BTC/ZAR", "ETH/ZAR", "LTC/ZAR", "XRP/ZAR"]
+                "supported_pairs": ["BTC/ZAR", "ETH/ZAR", "LTC/ZAR", "XRP/ZAR"],
             },
             "okx": {
                 "name": "OKX",
                 "api_base": "https://www.okx.com/api/v5",
                 "websocket": "wss://ws.okx.com:8443/ws/v5/public",
-                "supported_pairs": ["BTC-USDT", "ETH-USDT", "LTC-USDT", "XRP-USDT"]
+                "supported_pairs": ["BTC-USDT", "ETH-USDT", "LTC-USDT", "XRP-USDT"],
             },
             "coinbase": {
                 "name": "Coinbase Pro",
                 "api_base": "https://api.pro.coinbase.com",
                 "websocket": "wss://ws-feed.pro.coinbase.com",
-                "supported_pairs": ["BTC-USD", "ETH-USD", "LTC-USD", "XRP-USD"]
+                "supported_pairs": ["BTC-USD", "ETH-USD", "LTC-USD", "XRP-USD"],
             },
             "kraken": {
                 "name": "Kraken",
                 "api_base": "https://api.kraken.com/0",
                 "websocket": "wss://ws.kraken.com",
-                "supported_pairs": ["XXBTZUSD", "XETHZUSD", "XLTCZUSD", "XXRPZUSD"]
+                "supported_pairs": ["XXBTZUSD", "XETHZUSD", "XLTCZUSD", "XXRPZUSD"],
             },
             "binance": {
                 "name": "Binance",
                 "api_base": "https://api.binance.com/api/v3",
                 "websocket": "wss://stream.binance.com:9443/ws",
-                "supported_pairs": ["BTCUSDT", "ETHUSDT", "LTCUSDT", "XRPUSDT"]
+                "supported_pairs": ["BTCUSDT", "ETHUSDT", "LTCUSDT", "XRPUSDT"],
             },
             "nowpayments": {
                 "name": "NOWPayments",
                 "api_base": "https://api.nowpayments.io/v1",
-                "supported_currencies": ["BTC", "ETH", "LTC", "XRP", "USDT", "USDC"]
+                "supported_currencies": ["BTC", "ETH", "LTC", "XRP", "USDT", "USDC"],
             },
             "spectracoin": {
                 "name": "SpectraCoin",
                 "api_base": "https://spectrocoin.com/api",
-                "supported_currencies": ["BTC", "ETH", "LTC", "XRP", "EUR", "USD"]
-            }
+                "supported_currencies": ["BTC", "ETH", "LTC", "XRP", "EUR", "USD"],
+            },
         }
-        
+
         # Active sessions
         self.sessions: Dict[str, aiohttp.ClientSession] = {}
-    
+
     async def initialize_provider(self, exchange_id: str) -> bool:
         """Initialize specific crypto exchange"""
-        
+
         try:
             if exchange_id not in self.exchanges:
                 self.logger.error(f"Unknown crypto exchange: {exchange_id}")
                 return False
-            
+
             exchange = self.exchanges[exchange_id]
-            
+
             # Create HTTP session
             self.sessions[exchange_id] = aiohttp.ClientSession(
                 timeout=aiohttp.ClientTimeout(total=30),
                 headers={
                     "User-Agent": f"KoreNet-{exchange['name']}-Integration/1.0",
                     "Accept": "application/json",
-                    "Content-Type": "application/json"
-                }
+                    "Content-Type": "application/json",
+                },
             )
-            
+
             # Test API connection
             health = await self._test_exchange_connection(exchange_id)
             if health:
@@ -99,18 +100,18 @@ class CryptoExchangeManager:
             else:
                 self.logger.error(f"Failed to connect to {exchange['name']}")
                 return False
-                
+
         except Exception as e:
             self.logger.error(f"Error initializing {exchange_id}: {e}")
             return False
-    
+
     async def _test_exchange_connection(self, exchange_id: str) -> bool:
         """Test connection to crypto exchange"""
-        
+
         try:
             exchange = self.exchanges[exchange_id]
             session = self.sessions[exchange_id]
-            
+
             # Exchange-specific health check endpoints
             health_endpoints = {
                 "ovex": "/server_time",
@@ -119,27 +120,31 @@ class CryptoExchangeManager:
                 "kraken": "/public/SystemStatus",
                 "binance": "/ping",
                 "nowpayments": "/status",
-                "spectracoin": "/public/time"
+                "spectracoin": "/public/time",
             }
-            
+
             endpoint = health_endpoints.get(exchange_id, "/")
-            
+
             async with session.get(urljoin(exchange["api_base"], endpoint)) as response:
                 return response.status == 200
-                
+
         except Exception as e:
             self.logger.error(f"Health check failed for {exchange_id}: {e}")
             return False
-    
-    async def process_transaction(self, exchange_id: str, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def process_transaction(
+        self, exchange_id: str, transaction_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process cryptocurrency transaction"""
-        
+
         try:
             # Log transaction in Fabric
-            await self._log_crypto_transaction(exchange_id, "initiated", transaction_data)
-            
+            await self._log_crypto_transaction(
+                exchange_id, "initiated", transaction_data
+            )
+
             transaction_type = transaction_data.get("type", "trade")
-            
+
             if transaction_type == "trade":
                 result = await self._process_trade(exchange_id, transaction_data)
             elif transaction_type == "deposit":
@@ -147,15 +152,17 @@ class CryptoExchangeManager:
             elif transaction_type == "withdrawal":
                 result = await self._process_withdrawal(exchange_id, transaction_data)
             elif transaction_type == "payment":
-                result = await self._process_crypto_payment(exchange_id, transaction_data)
+                result = await self._process_crypto_payment(
+                    exchange_id, transaction_data
+                )
             else:
                 raise ValueError(f"Unknown transaction type: {transaction_type}")
-            
+
             # Log completion in Fabric
             await self._log_crypto_transaction(exchange_id, "completed", result)
-            
+
             return result
-            
+
         except Exception as e:
             # Log error in Fabric
             await self._log_crypto_transaction(exchange_id, "failed", {"error": str(e)})
@@ -163,15 +170,17 @@ class CryptoExchangeManager:
                 "success": False,
                 "error": str(e),
                 "exchange": exchange_id,
-                "transaction_type": transaction_data.get("type", "unknown")
+                "transaction_type": transaction_data.get("type", "unknown"),
             }
-    
-    async def _process_trade(self, exchange_id: str, trade_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _process_trade(
+        self, exchange_id: str, trade_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process cryptocurrency trade"""
-        
+
         # Implementation would vary by exchange
         # This is a generic template
-        
+
         return {
             "success": True,
             "trade_id": f"{exchange_id}-{datetime.now().timestamp()}",
@@ -180,12 +189,14 @@ class CryptoExchangeManager:
             "side": trade_data.get("side"),
             "amount": trade_data.get("amount"),
             "price": trade_data.get("price"),
-            "status": "pending"
+            "status": "pending",
         }
-    
-    async def _process_deposit(self, exchange_id: str, deposit_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _process_deposit(
+        self, exchange_id: str, deposit_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process cryptocurrency deposit"""
-        
+
         return {
             "success": True,
             "deposit_id": f"{exchange_id}-DEP-{datetime.now().timestamp()}",
@@ -193,12 +204,14 @@ class CryptoExchangeManager:
             "currency": deposit_data.get("currency"),
             "amount": deposit_data.get("amount"),
             "address": "generated_deposit_address",
-            "status": "pending_confirmation"
+            "status": "pending_confirmation",
         }
-    
-    async def _process_withdrawal(self, exchange_id: str, withdrawal_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _process_withdrawal(
+        self, exchange_id: str, withdrawal_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process cryptocurrency withdrawal"""
-        
+
         return {
             "success": True,
             "withdrawal_id": f"{exchange_id}-WITH-{datetime.now().timestamp()}",
@@ -206,12 +219,14 @@ class CryptoExchangeManager:
             "currency": withdrawal_data.get("currency"),
             "amount": withdrawal_data.get("amount"),
             "address": withdrawal_data.get("address"),
-            "status": "pending_approval"
+            "status": "pending_approval",
         }
-    
-    async def _process_crypto_payment(self, exchange_id: str, payment_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _process_crypto_payment(
+        self, exchange_id: str, payment_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process cryptocurrency payment (for NOWPayments, SpectraCoin)"""
-        
+
         return {
             "success": True,
             "payment_id": f"{exchange_id}-PAY-{datetime.now().timestamp()}",
@@ -219,69 +234,69 @@ class CryptoExchangeManager:
             "currency": payment_data.get("currency"),
             "amount": payment_data.get("amount"),
             "recipient": payment_data.get("recipient"),
-            "status": "processing"
+            "status": "processing",
         }
-    
-    async def get_exchange_rates(self, exchange_id: str, pairs: List[str]) -> Dict[str, Any]:
+
+    async def get_exchange_rates(
+        self, exchange_id: str, pairs: List[str]
+    ) -> Dict[str, Any]:
         """Get current exchange rates"""
-        
+
         try:
             if exchange_id not in self.sessions:
                 await self.initialize_provider(exchange_id)
-            
+
             rates = {}
-            
+
             # Exchange-specific rate fetching logic would go here
             for pair in pairs:
                 rates[pair] = {
                     "bid": 50000.0,  # Mock data
                     "ask": 50100.0,
                     "last": 50050.0,
-                    "timestamp": datetime.now(timezone.utc).isoformat()
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
-            
+
             return {
                 "success": True,
                 "exchange": exchange_id,
                 "rates": rates,
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
         except Exception as e:
-            return {
-                "success": False,
-                "error": str(e),
-                "exchange": exchange_id
-            }
-    
-    async def _log_crypto_transaction(self, exchange_id: str, status: str, data: Dict[str, Any]):
+            return {"success": False, "error": str(e), "exchange": exchange_id}
+
+    async def _log_crypto_transaction(
+        self, exchange_id: str, status: str, data: Dict[str, Any]
+    ):
         """Log crypto transaction in Fabric"""
-        
+
         try:
             log_data = {
                 "action": "log_crypto_transaction",
                 "exchange_id": exchange_id,
                 "status": status,
                 "data": data,
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             await self.fabric_channel_manager.invoke_chaincode(
                 channel_name="external-integrations",
                 chaincode_name="external-integration-chaincode",
                 function_name="LogCryptoTransaction",
-                args=[json.dumps(log_data)]
+                args=[json.dumps(log_data)],
             )
-            
+
         except Exception as e:
             self.logger.error(f"Failed to log crypto transaction in Fabric: {e}")
-    
+
     async def cleanup(self):
         """Cleanup crypto exchange sessions"""
-        
+
         for exchange_id, session in self.sessions.items():
             if session:
                 await session.close()
-        
+
         self.sessions.clear()
         self.logger.info("Crypto exchange manager cleanup completed")

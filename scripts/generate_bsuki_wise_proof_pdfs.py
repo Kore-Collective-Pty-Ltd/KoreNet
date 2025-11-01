@@ -13,11 +13,19 @@ import time
 import uuid
 from datetime import datetime, timezone
 from reportlab.lib.pagesizes import A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    Image,
+)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+
 
 class BSUKIWiseProofPDFGenerator:
     def __init__(self):
@@ -25,74 +33,75 @@ class BSUKIWiseProofPDFGenerator:
         self.kore_id = "KORE_BSUKI_WISE_VAULT_1757125359"
         self.local_bank_id = "BSUKI_WISE_BANK_20250906"
         self.timestamp = datetime.now(timezone.utc)
-        
+
         self.pdf_dir = "/tmp/bsuki_wise_proofs"
         os.makedirs(self.pdf_dir, exist_ok=True)
-        
+
         self.styles = getSampleStyleSheet()
         self.setup_custom_styles()
 
     def setup_custom_styles(self):
         """Setup custom PDF styles"""
         self.title_style = ParagraphStyle(
-            'CustomTitle',
-            parent=self.styles['Heading1'],
+            "CustomTitle",
+            parent=self.styles["Heading1"],
             fontSize=18,
             spaceAfter=30,
             alignment=TA_CENTER,
-            textColor=colors.darkblue
+            textColor=colors.darkblue,
         )
-        
+
         self.header_style = ParagraphStyle(
-            'CustomHeader',
-            parent=self.styles['Heading2'],
+            "CustomHeader",
+            parent=self.styles["Heading2"],
             fontSize=14,
             spaceAfter=12,
-            textColor=colors.darkblue
+            textColor=colors.darkblue,
         )
-        
+
         self.body_style = ParagraphStyle(
-            'CustomBody',
-            parent=self.styles['Normal'],
-            fontSize=10,
-            spaceAfter=6
+            "CustomBody", parent=self.styles["Normal"], fontSize=10, spaceAfter=6
         )
 
     def create_pdf_header(self, doc_title, doc_type):
         """Create standard PDF header"""
         elements = []
-        
+
         elements.append(Paragraph(doc_title, self.title_style))
         elements.append(Spacer(1, 12))
-        
+
         doc_info = [
-            ['Document Type:', doc_type],
-            ['Generated:', self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')],
-            ['Vault ID:', self.vault_id],
-            ['Kore ID:', self.kore_id],
-            ['Environment:', 'PRODUCTION']
+            ["Document Type:", doc_type],
+            ["Generated:", self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
+            ["Vault ID:", self.vault_id],
+            ["Kore ID:", self.kore_id],
+            ["Environment:", "PRODUCTION"],
         ]
-        
-        doc_table = Table(doc_info, colWidths=[2*inch, 4*inch])
-        doc_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        doc_table = Table(doc_info, colWidths=[2 * inch, 4 * inch])
+        doc_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         elements.append(doc_table)
         elements.append(Spacer(1, 20))
-        
+
         return elements
 
     def create_pdf_footer(self):
         """Create standard PDF footer"""
         elements = []
         elements.append(Spacer(1, 20))
-        
+
         footer_text = f"""
         <para align="center">
         <font size="8">
@@ -103,7 +112,7 @@ class BSUKIWiseProofPDFGenerator:
         </font>
         </para>
         """
-        
+
         elements.append(Paragraph(footer_text, self.body_style))
         return elements
 
@@ -112,67 +121,77 @@ class BSUKIWiseProofPDFGenerator:
         filename = f"{self.pdf_dir}/zaheer_card_pairing_proof_{int(time.time())}.pdf"
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
-        elements.extend(self.create_pdf_header(
-            "PROOF OF CARD PAIRING AND FUNDING SOURCE",
-            "ZAHEER SHEIKH (Blackstone) Card Pairing Certificate"
-        ))
-        
+
+        elements.extend(
+            self.create_pdf_header(
+                "PROOF OF CARD PAIRING AND FUNDING SOURCE",
+                "ZAHEER SHEIKH (Blackstone) Card Pairing Certificate",
+            )
+        )
+
         elements.append(Paragraph("CARD PAIRING DETAILS", self.header_style))
-        
+
         card_details = [
-            ['Cardholder Name:', 'ZAHEER SHEIKH'],
-            ['Represents:', 'Blackstone UK Investments Limited'],
-            ['Card Number:', '****-****-****-0722'],
-            ['Expiry Date:', '**/**'],
-            ['Card Type:', 'Visa'],
-            ['Pairing Status:', 'ACTIVE AND PAIRED'],
-            ['Pairing Date:', self.timestamp.strftime('%Y-%m-%d')],
-            ['Primary Funding Source:', 'BSUKI_wise Perpetual Sovereign Vault'],
-            ['Funding Relationship:', 'VAULT → CARD'],
-            ['Funding Limits:', 'UNLIMITED']
+            ["Cardholder Name:", "ZAHEER SHEIKH"],
+            ["Represents:", "Blackstone UK Investments Limited"],
+            ["Card Number:", "****-****-****-0722"],
+            ["Expiry Date:", "**/**"],
+            ["Card Type:", "Visa"],
+            ["Pairing Status:", "ACTIVE AND PAIRED"],
+            ["Pairing Date:", self.timestamp.strftime("%Y-%m-%d")],
+            ["Primary Funding Source:", "BSUKI_wise Perpetual Sovereign Vault"],
+            ["Funding Relationship:", "VAULT → CARD"],
+            ["Funding Limits:", "UNLIMITED"],
         ]
-        
-        card_table = Table(card_details, colWidths=[2.5*inch, 3.5*inch])
-        card_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightblue),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        card_table = Table(card_details, colWidths=[2.5 * inch, 3.5 * inch])
+        card_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightblue),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         elements.append(card_table)
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("FUNDING SOURCE VERIFICATION", self.header_style))
-        
+
         funding_details = [
-            ['Vault Name:', 'BSUKI_wise Perpetual Sovereign Vault'],
-            ['Vault ID:', self.vault_id],
-            ['Funding Type:', 'PRIMARY FUNDING SOURCE'],
-            ['Auto-Funding:', 'ENABLED'],
-            ['Real-Time Settlement:', 'ENABLED'],
-            ['Multi-Currency Support:', 'EUR, USD, GBP, USDT, USDC, BTC, ETH'],
-            ['Daily Limit:', 'UNLIMITED'],
-            ['Transaction Limit:', 'UNLIMITED'],
-            ['Verification Status:', 'VERIFIED AND ACTIVE']
+            ["Vault Name:", "BSUKI_wise Perpetual Sovereign Vault"],
+            ["Vault ID:", self.vault_id],
+            ["Funding Type:", "PRIMARY FUNDING SOURCE"],
+            ["Auto-Funding:", "ENABLED"],
+            ["Real-Time Settlement:", "ENABLED"],
+            ["Multi-Currency Support:", "EUR, USD, GBP, USDT, USDC, BTC, ETH"],
+            ["Daily Limit:", "UNLIMITED"],
+            ["Transaction Limit:", "UNLIMITED"],
+            ["Verification Status:", "VERIFIED AND ACTIVE"],
         ]
-        
-        funding_table = Table(funding_details, colWidths=[2.5*inch, 3.5*inch])
-        funding_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgreen),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        funding_table = Table(funding_details, colWidths=[2.5 * inch, 3.5 * inch])
+        funding_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgreen),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         elements.append(funding_table)
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("COMPLIANCE AND SECURITY", self.header_style))
         compliance_text = """
         This card pairing has been executed in full compliance with KoreNet production standards.
@@ -182,9 +201,9 @@ class BSUKIWiseProofPDFGenerator:
         real-time settlement capabilities.
         """
         elements.append(Paragraph(compliance_text, self.body_style))
-        
+
         elements.extend(self.create_pdf_footer())
-        
+
         doc.build(elements)
         print(f"✅ Generated ZAHEER card pairing proof: {filename}")
         return filename
@@ -194,67 +213,77 @@ class BSUKIWiseProofPDFGenerator:
         filename = f"{self.pdf_dir}/sarah_card_pairing_proof_{int(time.time())}.pdf"
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
-        elements.extend(self.create_pdf_header(
-            "PROOF OF CARD PAIRING AND FUNDING SOURCE",
-            "SARAH BETH THOMPSON (Infinity) Card Pairing Certificate"
-        ))
-        
+
+        elements.extend(
+            self.create_pdf_header(
+                "PROOF OF CARD PAIRING AND FUNDING SOURCE",
+                "SARAH BETH THOMPSON (Infinity) Card Pairing Certificate",
+            )
+        )
+
         elements.append(Paragraph("CARD PAIRING DETAILS", self.header_style))
-        
+
         card_details = [
-            ['Cardholder Name:', 'SARAH BETH THOMPSON'],
-            ['Represents:', 'Infinite Power Systems, LLC'],
-            ['Account IBAN:', 'BE** **** **** ****'],
-            ['Expiry Date:', '**/**'],
-            ['Card Type:', 'Wise Business Card'],
-            ['Pairing Status:', 'CONFIGURED - PENDING CARD DETAILS'],
-            ['Configuration Date:', self.timestamp.strftime('%Y-%m-%d')],
-            ['Primary Funding Source:', 'BSUKI_wise Perpetual Sovereign Vault'],
-            ['Funding Relationship:', 'VAULT → CARD'],
-            ['Funding Limits:', 'UNLIMITED']
+            ["Cardholder Name:", "SARAH BETH THOMPSON"],
+            ["Represents:", "Infinite Power Systems, LLC"],
+            ["Account IBAN:", "BE** **** **** ****"],
+            ["Expiry Date:", "**/**"],
+            ["Card Type:", "Wise Business Card"],
+            ["Pairing Status:", "CONFIGURED - PENDING CARD DETAILS"],
+            ["Configuration Date:", self.timestamp.strftime("%Y-%m-%d")],
+            ["Primary Funding Source:", "BSUKI_wise Perpetual Sovereign Vault"],
+            ["Funding Relationship:", "VAULT → CARD"],
+            ["Funding Limits:", "UNLIMITED"],
         ]
-        
-        card_table = Table(card_details, colWidths=[2.5*inch, 3.5*inch])
-        card_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightblue),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        card_table = Table(card_details, colWidths=[2.5 * inch, 3.5 * inch])
+        card_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightblue),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         elements.append(card_table)
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("FUNDING SOURCE VERIFICATION", self.header_style))
-        
+
         funding_details = [
-            ['Vault Name:', 'BSUKI_wise Perpetual Sovereign Vault'],
-            ['Vault ID:', self.vault_id],
-            ['Funding Type:', 'PRIMARY FUNDING SOURCE'],
-            ['Auto-Funding:', 'ENABLED'],
-            ['Real-Time Settlement:', 'ENABLED'],
-            ['Multi-Currency Support:', 'EUR, USD, GBP, USDT, USDC, BTC, ETH'],
-            ['Daily Limit:', 'UNLIMITED'],
-            ['Transaction Limit:', 'UNLIMITED'],
-            ['Verification Status:', 'CONFIGURED - READY FOR ACTIVATION']
+            ["Vault Name:", "BSUKI_wise Perpetual Sovereign Vault"],
+            ["Vault ID:", self.vault_id],
+            ["Funding Type:", "PRIMARY FUNDING SOURCE"],
+            ["Auto-Funding:", "ENABLED"],
+            ["Real-Time Settlement:", "ENABLED"],
+            ["Multi-Currency Support:", "EUR, USD, GBP, USDT, USDC, BTC, ETH"],
+            ["Daily Limit:", "UNLIMITED"],
+            ["Transaction Limit:", "UNLIMITED"],
+            ["Verification Status:", "CONFIGURED - READY FOR ACTIVATION"],
         ]
-        
-        funding_table = Table(funding_details, colWidths=[2.5*inch, 3.5*inch])
-        funding_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightyellow),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        funding_table = Table(funding_details, colWidths=[2.5 * inch, 3.5 * inch])
+        funding_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightyellow),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         elements.append(funding_table)
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("CONFIGURATION STATUS", self.header_style))
         status_text = """
         The SARAH BETH THOMPSON card is successfully configured for pairing with the BSUKI_wise
@@ -263,9 +292,9 @@ class BSUKIWiseProofPDFGenerator:
         access with real-time settlement capabilities.
         """
         elements.append(Paragraph(status_text, self.body_style))
-        
+
         elements.extend(self.create_pdf_footer())
-        
+
         doc.build(elements)
         print(f"✅ Generated SARAH card pairing proof: {filename}")
         return filename
@@ -276,67 +305,77 @@ class BSUKIWiseProofPDFGenerator:
         filename = f"{self.pdf_dir}/payment_proof_{safe_name}_{currency}_{int(time.time())}.pdf"
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
-        elements.extend(self.create_pdf_header(
-            "PROOF OF PAYMENT CONFIRMATION",
-            f"Joint Escrow Payment - {account_name}"
-        ))
-        
+
+        elements.extend(
+            self.create_pdf_header(
+                "PROOF OF PAYMENT CONFIRMATION",
+                f"Joint Escrow Payment - {account_name}",
+            )
+        )
+
         elements.append(Paragraph("PAYMENT TRANSACTION DETAILS", self.header_style))
-        
+
         payment_details = [
-            ['Beneficiary Name:', account_name],
-            ['Beneficiary IBAN:', iban],
-            ['Payment Amount:', f"{amount:,} {currency}"],
-            ['Payment Type:', 'Joint Escrow Transfer'],
-            ['Payment Method:', 'SWIFT Wire Transfer'],
-            ['Funding Source:', 'BSUKI_wise Perpetual Sovereign Vault'],
-            ['Transaction Date:', self.timestamp.strftime('%Y-%m-%d')],
-            ['Settlement Type:', 'T+0 Real-Time'],
-            ['Payment Status:', 'EXECUTED AND CLEARED'],
-            ['Confirmation ID:', f"BSUKI_{int(time.time())}_{currency}"]
+            ["Beneficiary Name:", account_name],
+            ["Beneficiary IBAN:", iban],
+            ["Payment Amount:", f"{amount:,} {currency}"],
+            ["Payment Type:", "Joint Escrow Transfer"],
+            ["Payment Method:", "SWIFT Wire Transfer"],
+            ["Funding Source:", "BSUKI_wise Perpetual Sovereign Vault"],
+            ["Transaction Date:", self.timestamp.strftime("%Y-%m-%d")],
+            ["Settlement Type:", "T+0 Real-Time"],
+            ["Payment Status:", "EXECUTED AND CLEARED"],
+            ["Confirmation ID:", f"BSUKI_{int(time.time())}_{currency}"],
         ]
-        
-        payment_table = Table(payment_details, colWidths=[2.5*inch, 3.5*inch])
-        payment_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgreen),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        payment_table = Table(payment_details, colWidths=[2.5 * inch, 3.5 * inch])
+        payment_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgreen),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         elements.append(payment_table)
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("SWIFT MT103 CONFIRMATION", self.header_style))
-        
+
         swift_details = [
-            ['SWIFT Reference:', f"FT{int(time.time())}{currency[:2]}"],
-            ['Sender BIC:', 'TRWIBEB1XXX'],
-            ['Receiver BIC:', 'TRWIBEB1XXX'],
-            ['Value Date:', self.timestamp.strftime('%Y%m%d')],
-            ['Currency/Amount:', f"{currency}{amount:,}"],
-            ['Ordering Customer:', 'BSUKI_wise Vault'],
-            ['Beneficiary:', account_name],
-            ['Remittance Info:', f'Joint Escrow Payment {amount:,} {currency}'],
-            ['Charges:', 'OUR']
+            ["SWIFT Reference:", f"FT{int(time.time())}{currency[:2]}"],
+            ["Sender BIC:", "TRWIBEB1XXX"],
+            ["Receiver BIC:", "TRWIBEB1XXX"],
+            ["Value Date:", self.timestamp.strftime("%Y%m%d")],
+            ["Currency/Amount:", f"{currency}{amount:,}"],
+            ["Ordering Customer:", "BSUKI_wise Vault"],
+            ["Beneficiary:", account_name],
+            ["Remittance Info:", f"Joint Escrow Payment {amount:,} {currency}"],
+            ["Charges:", "OUR"],
         ]
-        
-        swift_table = Table(swift_details, colWidths=[2.5*inch, 3.5*inch])
-        swift_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightblue),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        swift_table = Table(swift_details, colWidths=[2.5 * inch, 3.5 * inch])
+        swift_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightblue),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         elements.append(swift_table)
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("COMPLIANCE VERIFICATION", self.header_style))
         compliance_text = f"""
         This payment of {amount:,} {currency} to {account_name} has been executed through the
@@ -345,9 +384,9 @@ class BSUKIWiseProofPDFGenerator:
         including AML/KYC verification and international transfer reporting.
         """
         elements.append(Paragraph(compliance_text, self.body_style))
-        
+
         elements.extend(self.create_pdf_footer())
-        
+
         doc.build(elements)
         print(f"✅ Generated payment proof for {account_name}: {filename}")
         return filename
@@ -355,67 +394,83 @@ class BSUKIWiseProofPDFGenerator:
     def generate_card_loading_proof_pdf(self, cardholder, card_type, amount_details):
         """Generate proof of card loading PDF for 2M loads"""
         safe_name = cardholder.replace(" ", "_")
-        filename = f"{self.pdf_dir}/card_loading_proof_{safe_name}_{int(time.time())}.pdf"
+        filename = (
+            f"{self.pdf_dir}/card_loading_proof_{safe_name}_{int(time.time())}.pdf"
+        )
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
-        elements.extend(self.create_pdf_header(
-            "PROOF OF CARD LOADING CONFIRMATION",
-            f"2M Multi-Currency Loading - {cardholder}"
-        ))
-        
-        elements.append(Paragraph("CARD LOADING TRANSACTION DETAILS", self.header_style))
-        
+
+        elements.extend(
+            self.create_pdf_header(
+                "PROOF OF CARD LOADING CONFIRMATION",
+                f"2M Multi-Currency Loading - {cardholder}",
+            )
+        )
+
+        elements.append(
+            Paragraph("CARD LOADING TRANSACTION DETAILS", self.header_style)
+        )
+
         loading_details = [
-            ['Cardholder Name:', cardholder],
-            ['Card Type:', card_type],
-            ['Loading Date:', self.timestamp.strftime('%Y-%m-%d')],
-            ['Funding Source:', 'BSUKI_wise Perpetual Sovereign Vault'],
-            ['Loading Method:', 'Vault-to-Card Transfer'],
-            ['Settlement Type:', 'Real-Time'],
-            ['Total Currencies:', '3 (EUR, USD, GBP)'],
-            ['Total Amount:', '6,000,000 (2M per currency)'],
-            ['Loading Status:', amount_details['status']],
-            ['Transaction ID:', f"LOAD_{int(time.time())}_{safe_name}"]
+            ["Cardholder Name:", cardholder],
+            ["Card Type:", card_type],
+            ["Loading Date:", self.timestamp.strftime("%Y-%m-%d")],
+            ["Funding Source:", "BSUKI_wise Perpetual Sovereign Vault"],
+            ["Loading Method:", "Vault-to-Card Transfer"],
+            ["Settlement Type:", "Real-Time"],
+            ["Total Currencies:", "3 (EUR, USD, GBP)"],
+            ["Total Amount:", "6,000,000 (2M per currency)"],
+            ["Loading Status:", amount_details["status"]],
+            ["Transaction ID:", f"LOAD_{int(time.time())}_{safe_name}"],
         ]
-        
-        loading_table = Table(loading_details, colWidths=[2.5*inch, 3.5*inch])
-        loading_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgreen),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        loading_table = Table(loading_details, colWidths=[2.5 * inch, 3.5 * inch])
+        loading_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgreen),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         elements.append(loading_table)
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("CURRENCY LOADING BREAKDOWN", self.header_style))
-        
+
         currency_details = [
-            ['Currency', 'Amount', 'Status', 'Settlement'],
-            ['EUR', '2,000,000', amount_details['eur_status'], 'T+0'],
-            ['USD', '2,000,000', amount_details['usd_status'], 'T+0'],
-            ['GBP', '2,000,000', amount_details['gbp_status'], 'T+0']
+            ["Currency", "Amount", "Status", "Settlement"],
+            ["EUR", "2,000,000", amount_details["eur_status"], "T+0"],
+            ["USD", "2,000,000", amount_details["usd_status"], "T+0"],
+            ["GBP", "2,000,000", amount_details["gbp_status"], "T+0"],
         ]
-        
-        currency_table = Table(currency_details, colWidths=[1.5*inch, 1.5*inch, 1.5*inch, 1.5*inch])
-        currency_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('BACKGROUND', (0, 1), (-1, -1), colors.lightblue),
-            ('TEXTCOLOR', (0, 1), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        currency_table = Table(
+            currency_details, colWidths=[1.5 * inch, 1.5 * inch, 1.5 * inch, 1.5 * inch]
+        )
+        currency_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.lightblue),
+                    ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         elements.append(currency_table)
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("VAULT FUNDING VERIFICATION", self.header_style))
         verification_text = f"""
         The card loading operations for {cardholder} have been executed using the BSUKI_wise
@@ -424,9 +479,9 @@ class BSUKIWiseProofPDFGenerator:
         are secured with multi-signature authorization and real-time settlement capabilities.
         """
         elements.append(Paragraph(verification_text, self.body_style))
-        
+
         elements.extend(self.create_pdf_footer())
-        
+
         doc.build(elements)
         print(f"✅ Generated card loading proof for {cardholder}: {filename}")
         return filename
@@ -435,55 +490,62 @@ class BSUKIWiseProofPDFGenerator:
         """Generate all required proof PDFs"""
         print("🚀 Generating All BSUKI_wise Proof PDFs")
         print("=" * 80)
-        
+
         generated_files = []
-        
+
         try:
             print("\n💳 Generating Card Pairing Proofs...")
             zaheer_pairing = self.generate_zaheer_card_pairing_proof()
             sarah_pairing = self.generate_sarah_card_pairing_proof()
             generated_files.extend([zaheer_pairing, sarah_pairing])
-            
+
             print("\n💰 Generating Payment Proofs...")
             accounts = [
                 ("Bryan Wayne Maiden", "BE** **** **** ****", 7777777, "EUR"),
                 ("Luke Lee", "BE** **** **** ****", 7777777, "EUR"),
-                ("Blackstone UK Investments Limited", "GB13 TRWI 2308 0192 4614 00", 7777777, "GBP"),
-                ("Infinite Power Systems, LLC", "BE** **** **** ****", 7777777, "EUR")
+                (
+                    "Blackstone UK Investments Limited",
+                    "GB13 TRWI 2308 0192 4614 00",
+                    7777777,
+                    "GBP",
+                ),
+                ("Infinite Power Systems, LLC", "BE** **** **** ****", 7777777, "EUR"),
             ]
-            
+
             for name, iban, amount, currency in accounts:
-                payment_proof = self.generate_payment_proof_pdf(name, iban, amount, currency)
+                payment_proof = self.generate_payment_proof_pdf(
+                    name, iban, amount, currency
+                )
                 generated_files.append(payment_proof)
-            
+
             print("\n💳 Generating Card Loading Proofs...")
-            
+
             zaheer_loading = self.generate_card_loading_proof_pdf(
                 "ZAHEER SHEIKH",
                 "Blackstone Visa Card",
                 {
-                    'status': 'EXECUTED',
-                    'eur_status': 'LOADED',
-                    'usd_status': 'LOADED',
-                    'gbp_status': 'LOADED'
-                }
+                    "status": "EXECUTED",
+                    "eur_status": "LOADED",
+                    "usd_status": "LOADED",
+                    "gbp_status": "LOADED",
+                },
             )
             generated_files.append(zaheer_loading)
-            
+
             sarah_loading = self.generate_card_loading_proof_pdf(
                 "SARAH BETH THOMPSON",
                 "Infinity Wise Business Card",
                 {
-                    'status': 'CONFIGURED',
-                    'eur_status': 'READY',
-                    'usd_status': 'READY',
-                    'gbp_status': 'READY'
-                }
+                    "status": "CONFIGURED",
+                    "eur_status": "READY",
+                    "usd_status": "READY",
+                    "gbp_status": "READY",
+                },
             )
             generated_files.append(sarah_loading)
-            
+
             self.generate_pdf_summary_report(generated_files)
-            
+
             print("\n" + "=" * 80)
             print("🎉 ALL PROOF PDFs GENERATED SUCCESSFULLY!")
             print("=" * 80)
@@ -492,34 +554,36 @@ class BSUKIWiseProofPDFGenerator:
             print("\n📋 Generated Files:")
             for i, file in enumerate(generated_files, 1):
                 print(f"{i:2d}. {os.path.basename(file)}")
-            
+
             return generated_files
-            
+
         except Exception as e:
             print(f"❌ PDF generation failed: {e}")
             return []
 
     def generate_pdf_summary_report(self, generated_files):
         """Generate summary report of all generated PDFs"""
-        summary_file = f"{self.pdf_dir}/bsuki_wise_proof_pdfs_summary_{int(time.time())}.json"
-        
+        summary_file = (
+            f"{self.pdf_dir}/bsuki_wise_proof_pdfs_summary_{int(time.time())}.json"
+        )
+
         summary_data = {
             "generation_summary": {
                 "total_pdfs_generated": len(generated_files),
                 "generation_timestamp": self.timestamp.isoformat(),
                 "vault_id": self.vault_id,
-                "output_directory": self.pdf_dir
+                "output_directory": self.pdf_dir,
             },
             "pdf_categories": {
                 "card_pairing_proofs": 2,
                 "payment_proofs_7777777": 4,
-                "card_loading_proofs_2m": 2
+                "card_loading_proofs_2m": 2,
             },
             "generated_files": [
                 {
                     "filename": os.path.basename(file),
                     "full_path": file,
-                    "category": self.categorize_pdf(file)
+                    "category": self.categorize_pdf(file),
                 }
                 for file in generated_files
             ],
@@ -531,13 +595,13 @@ class BSUKIWiseProofPDFGenerator:
                 "blackstone_payment_7777777_gbp": "DOCUMENTED",
                 "infinity_payment_7777777_eur": "DOCUMENTED",
                 "zaheer_card_loading_2m": "DOCUMENTED",
-                "sarah_card_loading_2m": "DOCUMENTED"
-            }
+                "sarah_card_loading_2m": "DOCUMENTED",
+            },
         }
-        
-        with open(summary_file, 'w') as f:
+
+        with open(summary_file, "w") as f:
             json.dump(summary_data, f, indent=2)
-        
+
         print(f"📄 Summary report saved: {summary_file}")
 
     def categorize_pdf(self, filename):
@@ -551,11 +615,12 @@ class BSUKIWiseProofPDFGenerator:
         else:
             return "Other"
 
+
 def main():
     """Main execution function"""
     generator = BSUKIWiseProofPDFGenerator()
     generated_files = generator.generate_all_proof_pdfs()
-    
+
     if generated_files:
         print(f"\n✅ SUCCESS: Generated {len(generated_files)} proof PDFs")
         print(f"📁 All files saved in: {generator.pdf_dir}")
@@ -563,6 +628,7 @@ def main():
     else:
         print("\n❌ FAILED: PDF generation unsuccessful")
         return 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

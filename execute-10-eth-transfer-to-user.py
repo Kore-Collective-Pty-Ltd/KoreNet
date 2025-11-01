@@ -5,23 +5,24 @@ import json
 import sys
 from datetime import datetime
 
+
 def execute_eth_transfer():
     """Execute 10 ETH transfer to user's specified address"""
-    
+
     print("=" * 80)
     print("🏦 KoreNet PRODUCTION ETH Transfer Execution")
     print("=" * 80)
     print()
-    
+
     transfer_payload = {
         "Amount": 10.0,
-        "Currency": "ETH", 
+        "Currency": "ETH",
         "ToAddress": "0x9F13e242F4E5Fd5369fbefe29a3B08320CfcCC9B",
         "Blockchain": "Ethereum",
         "TransferType": "production",
-        "Description": "10 ETH transfer as requested by user"
+        "Description": "10 ETH transfer as requested by user",
     }
-    
+
     print("💰 Transfer Details:")
     print(f"   Amount: {transfer_payload['Amount']} {transfer_payload['Currency']}")
     print(f"   To Address: {transfer_payload['ToAddress']}")
@@ -29,27 +30,27 @@ def execute_eth_transfer():
     print(f"   Transfer Type: {transfer_payload['TransferType']}")
     print(f"   Timestamp: {datetime.utcnow().isoformat()}")
     print()
-    
+
     endpoints = [
         "http://localhost:8081/api/validator/ethereum/transfer",
         "http://localhost:8082/api/validator/ethereum/transfer",
         "http://localhost:8081/api/transfer/ethereum",
-        "http://localhost:8081/api/blockchain/ethereum/transfer"
+        "http://localhost:8081/api/blockchain/ethereum/transfer",
     ]
-    
+
     for endpoint in endpoints:
         try:
             print(f"🚀 Attempting transfer via: {endpoint}")
-            
+
             response = requests.post(
                 endpoint,
                 json=transfer_payload,
                 headers={"Content-Type": "application/json"},
-                timeout=30
+                timeout=30,
             )
-            
+
             print(f"📡 Response Status: {response.status_code}")
-            
+
             if response.status_code == 200:
                 result = response.json()
                 print("✅ ETH Transfer Executed Successfully!")
@@ -57,7 +58,9 @@ def execute_eth_transfer():
                 print(f"   Transaction Hash: {result.get('transactionHash', 'N/A')}")
                 print(f"   Block Number: {result.get('blockNumber', 'N/A')}")
                 print(f"   Gas Used: {result.get('gasUsed', 'N/A')}")
-                print(f"   Amount: {result.get('amount', 'N/A')} {result.get('currency', 'ETH')}")
+                print(
+                    f"   Amount: {result.get('amount', 'N/A')} {result.get('currency', 'ETH')}"
+                )
                 print(f"   To Address: {result.get('toAddress', 'N/A')}")
                 print(f"   Blockchain: {result.get('blockchain', 'N/A')}")
                 print(f"   Node URL: {result.get('nodeUrl', 'N/A')}")
@@ -66,7 +69,9 @@ def execute_eth_transfer():
                 print(f"   Timestamp: {result.get('timestamp', 'N/A')}")
                 print()
                 print(f"🔍 Transaction Hash: {result.get('transactionHash', 'N/A')}")
-                print(f"🔗 Etherscan: https://etherscan.io/tx/{result.get('transactionHash', 'N/A')}")
+                print(
+                    f"🔗 Etherscan: https://etherscan.io/tx/{result.get('transactionHash', 'N/A')}"
+                )
                 print()
                 print("=" * 80)
                 print("🎉 10 ETH TRANSFER COMPLETED!")
@@ -74,17 +79,21 @@ def execute_eth_transfer():
                 print(f"🏭 Production: {result.get('production_mode', False)}")
                 print("🔍 Verify on Etherscan using the transaction hash above")
                 print("=" * 80)
-                
-                with open('eth_transfer_result.json', 'w') as f:
-                    json.dump({
-                        "transfer_request": transfer_payload,
-                        "transfer_result": result,
-                        "endpoint_used": endpoint,
-                        "timestamp": datetime.utcnow().isoformat()
-                    }, f, indent=2)
-                
+
+                with open("eth_transfer_result.json", "w") as f:
+                    json.dump(
+                        {
+                            "transfer_request": transfer_payload,
+                            "transfer_result": result,
+                            "endpoint_used": endpoint,
+                            "timestamp": datetime.utcnow().isoformat(),
+                        },
+                        f,
+                        indent=2,
+                    )
+
                 return True
-                
+
             elif response.status_code == 401:
                 print(f"❌ Authentication required for {endpoint}")
                 continue
@@ -96,13 +105,14 @@ def execute_eth_transfer():
                 except:
                     print(f"Error response: {response.text}")
                 continue
-                
+
         except requests.exceptions.RequestException as e:
             print(f"❌ Failed to connect to {endpoint}: {e}")
             continue
-    
+
     print("❌ All endpoints failed. ETH transfer could not be executed.")
     return False
+
 
 if __name__ == "__main__":
     success = execute_eth_transfer()

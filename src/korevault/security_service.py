@@ -25,36 +25,47 @@ logger = logging.getLogger("korevault-security")
 app = FastAPI(
     title="KoreVault Security Enhancement Service",
     description="Maximum security blockchain vault with quantum-resistant protection",
-    version="1.0.0"
+    version="1.0.0",
 )
 
 security = HTTPBearer()
+
 
 class KoreVaultSecurity:
     def __init__(self):
         self.production_mode = os.getenv("PRODUCTION_MODE", "true").lower() == "true"
         self.security_level = os.getenv("SECURITY_LEVEL", "maximum")
         self.hsm_enabled = os.getenv("HSM_ENABLED", "true").lower() == "true"
-        self.quantum_resistant = os.getenv("QUANTUM_RESISTANT", "true").lower() == "true"
+        self.quantum_resistant = (
+            os.getenv("QUANTUM_RESISTANT", "true").lower() == "true"
+        )
         self.zero_trust_mode = os.getenv("ZERO_TRUST_MODE", "enabled") == "enabled"
-        
+
         # Initialize Azure clients
         self.credential = DefaultAzureCredential()
-        self.vault_url = os.getenv("VAULT_ENDPOINT", "https://kv-vault-korenet.vault.azure.net/")
-        self.secret_client = SecretClient(vault_url=self.vault_url, credential=self.credential)
-        self.key_client = KeyClient(vault_url=self.vault_url, credential=self.credential)
-        
+        self.vault_url = os.getenv(
+            "VAULT_ENDPOINT", "https://kv-vault-korenet.vault.azure.net/"
+        )
+        self.secret_client = SecretClient(
+            vault_url=self.vault_url, credential=self.credential
+        )
+        self.key_client = KeyClient(
+            vault_url=self.vault_url, credential=self.credential
+        )
+
         # Initialize Redis cache
         redis_host = os.getenv("REDIS_HOST", "localhost")
-        self.redis_client = redis.Redis(host=redis_host, port=6379, decode_responses=True)
-        
+        self.redis_client = redis.Redis(
+            host=redis_host, port=6379, decode_responses=True
+        )
+
         logger.info(f"KoreVault Security initialized - Level: {self.security_level}")
 
     async def validate_security_token(self, token: str) -> bool:
         """Validate security token with quantum-resistant verification"""
         if not self.production_mode:
             return True
-            
+
         # In production, implement quantum-resistant token validation
         try:
             # Verify token signature using quantum-resistant algorithms
@@ -69,7 +80,7 @@ class KoreVaultSecurity:
         try:
             # Get key from Azure Key Vault
             key = self.key_client.get_key(key_name)
-            
+
             # Use quantum-resistant encryption
             if self.quantum_resistant:
                 # Implement post-quantum cryptography
@@ -77,7 +88,7 @@ class KoreVaultSecurity:
             else:
                 # Standard RSA encryption for development
                 encrypted_data = self._standard_encrypt(data)
-            
+
             return encrypted_data
         except Exception as e:
             logger.error(f"Encryption failed: {e}")
@@ -97,21 +108,23 @@ class KoreVaultSecurity:
             key_size=4096,
         )
         public_key = private_key.public_key()
-        
+
         # Encrypt data
         encrypted = public_key.encrypt(
-            data.encode('utf-8'),
+            data.encode("utf-8"),
             padding.OAEP(
                 mgf=padding.MGF1(algorithm=hashes.SHA256()),
                 algorithm=hashes.SHA256(),
-                label=None
-            )
+                label=None,
+            ),
         )
-        
+
         return encrypted.hex()
+
 
 # Initialize KoreVault Security
 korevault = KoreVaultSecurity()
+
 
 @app.get("/health")
 async def health_check():
@@ -123,43 +136,50 @@ async def health_check():
         "hsm_enabled": korevault.hsm_enabled,
         "quantum_resistant": korevault.quantum_resistant,
         "zero_trust_mode": korevault.zero_trust_mode,
-        "timestamp": datetime.utcnow().isoformat()
+        "timestamp": datetime.utcnow().isoformat(),
     }
+
 
 @app.post("/vault/encrypt")
 async def encrypt_data(
-    data: Dict[str, Any],
-    credentials: HTTPAuthorizationCredentials = Security(security)
+    data: Dict[str, Any], credentials: HTTPAuthorizationCredentials = Security(security)
 ):
     """Encrypt sensitive data using maximum security protocols"""
     if not await korevault.validate_security_token(credentials.credentials):
         raise HTTPException(status_code=403, detail="Invalid security token")
-    
+
     try:
         sensitive_data = data.get("data")
         key_name = data.get("key_name", "default-encryption-key")
-        
+
         if not sensitive_data:
-            raise HTTPException(status_code=400, detail="No data provided for encryption")
-        
-        encrypted_data = await korevault.encrypt_sensitive_data(sensitive_data, key_name)
-        
+            raise HTTPException(
+                status_code=400, detail="No data provided for encryption"
+            )
+
+        encrypted_data = await korevault.encrypt_sensitive_data(
+            sensitive_data, key_name
+        )
+
         return {
             "encrypted_data": encrypted_data,
             "key_name": key_name,
-            "encryption_method": "quantum-resistant" if korevault.quantum_resistant else "standard",
-            "timestamp": datetime.utcnow().isoformat()
+            "encryption_method": (
+                "quantum-resistant" if korevault.quantum_resistant else "standard"
+            ),
+            "timestamp": datetime.utcnow().isoformat(),
         }
     except Exception as e:
         logger.error(f"Encryption request failed: {e}")
         raise HTTPException(status_code=500, detail="Encryption failed")
+
 
 @app.get("/vault/status")
 async def vault_status(credentials: HTTPAuthorizationCredentials = Security(security)):
     """Get comprehensive security vault status"""
     if not await korevault.validate_security_token(credentials.credentials):
         raise HTTPException(status_code=403, detail="Invalid security token")
-    
+
     return {
         "vault_status": "operational",
         "security_level": "maximum",
@@ -168,9 +188,11 @@ async def vault_status(credentials: HTTPAuthorizationCredentials = Security(secu
         "zero_trust": "enforced",
         "encryption_standards": "post-quantum ready",
         "compliance": "SA regulatory approved",
-        "timestamp": datetime.utcnow().isoformat()
+        "timestamp": datetime.utcnow().isoformat(),
     }
+
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(app, host="0.0.0.0", port=8080)

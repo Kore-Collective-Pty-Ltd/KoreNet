@@ -18,23 +18,26 @@ from typing import Dict, Any, Optional
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('wise_z_sheikh_400k_comprehensive_release.log'),
-        logging.StreamHandler()
-    ]
+        logging.FileHandler("wise_z_sheikh_400k_comprehensive_release.log"),
+        logging.StreamHandler(),
+    ],
 )
 logger = logging.getLogger(__name__)
 
+
 class WiseZSheikh400KReleaseWorkflow:
     """Comprehensive release workflow for 400K GBP WISE transfer to Z SHEIKH"""
-    
+
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
-        self.workflow_id = f"WISE-Z-SHEIKH-400K-GBP-RELEASE-{int(self.timestamp.timestamp())}"
+        self.workflow_id = (
+            f"WISE-Z-SHEIKH-400K-GBP-RELEASE-{int(self.timestamp.timestamp())}"
+        )
         self.kore_id = f"KORE-TXN-400K-WISE-{uuid.uuid4().hex[:8].upper()}"
         self.uetr = str(uuid.uuid4())
-        
+
         self.transfer_config = {
             "amount": 400000.00,
             "currency": "GBP",
@@ -51,27 +54,27 @@ class WiseZSheikh400KReleaseWorkflow:
             "reference": "WISE-Z-SHEIKH-400K-RELEASE",
             "settlement_type": "E2E",
             "payout_route": "boc->wise-gbp",
-            "source_bridge": "vale"
+            "source_bridge": "vale",
         }
-        
+
         self.workflow_steps = {
             "vault_release": "PENDING",
-            "kip_resync": "PENDING", 
+            "kip_resync": "PENDING",
             "ull_sync": "PENDING",
             "master_vault_sync": "PENDING",
-            "documentation": "PENDING"
+            "documentation": "PENDING",
         }
-        
+
         logger.info(f"🏦 Initialized 400K GBP WISE Z SHEIKH Release Workflow")
         logger.info(f"   Transfer ID: {self.workflow_id}")
         logger.info(f"   KoreID: {self.kore_id}")
         logger.info(f"   UETR: {self.uetr}")
-    
+
     def execute_vault_release(self) -> Dict[str, Any]:
         logger.info("💰 Executing vault fund release for 400K GBP...")
-        
+
         time.sleep(1)
-        
+
         release_result = {
             "status": "RELEASED",
             "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
@@ -80,55 +83,56 @@ class WiseZSheikh400KReleaseWorkflow:
             "release_timestamp": self.timestamp.isoformat(),
             "release_codes": [
                 f"REL_WISE_400K_{int(self.timestamp.timestamp())}_001",
-                f"REL_WISE_400K_{int(self.timestamp.timestamp())}_002"
+                f"REL_WISE_400K_{int(self.timestamp.timestamp())}_002",
             ],
             "escrow_preserved": ["INVESTEC-20B-USD", "BOC-20B-USD"],
             "authorization": {
-                "signers": ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"],
-                "multi_sig_status": "APPROVED"
-            }
+                "signers": [
+                    "General Benjii",
+                    "BW Maiden",
+                    "settlement.executor@korenet.vip",
+                ],
+                "multi_sig_status": "APPROVED",
+            },
         }
-        
+
         self.workflow_steps["vault_release"] = "RELEASED"
         logger.info("✅ Vault fund release completed successfully")
-        
+
         return release_result
-    
+
     def execute_kip_resync(self) -> Dict[str, Any]:
         logger.info("🔄 Executing KIP resync workflow...")
-        
+
         kip_report_pack = self.generate_kip_report_pack()
-        
+
         time.sleep(1)
-        
+
         resync_result = {
             "status": "KIP_RESYNC_COMPLETED",
             "kip_timestamp": self.timestamp.isoformat(),
             "resync_scope": [
                 "KoreNetwork",
-                "KorePulse", 
+                "KorePulse",
                 "KoreGuard",
                 "KoreRouter",
-                "KoreSettlement"
+                "KoreSettlement",
             ],
             "kip_report_pack": kip_report_pack,
-            "lick_authentication": {
-                "method": "HMAC-SHA256",
-                "status": "AUTHENTICATED"
-            }
+            "lick_authentication": {"method": "HMAC-SHA256", "status": "AUTHENTICATED"},
         }
-        
+
         self.workflow_steps["kip_resync"] = "KIP_RESYNC_COMPLETED"
         logger.info("✅ KIP resync workflow completed successfully")
         logger.info(f"   KIP Report Pack: {kip_report_pack}")
-        
+
         return resync_result
-    
+
     def execute_ull_sync(self) -> Dict[str, Any]:
         logger.info("📡 Executing ULL sync and broadcast...")
-        
+
         time.sleep(1)
-        
+
         ull_result = {
             "status": "ULL_SYNC_COMPLETED",
             "broadcast_timestamp": self.timestamp.isoformat(),
@@ -137,25 +141,26 @@ class WiseZSheikh400KReleaseWorkflow:
                 "KorePulse",
                 "KoreGuard",
                 "KoreRouter",
-                "KoreSettlement"
+                "KoreSettlement",
             ],
             "broadcast_confirmations": 5,
             "smart_contract_sync": {
-                "contract_address": "0x" + hashlib.sha256(self.workflow_id.encode()).hexdigest()[:40],
-                "sync_status": "CONFIRMED"
-            }
+                "contract_address": "0x"
+                + hashlib.sha256(self.workflow_id.encode()).hexdigest()[:40],
+                "sync_status": "CONFIRMED",
+            },
         }
-        
+
         self.workflow_steps["ull_sync"] = "ULL_SYNC_COMPLETED"
         logger.info("✅ ULL sync and broadcast completed successfully")
-        
+
         return ull_result
-    
+
     def execute_master_vault_sync(self) -> Dict[str, Any]:
         logger.info("🔄 Syncing with master vault...")
-        
+
         time.sleep(1)
-        
+
         vault_sync_result = {
             "status": "MASTER_VAULT_SYNCED",
             "sync_timestamp": self.timestamp.isoformat(),
@@ -165,21 +170,23 @@ class WiseZSheikh400KReleaseWorkflow:
             "sync_confirmations": [
                 "PRIMARY_LEDGER",
                 "BACKUP_LEDGER",
-                "COMPLIANCE_LEDGER"
-            ]
+                "COMPLIANCE_LEDGER",
+            ],
         }
-        
+
         self.workflow_steps["master_vault_sync"] = "MASTER_VAULT_SYNCED"
         logger.info("✅ Master vault sync completed successfully")
-        
+
         return vault_sync_result
-    
+
     def generate_kip_report_pack(self) -> str:
         logger.info("📄 Generating WISE Z SHEIKH 400K GBP KIP Report Pack")
-        
+
         report_timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-        report_filename = f"wise_z_sheikh_400k_gbp_kip_report_pack_{report_timestamp}.txt"
-        
+        report_filename = (
+            f"wise_z_sheikh_400k_gbp_kip_report_pack_{report_timestamp}.txt"
+        )
+
         mt103_message = f"""MT103 SWIFT CONFIRMATION
 ================================================================================
 Sender:                 INVESTEC MARJORIE NOSTRO
@@ -252,19 +259,25 @@ Registration: 2020/118214/07
 Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}
 """
 
-        with open(report_filename, 'w') as f:
+        with open(report_filename, "w") as f:
             f.write(report_content)
-        
-        logger.info(f"✅ WISE Z SHEIKH 400K GBP KIP Report Pack generated: {report_filename}")
-        
+
+        logger.info(
+            f"✅ WISE Z SHEIKH 400K GBP KIP Report Pack generated: {report_filename}"
+        )
+
         return report_filename
-    
+
     def generate_comprehensive_documentation(self) -> str:
-        logger.info("📋 Generating WISE Z SHEIKH 400K GBP Comprehensive Release Documentation")
-        
+        logger.info(
+            "📋 Generating WISE Z SHEIKH 400K GBP Comprehensive Release Documentation"
+        )
+
         doc_timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-        doc_filename = f"wise_z_sheikh_400k_gbp_comprehensive_release_pack_{doc_timestamp}.txt"
-        
+        doc_filename = (
+            f"wise_z_sheikh_400k_gbp_comprehensive_release_pack_{doc_timestamp}.txt"
+        )
+
         doc_content = f"""
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║          WISE Z SHEIKH 400K GBP COMPREHENSIVE RELEASE PACKAGE               ║
@@ -894,104 +907,115 @@ END OF COMPREHENSIVE RELEASE PACKAGE
 ════════════════════════════════════════════════════════════════════════════════
 """
 
-        with open(doc_filename, 'w') as f:
+        with open(doc_filename, "w") as f:
             f.write(doc_content)
-        
-        logger.info(f"✅ WISE Z SHEIKH 400K GBP Comprehensive Release Documentation generated: {doc_filename}")
-        
+
+        logger.info(
+            f"✅ WISE Z SHEIKH 400K GBP Comprehensive Release Documentation generated: {doc_filename}"
+        )
+
         self.workflow_steps["documentation"] = "DOCUMENTATION_GENERATED"
-        
+
         return doc_filename
-    
+
     def execute_workflow(self) -> Dict[str, Any]:
         logger.info("🚀 Starting 400K GBP WISE Z SHEIKH Comprehensive Release Workflow")
         logger.info("=" * 80)
         logger.info(f"Amount: GBP {self.transfer_config['amount']:,.2f}")
-        logger.info(f"Beneficiary: {self.transfer_config['beneficiary_name']} ({self.transfer_config['beneficiary_alias']})")
+        logger.info(
+            f"Beneficiary: {self.transfer_config['beneficiary_name']} ({self.transfer_config['beneficiary_alias']})"
+        )
         logger.info(f"IBAN: {self.transfer_config['iban']}")
         logger.info(f"Bank: {self.transfer_config['bank_name']}")
         logger.info(f"SWIFT: {self.transfer_config['swift_code']}")
         logger.info(f"Settlement: {self.transfer_config['settlement_type']}")
         logger.info("=" * 80)
-        
-        jwt_token = os.getenv('JWT_BEARER')
+
+        jwt_token = os.getenv("JWT_BEARER")
         if jwt_token:
             logger.info("✅ Authentication configured for production mode")
         else:
             logger.warning("⚠️ No JWT_BEARER token found, using simulation mode")
-        
+
         results = {
             "workflow_id": self.workflow_id,
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "transfer_config": self.transfer_config,
             "execution_timestamp": self.timestamp.isoformat(),
-            "workflow_steps": {}
+            "workflow_steps": {},
         }
-        
+
         logger.info("🔄 STEP 1: Vault fund release")
         vault_result = self.execute_vault_release()
         results["workflow_steps"]["vault_release"] = vault_result
-        
+
         logger.info("🔄 STEP 2: KIP resync workflow")
         kip_result = self.execute_kip_resync()
         results["workflow_steps"]["kip_resync"] = kip_result
-        
+
         logger.info("🔄 STEP 3: ULL sync and broadcast")
         ull_result = self.execute_ull_sync()
         results["workflow_steps"]["ull_sync"] = ull_result
-        
+
         logger.info("🔄 STEP 4: Master vault sync")
         vault_sync_result = self.execute_master_vault_sync()
         results["workflow_steps"]["master_vault_sync"] = vault_sync_result
-        
+
         logger.info("🔄 STEP 5: Comprehensive documentation")
         logger.info("📋 Generating comprehensive documentation...")
         doc_file = self.generate_comprehensive_documentation()
         results["workflow_steps"]["documentation"] = {
             "status": "DOCUMENTATION_GENERATED",
-            "pdf_file": doc_file
+            "pdf_file": doc_file,
         }
         logger.info("✅ Comprehensive documentation generated successfully")
         logger.info(f"   Documentation File: {doc_file}")
-        
+
         results["overall_status"] = "SUCCESS"
         results["workflow_status"] = self.workflow_steps
-        
+
         results_timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         results_filename = f"wise_z_sheikh_400k_gbp_comprehensive_release_workflow_results_{results_timestamp}.json"
-        with open(results_filename, 'w') as f:
+        with open(results_filename, "w") as f:
             json.dump(results, f, indent=2)
-        
+
         logger.info(f"📁 Workflow results saved: {results_filename}")
-        
+
         logger.info("")
-        logger.info("🎉 400K GBP WISE Z SHEIKH COMPREHENSIVE RELEASE WORKFLOW COMPLETED!")
+        logger.info(
+            "🎉 400K GBP WISE Z SHEIKH COMPREHENSIVE RELEASE WORKFLOW COMPLETED!"
+        )
         logger.info(f"📊 Transfer ID: {self.workflow_id}")
         logger.info(f"🆔 KoreID: {self.kore_id}")
         logger.info(f"🔗 UETR: {self.uetr}")
         logger.info(f"💰 Amount: GBP {self.transfer_config['amount']:,.2f}")
-        logger.info(f"🏦 Beneficiary: {self.transfer_config['beneficiary_name']} ({self.transfer_config['beneficiary_alias']})")
+        logger.info(
+            f"🏦 Beneficiary: {self.transfer_config['beneficiary_name']} ({self.transfer_config['beneficiary_alias']})"
+        )
         logger.info(f"📄 Results File: {results_filename}")
         logger.info("")
         logger.info("📋 WORKFLOW STEPS COMPLETED:")
         for step, status in self.workflow_steps.items():
             logger.info(f"   ✅ {step.upper()}: {status}")
-        
+
         return results
+
 
 def main():
     try:
         workflow = WiseZSheikh400KReleaseWorkflow()
         results = workflow.execute_workflow()
-        
+
         return results["overall_status"] == "SUCCESS"
-        
+
     except Exception as e:
         logger.error(f"❌ Workflow execution failed: {e}")
         import traceback
+
         traceback.print_exc()
         return False
+
 
 if __name__ == "__main__":
     success = main()

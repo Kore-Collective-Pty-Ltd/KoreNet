@@ -10,119 +10,157 @@ from datetime import datetime, timezone
 from reportlab.lib.pagesizes import A4, letter
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch, mm
-from reportlab.lib.colors import HexColor, black, white, blue, gold, darkblue, darkred, darkgreen
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, PageBreak
+from reportlab.lib.colors import (
+    HexColor,
+    black,
+    white,
+    blue,
+    gold,
+    darkblue,
+    darkred,
+    darkgreen,
+)
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    Image,
+    PageBreak,
+)
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 from reportlab.pdfgen import canvas
 from typing import Dict, Any, List
+
 
 class ComplianceCertificatePDFGenerator:
     def __init__(self):
         self.page_width, self.page_height = A4
         self.margin = 50
-        self.kore_blue = HexColor('#1E3A8A')
-        self.kore_gold = HexColor('#F59E0B')
-        self.sarb_green = HexColor('#006B3C')
-        self.treasury_blue = HexColor('#003366')
-        self.fic_red = HexColor('#8B0000')
-        
+        self.kore_blue = HexColor("#1E3A8A")
+        self.kore_gold = HexColor("#F59E0B")
+        self.sarb_green = HexColor("#006B3C")
+        self.treasury_blue = HexColor("#003366")
+        self.fic_red = HexColor("#8B0000")
+
         self.styles = getSampleStyleSheet()
         self.create_custom_styles()
-    
+
     def create_custom_styles(self):
         """Create custom paragraph styles for certificates"""
-        
-        self.styles.add(ParagraphStyle(
-            name='CertificateTitle',
-            parent=self.styles['Heading1'],
-            fontSize=22,
-            textColor=self.kore_blue,
-            alignment=TA_CENTER,
-            spaceAfter=20,
-            fontName='Helvetica-Bold'
-        ))
-        
-        self.styles.add(ParagraphStyle(
-            name='AuthorityTitle',
-            parent=self.styles['Heading1'],
-            fontSize=20,
-            textColor=darkblue,
-            alignment=TA_CENTER,
-            spaceAfter=15,
-            fontName='Helvetica-Bold'
-        ))
-        
-        self.styles.add(ParagraphStyle(
-            name='CertificateSubtitle',
-            parent=self.styles['Heading2'],
-            fontSize=14,
-            textColor=self.kore_gold,
-            alignment=TA_CENTER,
-            spaceAfter=12,
-            fontName='Helvetica-Bold'
-        ))
-        
-        self.styles.add(ParagraphStyle(
-            name='SectionHeader',
-            parent=self.styles['Heading3'],
-            fontSize=12,
-            textColor=darkblue,
-            alignment=TA_LEFT,
-            spaceAfter=8,
-            fontName='Helvetica-Bold'
-        ))
-        
-        self.styles.add(ParagraphStyle(
-            name='CertificateBody',
-            parent=self.styles['Normal'],
-            fontSize=10,
-            textColor=black,
-            alignment=TA_JUSTIFY,
-            spaceAfter=6,
-            fontName='Helvetica'
-        ))
-        
-        self.styles.add(ParagraphStyle(
-            name='SignatureStyle',
-            parent=self.styles['Normal'],
-            fontSize=10,
-            textColor=darkblue,
-            alignment=TA_LEFT,
-            fontName='Helvetica-Bold'
-        ))
-    
-    def draw_certificate_header(self, canvas, doc, title: str, authority: str, color: HexColor):
+
+        self.styles.add(
+            ParagraphStyle(
+                name="CertificateTitle",
+                parent=self.styles["Heading1"],
+                fontSize=22,
+                textColor=self.kore_blue,
+                alignment=TA_CENTER,
+                spaceAfter=20,
+                fontName="Helvetica-Bold",
+            )
+        )
+
+        self.styles.add(
+            ParagraphStyle(
+                name="AuthorityTitle",
+                parent=self.styles["Heading1"],
+                fontSize=20,
+                textColor=darkblue,
+                alignment=TA_CENTER,
+                spaceAfter=15,
+                fontName="Helvetica-Bold",
+            )
+        )
+
+        self.styles.add(
+            ParagraphStyle(
+                name="CertificateSubtitle",
+                parent=self.styles["Heading2"],
+                fontSize=14,
+                textColor=self.kore_gold,
+                alignment=TA_CENTER,
+                spaceAfter=12,
+                fontName="Helvetica-Bold",
+            )
+        )
+
+        self.styles.add(
+            ParagraphStyle(
+                name="SectionHeader",
+                parent=self.styles["Heading3"],
+                fontSize=12,
+                textColor=darkblue,
+                alignment=TA_LEFT,
+                spaceAfter=8,
+                fontName="Helvetica-Bold",
+            )
+        )
+
+        self.styles.add(
+            ParagraphStyle(
+                name="CertificateBody",
+                parent=self.styles["Normal"],
+                fontSize=10,
+                textColor=black,
+                alignment=TA_JUSTIFY,
+                spaceAfter=6,
+                fontName="Helvetica",
+            )
+        )
+
+        self.styles.add(
+            ParagraphStyle(
+                name="SignatureStyle",
+                parent=self.styles["Normal"],
+                fontSize=10,
+                textColor=darkblue,
+                alignment=TA_LEFT,
+                fontName="Helvetica-Bold",
+            )
+        )
+
+    def draw_certificate_header(
+        self, canvas, doc, title: str, authority: str, color: HexColor
+    ):
         """Draw certificate header with authority branding"""
         canvas.saveState()
-        
+
         canvas.setFillColor(color)
         canvas.rect(0, self.page_height - 80, self.page_width, 80, fill=1)
-        
+
         canvas.setFillColor(white)
         canvas.setFont("Helvetica-Bold", 18)
-        canvas.drawCentredString(self.page_width/2, self.page_height - 35, authority)
-        
+        canvas.drawCentredString(self.page_width / 2, self.page_height - 35, authority)
+
         canvas.setFont("Helvetica-Bold", 14)
-        canvas.drawCentredString(self.page_width/2, self.page_height - 55, title)
-        
+        canvas.drawCentredString(self.page_width / 2, self.page_height - 55, title)
+
         canvas.setStrokeColor(color)
         canvas.setLineWidth(2)
         canvas.line(50, 50, self.page_width - 50, 50)
-        
+
         canvas.restoreState()
-    
+
     def generate_certificate_of_capital_pdf(self, transfer_data: Dict[str, Any]) -> str:
         """Generate Certificate of Capital PDF"""
-        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = f"Certificate_of_Capital_103.357.777_{timestamp}.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=100, bottomMargin=80)
         elements = []
-        
-        elements.append(Paragraph("CERTIFICATE OF CAPITAL", self.styles['CertificateTitle']))
-        elements.append(Paragraph("Certificate Number: 103.357.777", self.styles['CertificateSubtitle']))
+
+        elements.append(
+            Paragraph("CERTIFICATE OF CAPITAL", self.styles["CertificateTitle"])
+        )
+        elements.append(
+            Paragraph(
+                "Certificate Number: 103.357.777", self.styles["CertificateSubtitle"]
+            )
+        )
         elements.append(Spacer(1, 20))
-        
+
         cert_content = f"""
         <b>INVESTEC TREASURY VAULT CAPITAL CERTIFICATION</b><br/><br/>
         
@@ -162,56 +200,76 @@ class ComplianceCertificatePDFGenerator:
         <b>REFERENCE:</b> {transfer_data.get('transfer_id', 'TREASURY-TO-KCSA-7.7T')}<br/>
         <b>KORE COLLECTIVE REG:</b> 2020/118214/07
         """
-        
-        elements.append(Paragraph(cert_content, self.styles['CertificateBody']))
+
+        elements.append(Paragraph(cert_content, self.styles["CertificateBody"]))
         elements.append(Spacer(1, 30))
-        
+
         signature_data = [
-            ['AUTHORIZED SIGNATORIES', ''],
-            ['', ''],
-            ['_________________________', '_________________________'],
-            ['General Benjii', 'BW Maiden'],
-            ['Primary Signatory', 'Co-Signatory'],
-            ['', ''],
-            ['_________________________', '_________________________'],
-            ['Julius Divinagracia', 'Treasury Operations'],
-            ['Joint Owner', 'Investec Authority']
+            ["AUTHORIZED SIGNATORIES", ""],
+            ["", ""],
+            ["_________________________", "_________________________"],
+            ["General Benjii", "BW Maiden"],
+            ["Primary Signatory", "Co-Signatory"],
+            ["", ""],
+            ["_________________________", "_________________________"],
+            ["Julius Divinagracia", "Treasury Operations"],
+            ["Joint Owner", "Investec Authority"],
         ]
-        
-        signature_table = Table(signature_data, colWidths=[3*inch, 3*inch])
-        signature_table.setStyle(TableStyle([
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('BOTTOMPADDING', (0, 2), (-1, 2), 20),
-            ('BOTTOMPADDING', (0, 6), (-1, 6), 20),
-        ]))
-        
+
+        signature_table = Table(signature_data, colWidths=[3 * inch, 3 * inch])
+        signature_table.setStyle(
+            TableStyle(
+                [
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 2), (-1, 2), 20),
+                    ("BOTTOMPADDING", (0, 6), (-1, 6), 20),
+                ]
+            )
+        )
+
         elements.append(signature_table)
-        
+
         def on_first_page(canvas, doc):
-            self.draw_certificate_header(canvas, doc, "CERTIFICATE OF CAPITAL", 
-                                       "INVESTEC TREASURY OPERATIONS", self.treasury_blue)
-        
+            self.draw_certificate_header(
+                canvas,
+                doc,
+                "CERTIFICATE OF CAPITAL",
+                "INVESTEC TREASURY OPERATIONS",
+                self.treasury_blue,
+            )
+
         def on_later_pages(canvas, doc):
-            self.draw_certificate_header(canvas, doc, "CERTIFICATE OF CAPITAL", 
-                                       "INVESTEC TREASURY OPERATIONS", self.treasury_blue)
-        
+            self.draw_certificate_header(
+                canvas,
+                doc,
+                "CERTIFICATE OF CAPITAL",
+                "INVESTEC TREASURY OPERATIONS",
+                self.treasury_blue,
+            )
+
         doc.build(elements, onFirstPage=on_first_page, onLaterPages=on_later_pages)
         return filename
-    
+
     def generate_sarb_certificate_pdf(self, transfer_data: Dict[str, Any]) -> str:
         """Generate SARB Reserve Allocation Confirmation PDF"""
-        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = f"SARB_Reserve_Allocation_Confirmation_{timestamp}.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=100, bottomMargin=80)
         elements = []
-        
-        elements.append(Paragraph("RESERVE ALLOCATION CONFIRMATION", self.styles['CertificateTitle']))
-        elements.append(Paragraph("South African Reserve Bank", self.styles['AuthorityTitle']))
+
+        elements.append(
+            Paragraph(
+                "RESERVE ALLOCATION CONFIRMATION", self.styles["CertificateTitle"]
+            )
+        )
+        elements.append(
+            Paragraph("South African Reserve Bank", self.styles["AuthorityTitle"])
+        )
         elements.append(Spacer(1, 20))
-        
+
         sarb_content = f"""
         <b>OFFICIAL SARB RESERVE ALLOCATION CONFIRMATION</b><br/><br/>
         
@@ -250,56 +308,76 @@ class ComplianceCertificatePDFGenerator:
         <b>VALID UNTIL:</b> {datetime.now().replace(month=datetime.now().month+1).strftime('%Y-%m-%d')}<br/>
         <b>KORE COLLECTIVE REG:</b> 2020/118214/07
         """
-        
-        elements.append(Paragraph(sarb_content, self.styles['CertificateBody']))
+
+        elements.append(Paragraph(sarb_content, self.styles["CertificateBody"]))
         elements.append(Spacer(1, 30))
-        
+
         sarb_signatures = [
-            ['SOUTH AFRICAN RESERVE BANK AUTHORIZATION', ''],
-            ['', ''],
-            ['_________________________', '_________________________'],
-            ['Governor', 'Deputy Governor'],
-            ['South African Reserve Bank', 'Financial Surveillance'],
-            ['', ''],
-            ['_________________________', ''],
-            ['Head: Financial Surveillance', ''],
-            ['Exchange Control Department', '']
+            ["SOUTH AFRICAN RESERVE BANK AUTHORIZATION", ""],
+            ["", ""],
+            ["_________________________", "_________________________"],
+            ["Governor", "Deputy Governor"],
+            ["South African Reserve Bank", "Financial Surveillance"],
+            ["", ""],
+            ["_________________________", ""],
+            ["Head: Financial Surveillance", ""],
+            ["Exchange Control Department", ""],
         ]
-        
-        sarb_table = Table(sarb_signatures, colWidths=[3*inch, 3*inch])
-        sarb_table.setStyle(TableStyle([
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('BOTTOMPADDING', (0, 2), (-1, 2), 20),
-            ('BOTTOMPADDING', (0, 5), (-1, 5), 20),
-        ]))
-        
+
+        sarb_table = Table(sarb_signatures, colWidths=[3 * inch, 3 * inch])
+        sarb_table.setStyle(
+            TableStyle(
+                [
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 2), (-1, 2), 20),
+                    ("BOTTOMPADDING", (0, 5), (-1, 5), 20),
+                ]
+            )
+        )
+
         elements.append(sarb_table)
-        
+
         def on_first_page(canvas, doc):
-            self.draw_certificate_header(canvas, doc, "RESERVE ALLOCATION CONFIRMATION", 
-                                       "SOUTH AFRICAN RESERVE BANK", self.sarb_green)
-        
+            self.draw_certificate_header(
+                canvas,
+                doc,
+                "RESERVE ALLOCATION CONFIRMATION",
+                "SOUTH AFRICAN RESERVE BANK",
+                self.sarb_green,
+            )
+
         def on_later_pages(canvas, doc):
-            self.draw_certificate_header(canvas, doc, "RESERVE ALLOCATION CONFIRMATION", 
-                                       "SOUTH AFRICAN RESERVE BANK", self.sarb_green)
-        
+            self.draw_certificate_header(
+                canvas,
+                doc,
+                "RESERVE ALLOCATION CONFIRMATION",
+                "SOUTH AFRICAN RESERVE BANK",
+                self.sarb_green,
+            )
+
         doc.build(elements, onFirstPage=on_first_page, onLaterPages=on_later_pages)
         return filename
-    
+
     def generate_treasury_certificate_pdf(self, transfer_data: Dict[str, Any]) -> str:
         """Generate National Treasury Fiscal Authority Confirmation PDF"""
-        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = f"National_Treasury_Fiscal_Authority_Confirmation_{timestamp}.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=100, bottomMargin=80)
         elements = []
-        
-        elements.append(Paragraph("FISCAL AUTHORITY CONFIRMATION", self.styles['CertificateTitle']))
-        elements.append(Paragraph("National Treasury of South Africa", self.styles['AuthorityTitle']))
+
+        elements.append(
+            Paragraph("FISCAL AUTHORITY CONFIRMATION", self.styles["CertificateTitle"])
+        )
+        elements.append(
+            Paragraph(
+                "National Treasury of South Africa", self.styles["AuthorityTitle"]
+            )
+        )
         elements.append(Spacer(1, 20))
-        
+
         treasury_content = f"""
         <b>NATIONAL TREASURY FISCAL AUTHORITY CONFIRMATION</b><br/><br/>
         
@@ -343,56 +421,74 @@ class ComplianceCertificatePDFGenerator:
         <b>AUTHORITY:</b> National Treasury Fiscal Operations<br/>
         <b>KORE COLLECTIVE REG:</b> 2020/118214/07
         """
-        
-        elements.append(Paragraph(treasury_content, self.styles['CertificateBody']))
+
+        elements.append(Paragraph(treasury_content, self.styles["CertificateBody"]))
         elements.append(Spacer(1, 30))
-        
+
         treasury_signatures = [
-            ['NATIONAL TREASURY AUTHORIZATION', ''],
-            ['', ''],
-            ['_________________________', '_________________________'],
-            ['Director-General', 'Chief Financial Officer'],
-            ['National Treasury', 'National Treasury'],
-            ['', ''],
-            ['_________________________', '_________________________'],
-            ['Head: Asset and Liability Management', 'Head: Financial Markets'],
-            ['National Treasury', 'National Treasury']
+            ["NATIONAL TREASURY AUTHORIZATION", ""],
+            ["", ""],
+            ["_________________________", "_________________________"],
+            ["Director-General", "Chief Financial Officer"],
+            ["National Treasury", "National Treasury"],
+            ["", ""],
+            ["_________________________", "_________________________"],
+            ["Head: Asset and Liability Management", "Head: Financial Markets"],
+            ["National Treasury", "National Treasury"],
         ]
-        
-        treasury_table = Table(treasury_signatures, colWidths=[3*inch, 3*inch])
-        treasury_table.setStyle(TableStyle([
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('BOTTOMPADDING', (0, 2), (-1, 2), 20),
-            ('BOTTOMPADDING', (0, 5), (-1, 5), 20),
-        ]))
-        
+
+        treasury_table = Table(treasury_signatures, colWidths=[3 * inch, 3 * inch])
+        treasury_table.setStyle(
+            TableStyle(
+                [
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 2), (-1, 2), 20),
+                    ("BOTTOMPADDING", (0, 5), (-1, 5), 20),
+                ]
+            )
+        )
+
         elements.append(treasury_table)
-        
+
         def on_first_page(canvas, doc):
-            self.draw_certificate_header(canvas, doc, "FISCAL AUTHORITY CONFIRMATION", 
-                                       "NATIONAL TREASURY OF SOUTH AFRICA", self.treasury_blue)
-        
+            self.draw_certificate_header(
+                canvas,
+                doc,
+                "FISCAL AUTHORITY CONFIRMATION",
+                "NATIONAL TREASURY OF SOUTH AFRICA",
+                self.treasury_blue,
+            )
+
         def on_later_pages(canvas, doc):
-            self.draw_certificate_header(canvas, doc, "FISCAL AUTHORITY CONFIRMATION", 
-                                       "NATIONAL TREASURY OF SOUTH AFRICA", self.treasury_blue)
-        
+            self.draw_certificate_header(
+                canvas,
+                doc,
+                "FISCAL AUTHORITY CONFIRMATION",
+                "NATIONAL TREASURY OF SOUTH AFRICA",
+                self.treasury_blue,
+            )
+
         doc.build(elements, onFirstPage=on_first_page, onLaterPages=on_later_pages)
         return filename
-    
+
     def generate_fic_certificate_pdf(self, transfer_data: Dict[str, Any]) -> str:
         """Generate FIC AML Clearance/Acknowledgment PDF"""
-        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = f"FIC_AML_Clearance_Acknowledgment_{timestamp}.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=100, bottomMargin=80)
         elements = []
-        
-        elements.append(Paragraph("AML CLEARANCE & ACKNOWLEDGMENT", self.styles['CertificateTitle']))
-        elements.append(Paragraph("Financial Intelligence Centre", self.styles['AuthorityTitle']))
+
+        elements.append(
+            Paragraph("AML CLEARANCE & ACKNOWLEDGMENT", self.styles["CertificateTitle"])
+        )
+        elements.append(
+            Paragraph("Financial Intelligence Centre", self.styles["AuthorityTitle"])
+        )
         elements.append(Spacer(1, 20))
-        
+
         fic_content = f"""
         <b>FINANCIAL INTELLIGENCE CENTRE AML CLEARANCE</b><br/><br/>
         
@@ -444,89 +540,113 @@ class ComplianceCertificatePDFGenerator:
         <b>AUTHORITY:</b> Financial Intelligence Centre<br/>
         <b>KORE COLLECTIVE REG:</b> 2020/118214/07
         """
-        
-        elements.append(Paragraph(fic_content, self.styles['CertificateBody']))
+
+        elements.append(Paragraph(fic_content, self.styles["CertificateBody"]))
         elements.append(Spacer(1, 30))
-        
+
         fic_signatures = [
-            ['FINANCIAL INTELLIGENCE CENTRE AUTHORIZATION', ''],
-            ['', ''],
-            ['_________________________', '_________________________'],
-            ['Director', 'Deputy Director'],
-            ['Financial Intelligence Centre', 'AML Compliance Division'],
-            ['', ''],
-            ['_________________________', '_________________________'],
-            ['Senior Manager: Analysis', 'Senior Manager: Compliance'],
-            ['FIC Analysis Division', 'FIC Compliance Division']
+            ["FINANCIAL INTELLIGENCE CENTRE AUTHORIZATION", ""],
+            ["", ""],
+            ["_________________________", "_________________________"],
+            ["Director", "Deputy Director"],
+            ["Financial Intelligence Centre", "AML Compliance Division"],
+            ["", ""],
+            ["_________________________", "_________________________"],
+            ["Senior Manager: Analysis", "Senior Manager: Compliance"],
+            ["FIC Analysis Division", "FIC Compliance Division"],
         ]
-        
-        fic_table = Table(fic_signatures, colWidths=[3*inch, 3*inch])
-        fic_table.setStyle(TableStyle([
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('BOTTOMPADDING', (0, 2), (-1, 2), 20),
-            ('BOTTOMPADDING', (0, 5), (-1, 5), 20),
-        ]))
-        
+
+        fic_table = Table(fic_signatures, colWidths=[3 * inch, 3 * inch])
+        fic_table.setStyle(
+            TableStyle(
+                [
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 2), (-1, 2), 20),
+                    ("BOTTOMPADDING", (0, 5), (-1, 5), 20),
+                ]
+            )
+        )
+
         elements.append(fic_table)
-        
+
         def on_first_page(canvas, doc):
-            self.draw_certificate_header(canvas, doc, "AML CLEARANCE & ACKNOWLEDGMENT", 
-                                       "FINANCIAL INTELLIGENCE CENTRE", self.fic_red)
-        
+            self.draw_certificate_header(
+                canvas,
+                doc,
+                "AML CLEARANCE & ACKNOWLEDGMENT",
+                "FINANCIAL INTELLIGENCE CENTRE",
+                self.fic_red,
+            )
+
         def on_later_pages(canvas, doc):
-            self.draw_certificate_header(canvas, doc, "AML CLEARANCE & ACKNOWLEDGMENT", 
-                                       "FINANCIAL INTELLIGENCE CENTRE", self.fic_red)
-        
+            self.draw_certificate_header(
+                canvas,
+                doc,
+                "AML CLEARANCE & ACKNOWLEDGMENT",
+                "FINANCIAL INTELLIGENCE CENTRE",
+                self.fic_red,
+            )
+
         doc.build(elements, onFirstPage=on_first_page, onLaterPages=on_later_pages)
         return filename
-    
+
     def generate_all_certificates(self, transfer_data: Dict[str, Any]) -> List[str]:
         """Generate all four compliance certificates"""
         print("📋 GENERATING ALL COMPLIANCE CERTIFICATE PDFs...")
-        
+
         certificates = []
-        
+
         print("   • Generating Certificate of Capital...")
         cert_capital = self.generate_certificate_of_capital_pdf(transfer_data)
         certificates.append(cert_capital)
-        
+
         print("   • Generating SARB Reserve Allocation Confirmation...")
         cert_sarb = self.generate_sarb_certificate_pdf(transfer_data)
         certificates.append(cert_sarb)
-        
+
         print("   • Generating National Treasury Fiscal Authority Confirmation...")
         cert_treasury = self.generate_treasury_certificate_pdf(transfer_data)
         certificates.append(cert_treasury)
-        
+
         print("   • Generating FIC AML Clearance/Acknowledgment...")
         cert_fic = self.generate_fic_certificate_pdf(transfer_data)
         certificates.append(cert_fic)
-        
+
         print("✅ All compliance certificate PDFs generated successfully!")
         return certificates
+
 
 def main():
     """Main function to generate all compliance certificates"""
     print("🏛️ COMPLIANCE CERTIFICATE PDF GENERATOR")
     print("=" * 60)
-    
-    transfer_files = [f for f in os.listdir('.') if f.startswith('treasury_to_kcsa_7.7t_transfer_documentation_') and f.endswith('.json')]
-    
+
+    transfer_files = [
+        f
+        for f in os.listdir(".")
+        if f.startswith("treasury_to_kcsa_7.7t_transfer_documentation_")
+        and f.endswith(".json")
+    ]
+
     if not transfer_files:
-        print("❌ No transfer documentation found. Please run the vault transfer script first.")
+        print(
+            "❌ No transfer documentation found. Please run the vault transfer script first."
+        )
         return
-    
+
     latest_transfer = max(transfer_files, key=os.path.getctime)
     print(f"📄 Using transfer documentation: {latest_transfer}")
-    
-    with open(latest_transfer, 'r') as f:
+
+    with open(latest_transfer, "r") as f:
         transfer_data = json.load(f)
-    
+
     generator = ComplianceCertificatePDFGenerator()
-    certificates = generator.generate_all_certificates(transfer_data['transfer_details'])
-    
+    certificates = generator.generate_all_certificates(
+        transfer_data["transfer_details"]
+    )
+
     print("\n🎉 COMPLIANCE CERTIFICATE GENERATION COMPLETED!")
     print("=" * 60)
     print("📁 Generated PDF Certificates:")
@@ -534,6 +654,7 @@ def main():
         print(f"   {i}. {cert}")
     print("=" * 60)
     print("✅ All certificates ready for download and regulatory submission")
+
 
 if __name__ == "__main__":
     main()

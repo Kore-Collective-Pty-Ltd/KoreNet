@@ -19,7 +19,9 @@ import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
@@ -41,17 +43,18 @@ MAHKOTA_CONFIG = {
     "regulatoryFramework": "BANK_NEGARA_MALAYSIA",
     "currency": DEFAULT_CURRENCY,
     "vaultType": "sovereign_perpetual_vault",
-    "complianceLevel": "SOVEREIGN_GRADE"
+    "complianceLevel": "SOVEREIGN_GRADE",
 }
+
 
 def generate_production_jwt_token():
     """Generate production JWT token with vault creation permissions"""
     try:
         import jwt
         from datetime import datetime, timedelta
-        
+
         secret_key = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-        
+
         payload = {
             "iss": "korenet.cloud",
             "aud": "api.korenet.cloud",
@@ -65,50 +68,57 @@ def generate_production_jwt_token():
             "roles": "korevault.write,transfers.read,transfers.write,vault.create,vault.read,vault.update,vault.delete",
             "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access",
             "vault_access": ["*"],
-            "blockchain_mode": "PRODUCTION"
+            "blockchain_mode": "PRODUCTION",
         }
-        
+
         token = jwt.encode(payload, secret_key, algorithm="HS256")
         logger.info("✅ Generated production JWT token")
         return token
-        
+
     except Exception as e:
         logger.error(f"Failed to generate JWT token: {str(e)}")
         return None
+
 
 def get_auth_headers():
     """Get production authentication headers"""
     token = os.getenv("KORENET_PROD_TOKEN")
     if not token:
-        logger.warning("Missing KORENET_PROD_TOKEN, attempting to generate JWT token...")
+        logger.warning(
+            "Missing KORENET_PROD_TOKEN, attempting to generate JWT token..."
+        )
         token = generate_production_jwt_token()
         if not token:
             logger.error("Failed to generate JWT token")
             sys.exit(1)
-    
+
     return {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
         "X-KoreNet-Mode": "PRODUCTION",
-        "X-KoreNet-Client": "mahkota-sovereign-vault-creator/v1.0"
+        "X-KoreNet-Client": "mahkota-sovereign-vault-creator/v1.0",
     }
+
 
 def get_session():
     """Get requests session with retry strategy"""
     session = requests.Session()
-    retry_strategy = Retry(total=3, backoff_factor=1, status_forcelist=[408, 502, 503, 504])
+    retry_strategy = Retry(
+        total=3, backoff_factor=1, status_forcelist=[408, 502, 503, 504]
+    )
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
     return session
+
 
 def create_mahkota_sovereign_vault(currency=DEFAULT_CURRENCY, amount=VAULT_AMOUNT):
     """Create Mahkota Ledger sovereign perpetual vault"""
     logger.info("🏛️ CREATING MAHKOTA LEDGER SOVEREIGN PERPETUAL VAULT")
-    
+
     headers = get_auth_headers()
-    
-    vault_timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
+
+    vault_timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
     vault_owner_id = f"MAHKOTA_LEDGER_SOVEREIGN_{vault_timestamp}"
-    
+
     payload = {
         "ownerId": vault_owner_id,
         "initialBalance": amount,
@@ -136,7 +146,7 @@ def create_mahkota_sovereign_vault(currency=DEFAULT_CURRENCY, amount=VAULT_AMOUN
             "ledgerName": MAHKOTA_CONFIG["ledgerName"],
             "ledgerType": MAHKOTA_CONFIG["ledgerType"],
             "syncEnabled": True,
-            "autoReconciliation": True
+            "autoReconciliation": True,
         },
         "vaultMetadata": {
             "createdBy": "KoreNet Sovereign Vault System",
@@ -144,62 +154,67 @@ def create_mahkota_sovereign_vault(currency=DEFAULT_CURRENCY, amount=VAULT_AMOUN
             "purpose": "Mahkota Ledger Sovereign Operations",
             "classification": "SOVEREIGN_PERPETUAL",
             "region": "APAC",
-            "country": "Malaysia"
-        }
+            "country": "Malaysia",
+        },
     }
-    
+
     logger.info(f"📋 Mahkota Vault Details:")
     logger.info(f"   Amount: {currency} {amount:,.2f}")
     logger.info(f"   Type: {payload['vaultType']}")
     logger.info(f"   Jurisdiction: {payload['jurisdiction']}")
     logger.info(f"   Regulatory Framework: {payload['regulatoryFramework']}")
     logger.info(f"   Weekly Limit: {currency} {payload['weeklyLimit']:,.2f}")
-    logger.info(f"   Features: Escrow, STP, Ledger Sync, KoreNow, KoreHQ, KoreNation, Infinity")
-    
+    logger.info(
+        f"   Features: Escrow, STP, Ledger Sync, KoreNow, KoreHQ, KoreNation, Infinity"
+    )
+
     session = get_session()
     try:
-        logger.info(f"Creating Mahkota vault via {BANK_REGISTRATION_URL}/sovereign-vault")
+        logger.info(
+            f"Creating Mahkota vault via {BANK_REGISTRATION_URL}/sovereign-vault"
+        )
         response = session.post(
             f"{BANK_REGISTRATION_URL}/sovereign-vault",
             json=payload,
             headers=headers,
             timeout=60,
-            verify=False
+            verify=False,
         )
-        
+
         response.raise_for_status()
         result = response.json()
-        
+
         vault_id = result.get("vaultId") or result.get("VaultId")
         logger.info("✅ MAHKOTA LEDGER SOVEREIGN VAULT CREATED SUCCESSFULLY!")
         logger.info(f"   Vault ID: {vault_id}")
         logger.info(f"   Balance: {currency} {amount:,.2f}")
         logger.info(f"   Status: {result.get('status', 'ACTIVE')}")
         logger.info(f"   Owner: {vault_owner_id}")
-        
+
         return {
             "vaultId": vault_id,
             "ownerId": vault_owner_id,
             "currency": currency,
             "balance": amount,
-            "status": result.get('status', 'ACTIVE'),
+            "status": result.get("status", "ACTIVE"),
             "createdAt": datetime.now(timezone.utc).isoformat(),
-            "result": result
+            "result": result,
         }
-        
+
     except RequestException as e:
         logger.error(f"❌ Mahkota vault creation failed: {str(e)}")
-        if hasattr(e, 'response') and e.response:
+        if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
         raise
 
+
 def pair_bank_account(vault_id, bank_config):
     """Pair bank account with Mahkota vault"""
     logger.info(f"🔗 PAIRING BANK ACCOUNT WITH MAHKOTA VAULT")
-    
+
     headers = get_auth_headers()
-    
+
     payload = {
         "vaultId": vault_id,
         "bankAccountId": bank_config.get("accountNumber"),
@@ -213,16 +228,16 @@ def pair_bank_account(vault_id, bank_config):
         "enableAutoTopUp": True,
         "minimumBalance": MIN_BALANCE,
         "productionMode": True,
-        "vaultAsPrimaryFundingSource": True
+        "vaultAsPrimaryFundingSource": True,
     }
-    
+
     logger.info(f"📋 Account Pairing Details:")
     logger.info(f"   Vault: {vault_id}")
     logger.info(f"   Bank: {bank_config.get('bankName')}")
     logger.info(f"   Account: {bank_config.get('accountNumber')}")
     logger.info(f"   SWIFT: {bank_config.get('swiftCode')}")
     logger.info(f"   Min Balance: {bank_config.get('currency')} {MIN_BALANCE:,.2f}")
-    
+
     session = get_session()
     try:
         logger.info(f"Pairing account via {TRANSFER_URL}/pair-bank-account")
@@ -231,36 +246,39 @@ def pair_bank_account(vault_id, bank_config):
             json=payload,
             headers=headers,
             timeout=60,
-            verify=False
+            verify=False,
         )
         response.raise_for_status()
         result = response.json()
-        
-        pairing_id = result.get("pairingId", f"mahkota-pairing-{datetime.now().strftime('%Y%m%d%H%M%S')}")
+
+        pairing_id = result.get(
+            "pairingId", f"mahkota-pairing-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+        )
         logger.info("✅ BANK ACCOUNT PAIRING SUCCESSFUL!")
         logger.info(f"   Pairing ID: {pairing_id}")
         logger.info(f"   Status: {result.get('status', 'ACTIVE')}")
         logger.info(f"   Features: Institutional, Sovereign, Escrow, STP, Auto-TopUp")
-        
+
         return {
             "pairingId": pairing_id,
-            "status": result.get('status', 'ACTIVE'),
-            "result": result
+            "status": result.get("status", "ACTIVE"),
+            "result": result,
         }
-        
+
     except RequestException as e:
         logger.error(f"❌ Bank account pairing failed: {str(e)}")
-        if hasattr(e, 'response') and e.response:
+        if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
         raise
 
+
 def pair_card(vault_id, card_config):
     """Pair card with Mahkota vault"""
     logger.info(f"💳 PAIRING CARD WITH MAHKOTA VAULT")
-    
+
     headers = get_auth_headers()
-    
+
     payload = {
         **card_config,
         "vaultFundingEnabled": True,
@@ -269,15 +287,15 @@ def pair_card(vault_id, card_config):
         "minimumBalance": MIN_BALANCE,
         "autoTopUpEnabled": True,
         "vaultAsPrimaryFundingSource": True,
-        "productionMode": True
+        "productionMode": True,
     }
-    
+
     logger.info(f"📋 Card Pairing Details:")
     logger.info(f"   Card: {card_config.get('cardNumber', 'N/A')[-4:]}")
     logger.info(f"   Type: {card_config.get('cardType')}")
     logger.info(f"   Holder: {card_config.get('cardholderName')}")
     logger.info(f"   Features: Vault Funding, Auto TopUp, Balance Management")
-    
+
     session = get_session()
     try:
         logger.info(f"Pairing card via {VAULT_URL}/{vault_id}/pair-existing-card")
@@ -286,36 +304,39 @@ def pair_card(vault_id, card_config):
             json=payload,
             headers=headers,
             timeout=60,
-            verify=False
+            verify=False,
         )
         response.raise_for_status()
         result = response.json()
-        
-        card_id = result.get("cardId", f"mahkota-card-{datetime.now().strftime('%Y%m%d%H%M%S')}")
+
+        card_id = result.get(
+            "cardId", f"mahkota-card-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+        )
         logger.info("✅ CARD PAIRING SUCCESSFUL!")
         logger.info(f"   Card ID: {card_id}")
         logger.info(f"   Status: {result.get('status', 'ACTIVE')}")
         logger.info(f"   Vault Linked: {result.get('vaultLinked', True)}")
-        
+
         return {
             "cardId": card_id,
-            "status": result.get('status', 'ACTIVE'),
-            "result": result
+            "status": result.get("status", "ACTIVE"),
+            "result": result,
         }
-        
+
     except RequestException as e:
         logger.error(f"❌ Card pairing failed: {str(e)}")
-        if hasattr(e, 'response') and e.response:
+        if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
         raise
 
+
 def create_escrow(vault_id, escrow_amount=ESCROW_AMOUNT, currency=DEFAULT_CURRENCY):
     """Create escrow for Mahkota vault"""
     logger.info(f"🤝 CREATING ESCROW FOR MAHKOTA VAULT")
-    
+
     headers = get_auth_headers()
-    
+
     payload = {
         "escrowType": "sovereign_vault_escrow",
         "amount": escrow_amount,
@@ -325,7 +346,7 @@ def create_escrow(vault_id, escrow_amount=ESCROW_AMOUNT, currency=DEFAULT_CURREN
             {
                 "vaultId": vault_id,
                 "role": "primary_participant",
-                "contribution": escrow_amount
+                "contribution": escrow_amount,
             }
         ],
         "authorizedSigners": ["General Benjii", "BW Maiden"],
@@ -333,24 +354,27 @@ def create_escrow(vault_id, escrow_amount=ESCROW_AMOUNT, currency=DEFAULT_CURREN
         "escrowTerms": {
             "purpose": "Mahkota Ledger Sovereign Operations",
             "duration": "perpetual",
-            "releaseConditions": ["multi_signature_approval", "compliance_verification"],
-            "autoRenewal": True
+            "releaseConditions": [
+                "multi_signature_approval",
+                "compliance_verification",
+            ],
+            "autoRenewal": True,
         },
         "complianceRequirements": {
             "jurisdiction": MAHKOTA_CONFIG["jurisdiction"],
             "regulatoryFramework": MAHKOTA_CONFIG["regulatoryFramework"],
             "amlVerification": True,
-            "kycVerification": True
+            "kycVerification": True,
         },
-        "productionMode": True
+        "productionMode": True,
     }
-    
+
     logger.info(f"📋 Escrow Details:")
     logger.info(f"   Amount: {currency} {escrow_amount:,.2f}")
     logger.info(f"   Type: {payload['escrowType']}")
     logger.info(f"   Vault: {vault_id}")
     logger.info(f"   Duration: Perpetual")
-    
+
     session = get_session()
     try:
         logger.info(f"Creating escrow via {ESCROW_URL}/create")
@@ -359,39 +383,42 @@ def create_escrow(vault_id, escrow_amount=ESCROW_AMOUNT, currency=DEFAULT_CURREN
             json=payload,
             headers=headers,
             timeout=60,
-            verify=False
+            verify=False,
         )
         response.raise_for_status()
         result = response.json()
-        
-        escrow_id = result.get("escrowId", f"mahkota-escrow-{datetime.now().strftime('%Y%m%d%H%M%S')}")
+
+        escrow_id = result.get(
+            "escrowId", f"mahkota-escrow-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+        )
         logger.info("✅ ESCROW CREATED SUCCESSFULLY!")
         logger.info(f"   Escrow ID: {escrow_id}")
         logger.info(f"   Amount: {currency} {escrow_amount:,.2f}")
         logger.info(f"   Status: {result.get('status', 'ACTIVE')}")
-        
+
         return {
             "escrowId": escrow_id,
             "amount": escrow_amount,
             "currency": currency,
-            "status": result.get('status', 'ACTIVE'),
-            "result": result
+            "status": result.get("status", "ACTIVE"),
+            "result": result,
         }
-        
+
     except RequestException as e:
         logger.error(f"❌ Escrow creation failed: {str(e)}")
-        if hasattr(e, 'response') and e.response:
+        if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
         raise
 
+
 def generate_vault_certificate(vault_data):
     """Generate comprehensive vault certificate"""
     logger.info("📜 GENERATING VAULT CERTIFICATE")
-    
-    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     cert_filename = f"Mahkota_Sovereign_Vault_Certificate_{timestamp}.json"
-    
+
     certificate = {
         "certificateType": "SOVEREIGN_PERPETUAL_VAULT_CERTIFICATE",
         "issuedAt": datetime.now(timezone.utc).isoformat(),
@@ -405,19 +432,19 @@ def generate_vault_certificate(vault_data):
             "initialBalance": vault_data.get("balance"),
             "currentBalance": vault_data.get("balance"),
             "status": vault_data.get("status"),
-            "createdAt": vault_data.get("createdAt")
+            "createdAt": vault_data.get("createdAt"),
         },
         "ledgerIntegration": {
             "ledgerName": MAHKOTA_CONFIG["ledgerName"],
             "ledgerType": MAHKOTA_CONFIG["ledgerType"],
             "syncEnabled": True,
-            "autoReconciliation": True
+            "autoReconciliation": True,
         },
         "jurisdiction": {
             "country": "Malaysia",
             "jurisdiction": MAHKOTA_CONFIG["jurisdiction"],
             "regulatoryFramework": MAHKOTA_CONFIG["regulatoryFramework"],
-            "complianceLevel": MAHKOTA_CONFIG["complianceLevel"]
+            "complianceLevel": MAHKOTA_CONFIG["complianceLevel"],
         },
         "authorizedSigners": ["General Benjii", "BW Maiden"],
         "multiSigThreshold": 2,
@@ -429,40 +456,46 @@ def generate_vault_certificate(vault_data):
             "koreHQEnabled": True,
             "koreNationEnabled": True,
             "infinityFeaturesEnabled": True,
-            "perpetualFeaturesEnabled": True
+            "perpetualFeaturesEnabled": True,
         },
         "pairings": vault_data.get("pairings", {}),
         "escrows": vault_data.get("escrows", {}),
         "digitalSignatures": {
-            "signedBy": ["BW Maiden Governor", "General Benjii", "Kore Society Sovereign DAO Cooperative", "Notary Public"],
+            "signedBy": [
+                "BW Maiden Governor",
+                "General Benjii",
+                "Kore Society Sovereign DAO Cooperative",
+                "Notary Public",
+            ],
             "signedAt": datetime.now(timezone.utc).isoformat(),
-            "certificateHash": str(uuid.uuid4())
+            "certificateHash": str(uuid.uuid4()),
         },
         "notarization": {
             "notarizedBy": "KoreNet Notary Service",
             "notarizedAt": datetime.now(timezone.utc).isoformat(),
             "notaryPublic": "Kore Collective Notary",
-            "digitalSeal": str(uuid.uuid4())
-        }
+            "digitalSeal": str(uuid.uuid4()),
+        },
     }
-    
-    with open(cert_filename, 'w') as f:
+
+    with open(cert_filename, "w") as f:
         json.dump(certificate, f, indent=2)
-    
+
     logger.info(f"✅ Vault certificate generated: {cert_filename}")
-    
+
     return cert_filename, certificate
+
 
 def main():
     """Main execution function"""
     logger.info("=" * 80)
     logger.info("MAHKOTA LEDGER SOVEREIGN PERPETUAL VAULT CREATION")
     logger.info("=" * 80)
-    
+
     try:
         vault_data = create_mahkota_sovereign_vault()
         vault_id = vault_data["vaultId"]
-        
+
         bank_config = os.getenv("MAHKOTA_BANK_CONFIG")
         if bank_config:
             try:
@@ -472,7 +505,7 @@ def main():
                 vault_data["pairings"]["bankAccount"] = pairing_result
             except Exception as e:
                 logger.warning(f"Bank pairing skipped: {str(e)}")
-        
+
         card_config = os.getenv("MAHKOTA_CARD_CONFIG")
         if card_config:
             try:
@@ -482,15 +515,15 @@ def main():
                 vault_data["pairings"]["card"] = card_result
             except Exception as e:
                 logger.warning(f"Card pairing skipped: {str(e)}")
-        
+
         try:
             escrow_result = create_escrow(vault_id)
             vault_data["escrows"] = {"primaryEscrow": escrow_result}
         except Exception as e:
             logger.warning(f"Escrow creation skipped: {str(e)}")
-        
+
         cert_filename, certificate = generate_vault_certificate(vault_data)
-        
+
         logger.info("=" * 80)
         logger.info("✅ MAHKOTA SOVEREIGN VAULT CREATION COMPLETE")
         logger.info("=" * 80)
@@ -499,24 +532,30 @@ def main():
         logger.info(f"Status: {vault_data['status']}")
         logger.info(f"Certificate: {cert_filename}")
         logger.info("=" * 80)
-        
+
         summary_filename = f"mahkota_vault_creation_summary_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-        with open(summary_filename, 'w') as f:
-            json.dump({
-                "vaultData": vault_data,
-                "certificate": certificate,
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            }, f, indent=2)
-        
+        with open(summary_filename, "w") as f:
+            json.dump(
+                {
+                    "vaultData": vault_data,
+                    "certificate": certificate,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                },
+                f,
+                indent=2,
+            )
+
         logger.info(f"Summary saved: {summary_filename}")
-        
+
         return 0
-        
+
     except Exception as e:
         logger.error(f"❌ Vault creation failed: {str(e)}")
         import traceback
+
         traceback.print_exc()
         return 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

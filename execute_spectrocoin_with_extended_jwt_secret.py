@@ -20,9 +20,13 @@ print("🔗 Using Vale Liquidity Bridge → SpectroCoin integration")
 print("🔐 Authentication: Extended JWT secret from working 1B USDT script")
 print("=" * 80)
 
-SPECTROCOIN_API_KEY = "080dcb335426fe26c886818bcce3d9017865b322d9d861508895062d393be9d3f4b01ddbfa482c77"
+SPECTROCOIN_API_KEY = (
+    "080dcb335426fe26c886818bcce3d9017865b322d9d861508895062d393be9d3f4b01ddbfa482c77"
+)
 SPECTROCOIN_CLIENT_ID = "korenet"
-SPECTROCOIN_CLIENT_SECRET = "Ybe19TZLPhdJhaepvCivEeRkl707WcacczzbJwxafrnYnOi4G76rRaNIdqGSBg92"
+SPECTROCOIN_CLIENT_SECRET = (
+    "Ybe19TZLPhdJhaepvCivEeRkl707WcacczzbJwxafrnYnOi4G76rRaNIdqGSBg92"
+)
 SPECTROCOIN_BTC_ADDRESS = "bc1qqaf334wjnmg2lug4ppyzvr9dlzqryvd46m7fya"
 SPECTROCOIN_ETH_ADDRESS = "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87"
 
@@ -32,66 +36,75 @@ JWT_AUDIENCE = "api.korenet.cloud"
 
 EXTENDED_JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 
+
 def generate_extended_jwt_token():
     """Generate JWT token using the extended secret from working 1B USDT script"""
     try:
         payload = {
-            'iss': JWT_ISSUER,
-            'aud': JWT_AUDIENCE,
-            'exp': int(time.time()) + 86400,  # 24 hours
-            'iat': int(time.time()),
-            'sub': 'bryan@korenet.cloud',
-            'role': 'superadmin',
-            'permissions': [
-                'blockchain:mainnet', 
-                'transfer:execute', 
-                'liquidity:bridge',
-                'ethereum:send',
-                'usdt:transfer',
-                'vault:access'
+            "iss": JWT_ISSUER,
+            "aud": JWT_AUDIENCE,
+            "exp": int(time.time()) + 86400,  # 24 hours
+            "iat": int(time.time()),
+            "sub": "bryan@korenet.cloud",
+            "role": "superadmin",
+            "permissions": [
+                "blockchain:mainnet",
+                "transfer:execute",
+                "liquidity:bridge",
+                "ethereum:send",
+                "usdt:transfer",
+                "vault:access",
             ],
-            'username': 'bryan@korenet.cloud',
-            'email': 'bryan@korenet.cloud',
-            'vault_access': ['KORE-KCSA-EUR500B', 'LIQUIDITY-BRIDGE'],
-            'blockchain_mode': 'PRODUCTION',
-            'bridge_access': True,
-            'name': 'bryan@korenet.cloud',
-            'roles': 'transfers.read,transfers.write,korevault.write',
-            'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name': 'bryan@korenet.cloud',
-            'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier': 'bryan@korenet.cloud'
+            "username": "bryan@korenet.cloud",
+            "email": "bryan@korenet.cloud",
+            "vault_access": ["KORE-KCSA-EUR500B", "LIQUIDITY-BRIDGE"],
+            "blockchain_mode": "PRODUCTION",
+            "bridge_access": True,
+            "name": "bryan@korenet.cloud",
+            "roles": "transfers.read,transfers.write,korevault.write",
+            "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "bryan@korenet.cloud",
+            "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
         }
-        
+
         token = jwt.encode(payload, EXTENDED_JWT_SECRET, algorithm="HS256")
-        print(f"✅ Generated JWT token with extended secret (expires: {datetime.fromtimestamp(payload['exp'])})")
+        print(
+            f"✅ Generated JWT token with extended secret (expires: {datetime.fromtimestamp(payload['exp'])})"
+        )
         return token
-        
+
     except Exception as e:
         print(f"❌ JWT generation failed: {e}")
         return None
+
 
 def test_extended_jwt_authentication(token):
     """Test JWT authentication with extended secret"""
     try:
         headers = {
             "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
         }
-        
-        response = requests.get(f"{KORENET_API_URL}/health", headers=headers, timeout=10)
+
+        response = requests.get(
+            f"{KORENET_API_URL}/health", headers=headers, timeout=10
+        )
         print(f"🔍 Health endpoint test: {response.status_code}")
         if response.text:
             print(f"📄 Health response: {response.text}")
-        
-        response = requests.get(f"{KORENET_API_URL}/api/test-auth", headers=headers, timeout=10)
+
+        response = requests.get(
+            f"{KORENET_API_URL}/api/test-auth", headers=headers, timeout=10
+        )
         print(f"🔍 Test auth endpoint: {response.status_code}")
         if response.text:
             print(f"📄 Test auth response: {response.text}")
-            
+
         return response.status_code not in [401, 403]
-        
+
     except Exception as e:
         print(f"❌ JWT authentication test failed: {e}")
         return False
+
 
 def execute_spectrocoin_transfer_with_extended_jwt(token, amount, currency, reference):
     """Execute SpectroCoin transfer using extended JWT secret and exact working payload structure"""
@@ -100,9 +113,9 @@ def execute_spectrocoin_transfer_with_extended_jwt(token, amount, currency, refe
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "X-KoreNet-Client": "spectrocoin-extended-jwt/v1.0"
+            "X-KoreNet-Client": "spectrocoin-extended-jwt/v1.0",
         }
-        
+
         payload = {
             "sourceType": "LIQUIDITY_BRIDGE",
             "vaultId": "LIQUIDITY-BRIDGE",
@@ -123,46 +136,51 @@ def execute_spectrocoin_transfer_with_extended_jwt(token, amount, currency, refe
                 "client_id": SPECTROCOIN_CLIENT_ID,
                 "client_secret": SPECTROCOIN_CLIENT_SECRET,
                 "destination_address": SPECTROCOIN_ETH_ADDRESS,
-                "btc_address": SPECTROCOIN_BTC_ADDRESS
-            }
+                "btc_address": SPECTROCOIN_BTC_ADDRESS,
+            },
         }
-        
+
         print(f"\n🔄 EXECUTING SPECTROCOIN TRANSFER: {amount} {currency}")
         print(f"📋 Reference: {reference}")
         print(f"📋 Destination: {SPECTROCOIN_ETH_ADDRESS}")
         print(f"📋 Using Extended JWT Secret (278 chars)")
         print(f"📋 Payload: {json.dumps(payload, indent=2)}")
-        
+
         print(f"\n🔍 Testing primary endpoint: /api/transfer/crypto-transfer")
-        
+
         response = requests.post(
             f"{KORENET_API_URL}/api/transfer/crypto-transfer",
             headers=headers,
             json=payload,
-            timeout=60
+            timeout=60,
         )
-        
+
         print(f"📈 Response Status: {response.status_code}")
         print(f"📄 Response Headers: {dict(response.headers)}")
-        
+
         if response.text:
             print(f"📄 Response Body: {response.text}")
-            
+
         if response.status_code in [200, 201, 202]:
             print(f"✅ TRANSFER SUCCESSFUL: {amount} {currency}")
-            
+
             try:
                 response_data = response.json()
-                tx_id = response_data.get('transaction_id', response_data.get('blockchain_tx_id', response_data.get('id', 'N/A')))
-                status = response_data.get('status', 'PENDING')
-                
+                tx_id = response_data.get(
+                    "transaction_id",
+                    response_data.get(
+                        "blockchain_tx_id", response_data.get("id", "N/A")
+                    ),
+                )
+                status = response_data.get("status", "PENDING")
+
                 print(f"🔗 Transaction ID: {tx_id}")
                 print(f"📊 Status: {status}")
-                
-                if tx_id and len(str(tx_id)) == 66 and str(tx_id).startswith('0x'):
+
+                if tx_id and len(str(tx_id)) == 66 and str(tx_id).startswith("0x"):
                     print(f"✅ Real blockchain transaction confirmed: {tx_id}")
                     print(f"🔗 View on Etherscan: https://etherscan.io/tx/{tx_id}")
-                
+
                 log_entry = {
                     "timestamp": datetime.now().isoformat(),
                     "transfer_type": "SPECTROCOIN_EXTENDED_JWT",
@@ -173,112 +191,134 @@ def execute_spectrocoin_transfer_with_extended_jwt(token, amount, currency, refe
                     "status": status,
                     "response_code": response.status_code,
                     "jwt_secret_used": "EXTENDED_278_CHAR",
-                    "spectrocoin_integration": "ACTIVE"
+                    "spectrocoin_integration": "ACTIVE",
                 }
-                
-                with open(f"spectrocoin_extended_jwt_{currency.lower()}_transfer_log.json", "w") as f:
+
+                with open(
+                    f"spectrocoin_extended_jwt_{currency.lower()}_transfer_log.json",
+                    "w",
+                ) as f:
                     json.dump(log_entry, f, indent=2)
-                    
-                print(f"📝 Transfer logged to: spectrocoin_extended_jwt_{currency.lower()}_transfer_log.json")
+
+                print(
+                    f"📝 Transfer logged to: spectrocoin_extended_jwt_{currency.lower()}_transfer_log.json"
+                )
                 return True, tx_id
-                
+
             except json.JSONDecodeError:
-                print(f"✅ TRANSFER SUCCESSFUL (non-JSON response): {amount} {currency}")
+                print(
+                    f"✅ TRANSFER SUCCESSFUL (non-JSON response): {amount} {currency}"
+                )
                 return True, "SUCCESS_NO_JSON"
-        
+
         elif response.status_code == 401:
             print(f"🔍 Primary endpoint failed with 401 - analyzing error...")
-            
+
             if "signature key not found" in response.text.lower():
                 print(f"🔍 ERROR SOURCE: KoreNet JWT validation system")
-                print(f"🔍 Extended JWT secret still doesn't match production Azure Key Vault")
-            
+                print(
+                    f"🔍 Extended JWT secret still doesn't match production Azure Key Vault"
+                )
+
             alternative_endpoints = [
                 "/api/transfer/nostro-transfer",
-                "/api/transfer/vault-to-vault"
+                "/api/transfer/vault-to-vault",
             ]
-            
+
             for alt_endpoint in alternative_endpoints:
                 print(f"\n🔄 Trying alternative endpoint: {alt_endpoint}")
-                
+
                 alt_response = requests.post(
                     f"{KORENET_API_URL}{alt_endpoint}",
                     headers=headers,
                     json=payload,
-                    timeout=60
+                    timeout=60,
                 )
-                
+
                 print(f"📈 Alternative Response Status: {alt_response.status_code}")
-                
+
                 if alt_response.status_code in [200, 201, 202]:
                     print(f"✅ ALTERNATIVE ENDPOINT SUCCESSFUL: {amount} {currency}")
-                    
+
                     try:
                         alt_data = alt_response.json()
-                        alt_tx_id = alt_data.get('transaction_id', alt_data.get('id', 'SUCCESS'))
+                        alt_tx_id = alt_data.get(
+                            "transaction_id", alt_data.get("id", "SUCCESS")
+                        )
                         print(f"🔗 Alternative Transaction ID: {alt_tx_id}")
                         return True, alt_tx_id
                     except:
                         return True, "ALT_SUCCESS"
                 else:
                     print(f"📄 Alternative Response: {alt_response.text}")
-        
+
         print(f"❌ ALL ENDPOINTS FAILED: {amount} {currency}")
         return False, None
-        
+
     except Exception as e:
         print(f"❌ SpectroCoin transfer execution failed: {e}")
         return False, None
 
+
 def main():
     """Main execution function"""
     print("🔧 Starting SpectroCoin transfer execution with extended JWT secret...")
-    
+
     token = generate_extended_jwt_token()
     if not token:
         print("❌ Failed to generate JWT token with extended secret")
         sys.exit(1)
-    
+
     print("\n🔍 Testing JWT authentication with extended secret...")
     if not test_extended_jwt_authentication(token):
         print("⚠ JWT authentication test failed - continuing with transfers anyway")
-    
+
     transfers = [
-        (5000000, "USDT", f"SPECTROCOIN-EXTENDED-JWT-USDT-{datetime.now().strftime('%Y%m%d%H%M%S')}"),
-        (5000000, "USD", f"SPECTROCOIN-EXTENDED-JWT-USD-{datetime.now().strftime('%Y%m%d%H%M%S')}")
+        (
+            5000000,
+            "USDT",
+            f"SPECTROCOIN-EXTENDED-JWT-USDT-{datetime.now().strftime('%Y%m%d%H%M%S')}",
+        ),
+        (
+            5000000,
+            "USD",
+            f"SPECTROCOIN-EXTENDED-JWT-USD-{datetime.now().strftime('%Y%m%d%H%M%S')}",
+        ),
     ]
-    
+
     successful_transfers = []
     failed_transfers = []
-    
+
     for amount, currency, reference in transfers:
         print(f"\n{'='*60}")
-        success, tx_id = execute_spectrocoin_transfer_with_extended_jwt(token, amount, currency, reference)
-        
+        success, tx_id = execute_spectrocoin_transfer_with_extended_jwt(
+            token, amount, currency, reference
+        )
+
         if success:
             successful_transfers.append((amount, currency, tx_id))
         else:
             failed_transfers.append((amount, currency))
-        
+
         time.sleep(2)
-    
+
     print(f"\n{'='*80}")
     print("📊 SPECTROCOIN TRANSFER EXECUTION SUMMARY - EXTENDED JWT SECRET")
     print(f"{'='*80}")
-    
+
     if successful_transfers:
         print("✅ SUCCESSFUL TRANSFERS:")
         for amount, currency, tx_id in successful_transfers:
             print(f"   • {amount:,} {currency} → Transaction ID: {tx_id}")
-    
+
     if failed_transfers:
         print("❌ FAILED TRANSFERS:")
         for amount, currency in failed_transfers:
             print(f"   • {amount:,} {currency}")
-    
+
     print(f"\n📈 Success Rate: {len(successful_transfers)}/{len(transfers)} transfers")
     print(f"🔑 JWT Secret Used: Extended 278-character production secret")
-    
+
     if len(successful_transfers) == len(transfers):
         print("🎉 ALL SPECTROCOIN TRANSFERS COMPLETED SUCCESSFULLY!")
         print("📋 TRANSFER SUMMARY:")
@@ -291,8 +331,11 @@ def main():
     else:
         print("⚠ TRANSFERS FAILED - NEED CORRECT PRODUCTION JWT SECRET")
         print("💡 The production Azure Key Vault contains a different JWT secret")
-        print("💡 Need the actual 42-character JWT secret from Azure Key Vault 'koreconfigsa'")
+        print(
+            "💡 Need the actual 42-character JWT secret from Azure Key Vault 'koreconfigsa'"
+        )
         return False
+
 
 if __name__ == "__main__":
     try:
