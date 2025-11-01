@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Orchestration.Interfaces
@@ -26,6 +28,7 @@ namespace KoreNet.API.Orchestration.Interfaces
         public string CorrelationId { get; set; }
         public object Result { get; set; }
         public DateTime ExecutedAt { get; set; } = DateTime.UtcNow;
+        public Dictionary<string, object> Metadata { get; set; }
     }
     
     public class IntegrationStatus

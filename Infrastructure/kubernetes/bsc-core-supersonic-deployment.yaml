@@ -9,10 +9,10 @@ data:
     NetworkId = 56
     SyncMode = "snap"
     NoPruning = false
-    DatabaseCache = 16384
-    TrieCleanCache = 8192
-    TrieDirtyCache = 4096
-    SnapshotCache = 4096
+    DatabaseCache = 32768
+    TrieCleanCache = 16384
+    TrieDirtyCache = 8192
+    SnapshotCache = 8192
     
     [Eth.Miner]
     GasFloor = 30000000
@@ -51,7 +51,7 @@ metadata:
     app: bsc-core-supersonic
     mode: supersonic
 spec:
-  replicas: 4
+  replicas: 2
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -78,6 +78,8 @@ spec:
                   values:
                   - bsc-core-supersonic
               topologyKey: kubernetes.io/hostname
+      nodeSelector:
+        workload: supersonic
       containers:
       - name: geth
         image: ghcr.io/bnb-chain/bsc:v1.3.8
@@ -85,13 +87,17 @@ spec:
         args:
         - "--config=/config/bsc.toml"
         - "--datadir=/data"
-        - "--cache=16384"
+        - "--cache=32768"
         - "--maxpeers=500"
+        - "--syncmode=snap"
+        - "--gcmode=archive"
         env:
         - name: SYNC_MODE
           value: "supersonic"
         - name: MULTICHAIN_FAST_SYNC
           value: "enabled"
+        - name: GETH_CACHE_SIZE
+          value: "32768"
         ports:
         - containerPort: 8575
           name: rpc
@@ -104,11 +110,11 @@ spec:
           protocol: TCP
         resources:
           requests:
+            memory: "4Gi"
+            cpu: "1000m"
+          limits:
             memory: "16Gi"
             cpu: "4000m"
-          limits:
-            memory: "64Gi"
-            cpu: "16000m"
         volumeMounts:
         - name: bsc-config
           mountPath: /config
