@@ -1,5 +1,7 @@
 using InspectorGadget.Module.Services;
 using Common.Fabric;
+using Sentinel.Core.Services;
+using Sentinel.Core.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +33,19 @@ builder.Services.AddCors(options =>
               .AllowCredentials();
     });
 });
+
+// Configure SentinelConfig for AI services
+var sentinelConfig = new SentinelConfig
+{
+    KoreAIEndpoint = builder.Configuration["Sentinel:KoreAIEndpoint"] ?? "https://api.korenet.cloud/ai",
+    ModelRouterEndpoint = builder.Configuration["Sentinel:ModelRouterEndpoint"] ?? "https://model-router.korenet.cloud",
+    OpenAIEndpoint = builder.Configuration["Sentinel:OpenAIEndpoint"] ?? "https://api.openai.com/v1",
+    SoraEndpoint = builder.Configuration["Sentinel:SoraEndpoint"] ?? "https://sora.korenet.cloud",
+    DalleEndpoint = builder.Configuration["Sentinel:DalleEndpoint"] ?? "https://dalle.korenet.cloud"
+};
+builder.Services.AddSingleton(sentinelConfig);
+
+builder.Services.AddHttpClient<IKoreAIService, KoreAIService>();
 
 // Add module services
 builder.Services.AddScoped<IInspectorGadgetService, InspectorGadgetService>();
