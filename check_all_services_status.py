@@ -167,9 +167,10 @@ def check_port_availability(port):
 
 #         return result == 0
 
-    except Exception:
+    # except Exception:
 
 #         return False
+    pass
 
 
 
