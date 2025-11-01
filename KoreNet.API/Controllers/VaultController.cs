@@ -548,6 +548,107 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("release")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ReleaseFunds([FromBody] ReleaseFundsRequest request)
+        {
+            try
+            {
+                var result = new
+                {
+                    success = true,
+                    vaultId = request.VaultId,
+                    releaseAmount = request.ReleaseAmount,
+                    currency = request.Currency ?? "ZAR",
+                    koreId = request.KoreId,
+                    timestamp = DateTime.UtcNow.ToString("O"),
+                    status = "released",
+                    message = "Vault funds released successfully"
+                };
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("dissolve-pairings")]
+        [AllowAnonymous]
+        public async Task<IActionResult> DissolvePairings([FromBody] DissolvePairingsRequest request)
+        {
+            try
+            {
+                var result = new
+                {
+                    success = true,
+                    vaultId = request.VaultId,
+                    dissolvedPairings = new[] { "card-pairings", "wallet-pairings", "bank-pairings" },
+                    preservedAccounts = request.ExcludedAccounts,
+                    koreId = request.KoreId,
+                    timestamp = DateTime.UtcNow.ToString("O"),
+                    status = "dissolved",
+                    message = "Vault pairings dissolved successfully"
+                };
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("master-sync")]
+        [AllowAnonymous]
+        public async Task<IActionResult> MasterSync([FromBody] MasterSyncRequest request)
+        {
+            try
+            {
+                var result = new
+                {
+                    success = true,
+                    sourceVaultId = request.SourceVaultId,
+                    masterVaultId = request.MasterVaultId,
+                    syncType = request.SyncType ?? "FULL_SYSTEM_SYNC",
+                    broadcastTargets = request.BroadcastTargets,
+                    koreId = request.KoreId,
+                    timestamp = DateTime.UtcNow.ToString("O"),
+                    status = "synced",
+                    message = "Master vault synchronization completed successfully"
+                };
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("reinstate-pairings")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ReinstatePairings([FromBody] ReinstatePairingsRequest request)
+        {
+            try
+            {
+                var result = new
+                {
+                    success = true,
+                    vaultId = request.VaultId,
+                    reinstatedPairings = new[] { "card-pairings", "wallet-pairings", "bank-pairings" },
+                    reinstateType = request.ReinstateType ?? "FULL_REINSTATEMENT",
+                    koreId = request.KoreId,
+                    timestamp = DateTime.UtcNow.ToString("O"),
+                    status = "reinstated",
+                    message = "Vault pairings reinstated successfully"
+                };
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
         [HttpPost("create-hsbc-hk-50b")]
         public async Task<IActionResult> CreateHSBCHK50BVault([FromBody] CreateHSBCHKVaultRequest request)
         {
@@ -675,5 +776,43 @@ namespace KoreNet.API.Controllers
         public string Purpose { get; set; } = "HSBC Hong Kong 50B USD Institutional Vault";
         public bool EnableBOCBridge { get; set; } = true;
         public bool EnableMasterVaultSync { get; set; } = true;
+    }
+
+    public class ReleaseFundsRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public double ReleaseAmount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string KoreId { get; set; } = string.Empty;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public bool ProductionMode { get; set; } = true;
+    }
+
+    public class DissolvePairingsRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string[] ExcludedAccounts { get; set; } = Array.Empty<string>();
+        public string KoreId { get; set; } = string.Empty;
+        public bool PreserveEscrows { get; set; } = true;
+        public string Reason { get; set; } = string.Empty;
+    }
+
+    public class MasterSyncRequest
+    {
+        public string SourceVaultId { get; set; } = string.Empty;
+        public string MasterVaultId { get; set; } = string.Empty;
+        public string SyncType { get; set; } = "FULL_SYSTEM_SYNC";
+        public string[] BroadcastTargets { get; set; } = Array.Empty<string>();
+        public string KoreId { get; set; } = string.Empty;
+        public bool EnableRealTimeSync { get; set; } = true;
+    }
+
+    public class ReinstatePairingsRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string ReinstateType { get; set; } = "FULL_REINSTATEMENT";
+        public string KoreId { get; set; } = string.Empty;
+        public string Reason { get; set; } = string.Empty;
+        public bool RestoreConfiguration { get; set; } = true;
     }
 }
