@@ -119,7 +119,7 @@ namespace KoreNet.API.Orchestration.Services
                     await _benjiiAdapter.ProcessAsync(new BenjiiRequest 
                     { 
                         Query = command.Payload?.ToString(), 
-                        Context = command.Metadata 
+                        Context = command.Metadata.ToDictionary(k => k.Key, k => (object)k.Value)
                     }),
                 
                 CommandType.SentinelRoute or CommandType.SentinelAnalyst or 
@@ -128,7 +128,7 @@ namespace KoreNet.API.Orchestration.Services
                     {
                         Persona = command.CommandType.ToString().Replace("Sentinel", ""),
                         Query = command.Payload?.ToString(),
-                        Context = command.Metadata
+                        Context = command.Metadata.ToDictionary(k => k.Key, k => (object)k.Value)
                     }),
                 
                 CommandType.NvidiaFoundryInference or CommandType.NvidiaFoundryTrain =>
@@ -136,7 +136,7 @@ namespace KoreNet.API.Orchestration.Services
                     {
                         ModelName = command.Metadata.GetValueOrDefault("ModelName", "default"),
                         Input = command.Payload,
-                        Parameters = command.Metadata
+                        Parameters = command.Metadata.ToDictionary(k => k.Key, k => (object)k.Value)
                     }),
                 
                 // ML Commands
@@ -144,7 +144,7 @@ namespace KoreNet.API.Orchestration.Services
                 {
                     ModelName = command.Metadata.GetValueOrDefault("ModelName", "default"),
                     DataSource = command.Metadata.GetValueOrDefault("DataSource", "system"),
-                    Parameters = command.Metadata
+                    Parameters = command.Metadata.ToDictionary(k => k.Key, k => (object)k.Value)
                 }),
                 
                 CommandType.MLPredict => await _mlAdapter.PredictAsync(new MLPredictRequest
@@ -248,6 +248,78 @@ namespace KoreNet.API.Orchestration.Services
                 
                 CommandType.KoreChainSync or CommandType.KoreChainValidate =>
                     await _koreServicesAdapter.KoreChainAsync(new KoreChainRequest
+                    { Operation = command.Payload?.ToString() }),
+                
+                CommandType.GlobalPassportVerify or CommandType.GlobalPassportIssue =>
+                    await _koreServicesAdapter.GlobalPassportAsync(new GlobalPassportRequest
+                    { Action = command.Payload?.ToString() }),
+                
+                CommandType.SymbolicAnalyze or CommandType.SymbolicTransform =>
+                    await _koreServicesAdapter.SymbolicAdvancedAsync(new SymbolicAdvancedRequest
+                    { Operation = command.Payload?.ToString() }),
+                
+                CommandType.QuestInitiate or CommandType.QuestComplete =>
+                    await _koreServicesAdapter.QuestAdvancedAsync(new QuestAdvancedRequest
+                    { Action = command.Payload?.ToString() }),
+                
+                CommandType.OneKoreSync or CommandType.OneKoreIntegrate =>
+                    await _koreServicesAdapter.OneKoreAsync(new OneKoreRequest
+                    { Operation = command.Payload?.ToString() }),
+                
+                CommandType.KoreHQManage or CommandType.KoreHQMonitor =>
+                    await _koreServicesAdapter.KoreHQAdvancedAsync(new KoreHQAdvancedRequest
+                    { Command = command.Payload?.ToString() }),
+                
+                CommandType.KESFSecure or CommandType.KESFValidate =>
+                    await _koreServicesAdapter.KESFAsync(new KESFRequest
+                    { Operation = command.Payload?.ToString() }),
+                
+                CommandType.OmniversalSync or CommandType.OmniversalIntegrate =>
+                    await _koreServicesAdapter.OmniversalAsync(new OmniversalRequest
+                    { Action = command.Payload?.ToString() }),
+                
+                CommandType.PortalManage or CommandType.PortalAccess =>
+                    await _koreServicesAdapter.PortalAsync(new PortalRequest
+                    { Action = command.Payload?.ToString() }),
+                
+                CommandType.ITTTransferAdvanced or CommandType.ITTProcess =>
+                    await _koreServicesAdapter.ITTAdvancedAsync(new ITTAdvancedRequest
+                    { Operation = command.Payload?.ToString() }),
+                
+                CommandType.KIPProcessAdvanced or CommandType.KIPWorkflow =>
+                    await _koreServicesAdapter.KIPAdvancedAsync(new KIPAdvancedRequest
+                    { Workflow = command.Payload?.ToString() }),
+                
+                CommandType.SettlementExecute or CommandType.SettlementValidate =>
+                    await _koreServicesAdapter.SettlementAsync(new SettlementRequest
+                    { Operation = command.Payload?.ToString() }),
+                
+                CommandType.ReleaseWorkflow or CommandType.ReleaseExecute =>
+                    await _koreServicesAdapter.ReleaseAsync(new ReleaseRequest
+                    { Workflow = command.Payload?.ToString() }),
+                
+                CommandType.KIPResyncInitiate or CommandType.KIPResyncComplete =>
+                    await _koreServicesAdapter.KIPResyncAsync(new KIPResyncRequest
+                    { Action = command.Payload?.ToString() }),
+                
+                CommandType.MASSSecure or CommandType.MASSIntegrate =>
+                    await _koreServicesAdapter.MASSAsync(new MASSRequest
+                    { Operation = command.Payload?.ToString() }),
+                
+                CommandType.GetBackProcess or CommandType.GetBackIntegrate =>
+                    await _koreServicesAdapter.GetBackAsync(new GetBackRequest
+                    { Action = command.Payload?.ToString() }),
+                
+                CommandType.AfriCommodityNexusRoute or CommandType.AfriCommodityNexusProcess =>
+                    await _koreServicesAdapter.AfriCommodityNexusAsync(new AfriCommodityNexusRequest
+                    { Operation = command.Payload?.ToString() }),
+                
+                CommandType.SaharaSandRoute or CommandType.SaharaSandProcess =>
+                    await _koreServicesAdapter.SaharaSandAsync(new SaharaSandRequest
+                    { Route = command.Payload?.ToString() }),
+                
+                CommandType.RRRAdvanced or CommandType.RRRIntegrate =>
+                    await _koreServicesAdapter.RRRAdvancedAsync(new RRRAdvancedRequest
                     { Operation = command.Payload?.ToString() }),
                 
                 _ => new OrchestrationResult

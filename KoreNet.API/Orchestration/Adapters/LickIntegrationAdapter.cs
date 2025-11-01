@@ -4,14 +4,15 @@ using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using KoreNet.API.Orchestration.Interfaces;
 
 namespace KoreNet.API.Orchestration.Adapters
 {
     public interface ILickIntegrationAdapter
     {
-        Task<LickResponse> SignAsync(LickSignRequest request);
-        Task<LickResponse> VerifyAsync(LickVerifyRequest request);
-        Task<LickResponse> UniversalSignAsync(UniversalLickRequest request);
+        Task<OrchestrationResult> SignAsync(LickSignRequest request);
+        Task<OrchestrationResult> VerifyAsync(LickVerifyRequest request);
+        Task<OrchestrationResult> UniversalSignAsync(UniversalLickRequest request);
     }
     
     public class LickIntegrationAdapter : ILickIntegrationAdapter
@@ -30,7 +31,7 @@ namespace KoreNet.API.Orchestration.Adapters
             _auditTrail = auditTrail;
         }
         
-        public async Task<LickResponse> SignAsync(LickSignRequest request)
+        public async Task<OrchestrationResult> SignAsync(LickSignRequest request)
         {
             _logger.LogInformation("Processing LICK signature request");
             
@@ -50,22 +51,21 @@ namespace KoreNet.API.Orchestration.Adapters
                     payloadHash = LogSanitizer.Hash(request.Payload)
                 });
                 
-                return new LickResponse 
+                return new OrchestrationResult 
                 { 
                     Success = true, 
-                    Signature = signature,
-                    Timestamp = timestamp,
-                    Message = "LICK signature generated successfully"
+                    Message = "LICK signature generated successfully",
+                    Result = new { Signature = signature, Timestamp = timestamp }
                 };
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate LICK signature");
-                return new LickResponse { Success = false, Message = ex.Message };
+                return new OrchestrationResult { Success = false, Message = ex.Message };
             }
         }
         
-        public async Task<LickResponse> VerifyAsync(LickVerifyRequest request)
+        public async Task<OrchestrationResult> VerifyAsync(LickVerifyRequest request)
         {
             _logger.LogInformation("Processing LICK verification request");
             
@@ -85,7 +85,7 @@ namespace KoreNet.API.Orchestration.Adapters
                     payloadHash = LogSanitizer.Hash(request.Payload)
                 });
                 
-                return new LickResponse 
+                return new OrchestrationResult 
                 { 
                     Success = isValid, 
                     Message = isValid ? "LICK signature valid" : "LICK signature invalid"
@@ -94,11 +94,11 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify LICK signature");
-                return new LickResponse { Success = false, Message = ex.Message };
+                return new OrchestrationResult { Success = false, Message = ex.Message };
             }
         }
         
-        public async Task<LickResponse> UniversalSignAsync(UniversalLickRequest request)
+        public async Task<OrchestrationResult> UniversalSignAsync(UniversalLickRequest request)
         {
             _logger.LogInformation("Processing Universal LICK request");
             
@@ -122,19 +122,17 @@ namespace KoreNet.API.Orchestration.Adapters
                     payloadHash = LogSanitizer.Hash(request.Payload)
                 });
                 
-                return new LickResponse 
+                return new OrchestrationResult 
                 { 
                     Success = true, 
-                    Signature = signature,
-                    Timestamp = timestamp,
-                    Nonce = nonce,
-                    Message = "Universal LICK signature generated successfully"
+                    Message = "Universal LICK signature generated successfully",
+                    Result = new { Signature = signature, Timestamp = timestamp, Nonce = nonce }
                 };
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate Universal LICK signature");
-                return new LickResponse { Success = false, Message = ex.Message };
+                return new OrchestrationResult { Success = false, Message = ex.Message };
             }
         }
     }
