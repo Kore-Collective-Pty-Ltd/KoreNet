@@ -45,7 +45,7 @@ def get_korenet_prod_token():
 
 
 def generate_lick_signature(body_dict, timestamp):
-    """Generate LICK HMAC-SHA256 signature with proper base64 key decoding"""
+    """Generate LICK HMAC-SHA256 signature matching server implementation"""
     KORE_LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
     if not KORE_LICK_HMAC_KEY:
         raise ValueError("KORE_LICK_HMAC_KEY environment variable must be set")
@@ -55,18 +55,18 @@ def generate_lick_signature(body_dict, timestamp):
     except Exception:
         key_bytes = KORE_LICK_HMAC_KEY.encode("utf-8")
     
-    body_compact = json.dumps(body_dict, separators=(",", ":"), ensure_ascii=False)
-    canonical_string = body_compact + "\n" + str(timestamp)
+    body_json = json.dumps(body_dict, separators=(",", ":"), ensure_ascii=False)
     
-    # Generate HMAC signature
+    canonical_string = body_json + "\n" + str(timestamp)
+    
+    # Generate HMAC signature and return as hex lowercase (matching server)
     sig_bytes = hmac.new(
         key_bytes,
         canonical_string.encode("utf-8"),
         hashlib.sha256
     ).digest()
     
-    # Return base64-encoded signature
-    return base64.b64encode(sig_bytes).decode("ascii")
+    return sig_bytes.hex().lower()
 
 
 def generate_kore_id():
@@ -82,7 +82,7 @@ def generate_uetr():
 def get_auth_headers(payload_dict):
     """Get authentication headers with LICK signature"""
     token = get_korenet_prod_token()
-    timestamp = int(datetime.now(timezone.utc).timestamp() * 1000)
+    timestamp = int(datetime.now(timezone.utc).timestamp())
     signature = generate_lick_signature(payload_dict, timestamp)
     
     headers = {
@@ -92,7 +92,7 @@ def get_auth_headers(payload_dict):
         "x-lick-sig": signature,
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "fnb-vault-transfer",
-        "idempotency-key": str(uuid.uuid4()),
+        "Idempotency-Key": str(uuid.uuid4()),
         "audit-tags": "org=KORE,env=prod,team=payments",
     }
     
