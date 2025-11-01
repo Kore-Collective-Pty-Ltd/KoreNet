@@ -99,6 +99,11 @@ koreguard:
   enabled: true
 korepulse:
   enabled: true
+inspectorgadget:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/inspectorgadget
+    tag: 7.7.7
 koretunnel:
   enabled: true
 korevault-master:
