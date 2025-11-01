@@ -98,7 +98,13 @@ namespace KoreNet.API.Orchestration.Interfaces
         SaharaSandRoute,
         SaharaSandProcess,
         RRRAdvanced,
-        RRRIntegrate
+        RRRIntegrate,
+        
+        SwiftSendMT103,
+        SwiftSendMT199,
+        SwiftTrackUETR,
+        SwiftGeneratePaymentPack,
+        SwiftComConnect
     }
     
     public static class CommandTypeExtensions

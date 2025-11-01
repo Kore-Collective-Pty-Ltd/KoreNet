@@ -26,6 +26,7 @@ namespace KoreNet.API.Orchestration.Services
         private readonly ILickIntegrationAdapter _lickAdapter;
         private readonly IBlockchainEscrowAdapter _blockchainAdapter;
         private readonly IMLDataIntegrationAdapter _mlAdapter;
+        private readonly ISwiftIntegrationAdapter _swiftAdapter;
         
         public OrchestrationEngine(
             ILogger<OrchestrationEngine> logger,
@@ -35,7 +36,8 @@ namespace KoreNet.API.Orchestration.Services
             IKoreServicesAdapter koreServicesAdapter,
             ILickIntegrationAdapter lickAdapter,
             IBlockchainEscrowAdapter blockchainAdapter,
-            IMLDataIntegrationAdapter mlAdapter)
+            IMLDataIntegrationAdapter mlAdapter,
+            ISwiftIntegrationAdapter swiftAdapter)
         {
             _logger = logger;
             _benjiiAdapter = benjiiAdapter;
@@ -45,6 +47,7 @@ namespace KoreNet.API.Orchestration.Services
             _lickAdapter = lickAdapter;
             _blockchainAdapter = blockchainAdapter;
             _mlAdapter = mlAdapter;
+            _swiftAdapter = swiftAdapter;
         }
         
         public async Task<OrchestrationResult> ExecuteAsync(OrchestrationCommand command)
@@ -321,6 +324,26 @@ namespace KoreNet.API.Orchestration.Services
                 CommandType.RRRAdvanced or CommandType.RRRIntegrate =>
                     await _koreServicesAdapter.RRRAdvancedAsync(new RRRAdvancedRequest
                     { Operation = command.Payload?.ToString() }),
+                
+                CommandType.SwiftSendMT103 =>
+                    await _swiftAdapter.SendMT103Async(
+                        System.Text.Json.JsonSerializer.Deserialize<SwiftMT103Request>(command.Payload?.ToString() ?? "{}")),
+                
+                CommandType.SwiftSendMT199 =>
+                    await _swiftAdapter.SendMT199Async(
+                        System.Text.Json.JsonSerializer.Deserialize<SwiftMT199Request>(command.Payload?.ToString() ?? "{}")),
+                
+                CommandType.SwiftTrackUETR =>
+                    await _swiftAdapter.TrackUETRAsync(
+                        System.Text.Json.JsonSerializer.Deserialize<SwiftUETRTrackingRequest>(command.Payload?.ToString() ?? "{}")),
+                
+                CommandType.SwiftGeneratePaymentPack =>
+                    await _swiftAdapter.GeneratePaymentPackAsync(
+                        System.Text.Json.JsonSerializer.Deserialize<SwiftPaymentPackRequest>(command.Payload?.ToString() ?? "{}")),
+                
+                CommandType.SwiftComConnect =>
+                    await _swiftAdapter.SwiftComConnectAsync(
+                        System.Text.Json.JsonSerializer.Deserialize<SwiftComConnectionRequest>(command.Payload?.ToString() ?? "{}")),
                 
                 _ => new OrchestrationResult
                 {
