@@ -19,7 +19,6 @@ are not fully operational. Real blockchain transactions require production KoreN
 """
 
 
-
 import requests
 
 import json
@@ -35,7 +34,6 @@ from datetime import datetime
 import uuid
 
 
-
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 if os.getenv("ENVIRONMENT") == "development":
@@ -45,52 +43,47 @@ if os.getenv("ENVIRONMENT") == "development":
 SOURCE_VAULT_ID = "12345678-1234-5678-9abc-123456789012"  # KCSA vault as source
 
 
-
 def check_api_availability():
-
     """Check if KoreNet API server is available"""
 
     # try:
-#         response = requests.get(f"{API_BASE}/health", timeout=5)
+    #         response = requests.get(f"{API_BASE}/health", timeout=5)
 
-#         return response.status_code == 200
+    #         return response.status_code == 200
 
     # except:
 
-#         return False
+    #         return False
     pass
 
 
-
 def create_koresafe_wallet():
-
     """Create a new KoreSafe wallet using PayLockX vault creation"""
 
     print("\n🏦 Creating KoreSafe Wallet...")
 
+
 #     print("Using PayLockX vault creation endpoint")
 
-    
 
 #     koresafe_wallet_data = {
 
-        # "ownerId": "koresafe-wallet-owner",
+# "ownerId": "koresafe-wallet-owner",
 
 #         "initialBalance": 0.0,  # Start with zero balance
 
-        # "currency": "EUR",
+# "currency": "EUR",
 
-        # "vaultName": "KoreSafe Wallet - Multi-Currency",
+# "vaultName": "KoreSafe Wallet - Multi-Currency",
 
 #         "multiSigThreshold": 2,
 
 #         "authorizedSigners": ["bryan-maiden", "general-benjii", "koresafe-admin"]
 
-    # }
+# }
 
-    
 
-    # try:
+# try:
 #         response = requests.post(
 
 #             f"{BASE_URL}/api/vault/paylockx",
@@ -103,11 +96,11 @@ def create_koresafe_wallet():
 
 #         )
 
-#         
+#
 
 #         print(f"Wallet Creation Status: {response.status_code}")
 
-#         
+#
 
 #         if response.status_code == 200:
 
@@ -115,7 +108,7 @@ def create_koresafe_wallet():
 
 #             wallet_id = result.get('vaultId')
 
-#             
+#
 
 #             if wallet_id:
 
@@ -147,7 +140,7 @@ def create_koresafe_wallet():
 
 #             return None
 
-#             
+#
 
 #     except Exception as e:
 
@@ -156,12 +149,11 @@ def create_koresafe_wallet():
 #         return None
 
 
-
 def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
-
     """Execute 100 BTC transfer from source vault to KoreSafe wallet"""
 
     print(f"\n₿ Executing {amount} BTC Transfer...")
+
 
 #     print(f"From Vault: {source_vault_id}")
 
@@ -171,7 +163,6 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
 #     print(f"Authorized by: Bryan Maiden & General Benjii")
 
-    
 
 #     transfer_payload = {
 
@@ -181,11 +172,11 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
 #         "amount": amount,
 
-        # "currency": "BTC",
+# "currency": "BTC",
 
 #         "purpose": f"Transfer {amount} BTC to KoreSafe wallet",
 
-        # "priority": "high",
+# "priority": "high",
 
 #         "signers": ["bryan-maiden", "general-benjii"],
 
@@ -193,13 +184,12 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
 #         "overrideApproval": True,
 
-        # "transferType": "vault_to_vault"
+# "transferType": "vault_to_vault"
 
-    # }
+# }
 
-    
 
-    # try:
+# try:
 #         response = requests.post(
 
 #             f"{BASE_URL}/api/transfer/vault-transfer",
@@ -212,11 +202,11 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
 #         )
 
-#         
+#
 
 #         print(f"BTC Transfer Status: {response.status_code}")
 
-#         
+#
 
 #         if response.status_code == 200:
 
@@ -228,7 +218,7 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
 #                 tx_hash = result.get('transactionHash', '') or result.get('blockchainTxId', '')
 
-#                 
+#
 
 #                 print(f"✅ BTC Transfer SUCCESSFUL")
 
@@ -242,7 +232,7 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
 #                 print(f"   To: {target_wallet_id}")
 
-#                 
+#
 
 #                 if tx_hash and len(tx_hash) == 64 and tx_hash.isalnum():
 
@@ -256,7 +246,7 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
 #                     transaction_type = "MOCK/TEST"
 
-#                 
+#
 
 #                 return {
 
@@ -272,7 +262,7 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
 #                     'currency': 'BTC'
 
-                # }
+# }
 
 #             else:
 
@@ -288,7 +278,7 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
 #             return {'success': False, 'error': f'API request failed: {response.status_code}'}
 
-#             
+#
 
 #     except Exception as e:
 
@@ -297,12 +287,11 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 #         return {'success': False, 'error': str(e)}
 
 
-
 def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0):
-
     """Execute 100M USDT transfer from source vault to KoreSafe wallet"""
 
     print(f"\n💰 Executing {amount:,.0f} USDT Transfer...")
+
 
 #     print(f"From Vault: {source_vault_id}")
 
@@ -312,7 +301,6 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
 #     print(f"Authorized by: Bryan Maiden & General Benjii")
 
-    
 
 #     transfer_payload = {
 
@@ -322,11 +310,11 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
 #         "amount": amount,
 
-        # "currency": "USDT",
+# "currency": "USDT",
 
 #         "purpose": f"Transfer {amount:,.0f} USDT to KoreSafe wallet",
 
-        # "priority": "high",
+# "priority": "high",
 
 #         "signers": ["bryan-maiden", "general-benjii"],
 
@@ -334,15 +322,14 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
 #         "overrideApproval": True,
 
-        # "transferType": "vault_to_vault",
+# "transferType": "vault_to_vault",
 
 #         "network": "TRC20"  # Specify USDT network
 
-    # }
+# }
 
-    
 
-    # try:
+# try:
 #         response = requests.post(
 
 #             f"{BASE_URL}/api/transfer/vault-transfer",
@@ -355,11 +342,11 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
 #         )
 
-#         
+#
 
 #         print(f"USDT Transfer Status: {response.status_code}")
 
-#         
+#
 
 #         if response.status_code == 200:
 
@@ -371,7 +358,7 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
 #                 tx_hash = result.get('transactionHash', '') or result.get('blockchainTxId', '')
 
-#                 
+#
 
 #                 print(f"✅ USDT Transfer SUCCESSFUL")
 
@@ -387,7 +374,7 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
 #                 print(f"   To: {target_wallet_id}")
 
-#                 
+#
 
 #                 if tx_hash and len(tx_hash) == 64 and tx_hash.isalnum():
 
@@ -401,7 +388,7 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
 #                     transaction_type = "MOCK/TEST"
 
-#                 
+#
 
 #                 return {
 
@@ -417,7 +404,7 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
 #                     'currency': 'USDT'
 
-                # }
+# }
 
 #             else:
 
@@ -433,7 +420,7 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
 #             return {'success': False, 'error': f'API request failed: {response.status_code}'}
 
-#             
+#
 
 #     except Exception as e:
 
@@ -442,18 +429,16 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 #         return {'success': False, 'error': str(e)}
 
 
-
 def verify_wallet_balance(wallet_id):
-
     """Verify the balance of the KoreSafe wallet after transfers"""
 
     print(f"\n🔍 Verifying KoreSafe Wallet Balance...")
 
+
 #     print(f"Wallet ID: {wallet_id}")
 
-    
 
-    # try:
+# try:
 #         response = requests.get(
 
 #             f"{BASE_URL}/api/vault/{wallet_id}/aggregated-balance",
@@ -464,11 +449,11 @@ def verify_wallet_balance(wallet_id):
 
 #         )
 
-#         
+#
 
 #         print(f"Balance Check Status: {response.status_code}")
 
-#         
+#
 
 #         if response.status_code == 200:
 
@@ -478,13 +463,13 @@ def verify_wallet_balance(wallet_id):
 
 #             print(f"   Wallet ID: {result.get('vaultId', wallet_id)}")
 
-#             
+#
 
 #             vault_balances = result.get('vaultBalances', {})
 
 #             total_usd = result.get('totalAggregatedBalanceUsd', 0)
 
-#             
+#
 
 #             print(f"   Vault Balances:")
 
@@ -492,11 +477,11 @@ def verify_wallet_balance(wallet_id):
 
 #                 print(f"     {currency}: {balance:,.2f}")
 
-#             
+#
 
 #             print(f"   Total USD Value: ${total_usd:,.2f}")
 
-#             
+#
 
 #             return {
 
@@ -506,7 +491,7 @@ def verify_wallet_balance(wallet_id):
 
 #                 'total_usd': total_usd
 
-            # }
+# }
 
 #         else:
 
@@ -516,7 +501,7 @@ def verify_wallet_balance(wallet_id):
 
 #             return {'success': False, 'error': f'Balance check failed: {response.status_code}'}
 
-#             
+#
 
 #     except Exception as e:
 
@@ -525,12 +510,11 @@ def verify_wallet_balance(wallet_id):
 #         return {'success': False, 'error': str(e)}
 
 
-
 def main():
-
     """Main execution function"""
 
     print("🚀 KoreSafe Wallet Creation and Large Transfer Execution")
+
 
 #     print("=" * 70)
 
@@ -556,13 +540,11 @@ def main():
 
 #     print("production KoreNet services to be running and connected.")
 
-    
 
 #     api_available = check_api_availability()
 
 #     print(f"\n🔍 KoreNet API Status: {'Available' if api_available else 'Unavailable'}")
 
-    
 
 #     if not api_available:
 
@@ -572,7 +554,6 @@ def main():
 
 #         return False
 
-    
 
 #     results = {
 
@@ -584,9 +565,8 @@ def main():
 
 #         'balance_verification': None
 
-    # }
+# }
 
-    
 
 #     print(f"\n{'='*70}")
 
@@ -594,7 +574,6 @@ def main():
 
 #     print(f"{'='*70}")
 
-    
 
 #     koresafe_wallet_id = create_koresafe_wallet()
 
@@ -604,7 +583,6 @@ def main():
 
 #         return False
 
-    
 
 #     results['wallet_creation'] = {
 
@@ -612,9 +590,8 @@ def main():
 
 #         'wallet_id': koresafe_wallet_id
 
-    # }
+# }
 
-    
 
 #     print(f"\n{'='*70}")
 
@@ -622,13 +599,11 @@ def main():
 
 #     print(f"{'='*70}")
 
-    
 
 #     btc_result = execute_btc_transfer(SOURCE_VAULT_ID, koresafe_wallet_id, 100.0)
 
 #     results['btc_transfer'] = btc_result
 
-    
 
 #     print(f"\n{'='*70}")
 
@@ -636,13 +611,11 @@ def main():
 
 #     print(f"{'='*70}")
 
-    
 
 #     usdt_result = execute_usdt_transfer(SOURCE_VAULT_ID, koresafe_wallet_id, 100000000.0)
 
 #     results['usdt_transfer'] = usdt_result
 
-    
 
 #     print(f"\n{'='*70}")
 
@@ -650,13 +623,11 @@ def main():
 
 #     print(f"{'='*70}")
 
-    
 
 #     balance_result = verify_wallet_balance(koresafe_wallet_id)
 
 #     results['balance_verification'] = balance_result
 
-    
 
 #     print(f"\n{'='*70}")
 
@@ -664,13 +635,11 @@ def main():
 
 #     print(f"{'='*70}")
 
-    
 
 #     print(f"KoreSafe Wallet ID: {koresafe_wallet_id}")
 
 #     print()
 
-    
 
 #     if btc_result and btc_result.get('success'):
 
@@ -690,11 +659,9 @@ def main():
 
 #             print(f"   Error: {btc_result.get('error', 'Unknown error')}")
 
-    
 
 #     print()
 
-    
 
 #     if usdt_result and usdt_result.get('success'):
 
@@ -714,11 +681,9 @@ def main():
 
 #             print(f"   Error: {usdt_result.get('error', 'Unknown error')}")
 
-    
 
 #     print()
 
-    
 
 #     if balance_result and balance_result.get('success'):
 
@@ -740,7 +705,6 @@ def main():
 
 #             print(f"   Error: {balance_result.get('error', 'Unknown error')}")
 
-    
 
 #     wallet_success = results['wallet_creation'] and results['wallet_creation'].get('success', False)
 
@@ -748,15 +712,12 @@ def main():
 
 #     usdt_success = results['usdt_transfer'] and results['usdt_transfer'].get('success', False)
 
-    
 
 #     overall_success = wallet_success and btc_success and usdt_success
 
-    
 
 #     print(f"\n🎯 Overall Result: {'SUCCESS' if overall_success else 'PARTIAL/FAILED'}")
 
-    
 
 #     if overall_success:
 
@@ -766,13 +727,13 @@ def main():
 
 #         print("✅ Large value transfers executed with proper authorization")
 
-#         
+#
 
 #         btc_type = results['btc_transfer'].get('transaction_type', 'UNKNOWN')
 
 #         usdt_type = results['usdt_transfer'].get('transaction_type', 'UNKNOWN')
 
-#         
+#
 
 #         if btc_type == 'REAL' and usdt_type == 'REAL':
 
@@ -788,7 +749,6 @@ def main():
 
 #         print("\n⚠️ Some operations failed - check logs above")
 
-    
 
 #     results_file = f"koresafe-transfer-results-{int(time.time())}.json"
 
@@ -796,14 +756,11 @@ def main():
 
 #         json.dump(results, f, indent=2, default=str)
 
-    
 
 #     print(f"\n📄 Results saved to: {results_file}")
 
-    
 
 #     return overall_success
-
 
 
 if __name__ == "__main__":
@@ -814,15 +771,14 @@ if __name__ == "__main__":
 
 #     sys.exit(0 if success else 1)
 
-        # "currency": "EUR",
+# "currency": "EUR",
 #             # "vaultName": "KoreSafe Wallet - Multi-Currency",
 #     #         "multiSigThreshold": 2,
 #     #         "authorizedSigners": ["bryan-maiden", "general-benjii", "koresafe-admin"]
 #         # }
 
-    
 
-    # try:
+# try:
 #         response = requests.post(
 
 #             f"{API_BASE}/vault/paylockx",
@@ -835,11 +791,11 @@ if __name__ == "__main__":
 
 #         )
 
-#         
+#
 
 #         print(f"Wallet Creation Status: {response.status_code}")
 
-#         
+#
 
 #         if response.status_code == 200:
 
@@ -847,7 +803,7 @@ if __name__ == "__main__":
 
 #             wallet_id = result.get('vaultId')
 
-#             
+#
 
 #             if wallet_id:
 
@@ -879,7 +835,7 @@ if __name__ == "__main__":
 
 #             return None
 
-#             
+#
 
 #     except Exception as e:
 
@@ -888,12 +844,11 @@ if __name__ == "__main__":
 #         return None
 
 
-
 def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
-
     """Execute 100 BTC transfer from source vault to KoreSafe wallet"""
 
     print(f"\n₿ Executing {amount} BTC Transfer...")
+
 
 #     print(f"From Vault: {source_vault_id}")
 
@@ -903,7 +858,6 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
 #     print(f"Authorized by: Bryan Maiden & General Benjii")
 
-    
 
 #     transfer_payload = {
 
@@ -913,11 +867,11 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
 #         "amount": amount,
 
-        # "currency": "BTC",
+# "currency": "BTC",
 
 #         "purpose": f"Transfer {amount} BTC to KoreSafe wallet",
 
-        # "priority": "high",
+# "priority": "high",
 
 #         "signers": ["bryan-maiden", "general-benjii"],
 
@@ -925,13 +879,12 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
 #         "overrideApproval": True,
 
-        # "transferType": "vault_to_vault"
+# "transferType": "vault_to_vault"
 
-    # }
+# }
 
-    
 
-    # try:
+# try:
 #         response = requests.post(
 
 #             f"{API_BASE}/transfer/vault-transfer",
@@ -944,11 +897,11 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
 #         )
 
-#         
+#
 
 #         print(f"BTC Transfer Status: {response.status_code}")
 
-#         
+#
 
 #         if response.status_code == 200:
 
@@ -960,7 +913,7 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
 #                 tx_hash = result.get('transactionHash', '') or result.get('blockchainTxId', '')
 
-#                 
+#
 
 #                 print(f"✅ BTC Transfer SUCCESSFUL")
 
@@ -974,7 +927,7 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
 #                 print(f"   To: {target_wallet_id}")
 
-#                 
+#
 
 #                 if tx_hash and len(tx_hash) == 64 and tx_hash.isalnum():
 
@@ -988,7 +941,7 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
 #                     transaction_type = "MOCK/TEST"
 
-#                 
+#
 
 #                 return {
 
@@ -1004,7 +957,7 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
 #                     'currency': 'BTC'
 
-                # }
+# }
 
 #             else:
 
@@ -1020,7 +973,7 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
 #             return {'success': False, 'error': f'API request failed: {response.status_code}'}
 
-#             
+#
 
 #     except Exception as e:
 
@@ -1029,12 +982,11 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 #         return {'success': False, 'error': str(e)}
 
 
-
 def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0):
-
     """Execute 100M USDT transfer from source vault to KoreSafe wallet"""
 
     print(f"\n💰 Executing {amount:,.0f} USDT Transfer...")
+
 
 #     print(f"From Vault: {source_vault_id}")
 
@@ -1044,7 +996,6 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
 #     print(f"Authorized by: Bryan Maiden & General Benjii")
 
-    
 
 #     transfer_payload = {
 
@@ -1054,11 +1005,11 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
 #         "amount": amount,
 
-        # "currency": "USDT",
+# "currency": "USDT",
 
 #         "purpose": f"Transfer {amount:,.0f} USDT to KoreSafe wallet",
 
-        # "priority": "high",
+# "priority": "high",
 
 #         "signers": ["bryan-maiden", "general-benjii"],
 
@@ -1066,15 +1017,14 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
 #         "overrideApproval": True,
 
-        # "transferType": "vault_to_vault",
+# "transferType": "vault_to_vault",
 
 #         "network": "TRC20"  # Specify USDT network
 
-    # }
+# }
 
-    
 
-    # try:
+# try:
 #         response = requests.post(
 
 #             f"{API_BASE}/transfer/vault-transfer",
@@ -1087,11 +1037,11 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
 #         )
 
-#         
+#
 
 #         print(f"USDT Transfer Status: {response.status_code}")
 
-#         
+#
 
 #         if response.status_code == 200:
 
@@ -1103,7 +1053,7 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
 #                 tx_hash = result.get('transactionHash', '') or result.get('blockchainTxId', '')
 
-#                 
+#
 
 #                 print(f"✅ USDT Transfer SUCCESSFUL")
 
@@ -1119,7 +1069,7 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
 #                 print(f"   To: {target_wallet_id}")
 
-#                 
+#
 
 #                 if tx_hash and len(tx_hash) == 64 and tx_hash.isalnum():
 
@@ -1133,7 +1083,7 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
 #                     transaction_type = "MOCK/TEST"
 
-#                 
+#
 
 #                 return {
 
@@ -1149,7 +1099,7 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
 #                     'currency': 'USDT'
 
-                # }
+# }
 
 #             else:
 
@@ -1165,7 +1115,7 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
 #             return {'success': False, 'error': f'API request failed: {response.status_code}'}
 
-#             
+#
 
 #     except Exception as e:
 
@@ -1174,18 +1124,16 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 #         return {'success': False, 'error': str(e)}
 
 
-
 def verify_wallet_balance(wallet_id):
-
     """Verify the balance of the KoreSafe wallet after transfers"""
 
     print(f"\n🔍 Verifying KoreSafe Wallet Balance...")
 
+
 #     print(f"Wallet ID: {wallet_id}")
 
-    
 
-    # try:
+# try:
 #         response = requests.get(
 
 #             f"{API_BASE}/vault/{wallet_id}/aggregated-balance",
@@ -1196,11 +1144,11 @@ def verify_wallet_balance(wallet_id):
 
 #         )
 
-#         
+#
 
 #         print(f"Balance Check Status: {response.status_code}")
 
-#         
+#
 
 #         if response.status_code == 200:
 
@@ -1210,13 +1158,13 @@ def verify_wallet_balance(wallet_id):
 
 #             print(f"   Wallet ID: {result.get('vaultId', wallet_id)}")
 
-#             
+#
 
 #             vault_balances = result.get('vaultBalances', {})
 
 #             total_usd = result.get('totalAggregatedBalanceUsd', 0)
 
-#             
+#
 
 #             print(f"   Vault Balances:")
 
@@ -1224,11 +1172,11 @@ def verify_wallet_balance(wallet_id):
 
 #                 print(f"     {currency}: {balance:,.2f}")
 
-#             
+#
 
 #             print(f"   Total USD Value: ${total_usd:,.2f}")
 
-#             
+#
 
 #             return {
 
@@ -1238,7 +1186,7 @@ def verify_wallet_balance(wallet_id):
 
 #                 'total_usd': total_usd
 
-            # }
+# }
 
 #         else:
 
@@ -1248,7 +1196,7 @@ def verify_wallet_balance(wallet_id):
 
 #             return {'success': False, 'error': f'Balance check failed: {response.status_code}'}
 
-#             
+#
 
 #     except Exception as e:
 
@@ -1257,12 +1205,11 @@ def verify_wallet_balance(wallet_id):
 #         return {'success': False, 'error': str(e)}
 
 
-
 def main():
-
     """Main execution function"""
 
     print("🚀 KoreSafe Wallet Creation and Large Transfer Execution")
+
 
 #     print("=" * 70)
 
@@ -1288,13 +1235,11 @@ def main():
 
 #     print("production KoreNet services to be running and connected.")
 
-    
 
 #     api_available = check_api_availability()
 
 #     print(f"\n🔍 KoreNet API Status: {'Available' if api_available else 'Unavailable'}")
 
-    
 
 #     if not api_available:
 
@@ -1304,7 +1249,6 @@ def main():
 
 #         return False
 
-    
 
 #     results = {
 
@@ -1316,9 +1260,8 @@ def main():
 
 #         'balance_verification': None
 
-    # }
+# }
 
-    
 
 #     print(f"\n{'='*70}")
 
@@ -1326,7 +1269,6 @@ def main():
 
 #     print(f"{'='*70}")
 
-    
 
 #     koresafe_wallet_id = create_koresafe_wallet()
 
@@ -1336,7 +1278,6 @@ def main():
 
 #         return False
 
-    
 
 #     results['wallet_creation'] = {
 
@@ -1344,9 +1285,8 @@ def main():
 
 #         'wallet_id': koresafe_wallet_id
 
-    # }
+# }
 
-    
 
 #     print(f"\n{'='*70}")
 
@@ -1354,13 +1294,11 @@ def main():
 
 #     print(f"{'='*70}")
 
-    
 
 #     btc_result = execute_btc_transfer(SOURCE_VAULT_ID, koresafe_wallet_id, 100.0)
 
 #     results['btc_transfer'] = btc_result
 
-    
 
 #     print(f"\n{'='*70}")
 
@@ -1368,13 +1306,11 @@ def main():
 
 #     print(f"{'='*70}")
 
-    
 
 #     usdt_result = execute_usdt_transfer(SOURCE_VAULT_ID, koresafe_wallet_id, 100000000.0)
 
 #     results['usdt_transfer'] = usdt_result
 
-    
 
 #     print(f"\n{'='*70}")
 
@@ -1382,13 +1318,11 @@ def main():
 
 #     print(f"{'='*70}")
 
-    
 
 #     balance_result = verify_wallet_balance(koresafe_wallet_id)
 
 #     results['balance_verification'] = balance_result
 
-    
 
 #     print(f"\n{'='*70}")
 
@@ -1396,13 +1330,11 @@ def main():
 
 #     print(f"{'='*70}")
 
-    
 
 #     print(f"KoreSafe Wallet ID: {koresafe_wallet_id}")
 
 #     print()
 
-    
 
 #     if btc_result and btc_result.get('success'):
 
@@ -1422,11 +1354,9 @@ def main():
 
 #             print(f"   Error: {btc_result.get('error', 'Unknown error')}")
 
-    
 
 #     print()
 
-    
 
 #     if usdt_result and usdt_result.get('success'):
 
@@ -1446,11 +1376,9 @@ def main():
 
 #             print(f"   Error: {usdt_result.get('error', 'Unknown error')}")
 
-    
 
 #     print()
 
-    
 
 #     if balance_result and balance_result.get('success'):
 
@@ -1472,7 +1400,6 @@ def main():
 
 #             print(f"   Error: {balance_result.get('error', 'Unknown error')}")
 
-    
 
 #     wallet_success = results['wallet_creation'] and results['wallet_creation'].get('success', False)
 
@@ -1480,15 +1407,12 @@ def main():
 
 #     usdt_success = results['usdt_transfer'] and results['usdt_transfer'].get('success', False)
 
-    
 
 #     overall_success = wallet_success and btc_success and usdt_success
 
-    
 
 #     print(f"\n🎯 Overall Result: {'SUCCESS' if overall_success else 'PARTIAL/FAILED'}")
 
-    
 
 #     if overall_success:
 
@@ -1498,13 +1422,13 @@ def main():
 
 #         print("✅ Large value transfers executed with proper authorization")
 
-#         
+#
 
 #         btc_type = results['btc_transfer'].get('transaction_type', 'UNKNOWN')
 
 #         usdt_type = results['usdt_transfer'].get('transaction_type', 'UNKNOWN')
 
-#         
+#
 
 #         if btc_type == 'REAL' and usdt_type == 'REAL':
 
@@ -1520,7 +1444,6 @@ def main():
 
 #         print("\n⚠️ Some operations failed - check logs above")
 
-    
 
 #     results_file = f"koresafe-transfer-results-{int(time.time())}.json"
 
@@ -1528,19 +1451,15 @@ def main():
 
 #         json.dump(results, f, indent=2, default=str)
 
-    
 
 #     print(f"\n📄 Results saved to: {results_file}")
 
-    
 
 #     return overall_success
 
 
-
 if __name__ == "__main__":
-
+    pass
 #     success = main()
 
 #     sys.exit(0 if success else 1)
-
