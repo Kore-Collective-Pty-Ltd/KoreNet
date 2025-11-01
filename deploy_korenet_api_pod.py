@@ -67,27 +67,27 @@ def deploy_korenet_api():
 # kind: Deployment
 # metadata:
 
-  name: korenet-api-server-side
+  # name: korenet-api-server-side
 
-  namespace: default
+  # namespace: default
 
-  labels:
+  # labels:
 
 #     app: korenet-api
 
 #     version: "4.5.2"
 
-spec:
+# spec:
 
-  replicas: 1
+  # replicas: 1
 
-  selector:
+  # selector:
 
 #     matchLabels:
 
 #       app: korenet-api
 
-  template:
+  # template:
 
 #     metadata:
 
@@ -169,7 +169,7 @@ spec:
 
 #           periodSeconds: 30
 
-"""
+# """
 
     
 
