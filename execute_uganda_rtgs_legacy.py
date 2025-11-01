@@ -42,11 +42,11 @@ KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 def execute_uganda_rtgs_legacy():
 
-    """Execute 500K USD RTGS transfer using legacy crypto-transfer endpoint"""
+    # """Execute 500K USD RTGS transfer using legacy crypto-transfer endpoint"""
 
     
 
-    print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA (LEGACY ENDPOINT)")
+    # print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA (LEGACY ENDPOINT)")
 
 #     print("=" * 75)
 
@@ -232,11 +232,11 @@ def execute_uganda_rtgs_legacy():
 
 def generate_transfer_confirmation(result, request):
 
-    """Generate transfer confirmation document"""
+    # """Generate transfer confirmation document"""
 
     
 
-    confirmation = {
+    # confirmation = {
 
 #         "transfer_confirmation": {
 
@@ -430,11 +430,11 @@ KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 def execute_uganda_rtgs_legacy():
 
-    """Execute 500K USD RTGS transfer using legacy crypto-transfer endpoint"""
+    # """Execute 500K USD RTGS transfer using legacy crypto-transfer endpoint"""
 
     
 
-    print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA (LEGACY ENDPOINT)")
+    # print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA (LEGACY ENDPOINT)")
 
 #     print("=" * 75)
 
@@ -620,11 +620,11 @@ def execute_uganda_rtgs_legacy():
 
 def generate_transfer_confirmation(result, request):
 
-    """Generate transfer confirmation document"""
+    # """Generate transfer confirmation document"""
 
     
 
-    confirmation = {
+    # confirmation = {
 
 #         "transfer_confirmation": {
 

@@ -28,7 +28,7 @@ KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 if os.getenv("ENVIRONMENT") == "development":
 
-        pass
+        # pass
 #     KORENET_API_BASE = "http://localhost:8081/api"
 
 PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
@@ -117,9 +117,9 @@ KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 def test_api_connectivity():
 
-    """Test API connectivity"""
+    # """Test API connectivity"""
 
-    try:
+    # try:
 
 #         print("Testing API connectivity...")
 
@@ -147,9 +147,9 @@ def test_api_connectivity():
 
 def execute_8500k_usd_settlement():
 
-    """Execute $8.5M USD settlement to Bank of America via PACS webhook"""
+    # """Execute $8.5M USD settlement to Bank of America via PACS webhook"""
 
-    print("🚨 EXECUTING REAL $8.5M USD SETTLEMENT TO BANK OF AMERICA 🚨")
+    # print("🚨 EXECUTING REAL $8.5M USD SETTLEMENT TO BANK OF AMERICA 🚨")
 
 #     print(f"From: {SETTLEMENT_DATA['debtorBIC']} ({DEBTOR_INFO['name']})")
 
@@ -473,9 +473,9 @@ KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 def test_api_connectivity():
 
-    """Test API connectivity"""
+    # """Test API connectivity"""
 
-    try:
+    # try:
 
 #         print("Testing API connectivity...")
 
@@ -503,9 +503,9 @@ def test_api_connectivity():
 
 def execute_8500k_usd_settlement():
 
-    """Execute $8.5M USD settlement to Bank of America via PACS webhook"""
+    # """Execute $8.5M USD settlement to Bank of America via PACS webhook"""
 
-    print("🚨 EXECUTING REAL $8.5M USD SETTLEMENT TO BANK OF AMERICA 🚨")
+    # print("🚨 EXECUTING REAL $8.5M USD SETTLEMENT TO BANK OF AMERICA 🚨")
 
 #     print(f"From: {SETTLEMENT_DATA['debtorBIC']} ({DEBTOR_INFO['name']})")
 

@@ -112,12 +112,12 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
         # self.lick_signature = self.generate_lick_signature()
     
 #     def canonicalize_json(self, json_str: str) -> str:
-        """Canonicalize JSON to match server-side LickHmac.Canonicalize()"""
+        # """Canonicalize JSON to match server-side LickHmac.Canonicalize()"""
 #         obj = json.loads(json_str)
 #         return json.dumps(obj, separators=(',', ':'), ensure_ascii=False)
     
 #     def setup_pdf_styles(self):
-        """Setup PDF styles for documents"""
+        # """Setup PDF styles for documents"""
 #         styles = getSampleStyleSheet()
 #         
 #         styles.add(ParagraphStyle(
@@ -151,7 +151,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 #         return styles
     
 #     def execute_e2e_settlement_workflow(self):
-        """Execute 9-step entry-to-entry settlement workflow"""
+        # """Execute 9-step entry-to-entry settlement workflow"""
 #         logger.info(f"\n{'=' * 80}")
 #         logger.info(f"EXECUTING E2E SETTLEMENT WORKFLOW - {self.amount_label} USD")
 #         logger.info(f"{'=' * 80}")
@@ -175,7 +175,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 #         logger.info(f"\n✅ Entry-to-entry settlement workflow completed for {self.amount_label} USD\n")
     
 #     def execute_release_workflow(self):
-        """Execute complete release workflow"""
+        # """Execute complete release workflow"""
 #         logger.info(f"EXECUTING RELEASE WORKFLOW - {self.amount_label} USD")
 #         logger.info(f"{'=' * 80}")
 #         
@@ -195,7 +195,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 #         logger.info(f"\n✅ Release workflow completed for {self.amount_label} USD\n")
     
 #     def execute_kip_resync(self):
-        """Execute KIP resync workflow"""
+        # """Execute KIP resync workflow"""
 #         logger.info(f"EXECUTING KIP RESYNC - {self.amount_label} USD")
 #         logger.info(f"{'=' * 80}")
 #         
@@ -206,7 +206,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 #         
 #         logger.info(f"\n✅ KIP resync workflow completed for {self.amount_label} USD\n")
 #     def execute_ledger_merge_reconciliation(self):
-        """Execute ledger merge with account reconciliation"""
+        # """Execute ledger merge with account reconciliation"""
 #         logger.info(f"={'=' * 80}")
 #         logger.info(f"LEDGER MERGE RECONCILIATION - {self.amount_label} USD")
 #         logger.info(f"={'=' * 80}")
@@ -220,7 +220,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 #         logger.info(f"\n✅ Ledger merge reconciliation completed for {self.amount_label} USD\n")
     
 #     def execute_system_sync_initialize(self):
-        """Execute comprehensive system sync and initialization"""
+        # """Execute comprehensive system sync and initialization"""
 #         logger.info(f"={'=' * 80}")
 #         logger.info(f"COMPREHENSIVE SYSTEM SYNC - {self.amount_label} USD")
 #         logger.info(f"={'=' * 80}")
@@ -245,7 +245,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 #         logger.info(f"\n✅ System sync completed for {self.amount_label} USD\n")
     
 #     def execute_bank_reregistration(self):
-        """Execute bank account reregistration"""
+        # """Execute bank account reregistration"""
 #         logger.info(f"={'=' * 80}")
 #         logger.info(f"BANK ACCOUNT REREGISTRATION - {self.amount_label} USD")
 #         logger.info(f"={'=' * 80}")
@@ -261,7 +261,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 #         logger.info(f"\n✅ Bank reregistration completed for {self.amount_label} USD\n")
     
 #     def execute_dual_workflow_posting(self):
-        """Execute dual workflow posting with dual LICK signatures"""
+        # """Execute dual workflow posting with dual LICK signatures"""
 #         logger.info(f"={'=' * 80}")
 #         logger.info(f"DUAL WORKFLOW POSTING - {self.amount_label} USD")
 #         logger.info(f"={'=' * 80}")

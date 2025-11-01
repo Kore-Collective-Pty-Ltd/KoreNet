@@ -32,9 +32,9 @@ JWT_AUDIENCE = "api.korenet.cloud"
 
 def generate_production_jwt_token() -> str:
 
-    """Generate production JWT token"""
+    # """Generate production JWT token"""
 
-    key_bytes = hashlib.sha256(JWT_SECRET.encode('utf-8')).digest()
+    # key_bytes = hashlib.sha256(JWT_SECRET.encode('utf-8')).digest()
 
     
 
@@ -66,9 +66,9 @@ def generate_production_jwt_token() -> str:
 
 def execute_27btc_okx_transfer():
 
-    """Execute the actual 27 BTC transfer to OKX exchange account"""
+    # """Execute the actual 27 BTC transfer to OKX exchange account"""
 
-    print("🎯 EXECUTING 27 BTC TRANSFER TO OKX EXCHANGE ACCOUNT")
+    # print("🎯 EXECUTING 27 BTC TRANSFER TO OKX EXCHANGE ACCOUNT")
 
 #     print("=" * 70)
 
@@ -232,7 +232,7 @@ def execute_27btc_okx_transfer():
 
 def main():
 
-    print("🎯 FINAL 27 BTC TRANSFER TO OKX EXCHANGE ACCOUNT")
+    # print("🎯 FINAL 27 BTC TRANSFER TO OKX EXCHANGE ACCOUNT")
 
 #     print("=" * 70)
 
@@ -331,9 +331,9 @@ JWT_AUDIENCE = "api.korenet.cloud"
 
 def generate_production_jwt_token() -> str:
 
-    """Generate production JWT token"""
+    # """Generate production JWT token"""
 
-    key_bytes = hashlib.sha256(JWT_SECRET.encode('utf-8')).digest() if JWT_SECRET else hashlib.sha256(b"").digest()
+    # key_bytes = hashlib.sha256(JWT_SECRET.encode('utf-8')).digest() if JWT_SECRET else hashlib.sha256(b"").digest()
 
     
 
@@ -365,9 +365,9 @@ def generate_production_jwt_token() -> str:
 
 def execute_27btc_okx_transfer():
 
-    """Execute the actual 27 BTC transfer to OKX exchange account"""
+    # """Execute the actual 27 BTC transfer to OKX exchange account"""
 
-    print("🎯 EXECUTING 27 BTC TRANSFER TO OKX EXCHANGE ACCOUNT")
+    # print("🎯 EXECUTING 27 BTC TRANSFER TO OKX EXCHANGE ACCOUNT")
 
 #     print("=" * 70)
 
@@ -537,7 +537,7 @@ def execute_27btc_okx_transfer():
 
 def main():
 
-    print("🎯 FINAL 27 BTC TRANSFER TO OKX EXCHANGE ACCOUNT")
+    # print("🎯 FINAL 27 BTC TRANSFER TO OKX EXCHANGE ACCOUNT")
 
 #     print("=" * 70)
 
