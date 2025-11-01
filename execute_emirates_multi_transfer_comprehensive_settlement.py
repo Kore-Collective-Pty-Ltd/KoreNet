@@ -30,7 +30,7 @@ logging.basicConfig(
         logging.StreamHandler()
     # ]
 # )
-logger = logging.getLogger(__name__)
+# logger = logging.getLogger(__name__)
 
 class EmiratesMultiTransferSettlement:
     def __init__(self):

@@ -30,7 +30,7 @@ JWT_AUDIENCE = "api.korenet.cloud"
 
 
 
-def generate_production_jwt_token() -> str:
+# def generate_production_jwt_token() -> str:
     pass
     # """Generate production JWT token"""
 
@@ -331,7 +331,7 @@ if __name__ == "__main__":
 
 
 
-def generate_production_jwt_token() -> str:
+# def generate_production_jwt_token() -> str:
 
     # """Generate production JWT token"""
 

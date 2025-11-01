@@ -399,7 +399,7 @@ def check_production_services():
 
 
 
-def check_dotnet_processes():
+# def check_dotnet_processes():
 
     # """Check for running .NET processes"""
 
@@ -989,7 +989,7 @@ def check_production_services():
 
 
 
-def check_dotnet_processes():
+# def check_dotnet_processes():
 
     # """Check for running .NET processes"""
 
