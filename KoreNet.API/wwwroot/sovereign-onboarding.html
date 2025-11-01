@@ -37,8 +37,12 @@
         .progress-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; margin: 20px 0; overflow: hidden; }
         .progress-fill { height: 100%; background: linear-gradient(90deg, #00d4ff 0%, #00ff88 100%); transition: width 0.3s; }
     </style>
+    <link rel="stylesheet" href="/css/kore-unified.css">
 </head>
 <body>
+    <!-- Chat Widget Container -->
+    <div id="kore-chat"></div>
+    
     <div class="container">
         <div class="header">
             <h1>🌍 Sovereign Entity Onboarding</h1>
@@ -369,6 +373,19 @@
             // In production, this would send to the API
             console.log('Application submitted:', applicationData);
         }
+    </script>
+    
+    <!-- KoreUnified SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@7.0.0/dist/browser/signalr.min.js"></script>
+    <script src="/js/KoreUnified.js"></script>
+    <script>
+        // Initialize KoreUnified with chat for sovereign onboarding
+        window.KoreUnifiedConfig = {
+            pageId: 'sovereign-onboarding',
+            personas: ['Benjii', 'KoreHQ.Advisor', 'Sentinel.Compliance'],
+            theme: 'default',
+            vipMode: true
+        };
     </script>
 </body>
 </html>
