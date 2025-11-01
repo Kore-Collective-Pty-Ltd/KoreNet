@@ -11,61 +11,70 @@ import time
 import datetime
 from typing import Dict, Any, List
 from reportlab.lib.pagesizes import letter, A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    PageBreak,
+)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+
 
 class VaultInfrastructurePDFPackage:
     def __init__(self):
         self.styles = getSampleStyleSheet()
         self.setup_custom_styles()
         self.timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        
+
         self.load_operation_data()
-        
+
     def setup_custom_styles(self):
         """Setup custom PDF styles"""
         self.title_style = ParagraphStyle(
-            'VaultTitle',
-            parent=self.styles['Heading1'],
+            "VaultTitle",
+            parent=self.styles["Heading1"],
             fontSize=20,
             spaceAfter=30,
             alignment=TA_CENTER,
-            textColor=colors.darkblue
+            textColor=colors.darkblue,
         )
-        
+
         self.header_style = ParagraphStyle(
-            'VaultHeader',
-            parent=self.styles['Heading2'],
+            "VaultHeader",
+            parent=self.styles["Heading2"],
             fontSize=14,
             spaceAfter=12,
-            textColor=colors.darkblue
+            textColor=colors.darkblue,
         )
-        
+
         self.normal_style = ParagraphStyle(
-            'VaultNormal',
-            parent=self.styles['Normal'],
-            fontSize=10,
-            spaceAfter=6
+            "VaultNormal", parent=self.styles["Normal"], fontSize=10, spaceAfter=6
         )
-        
+
         self.small_style = ParagraphStyle(
-            'VaultSmall',
-            parent=self.styles['Normal'],
+            "VaultSmall",
+            parent=self.styles["Normal"],
             fontSize=8,
             spaceAfter=4,
-            textColor=colors.grey
+            textColor=colors.grey,
         )
-    
+
     def load_operation_data(self):
         """Load vault operation data from JSON file"""
-        json_files = [f for f in os.listdir('.') if f.startswith('vault_infrastructure_operations_') and f.endswith('.json')]
-        
+        json_files = [
+            f
+            for f in os.listdir(".")
+            if f.startswith("vault_infrastructure_operations_") and f.endswith(".json")
+        ]
+
         if json_files:
             latest_file = max(json_files, key=os.path.getctime)
-            with open(latest_file, 'r') as f:
+            with open(latest_file, "r") as f:
                 self.operation_data = json.load(f)
             print(f"📄 Loaded operation data from: {latest_file}")
         else:
@@ -73,28 +82,30 @@ class VaultInfrastructurePDFPackage:
                 "vault_details": {
                     "vault_id": "STDB-INST-DEMO",
                     "bank_integration": "Standard Bank",
-                    "vault_type": "institutional_sovereign"
+                    "vault_type": "institutional_sovereign",
                 },
                 "account_pairings": {
                     "capitec_account": {
                         "account_holder": "Ms G Modimoeng",
                         "account_number": "1886609541",
-                        "swift_code": "CABLZAJJ"
+                        "swift_code": "CABLZAJJ",
                     }
                 },
                 "card_operations": {
                     "card_id": "STDB-CARD-DEMO",
                     "card_type": "visa_gold",
-                    "cardholder": "G MODIMOENG"
-                }
+                    "cardholder": "G MODIMOENG",
+                },
             }
-    
-    def create_swift_mt103_section(self, operation_type: str, amount: str, reference: str) -> List:
+
+    def create_swift_mt103_section(
+        self, operation_type: str, amount: str, reference: str
+    ) -> List:
         """Create SWIFT MT103 section"""
         elements = []
-        
+
         elements.append(Paragraph("SWIFT MT103 Confirmation", self.header_style))
-        
+
         mt103_text = f"""
         :20:{reference}
         :32A:{datetime.datetime.now().strftime('%y%m%d')}{amount}
@@ -109,56 +120,78 @@ class VaultInfrastructurePDFPackage:
             KoreID: {reference}/VAULT-{self.timestamp}
         :71A:OUR
         """
-        
-        elements.append(Paragraph(f"<font name='Courier'>{mt103_text}</font>", self.normal_style))
+
+        elements.append(
+            Paragraph(f"<font name='Courier'>{mt103_text}</font>", self.normal_style)
+        )
         elements.append(Spacer(1, 12))
-        
+
         return elements
-    
+
     def create_compliance_section(self) -> List:
         """Create compliance and authorization section"""
         elements = []
-        
+
         elements.append(Paragraph("Compliance & Authorization", self.header_style))
-        
+
         compliance_data = [
-            ['Compliance Item', 'Status', 'Verification'],
-            ['Multi-Signature Authorization', '✅ PASSED', 'General Benjii & BW Maiden'],
-            ['AML Screening', '✅ COMPLIANT', 'Enhanced Due Diligence'],
-            ['Regulatory Compliance', '✅ ACTIVE', 'SARB & Banking Authorities'],
-            ['Risk Assessment', '✅ LOW RISK', 'Institutional Grade'],
-            ['Audit Trail', '✅ COMPLETE', 'Blockchain Immutable'],
-            ['Lloyd\'s Insurance', '✅ COVERED', 'Full Coverage Active']
+            ["Compliance Item", "Status", "Verification"],
+            [
+                "Multi-Signature Authorization",
+                "✅ PASSED",
+                "General Benjii & BW Maiden",
+            ],
+            ["AML Screening", "✅ COMPLIANT", "Enhanced Due Diligence"],
+            ["Regulatory Compliance", "✅ ACTIVE", "SARB & Banking Authorities"],
+            ["Risk Assessment", "✅ LOW RISK", "Institutional Grade"],
+            ["Audit Trail", "✅ COMPLETE", "Blockchain Immutable"],
+            ["Lloyd's Insurance", "✅ COVERED", "Full Coverage Active"],
         ]
-        
-        compliance_table = Table(compliance_data, colWidths=[2.5*inch, 1*inch, 2*inch])
-        compliance_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.lightgrey]),
-        ]))
-        
+
+        compliance_table = Table(
+            compliance_data, colWidths=[2.5 * inch, 1 * inch, 2 * inch]
+        )
+        compliance_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.lightgrey],
+                    ),
+                ]
+            )
+        )
+
         elements.append(compliance_table)
         elements.append(Spacer(1, 12))
-        
+
         return elements
-    
+
     def generate_vault_creation_pdf(self) -> str:
         """Generate PDF for vault creation operation"""
         filename = f"01_Vault_Creation_Proof_{self.timestamp}.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
+
         elements.append(Paragraph("KORENET VAULT INFRASTRUCTURE", self.title_style))
         elements.append(Paragraph("Proof of Vault Creation", self.header_style))
-        elements.append(Paragraph(f"Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}", self.normal_style))
+        elements.append(
+            Paragraph(
+                f"Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                self.normal_style,
+            )
+        )
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("Vault Creation Details", self.header_style))
         vault_details = f"""
         Vault ID: {self.operation_data['vault_details']['vault_id']}
@@ -170,28 +203,44 @@ class VaultInfrastructurePDFPackage:
         """
         elements.append(Paragraph(vault_details, self.normal_style))
         elements.append(Spacer(1, 12))
-        
-        elements.extend(self.create_swift_mt103_section("Vault Creation", "ZAR1000000000.00", "VAULT-CREATE"))
+
+        elements.extend(
+            self.create_swift_mt103_section(
+                "Vault Creation", "ZAR1000000000.00", "VAULT-CREATE"
+            )
+        )
         elements.extend(self.create_compliance_section())
-        
+
         elements.append(Spacer(1, 20))
-        elements.append(Paragraph("This document certifies the successful creation of a 1 billion ZAR institutional vault with Standard Bank integration.", self.small_style))
-        
+        elements.append(
+            Paragraph(
+                "This document certifies the successful creation of a 1 billion ZAR institutional vault with Standard Bank integration.",
+                self.small_style,
+            )
+        )
+
         doc.build(elements)
         return filename
-    
+
     def generate_account_pairing_pdf(self) -> str:
         """Generate PDF for Capitec account pairing"""
         filename = f"02_Capitec_Account_Pairing_Proof_{self.timestamp}.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
+
         elements.append(Paragraph("KORENET VAULT INFRASTRUCTURE", self.title_style))
-        elements.append(Paragraph("Proof of Capitec Account Pairing", self.header_style))
-        elements.append(Paragraph(f"Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}", self.normal_style))
+        elements.append(
+            Paragraph("Proof of Capitec Account Pairing", self.header_style)
+        )
+        elements.append(
+            Paragraph(
+                f"Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                self.normal_style,
+            )
+        )
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("Account Pairing Details", self.header_style))
         pairing_details = f"""
         Account Holder: {self.operation_data['account_pairings']['capitec_account']['account_holder']}
@@ -203,25 +252,34 @@ class VaultInfrastructurePDFPackage:
         """
         elements.append(Paragraph(pairing_details, self.normal_style))
         elements.append(Spacer(1, 12))
-        
-        elements.extend(self.create_swift_mt103_section("Account Pairing", "ZAR0.00", "ACCT-PAIR"))
+
+        elements.extend(
+            self.create_swift_mt103_section("Account Pairing", "ZAR0.00", "ACCT-PAIR")
+        )
         elements.extend(self.create_compliance_section())
-        
+
         doc.build(elements)
         return filename
-    
+
     def generate_card_pairing_pdf(self) -> str:
         """Generate PDF for Standard Bank card pairing"""
         filename = f"03_Standard_Bank_Card_Pairing_Proof_{self.timestamp}.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
+
         elements.append(Paragraph("KORENET VAULT INFRASTRUCTURE", self.title_style))
-        elements.append(Paragraph("Proof of Standard Bank Card Pairing", self.header_style))
-        elements.append(Paragraph(f"Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}", self.normal_style))
+        elements.append(
+            Paragraph("Proof of Standard Bank Card Pairing", self.header_style)
+        )
+        elements.append(
+            Paragraph(
+                f"Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                self.normal_style,
+            )
+        )
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("Card Pairing Details", self.header_style))
         card_details = f"""
         Card ID: {self.operation_data['card_operations']['card_id']}
@@ -233,25 +291,32 @@ class VaultInfrastructurePDFPackage:
         """
         elements.append(Paragraph(card_details, self.normal_style))
         elements.append(Spacer(1, 12))
-        
-        elements.extend(self.create_swift_mt103_section("Card Pairing", "ZAR0.00", "CARD-PAIR"))
+
+        elements.extend(
+            self.create_swift_mt103_section("Card Pairing", "ZAR0.00", "CARD-PAIR")
+        )
         elements.extend(self.create_compliance_section())
-        
+
         doc.build(elements)
         return filename
-    
+
     def generate_drawdown_pdf(self) -> str:
         """Generate PDF for T+0 drawdown operation"""
         filename = f"04_T0_Drawdown_Proof_{self.timestamp}.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
+
         elements.append(Paragraph("KORENET VAULT INFRASTRUCTURE", self.title_style))
         elements.append(Paragraph("Proof of T+0 Drawdown Operation", self.header_style))
-        elements.append(Paragraph(f"Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}", self.normal_style))
+        elements.append(
+            Paragraph(
+                f"Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                self.normal_style,
+            )
+        )
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("T+0 Drawdown Details", self.header_style))
         drawdown_details = f"""
         Drawdown Amount: ZAR 100,000.00
@@ -263,25 +328,34 @@ class VaultInfrastructurePDFPackage:
         """
         elements.append(Paragraph(drawdown_details, self.normal_style))
         elements.append(Spacer(1, 12))
-        
-        elements.extend(self.create_swift_mt103_section("T+0 Drawdown", "ZAR100000.00", "T0-DRAWDOWN"))
+
+        elements.extend(
+            self.create_swift_mt103_section(
+                "T+0 Drawdown", "ZAR100000.00", "T0-DRAWDOWN"
+            )
+        )
         elements.extend(self.create_compliance_section())
-        
+
         doc.build(elements)
         return filename
-    
+
     def generate_card_loading_pdf(self) -> str:
         """Generate PDF for card loading operation"""
         filename = f"05_Card_Loading_Proof_{self.timestamp}.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
+
         elements.append(Paragraph("KORENET VAULT INFRASTRUCTURE", self.title_style))
         elements.append(Paragraph("Proof of Card Loading Operation", self.header_style))
-        elements.append(Paragraph(f"Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}", self.normal_style))
+        elements.append(
+            Paragraph(
+                f"Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                self.normal_style,
+            )
+        )
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("Card Loading Details", self.header_style))
         loading_details = f"""
         Loading Amount: ZAR 2,000,000.00
@@ -293,25 +367,34 @@ class VaultInfrastructurePDFPackage:
         """
         elements.append(Paragraph(loading_details, self.normal_style))
         elements.append(Spacer(1, 12))
-        
-        elements.extend(self.create_swift_mt103_section("Card Loading", "ZAR2000000.00", "CARD-LOAD"))
+
+        elements.extend(
+            self.create_swift_mt103_section(
+                "Card Loading", "ZAR2000000.00", "CARD-LOAD"
+            )
+        )
         elements.extend(self.create_compliance_section())
-        
+
         doc.build(elements)
         return filename
-    
+
     def generate_master_summary_pdf(self) -> str:
         """Generate master summary PDF"""
         filename = f"00_Master_Vault_Infrastructure_Summary_{self.timestamp}.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
+
         elements.append(Paragraph("KORENET VAULT INFRASTRUCTURE", self.title_style))
         elements.append(Paragraph("Master Summary Documentation", self.title_style))
-        elements.append(Paragraph(f"Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}", self.normal_style))
+        elements.append(
+            Paragraph(
+                f"Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                self.normal_style,
+            )
+        )
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("Executive Summary", self.header_style))
         summary_text = """
         This comprehensive documentation package covers the complete Standard Bank & Capitec vault infrastructure 
@@ -330,33 +413,44 @@ class VaultInfrastructurePDFPackage:
         """
         elements.append(Paragraph(summary_text, self.normal_style))
         elements.append(Spacer(1, 12))
-        
+
         elements.append(Paragraph("Operations Summary", self.header_style))
         operations_data = [
-            ['Operation', 'Amount', 'Status', 'Reference'],
-            ['Vault Creation', 'ZAR 1,000,000,000.00', '✅ COMPLETED', 'VAULT-CREATE'],
-            ['Account Pairing', 'N/A', '✅ PAIRED', 'ACCT-PAIR'],
-            ['Card Pairing', 'N/A', '✅ PAIRED', 'CARD-PAIR'],
-            ['T+0 Drawdown', 'ZAR 100,000.00', '✅ SETTLED', 'T0-DRAWDOWN'],
-            ['Card Loading', 'ZAR 2,000,000.00', '✅ LOADED', 'CARD-LOAD']
+            ["Operation", "Amount", "Status", "Reference"],
+            ["Vault Creation", "ZAR 1,000,000,000.00", "✅ COMPLETED", "VAULT-CREATE"],
+            ["Account Pairing", "N/A", "✅ PAIRED", "ACCT-PAIR"],
+            ["Card Pairing", "N/A", "✅ PAIRED", "CARD-PAIR"],
+            ["T+0 Drawdown", "ZAR 100,000.00", "✅ SETTLED", "T0-DRAWDOWN"],
+            ["Card Loading", "ZAR 2,000,000.00", "✅ LOADED", "CARD-LOAD"],
         ]
-        
-        operations_table = Table(operations_data, colWidths=[1.5*inch, 1.5*inch, 1*inch, 1.5*inch])
-        operations_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.lightgrey]),
-        ]))
-        
+
+        operations_table = Table(
+            operations_data, colWidths=[1.5 * inch, 1.5 * inch, 1 * inch, 1.5 * inch]
+        )
+        operations_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.lightgrey],
+                    ),
+                ]
+            )
+        )
+
         elements.append(operations_table)
         elements.append(Spacer(1, 12))
-        
+
         elements.extend(self.create_compliance_section())
-        
+
         elements.append(PageBreak())
         elements.append(Paragraph("Document References", self.header_style))
         references_text = """
@@ -385,49 +479,49 @@ class VaultInfrastructurePDFPackage:
         All documents are digitally signed and maintained in KoreNet's secure document repository.
         For verification or additional information, contact: bryan@korenet.cloud
         """
-        
+
         elements.append(Paragraph(references_text, self.normal_style))
-        
+
         doc.build(elements)
         return filename
-    
+
     def generate_complete_pdf_package(self) -> Dict[str, str]:
         """Generate complete PDF package for vault infrastructure"""
         generated_files = {}
-        
+
         print("🔄 Generating Complete Vault Infrastructure PDF Package")
         print("=" * 80)
-        
+
         print("1. Generating vault creation proof PDF...")
         vault_pdf = self.generate_vault_creation_pdf()
-        generated_files['vault_creation'] = vault_pdf
+        generated_files["vault_creation"] = vault_pdf
         print(f"✅ Vault creation PDF: {vault_pdf}")
-        
+
         print("2. Generating Capitec account pairing proof PDF...")
         account_pdf = self.generate_account_pairing_pdf()
-        generated_files['account_pairing'] = account_pdf
+        generated_files["account_pairing"] = account_pdf
         print(f"✅ Account pairing PDF: {account_pdf}")
-        
+
         print("3. Generating Standard Bank card pairing proof PDF...")
         card_pdf = self.generate_card_pairing_pdf()
-        generated_files['card_pairing'] = card_pdf
+        generated_files["card_pairing"] = card_pdf
         print(f"✅ Card pairing PDF: {card_pdf}")
-        
+
         print("4. Generating T+0 drawdown proof PDF...")
         drawdown_pdf = self.generate_drawdown_pdf()
-        generated_files['drawdown'] = drawdown_pdf
+        generated_files["drawdown"] = drawdown_pdf
         print(f"✅ Drawdown PDF: {drawdown_pdf}")
-        
+
         print("5. Generating card loading proof PDF...")
         loading_pdf = self.generate_card_loading_pdf()
-        generated_files['card_loading'] = loading_pdf
+        generated_files["card_loading"] = loading_pdf
         print(f"✅ Card loading PDF: {loading_pdf}")
-        
+
         print("6. Generating master summary PDF...")
         master_pdf = self.generate_master_summary_pdf()
-        generated_files['master_summary'] = master_pdf
+        generated_files["master_summary"] = master_pdf
         print(f"✅ Master summary PDF: {master_pdf}")
-        
+
         print("=" * 80)
         print("📊 COMPLETE PDF PACKAGE GENERATED")
         print("=" * 80)
@@ -435,14 +529,15 @@ class VaultInfrastructurePDFPackage:
         for doc_type, filename in generated_files.items():
             print(f"📄 {doc_type.upper()}: {filename}")
         print("=" * 80)
-        
+
         return generated_files
+
 
 def main():
     """Generate complete vault infrastructure PDF package"""
     generator = VaultInfrastructurePDFPackage()
     generated_files = generator.generate_complete_pdf_package()
-    
+
     package_summary = {
         "generation_timestamp": datetime.datetime.now().isoformat(),
         "package_type": "Standard Bank & Capitec Vault Infrastructure",
@@ -451,20 +546,23 @@ def main():
         "operations_covered": [
             "Vault Creation (1B ZAR)",
             "Capitec Account Pairing",
-            "Standard Bank Card Pairing", 
+            "Standard Bank Card Pairing",
             "T+0 Drawdown (100K ZAR)",
             "Card Loading (2M ZAR)",
-            "Master Summary"
-        ]
+            "Master Summary",
+        ],
     }
-    
-    summary_filename = f"vault_infrastructure_pdf_package_summary_{generator.timestamp}.json"
-    with open(summary_filename, 'w') as f:
+
+    summary_filename = (
+        f"vault_infrastructure_pdf_package_summary_{generator.timestamp}.json"
+    )
+    with open(summary_filename, "w") as f:
         json.dump(package_summary, f, indent=2)
-    
+
     print(f"📋 Package summary saved: {summary_filename}")
-    
+
     return generated_files
+
 
 if __name__ == "__main__":
     main()

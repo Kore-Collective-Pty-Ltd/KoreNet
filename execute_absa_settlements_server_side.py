@@ -9,13 +9,17 @@ import json
 import time
 from datetime import datetime
 
+
 def run_kubectl_command(command):
     """Execute kubectl command and return output"""
     try:
-        result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=300)
+        result = subprocess.run(
+            command, shell=True, capture_output=True, text=True, timeout=300
+        )
         return result.stdout.strip(), result.stderr.strip(), result.returncode
     except subprocess.TimeoutExpired:
         return "", "Command timed out", 1
+
 
 def get_api_gateway_pod():
     """Get the name of a running api-gateway-enhanced pod"""
@@ -25,27 +29,29 @@ def get_api_gateway_pod():
         return stdout
     return None
 
+
 def execute_absa_transfer_server_side(pod_name, transfer_data):
     """Execute ABSA transfer directly from inside the pod"""
-    
-    curl_data = json.dumps(transfer_data, separators=(',', ':'))
-    
-    curl_cmd = f'''kubectl exec -n korenet-prod {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
+
+    curl_data = json.dumps(transfer_data, separators=(",", ":"))
+
+    curl_cmd = f"""kubectl exec -n korenet-prod {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
         -X POST "http://api-gateway-enhanced/api/transfer/absa-from-vault" \\
         -H "Content-Type: application/json" \\
         -H "X-KoreNet-Client: server-side-execution/v1.0" \\
         -H "X-Internal-Request: true" \\
-        -d '{curl_data}' '''
-    
+        -d '{curl_data}' """
+
     print(f"🚀 Executing ABSA transfer server-side: {transfer_data['Reference']}")
     stdout, stderr, code = run_kubectl_command(curl_cmd)
-    
+
     return stdout, stderr, code
+
 
 def main():
     print("🔧 KoreNet ABSA Settlements - Server-Side Execution via kubectl")
     print("=" * 70)
-    
+
     print("🔍 Finding api-gateway-enhanced pod...")
     pod_name = get_api_gateway_pod()
     if not pod_name:
@@ -53,7 +59,7 @@ def main():
         print("🔄 Trying python-bastion-escrow-release as fallback...")
         pod_name = "python-bastion-escrow-release"
     print(f"✅ Using pod: {pod_name}")
-    
+
     payments = [
         {
             "name": "133M ZAR - Marjorie Bingham Attorneys",
@@ -63,8 +69,8 @@ def main():
                 "Amount": 133000000.00,
                 "Currency": "ZAR",
                 "Reference": "ABSA-133M-MARJORIE-BINGHAM-TRUST",
-                "Signers": ["General Benjii", "BW Maiden"]
-            }
+                "Signers": ["General Benjii", "BW Maiden"],
+            },
         },
         {
             "name": "30M ZAR - Marjorie Bingham Attorneys",
@@ -74,8 +80,8 @@ def main():
                 "Amount": 30000000.00,
                 "Currency": "ZAR",
                 "Reference": "ABSA-30M-MARJORIE-BINGHAM-TRUST",
-                "Signers": ["General Benjii", "BW Maiden"]
-            }
+                "Signers": ["General Benjii", "BW Maiden"],
+            },
         },
         {
             "name": "2.5M ZAR - Dr Li Strydom",
@@ -85,89 +91,101 @@ def main():
                 "Amount": 2500000.00,
                 "Currency": "ZAR",
                 "Reference": "ABSA-2_5M-DR-STRYDOM",
-                "Signers": ["General Benjii", "BW Maiden"]
-            }
-        }
+                "Signers": ["General Benjii", "BW Maiden"],
+            },
+        },
     ]
-    
+
     results = []
     for payment in payments:
         print(f"\n{'=' * 70}")
         print(f"💰 Executing: {payment['name']}")
-        print(f"📊 Amount: {payment['data']['Amount']:,.2f} {payment['data']['Currency']}")
+        print(
+            f"📊 Amount: {payment['data']['Amount']:,.2f} {payment['data']['Currency']}"
+        )
         print(f"🏦 Account: {payment['data']['AccountId']}")
         print("-" * 70)
-        
+
         stdout, stderr, code = execute_absa_transfer_server_side(
-            pod_name, payment['data']
+            pod_name, payment["data"]
         )
-        
+
         result = {
-            "name": payment['name'],
-            "reference": payment['data']['Reference'],
-            "amount": payment['data']['Amount'],
-            "account": payment['data']['AccountId'],
-            "success": code == 0 and ("HTTP_CODE:200" in stdout or "HTTP_CODE:201" in stdout),
+            "name": payment["name"],
+            "reference": payment["data"]["Reference"],
+            "amount": payment["data"]["Amount"],
+            "account": payment["data"]["AccountId"],
+            "success": code == 0
+            and ("HTTP_CODE:200" in stdout or "HTTP_CODE:201" in stdout),
             "response": stdout,
             "error": stderr,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.utcnow().isoformat(),
         }
-        
-        if result['success']:
+
+        if result["success"]:
             print(f"✅ {payment['name']} - SUCCESS")
             print(f"✅ Transfer accepted by ABSA API")
         else:
             print(f"❌ {payment['name']} - FAILED")
             if stderr:
                 print(f"❌ Error: {stderr}")
-        
+
         print(f"📄 Response: {stdout[:500]}")
         results.append(result)
         time.sleep(2)
-    
+
     print("\n" + "=" * 70)
     print("📊 SERVER-SIDE ABSA SETTLEMENT EXECUTION SUMMARY")
     print("=" * 70)
-    
-    successful = [r for r in results if r['success']]
-    failed = [r for r in results if not r['success']]
-    
+
+    successful = [r for r in results if r["success"]]
+    failed = [r for r in results if not r["success"]]
+
     print(f"✅ Successful transfers: {len(successful)}")
     print(f"❌ Failed transfers: {len(failed)}")
-    
-    total_success = sum(r['amount'] for r in successful)
-    total_failed = sum(r['amount'] for r in failed)
-    
+
+    total_success = sum(r["amount"] for r in successful)
+    total_failed = sum(r["amount"] for r in failed)
+
     print(f"\n💰 Total transferred: {total_success:,.2f} ZAR")
     print(f"❌ Total failed: {total_failed:,.2f} ZAR")
-    
+
     if successful:
         print("\n✅ SUCCESSFUL TRANSFERS:")
         for result in successful:
-            print(f"  • {result['name']}: {result['amount']:,.2f} ZAR → {result['account']}")
-    
+            print(
+                f"  • {result['name']}: {result['amount']:,.2f} ZAR → {result['account']}"
+            )
+
     if failed:
         print("\n❌ FAILED TRANSFERS:")
         for result in failed:
-            print(f"  • {result['name']}: {result['amount']:,.2f} ZAR → {result['account']}")
+            print(
+                f"  • {result['name']}: {result['amount']:,.2f} ZAR → {result['account']}"
+            )
             print(f"    Error: {result['error'][:200]}")
-    
+
     output_file = f"absa_server_side_settlement_results_{int(time.time())}.json"
-    with open(output_file, 'w') as f:
-        json.dump({
-            "execution_method": "server-side-kubectl-exec",
-            "timestamp": datetime.utcnow().isoformat(),
-            "pod_used": pod_name,
-            "total_transfers": len(payments),
-            "successful": len(successful),
-            "failed": len(failed),
-            "total_amount_transferred": total_success,
-            "results": results
-        }, f, indent=2)
-    
+    with open(output_file, "w") as f:
+        json.dump(
+            {
+                "execution_method": "server-side-kubectl-exec",
+                "timestamp": datetime.utcnow().isoformat(),
+                "pod_used": pod_name,
+                "total_transfers": len(payments),
+                "successful": len(successful),
+                "failed": len(failed),
+                "total_amount_transferred": total_success,
+                "results": results,
+            },
+            f,
+            indent=2,
+        )
+
     print(f"\n📁 Results saved to: {output_file}")
     print(f"🕒 Execution completed at: {datetime.utcnow().isoformat()} UTC")
     print("🔧 All transfers executed server-side via kubectl exec")
+
 
 if __name__ == "__main__":
     main()

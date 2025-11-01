@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 app = FastAPI(
     title="KoreOps Control Center API",
     version="2.4.0",
-    description="Unified API for KoreOps infrastructure management"
+    description="Unified API for KoreOps infrastructure management",
 )
 
 app.add_middleware(
@@ -67,12 +67,7 @@ async def root():
         "version": "2.4.0",
         "status": "operational",
         "timestamp": datetime.utcnow().isoformat(),
-        "capabilities": [
-            "orchestration",
-            "validation",
-            "integration",
-            "deployment"
-        ]
+        "capabilities": ["orchestration", "validation", "integration", "deployment"],
     }
 
 
@@ -82,9 +77,13 @@ async def health_check():
     try:
         system_health = await validation.run_all_health_checks()
         return {
-            "status": "healthy" if system_health["overall_status"] == "HEALTHY" else "degraded",
+            "status": (
+                "healthy"
+                if system_health["overall_status"] == "HEALTHY"
+                else "degraded"
+            ),
             "checks": system_health,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.utcnow().isoformat(),
         }
     except Exception as e:
         logger.error(f"Health check failed: {e}")
@@ -97,16 +96,16 @@ async def get_system_status():
     try:
         health = await validation.run_all_health_checks()
         metrics = validation.get_system_metrics()
-        
+
         return {
             "health": health,
             "metrics": metrics,
             "modules": {
                 "orchestration": orchestration.get_status(),
                 "integration": integration.get_status(),
-                "deployment": deployment.get_status()
+                "deployment": deployment.get_status(),
             },
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.utcnow().isoformat(),
         }
     except Exception as e:
         logger.error(f"Status check failed: {e}")
@@ -121,7 +120,7 @@ async def list_workflows():
         return {
             "workflows": workflows,
             "count": len(workflows),
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.utcnow().isoformat(),
         }
     except Exception as e:
         logger.error(f"Failed to list workflows: {e}")
@@ -133,17 +132,16 @@ async def create_workflow(request: WorkflowRequest, background_tasks: Background
     """Create and execute a workflow"""
     try:
         workflow_id = orchestration.register_workflow(
-            workflow_id=request.workflow_id,
-            steps=request.steps
+            workflow_id=request.workflow_id, steps=request.steps
         )
-        
+
         background_tasks.add_task(orchestration.execute_workflow, workflow_id)
-        
+
         return {
             "workflow_id": workflow_id,
             "status": "initiated",
             "message": "Workflow execution started",
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.utcnow().isoformat(),
         }
     except Exception as e:
         logger.error(f"Failed to create workflow: {e}")
@@ -171,11 +169,11 @@ async def get_validation_report():
     try:
         health = await validation.run_all_health_checks()
         metrics = validation.get_system_metrics()
-        
+
         return {
             "health_checks": health,
             "system_metrics": metrics,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.utcnow().isoformat(),
         }
     except Exception as e:
         logger.error(f"Failed to generate validation report: {e}")
@@ -183,21 +181,23 @@ async def get_validation_report():
 
 
 @app.post("/api/v1/integration/execute")
-async def execute_integration(request: IntegrationRequest, background_tasks: BackgroundTasks):
+async def execute_integration(
+    request: IntegrationRequest, background_tasks: BackgroundTasks
+):
     """Execute cross-module integration"""
     try:
         result = await integration.execute_integration(
             flow_id=request.flow_id,
             source_module=request.source_module,
             target_module=request.target_module,
-            data=request.data
+            data=request.data,
         )
-        
+
         return {
             "integration_id": result.get("integration_id"),
             "status": "completed",
             "result": result,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.utcnow().isoformat(),
         }
     except Exception as e:
         logger.error(f"Integration failed: {e}")
@@ -212,7 +212,7 @@ async def list_integration_flows():
         return {
             "flows": flows,
             "count": len(flows),
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.utcnow().isoformat(),
         }
     except Exception as e:
         logger.error(f"Failed to list flows: {e}")
@@ -227,16 +227,16 @@ async def deploy_module(request: DeploymentRequest, background_tasks: Background
             module_name=request.module_name,
             version=request.version,
             strategy=request.strategy,
-            config=request.config
+            config=request.config,
         )
-        
+
         return {
             "deployment_id": deployment_id,
             "module": request.module_name,
             "version": request.version,
             "strategy": request.strategy,
             "status": "in_progress",
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.utcnow().isoformat(),
         }
     except Exception as e:
         logger.error(f"Deployment failed: {e}")
@@ -266,7 +266,7 @@ async def get_deployment_history(limit: int = 10):
         return {
             "deployments": history,
             "count": len(history),
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.utcnow().isoformat(),
         }
     except Exception as e:
         logger.error(f"Failed to get deployment history: {e}")
@@ -282,7 +282,7 @@ async def rollback_deployment(deployment_id: str):
             "deployment_id": deployment_id,
             "status": "rolled_back",
             "result": result,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.utcnow().isoformat(),
         }
     except Exception as e:
         logger.error(f"Rollback failed: {e}")
@@ -291,4 +291,5 @@ async def rollback_deployment(deployment_id: str):
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(app, host="0.0.0.0", port=8080)

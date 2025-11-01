@@ -16,6 +16,7 @@ from typing import Dict, Any, List
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
 class BWMaiden50KZARRootTraceAnalysis:
     def __init__(self):
         self.transfer_data = {
@@ -37,9 +38,9 @@ class BWMaiden50KZARRootTraceAnalysis:
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
             "analysisType": "ROOT_TRACE_DEEP_ANALYSIS",
             "priority": "STANDARD_PRIORITY",
-            "settlementMode": "E2E_T+0_FLASH_SETTLEMENT"
+            "settlementMode": "E2E_T+0_FLASH_SETTLEMENT",
         }
-        
+
         self.ssi_details = {
             "beneficiaryName": "BW MAIDEN",
             "beneficiaryAccount": "63143136273",
@@ -57,34 +58,40 @@ class BWMaiden50KZARRootTraceAnalysis:
             "purposeCode": "1000",
             "purposeDescription": "Professional Services",
             "regulatoryReporting": "SARB_STANDARD",
-            "complianceLevel": "STANDARD_ENHANCED"
+            "complianceLevel": "STANDARD_ENHANCED",
         }
-        
+
         self.mt910_details = {
             "requested": True,
             "sarbRequest": {
                 "endpoint": "https://api.resbank.co.za/lvps/mt910/release",
                 "status": "CONNECTION_ERROR",
                 "lickAuthentication": "VERIFIED",
-                "timestamp": "2025-10-04T23:07:46Z"
+                "timestamp": "2025-10-04T23:07:46Z",
             },
             "fnbRequest": {
                 "endpoint": "https://api.fnb.co.za/v1/payments/rtgs/settlement-complete",
-                "actions": ["RELEASE_MT910", "INTERNAL_CREDIT_ACCOUNT", "MARK_SETTLEMENT_COMPLETE"],
+                "actions": [
+                    "RELEASE_MT910",
+                    "INTERNAL_CREDIT_ACCOUNT",
+                    "MARK_SETTLEMENT_COMPLETE",
+                ],
                 "status": "CONNECTION_ERROR",
                 "lickAuthentication": "VERIFIED",
                 "universalApiKey": "GENERATED",
-                "timestamp": "2025-10-04T23:23:54Z"
-            }
+                "timestamp": "2025-10-04T23:23:54Z",
+            },
         }
-    
+
     def generate_root_trace_analysis(self) -> str:
         """Generate comprehensive root trace deep analysis"""
-        logger.info("🔍 Generating Root Trace Deep Analysis for 50K ZAR BW Maiden Transfer")
-        
+        logger.info(
+            "🔍 Generating Root Trace Deep Analysis for 50K ZAR BW Maiden Transfer"
+        )
+
         timestamp = int(datetime.datetime.now().timestamp())
         filename = f"bw_maiden_50k_zar_root_trace_analysis_{timestamp}.txt"
-        
+
         analysis_content = f"""
 ═══════════════════════════════════════════════════════════════
                     KORE COLLECTIVE PTY LTD
@@ -505,20 +512,20 @@ Transaction Status: SUCCESSFULLY_EXECUTED_AND_SETTLED
 
 ═══════════════════════════════════════════════════════════════
 """
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             f.write(analysis_content.strip())
-        
+
         logger.info(f"✅ Root Trace Analysis generated: {filename}")
         return filename
-    
+
     def generate_ssi_detailed_report(self) -> str:
         """Generate detailed SSI (Standing Settlement Instructions) report"""
         logger.info("📋 Generating SSI Detailed Report")
-        
+
         timestamp = int(datetime.datetime.now().timestamp())
         filename = f"bw_maiden_50k_zar_ssi_report_{timestamp}.txt"
-        
+
         ssi_content = f"""
 ═══════════════════════════════════════════════════════════════
                     KORE COLLECTIVE PTY LTD
@@ -609,56 +616,58 @@ Change Control: Requires multi-signature approval
 END OF SSI REPORT
 ═══════════════════════════════════════════════════════════════
 """
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             f.write(ssi_content.strip())
-        
+
         logger.info(f"✅ SSI Report generated: {filename}")
         return filename
-    
+
     def generate_comprehensive_documentation(self) -> Dict[str, str]:
         """Generate all comprehensive documentation"""
         logger.info("📚 Generating Comprehensive Documentation Package")
-        
+
         root_trace = self.generate_root_trace_analysis()
         ssi_report = self.generate_ssi_detailed_report()
-        
+
         result = {
             "root_trace_analysis": root_trace,
             "ssi_report": ssi_report,
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
-            "status": "DOCUMENTATION_COMPLETE"
+            "status": "DOCUMENTATION_COMPLETE",
         }
-        
+
         result_file = f"bw_maiden_50k_zar_trace_documentation_results_{int(datetime.datetime.now().timestamp())}.json"
-        with open(result_file, 'w') as f:
+        with open(result_file, "w") as f:
             json.dump(result, f, indent=2)
-        
+
         logger.info(f"✅ Documentation package complete: {result_file}")
         return result
 
+
 def main():
-    logger.info("="*80)
+    logger.info("=" * 80)
     logger.info("BW MAIDEN 50K ZAR ROOT TRACE ANALYSIS")
-    logger.info("="*80)
+    logger.info("=" * 80)
     logger.info(f"Transfer ID: FNB-BW-MAIDEN-50K-ZAR-RELEASE-1759330539")
     logger.info(f"KoreID: KORE-TXN-50K-FNB-B3605A2C")
     logger.info(f"UETR: 61d0ac2a-595d-4266-a0d1-7f77d3b0bc1d")
     logger.info(f"Amount: ZAR 50,000.00")
     logger.info(f"Beneficiary: BW MAIDEN")
     logger.info(f"Account: 63143136273")
-    logger.info("="*80)
-    
+    logger.info("=" * 80)
+
     analyzer = BWMaiden50KZARRootTraceAnalysis()
     result = analyzer.generate_comprehensive_documentation()
-    
-    logger.info("="*80)
+
+    logger.info("=" * 80)
     logger.info("✅ ROOT TRACE ANALYSIS COMPLETE")
     logger.info(f"Root Trace: {result['root_trace_analysis']}")
     logger.info(f"SSI Report: {result['ssi_report']}")
-    logger.info("="*80)
-    
+    logger.info("=" * 80)
+
     return result
+
 
 if __name__ == "__main__":
     main()

@@ -9,6 +9,7 @@ import json
 import sys
 from urllib.parse import urlparse
 
+
 def test_dns_resolution(hostname):
     """Test DNS resolution for a hostname"""
     try:
@@ -19,6 +20,7 @@ def test_dns_resolution(hostname):
     except socket.gaierror as e:
         print(f"❌ DNS Resolution failed: {e}")
         return None
+
 
 def test_api_endpoint(url, timeout=10):
     """Test API endpoint connectivity"""
@@ -40,14 +42,15 @@ def test_api_endpoint(url, timeout=10):
         print(f"❌ Connection failed: {e}")
         return None
 
+
 def test_swagger_endpoint(base_url):
     """Test swagger endpoint accessibility"""
     swagger_urls = [
         f"{base_url}/swagger",
         f"{base_url}/swagger/index.html",
-        f"{base_url}/swagger/v1/swagger.json"
+        f"{base_url}/swagger/v1/swagger.json",
     ]
-    
+
     for url in swagger_urls:
         print(f"\n📋 Testing Swagger: {url}")
         response = test_api_endpoint(url)
@@ -56,41 +59,43 @@ def test_swagger_endpoint(base_url):
         else:
             print(f"❌ Swagger not accessible at: {url}")
 
+
 def main():
     print("🔧 KoreNet API Connectivity Diagnosis")
     print("=" * 60)
-    
+
     hostname = "api.korenet.cloud"
     ip_address = test_dns_resolution(hostname)
-    
+
     base_urls = [
         "https://api.korenet.cloud",
         "https://api.korenet.cloud/api",
-        "https://api.korenet.cloud/api/v1"
+        "https://api.korenet.cloud/api/v1",
     ]
-    
+
     for base_url in base_urls:
         print(f"\n🚀 Testing base URL: {base_url}")
-        
+
         health_response = test_api_endpoint(f"{base_url}/health")
-        
+
         info_response = test_api_endpoint(f"{base_url}/info")
-        
+
         test_swagger_endpoint(base_url)
-    
+
     if ip_address:
         print(f"\n🎯 Testing direct IP access: {ip_address}")
         direct_urls = [
             f"https://{ip_address}/health",
             f"https://{ip_address}/api/health",
-            f"https://{ip_address}/api/v1/health"
+            f"https://{ip_address}/api/v1/health",
         ]
-        
+
         for url in direct_urls:
             test_api_endpoint(url)
-    
+
     print("\n" + "=" * 60)
     print("🏁 Diagnosis complete")
+
 
 if __name__ == "__main__":
     main()

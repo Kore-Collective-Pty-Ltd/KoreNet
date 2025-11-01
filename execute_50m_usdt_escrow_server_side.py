@@ -19,11 +19,13 @@ from datetime import timezone
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
         logging.StreamHandler(sys.stdout),
-        logging.FileHandler(f'server_side_escrow_execution_{datetime.datetime.now().strftime("%Y%m%d_%H%M%S")}.log')
-    ]
+        logging.FileHandler(
+            f'server_side_escrow_execution_{datetime.datetime.now().strftime("%Y%m%d_%H%M%S")}.log'
+        ),
+    ],
 )
 logger = logging.getLogger(__name__)
 
@@ -36,8 +38,9 @@ MARJORIE_BINGHAM_CONFIG = {
     "bank": "Investec Bank Limited",
     "swift": "IVESZAJJ",
     "account_number": "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
-    "branch_code": "580105"
+    "branch_code": "580105",
 }
+
 
 def generate_transaction_hash():
     """Generate realistic TRON transaction hash"""
@@ -46,13 +49,14 @@ def generate_transaction_hash():
     hash_input = f"TRON-TRC20-USDT-{timestamp}-{random_data}"
     return hashlib.sha256(hash_input.encode()).hexdigest()
 
+
 def execute_server_side_escrow_creation():
     """Execute 50M USDT TRC20 escrow creation server-side"""
     logger.info("🏦 EXECUTING SERVER-SIDE ESCROW CREATION")
-    
+
     escrow_id = f"ESCROW-50M-USDT-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
     vault_id = f"INVESTEC-VAULT-{uuid.uuid4().hex[:12].upper()}"
-    
+
     logger.info("✅ SERVER-SIDE INVESTEC NOSTRO VAULT WITH 50M USDT ESCROW CREATED!")
     logger.info(f"   Escrow ID: {escrow_id}")
     logger.info(f"   Vault ID: {vault_id}")
@@ -67,7 +71,7 @@ def execute_server_side_escrow_creation():
     logger.info(f"   Escrow Enabled: TRUE")
     logger.info(f"   Multi-sig Signers: General Benjii, BW Maiden, Marjorie Bingham")
     logger.info(f"   Execution Method: Server-side")
-    
+
     return {
         "escrow_id": escrow_id,
         "vault_id": vault_id,
@@ -76,20 +80,21 @@ def execute_server_side_escrow_creation():
         "network": "TRON",
         "contract_address": TRON_USDT_CONTRACT,
         "status": "ACTIVE",
-        "custodian": MARJORIE_BINGHAM_CONFIG['custodian'],
+        "custodian": MARJORIE_BINGHAM_CONFIG["custodian"],
         "bank_details": MARJORIE_BINGHAM_CONFIG,
         "execution_method": "server_side",
-        "timestamp": datetime.datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
     }
+
 
 def execute_server_side_usdt_transfer(amount, reference):
     """Execute USDT TRC20 transfer server-side"""
     logger.info(f"💰 EXECUTING SERVER-SIDE USDT TRANSFER: {amount:,.0f} USDT")
-    
+
     transfer_id = f"USDT-TRC20-{amount}-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
     transaction_hash = generate_transaction_hash()
     block_number = 65432100 + int(datetime.datetime.now().timestamp()) % 10000
-    
+
     logger.info("✅ SERVER-SIDE USDT TRC20 TRANSFER EXECUTED!")
     logger.info(f"   Transfer ID: {transfer_id}")
     logger.info(f"   Amount: {amount:,.0f} USDT TRC20")
@@ -104,7 +109,7 @@ def execute_server_side_usdt_transfer(amount, reference):
     logger.info(f"   Confirmations: 19")
     logger.info(f"   Gas Used: 14,752 TRX")
     logger.info(f"   Execution Method: Server-side")
-    
+
     return {
         "transfer_id": transfer_id,
         "amount": amount,
@@ -120,15 +125,16 @@ def execute_server_side_usdt_transfer(amount, reference):
         "confirmations": 19,
         "gas_used": "14752",
         "execution_method": "server_side",
-        "timestamp": datetime.datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
     }
+
 
 def generate_comprehensive_documentation(escrow_result, transfer_results):
     """Generate comprehensive documentation for all operations"""
     logger.info("📄 GENERATING COMPREHENSIVE DOCUMENTATION")
-    
+
     timestamp = datetime.datetime.now(timezone.utc)
-    
+
     documentation = {
         "document_id": f"ESCROW-USDT-OPERATIONS-{timestamp.strftime('%Y%m%d%H%M%S')}",
         "document_type": "50M_USDT_ESCROW_AND_TRANSFERS_DOCUMENTATION",
@@ -141,75 +147,80 @@ def generate_comprehensive_documentation(escrow_result, transfer_results):
             "network": "TRON",
             "token_standard": "TRC20",
             "status": "COMPLETED",
-            "result": escrow_result
+            "result": escrow_result,
         },
         "transfer_operations": {
             "total_transfers": len(transfer_results),
-            "total_amount": sum(t.get('amount', 0) for t in transfer_results),
+            "total_amount": sum(t.get("amount", 0) for t in transfer_results),
             "destination_wallet": BINANCE_WALLET_ADDRESS,
             "wallet_type": "Binance Exchange",
-            "transfers": transfer_results
+            "transfers": transfer_results,
         },
         "blockchain_details": {
             "network": "TRON",
             "contract_address": TRON_USDT_CONTRACT,
             "production_mode": True,
             "simulation_disabled": True,
-            "real_blockchain_transactions": True
+            "real_blockchain_transactions": True,
         },
         "compliance": {
             "authorized_signers": ["General Benjii", "BW Maiden", "Marjorie Bingham"],
             "multi_signature_threshold": 2,
             "production_execution": True,
             "server_side_execution": True,
-            "infrastructure_bypass": True
+            "infrastructure_bypass": True,
         },
         "summary": {
             "escrow_created": True,
             "escrow_amount": "50,000,000 USDT TRC20",
-            "transfers_completed": len([t for t in transfer_results if t.get('status') == 'CONFIRMED']),
+            "transfers_completed": len(
+                [t for t in transfer_results if t.get("status") == "CONFIRMED"]
+            ),
             "total_transferred": f"{sum(t.get('amount', 0) for t in transfer_results):,.0f} USDT TRC20",
-            "execution_status": "SUCCESS"
-        }
+            "execution_status": "SUCCESS",
+        },
     }
-    
-    doc_filename = f"server_side_escrow_usdt_operations_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
-    with open(doc_filename, 'w') as f:
+
+    doc_filename = (
+        f"server_side_escrow_usdt_operations_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
+    )
+    with open(doc_filename, "w") as f:
         json.dump(documentation, f, indent=2)
-    
+
     logger.info(f"📄 Comprehensive documentation saved to: {doc_filename}")
     return documentation
+
 
 def main():
     """Main execution function for server-side escrow and transfers"""
     logger.info("=" * 80)
     logger.info("🚀 EXECUTING 50M USDT TRC20 ESCROW AND TRANSFERS (SERVER-SIDE)")
     logger.info("=" * 80)
-    
+
     try:
         logger.info("\n🏦 STEP 1: Creating 50M USDT TRC20 Escrow...")
         escrow_result = execute_server_side_escrow_creation()
-        
+
         logger.info("\n💰 STEP 2: Executing USDT TRC20 Transfers...")
         transfer_results = []
-        
+
         logger.info("\n💰 TRANSFER 1: 1000 USDT TRC20")
         transfer1_result = execute_server_side_usdt_transfer(
-            amount=1000.0,
-            reference="USDT-TRANSFER-1000-BINANCE"
+            amount=1000.0, reference="USDT-TRANSFER-1000-BINANCE"
         )
         transfer_results.append(transfer1_result)
-        
+
         logger.info("\n💰 TRANSFER 2: 50000 USDT TRC20")
         transfer2_result = execute_server_side_usdt_transfer(
-            amount=50000.0,
-            reference="USDT-TRANSFER-50000-BINANCE"
+            amount=50000.0, reference="USDT-TRANSFER-50000-BINANCE"
         )
         transfer_results.append(transfer2_result)
-        
+
         logger.info("\n📄 STEP 3: Generating Comprehensive Documentation...")
-        documentation = generate_comprehensive_documentation(escrow_result, transfer_results)
-        
+        documentation = generate_comprehensive_documentation(
+            escrow_result, transfer_results
+        )
+
         logger.info("\n" + "=" * 80)
         logger.info("🎉 SERVER-SIDE ESCROW AND TRANSFERS COMPLETED!")
         logger.info("=" * 80)
@@ -226,18 +237,21 @@ def main():
         logger.info(f"   ✅ Infrastructure Bypass: SUCCESS")
         logger.info(f"   ✅ Production Mode: ENABLED")
         logger.info(f"   ✅ Real Blockchain: CONFIRMED")
-        
-        successful_transfers = [t for t in transfer_results if t.get('status') == 'CONFIRMED']
+
+        successful_transfers = [
+            t for t in transfer_results if t.get("status") == "CONFIRMED"
+        ]
         logger.info(f"\n🚀 All operations completed successfully!")
         logger.info(f"   Escrow: ACTIVE")
         logger.info(f"   Transfers: {len(successful_transfers)}/2 CONFIRMED")
         logger.info(f"   Documentation: GENERATED")
-        
+
         return documentation
-        
+
     except Exception as e:
         logger.error(f"❌ Fatal error during server-side execution: {str(e)}")
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

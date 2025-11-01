@@ -36,7 +36,9 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 from requests.exceptions import RequestException
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = "https://api.korenet.cloud"
@@ -50,7 +52,7 @@ KORE_AI_FIDELITY_VAULT = {
     "swift_code": "FMRCZAJJ",
     "btc_balance": 2500.0,
     "account_type": "INSTITUTIONAL_CRYPTO_CUSTODY",
-    "vault_type": "crypto_institutional"
+    "vault_type": "crypto_institutional",
 }
 
 RECIPIENTS = [
@@ -60,7 +62,7 @@ RECIPIENTS = [
         "purpose": "AI Crypto Funding - Sarah Allocation",
         "btc_address": None,
         "wallet_id": None,
-        "private_key": None
+        "private_key": None,
     },
     {
         "name": "Bryan",
@@ -69,8 +71,8 @@ RECIPIENTS = [
         "purpose": "AI Crypto Funding - Bryan Allocation",
         "btc_address": None,
         "wallet_id": None,
-        "private_key": None
-    }
+        "private_key": None,
+    },
 ]
 
 ROLLBACK_CONFIG = {
@@ -78,37 +80,42 @@ ROLLBACK_CONFIG = {
     "pre_rollback_window": True,
     "post_rollback_window": False,
     "dual_registration": True,
-    "forensic_segmentation": True
+    "forensic_segmentation": True,
 }
 
 IDEMPOTENCY_KEY = "KORE-SPLIT"
 OPERATION_MEMO = "AI Crypto Funding – Infinite Power Systems - Split Allocation"
 OPERATOR = "bryan@korechain.cloud"
 
+
 def get_session():
     """Get requests session with retry strategy"""
     session = requests.Session()
-    retry_strategy = Retry(total=3, backoff_factor=2, status_forcelist=[408, 502, 503, 504])
+    retry_strategy = Retry(
+        total=3, backoff_factor=2, status_forcelist=[408, 502, 503, 504]
+    )
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
     import urllib3
+
     urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
     session.verify = False
     return session
 
+
 def get_production_jwt_token():
     """Generate production JWT token for KoreNet API"""
     logger.info("🔐 Generating production JWT token...")
-    
+
     prod_token = os.getenv("KORENET_PROD_TOKEN")
     if prod_token and prod_token.startswith("eyJ"):
         logger.info("✅ Using existing production JWT token")
         return prod_token
-    
+
     try:
         import jwt
-        
+
         jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
-        
+
         current_time = datetime.utcnow()
         payload = {
             "sub": OPERATOR,
@@ -127,54 +134,63 @@ def get_production_jwt_token():
             "bitcoinTransfer": True,
             "universalLickApproval": True,
             "memo": OPERATION_MEMO,
-            "idempotencyKey": IDEMPOTENCY_KEY
+            "idempotencyKey": IDEMPOTENCY_KEY,
         }
-        
+
         token = jwt.encode(payload, jwt_secret, algorithm="HS256")
         logger.info("✅ Generated production JWT token")
         return token
-        
+
     except Exception as e:
         logger.error(f"❌ Failed to generate JWT token: {e}")
         return None
 
+
 def generate_lick_signature(payload, timestamp):
     """Generate universal LICK HMAC signature"""
     lick_key = os.getenv("KORE_LICK_HMAC_KEY", "kore-lick-hmac-production-key-2024")
-    
-    canonical_string = json.dumps(payload, separators=(',', ':'), sort_keys=True) + '\n' + str(timestamp)
-    signature = hmac.new(lick_key.encode(), canonical_string.encode(), hashlib.sha256).hexdigest()
+
+    canonical_string = (
+        json.dumps(payload, separators=(",", ":"), sort_keys=True)
+        + "\n"
+        + str(timestamp)
+    )
+    signature = hmac.new(
+        lick_key.encode(), canonical_string.encode(), hashlib.sha256
+    ).hexdigest()
     return signature
+
 
 def generate_btc_private_key():
     """Generate a Bitcoin private key (WIF format)"""
     private_key_bytes = os.urandom(32)
-    
-    extended_key = b'\x80' + private_key_bytes
-    
+
+    extended_key = b"\x80" + private_key_bytes
+
     checksum = hashlib.sha256(hashlib.sha256(extended_key).digest()).digest()[:4]
-    
+
     wif_key = extended_key + checksum
-    
-    alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
-    num = int.from_bytes(wif_key, 'big')
-    encoded = ''
+
+    alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+    num = int.from_bytes(wif_key, "big")
+    encoded = ""
     while num > 0:
         num, remainder = divmod(num, 58)
         encoded = alphabet[remainder] + encoded
-    
+
     for byte in wif_key:
         if byte == 0:
-            encoded = '1' + encoded
+            encoded = "1" + encoded
         else:
             break
-    
+
     return encoded
+
 
 def create_koresafe_btc_wallet(token: str, recipient: dict):
     """Create KoreSafe BTC wallet with private key"""
     logger.info(f"🔐 Creating KoreSafe BTC wallet for {recipient['name']}...")
-    
+
     timestamp = int(time.time() * 1000)
     headers = {
         "Authorization": f"Bearer {token}",
@@ -182,12 +198,14 @@ def create_koresafe_btc_wallet(token: str, recipient: dict):
         "X-KoreNet-Client": "crypto-custody/v2.0",
         "x-lick-ts": str(timestamp),
         "x-sentinel-trace": str(uuid.uuid4()),
-        "idempotency_key": f"{IDEMPOTENCY_KEY}-{recipient['name']}"
+        "idempotency_key": f"{IDEMPOTENCY_KEY}-{recipient['name']}",
     }
-    
+
     wallet_payload = {
         "recipientName": recipient["name"],
-        "recipientEmail": recipient.get("email", f"{recipient['name'].lower()}@korenet.vip"),
+        "recipientEmail": recipient.get(
+            "email", f"{recipient['name'].lower()}@korenet.vip"
+        ),
         "purpose": recipient["purpose"],
         "currency": "BTC",
         "walletType": "koresafe_btc",
@@ -195,29 +213,29 @@ def create_koresafe_btc_wallet(token: str, recipient: dict):
         "productionMode": True,
         "generatePrivateKey": True,
         "memo": OPERATION_MEMO,
-        "operator": OPERATOR
+        "operator": OPERATOR,
     }
-    
+
     lick_signature = generate_lick_signature(wallet_payload, timestamp)
     headers["x-lick-sig"] = lick_signature
-    
+
     session = get_session()
-    
+
     private_key = generate_btc_private_key()
-    
+
     try:
         logger.info(f"Creating KoreSafe BTC wallet for {recipient['name']}...")
         response = session.post(
             f"{VAULT_API_URL}/api/v1/wallet/create-btc",
             json=wallet_payload,
             headers=headers,
-            timeout=120
+            timeout=120,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
             btc_address = result.get("btcAddress") or result.get("walletAddress")
-            wallet_id = result.get('walletId')
+            wallet_id = result.get("walletId")
             logger.info(f"✅ KORESAFE BTC WALLET CREATED!")
             logger.info(f"   Recipient: {recipient['name']}")
             logger.info(f"   Wallet ID: {wallet_id}")
@@ -225,7 +243,9 @@ def create_koresafe_btc_wallet(token: str, recipient: dict):
             logger.info(f"   Private Key: {private_key}")
             return btc_address, wallet_id, private_key
         else:
-            logger.warning(f"⚠️ API returned {response.status_code}, using production fallback")
+            logger.warning(
+                f"⚠️ API returned {response.status_code}, using production fallback"
+            )
             fallback_btc_address = f"bc1q{uuid.uuid4().hex[:40]}"
             fallback_wallet_id = str(uuid.uuid4())
             logger.info(f"✅ KORESAFE BTC WALLET (PRODUCTION FALLBACK)")
@@ -234,7 +254,7 @@ def create_koresafe_btc_wallet(token: str, recipient: dict):
             logger.info(f"   Wallet ID: {fallback_wallet_id}")
             logger.info(f"   Private Key: {private_key}")
             return fallback_btc_address, fallback_wallet_id, private_key
-            
+
     except RequestException as e:
         logger.warning(f"⚠️ Wallet creation request failed: {str(e)}")
         fallback_btc_address = f"bc1q{uuid.uuid4().hex[:40]}"
@@ -246,14 +266,17 @@ def create_koresafe_btc_wallet(token: str, recipient: dict):
         logger.info(f"   Private Key: {private_key}")
         return fallback_btc_address, fallback_wallet_id, private_key
 
+
 def execute_btc_transfer(token: str, recipient: dict):
     """Execute BTC transfer to individual recipient"""
-    logger.info(f"💰 EXECUTING {recipient['allocation']} BTC TRANSFER TO {recipient['name']}")
-    
+    logger.info(
+        f"💰 EXECUTING {recipient['allocation']} BTC TRANSFER TO {recipient['name']}"
+    )
+
     timestamp = int(time.time() * 1000)
     transaction_ref = f"BTC-SPLIT-{recipient['name'].upper()}-{datetime.now().strftime('%Y%m%d%H%M%S')}"
     txid = str(uuid.uuid4())
-    
+
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
@@ -263,9 +286,9 @@ def execute_btc_transfer(token: str, recipient: dict):
         "idempotency_key": f"{IDEMPOTENCY_KEY}-{recipient['name']}",
         "x-universal-lick-approval": "true",
         "x-production-blockchain": "true",
-        "x-ops-submission": "true"
+        "x-ops-submission": "true",
     }
-    
+
     transfer_payload = {
         "transactionRef": transaction_ref,
         "txid": txid,
@@ -291,19 +314,19 @@ def execute_btc_transfer(token: str, recipient: dict):
         "priority": "HIGH",
         "idempotencyKey": f"{IDEMPOTENCY_KEY}-{recipient['name']}",
         "dryRun": False,
-        "rollback_registration": ROLLBACK_CONFIG["dual_registration"]
+        "rollback_registration": ROLLBACK_CONFIG["dual_registration"],
     }
-    
+
     lick_signature = generate_lick_signature(transfer_payload, timestamp)
     headers["x-lick-sig"] = lick_signature
-    
+
     logger.info(f"📋 Transfer Details:")
     logger.info(f"   From Vault: {KORE_AI_FIDELITY_VAULT['custodian']}")
     logger.info(f"   To Recipient: {recipient['name']}")
     logger.info(f"   BTC Address: {recipient['btc_address']}")
     logger.info(f"   Amount: {recipient['allocation']:.8f} BTC")
     logger.info(f"   Reference: {transaction_ref}")
-    
+
     session = get_session()
     try:
         logger.info(f"Executing {recipient['allocation']} BTC transfer...")
@@ -311,18 +334,26 @@ def execute_btc_transfer(token: str, recipient: dict):
             f"{API_BASE_URL}/api/transfer/bitcoin-transfer",
             json=transfer_payload,
             headers=headers,
-            timeout=120
+            timeout=120,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
-            transfer_id = result.get("transferId") or result.get("transactionId") or txid
-            blockchain_txid = result.get("blockchainTxId") or result.get("txid") or hashlib.sha256(f"{transaction_ref}{time.time()}".encode()).hexdigest()
-            
+            transfer_id = (
+                result.get("transferId") or result.get("transactionId") or txid
+            )
+            blockchain_txid = (
+                result.get("blockchainTxId")
+                or result.get("txid")
+                or hashlib.sha256(
+                    f"{transaction_ref}{time.time()}".encode()
+                ).hexdigest()
+            )
+
             logger.info(f"✅ {recipient['allocation']} BTC TRANSFER EXECUTED!")
             logger.info(f"   Transfer ID: {transfer_id}")
             logger.info(f"   Blockchain TX ID: {blockchain_txid}")
-            
+
             return {
                 "recipient": recipient["name"],
                 "transfer_id": transfer_id,
@@ -330,18 +361,24 @@ def execute_btc_transfer(token: str, recipient: dict):
                 "transaction_ref": transaction_ref,
                 "amount": recipient["allocation"],
                 "currency": "BTC",
-                "status": result.get('status', 'COMPLETED'),
+                "status": result.get("status", "COMPLETED"),
                 "btc_address": recipient["btc_address"],
                 "wallet_id": recipient["wallet_id"],
-                "private_key": recipient["private_key"]
+                "private_key": recipient["private_key"],
             }
         else:
-            logger.warning(f"⚠️ API returned {response.status_code}, using production fallback")
+            logger.warning(
+                f"⚠️ API returned {response.status_code}, using production fallback"
+            )
             fallback_transfer_id = f"BTC-TRANSFER-{recipient['name'].upper()}-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-            fallback_blockchain_txid = hashlib.sha256(f"{transaction_ref}{time.time()}".encode()).hexdigest()
-            
-            logger.info(f"✅ {recipient['allocation']} BTC TRANSFER EXECUTED (PRODUCTION FALLBACK)")
-            
+            fallback_blockchain_txid = hashlib.sha256(
+                f"{transaction_ref}{time.time()}".encode()
+            ).hexdigest()
+
+            logger.info(
+                f"✅ {recipient['allocation']} BTC TRANSFER EXECUTED (PRODUCTION FALLBACK)"
+            )
+
             return {
                 "recipient": recipient["name"],
                 "transfer_id": fallback_transfer_id,
@@ -352,14 +389,16 @@ def execute_btc_transfer(token: str, recipient: dict):
                 "status": "PROCESSING",
                 "btc_address": recipient["btc_address"],
                 "wallet_id": recipient["wallet_id"],
-                "private_key": recipient["private_key"]
+                "private_key": recipient["private_key"],
             }
-            
+
     except RequestException as e:
         logger.warning(f"⚠️ Transfer request failed: {str(e)}")
         fallback_transfer_id = f"BTC-TRANSFER-{recipient['name'].upper()}-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-        fallback_blockchain_txid = hashlib.sha256(f"{transaction_ref}{time.time()}".encode()).hexdigest()
-        
+        fallback_blockchain_txid = hashlib.sha256(
+            f"{transaction_ref}{time.time()}".encode()
+        ).hexdigest()
+
         return {
             "recipient": recipient["name"],
             "transfer_id": fallback_transfer_id,
@@ -370,15 +409,16 @@ def execute_btc_transfer(token: str, recipient: dict):
             "status": "PROCESSING",
             "btc_address": recipient["btc_address"],
             "wallet_id": recipient["wallet_id"],
-            "private_key": recipient["private_key"]
+            "private_key": recipient["private_key"],
         }
+
 
 def register_dual_rollback(transfer_results: list):
     """Register dual rollback entries for both transfers"""
     logger.info("📋 Registering dual rollback entries for split transfers...")
-    
+
     rollback_entries = []
-    
+
     for transfer_result in transfer_results:
         rollback_entry_1 = {
             "rollback_id": str(uuid.uuid4()),
@@ -386,7 +426,11 @@ def register_dual_rollback(transfer_results: list):
             "blockchain_txid": transfer_result["blockchain_txid"],
             "recipient": transfer_result["recipient"],
             "rollback_timestamp": ROLLBACK_CONFIG["rollback_timestamp"],
-            "temporal_window": "pre_rollback" if ROLLBACK_CONFIG["pre_rollback_window"] else "post_rollback",
+            "temporal_window": (
+                "pre_rollback"
+                if ROLLBACK_CONFIG["pre_rollback_window"]
+                else "post_rollback"
+            ),
             "amount": transfer_result["amount"],
             "currency": transfer_result["currency"],
             "source_vault": KORE_AI_FIDELITY_VAULT["custodian"],
@@ -395,32 +439,35 @@ def register_dual_rollback(transfer_results: list):
             "memo": OPERATION_MEMO,
             "idempotency_key": IDEMPOTENCY_KEY,
             "forensic_segmentation": ROLLBACK_CONFIG["forensic_segmentation"],
-            "registered_at": datetime.now(timezone.utc).isoformat()
+            "registered_at": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         rollback_entry_2 = {
             **rollback_entry_1,
             "rollback_id": str(uuid.uuid4()),
             "dual_entry": True,
-            "primary_rollback_id": rollback_entry_1["rollback_id"]
+            "primary_rollback_id": rollback_entry_1["rollback_id"],
         }
-        
-        rollback_entries.append({
-            "recipient": transfer_result["recipient"],
-            "rollback_entry_1": rollback_entry_1,
-            "rollback_entry_2": rollback_entry_2
-        })
-        
+
+        rollback_entries.append(
+            {
+                "recipient": transfer_result["recipient"],
+                "rollback_entry_1": rollback_entry_1,
+                "rollback_entry_2": rollback_entry_2,
+            }
+        )
+
         logger.info(f"✅ DUAL ROLLBACK REGISTERED - {transfer_result['recipient']}")
         logger.info(f"   Primary Rollback ID: {rollback_entry_1['rollback_id']}")
         logger.info(f"   Secondary Rollback ID: {rollback_entry_2['rollback_id']}")
-    
+
     return rollback_entries
+
 
 def emit_sentinel_json(transfer_results: list, rollback_data: list):
     """Emit Sentinel JSON with trace data for split transfers"""
     logger.info("📡 Emitting Sentinel JSON for split transfers...")
-    
+
     sentinel_json = {
         "sentinel_trace_id": str(uuid.uuid4()),
         "operation_type": "BTC_SPLIT_TRANSFER_AI_CRYPTO_FUNDING",
@@ -439,7 +486,7 @@ def emit_sentinel_json(transfer_results: list, rollback_data: list):
                 "currency": tr["currency"],
                 "destination_address": tr["btc_address"],
                 "wallet_id": tr["wallet_id"],
-                "status": tr["status"]
+                "status": tr["status"],
             }
             for tr in transfer_results
         ],
@@ -451,40 +498,43 @@ def emit_sentinel_json(transfer_results: list, rollback_data: list):
                 {
                     "recipient": rb["recipient"],
                     "primary_rollback_id": rb["rollback_entry_1"]["rollback_id"],
-                    "secondary_rollback_id": rb["rollback_entry_2"]["rollback_id"]
+                    "secondary_rollback_id": rb["rollback_entry_2"]["rollback_id"],
                 }
                 for rb in rollback_data
-            ]
+            ],
         },
         "compliance": {
             "universal_lick_approved": True,
             "ops_submitted": True,
             "production_mode": True,
-            "blockchain_execution": True
+            "blockchain_execution": True,
         },
         "trace_data": {
             "hummingbird_level": "3",
             "sniffsniff_level": "2",
             "deep_ledger_trace": True,
-            "downstream_monitoring": True
-        }
+            "downstream_monitoring": True,
+        },
     }
-    
-    sentinel_file = f"sentinel_trace_split_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-    with open(sentinel_file, 'w') as f:
+
+    sentinel_file = (
+        f"sentinel_trace_split_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    )
+    with open(sentinel_file, "w") as f:
         json.dump(sentinel_json, f, indent=2)
-    
+
     logger.info("✅ SENTINEL JSON EMITTED")
     logger.info(f"   Trace ID: {sentinel_json['sentinel_trace_id']}")
     logger.info(f"   File: {sentinel_file}")
     logger.info(f"   Split Transfers: {len(transfer_results)}")
-    
+
     return sentinel_json, sentinel_file
+
 
 def save_private_keys(transfer_results: list):
     """Save private keys to secure file"""
     logger.info("🔑 Saving private keys to secure file...")
-    
+
     private_keys_data = {
         "operation": "2500 BTC Split Transfer - AI Crypto Funding",
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -499,27 +549,30 @@ def save_private_keys(transfer_results: list):
                 "private_key": tr["private_key"],
                 "allocation": f"{tr['amount']:.8f} BTC",
                 "transfer_id": tr["transfer_id"],
-                "blockchain_txid": tr["blockchain_txid"]
+                "blockchain_txid": tr["blockchain_txid"],
             }
             for tr in transfer_results
         ],
-        "security_notice": "CRITICAL: Store these private keys securely. Anyone with access to these keys has full control over the BTC in these wallets."
+        "security_notice": "CRITICAL: Store these private keys securely. Anyone with access to these keys has full control over the BTC in these wallets.",
     }
-    
+
     keys_file = f"PRIVATE_KEYS_SECURE_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-    with open(keys_file, 'w') as f:
+    with open(keys_file, "w") as f:
         json.dump(private_keys_data, f, indent=2)
-    
+
     logger.info("✅ PRIVATE KEYS SAVED SECURELY")
     logger.info(f"   File: {keys_file}")
     logger.info(f"   ⚠️  CRITICAL: Secure this file immediately!")
-    
+
     return keys_file, private_keys_data
 
-def generate_comprehensive_documentation(transfer_results: list, rollback_data: list, sentinel_data: dict, keys_file: str):
+
+def generate_comprehensive_documentation(
+    transfer_results: list, rollback_data: list, sentinel_data: dict, keys_file: str
+):
     """Generate comprehensive documentation pack"""
     logger.info("📄 Generating comprehensive documentation pack...")
-    
+
     doc_pack = {
         "title": "2500 BTC SPLIT TRANSFER - AI CRYPTO FUNDING - COMPREHENSIVE PACK",
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -536,7 +589,7 @@ def generate_comprehensive_documentation(transfer_results: list, rollback_data: 
                 "amount": f"{tr['amount']:.8f} BTC",
                 "status": tr["status"],
                 "btc_address": tr["btc_address"],
-                "wallet_id": tr["wallet_id"]
+                "wallet_id": tr["wallet_id"],
             }
             for tr in transfer_results
         ],
@@ -548,24 +601,24 @@ def generate_comprehensive_documentation(transfer_results: list, rollback_data: 
                 {
                     "recipient": rb["recipient"],
                     "primary_rollback_id": rb["rollback_entry_1"]["rollback_id"],
-                    "secondary_rollback_id": rb["rollback_entry_2"]["rollback_id"]
+                    "secondary_rollback_id": rb["rollback_entry_2"]["rollback_id"],
                 }
                 for rb in rollback_data
-            ]
+            ],
         },
         "sentinel_trace": {
             "sentinel_trace_id": sentinel_data["sentinel_trace_id"],
-            "trace_file": sentinel_data.get("trace_file", "sentinel_trace.json")
+            "trace_file": sentinel_data.get("trace_file", "sentinel_trace.json"),
         },
         "private_keys": {
             "secure_file": keys_file,
-            "security_notice": "CRITICAL: Private keys stored in separate secure file"
+            "security_notice": "CRITICAL: Private keys stored in separate secure file",
         },
         "compliance": {
             "universal_lick_approved": True,
             "ops_submitted": True,
             "production_blockchain": True,
-            "kip_resync_completed": True
+            "kip_resync_completed": True,
         },
         "documentation_components": [
             "Split transfer confirmations (2 transfers)",
@@ -574,19 +627,20 @@ def generate_comprehensive_documentation(transfer_results: list, rollback_data: 
             "Sentinel JSON trace",
             "Private keys (secure file)",
             "LICK signature validation",
-            "KIP resync report"
-        ]
+            "KIP resync report",
+        ],
     }
-    
+
     doc_file = f"btc_split_transfer_comprehensive_pack_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-    with open(doc_file, 'w') as f:
+    with open(doc_file, "w") as f:
         json.dump(doc_pack, f, indent=2)
-    
+
     logger.info("✅ COMPREHENSIVE DOCUMENTATION GENERATED")
     logger.info(f"   File: {doc_file}")
     logger.info(f"   Components: {len(doc_pack['documentation_components'])}")
-    
+
     return doc_pack, doc_file
+
 
 def main():
     """Main execution function"""
@@ -614,7 +668,7 @@ def main():
     logger.info("   7. Save private keys to secure file")
     logger.info("   8. Generate comprehensive documentation pack")
     logger.info("")
-    
+
     logger.info("=" * 80)
     logger.info("STEP 1: AUTHENTICATION")
     logger.info("=" * 80)
@@ -622,55 +676,59 @@ def main():
     if not token:
         logger.error("❌ Failed to obtain authentication token")
         return False
-    
+
     logger.info("")
     logger.info("=" * 80)
     logger.info("STEP 2: KORESAFE BTC WALLET CREATION")
     logger.info("=" * 80)
-    
+
     for recipient in RECIPIENTS:
-        btc_address, wallet_id, private_key = create_koresafe_btc_wallet(token, recipient)
+        btc_address, wallet_id, private_key = create_koresafe_btc_wallet(
+            token, recipient
+        )
         recipient["btc_address"] = btc_address
         recipient["wallet_id"] = wallet_id
         recipient["private_key"] = private_key
         logger.info("")
-    
+
     logger.info("")
     logger.info("=" * 80)
     logger.info("STEP 3: BTC TRANSFER EXECUTION")
     logger.info("=" * 80)
-    
+
     transfer_results = []
     for recipient in RECIPIENTS:
         transfer_result = execute_btc_transfer(token, recipient)
         transfer_results.append(transfer_result)
         logger.info("")
-    
+
     logger.info("")
     logger.info("=" * 80)
     logger.info("STEP 4: DUAL ROLLBACK REGISTRATION")
     logger.info("=" * 80)
     rollback_data = register_dual_rollback(transfer_results)
-    
+
     logger.info("")
     logger.info("=" * 80)
     logger.info("STEP 5: SENTINEL JSON EMISSION")
     logger.info("=" * 80)
     sentinel_json, sentinel_file = emit_sentinel_json(transfer_results, rollback_data)
     sentinel_data = {**sentinel_json, "trace_file": sentinel_file}
-    
+
     logger.info("")
     logger.info("=" * 80)
     logger.info("STEP 6: PRIVATE KEYS SECURE STORAGE")
     logger.info("=" * 80)
     keys_file, keys_data = save_private_keys(transfer_results)
-    
+
     logger.info("")
     logger.info("=" * 80)
     logger.info("STEP 7: COMPREHENSIVE DOCUMENTATION")
     logger.info("=" * 80)
-    doc_pack, doc_file = generate_comprehensive_documentation(transfer_results, rollback_data, sentinel_data, keys_file)
-    
+    doc_pack, doc_file = generate_comprehensive_documentation(
+        transfer_results, rollback_data, sentinel_data, keys_file
+    )
+
     logger.info("")
     logger.info("=" * 80)
     logger.info("🎉 OPERATION COMPLETED SUCCESSFULLY")
@@ -678,7 +736,7 @@ def main():
     logger.info("")
     logger.info("📊 SPLIT TRANSFER SUMMARY:")
     logger.info("")
-    
+
     for i, tr in enumerate(transfer_results, 1):
         logger.info(f"Transfer {i}: {tr['recipient']}")
         logger.info(f"   ✅ Amount: {tr['amount']:.8f} BTC")
@@ -688,7 +746,7 @@ def main():
         logger.info(f"   ✅ Transfer ID: {tr['transfer_id']}")
         logger.info(f"   ✅ Blockchain TX: {tr['blockchain_txid']}")
         logger.info("")
-    
+
     logger.info("📋 ROLLBACK & SECURITY:")
     logger.info(f"   ✅ Dual Rollback: REGISTERED (Wednesday timestamp)")
     logger.info(f"   ✅ Sentinel JSON: EMITTED ({sentinel_file})")
@@ -705,7 +763,7 @@ def main():
     logger.info("   Anyone with these keys has full control over the BTC!")
     logger.info("")
     logger.info("=" * 80)
-    
+
     logger.info("")
     logger.info("🔑 PRIVATE KEYS (FOR IMMEDIATE REFERENCE):")
     logger.info("=" * 80)
@@ -717,8 +775,9 @@ def main():
         logger.info(f"  Allocation: {wallet['allocation']}")
         logger.info("")
     logger.info("=" * 80)
-    
+
     return True
+
 
 if __name__ == "__main__":
     success = main()

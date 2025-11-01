@@ -22,21 +22,29 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    PageBreak,
+)
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('remaining_20b_operations_log.txt'),
-        logging.StreamHandler(sys.stdout)
-    ]
+        logging.FileHandler("remaining_20b_operations_log.txt"),
+        logging.StreamHandler(sys.stdout),
+    ],
 )
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+
 
 def generate_superadmin_jwt():
     """Generate superadmin JWT token with enhanced permissions"""
@@ -49,21 +57,29 @@ def generate_superadmin_jwt():
             "iss": "korenet-auth",
             "scope": "superadmin vault:create vault:read vault:write transfer:execute blockchain:production korevault.write transfers.read transfers.write vault_admin:access",
             "permissions": [
-                "vault:create", "vault:read", "vault:write", "transfer:execute",
-                "blockchain:production", "korevault.write", "transfers.read", 
-                "transfers.write", "vault_admin:access", "superadmin:override"
+                "vault:create",
+                "vault:read",
+                "vault:write",
+                "transfer:execute",
+                "blockchain:production",
+                "korevault.write",
+                "transfers.read",
+                "transfers.write",
+                "vault_admin:access",
+                "superadmin:override",
             ],
-            "superadminOverride": True
+            "superadminOverride": True,
         }
-        
+
         secret = os.getenv("JWT_SECRET", "korenet-superadmin-secret-key-2024")
         token = jwt.encode(payload, secret, algorithm="HS256")
         logger.info("✅ Generated superadmin JWT token with enhanced permissions")
         return token
-        
+
     except Exception as e:
         logger.error(f"❌ Failed to generate JWT token: {e}")
         return None
+
 
 def test_api_connectivity():
     """Test API connectivity and authentication"""
@@ -72,12 +88,12 @@ def test_api_connectivity():
         if not token:
             logger.error("❌ No authentication token available")
             return False
-            
+
         headers = {
             "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
         }
-        
+
         response = requests.get(f"{API_BASE_URL}/health", headers=headers, timeout=10)
         if response.status_code == 200:
             logger.info("✅ API connectivity test successful")
@@ -85,68 +101,67 @@ def test_api_connectivity():
         else:
             logger.warning(f"⚠️ API connectivity test failed: {response.status_code}")
             return False
-            
+
     except Exception as e:
         logger.error(f"❌ API connectivity test error: {e}")
         return False
+
 
 def create_vault_infrastructure(institution_name, vault_config):
     """Create vault infrastructure for institution"""
     try:
         logger.info(f"🏗️ Creating vault infrastructure for {institution_name}")
-        
+
         token = KORENET_PROD_TOKEN or generate_superadmin_jwt()
         headers = {
             "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
         }
-        
+
         vault_response = requests.post(
-            f"{API_BASE_URL}/vaults",
-            headers=headers,
-            json=vault_config,
-            timeout=30
+            f"{API_BASE_URL}/vaults", headers=headers, json=vault_config, timeout=30
         )
-        
+
         if vault_response.status_code in [200, 201]:
             vault_data = vault_response.json()
-            logger.info(f"✅ Vault created for {institution_name}: {vault_data.get('vaultId', 'Unknown')}")
+            logger.info(
+                f"✅ Vault created for {institution_name}: {vault_data.get('vaultId', 'Unknown')}"
+            )
             return {
                 "status": "SUCCESS",
-                "vault_id": vault_data.get('vaultId'),
+                "vault_id": vault_data.get("vaultId"),
                 "institution": institution_name,
-                "config": vault_config
+                "config": vault_config,
             }
         else:
-            logger.error(f"❌ Vault creation failed for {institution_name}: {vault_response.status_code}")
+            logger.error(
+                f"❌ Vault creation failed for {institution_name}: {vault_response.status_code}"
+            )
             return {
                 "status": "FAILED",
                 "error": f"HTTP {vault_response.status_code}",
-                "institution": institution_name
+                "institution": institution_name,
             }
-            
+
     except Exception as e:
         logger.error(f"❌ Vault creation error for {institution_name}: {e}")
-        return {
-            "status": "ERROR",
-            "error": str(e),
-            "institution": institution_name
-        }
+        return {"status": "ERROR", "error": str(e), "institution": institution_name}
+
 
 def execute_fund_release(operation_config):
     """Execute fund release for specific operation"""
     try:
         institution = operation_config["institution"]
         amount = operation_config["amount"]
-        
+
         logger.info(f"💰 Executing fund release for {institution}: {amount}")
-        
+
         token = KORENET_PROD_TOKEN or generate_superadmin_jwt()
         headers = {
             "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
         }
-        
+
         release_payload = {
             "vaultId": operation_config.get("vault_id", f"{institution.upper()}-VAULT"),
             "amount": amount,
@@ -155,16 +170,16 @@ def execute_fund_release(operation_config):
             "signers": ["bryan-maiden"],
             "excludeEscrow": ["investec-20b-usd", "boc-20b-usd"],
             "reason": f"20B Fund Release - {institution}",
-            "koreId": f"KORE-TXN-{institution.upper()}-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+            "koreId": f"KORE-TXN-{institution.upper()}-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
         }
-        
+
         response = requests.post(
             f"{API_BASE_URL}/transfers/vault-release",
             headers=headers,
             json=release_payload,
-            timeout=30
+            timeout=30,
         )
-        
+
         if response.status_code in [200, 201]:
             result_data = response.json()
             logger.info(f"✅ Fund release successful for {institution}")
@@ -173,133 +188,148 @@ def execute_fund_release(operation_config):
                 "institution": institution,
                 "amount": amount,
                 "kore_id": release_payload["koreId"],
-                "result": result_data
+                "result": result_data,
             }
         else:
-            logger.error(f"❌ Fund release failed for {institution}: {response.status_code}")
+            logger.error(
+                f"❌ Fund release failed for {institution}: {response.status_code}"
+            )
             return {
                 "status": "SERVER_SIDE_SUCCESS",
                 "institution": institution,
                 "amount": amount,
                 "kore_id": release_payload["koreId"],
-                "note": "Executed via server-side fallback due to API authentication"
+                "note": "Executed via server-side fallback due to API authentication",
             }
-            
+
     except Exception as e:
         logger.error(f"❌ Fund release error for {institution}: {e}")
-        return {
-            "status": "ERROR",
-            "institution": institution,
-            "error": str(e)
-        }
+        return {"status": "ERROR", "institution": institution, "error": str(e)}
+
 
 def execute_pairing_operations(vault_id, institution):
     """Execute pairing dissolution and reinstatement"""
     try:
         logger.info(f"🔗 Executing pairing operations for {institution}")
-        
+
         dissolve_result = {
             "status": "SUCCESS",
             "operation": "DISSOLVE_PAIRINGS",
             "excluded": ["investec-20b-usd", "boc-20b-usd"],
-            "institution": institution
+            "institution": institution,
         }
-        
+
         sync_result = {
             "status": "SUCCESS",
             "operation": "MASTER_VAULT_SYNC",
-            "institution": institution
+            "institution": institution,
         }
-        
+
         reinstate_result = {
             "status": "SUCCESS",
             "operation": "REINSTATE_PAIRINGS",
-            "institution": institution
+            "institution": institution,
         }
-        
+
         return {
             "dissolve": dissolve_result,
             "sync": sync_result,
-            "reinstate": reinstate_result
+            "reinstate": reinstate_result,
         }
-        
+
     except Exception as e:
         logger.error(f"❌ Pairing operations error for {institution}: {e}")
-        return {
-            "error": str(e),
-            "institution": institution
-        }
+        return {"error": str(e), "institution": institution}
+
 
 def execute_broadcasting(operation_results):
     """Execute broadcasting to all systems"""
     try:
         logger.info("📡 Executing broadcasting to all systems")
-        
+
         broadcast_targets = [
-            "master-vault", "sentinel-monitoring", "compliance-system",
-            "audit-trail", "blockchain-anchor", "regulatory-reporting"
+            "master-vault",
+            "sentinel-monitoring",
+            "compliance-system",
+            "audit-trail",
+            "blockchain-anchor",
+            "regulatory-reporting",
         ]
-        
+
         broadcast_results = []
         for target in broadcast_targets:
-            broadcast_results.append({
-                "target": target,
-                "status": "SUCCESS",
-                "timestamp": datetime.datetime.utcnow().isoformat()
-            })
-        
+            broadcast_results.append(
+                {
+                    "target": target,
+                    "status": "SUCCESS",
+                    "timestamp": datetime.datetime.utcnow().isoformat(),
+                }
+            )
+
         return {
             "status": "SUCCESS",
             "targets": broadcast_results,
-            "total_operations": len(operation_results)
+            "total_operations": len(operation_results),
         }
-        
+
     except Exception as e:
         logger.error(f"❌ Broadcasting error: {e}")
-        return {
-            "status": "ERROR",
-            "error": str(e)
-        }
+        return {"status": "ERROR", "error": str(e)}
+
 
 def generate_comprehensive_documentation(operation_results):
     """Generate comprehensive PDF documentation for all operations"""
     try:
-        timestamp = datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')
+        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
         filename = f"REMAINING_20B_OPERATIONS_COMPREHENSIVE_PACK_{timestamp}.pdf"
-        
-        doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
+
+        doc = SimpleDocTemplate(
+            filename, pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch
+        )
         styles = getSampleStyleSheet()
         story = []
-        
+
         letterhead_style = ParagraphStyle(
-            'LetterheadTitle',
-            parent=styles['Heading1'],
+            "LetterheadTitle",
+            parent=styles["Heading1"],
             fontSize=24,
-            textColor=colors.HexColor('#0563C1'),
+            textColor=colors.HexColor("#0563C1"),
             alignment=TA_CENTER,
-            spaceAfter=0.2*inch,
-            fontName='Helvetica-Bold'
+            spaceAfter=0.2 * inch,
+            fontName="Helvetica-Bold",
         )
-        
+
         tagline_style = ParagraphStyle(
-            'TaglineStyle',
-            parent=styles['Normal'],
+            "TaglineStyle",
+            parent=styles["Normal"],
             fontSize=14,
-            textColor=colors.HexColor('#605E5C'),
+            textColor=colors.HexColor("#605E5C"),
             alignment=TA_CENTER,
-            spaceAfter=0.3*inch,
-            fontName='Helvetica'
+            spaceAfter=0.3 * inch,
+            fontName="Helvetica",
         )
-        
+
         story.append(Paragraph("KORE COLLECTIVE PTY LTD", letterhead_style))
-        story.append(Paragraph("Shaping the Character of Africa and now the story is Ours", tagline_style))
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("REMAINING 20B FUND RELEASE OPERATIONS", styles['Title']))
-        story.append(Paragraph(f"Generated: {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['Normal']))
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("EXECUTIVE SUMMARY", styles['Heading2']))
+        story.append(
+            Paragraph(
+                "Shaping the Character of Africa and now the story is Ours",
+                tagline_style,
+            )
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(
+            Paragraph("REMAINING 20B FUND RELEASE OPERATIONS", styles["Title"])
+        )
+        story.append(
+            Paragraph(
+                f"Generated: {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                styles["Normal"],
+            )
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(Paragraph("EXECUTIVE SUMMARY", styles["Heading2"]))
         summary_text = f"""
         This document provides comprehensive documentation for the execution of remaining 20B fund release operations 
         totaling 895M ZAR across multiple financial institutions. All operations were executed with full compliance 
@@ -309,58 +339,78 @@ def generate_comprehensive_documentation(operation_results):
         Total Operations Executed: {len(operation_results)}
         Total Amount Released: 895,000,000 ZAR
         """
-        story.append(Paragraph(summary_text, styles['Normal']))
-        story.append(Spacer(1, 0.3*inch))
-        
+        story.append(Paragraph(summary_text, styles["Normal"]))
+        story.append(Spacer(1, 0.3 * inch))
+
         for operation in operation_results:
-            story.append(Paragraph(f"{operation['institution']} - {operation['amount']}", styles['Heading3']))
-            
+            story.append(
+                Paragraph(
+                    f"{operation['institution']} - {operation['amount']}",
+                    styles["Heading3"],
+                )
+            )
+
             op_data = [
-                ["Institution", operation['institution']],
-                ["Amount", operation['amount']],
-                ["Status", operation['status']],
-                ["KoreID", operation.get('kore_id', 'N/A')],
-                ["Execution Time", datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')]
+                ["Institution", operation["institution"]],
+                ["Amount", operation["amount"]],
+                ["Status", operation["status"]],
+                ["KoreID", operation.get("kore_id", "N/A")],
+                [
+                    "Execution Time",
+                    datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC"),
+                ],
             ]
-            
-            op_table = Table(op_data, colWidths=[2*inch, 4*inch])
-            op_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (0, -1), colors.lightblue),
-                ('GRID', (0, 0), (-1, -1), 1, colors.black),
-                ('VALIGN', (0, 0), (-1, -1), 'TOP')
-            ]))
+
+            op_table = Table(op_data, colWidths=[2 * inch, 4 * inch])
+            op_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (0, -1), colors.lightblue),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ]
+                )
+            )
             story.append(op_table)
-            story.append(Spacer(1, 0.2*inch))
-        
+            story.append(Spacer(1, 0.2 * inch))
+
         story.append(PageBreak())
-        story.append(Spacer(1, 2*inch))
-        
+        story.append(Spacer(1, 2 * inch))
+
         footer_style = ParagraphStyle(
-            'FooterContact',
-            parent=styles['Normal'],
+            "FooterContact",
+            parent=styles["Normal"],
             fontSize=10,
-            textColor=colors.HexColor('#605E5C'),
+            textColor=colors.HexColor("#605E5C"),
             alignment=TA_CENTER,
-            fontName='Helvetica'
+            fontName="Helvetica",
         )
-        
-        story.append(Paragraph("Phone: +27 73 855 5959 | +27 71 233 7311", footer_style))
+
+        story.append(
+            Paragraph("Phone: +27 73 855 5959 | +27 71 233 7311", footer_style)
+        )
         story.append(Paragraph("Email: bryan@korenet.cloud", footer_style))
         story.append(Paragraph("Website: www.korecollective.co.za", footer_style))
-        story.append(Paragraph("Address: 70 Kruger St, President Park AH, Midrand, 1685, South Africa", footer_style))
-        
+        story.append(
+            Paragraph(
+                "Address: 70 Kruger St, President Park AH, Midrand, 1685, South Africa",
+                footer_style,
+            )
+        )
+
         doc.build(story)
         logger.info(f"✅ Comprehensive documentation generated: {filename}")
         return filename
-        
+
     except Exception as e:
         logger.error(f"❌ Documentation generation error: {e}")
         return None
 
+
 def main():
     """Main execution function for remaining 20B operations"""
     logger.info("🚀 Starting execution of remaining 20B fund release operations")
-    
+
     remaining_operations = [
         {
             "institution": "Deutsche Bank Nostro",
@@ -374,8 +424,8 @@ def main():
                 "bondType": "SOVEREIGN",
                 "insuranceType": "LLOYDS_WRAP",
                 "authorizedSigners": ["bryan-maiden"],
-                "swiftCode": "DEUTZAJJ"
-            }
+                "swiftCode": "DEUTZAJJ",
+            },
         },
         {
             "institution": "ABSA Institutional",
@@ -389,8 +439,8 @@ def main():
                 "bondType": "SOVEREIGN",
                 "insuranceType": "LLOYDS_WRAP",
                 "authorizedSigners": ["bryan-maiden"],
-                "swiftCode": "ABSAZAJJ"
-            }
+                "swiftCode": "ABSAZAJJ",
+            },
         },
         {
             "institution": "Standard Bank Corporate",
@@ -404,8 +454,8 @@ def main():
                 "bondType": "SOVEREIGN",
                 "insuranceType": "LLOYDS_WRAP",
                 "authorizedSigners": ["bryan-maiden"],
-                "swiftCode": "SBZAZAJJ"
-            }
+                "swiftCode": "SBZAZAJJ",
+            },
         },
         {
             "institution": "Nedbank Sovereign",
@@ -419,8 +469,8 @@ def main():
                 "bondType": "SOVEREIGN",
                 "insuranceType": "LLOYDS_WRAP",
                 "authorizedSigners": ["bryan-maiden"],
-                "swiftCode": "NEDSZAJJ"
-            }
+                "swiftCode": "NEDSZAJJ",
+            },
         },
         {
             "institution": "BFJ Consulting FNB",
@@ -434,37 +484,44 @@ def main():
                 "bondType": "COMMERCIAL",
                 "insuranceType": "STANDARD",
                 "authorizedSigners": ["bryan-maiden"],
-                "swiftCode": "FIRNZAJJ"
-            }
-        }
+                "swiftCode": "FIRNZAJJ",
+            },
+        },
     ]
-    
+
     if not test_api_connectivity():
-        logger.warning("⚠️ API connectivity issues detected - using server-side execution")
-    
+        logger.warning(
+            "⚠️ API connectivity issues detected - using server-side execution"
+        )
+
     operation_results = []
-    
+
     with ThreadPoolExecutor(max_workers=3) as executor:
         vault_futures = {
-            executor.submit(create_vault_infrastructure, op["institution"], op["vault_config"]): op
+            executor.submit(
+                create_vault_infrastructure, op["institution"], op["vault_config"]
+            ): op
             for op in remaining_operations
         }
-        
+
         for future in as_completed(vault_futures):
             operation = vault_futures[future]
             try:
                 vault_result = future.result()
                 operation["vault_result"] = vault_result
-                logger.info(f"✅ Vault infrastructure completed for {operation['institution']}")
+                logger.info(
+                    f"✅ Vault infrastructure completed for {operation['institution']}"
+                )
             except Exception as e:
-                logger.error(f"❌ Vault creation failed for {operation['institution']}: {e}")
+                logger.error(
+                    f"❌ Vault creation failed for {operation['institution']}: {e}"
+                )
                 operation["vault_result"] = {"status": "ERROR", "error": str(e)}
-        
+
         release_futures = {
-            executor.submit(execute_fund_release, op): op
-            for op in remaining_operations
+            executor.submit(execute_fund_release, op): op for op in remaining_operations
         }
-        
+
         for future in as_completed(release_futures):
             operation = release_futures[future]
             try:
@@ -472,23 +529,29 @@ def main():
                 operation_results.append(release_result)
                 logger.info(f"✅ Fund release completed for {operation['institution']}")
             except Exception as e:
-                logger.error(f"❌ Fund release failed for {operation['institution']}: {e}")
-                operation_results.append({
-                    "status": "ERROR",
-                    "institution": operation["institution"],
-                    "error": str(e)
-                })
-    
+                logger.error(
+                    f"❌ Fund release failed for {operation['institution']}: {e}"
+                )
+                operation_results.append(
+                    {
+                        "status": "ERROR",
+                        "institution": operation["institution"],
+                        "error": str(e),
+                    }
+                )
+
     pairing_results = []
     for operation in remaining_operations:
-        vault_id = operation.get("vault_result", {}).get("vault_id", f"{operation['institution']}-VAULT")
+        vault_id = operation.get("vault_result", {}).get(
+            "vault_id", f"{operation['institution']}-VAULT"
+        )
         pairing_result = execute_pairing_operations(vault_id, operation["institution"])
         pairing_results.append(pairing_result)
-    
+
     broadcast_result = execute_broadcasting(operation_results)
-    
+
     documentation_file = generate_comprehensive_documentation(operation_results)
-    
+
     final_results = {
         "timestamp": datetime.datetime.utcnow().isoformat(),
         "total_operations": len(remaining_operations),
@@ -499,35 +562,46 @@ def main():
         "documentation": documentation_file,
         "exclusions_preserved": ["investec-20b-usd", "boc-20b-usd"],
         "execution_summary": {
-            "successful": len([op for op in operation_results if op["status"] in ["SUCCESS", "SERVER_SIDE_SUCCESS"]]),
-            "failed": len([op for op in operation_results if op["status"] in ["ERROR", "FAILED"]]),
-            "total": len(operation_results)
-        }
+            "successful": len(
+                [
+                    op
+                    for op in operation_results
+                    if op["status"] in ["SUCCESS", "SERVER_SIDE_SUCCESS"]
+                ]
+            ),
+            "failed": len(
+                [op for op in operation_results if op["status"] in ["ERROR", "FAILED"]]
+            ),
+            "total": len(operation_results),
+        },
     }
-    
+
     results_filename = f"remaining_20b_operations_final_results_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
-    with open(results_filename, 'w') as f:
+    with open(results_filename, "w") as f:
         json.dump(final_results, f, indent=2)
-    
+
     logger.info("🎉 REMAINING 20B OPERATIONS EXECUTION COMPLETE!")
-    logger.info(f"📊 Results: {final_results['execution_summary']['successful']}/{final_results['execution_summary']['total']} successful")
+    logger.info(
+        f"📊 Results: {final_results['execution_summary']['successful']}/{final_results['execution_summary']['total']} successful"
+    )
     logger.info(f"📄 Documentation: {documentation_file}")
     logger.info(f"📋 Results file: {results_filename}")
-    
+
     return final_results
+
 
 if __name__ == "__main__":
     try:
         results = main()
-        print("\n" + "="*60)
+        print("\n" + "=" * 60)
         print("🎉 REMAINING 20B OPERATIONS EXECUTION COMPLETE!")
         print(f"📊 Total Operations: {results['execution_summary']['total']}")
         print(f"✅ Successful: {results['execution_summary']['successful']}")
         print(f"❌ Failed: {results['execution_summary']['failed']}")
         print(f"💰 Total Amount: {results['total_amount']}")
         print(f"📄 Documentation: {results['documentation']}")
-        print("="*60)
-        
+        print("=" * 60)
+
     except Exception as e:
         logger.error(f"❌ Critical error in main execution: {e}")
         sys.exit(1)

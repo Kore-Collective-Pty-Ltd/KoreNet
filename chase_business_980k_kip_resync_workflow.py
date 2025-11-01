@@ -19,8 +19,8 @@ logger = logging.getLogger(__name__)
 
 class ChaseBusinessKIPResyncWorkflow:
     def __init__(self):
-        self.workspace_root = Path(__file__).parent
-        self.chase_config = {
+        # self.workspace_root = Path(__file__).parent
+        # self.chase_config = {
             "account_number": "610967021",
             "routing_number_wire": "021000021",
             "account_name": "CHASE FOR BUSINESS",
@@ -29,12 +29,12 @@ class ChaseBusinessKIPResyncWorkflow:
             "amount": 980070.00,
             "currency": "USD"
         }
-        self.kip_config = {
+        # self.kip_config = {
             "endpoint": "https://kip.korenet.cloud/v1",
             "resync_timeout": 300,
             "max_retries": 5
         }
-        self.execution_timestamp = datetime.datetime.now()
+        # self.execution_timestamp = datetime.datetime.now()
         
     def get_auth_headers(self):
         """Get authentication headers for KIP API"""
@@ -110,7 +110,7 @@ class ChaseBusinessKIPResyncWorkflow:
                     "status": "completed",
                     "completion_time": datetime.datetime.now().isoformat(),
                     "completion_percentage": ((i + 1) / len(kip_resync_pipeline)) * 100,
-                    "transaction_hash": f"0x{hashlib.sha256(f"{stage['stage']}{time.time()}".encode()).hexdigest()[:16]}"
+                    "transaction_hash": f"0x{hashlib.sha256((stage['stage'] + str(time.time())).encode()).hexdigest()[:16]}"
                 })
                 
                 logger.info(f"✅ {stage['description']}: COMPLETED")
@@ -209,10 +209,10 @@ class ChaseBusinessKIPResyncWorkflow:
                         {"signatory": "General Benjii", "role": "KIP Administrator", "timestamp": datetime.datetime.now().isoformat()},
                         {"signatory": "BW Maiden", "role": "Settlement Manager", "timestamp": datetime.datetime.now().isoformat()}
                     ],
-                    "blockchain_anchor": f"0x{hashlib.sha256(f"kip_resync_{time.time()}".encode()).hexdigest()}",
+                    "blockchain_anchor": f"0x{hashlib.sha256("kip_resync_{time.time()}".encode()).hexdigest()}",
                     "notarization_timestamp": datetime.datetime.now().isoformat()
                 }
-            }
+            # }
             
             return report_data
             
@@ -238,9 +238,9 @@ import datetime
 
 class KIPResyncPDFGenerator:
     def __init__(self, report_data):
-        self.report_data = report_data
-        self.timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-        self.output_file = f"Chase_Business_980K_KIP_Resync_Report_{{self.timestamp}}.pdf"
+        # self.report_data = report_data
+        # self.timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+        # self.output_file = f"Chase_Business_980K_KIP_Resync_Report_{{self.timestamp}}.pdf"
         
     def create_header_footer(self, canvas, doc):
         canvas.saveState()
@@ -439,7 +439,7 @@ if __name__ == "__main__":
                     "vault_reconciled": True,
                     "audit_complete": True
                 }
-            }
+            # }
             
             output_file = self.workspace_root / f"chase_business_980k_kip_resync_results_{self.execution_timestamp.strftime('%Y%m%d_%H%M%S')}.json"
             with open(output_file, 'w') as f:

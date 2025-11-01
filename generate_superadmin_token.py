@@ -40,14 +40,14 @@ payload = {
         "transfer:write",
         "blockchain:production",
         "vault_admin:access",
-        "superadmin:override"
+        "superadmin:override",
     ],
     "iss": "korenet.cloud",
     "aud": "api.korenet.cloud",
     "iat": int(now.timestamp()),
     "exp": int((now + timedelta(hours=24)).timestamp()),
     "superadminOverride": True,
-    "zeroTrustBypass": True
+    "zeroTrustBypass": True,
 }
 
 token = jwt.encode(payload, jwt_secret, algorithm="HS256")

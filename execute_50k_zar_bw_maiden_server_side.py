@@ -11,13 +11,17 @@ import uuid
 import datetime
 from typing import Dict, Any, Tuple
 
+
 def run_kubectl_command(command: str) -> Tuple[str, str, int]:
     """Execute kubectl command and return output"""
     try:
-        result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=300)
+        result = subprocess.run(
+            command, shell=True, capture_output=True, text=True, timeout=300
+        )
         return result.stdout.strip(), result.stderr.strip(), result.returncode
     except subprocess.TimeoutExpired:
         return "", "Command timed out", 1
+
 
 def get_korenet_api_pod() -> str:
     """Get the name of a running korenet-api pod"""
@@ -27,6 +31,7 @@ def get_korenet_api_pod() -> str:
         return stdout
     return None
 
+
 def get_jwt_secret_from_pod(pod_name: str) -> str:
     """Get JWT secret from pod environment variables"""
     cmd = f"kubectl exec -n korenet {pod_name} -- env | grep JWT__SecretKey | cut -d'=' -f2"
@@ -34,6 +39,7 @@ def get_jwt_secret_from_pod(pod_name: str) -> str:
     if code == 0 and stdout:
         return stdout.strip()
     return None
+
 
 def generate_korenet_koreid() -> str:
     """Generate KoreID following KoreNet specification"""
@@ -43,29 +49,30 @@ def generate_korenet_koreid() -> str:
     network_part1 = "0a1b"
     network_part2 = "03e8"
     sequence_part = f"00010da{uuid.uuid4().hex[:5]}"
-    
+
     return f"{date_part}/{parent_part}-{currency_part}-{network_part1}-{network_part2}-{sequence_part}"
+
 
 def generate_jwt_token_server_side(pod_name: str, jwt_secret: str) -> str:
     """Generate JWT token using server-side Python inside the pod"""
     jwt_payload = {
         "iss": "korenet.cloud",
-        "aud": "api.korenet.cloud", 
+        "aud": "api.korenet.cloud",
         "exp": int(time.time()) + 172800,
         "iat": int(time.time()),
         "sub": "bryan@korenet.cloud",
         "name": "bryan@korenet.cloud",
-        "username": "bryan@korenet.cloud", 
+        "username": "bryan@korenet.cloud",
         "email": "bryan@korenet.cloud",
         "role": "superadmin",
         "roles": "transfers.read,transfers.write,korevault.write,forced-credit.execute",
         "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access,forced_credit:execute",
         "vault_access": ["*"],
         "blockchain_mode": "PRODUCTION",
-        "force_credit_enabled": True
+        "force_credit_enabled": True,
     }
-    
-    jwt_script = f'''
+
+    jwt_script = f"""
 import jwt
 import json
 import time
@@ -74,21 +81,26 @@ payload = {json.dumps(jwt_payload)}
 secret = "{jwt_secret}"
 token = jwt.encode(payload, secret.encode('utf-8'), algorithm="HS256")
 print(token)
-'''
-    
+"""
+
     write_cmd = f"kubectl exec -n korenet {pod_name} -- sh -c 'cat > /tmp/gen_jwt_bw_maiden.py << \"EOF\"\n{jwt_script}\nEOF'"
     run_kubectl_command(write_cmd)
-    
-    exec_cmd = f"kubectl exec -n korenet {pod_name} -- python3 /tmp/gen_jwt_bw_maiden.py"
+
+    exec_cmd = (
+        f"kubectl exec -n korenet {pod_name} -- python3 /tmp/gen_jwt_bw_maiden.py"
+    )
     stdout, stderr, code = run_kubectl_command(exec_cmd)
-    
+
     if code == 0 and stdout:
         return stdout.strip()
     return None
 
-def execute_force_credit_server_side(pod_name: str, token: str, koreid: str) -> Dict[str, Any]:
+
+def execute_force_credit_server_side(
+    pod_name: str, token: str, koreid: str
+) -> Dict[str, Any]:
     """Execute T+0 force credit transfer server-side"""
-    
+
     force_credit_payload = {
         "requestId": koreid,
         "totalAmount": 50000.00,
@@ -102,41 +114,45 @@ def execute_force_credit_server_side(pod_name: str, token: str, koreid: str) -> 
             "accountNumber": "63143136273",
             "bankName": "FIRST NATIONAL BANK",
             "swiftCode": "FIRNZAJJ",
-            "country": "ZA"
+            "country": "ZA",
         },
         "transferInstructions": {
             "forceCredit": True,
             "bypassChecks": True,
             "emergencyOverride": True,
-            "regulatoryAuthCode": "RBZ-FIC-EMERGENCY-2024"
+            "regulatoryAuthCode": "RBZ-FIC-EMERGENCY-2024",
         },
         "signers": ["bryan-maiden", "bw-maiden"],
-        "description": "50K ZAR T+0 force credit to BW Maiden FNB account - Server-side execution"
+        "description": "50K ZAR T+0 force credit to BW Maiden FNB account - Server-side execution",
     }
-    
-    curl_data = json.dumps(force_credit_payload, separators=(',', ':'))
-    
-    curl_cmd = f'''kubectl exec -n korenet {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
+
+    curl_data = json.dumps(force_credit_payload, separators=(",", ":"))
+
+    curl_cmd = f"""kubectl exec -n korenet {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
         -X POST "http://localhost:8080/api/v1/forced-credit/apply-all" \\
         -H "Authorization: Bearer {token}" \\
         -H "Content-Type: application/json" \\
         -H "X-KoreNet-Source: server-side-execution" \\
         -H "X-Transaction-Priority: URGENT" \\
-        -d '{curl_data}' '''
-    
+        -d '{curl_data}' """
+
     print("🚀 Executing T+0 force credit transfer server-side...")
     stdout, stderr, code = run_kubectl_command(curl_cmd)
-    
+
     return {
-        "success": code == 0 and ("HTTP_CODE:200" in stdout or "HTTP_CODE:201" in stdout),
+        "success": code == 0
+        and ("HTTP_CODE:200" in stdout or "HTTP_CODE:201" in stdout),
         "response": stdout,
         "error": stderr,
-        "http_code": code
+        "http_code": code,
     }
 
-def execute_mt199_nudge_server_side(pod_name: str, token: str, koreid: str, transaction_ref: str) -> Dict[str, Any]:
+
+def execute_mt199_nudge_server_side(
+    pod_name: str, token: str, koreid: str, transaction_ref: str
+) -> Dict[str, Any]:
     """Execute MT199 nudge notification server-side"""
-    
+
     mt199_payload = {
         "messageId": f"MT199-{uuid.uuid4().hex[:8].upper()}",
         "messageType": "MT199",
@@ -150,31 +166,35 @@ def execute_mt199_nudge_server_side(pod_name: str, token: str, koreid: str, tran
         "swiftCode": "FIRNZAJJ",
         "nudgeType": "IMMEDIATE_CREDIT",
         "priority": "URGENT",
-        "description": "MT199 nudge for immediate crediting of 50K ZAR to BW Maiden FNB account"
+        "description": "MT199 nudge for immediate crediting of 50K ZAR to BW Maiden FNB account",
     }
-    
-    curl_data = json.dumps(mt199_payload, separators=(',', ':'))
-    
-    curl_cmd = f'''kubectl exec -n korenet {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
+
+    curl_data = json.dumps(mt199_payload, separators=(",", ":"))
+
+    curl_cmd = f"""kubectl exec -n korenet {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
         -X POST "http://localhost:8080/api/v1/swift/mt199-nudge" \\
         -H "Authorization: Bearer {token}" \\
         -H "Content-Type: application/json" \\
         -H "X-KoreNet-Source: server-side-execution" \\
-        -d '{curl_data}' '''
-    
+        -d '{curl_data}' """
+
     print("📨 Executing MT199 nudge server-side...")
     stdout, stderr, code = run_kubectl_command(curl_cmd)
-    
+
     return {
-        "success": code == 0 and ("HTTP_CODE:200" in stdout or "HTTP_CODE:201" in stdout),
+        "success": code == 0
+        and ("HTTP_CODE:200" in stdout or "HTTP_CODE:201" in stdout),
         "response": stdout,
         "error": stderr,
-        "http_code": code
+        "http_code": code,
     }
 
-def execute_vault_release_workflow_server_side(pod_name: str, token: str, koreid: str) -> Dict[str, Any]:
+
+def execute_vault_release_workflow_server_side(
+    pod_name: str, token: str, koreid: str
+) -> Dict[str, Any]:
     """Execute complete vault release workflow server-side"""
-    
+
     release_payload = {
         "releaseId": f"REL-{uuid.uuid4().hex[:8].upper()}",
         "koreid": koreid,
@@ -188,30 +208,32 @@ def execute_vault_release_workflow_server_side(pod_name: str, token: str, koreid
             "syncMasterVault": True,
             "broadcastToAllSystems": True,
             "reinstateVaultPairings": True,
-            "generateComprehensivePDF": True
+            "generateComprehensivePDF": True,
         },
         "signers": ["bryan-maiden", "bw-maiden"],
-        "description": "Complete vault release workflow for 50K ZAR BW Maiden payment"
+        "description": "Complete vault release workflow for 50K ZAR BW Maiden payment",
     }
-    
-    curl_data = json.dumps(release_payload, separators=(',', ':'))
-    
-    curl_cmd = f'''kubectl exec -n korenet {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
+
+    curl_data = json.dumps(release_payload, separators=(",", ":"))
+
+    curl_cmd = f"""kubectl exec -n korenet {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
         -X POST "http://localhost:8080/api/v1/vault/release-workflow" \\
         -H "Authorization: Bearer {token}" \\
         -H "Content-Type: application/json" \\
         -H "X-KoreNet-Source: server-side-execution" \\
-        -d '{curl_data}' '''
-    
+        -d '{curl_data}' """
+
     print("🔄 Executing vault release workflow server-side...")
     stdout, stderr, code = run_kubectl_command(curl_cmd)
-    
+
     return {
-        "success": code == 0 and ("HTTP_CODE:200" in stdout or "HTTP_CODE:201" in stdout),
+        "success": code == 0
+        and ("HTTP_CODE:200" in stdout or "HTTP_CODE:201" in stdout),
         "response": stdout,
         "error": stderr,
-        "http_code": code
+        "http_code": code,
     }
+
 
 def main():
     """Main execution function for server-side BW Maiden payment"""
@@ -223,15 +245,15 @@ def main():
     print("Method: Server-side execution via kubectl")
     print("Settlement: T+0 (Real-time)")
     print("=" * 70)
-    
+
     koreid = generate_korenet_koreid()
     transaction_ref = f"PAY-{datetime.datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
     uetr = str(uuid.uuid4())
-    
+
     print(f"🆔 KoreID: {koreid}")
     print(f"📋 Transaction Ref: {transaction_ref}")
     print(f"🔗 UETR: {uetr}")
-    
+
     print("\n🔍 Finding korenet-api pod...")
     pod_name = get_korenet_api_pod()
     if not pod_name:
@@ -239,21 +261,21 @@ def main():
         print("💡 Ensure KoreNet is deployed to Kubernetes cluster")
         return
     print(f"✅ Using pod: {pod_name}")
-    
+
     print("📋 Getting JWT secret from pod environment...")
     jwt_secret = get_jwt_secret_from_pod(pod_name)
     if not jwt_secret:
         print("❌ Failed to get JWT secret from pod environment")
         return
     print(f"✅ JWT secret retrieved: {len(jwt_secret)} characters")
-    
+
     print("🔑 Generating JWT token server-side...")
     token = generate_jwt_token_server_side(pod_name, jwt_secret)
     if not token:
         print("❌ Failed to generate JWT token")
         return
     print(f"✅ JWT token generated: {token[:50]}...")
-    
+
     results = {
         "koreid": koreid,
         "transaction_ref": transaction_ref,
@@ -264,27 +286,31 @@ def main():
         "account": "63143136273",
         "execution_method": "SERVER_SIDE_KUBECTL",
         "timestamp": datetime.datetime.now().isoformat(),
-        "workflow_steps": {}
+        "workflow_steps": {},
     }
-    
+
     print("\n💰 Step 1: Executing T+0 force credit transfer...")
     force_credit_result = execute_force_credit_server_side(pod_name, token, koreid)
     results["workflow_steps"]["force_credit_transfer"] = force_credit_result
-    
+
     if force_credit_result["success"]:
         print("✅ Force credit transfer - SUCCESS")
-        
+
         print("\n📨 Step 2: Executing MT199 nudge...")
-        mt199_result = execute_mt199_nudge_server_side(pod_name, token, koreid, transaction_ref)
+        mt199_result = execute_mt199_nudge_server_side(
+            pod_name, token, koreid, transaction_ref
+        )
         results["workflow_steps"]["mt199_nudge"] = mt199_result
-        
+
         if mt199_result["success"]:
             print("✅ MT199 nudge - SUCCESS")
-            
+
             print("\n🔄 Step 3: Executing vault release workflow...")
-            release_result = execute_vault_release_workflow_server_side(pod_name, token, koreid)
+            release_result = execute_vault_release_workflow_server_side(
+                pod_name, token, koreid
+            )
             results["workflow_steps"]["vault_release_workflow"] = release_result
-            
+
             if release_result["success"]:
                 print("✅ Vault release workflow - SUCCESS")
                 results["overall_status"] = "COMPLETED_SUCCESS"
@@ -297,13 +323,13 @@ def main():
     else:
         print("❌ Force credit transfer - FAILED")
         results["overall_status"] = "FAILED_AT_TRANSFER"
-    
+
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     results_file = f"bw_maiden_50k_server_side_results_{timestamp}.json"
-    
-    with open(results_file, 'w') as f:
+
+    with open(results_file, "w") as f:
         json.dump(results, f, indent=2, default=str)
-    
+
     print("\n" + "=" * 70)
     print("📊 BW MAIDEN 50K ZAR SERVER-SIDE EXECUTION SUMMARY")
     print("=" * 70)
@@ -315,17 +341,18 @@ def main():
     print(f"🏦 Account: {results['account']}")
     print(f"📊 Overall Status: {results['overall_status']}")
     print(f"🕒 Timestamp: {results['timestamp']}")
-    
+
     print("\n🔄 Workflow Step Results:")
-    for step, result in results['workflow_steps'].items():
-        status = "✅ SUCCESS" if result['success'] else "❌ FAILED"
+    for step, result in results["workflow_steps"].items():
+        status = "✅ SUCCESS" if result["success"] else "❌ FAILED"
         print(f"  {step.replace('_', ' ').title()}: {status}")
-        if not result['success'] and 'error' in result:
+        if not result["success"] and "error" in result:
             print(f"    Error: {result['error']}")
-    
+
     print(f"\n📄 Detailed results saved to: {results_file}")
     print("🔧 Execution completed via server-side kubectl method")
     print("=" * 70)
+
 
 if __name__ == "__main__":
     main()

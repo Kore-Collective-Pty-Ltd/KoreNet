@@ -67,11 +67,11 @@ class WebSocketMessage:
 
 class KoreNetRealTimeHub:
     def __init__(self, host: str = "localhost", port: int = 8765, redis_url: str = "redis://localhost:6379", require_auth: bool = True, allowed_tokens: Optional[Set[str]] = None):
-        self.require_auth = require_auth
-        self.allowed_tokens = allowed_tokens or set()
-        self.host = host
-        self.port = port
-        self.redis_url = redis_url
+        # self.require_auth = require_auth
+        # self.allowed_tokens = allowed_tokens or set()
+        # self.host = host
+        # self.port = port
+        # self.redis_url = redis_url
         
         # WebSocket management
         self.connected_clients: Set[websockets.WebSocketServerProtocol] = set()
@@ -80,19 +80,19 @@ class KoreNetRealTimeHub:
         
         # Message handling
         self.message_handlers: Dict[MessageType, List[Callable]] = {}
-        self.message_queue = asyncio.Queue()
-        self.redis_client = None
+        # self.message_queue = asyncio.Queue()
+        # self.redis_client = None
         
         # Performance tracking
-        self.messages_sent = 0
-        self.messages_received = 0
-        self.active_connections = 0
-        self.start_time = datetime.now()
+        # self.messages_sent = 0
+        # self.messages_received = 0
+        # self.active_connections = 0
+        # self.start_time = datetime.now()
         
         self.setup_logging()
         print("🌐 KoreNet Real-Time Integration Hub Initialized")
 
-        self.integrations = {
+        # self.integrations = {
             "KoreNation": self.publish_korenation,
             "KoreNow": self.publish_korenow,
             "KorePulse": self.publish_korepulse,
@@ -120,18 +120,18 @@ class KoreNetRealTimeHub:
         }
 
         # Production integrations for all subsystems
-        self.sentinel = SentinelOracleGovernance()
-        self.compliance = ComplianceEngine()
-        self.koreledger = KoreLedger()
-        self.lick = LICKEngine()
-        self.gabruic = GabruicModule()
-        self.inspector_gadget = InspectorGadgetUI()
-        self.mobile_hooks = MobileInterfaceHooks()
+        # self.sentinel = SentinelOracleGovernance()
+        # self.compliance = ComplianceEngine()
+        # self.koreledger = KoreLedger()
+        # self.lick = LICKEngine()
+        # self.gabruic = GabruicModule()
+        # self.inspector_gadget = InspectorGadgetUI()
+        # self.mobile_hooks = MobileInterfaceHooks()
         print("🌐 KoreNet Real-Time Integration Hub: All production integrations loaded")
 
         # --- Cross-Integration, Swaps, and Health Logic ---
-        self.arimic_swaps = ARIMICSwaps()
-        self.network_health = NetworkHealth()
+        # self.arimic_swaps = ARIMICSwaps()
+        # self.network_health = NetworkHealth()
 
     def setup_logging(self):
         """Setup comprehensive logging"""
@@ -160,12 +160,12 @@ class KoreNetRealTimeHub:
     async def initialize_redis(self):
         """Initialize Redis connection for message persistence and pub/sub"""
         try:
-            self.redis_client = await aioredis.from_url(self.redis_url)
+            # self.redis_client = await aioredis.from_url(self.redis_url)
             await self.redis_client.ping()
             self.logger.info("✅ Redis connection established")
         except Exception as e:
             self.logger.warning(f"⚠️ Redis connection failed: {str(e)} - Running without Redis")
-            self.redis_client = None
+            # self.redis_client = None
 
     async def register_client(self, websocket: websockets.WebSocketServerProtocol, path: str):
         # --- Authentication stub ---
@@ -479,7 +479,7 @@ if self.host != "localhost":
     ssl_context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
     # TODO: Load cert/key files for production
 
-    self.server = await websockets.serve(
+    # self.server = await websockets.serve(
         self.register_client,
         self.host,
         self.port,
@@ -623,7 +623,7 @@ if self.host != "localhost":
                 "messages_per_second": self.messages_sent / max(uptime.total_seconds(), 1),
                 "avg_clients_per_broadcast": self.messages_sent / max(self.active_connections, 1)
             }
-        }
+        # }
 
     async def stop_server(self):
         """Stop the WebSocket server"""
@@ -747,15 +747,15 @@ class NetworkHealth:
 # WebSocket Client for Testing
 class RealTimeHubTestClient:
     def __init__(self, uri: str = "ws://localhost:8765"):
-        self.uri = uri
-        self.websocket = None
-        self.client_id = None
+        # self.uri = uri
+        # self.websocket = None
+        # self.client_id = None
         
     async def connect(self):
         """Connect to the Real-Time Hub"""
         
         try:
-            self.websocket = await websockets.connect(self.uri)
+            # self.websocket = await websockets.connect(self.uri)
             print(f"🔗 Connected to Real-Time Hub at {self.uri}")
             
             # Listen for messages
@@ -778,7 +778,7 @@ class RealTimeHubTestClient:
                 
                 # Store client ID from welcome message
                 if data.get('message_type') == 'client_connect':
-                    self.client_id = data['data']['client_id']
+                    # self.client_id = data['data']['client_id']
                     print(f"🆔 Client ID: {self.client_id}")
                 
         except websockets.exceptions.ConnectionClosed:

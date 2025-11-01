@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 import datetime
 
+
 def generate_hamilton_reserve_us_mt103():
     """Generate Hamilton Reserve US transaction with IRVTUS3N SWIFT code"""
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     mt103_message = f""":20:US{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}USD150000000.00
@@ -27,15 +28,16 @@ INSTITUTIONAL VAULT OPERATIONS
 /INS/US INSTITUTIONAL TRANSFER
 /REF/HAMILTON RESERVE US
 /ACK/REQUEST ACKNOWLEDGMENT"""
-    
+
     return mt103_message
+
 
 def generate_barclays_uk_reserve_mt103():
     """Generate Barclays UK 10B GBP reserve vault transaction"""
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     mt103_message = f""":20:UK{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}GBP10000000000.00
@@ -56,15 +58,16 @@ INSTITUTIONAL VAULT OPERATIONS
 /INS/UK RESERVE TRANSFER
 /REF/BARCLAYS RESERVE UK
 /ACK/REQUEST ACKNOWLEDGMENT"""
-    
+
     return mt103_message
+
 
 def generate_barclays_uk_perpetual_mt103():
     """Generate Barclays UK 100B GBP perpetual sovereign vault transaction"""
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     mt103_message = f""":20:UK{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}GBP100000000000.00
@@ -85,15 +88,16 @@ INSTITUTIONAL VAULT OPERATIONS
 /INS/UK PERPETUAL SOVEREIGN TRANSFER
 /REF/BARCLAYS PERPETUAL UK
 /ACK/REQUEST ACKNOWLEDGMENT"""
-    
+
     return mt103_message
+
 
 def generate_abn_amro_netherlands_mt103():
     """Generate ABN AMRO Netherlands 10M EUR to EM SWART transaction"""
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     mt103_message = f""":20:NL{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}EUR10000000.00
@@ -114,15 +118,16 @@ INSTITUTIONAL VAULT OPERATIONS
 /INS/NETHERLANDS INSTITUTIONAL TRANSFER
 /REF/ABN AMRO NETHERLANDS
 /ACK/REQUEST ACKNOWLEDGMENT"""
-    
+
     return mt103_message
+
 
 def generate_dubai_nbd_emirates_mt103():
     """Generate Dubai NBD Emirates transaction with AED currency"""
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     mt103_message = f""":20:AE{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}AED15000000000.00
@@ -143,15 +148,16 @@ INSTITUTIONAL VAULT OPERATIONS
 /INS/UAE RESERVE TRANSFER
 /REF/DUBAI NBD EMIRATES
 /ACK/REQUEST ACKNOWLEDGMENT"""
-    
+
     return mt103_message
+
 
 def generate_sohar_bank_oman_mt103():
     """Generate Sohar Bank Oman transaction with OMR currency"""
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     mt103_message = f""":20:OM{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}OMR8000000000.00
@@ -172,15 +178,16 @@ INSTITUTIONAL VAULT OPERATIONS
 /INS/OMAN RESERVE TRANSFER
 /REF/SOHAR BANK OMAN
 /ACK/REQUEST ACKNOWLEDGMENT"""
-    
+
     return mt103_message
+
 
 def generate_uba_ghana_mt103():
     """Generate UBA Ghana transaction with USD currency"""
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     mt103_message = f""":20:GH{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}USD5000000000.00
@@ -201,15 +208,16 @@ INSTITUTIONAL VAULT OPERATIONS
 /INS/GHANA INSTITUTIONAL TRANSFER
 /REF/UBA GHANA
 /ACK/REQUEST ACKNOWLEDGMENT"""
-    
+
     return mt103_message
+
 
 def generate_ecobank_ghana_mt103():
     """Generate Ecobank Ghana transaction with USD currency"""
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     mt103_message = f""":20:GH{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}USD5000000000.00
@@ -230,15 +238,16 @@ INSTITUTIONAL VAULT OPERATIONS
 /INS/GHANA INSTITUTIONAL TRANSFER
 /REF/ECOBANK GHANA
 /ACK/REQUEST ACKNOWLEDGMENT"""
-    
+
     return mt103_message
+
 
 def generate_hsbc_uk_500b_dissolution_mt103():
     """Generate HSBC UK 500B EUR vault dissolution"""
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     mt103_message = f""":20:UK{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}EUR500000000000.00
@@ -259,15 +268,16 @@ INSTITUTIONAL VAULT DISSOLUTION
 /INS/UK DISSOLUTION TRANSFER
 /REF/HSBC UK 500B DISSOLUTION
 /ACK/REQUEST ACKNOWLEDGMENT"""
-    
+
     return mt103_message
+
 
 def generate_hsbc_uk_600b_dissolution_mt103():
     """Generate HSBC UK 600B EUR vault dissolution"""
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     mt103_message = f""":20:UK{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}EUR600000000000.00
@@ -288,15 +298,16 @@ INSTITUTIONAL VAULT DISSOLUTION
 /INS/UK DISSOLUTION TRANSFER
 /REF/HSBC UK 600B DISSOLUTION
 /ACK/REQUEST ACKNOWLEDGMENT"""
-    
+
     return mt103_message
+
 
 def generate_philippines_central_bank_mt103():
     """Generate Philippines Central Bank transaction with PHP currency"""
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     mt103_message = f""":20:PH{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}PHP25000000000.00
@@ -317,47 +328,51 @@ INSTITUTIONAL VAULT OPERATIONS
 /INS/PHILIPPINES CENTRAL BANK TRANSFER
 /REF/PHILIPPINES CENTRAL BANK
 /ACK/REQUEST ACKNOWLEDGMENT"""
-    
+
     return mt103_message
+
 
 def main():
     print("🌍 INTERNATIONAL BANKS MT103 GENERATION")
     print("=" * 60)
-    
+
     print("\n🇺🇸 HAMILTON RESERVE US MT103:")
     print(generate_hamilton_reserve_us_mt103())
-    
+
     print("\n🇬🇧 BARCLAYS UK RESERVE MT103:")
     print(generate_barclays_uk_reserve_mt103())
-    
+
     print("\n🇬🇧 BARCLAYS UK PERPETUAL SOVEREIGN MT103:")
     print(generate_barclays_uk_perpetual_mt103())
-    
+
     print("\n🇳🇱 ABN AMRO NETHERLANDS MT103:")
     print(generate_abn_amro_netherlands_mt103())
-    
+
     print("\n🇦🇪 DUBAI NBD EMIRATES MT103:")
     print(generate_dubai_nbd_emirates_mt103())
-    
+
     print("\n🇴🇲 SOHAR BANK OMAN MT103:")
     print(generate_sohar_bank_oman_mt103())
-    
+
     print("\n🇬🇭 UBA GHANA MT103:")
     print(generate_uba_ghana_mt103())
-    
+
     print("\n🇬🇭 ECOBANK GHANA MT103:")
     print(generate_ecobank_ghana_mt103())
-    
+
     print("\n🇬🇧 HSBC UK 500B DISSOLUTION MT103:")
     print(generate_hsbc_uk_500b_dissolution_mt103())
-    
+
     print("\n🇬🇧 HSBC UK 600B DISSOLUTION MT103:")
     print(generate_hsbc_uk_600b_dissolution_mt103())
-    
+
     print("\n🇵🇭 PHILIPPINES CENTRAL BANK MT103:")
     print(generate_philippines_central_bank_mt103())
-    
-    print("\n✅ All international bank MT103 messages generated with acknowledgment requests")
+
+    print(
+        "\n✅ All international bank MT103 messages generated with acknowledgment requests"
+    )
+
 
 if __name__ == "__main__":
     main()
