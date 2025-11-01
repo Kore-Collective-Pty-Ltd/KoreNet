@@ -79,7 +79,7 @@ def test_api_connectivity():
     """Test API connectivity"""
 
     # try:
-        print("Testing API connectivity...")
+    print("Testing API connectivity...")
 
         response = requests.get(f"{KORENET_API_BASE}/health", timeout=10)
 
@@ -412,7 +412,7 @@ def test_api_connectivity():
     """Test API connectivity"""
 
     # try:
-        print("Testing API connectivity...")
+    print("Testing API connectivity...")
 
         response = requests.get(f"{KORENET_API_BASE}/health", timeout=10)
 
