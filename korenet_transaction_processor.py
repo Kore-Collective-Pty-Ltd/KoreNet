@@ -145,8 +145,9 @@ def execute_settlement_escrow(tx: Dict[str, Any]) -> bool:
         escrow_type = "GeneralSettlementEscrow"
         escrow_functions = ["lockFunds", "confirmSettlement", "releaseToBank"]
     
+    settlement_id = tx['id'] + '_settlement'
     settlement_escrow = {
-        "contract_address": f"0x{hash(tx["id"] + '_settlement') % (16**40):040x}",
+        "contract_address": f"0x{hash(settlement_id) % (16**40):040x}",
         "escrow_type": escrow_type,
         "transaction_id": tx['id'],
         "locked_amount": tx['amount'],

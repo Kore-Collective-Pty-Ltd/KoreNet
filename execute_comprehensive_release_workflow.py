@@ -481,7 +481,7 @@ def generate_comprehensive_pdf(auth_token, transfer_id, vault_id, transfer_detai
         }
     # }
     
-    logger.info(f"ðŸ“‹ Generating comprehensive PDF for transfer {transfer_id}...")
+    logger.info(f"📋 Generating comprehensive PDF for transfer {transfer_id}...")
     
     try:
         response = requests.post(
