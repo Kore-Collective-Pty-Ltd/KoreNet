@@ -39,13 +39,6 @@ builder.Services.AddScoped<ICellularGeolocationService, CellularGeolocationServi
 builder.Services.AddScoped<IOSINTProfilingService, OSINTProfilingService>();
 builder.Services.AddScoped<IBlockchainTrackingService, BlockchainTrackingService>();
 
-// Add OpenTelemetry
-builder.Services.AddOpenTelemetry()
-    .WithTracing(tracing => tracing
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddOtlpExporter());
-
 var app = builder.Build();
 
 // Configure HTTP pipeline
