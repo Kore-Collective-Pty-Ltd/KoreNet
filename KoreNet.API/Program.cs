@@ -413,6 +413,11 @@ builder.Services.AddScoped<KoreNet.API.Services.IWiseBridgeService, KoreNet.API.
 builder.Services.AddHttpClient<KoreNet.API.Services.ValeLiquidityBridgeService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBridgeService>();
 
+builder.Services.AddSignalR();
+builder.Services.AddScoped<KoreNet.API.Services.IUnifiedChatService, KoreNet.API.Services.UnifiedChatService>();
+builder.Services.AddScoped<KoreNet.API.Services.IUnifiedPortalService, KoreNet.API.Services.UnifiedPortalService>();
+builder.Services.AddScoped<KoreNet.API.Services.IQuantumIntegrationService, KoreNet.API.Services.QuantumIntegrationService>();
+
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
@@ -973,6 +978,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers().RequireRateLimiting("ApiPolicy");
+app.MapHub<KoreNet.API.Hubs.UnifiedChatHub>("/chatHub");
 app.MapMetrics("/metrics");
 
 app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
