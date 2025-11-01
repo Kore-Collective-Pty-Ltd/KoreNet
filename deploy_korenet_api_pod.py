@@ -63,12 +63,9 @@ def deploy_korenet_api():
     
 
 #     deployment_yaml = """
-
-apiVersion: apps/v1
-
-kind: Deployment
-
-metadata:
+# apiVersion: apps/v1
+# kind: Deployment
+# metadata:
 
   name: korenet-api-server-side
 
