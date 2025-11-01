@@ -153,7 +153,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 
 def check_port_availability(port):
-
+    pass
     # """Check if a port is open and listening"""
 
     # try:
