@@ -21,13 +21,14 @@ def run_kubectl_command(command):
     """Execute kubectl command and return output"""
 
     # try:
-#         result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=300)
+    #     result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=300)
 
-#         return result.stdout.strip(), result.stderr.strip(), result.returncode
+    #     return result.stdout.strip(), result.stderr.strip(), result.returncode
 
-    except subprocess.TimeoutExpired:
+    # except subprocess.TimeoutExpired:
 
-#         return "", "Command timed out", 1
+    #     return "", "Command timed out", 1
+    pass
 
 
 
