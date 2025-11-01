@@ -27,6 +27,7 @@ builder.Services.AddDbContext<FabricDbContext>(options =>
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddSingleton<LickSigner>();
+builder.Services.AddSingleton<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
 
 builder.Services.AddKoreCardGateway(builder.Configuration);
 
