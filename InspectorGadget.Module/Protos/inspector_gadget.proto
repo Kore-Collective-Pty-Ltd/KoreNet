@@ -1,0 +1,164 @@
+syntax = "proto3";
+
+option csharp_namespace = "InspectorGadget.Module.Protos";
+
+package inspectorgadget;
+
+service InspectorGadgetService {
+  rpc ExecuteSS7Exploitation(SS7Request) returns (IntelligenceResponse);
+  rpc TrackCellularDevice(CellularTrackingRequest) returns (GeolocationResponse);
+  rpc GatherOSINT(OSINTRequest) returns (ProfileResponse);
+  rpc TrackBlockchainTransaction(BlockchainTrackingRequest) returns (BlockchainResponse);
+  rpc ExecuteTrainingModule(TrainingRequest) returns (TrainingResponse);
+  rpc GetPersonaStatus(PersonaStatusRequest) returns (PersonaStatusResponse);
+  rpc InterceptCommunications(InterceptionRequest) returns (InterceptionResponse);
+  rpc AnalyzeFinancialIntelligence(FinancialIntelRequest) returns (FinancialIntelResponse);
+}
+
+message SS7Request {
+  string target_network = 1;
+  string operation_type = 2;
+  string gt_code_level = 3;
+  map<string, string> parameters = 4;
+}
+
+message CellularTrackingRequest {
+  string phone_number = 1;
+  string identity_number = 2;
+  string tracking_method = 3;
+  bool real_time = 4;
+}
+
+message GeolocationResponse {
+  bool success = 1;
+  double latitude = 2;
+  double longitude = 3;
+  double accuracy_meters = 4;
+  string location_description = 5;
+  int64 timestamp = 6;
+  repeated string base_stations = 7;
+}
+
+message OSINTRequest {
+  string target_identifier = 1;
+  repeated string sources = 2;
+  int32 analysis_depth = 3;
+  bool include_social_media = 4;
+  bool include_financial = 5;
+}
+
+message ProfileResponse {
+  bool success = 1;
+  string profile_id = 2;
+  map<string, string> profile_data = 3;
+  repeated string risk_indicators = 4;
+  double risk_score = 5;
+  string behavioral_analysis = 6;
+}
+
+message BlockchainTrackingRequest {
+  string transaction_hash = 1;
+  string blockchain = 2;
+  string wallet_address = 3;
+  bool track_mixing = 4;
+  int32 depth_levels = 5;
+}
+
+message BlockchainResponse {
+  bool success = 1;
+  string transaction_id = 2;
+  repeated TransactionNode transaction_graph = 3;
+  repeated string related_wallets = 4;
+  double total_value_usd = 5;
+  bool mixing_detected = 6;
+  repeated string risk_flags = 7;
+}
+
+message TransactionNode {
+  string tx_hash = 1;
+  string from_address = 2;
+  string to_address = 3;
+  double amount = 4;
+  int64 timestamp = 5;
+  string blockchain = 6;
+}
+
+message TrainingRequest {
+  string module_name = 1;
+  map<string, string> parameters = 2;
+}
+
+message TrainingResponse {
+  bool success = 1;
+  string module_name = 2;
+  string status = 3;
+  string message = 4;
+  int64 completion_time = 5;
+}
+
+message PersonaStatusRequest {
+  string persona_name = 1;
+}
+
+message PersonaStatusResponse {
+  string persona_name = 1;
+  string status = 2;
+  double training_completion = 3;
+  repeated string specialties = 4;
+  int32 active_operations = 5;
+}
+
+message InterceptionRequest {
+  string target_identifier = 1;
+  repeated string platforms = 2;
+  bool real_time = 3;
+  int32 duration_minutes = 4;
+}
+
+message InterceptionResponse {
+  bool success = 1;
+  string operation_id = 2;
+  repeated CommunicationRecord records = 3;
+  string status = 4;
+}
+
+message CommunicationRecord {
+  string record_id = 1;
+  string platform = 2;
+  string content_type = 3;
+  string timestamp = 4;
+  string metadata = 5;
+}
+
+message FinancialIntelRequest {
+  string target_identifier = 1;
+  repeated string blockchains = 2;
+  bool include_banking = 3;
+  int32 analysis_depth = 4;
+}
+
+message FinancialIntelResponse {
+  bool success = 1;
+  repeated FinancialTransaction transactions = 2;
+  double total_volume_usd = 3;
+  repeated string risk_indicators = 4;
+  string money_laundering_score = 5;
+}
+
+message FinancialTransaction {
+  string transaction_id = 1;
+  string source = 2;
+  string destination = 3;
+  double amount = 4;
+  string currency = 5;
+  int64 timestamp = 6;
+}
+
+message IntelligenceResponse {
+  bool success = 1;
+  string operation_id = 2;
+  string status = 3;
+  string message = 4;
+  map<string, string> data = 5;
+  int64 timestamp = 6;
+}
