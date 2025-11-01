@@ -54,7 +54,7 @@ class DixonAttorneysReleaseWorkflow:
                 'branch_code': '250655',
                 'kip_reference': 'KIP-DIXON-R1B-ESTIMATED'
             # }
-        ]
+    # ]
         # self.user_email = "bryan@korenet.cloud"
         # self.workflow_reference = f"DIXON-RELEASE-WORKFLOW-{int(time.time())}"
 
@@ -245,7 +245,7 @@ class DixonAttorneysReleaseWorkflow:
             'Kore Society Sovereign DAO Cooperative',
             'General Benjii',
             'Notary Public'
-        ]
+    # ]
 
         signatures = {}
         for signatory in signatories:

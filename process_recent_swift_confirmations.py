@@ -134,7 +134,7 @@ class RecentSwiftConfirmationProcessor:
 
             # }
 
-        ]
+    # ]
 
     
 
@@ -228,7 +228,7 @@ class RecentSwiftConfirmationProcessor:
 
             ["Field 71A: Details of Charges", "OUR"]
 
-        ]
+    # ]
 
         
 
@@ -280,7 +280,7 @@ class RecentSwiftConfirmationProcessor:
 
             ["Settlement Type:", "REAL"]
 
-        ]
+    # ]
 
         
 
@@ -326,7 +326,7 @@ class RecentSwiftConfirmationProcessor:
 
             ["Validation Timestamp:", "2025-08-13T12:00:00Z"]
 
-        ]
+    # ]
 
         
 
@@ -372,7 +372,7 @@ class RecentSwiftConfirmationProcessor:
 
             ["Execution Timestamp:", datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"]
 
-        ]
+    # ]
 
         
 
@@ -420,7 +420,7 @@ class RecentSwiftConfirmationProcessor:
 
             ["Audit Trail:", "Complete"]
 
-        ]
+    # ]
 
         
 
@@ -618,7 +618,7 @@ if __name__ == "__main__":
 
             ["Field 71A: Details of Charges", "OUR"]
 
-        ]
+    # ]
 
         
 
@@ -670,7 +670,7 @@ if __name__ == "__main__":
 
             ["Settlement Type:", "REAL"]
 
-        ]
+    # ]
 
         
 
@@ -716,7 +716,7 @@ if __name__ == "__main__":
 
             ["Validation Timestamp:", "2025-08-13T12:00:00Z"]
 
-        ]
+    # ]
 
         
 
@@ -762,7 +762,7 @@ if __name__ == "__main__":
 
             ["Execution Timestamp:", datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"]
 
-        ]
+    # ]
 
         
 
@@ -810,7 +810,7 @@ if __name__ == "__main__":
 
             ["Audit Trail:", "Complete"]
 
-        ]
+    # ]
 
         
 
