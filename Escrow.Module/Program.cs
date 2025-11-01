@@ -106,6 +106,10 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapGrpcService<HealthService>();
 
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "Escrow", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "Escrow", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "Escrow", version = "7.7.7" }));
+
 app.Run();
 
 // Health check service

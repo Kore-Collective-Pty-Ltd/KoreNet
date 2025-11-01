@@ -29,8 +29,8 @@ jobs:
       - name: Set static service matrix
         id: set-matrix
         run: |
-          # Extract service names from modules.json (67 non-empty module names)
-          SERVICES=$(jq -r '.korenet_modules[].name' modules.json | grep -v '^$' | jq -R -s -c 'split("\n")[:-1]')
+          # Extract service names from modules.json (flat array of module objects)
+          SERVICES=$(jq -r '.[].name' modules.json | grep -v '^$' | jq -R -s -c 'split("\n")[:-1]')
           echo "matrix_json=$SERVICES" >> $GITHUB_OUTPUT
           echo "Generated matrix with $(echo $SERVICES | jq '. | length') services"
 
