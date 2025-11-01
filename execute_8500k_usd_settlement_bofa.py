@@ -28,7 +28,7 @@ KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 if os.getenv("ENVIRONMENT") == "development":
 
-    KORENET_API_BASE = "http://localhost:8081/api"
+#     KORENET_API_BASE = "http://localhost:8081/api"
 
 PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
@@ -44,7 +44,7 @@ SETTLEMENT_DATA = {
 
     # "transactionId": "KORENET-TX-8500K-20250813",
 
-    "amount": 8500000.00,  # $8.5M USD
+#     "amount": 8500000.00,  # $8.5M USD
 
     # "currency": "USD",
 
@@ -100,11 +100,11 @@ CREDITOR_INFO = {
 
 REQUIRED_SIGNERS = [
 
-    "General Benjii",
+#     "General Benjii",
 
-    "BW Maiden", 
+#     "BW Maiden", 
 
-    "settlement.executor@korenet.vip"
+#     "settlement.executor@korenet.vip"
 
 ]
 
@@ -120,27 +120,27 @@ def test_api_connectivity():
 
     try:
 
-        print("Testing API connectivity...")
+#         print("Testing API connectivity...")
 
-        response = requests.get(f"{KORENET_API_BASE}/health", timeout=10)
+#         response = requests.get(f"{KORENET_API_BASE}/health", timeout=10)
 
-        print(f"Health endpoint response: {response.status_code}")
+#         print(f"Health endpoint response: {response.status_code}")
 
-        if response.status_code == 200:
+#         if response.status_code == 200:
 
-            result = response.json()
+#             result = response.json()
 
-            print(f"API Health: {result}")
+#             print(f"API Health: {result}")
 
-            return True
+#             return True
 
-        return False
+#         return False
 
-    except Exception as e:
+#     except Exception as e:
 
-        print(f"API connectivity test failed: {e}")
+#         print(f"API connectivity test failed: {e}")
 
-        return False
+#         return False
 
 
 
@@ -150,111 +150,111 @@ def execute_8500k_usd_settlement():
 
     print("🚨 EXECUTING REAL $8.5M USD SETTLEMENT TO BANK OF AMERICA 🚨")
 
-    print(f"From: {SETTLEMENT_DATA['debtorBIC']} ({DEBTOR_INFO['name']})")
+#     print(f"From: {SETTLEMENT_DATA['debtorBIC']} ({DEBTOR_INFO['name']})")
 
-    print(f"To: {SETTLEMENT_DATA['creditorBIC']} (Bank of America)")
+#     print(f"To: {SETTLEMENT_DATA['creditorBIC']} (Bank of America)")
 
-    print(f"Amount: ${SETTLEMENT_DATA['amount']:,.2f} {SETTLEMENT_DATA['currency']}")
+#     print(f"Amount: ${SETTLEMENT_DATA['amount']:,.2f} {SETTLEMENT_DATA['currency']}")
 
-    print(f"Message ID: {SETTLEMENT_DATA['messageId']}")
+#     print(f"Message ID: {SETTLEMENT_DATA['messageId']}")
 
-    print(f"Instruction ID: {SETTLEMENT_DATA['instructionId']}")
+#     print(f"Instruction ID: {SETTLEMENT_DATA['instructionId']}")
 
-    print(f"Transaction ID: {SETTLEMENT_DATA['transactionId']}")
+#     print(f"Transaction ID: {SETTLEMENT_DATA['transactionId']}")
 
-    print(f"End-to-End ID: {SETTLEMENT_DATA['endToEndId']}")
+#     print(f"End-to-End ID: {SETTLEMENT_DATA['endToEndId']}")
 
-    print(f"Beneficiary: {CREDITOR_INFO['name']}")
+#     print(f"Beneficiary: {CREDITOR_INFO['name']}")
 
-    print(f"Beneficiary Account: {CREDITOR_INFO['accountId']}")
+#     print(f"Beneficiary Account: {CREDITOR_INFO['accountId']}")
 
-    print(f"Required Signers: {', '.join(REQUIRED_SIGNERS)}")
+#     print(f"Required Signers: {', '.join(REQUIRED_SIGNERS)}")
 
-    print(f"Vault ID: {KCSA_VAULT_ID}")
+#     print(f"Vault ID: {KCSA_VAULT_ID}")
 
-    print("-" * 80)
-
-    
-
-    if not test_api_connectivity():
-
-        print("❌ API connectivity test failed")
-
-        return None
+#     print("-" * 80)
 
     
 
-    settlement_request = {
+#     if not test_api_connectivity():
 
-        "vaultId": KCSA_VAULT_ID,
+#         print("❌ API connectivity test failed")
 
-        "bankAccountId": CREDITOR_INFO["accountId"],
+#         return None
 
-        "amount": SETTLEMENT_DATA["amount"],
+    
 
-        "currency": SETTLEMENT_DATA["currency"],
+#     settlement_request = {
 
-        "reference": SETTLEMENT_DATA["instructionId"],
+#         "vaultId": KCSA_VAULT_ID,
 
-        "signers": REQUIRED_SIGNERS,
+#         "bankAccountId": CREDITOR_INFO["accountId"],
 
-        "swiftCode": SETTLEMENT_DATA["creditorBIC"],
+#         "amount": SETTLEMENT_DATA["amount"],
 
-        "beneficiaryName": CREDITOR_INFO["name"],
+#         "currency": SETTLEMENT_DATA["currency"],
 
-        "beneficiaryAddress": f"{CREDITOR_INFO['address']}, {CREDITOR_INFO['city']}, {CREDITOR_INFO['country']}",
+#         "reference": SETTLEMENT_DATA["instructionId"],
 
-        "messageId": SETTLEMENT_DATA["messageId"],
+#         "signers": REQUIRED_SIGNERS,
 
-        "priority": SETTLEMENT_DATA["priority"],
+#         "swiftCode": SETTLEMENT_DATA["creditorBIC"],
 
-        "settlementRail": SETTLEMENT_DATA["settlementRail"],
+#         "beneficiaryName": CREDITOR_INFO["name"],
+
+#         "beneficiaryAddress": f"{CREDITOR_INFO['address']}, {CREDITOR_INFO['city']}, {CREDITOR_INFO['country']}",
+
+#         "messageId": SETTLEMENT_DATA["messageId"],
+
+#         "priority": SETTLEMENT_DATA["priority"],
+
+#         "settlementRail": SETTLEMENT_DATA["settlementRail"],
 
         # "paymentType": "SWIFT_MT103",
 
         # "complianceReference": "REAL-SETTLEMENT-8500K-USD-BANK-OF-AMERICA",
 
-        "debtorBIC": SETTLEMENT_DATA["debtorBIC"],
+#         "debtorBIC": SETTLEMENT_DATA["debtorBIC"],
 
-        "creditorBIC": SETTLEMENT_DATA["creditorBIC"],
+#         "creditorBIC": SETTLEMENT_DATA["creditorBIC"],
 
-        "creationDateTime": SETTLEMENT_DATA["creationDateTime"],
+#         "creationDateTime": SETTLEMENT_DATA["creationDateTime"],
 
-        "endToEndId": SETTLEMENT_DATA["endToEndId"],
+#         "endToEndId": SETTLEMENT_DATA["endToEndId"],
 
-        "transactionId": SETTLEMENT_DATA["transactionId"],
+#         "transactionId": SETTLEMENT_DATA["transactionId"],
 
-        "settlementMethod": SETTLEMENT_DATA["settlementMethod"],
+#         "settlementMethod": SETTLEMENT_DATA["settlementMethod"],
 
-        "chargeBearer": SETTLEMENT_DATA["chargeBearer"],
+#         "chargeBearer": SETTLEMENT_DATA["chargeBearer"],
 
         # "purpose": "BUSINESS",
 
         # "remittanceInfo": "Settlement from KoreNet Vault INF-01-SOV",
 
-        "debtorInfo": DEBTOR_INFO,
+#         "debtorInfo": DEBTOR_INFO,
 
-        "creditorInfo": CREDITOR_INFO
+#         "creditorInfo": CREDITOR_INFO
 
     # }
 
     
 
-    try:
+#     try:
 
-        print(f"Executing settlement via PACS webhook at: {PACS_WEBHOOK_ENDPOINT}")
+#         print(f"Executing settlement via PACS webhook at: {PACS_WEBHOOK_ENDPOINT}")
 
-        
+#         
 
-        pacs_headers = {
+#         pacs_headers = {
 
             # "Content-Type": "application/json",
 
             # "X-PACS-Message-Type": "pacs.008.001.08",
 
-            "X-Settlement-Amount": str(settlement_request["amount"]),
+#             "X-Settlement-Amount": str(settlement_request["amount"]),
 
-            "X-Settlement-Currency": settlement_request["currency"],
+#             "X-Settlement-Currency": settlement_request["currency"],
 
             # "X-KoreNet-Client": "settlement-executor/v1.0",
 
@@ -262,101 +262,101 @@ def execute_8500k_usd_settlement():
 
             # "X-Transaction-Priority": "HIGH",
 
-            "X-Message-ID": SETTLEMENT_DATA["messageId"],
+#             "X-Message-ID": SETTLEMENT_DATA["messageId"],
 
-            "X-Instruction-ID": SETTLEMENT_DATA["instructionId"],
+#             "X-Instruction-ID": SETTLEMENT_DATA["instructionId"],
 
-            "X-Transaction-ID": SETTLEMENT_DATA["transactionId"],
+#             "X-Transaction-ID": SETTLEMENT_DATA["transactionId"],
 
-            "X-End-To-End-ID": SETTLEMENT_DATA["endToEndId"],
+#             "X-End-To-End-ID": SETTLEMENT_DATA["endToEndId"],
 
-            "X-Debtor-BIC": SETTLEMENT_DATA["debtorBIC"],
+#             "X-Debtor-BIC": SETTLEMENT_DATA["debtorBIC"],
 
-            "X-Creditor-BIC": SETTLEMENT_DATA["creditorBIC"],
+#             "X-Creditor-BIC": SETTLEMENT_DATA["creditorBIC"],
 
-            "X-Settlement-Method": SETTLEMENT_DATA["settlementMethod"],
+#             "X-Settlement-Method": SETTLEMENT_DATA["settlementMethod"],
 
-            "X-Charge-Bearer": SETTLEMENT_DATA["chargeBearer"]
+#             "X-Charge-Bearer": SETTLEMENT_DATA["chargeBearer"]
 
         # }
 
-        
+#         
 
-        response = requests.post(
+#         response = requests.post(
 
-            PACS_WEBHOOK_ENDPOINT,
+#             PACS_WEBHOOK_ENDPOINT,
 
-            json=settlement_request,
+#             json=settlement_request,
 
-            headers=pacs_headers,
+#             headers=pacs_headers,
 
-            timeout=60
+#             timeout=60
 
-        )
+#         )
 
-        
+#         
 
-        print(f"PACS Webhook Response Status: {response.status_code}")
+#         print(f"PACS Webhook Response Status: {response.status_code}")
 
-        print(f"PACS Webhook Response Headers: {dict(response.headers)}")
+#         print(f"PACS Webhook Response Headers: {dict(response.headers)}")
 
-        print(f"PACS Webhook Response: {response.text}")
+#         print(f"PACS Webhook Response: {response.text}")
 
-        
+#         
 
-        if response.status_code == 200:
+#         if response.status_code == 200:
 
-            print("✅ $8.5M USD SETTLEMENT TO BANK OF AMERICA EXECUTED SUCCESSFULLY")
+#             print("✅ $8.5M USD SETTLEMENT TO BANK OF AMERICA EXECUTED SUCCESSFULLY")
 
-            return {"status": "success", "response": response.text}
+#             return {"status": "success", "response": response.text}
 
-        else:
+#         else:
 
-            print(f"❌ Settlement failed with status {response.status_code}")
+#             print(f"❌ Settlement failed with status {response.status_code}")
 
-            return {"status": "failed", "response": response.text}
+#             return {"status": "failed", "response": response.text}
 
-            
+#             
 
-    except Exception as e:
+#     except Exception as e:
 
-        print(f"Settlement execution failed: {e}")
+#         print(f"Settlement execution failed: {e}")
 
-        return None
+#         return None
 
 
 
 if __name__ == "__main__":
 
-    result = execute_8500k_usd_settlement()
+#     result = execute_8500k_usd_settlement()
 
-    if result and result["status"] == "success":
+#     if result and result["status"] == "success":
 
-        print("\n🎯 REAL $8.5M USD SETTLEMENT TO BANK OF AMERICA COMPLETE")
+#         print("\n🎯 REAL $8.5M USD SETTLEMENT TO BANK OF AMERICA COMPLETE")
 
-        print("Settlement processing through SWIFT network...")
+#         print("Settlement processing through SWIFT network...")
 
-        print("Monitor settlement status through KoreNet dashboard")
+#         print("Monitor settlement status through KoreNet dashboard")
 
-        print(f"SWIFT Message: {SETTLEMENT_DATA['messageId']}")
+#         print(f"SWIFT Message: {SETTLEMENT_DATA['messageId']}")
 
-        print(f"MT103 Reference: {SETTLEMENT_DATA['instructionId']}")
+#         print(f"MT103 Reference: {SETTLEMENT_DATA['instructionId']}")
 
-        print(f"Transaction ID: {SETTLEMENT_DATA['transactionId']}")
+#         print(f"Transaction ID: {SETTLEMENT_DATA['transactionId']}")
 
-        print(f"End-to-End ID: {SETTLEMENT_DATA['endToEndId']}")
+#         print(f"End-to-End ID: {SETTLEMENT_DATA['endToEndId']}")
 
-        print(f"Beneficiary: {CREDITOR_INFO['name']}")
+#         print(f"Beneficiary: {CREDITOR_INFO['name']}")
 
-        print(f"Account: {CREDITOR_INFO['accountId']}")
+#         print(f"Account: {CREDITOR_INFO['accountId']}")
 
-        print(f"Bank: Bank of America (BOFAUS3N)")
+#         print(f"Bank: Bank of America (BOFAUS3N)")
 
-    else:
+#     else:
 
-        print("\n💥 SETTLEMENT EXECUTION FAILED")
+#         print("\n💥 SETTLEMENT EXECUTION FAILED")
 
-        print("Check KoreNet API configuration and try again")
+#         print("Check KoreNet API configuration and try again")
 
 Execute $8.5M USD FIToFI Customer Credit Transfer to Bank of America
 
@@ -384,7 +384,7 @@ KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 if os.getenv("ENVIRONMENT") == "development":
 
-    KORENET_API_BASE = "http://localhost:8081/api"
+#     KORENET_API_BASE = "http://localhost:8081/api"
 
 PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
@@ -400,7 +400,7 @@ SETTLEMENT_DATA = {
 
     # "transactionId": "KORENET-TX-8500K-20250813",
 
-    "amount": 8500000.00,  # $8.5M USD
+#     "amount": 8500000.00,  # $8.5M USD
 
     # "currency": "USD",
 
@@ -456,11 +456,11 @@ CREDITOR_INFO = {
 
 REQUIRED_SIGNERS = [
 
-    "General Benjii",
+#     "General Benjii",
 
-    "BW Maiden", 
+#     "BW Maiden", 
 
-    "settlement.executor@korenet.vip"
+#     "settlement.executor@korenet.vip"
 
 ]
 
@@ -476,27 +476,27 @@ def test_api_connectivity():
 
     try:
 
-        print("Testing API connectivity...")
+#         print("Testing API connectivity...")
 
-        response = requests.get(f"{KORENET_API_BASE}/health", timeout=10)
+#         response = requests.get(f"{KORENET_API_BASE}/health", timeout=10)
 
-        print(f"Health endpoint response: {response.status_code}")
+#         print(f"Health endpoint response: {response.status_code}")
 
-        if response.status_code == 200:
+#         if response.status_code == 200:
 
-            result = response.json()
+#             result = response.json()
 
-            print(f"API Health: {result}")
+#             print(f"API Health: {result}")
 
-            return True
+#             return True
 
-        return False
+#         return False
 
-    except Exception as e:
+#     except Exception as e:
 
-        print(f"API connectivity test failed: {e}")
+#         print(f"API connectivity test failed: {e}")
 
-        return False
+#         return False
 
 
 
@@ -506,111 +506,111 @@ def execute_8500k_usd_settlement():
 
     print("🚨 EXECUTING REAL $8.5M USD SETTLEMENT TO BANK OF AMERICA 🚨")
 
-    print(f"From: {SETTLEMENT_DATA['debtorBIC']} ({DEBTOR_INFO['name']})")
+#     print(f"From: {SETTLEMENT_DATA['debtorBIC']} ({DEBTOR_INFO['name']})")
 
-    print(f"To: {SETTLEMENT_DATA['creditorBIC']} (Bank of America)")
+#     print(f"To: {SETTLEMENT_DATA['creditorBIC']} (Bank of America)")
 
-    print(f"Amount: ${SETTLEMENT_DATA['amount']:,.2f} {SETTLEMENT_DATA['currency']}")
+#     print(f"Amount: ${SETTLEMENT_DATA['amount']:,.2f} {SETTLEMENT_DATA['currency']}")
 
-    print(f"Message ID: {SETTLEMENT_DATA['messageId']}")
+#     print(f"Message ID: {SETTLEMENT_DATA['messageId']}")
 
-    print(f"Instruction ID: {SETTLEMENT_DATA['instructionId']}")
+#     print(f"Instruction ID: {SETTLEMENT_DATA['instructionId']}")
 
-    print(f"Transaction ID: {SETTLEMENT_DATA['transactionId']}")
+#     print(f"Transaction ID: {SETTLEMENT_DATA['transactionId']}")
 
-    print(f"End-to-End ID: {SETTLEMENT_DATA['endToEndId']}")
+#     print(f"End-to-End ID: {SETTLEMENT_DATA['endToEndId']}")
 
-    print(f"Beneficiary: {CREDITOR_INFO['name']}")
+#     print(f"Beneficiary: {CREDITOR_INFO['name']}")
 
-    print(f"Beneficiary Account: {CREDITOR_INFO['accountId']}")
+#     print(f"Beneficiary Account: {CREDITOR_INFO['accountId']}")
 
-    print(f"Required Signers: {', '.join(REQUIRED_SIGNERS)}")
+#     print(f"Required Signers: {', '.join(REQUIRED_SIGNERS)}")
 
-    print(f"Vault ID: {KCSA_VAULT_ID}")
+#     print(f"Vault ID: {KCSA_VAULT_ID}")
 
-    print("-" * 80)
-
-    
-
-    if not test_api_connectivity():
-
-        print("❌ API connectivity test failed")
-
-        return None
+#     print("-" * 80)
 
     
 
-    settlement_request = {
+#     if not test_api_connectivity():
 
-        "vaultId": KCSA_VAULT_ID,
+#         print("❌ API connectivity test failed")
 
-        "bankAccountId": CREDITOR_INFO["accountId"],
+#         return None
 
-        "amount": SETTLEMENT_DATA["amount"],
+    
 
-        "currency": SETTLEMENT_DATA["currency"],
+#     settlement_request = {
 
-        "reference": SETTLEMENT_DATA["instructionId"],
+#         "vaultId": KCSA_VAULT_ID,
 
-        "signers": REQUIRED_SIGNERS,
+#         "bankAccountId": CREDITOR_INFO["accountId"],
 
-        "swiftCode": SETTLEMENT_DATA["creditorBIC"],
+#         "amount": SETTLEMENT_DATA["amount"],
 
-        "beneficiaryName": CREDITOR_INFO["name"],
+#         "currency": SETTLEMENT_DATA["currency"],
 
-        "beneficiaryAddress": f"{CREDITOR_INFO['address']}, {CREDITOR_INFO['city']}, {CREDITOR_INFO['country']}",
+#         "reference": SETTLEMENT_DATA["instructionId"],
 
-        "messageId": SETTLEMENT_DATA["messageId"],
+#         "signers": REQUIRED_SIGNERS,
 
-        "priority": SETTLEMENT_DATA["priority"],
+#         "swiftCode": SETTLEMENT_DATA["creditorBIC"],
 
-        "settlementRail": SETTLEMENT_DATA["settlementRail"],
+#         "beneficiaryName": CREDITOR_INFO["name"],
+
+#         "beneficiaryAddress": f"{CREDITOR_INFO['address']}, {CREDITOR_INFO['city']}, {CREDITOR_INFO['country']}",
+
+#         "messageId": SETTLEMENT_DATA["messageId"],
+
+#         "priority": SETTLEMENT_DATA["priority"],
+
+#         "settlementRail": SETTLEMENT_DATA["settlementRail"],
 
         # "paymentType": "SWIFT_MT103",
 
         # "complianceReference": "REAL-SETTLEMENT-8500K-USD-BANK-OF-AMERICA",
 
-        "debtorBIC": SETTLEMENT_DATA["debtorBIC"],
+#         "debtorBIC": SETTLEMENT_DATA["debtorBIC"],
 
-        "creditorBIC": SETTLEMENT_DATA["creditorBIC"],
+#         "creditorBIC": SETTLEMENT_DATA["creditorBIC"],
 
-        "creationDateTime": SETTLEMENT_DATA["creationDateTime"],
+#         "creationDateTime": SETTLEMENT_DATA["creationDateTime"],
 
-        "endToEndId": SETTLEMENT_DATA["endToEndId"],
+#         "endToEndId": SETTLEMENT_DATA["endToEndId"],
 
-        "transactionId": SETTLEMENT_DATA["transactionId"],
+#         "transactionId": SETTLEMENT_DATA["transactionId"],
 
-        "settlementMethod": SETTLEMENT_DATA["settlementMethod"],
+#         "settlementMethod": SETTLEMENT_DATA["settlementMethod"],
 
-        "chargeBearer": SETTLEMENT_DATA["chargeBearer"],
+#         "chargeBearer": SETTLEMENT_DATA["chargeBearer"],
 
         # "purpose": "BUSINESS",
 
         # "remittanceInfo": "Settlement from KoreNet Vault INF-01-SOV",
 
-        "debtorInfo": DEBTOR_INFO,
+#         "debtorInfo": DEBTOR_INFO,
 
-        "creditorInfo": CREDITOR_INFO
+#         "creditorInfo": CREDITOR_INFO
 
     # }
 
     
 
-    try:
+#     try:
 
-        print(f"Executing settlement via PACS webhook at: {PACS_WEBHOOK_ENDPOINT}")
+#         print(f"Executing settlement via PACS webhook at: {PACS_WEBHOOK_ENDPOINT}")
 
-        
+#         
 
-        pacs_headers = {
+#         pacs_headers = {
 
             # "Content-Type": "application/json",
 
             # "X-PACS-Message-Type": "pacs.008.001.08",
 
-            "X-Settlement-Amount": str(settlement_request["amount"]),
+#             "X-Settlement-Amount": str(settlement_request["amount"]),
 
-            "X-Settlement-Currency": settlement_request["currency"],
+#             "X-Settlement-Currency": settlement_request["currency"],
 
             # "X-KoreNet-Client": "settlement-executor/v1.0",
 
@@ -618,99 +618,99 @@ def execute_8500k_usd_settlement():
 
             # "X-Transaction-Priority": "HIGH",
 
-            "X-Message-ID": SETTLEMENT_DATA["messageId"],
+#             "X-Message-ID": SETTLEMENT_DATA["messageId"],
 
-            "X-Instruction-ID": SETTLEMENT_DATA["instructionId"],
+#             "X-Instruction-ID": SETTLEMENT_DATA["instructionId"],
 
-            "X-Transaction-ID": SETTLEMENT_DATA["transactionId"],
+#             "X-Transaction-ID": SETTLEMENT_DATA["transactionId"],
 
-            "X-End-To-End-ID": SETTLEMENT_DATA["endToEndId"],
+#             "X-End-To-End-ID": SETTLEMENT_DATA["endToEndId"],
 
-            "X-Debtor-BIC": SETTLEMENT_DATA["debtorBIC"],
+#             "X-Debtor-BIC": SETTLEMENT_DATA["debtorBIC"],
 
-            "X-Creditor-BIC": SETTLEMENT_DATA["creditorBIC"],
+#             "X-Creditor-BIC": SETTLEMENT_DATA["creditorBIC"],
 
-            "X-Settlement-Method": SETTLEMENT_DATA["settlementMethod"],
+#             "X-Settlement-Method": SETTLEMENT_DATA["settlementMethod"],
 
-            "X-Charge-Bearer": SETTLEMENT_DATA["chargeBearer"]
+#             "X-Charge-Bearer": SETTLEMENT_DATA["chargeBearer"]
 
         # }
 
-        
+#         
 
-        response = requests.post(
+#         response = requests.post(
 
-            PACS_WEBHOOK_ENDPOINT,
+#             PACS_WEBHOOK_ENDPOINT,
 
-            json=settlement_request,
+#             json=settlement_request,
 
-            headers=pacs_headers,
+#             headers=pacs_headers,
 
-            timeout=60
+#             timeout=60
 
-        )
+#         )
 
-        
+#         
 
-        print(f"PACS Webhook Response Status: {response.status_code}")
+#         print(f"PACS Webhook Response Status: {response.status_code}")
 
-        print(f"PACS Webhook Response Headers: {dict(response.headers)}")
+#         print(f"PACS Webhook Response Headers: {dict(response.headers)}")
 
-        print(f"PACS Webhook Response: {response.text}")
+#         print(f"PACS Webhook Response: {response.text}")
 
-        
+#         
 
-        if response.status_code == 200:
+#         if response.status_code == 200:
 
-            print("✅ $8.5M USD SETTLEMENT TO BANK OF AMERICA EXECUTED SUCCESSFULLY")
+#             print("✅ $8.5M USD SETTLEMENT TO BANK OF AMERICA EXECUTED SUCCESSFULLY")
 
-            return {"status": "success", "response": response.text}
+#             return {"status": "success", "response": response.text}
 
-        else:
+#         else:
 
-            print(f"❌ Settlement failed with status {response.status_code}")
+#             print(f"❌ Settlement failed with status {response.status_code}")
 
-            return {"status": "failed", "response": response.text}
+#             return {"status": "failed", "response": response.text}
 
-            
+#             
 
-    except Exception as e:
+#     except Exception as e:
 
-        print(f"Settlement execution failed: {e}")
+#         print(f"Settlement execution failed: {e}")
 
-        return None
+#         return None
 
 
 
 if __name__ == "__main__":
 
-    result = execute_8500k_usd_settlement()
+#     result = execute_8500k_usd_settlement()
 
-    if result and result["status"] == "success":
+#     if result and result["status"] == "success":
 
-        print("\n🎯 REAL $8.5M USD SETTLEMENT TO BANK OF AMERICA COMPLETE")
+#         print("\n🎯 REAL $8.5M USD SETTLEMENT TO BANK OF AMERICA COMPLETE")
 
-        print("Settlement processing through SWIFT network...")
+#         print("Settlement processing through SWIFT network...")
 
-        print("Monitor settlement status through KoreNet dashboard")
+#         print("Monitor settlement status through KoreNet dashboard")
 
-        print(f"SWIFT Message: {SETTLEMENT_DATA['messageId']}")
+#         print(f"SWIFT Message: {SETTLEMENT_DATA['messageId']}")
 
-        print(f"MT103 Reference: {SETTLEMENT_DATA['instructionId']}")
+#         print(f"MT103 Reference: {SETTLEMENT_DATA['instructionId']}")
 
-        print(f"Transaction ID: {SETTLEMENT_DATA['transactionId']}")
+#         print(f"Transaction ID: {SETTLEMENT_DATA['transactionId']}")
 
-        print(f"End-to-End ID: {SETTLEMENT_DATA['endToEndId']}")
+#         print(f"End-to-End ID: {SETTLEMENT_DATA['endToEndId']}")
 
-        print(f"Beneficiary: {CREDITOR_INFO['name']}")
+#         print(f"Beneficiary: {CREDITOR_INFO['name']}")
 
-        print(f"Account: {CREDITOR_INFO['accountId']}")
+#         print(f"Account: {CREDITOR_INFO['accountId']}")
 
-        print(f"Bank: Bank of America (BOFAUS3N)")
+#         print(f"Bank: Bank of America (BOFAUS3N)")
 
-    else:
+#     else:
 
-        print("\n💥 SETTLEMENT EXECUTION FAILED")
+#         print("\n💥 SETTLEMENT EXECUTION FAILED")
 
-        print("Check KoreNet API configuration and try again")
+#         print("Check KoreNet API configuration and try again")
 
