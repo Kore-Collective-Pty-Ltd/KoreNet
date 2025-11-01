@@ -89,9 +89,8 @@ def generate_jwt_token():
 
         # "role": "settlement_admin",
 
-        "vault_access": ["kcsa", "settlement", "swift"],
-
-    # }
+        "vault_access": ["kcsa", "settlement", "swift"]
+    }
 
     
 
