@@ -43,8 +43,12 @@
         .layer-pending { background: #ffaa00; }
         .layer-error { background: #ff4444; }
     </style>
+    <link rel="stylesheet" href="/css/kore-unified.css">
 </head>
 <body>
+    <!-- Chat Widget Container -->
+    <div id="kore-chat"></div>
+    
     <div class="container">
         <h1>🌐 SWIFT Dashboard</h1>
         <p class="subtitle">Real-time SWIFT message tracking and management</p>
@@ -401,6 +405,19 @@
         
         // Load overview by default
         showOverview();
+    </script>
+    
+    <!-- KoreUnified SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@7.0.0/dist/browser/signalr.min.js"></script>
+    <script src="/js/KoreUnified.js"></script>
+    <script>
+        // Initialize KoreUnified with chat for SWIFT dashboard
+        window.KoreUnifiedConfig = {
+            pageId: 'swift-dashboard',
+            personas: ['Sentinel.Compliance', 'Sentinel.Finance', 'Benjii'],
+            theme: 'default',
+            vipMode: false
+        };
     </script>
 </body>
 </html>
