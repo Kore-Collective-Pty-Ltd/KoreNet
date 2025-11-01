@@ -69,47 +69,47 @@ def generate_jwt_token():
 
     issuer = "korenet.cloud"
 
-        audience = "api.korenet.cloud"
+    audience = "api.korenet.cloud"
 
-        
+    
 
-        payload = {
+    payload = {
 
-            # "sub": "settlement.executor@korenet.vip",
+        # "sub": "settlement.executor@korenet.vip",
 
-            "iss": issuer,
+        "iss": issuer,
 
-            "aud": audience,
+        "aud": audience,
 
-            "exp": int(time.time()) + 3600,  # 1 hour expiration
+        "exp": int(time.time()) + 3600,  # 1 hour expiration
 
-            "iat": int(time.time()),
+        "iat": int(time.time()),
 
-            # "name": "settlement.executor@korenet.vip",
+        # "name": "settlement.executor@korenet.vip",
 
-            # "role": "settlement_admin",
+        # "role": "settlement_admin",
 
-            "vault_access": ["kcsa", "settlement", "swift"]
+        "vault_access": ["kcsa", "settlement", "swift"]
 
-        # }
+    # }
 
-        
+    
 
-        token = jwt.encode(payload, secret_key, algorithm="HS256")
+    token = jwt.encode(payload, secret_key, algorithm="HS256")
 
-        print(f"Generated JWT token for settlement execution")
+    print(f"Generated JWT token for settlement execution")
 
-        return token
+    return token
 
-        
+    
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"Failed to generate JWT token: {e}")
+    #     print(f"Failed to generate JWT token: {e}")
 
-        print("Falling back to mock JWT token")
+    #     print("Falling back to mock JWT token")
 
-        return MOCK_JWT
+    #     return MOCK_JWT
 
 
 
