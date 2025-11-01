@@ -194,86 +194,29 @@ Identify related wallet addresses up to depth {depth}.";
 
     private async Task<(List<TransactionNode> TransactionGraph, List<string> RelatedWallets, double TotalValueUSD)> FetchBlockchainTransactionAsync(string txHash, string blockchain)
     {
+        _logger.LogInformation("Fetching real blockchain transaction data requires Etherscan/Alchemy API integration");
+        
         await Task.Delay(50);
 
-        var transactionGraph = new List<TransactionNode>
-        {
-            new TransactionNode
-            {
-                TxHash = txHash,
-                FromAddress = "0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb",
-                ToAddress = "0x8ba1f109551bD432803012645Ac136ddd64DBA72",
-                Amount = 15.5,
-                Timestamp = DateTime.UtcNow.AddHours(-2),
-                Blockchain = blockchain
-            },
-            new TransactionNode
-            {
-                TxHash = Guid.NewGuid().ToString("N"),
-                FromAddress = "0x8ba1f109551bD432803012645Ac136ddd64DBA72",
-                ToAddress = "0x1234567890abcdef1234567890abcdef12345678",
-                Amount = 15.3,
-                Timestamp = DateTime.UtcNow.AddHours(-1),
-                Blockchain = blockchain
-            }
-        };
-
-        var relatedWallets = new List<string>
-        {
-            "0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb",
-            "0x8ba1f109551bD432803012645Ac136ddd64DBA72",
-            "0x1234567890abcdef1234567890abcdef12345678"
-        };
-
-        return (transactionGraph, relatedWallets, 45000.50);
+        return (new List<TransactionNode>(), new List<string>(), 0);
     }
 
     private async Task<(List<TransactionNode> TransactionGraph, List<string> RelatedWallets, double TotalValueUSD)> FetchWalletDataAsync(string walletAddress, string blockchain)
     {
+        _logger.LogInformation("Fetching real wallet data requires blockchain indexer API integration");
+        
         await Task.Delay(50);
 
-        var transactionGraph = new List<TransactionNode>
-        {
-            new TransactionNode
-            {
-                TxHash = Guid.NewGuid().ToString("N"),
-                FromAddress = walletAddress,
-                ToAddress = "0xRecipient1234567890abcdef",
-                Amount = 10.5,
-                Timestamp = DateTime.UtcNow.AddDays(-1),
-                Blockchain = blockchain
-            },
-            new TransactionNode
-            {
-                TxHash = Guid.NewGuid().ToString("N"),
-                FromAddress = "0xSender1234567890abcdef",
-                ToAddress = walletAddress,
-                Amount = 25.0,
-                Timestamp = DateTime.UtcNow.AddDays(-2),
-                Blockchain = blockchain
-            }
-        };
-
-        var relatedWallets = new List<string>
-        {
-            "0xRecipient1234567890abcdef",
-            "0xSender1234567890abcdef"
-        };
-
-        return (transactionGraph, relatedWallets, 35500.00);
+        return (new List<TransactionNode>(), new List<string>(), 0);
     }
 
     private async Task<string[]> PerformWalletClusteringAsync(string walletAddress, int depth)
     {
+        _logger.LogInformation("Wallet clustering requires blockchain graph analysis with real transaction data");
+        
         await Task.Delay(50);
 
-        var relatedWallets = new List<string>();
-        for (int i = 0; i < depth; i++)
-        {
-            relatedWallets.Add($"0x{Guid.NewGuid():N}".Substring(0, 42));
-        }
-
-        return relatedWallets.ToArray();
+        return Array.Empty<string>();
     }
 
     private List<string> ExtractRiskFlags(string aiAnalysis)
