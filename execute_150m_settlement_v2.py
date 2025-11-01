@@ -346,11 +346,11 @@ if __name__ == "__main__":
 
         print("Please check KoreNet API logs for details")
 
-Execute $150M USD FIToFI Customer Credit Transfer
+# Execute $150M USD FIToFI Customer Credit Transfer
 
-Real settlement between KORENETVXXX and CHASUS33XXX
+# Real settlement between KORENETVXXX and CHASUS33XXX
 
-"""
+# """
 
 
 
