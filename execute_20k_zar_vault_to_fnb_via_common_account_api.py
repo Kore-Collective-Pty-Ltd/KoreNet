@@ -39,6 +39,14 @@ SWIFT_CODE = "FIRNZAJJ"
 def get_korenet_prod_token():
     """Get KoreNet production token"""
     token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    
+    if not token:
+        try:
+            with open("/tmp/jwt_token.txt", "r") as f:
+                token = f.read().strip()
+        except:
+            pass
+    
     if not token:
         raise ValueError("KORENET_PROD_TOKEN or JWT_BEARER environment variable must be set")
     return token
@@ -90,6 +98,7 @@ def get_auth_headers(payload_dict):
         "Content-Type": "application/json",
         "x-lick-ts": str(timestamp),
         "x-lick-sig": signature,
+        "x-lick-signer": "bryan-maiden",
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "fnb-vault-transfer",
         "Idempotency-Key": str(uuid.uuid4()),
