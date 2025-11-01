@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 
 """
 
@@ -49,6 +49,7 @@ JWT_AUDIENCE = "api.korenet.cloud"
 
 
 def generate_jwt_token():
+    pass
 
     """Generate JWT token for KoreNet API authentication"""
 
@@ -78,11 +79,12 @@ def generate_jwt_token():
 
     
 
-    return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
+    #     return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
 
 
 
 def execute_uganda_rtgs_transfer():
+    pass
 
     """Execute 500K USD RTGS transfer to Uganda via NCBA Bank"""
 
@@ -172,8 +174,7 @@ def execute_uganda_rtgs_transfer():
 
     
 
-    try:
-
+    # try:
         response = requests.post(
 
             f"{API_BASE_URL}/api/transfer/vault-to-bank",
@@ -230,8 +231,7 @@ def execute_uganda_rtgs_transfer():
 
             print(f"âŒ Transfer failed with status {response.status_code}")
 
-            try:
-
+            # try:
                 error_data = response.json()
 
                 print(f"Error: {error_data.get('error', 'Unknown error')}")
@@ -259,6 +259,7 @@ def execute_uganda_rtgs_transfer():
 
 
 def check_vault_balance():
+    pass
 
     """Check KCSA vault balance before transfer"""
 
@@ -266,8 +267,7 @@ def check_vault_balance():
 
     
 
-    try:
-
+    # try:
         response = requests.get(
 
             f"{API_BASE_URL}/api/vault/{KCSA_VAULT_ID}/balance",
@@ -331,6 +331,7 @@ def check_vault_balance():
 
 
 def generate_transfer_confirmation(result, request):
+    pass
 
     """Generate transfer confirmation document"""
 
@@ -525,6 +526,7 @@ JWT_AUDIENCE = "api.korenet.cloud"
 
 
 def generate_jwt_token():
+    pass
 
     """Generate JWT token for KoreNet API authentication"""
 
@@ -554,11 +556,12 @@ def generate_jwt_token():
 
     
 
-    return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
+    #     return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
 
 
 
 def execute_uganda_rtgs_transfer():
+    pass
 
     """Execute 500K USD RTGS transfer to Uganda via NCBA Bank"""
 
@@ -648,8 +651,7 @@ def execute_uganda_rtgs_transfer():
 
     
 
-    try:
-
+    # try:
         response = requests.post(
 
             f"{API_BASE_URL}/api/transfer/vault-to-bank",
@@ -706,8 +708,7 @@ def execute_uganda_rtgs_transfer():
 
             print(f"âŒ Transfer failed with status {response.status_code}")
 
-            try:
-
+            # try:
                 error_data = response.json()
 
                 print(f"Error: {error_data.get('error', 'Unknown error')}")
@@ -735,6 +736,7 @@ def execute_uganda_rtgs_transfer():
 
 
 def check_vault_balance():
+    pass
 
     """Check KCSA vault balance before transfer"""
 
@@ -742,8 +744,7 @@ def check_vault_balance():
 
     
 
-    try:
-
+    # try:
         response = requests.get(
 
             f"{API_BASE_URL}/api/vault/{KCSA_VAULT_ID}/balance",
@@ -807,6 +808,7 @@ def check_vault_balance():
 
 
 def generate_transfer_confirmation(result, request):
+    pass
 
     """Generate transfer confirmation document"""
 
