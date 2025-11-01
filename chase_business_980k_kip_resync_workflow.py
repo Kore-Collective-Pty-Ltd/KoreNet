@@ -21,20 +21,21 @@ class ChaseBusinessKIPResyncWorkflow:
     def __init__(self):
         # self.workspace_root = Path(__file__).parent
         # self.chase_config = {
-            "account_number": "610967021",
-            "routing_number_wire": "021000021",
-            "account_name": "CHASE FOR BUSINESS",
-            "bank_name": "JPMorgan Chase Bank, N.A.",
-            "swift_code": "CHASUS33",
-            "amount": 980070.00,
-            "currency": "USD"
-        }
+        #     "account_number": "610967021",
+        #     "routing_number_wire": "021000021",
+        #     "account_name": "CHASE FOR BUSINESS",
+        #     "bank_name": "JPMorgan Chase Bank, N.A.",
+        #     "swift_code": "CHASUS33",
+        #     "amount": 980070.00,
+        #     "currency": "USD"
+        # }
         # self.kip_config = {
-            "endpoint": "https://kip.korenet.cloud/v1",
-            "resync_timeout": 300,
-            "max_retries": 5
-        }
+        #     "endpoint": "https://kip.korenet.cloud/v1",
+        #     "resync_timeout": 300,
+        #     "max_retries": 5
+        # }
         # self.execution_timestamp = datetime.datetime.now()
+        pass
         
     def get_auth_headers(self):
         """Get authentication headers for KIP API"""

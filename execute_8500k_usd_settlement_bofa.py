@@ -358,13 +358,13 @@ if __name__ == "__main__":
 
 #         print("Check KoreNet API configuration and try again")
 
-Execute $8.5M USD FIToFI Customer Credit Transfer to Bank of America
+# Execute $8.5M USD FIToFI Customer Credit Transfer to Bank of America
 
-Real settlement from KORENET-INF01-USD8500K-20250813 to Bank of America account 138135116634
+# Real settlement from KORENET-INF01-USD8500K-20250813 to Bank of America account 138135116634
 
-Using PACS webhook endpoint that bypassed authentication successfully in previous settlements
+# Using PACS webhook endpoint that bypassed authentication successfully in previous settlements
 
-"""
+# """
 
 
 

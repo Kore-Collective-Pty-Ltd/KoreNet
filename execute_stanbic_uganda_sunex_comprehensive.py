@@ -21,7 +21,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 #     from azure.identity import DefaultAzureCredential, ClientSecretCredential
 #     from azure.keyvault.secrets import SecretClient
 #     AZURE_AVAILABLE = True
-except ImportError:
+# except ImportError:
 #     AZURE_AVAILABLE = False
 
 #         

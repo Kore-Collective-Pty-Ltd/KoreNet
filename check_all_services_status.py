@@ -675,6 +675,7 @@ def generate_comprehensive_status_report(local_services, production_services, do
 #     return filename, report
 
 
+    return None, None
 
 if __name__ == "__main__":
     pass
@@ -1264,6 +1265,7 @@ def generate_comprehensive_status_report(local_services, production_services, do
 #     return filename, report
 
 
+    return None, None
 
 if __name__ == "__main__":
     pass
