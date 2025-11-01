@@ -9,7 +9,7 @@ public interface IInspectorGadgetService
     Task<OSINTProfileResult> GatherOSINTAsync(OSINTRequest request);
     Task<BlockchainTrackingResult> TrackBlockchainTransactionAsync(BlockchainTrackingRequest request);
     Task<TrainingResult> ExecuteTrainingModuleAsync(string moduleName);
-    Task<PersonaStatus> GetPersonaStatusAsync();
+    Task<PersonaStatusDto> GetPersonaStatusAsync();
     Task<InterceptionResult> InterceptCommunicationsAsync(InterceptionRequest request);
     Task<FinancialIntelligenceResult> AnalyzeFinancialIntelligenceAsync(FinancialIntelRequest request);
 }
