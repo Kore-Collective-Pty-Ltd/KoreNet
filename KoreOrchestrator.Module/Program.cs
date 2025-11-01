@@ -1,4 +1,6 @@
+using KoreOrchestrator.Module;
 using KoreOrchestrator.Module.Services;
+using KoreOrchestrator.Module.Configuration;
 using Common.Fabric;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -24,10 +26,8 @@ builder.Services.AddGrpcReflection();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(c =>
-{
-    c.SwaggerDoc("v1", new() { Title = "Kore Orchestrator API", Version = "v7.7.7" });
-});
+
+builder.Services.AddComprehensiveSwagger();
 
 var jwtKey = builder.Configuration["Jwt:Key"] ?? "kore-orchestrator-secret-key-change-in-production";
 var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "KoreOrchestrator";
@@ -69,6 +69,8 @@ builder.Services.AddScoped<IAIEnhancementService, AIEnhancementService>();
 builder.Services.AddScoped<IMonitoringService, MonitoringService>();
 builder.Services.AddScoped<IValidationService, ValidationService>();
 
+builder.Services.AddKoreOrchestratorServices();
+
 builder.Services.AddSingleton<IConnectionFactory>(sp =>
 {
     return new ConnectionFactory
@@ -97,11 +99,30 @@ builder.Services.AddHttpClient();
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+app.UseSwagger();
+app.UseSwaggerUI(options =>
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreNet Orchestrator API v7.7.7");
+    options.SwaggerEndpoint("/swagger/openbanking/swagger.json", "OpenBanking API v3.1");
+    options.SwaggerEndpoint("/swagger/swift/swagger.json", "SWIFT Integration API");
+    options.SwaggerEndpoint("/swagger/dashboards/swagger.json", "Dashboards & Monitoring API");
+    options.SwaggerEndpoint("/swagger/reporting/swagger.json", "Reporting & Analytics API");
+    
+    options.RoutePrefix = "swagger";
+    options.DocumentTitle = "KoreNet Orchestrator - Comprehensive API Documentation";
+    options.DisplayRequestDuration();
+    options.EnableDeepLinking();
+    options.EnableFilter();
+    options.ShowExtensions();
+    options.EnableValidator();
+    options.SupportedSubmitMethods(
+        Swashbuckle.AspNetCore.SwaggerUI.SubmitMethod.Get,
+        Swashbuckle.AspNetCore.SwaggerUI.SubmitMethod.Post,
+        Swashbuckle.AspNetCore.SwaggerUI.SubmitMethod.Put,
+        Swashbuckle.AspNetCore.SwaggerUI.SubmitMethod.Delete,
+        Swashbuckle.AspNetCore.SwaggerUI.SubmitMethod.Patch
+    );
+});
 
 app.UseCors("AllowAll");
 app.UseAuthentication();
