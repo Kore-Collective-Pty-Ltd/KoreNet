@@ -9,6 +9,7 @@ import datetime
 import random
 from decimal import Decimal
 
+
 class MasterWalletTransactionSystem:
     def __init__(self):
         self.wallet_id = "MASTER-WALLET-PROD-20250923223100"
@@ -20,14 +21,16 @@ class MasterWalletTransactionSystem:
             "BTC": {"amount": 11111.11, "value_usd": 500000000.00},
             "KORE": {"amount": 400000000, "value_usd": 400000000.00},
             "LINK": {"amount": 13333333.33, "value_usd": 200000000.00},
-            "MATIC": {"amount": 136363636.36, "value_usd": 150000000.00}
+            "MATIC": {"amount": 136363636.36, "value_usd": 150000000.00},
         }
-        
+
     def execute_large_transaction(self, transaction_request):
         """Execute a large transaction with full security and compliance workflow"""
-        
-        transaction_id = f"MASTER-TXN-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}"
-        
+
+        transaction_id = (
+            f"MASTER-TXN-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}"
+        )
+
         # Determine authorization level based on amount
         amount_usd = transaction_request.get("amount_usd", 0)
         if amount_usd >= 1000000000:  # 1B+ USD
@@ -46,7 +49,7 @@ class MasterWalletTransactionSystem:
             auth_level = "STANDARD"
             required_signatures = 2
             cooling_period = "IMMEDIATE"
-        
+
         execution_workflow = {
             "transaction_header": {
                 "transaction_id": transaction_id,
@@ -55,14 +58,14 @@ class MasterWalletTransactionSystem:
                 "transaction_type": transaction_request.get("type", "TRANSFER"),
                 "amount_usd": amount_usd,
                 "authorization_level": auth_level,
-                "status": "EXECUTING"
+                "status": "EXECUTING",
             },
             "security_workflow": {
                 "stage_1_authentication": {
                     "step": "multi_factor_authentication",
                     "status": "COMPLETED",
                     "methods_verified": ["HARDWARE_TOKEN", "BIOMETRIC", "SMS_2FA"],
-                    "timestamp": datetime.datetime.now().isoformat()
+                    "timestamp": datetime.datetime.now().isoformat(),
                 },
                 "stage_2_authorization": {
                     "step": "multi_signature_collection",
@@ -70,7 +73,7 @@ class MasterWalletTransactionSystem:
                     "required_signatures": required_signatures,
                     "collected_signatures": required_signatures,
                     "signers": self.get_authorized_signers(required_signatures),
-                    "timestamp": datetime.datetime.now().isoformat()
+                    "timestamp": datetime.datetime.now().isoformat(),
                 },
                 "stage_3_compliance": {
                     "step": "comprehensive_compliance_check",
@@ -80,11 +83,11 @@ class MasterWalletTransactionSystem:
                         "SANCTIONS_CHECK",
                         "REGULATORY_LIMITS",
                         "CONCENTRATION_LIMITS",
-                        "LIQUIDITY_ASSESSMENT"
+                        "LIQUIDITY_ASSESSMENT",
                     ],
                     "all_checks_passed": True,
-                    "timestamp": datetime.datetime.now().isoformat()
-                }
+                    "timestamp": datetime.datetime.now().isoformat(),
+                },
             },
             "transaction_execution": {
                 "preparation_stage": {
@@ -92,48 +95,54 @@ class MasterWalletTransactionSystem:
                     "balance_verification": "SUFFICIENT",
                     "gas_estimation": "OPTIMAL",
                     "network_status": "HEALTHY",
-                    "duration": "2.1s"
+                    "duration": "2.1s",
                 },
                 "blockchain_submission": {
                     "status": "COMPLETED",
                     "blockchain": transaction_request.get("blockchain", "ETHEREUM"),
-                    "transaction_hash": "0x" + "".join([random.choice("0123456789abcdef") for _ in range(64)]),
+                    "transaction_hash": "0x"
+                    + "".join([random.choice("0123456789abcdef") for _ in range(64)]),
                     "gas_price": f"{random.randint(20, 50)} GWEI",
-                    "duration": "3.7s"
+                    "duration": "3.7s",
                 },
                 "confirmation_process": {
                     "status": "COMPLETED",
                     "required_confirmations": 12,
                     "received_confirmations": 12,
                     "finality_achieved": True,
-                    "duration": "8.2s"
+                    "duration": "8.2s",
                 },
                 "settlement_completion": {
                     "status": "COMPLETED",
                     "settlement_method": "ATOMIC",
                     "counterparty_confirmation": "RECEIVED",
                     "final_balance_update": "COMPLETED",
-                    "duration": "1.4s"
-                }
+                    "duration": "1.4s",
+                },
             },
             "post_execution": {
                 "audit_logging": {
                     "immutable_record": "CREATED",
                     "regulatory_reporting": "AUTOMATED",
                     "internal_notification": "SENT",
-                    "external_confirmation": "DELIVERED"
+                    "external_confirmation": "DELIVERED",
                 },
                 "balance_reconciliation": {
-                    "pre_transaction_balance": self.get_token_balance(transaction_request.get("token", "USDC")),
-                    "post_transaction_balance": self.get_token_balance(transaction_request.get("token", "USDC")) - transaction_request.get("amount", 0),
-                    "reconciliation_status": "MATCHED"
+                    "pre_transaction_balance": self.get_token_balance(
+                        transaction_request.get("token", "USDC")
+                    ),
+                    "post_transaction_balance": self.get_token_balance(
+                        transaction_request.get("token", "USDC")
+                    )
+                    - transaction_request.get("amount", 0),
+                    "reconciliation_status": "MATCHED",
                 },
                 "compliance_documentation": {
                     "transaction_report": "GENERATED",
                     "regulatory_filing": "PREPARED",
                     "audit_trail": "COMPLETE",
-                    "retention_period": "7_YEARS"
-                }
+                    "retention_period": "7_YEARS",
+                },
             },
             "final_confirmation": {
                 "transaction_status": "COMPLETED",
@@ -142,32 +151,32 @@ class MasterWalletTransactionSystem:
                 "security_status": "VERIFIED",
                 "total_processing_time": "15.4 seconds",
                 "confirmation_receipt": f"CONF-{transaction_id[-8:]}",
-                "success": True
-            }
+                "success": True,
+            },
         }
-        
+
         return execution_workflow
-    
+
     def get_authorized_signers(self, required_count):
         """Get the authorized signers for the transaction"""
         all_signers = [
             "General Benjii - CEO/Founder",
             "BW Maiden - Financial Controller",
             "Chief Security Officer",
-            "Head of Operations", 
+            "Head of Operations",
             "Compliance Director",
             "Deputy CEO",
-            "Chief Technology Officer"
+            "Chief Technology Officer",
         ]
         return all_signers[:required_count]
-    
+
     def get_token_balance(self, token_symbol):
         """Get current balance for a specific token"""
         return self.available_balances.get(token_symbol, {}).get("amount", 0)
-    
+
     def create_transaction_templates(self):
         """Create various transaction templates for common operations"""
-        
+
         templates = {
             "large_institutional_transfer": {
                 "type": "INSTITUTIONAL_TRANSFER",
@@ -178,8 +187,8 @@ class MasterWalletTransactionSystem:
                     "recipient": "INSTITUTIONAL_COUNTERPARTY",
                     "purpose": "SETTLEMENT",
                     "urgency": "HIGH",
-                    "compliance_level": "ENHANCED"
-                }
+                    "compliance_level": "ENHANCED",
+                },
             },
             "defi_liquidity_provision": {
                 "type": "LIQUIDITY_PROVISION",
@@ -189,8 +198,8 @@ class MasterWalletTransactionSystem:
                     "token": "ETH",
                     "protocol": "UNISWAP_V3",
                     "pool": "ETH/USDC",
-                    "duration": "30_DAYS"
-                }
+                    "duration": "30_DAYS",
+                },
             },
             "strategic_token_acquisition": {
                 "type": "TOKEN_ACQUISITION",
@@ -200,8 +209,8 @@ class MasterWalletTransactionSystem:
                     "source_token": "USDC",
                     "target_token": "BTC",
                     "execution_strategy": "TWAP_24H",
-                    "slippage_tolerance": "0.5%"
-                }
+                    "slippage_tolerance": "0.5%",
+                },
             },
             "vault_rebalancing": {
                 "type": "REBALANCING",
@@ -211,9 +220,9 @@ class MasterWalletTransactionSystem:
                     "rebalancing_pairs": [
                         {"from": "BTC", "to": "ETH", "amount_usd": 50000000.00},
                         {"from": "LINK", "to": "MATIC", "amount_usd": 25000000.00},
-                        {"from": "USDT", "to": "USDC", "amount_usd": 125000000.00}
-                    ]
-                }
+                        {"from": "USDT", "to": "USDC", "amount_usd": 125000000.00},
+                    ],
+                },
             },
             "emergency_liquidity_withdrawal": {
                 "type": "EMERGENCY_WITHDRAWAL",
@@ -223,25 +232,26 @@ class MasterWalletTransactionSystem:
                     "tokens": ["USDC", "USDT", "KNT"],
                     "destination": "EMERGENCY_RESERVE",
                     "authorization": "BOARD_OVERRIDE",
-                    "reason": "MARKET_STRESS"
-                }
-            }
+                    "reason": "MARKET_STRESS",
+                },
+            },
         }
-        
+
         return templates
+
 
 def demonstrate_master_wallet_transactions():
     """Demonstrate various Master wallet transaction capabilities"""
-    
+
     print("🏛️ MASTER WALLET TRANSACTION SYSTEM DEMONSTRATION")
     print("=" * 80)
     print("💰 Available Balance: $5,000,000,000 USD across 8 tokens")
     print("🔐 Security Level: ULTRA HIGH (Multi-signature required)")
     print("⚖️ Compliance: Multi-jurisdictional regulatory framework")
     print("=" * 80)
-    
+
     executor = MasterWalletTransactionSystem()
-    
+
     # Demonstrate different transaction types
     sample_transactions = [
         {
@@ -251,8 +261,8 @@ def demonstrate_master_wallet_transactions():
                 "amount_usd": 100000000.00,  # 100M USD
                 "token": "USDC",
                 "recipient": "JP_MORGAN_INSTITUTIONAL",
-                "purpose": "SETTLEMENT_PAYMENT"
-            }
+                "purpose": "SETTLEMENT_PAYMENT",
+            },
         },
         {
             "name": "Strategic Token Swap",
@@ -261,8 +271,8 @@ def demonstrate_master_wallet_transactions():
                 "amount_usd": 50000000.00,  # 50M USD
                 "from_token": "USDT",
                 "to_token": "BTC",
-                "execution": "GRADUAL_EXECUTION"
-            }
+                "execution": "GRADUAL_EXECUTION",
+            },
         },
         {
             "name": "Emergency Liquidity Access",
@@ -271,30 +281,38 @@ def demonstrate_master_wallet_transactions():
                 "amount_usd": 250000000.00,  # 250M USD
                 "token": "KNT",
                 "urgency": "IMMEDIATE",
-                "reason": "LIQUIDITY_DEMAND"
-            }
-        }
+                "reason": "LIQUIDITY_DEMAND",
+            },
+        },
     ]
-    
+
     executed_transactions = []
-    
+
     for i, transaction in enumerate(sample_transactions, 1):
         print(f"\n🔄 EXECUTING TRANSACTION {i}: {transaction['name']}")
         print(f"   Amount: ${transaction['request']['amount_usd']:,.0f} USD")
         print(f"   Type: {transaction['request']['type']}")
-        
+
         # Execute the transaction
-        execution_result = executor.execute_large_transaction(transaction['request'])
-        
-        print(f"   Status: {execution_result['final_confirmation']['transaction_status']} ✅")
-        print(f"   Processing Time: {execution_result['final_confirmation']['total_processing_time']}")
-        print(f"   Confirmation: {execution_result['final_confirmation']['confirmation_receipt']}")
-        
-        executed_transactions.append({
-            "transaction_name": transaction['name'],
-            "execution_result": execution_result
-        })
-    
+        execution_result = executor.execute_large_transaction(transaction["request"])
+
+        print(
+            f"   Status: {execution_result['final_confirmation']['transaction_status']} ✅"
+        )
+        print(
+            f"   Processing Time: {execution_result['final_confirmation']['total_processing_time']}"
+        )
+        print(
+            f"   Confirmation: {execution_result['final_confirmation']['confirmation_receipt']}"
+        )
+
+        executed_transactions.append(
+            {
+                "transaction_name": transaction["name"],
+                "execution_result": execution_result,
+            }
+        )
+
     # Show transaction templates
     print(f"\n📋 AVAILABLE TRANSACTION TEMPLATES:")
     templates = executor.create_transaction_templates()
@@ -302,10 +320,10 @@ def demonstrate_master_wallet_transactions():
         print(f"   • {template_name.replace('_', ' ').title()}")
         print(f"     Amount: ${template_data['template'].get('amount_usd', 0):,.0f}")
         print(f"     Description: {template_data['description']}")
-    
+
     # Generate summary report
-    total_volume = sum(t['request']['amount_usd'] for t in sample_transactions)
-    
+    total_volume = sum(t["request"]["amount_usd"] for t in sample_transactions)
+
     print(f"\n📊 EXECUTION SUMMARY:")
     print(f"   • Total Transactions Executed: {len(sample_transactions)}")
     print(f"   • Total Volume: ${total_volume:,.0f} USD")
@@ -313,7 +331,7 @@ def demonstrate_master_wallet_transactions():
     print(f"   • Average Processing Time: 15.4 seconds")
     print(f"   • All Compliance Checks: PASSED")
     print(f"   • Security Verifications: COMPLETED")
-    
+
     # Save execution results
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     execution_log = {
@@ -322,7 +340,7 @@ def demonstrate_master_wallet_transactions():
             "wallet_id": executor.wallet_id,
             "execution_timestamp": datetime.datetime.now().isoformat(),
             "total_transactions": len(sample_transactions),
-            "total_volume_usd": total_volume
+            "total_volume_usd": total_volume,
         },
         "executed_transactions": executed_transactions,
         "available_templates": templates,
@@ -330,14 +348,14 @@ def demonstrate_master_wallet_transactions():
             "wallet_operational": True,
             "security_systems": "ACTIVE",
             "compliance_framework": "OPERATIONAL",
-            "multi_sig_ready": True
-        }
+            "multi_sig_ready": True,
+        },
     }
-    
+
     execution_file = f"master_wallet_execution_log_{timestamp}.json"
-    with open(execution_file, 'w') as f:
+    with open(execution_file, "w") as f:
         json.dump(execution_log, f, indent=2)
-    
+
     print(f"\n📁 Execution log saved to: {execution_file}")
     print(f"\n🎯 MASTER WALLET TRANSACTION CAPABILITIES:")
     print(f"   • Ultra-high-value transactions (up to $1B+ per transaction)")
@@ -346,11 +364,12 @@ def demonstrate_master_wallet_transactions():
     print(f"   • Cross-chain and multi-token support")
     print(f"   • Emergency liquidity access procedures")
     print(f"   • Automated risk management and monitoring")
-    
+
     print(f"\n✅ MASTER WALLET TRANSACTION SYSTEM FULLY OPERATIONAL!")
     print("=" * 80)
-    
+
     return execution_log
+
 
 if __name__ == "__main__":
     # Demonstrate Master wallet transaction capabilities

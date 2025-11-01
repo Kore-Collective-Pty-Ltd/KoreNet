@@ -10,13 +10,17 @@ import time
 import uuid
 from datetime import datetime
 
+
 def run_kubectl_command(command):
     """Execute kubectl command and return output"""
     try:
-        result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=300)
+        result = subprocess.run(
+            command, shell=True, capture_output=True, text=True, timeout=300
+        )
         return result.stdout.strip(), result.stderr.strip(), result.returncode
     except subprocess.TimeoutExpired:
         return "", "Command timed out", 1
+
 
 def get_jwt_secret_from_pod(pod_name, namespace="korenet-prod"):
     """Get JWT secret from pod environment variables"""
@@ -26,30 +30,32 @@ def get_jwt_secret_from_pod(pod_name, namespace="korenet-prod"):
         return stdout.strip()
     return None
 
+
 def get_korenet_api_pod(namespace="korenet-prod"):
     """Get the name of a running korenet-api pod"""
     cmd = f"kubectl get pods -n {namespace} | grep korenet-api | grep Running | head -1 | awk '{{print $1}}'"
     stdout, stderr, code = run_kubectl_command(cmd)
     if code == 0 and stdout:
         return stdout
-    
+
     cmd = f"kubectl get pods -n korenet | grep korenet-api | grep Running | head -1 | awk '{{print $1}}'"
     stdout, stderr, code = run_kubectl_command(cmd)
     if code == 0 and stdout:
         return stdout
-    
+
     return None
+
 
 def generate_jwt_token_server_side(pod_name, jwt_secret, namespace="korenet-prod"):
     """Generate JWT token using server-side Python inside the pod"""
     jwt_payload = {
         "iss": "korenet.cloud",
-        "aud": "api.korenet.cloud", 
+        "aud": "api.korenet.cloud",
         "exp": int(time.time()) + 172800,  # 48 hours
         "iat": int(time.time()),
         "sub": "superadmin@korenet.cloud",
         "name": "KoreNet Superadmin",
-        "username": "superadmin@korenet.cloud", 
+        "username": "superadmin@korenet.cloud",
         "email": "superadmin@korenet.cloud",
         "role": "superadmin",
         "roles": "korevault.write,transfers.read,transfers.write,blockchain:production,vault:create,transfer:execute,vault_admin:access,escrow:manage,swift:dispatch",
@@ -57,10 +63,10 @@ def generate_jwt_token_server_side(pod_name, jwt_secret, namespace="korenet-prod
         "vault_access": ["*"],
         "blockchain_mode": "PRODUCTION",
         "superadminOverride": True,
-        "bypassApproval": True
+        "bypassApproval": True,
     }
-    
-    jwt_script = f'''
+
+    jwt_script = f"""
 import jwt
 import json
 import time
@@ -69,23 +75,26 @@ payload = {json.dumps(jwt_payload)}
 secret = "{jwt_secret}"
 token = jwt.encode(payload, secret.encode('utf-8'), algorithm="HS256")
 print(token)
-'''
-    
+"""
+
     write_cmd = f"kubectl exec -n {namespace} {pod_name} -- sh -c 'cat > /tmp/gen_jwt.py << \"EOF\"\n{jwt_script}\nEOF'"
     run_kubectl_command(write_cmd)
-    
+
     exec_cmd = f"kubectl exec -n {namespace} {pod_name} -- python3 /tmp/gen_jwt.py"
     stdout, stderr, code = run_kubectl_command(exec_cmd)
-    
+
     if code == 0 and stdout:
         return stdout.strip()
     return None
 
+
 def execute_escrow_settlement_server_side(pod_name, token, namespace="korenet-prod"):
     """Execute $2B USD escrow settlement directly from inside the pod"""
-    
-    reference_id = f"ESCROW-HIRE-ONE-VET-{int(time.time())}-{str(uuid.uuid4())[:8].upper()}"
-    
+
+    reference_id = (
+        f"ESCROW-HIRE-ONE-VET-{int(time.time())}-{str(uuid.uuid4())[:8].upper()}"
+    )
+
     escrow_data = {
         "amount": 2000000000.00,
         "currency": "USD",
@@ -97,11 +106,7 @@ def execute_escrow_settlement_server_side(pod_name, token, namespace="korenet-pr
             "routingNumber": "111000614",
             "bankName": "Chase Bank",
             "swiftCode": "CHASUS33",
-            "contact": {
-                "name": "Bob",
-                "email": "Beringer",
-                "phone": "+12404756858"
-            }
+            "contact": {"name": "Bob", "email": "Beringer", "phone": "+12404756858"},
         },
         "escrowContract": {
             "platform": "KoreNet Escrow Framework",
@@ -109,12 +114,12 @@ def execute_escrow_settlement_server_side(pod_name, token, namespace="korenet-pr
             "contractType": "Multisig Escrow (on-chain anchor + off-chain bank settlement)",
             "settlementPolicy": {
                 "requestedSettlement": "T+0",
-                "finality": "subject to beneficiary bank credit and treasury confirmation"
+                "finality": "subject to beneficiary bank credit and treasury confirmation",
             },
             "multisig": {
                 "requiredSigners": 2,
-                "signerRoles": ["Treasury_Signer", "Legal_Signer"]
-            }
+                "signerRoles": ["Treasury_Signer", "Legal_Signer"],
+            },
         },
         "signers": ["bryan-maiden", "general-benjii"],
         "approvedExecution": True,
@@ -125,50 +130,62 @@ def execute_escrow_settlement_server_side(pod_name, token, namespace="korenet-pr
         "flashSettle": True,
         "anchoring": True,
         "idempotencyKey": reference_id,
-        "auditTags": ["escrow", "hire-one-vet", "chase-bank", "2b-usd", "production", "critical"],
-        "description": "$2B USD Escrow Settlement to Hire One Vet via Chase Bank"
+        "auditTags": [
+            "escrow",
+            "hire-one-vet",
+            "chase-bank",
+            "2b-usd",
+            "production",
+            "critical",
+        ],
+        "description": "$2B USD Escrow Settlement to Hire One Vet via Chase Bank",
     }
-    
-    curl_data = json.dumps(escrow_data, separators=(',', ':'))
-    
+
+    curl_data = json.dumps(escrow_data, separators=(",", ":"))
+
     endpoints = [
         "/api/escrow/settlement/initiate",
         "/api/transfer/escrow-settlement",
         "/api/transfer/wire-transfer",
-        "/api/transfer/bank-transfer"
+        "/api/transfer/bank-transfer",
     ]
-    
+
     for endpoint in endpoints:
         print(f"\n🔧 Trying endpoint: {endpoint}")
-        
-        curl_cmd = f'''kubectl exec -n {namespace} {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
+
+        curl_cmd = f"""kubectl exec -n {namespace} {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
             -X POST "http://localhost:8080{endpoint}" \\
             -H "Authorization: Bearer {token}" \\
             -H "Content-Type: application/json" \\
             -H "X-KoreNet-Client: server-side-execution/v1.0" \\
             -H "X-Superadmin-Override: true" \\
             -H "X-Auto-Approve: true" \\
-            -d '{curl_data}' '''
-        
+            -d '{curl_data}' """
+
         print(f"🚀 Executing escrow settlement server-side...")
         stdout, stderr, code = run_kubectl_command(curl_cmd)
-        
+
         print(f"📤 Response from {endpoint}:")
         print(f"Return Code: {code}")
         print(f"STDOUT: {stdout}")
         if stderr:
             print(f"STDERR: {stderr}")
-        
-        if code == 0 and ("HTTP_CODE:200" in stdout or "HTTP_CODE:201" in stdout or "HTTP_CODE:202" in stdout):
+
+        if code == 0 and (
+            "HTTP_CODE:200" in stdout
+            or "HTTP_CODE:201" in stdout
+            or "HTTP_CODE:202" in stdout
+        ):
             print(f"✅ SUCCESS via {endpoint}")
             return stdout, stderr, code, reference_id
-        
+
         if "HTTP_CODE:404" not in stdout:
             print(f"⚠️ Endpoint {endpoint} returned non-404, continuing...")
         else:
             print(f"⚠️ Endpoint {endpoint} not found, trying next...")
-    
+
     return stdout, stderr, code, reference_id
+
 
 def main():
     print("🔧 KoreNet Server-Side $2B USD Escrow Settlement via kubectl")
@@ -178,11 +195,11 @@ def main():
     print("📋 Account: 701988997")
     print("🔢 Routing: 111000614")
     print("=" * 80)
-    
+
     namespaces = ["korenet-prod", "korenet"]
     pod_name = None
     namespace = None
-    
+
     for ns in namespaces:
         print(f"\n🔍 Finding korenet-api pod in namespace {ns}...")
         pod = get_korenet_api_pod(ns)
@@ -191,41 +208,49 @@ def main():
             namespace = ns
             print(f"✅ Using pod: {pod_name} in namespace {namespace}")
             break
-    
+
     if not pod_name:
         print("❌ No running korenet-api pod found in any namespace")
         print("🔍 Checking available namespaces...")
         stdout, _, _ = run_kubectl_command("kubectl get namespaces | grep korenet")
         print(f"Available namespaces:\n{stdout}")
         return
-    
+
     print(f"\n📋 Getting JWT secret from pod environment...")
     jwt_secret = get_jwt_secret_from_pod(pod_name, namespace)
     if not jwt_secret:
         print("❌ Failed to get JWT secret from pod environment")
         print("🔍 Checking pod environment variables...")
-        stdout, _, _ = run_kubectl_command(f"kubectl exec -n {namespace} {pod_name} -- env | grep JWT")
+        stdout, _, _ = run_kubectl_command(
+            f"kubectl exec -n {namespace} {pod_name} -- env | grep JWT"
+        )
         print(f"JWT environment variables:\n{stdout}")
         return
     print(f"✅ JWT secret retrieved: {len(jwt_secret)} characters")
-    
+
     print(f"\n🔑 Generating JWT token server-side...")
     token = generate_jwt_token_server_side(pod_name, jwt_secret, namespace)
     if not token:
         print("❌ Failed to generate JWT token")
         return
     print(f"✅ JWT token generated: {token[:50]}...")
-    
+
     print(f"\n💰 Executing $2B USD Escrow Settlement...")
     print("-" * 80)
-    
-    stdout, stderr, code, reference_id = execute_escrow_settlement_server_side(pod_name, token, namespace)
-    
+
+    stdout, stderr, code, reference_id = execute_escrow_settlement_server_side(
+        pod_name, token, namespace
+    )
+
     print("\n" + "=" * 80)
     print("📊 ESCROW SETTLEMENT EXECUTION RESULT")
     print("=" * 80)
-    
-    if code == 0 and ("HTTP_CODE:200" in stdout or "HTTP_CODE:201" in stdout or "HTTP_CODE:202" in stdout):
+
+    if code == 0 and (
+        "HTTP_CODE:200" in stdout
+        or "HTTP_CODE:201" in stdout
+        or "HTTP_CODE:202" in stdout
+    ):
         print("✅ $2B USD ESCROW SETTLEMENT EXECUTED SUCCESSFULLY")
         print(f"🆔 Reference ID: {reference_id}")
         print(f"📄 Response: {stdout}")
@@ -235,9 +260,10 @@ def main():
         print("❌ ESCROW SETTLEMENT EXECUTION FAILED")
         print(f"❌ Error: {stderr}")
         print(f"📄 Response: {stdout}")
-    
+
     print(f"\n🕒 Execution completed at: {datetime.utcnow().isoformat()} UTC")
     print("🔧 Escrow settlement executed server-side via kubectl exec")
+
 
 if __name__ == "__main__":
     main()

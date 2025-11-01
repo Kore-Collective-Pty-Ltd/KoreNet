@@ -12,7 +12,9 @@ import os
 import logging
 from decimal import Decimal
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 KORENET_API_BASE = "https://api.korenet.cloud/api"
@@ -27,8 +29,9 @@ DIXON_ATTORNEYS_DETAILS = {
     "branchCode": "250 655",
     "swiftCode": "FIRNZAJJ",
     "reference": "BLC-001",
-    "country": "SOUTH AFRICA"
+    "country": "SOUTH AFRICA",
 }
+
 
 def test_api_connectivity():
     """Test API connectivity"""
@@ -45,6 +48,7 @@ def test_api_connectivity():
         logger.error(f"API connectivity test failed: {e}")
         return False
 
+
 def execute_pacs_webhook_transfer():
     """Execute 1B ZAR transfer via PACS webhook"""
     logger.info("🏦 EXECUTING 1B ZAR TRANSFER TO DIXON ATTORNEYS VIA PACS WEBHOOK")
@@ -57,11 +61,11 @@ def execute_pacs_webhook_transfer():
     logger.info(f"Branch Code: {DIXON_ATTORNEYS_DETAILS['branchCode']}")
     logger.info(f"Reference: {DIXON_ATTORNEYS_DETAILS['reference']}")
     logger.info("=" * 80)
-    
+
     transaction_id = f"DIXON-1B-ZAR-{int(datetime.datetime.now().timestamp())}"
     kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
     message_id = f"KORENET-PACS-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}"
-    
+
     pacs_request = {
         "messageId": message_id,
         "instructionId": transaction_id,
@@ -85,9 +89,9 @@ def execute_pacs_webhook_transfer():
         "settlementMode": "T+0",
         "complianceReference": "DIXON-1B-ZAR-PACS-TRANSFER",
         "requestedBy": "bryan@korenet.cloud",
-        "country": DIXON_ATTORNEYS_DETAILS["country"]
+        "country": DIXON_ATTORNEYS_DETAILS["country"],
     }
-    
+
     pacs_headers = {
         "Content-Type": "application/json",
         "X-PACS-Message-Type": "pacs.008.001.08",
@@ -98,32 +102,32 @@ def execute_pacs_webhook_transfer():
         "X-Transaction-Priority": "HIGH",
         "X-Force-Credit": "true",
         "X-Auto-Approval": "true",
-        "X-Beneficiary-Country": "ZA"
+        "X-Beneficiary-Country": "ZA",
     }
-    
+
     try:
         logger.info(f"🚀 Executing PACS webhook transfer at: {PACS_WEBHOOK_ENDPOINT}")
-        
+
         response = requests.post(
             PACS_WEBHOOK_ENDPOINT,
             json=pacs_request,
             headers=pacs_headers,
             timeout=60,
-            verify=False
+            verify=False,
         )
-        
+
         logger.info(f"PACS Webhook Response Status: {response.status_code}")
         logger.info(f"PACS Webhook Response Headers: {dict(response.headers)}")
         logger.info(f"PACS Webhook Response: {response.text}")
-        
+
         if response.status_code in [200, 201, 202]:
             logger.info("✅ PACS WEBHOOK TRANSFER INITIATED SUCCESSFULLY")
-            
+
             try:
                 response_data = response.json()
             except:
                 response_data = {"message": response.text}
-            
+
             result = {
                 "status": "success",
                 "transactionId": transaction_id,
@@ -134,31 +138,32 @@ def execute_pacs_webhook_transfer():
                 "timestamp": datetime.datetime.utcnow().isoformat(),
                 "amount": float(TRANSFER_AMOUNT),
                 "currency": "ZAR",
-                "beneficiary": DIXON_ATTORNEYS_DETAILS
+                "beneficiary": DIXON_ATTORNEYS_DETAILS,
             }
-            
+
             results_file = f"dixon_1b_zar_pacs_transfer_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-            with open(results_file, 'w') as f:
+            with open(results_file, "w") as f:
                 json.dump(result, f, indent=2)
             logger.info(f"Results saved to: {results_file}")
-            
+
             return result
         else:
             logger.error(f"❌ PACS webhook transfer failed: {response.status_code}")
             logger.error(f"Error response: {response.text}")
             return None
-            
+
     except Exception as e:
         logger.error(f"PACS webhook transfer exception: {e}")
         return None
+
 
 def generate_mt103_documentation(result):
     """Generate MT103 and transfer documentation"""
     if not result:
         return
-    
+
     logger.info("📄 Generating MT103 and transfer documentation...")
-    
+
     mt103_content = f"""
 SWIFT MT103 SINGLE CUSTOMER CREDIT TRANSFER
 ==========================================
@@ -221,13 +226,13 @@ REGULATORY COMPLIANCE:
 Digital Signature: KoreNet PACS Transfer System
 Generated: {datetime.datetime.utcnow().isoformat()}Z
 """
-    
+
     mt103_file = f"dixon_1b_zar_mt103_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
-    with open(mt103_file, 'w') as f:
+    with open(mt103_file, "w") as f:
         f.write(mt103_content)
-    
+
     logger.info(f"MT103 documentation saved to: {mt103_file}")
-    
+
     comprehensive_doc = f"""
 DIXON ATTORNEYS 1B ZAR TRANSFER - COMPREHENSIVE DOCUMENTATION
 ============================================================
@@ -304,32 +309,33 @@ Generated by KoreNet Transfer System
 Timestamp: {datetime.datetime.utcnow().isoformat()}Z
 Document ID: DIXON-1B-COMP-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}
 """
-    
+
     comp_file = f"dixon_1b_zar_comprehensive_documentation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
-    with open(comp_file, 'w') as f:
+    with open(comp_file, "w") as f:
         f.write(comprehensive_doc)
-    
+
     logger.info(f"Comprehensive documentation saved to: {comp_file}")
-    
+
     return {
         "mt103_file": mt103_file,
         "comprehensive_file": comp_file,
-        "results_file": f"dixon_1b_zar_pacs_transfer_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        "results_file": f"dixon_1b_zar_pacs_transfer_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
     }
+
 
 if __name__ == "__main__":
     logger.info("🚀 STARTING 1B ZAR DIXON ATTORNEYS PACS WEBHOOK TRANSFER")
-    
+
     result = execute_pacs_webhook_transfer()
-    
+
     if result:
         logger.info("✅ PACS WEBHOOK TRANSFER EXECUTION COMPLETE")
         logger.info(f"Transaction ID: {result['transactionId']}")
         logger.info(f"KoreID: {result['koreId']}")
         logger.info(f"Message ID: {result['messageId']}")
-        
+
         docs = generate_mt103_documentation(result)
-        
+
         logger.info("🎯 1B ZAR TRANSFER TO DIXON ATTORNEYS INITIATED VIA PACS WEBHOOK")
         logger.info("Transfer processing through SWIFT network...")
         logger.info("Monitor settlement status through KoreNet dashboard")

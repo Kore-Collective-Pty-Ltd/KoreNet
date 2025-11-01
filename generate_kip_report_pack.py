@@ -12,9 +12,9 @@ from payment_7step_tracker import Payment7StepTracker
 
 class KIPReportPackGenerator:
     def __init__(self, settlement_data):
-        self.settlement_data = settlement_data
-        self.timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        self.report_pack_id = f"KIP-PACK-{self.timestamp}-{settlement_data.get('settlement_id', 'UNKNOWN')}"
+        # self.settlement_data = settlement_data
+        # self.timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        # self.report_pack_id = f"KIP-PACK-{self.timestamp}-{settlement_data.get('settlement_id', 'UNKNOWN')}"
         
     def generate_comprehensive_report_pack(self):
         """Generate complete KIP report pack with all components"""
@@ -160,7 +160,7 @@ class KIPReportPackGenerator:
                     "notarized_by": "Chase Business Banking Authority"
                 }
             ]
-        }
+        # }
     
     def _generate_vault_certificates_component(self):
         """Generate vault certificates component"""
@@ -186,7 +186,7 @@ class KIPReportPackGenerator:
                     "status": "VALID"
                 }
             ]
-        }
+        # }
     
     def _generate_compliance_certificate_component(self):
         """Generate compliance certificate component"""
@@ -240,7 +240,7 @@ class KIPReportPackGenerator:
                 "trace_id": f"L5-{self.timestamp}",
                 "status": "ANCHORED"
             }
-        }
+        # }
     
     def _generate_hummingbird_sniff_traces(self):
         """Generate hummingbird sniff traces (levels 1-6)"""
@@ -288,7 +288,7 @@ class KIPReportPackGenerator:
                 "anchor_timestamp": datetime.datetime.now().isoformat(),
                 "anchor_status": "CONFIRMED"
             }
-        }
+        # }
     
     def _generate_settlement_events_tracking(self):
         """Generate settlement events tracking"""
@@ -320,9 +320,9 @@ class KIPReportPackGenerator:
                         "ull_nodes": ["primary", "secondary", "tertiary"],
                         "sync_status": "SYNCHRONIZED"
                     }
-                }
+                # }
             ]
-        }
+        # }
     
     def _generate_artifact_bundle(self):
         """Generate artifact bundle"""
@@ -376,7 +376,7 @@ class KIPReportPackGenerator:
             "evidence_collected": True
         }
 
-        }
+        # }
     
     def _generate_kip_report_pack_pdf(self, report_pack):
         """Generate PDF version of KIP report pack"""

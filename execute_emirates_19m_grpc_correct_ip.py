@@ -32,14 +32,17 @@ print(f"\n{'='*80}")
 print("EMIRATES 19M USD - gRPC PRODUCTION EXECUTION")
 print(f"{'='*80}\n")
 
+
 def generate_kore_id():
     timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
     unique_id = str(uuid.uuid4())[:8].upper()
     return f"KORE-TXN-{timestamp}-{unique_id}"
 
+
 def generate_lick_sig(body_json: str, timestamp: str) -> str:
     canonical = f"{body_json}\n{timestamp}".encode()
     return hmac.new(JWT_SECRET, canonical, hashlib.sha256).hexdigest()
+
 
 kore_id = generate_kore_id()
 
@@ -81,16 +84,27 @@ payment_req = {
     "auto_clearing": False,
     "auto_finalization": False,
     "settlement_first": True,
-    "sync_systems": ["koreid", "korenow", "korenation", "korerouter", "koreoracle", 
-                     "koreledger", "ull", "universal_settlement", "payment_reconciler", 
-                     "payment_gateway", "visibility", "escrow_contract"],
+    "sync_systems": [
+        "koreid",
+        "korenow",
+        "korenation",
+        "korerouter",
+        "koreoracle",
+        "koreledger",
+        "ull",
+        "universal_settlement",
+        "payment_reconciler",
+        "payment_gateway",
+        "visibility",
+        "escrow_contract",
+    ],
     "ledger_operations": {
         "merge_settlement_ledger": True,
-        "merge_deposit_ledger": True
-    }
+        "merge_deposit_ledger": True,
+    },
 }
 
-body_json = json.dumps(payment_req, separators=(',', ':'))
+body_json = json.dumps(payment_req, separators=(",", ":"))
 timestamp = str(int(time.time() * 1000))
 signature = generate_lick_sig(body_json, timestamp)
 
@@ -100,18 +114,21 @@ metadata = [
     f"x-sentinel-trace:{str(uuid.uuid4())}",
     f"authority:fabric.korenet.com",
     f"idempotency_key:{str(uuid.uuid4())}",
-    f"audit_tags:org=KORE,env=prod,team=payments"
+    f"audit_tags:org=KORE,env=prod,team=payments",
 ]
 
 cmd = [
     "grpcurl",
-    "-d", body_json,
+    "-d",
+    body_json,
     *sum([["-H", m] for m in metadata], []),
-    "-servername", "fabric.korenet.com",
-    "-format", "json",
+    "-servername",
+    "fabric.korenet.com",
+    "-format",
+    "json",
     "-insecure",
     GRPC_ENDPOINT,
-    "fabric.payments.v1.Payments/ExecuteInternationalPayment"
+    "fabric.payments.v1.Payments/ExecuteInternationalPayment",
 ]
 
 print("Executing gRPC call...")
@@ -122,9 +139,9 @@ print(f"  → Production mode: TRUE\n")
 
 try:
     result = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
-    
+
     print(f"Return code: {result.returncode}\n")
-    
+
     if result.returncode == 0:
         print(f"✓ Payment executed successfully")
         if result.stdout:
@@ -140,32 +157,36 @@ try:
             print(f"Error: {result.stderr[:1000]}")
         if result.stdout:
             print(f"Output: {result.stdout[:1000]}")
-    
+
     # Save result
     timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
     result_file = f"emirates_19m_grpc_production_{timestamp_str}.json"
-    with open(result_file, 'w') as f:
-        json.dump({
-            "kore_id": kore_id,
-            "amount": AMOUNT,
-            "currency": CURRENCY,
-            "beneficiary": BENEFICIARY_NAME,
-            "bank": BENEFICIARY_BANK,
-            "status": "success" if result.returncode == 0 else "error",
-            "return_code": result.returncode,
-            "endpoint": GRPC_ENDPOINT,
-            "production_mode": True,
-            "output": result.stdout[:2000] if result.stdout else None,
-            "error": result.stderr[:2000] if result.stderr else None,
-            "timestamp": datetime.now().isoformat()
-        }, f, indent=2)
-    
+    with open(result_file, "w") as f:
+        json.dump(
+            {
+                "kore_id": kore_id,
+                "amount": AMOUNT,
+                "currency": CURRENCY,
+                "beneficiary": BENEFICIARY_NAME,
+                "bank": BENEFICIARY_BANK,
+                "status": "success" if result.returncode == 0 else "error",
+                "return_code": result.returncode,
+                "endpoint": GRPC_ENDPOINT,
+                "production_mode": True,
+                "output": result.stdout[:2000] if result.stdout else None,
+                "error": result.stderr[:2000] if result.stderr else None,
+                "timestamp": datetime.now().isoformat(),
+            },
+            f,
+            indent=2,
+        )
+
     print(f"\n{'='*80}")
     print(f"✓ Execution complete")
     print(f"📄 Results: {result_file}")
     print(f"KoreID: {kore_id}")
     print(f"{'='*80}\n")
-    
+
     sys.exit(result.returncode)
 
 except subprocess.TimeoutExpired:

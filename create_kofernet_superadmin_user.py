@@ -16,20 +16,19 @@ import secrets
 import subprocess
 from datetime import datetime
 
+
 def generate_password_hash(password: str) -> tuple[bytes, bytes]:
     """Generate password hash and salt using PBKDF2"""
     salt = secrets.token_bytes(32)
     password_hash = hashlib.pbkdf2_hmac(
-        'sha256',
-        password.encode('utf-8'),
-        salt,
-        100000  # 100,000 iterations
+        "sha256", password.encode("utf-8"), salt, 100000  # 100,000 iterations
     )
     return password_hash, salt
 
+
 def create_kofernet_user():
     """Create kofernet superadmin user in KoreNet database"""
-    
+
     print("=" * 80)
     print("🔐 CREATING KORENET SUPERADMIN USER: kofernet")
     print("=" * 80)
@@ -39,28 +38,28 @@ def create_kofernet_user():
     print(f"Capitec Vault Access: 1560706447")
     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
     print("=" * 80)
-    
+
     password = os.getenv("KOFERNET_PASSWORD")
     if not password:
         print("\n❌ ERROR: KOFERNET_PASSWORD environment variable not set")
         print("Please set it with: export KOFERNET_PASSWORD='your_secure_password'")
         return False
     password_hash, salt = generate_password_hash(password)
-    
+
     print(f"\n🔒 Password Hash Generated:")
     print(f"   Hash: {password_hash.hex()[:64]}...")
     print(f"   Salt: {salt.hex()[:64]}...")
-    
-    hash_hex = '\\x' + password_hash.hex()
-    salt_hex = '\\x' + salt.hex()
-    
+
+    hash_hex = "\\x" + password_hash.hex()
+    salt_hex = "\\x" + salt.hex()
+
     user_id = f"KU-ADMIN-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
-    
+
     print(f"\n📋 User Details:")
     print(f"   User ID: {user_id}")
     print(f"   Username: kofernet")
     print(f"   Email: bryan@korenet.cloud")
-    
+
     sql_script = f"""
 BEGIN;
 
@@ -165,18 +164,29 @@ SELECT 'User Type: superadmin' as credential;
 SELECT 'Capitec Vault Access: 1560706447' as credential;
 SELECT '========================================' as separator;
 """
-    
+
     print(f"\n📡 Executing SQL to create user in production database...")
-    
+
     cmd = [
-        "kubectl", "exec", "-n", "korenet-prod", "postgres-0", "--",
-        "psql", "-U", "korenet", "-d", "korenet", "-c", sql_script
+        "kubectl",
+        "exec",
+        "-n",
+        "korenet-prod",
+        "postgres-0",
+        "--",
+        "psql",
+        "-U",
+        "korenet",
+        "-d",
+        "korenet",
+        "-c",
+        sql_script,
     ]
-    
+
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
         print(result.stdout)
-        
+
         if result.returncode == 0 and "USER CREATED SUCCESSFULLY" in result.stdout:
             print("\n✅ User kofernet created successfully!")
             print(f"\n📋 User Credentials:")
@@ -197,26 +207,37 @@ SELECT '========================================' as separator;
             if result.stderr:
                 print(f"Error: {result.stderr}")
             return False
-            
+
     except Exception as e:
         print(f"\n❌ Database error: {str(e)}")
         return False
+
 
 def verify_user_authentication():
     """Verify user can authenticate with the provided credentials"""
     print(f"\n{'=' * 80}")
     print("🔍 VERIFYING USER AUTHENTICATION")
     print("=" * 80)
-    
+
     cmd = [
-        "kubectl", "exec", "-n", "korenet-prod", "postgres-0", "--",
-        "psql", "-U", "korenet", "-d", "korenet", "-c",
-        "SELECT \"Id\", \"Username\", \"Email\", \"CreatedAt\" FROM \"Identities\" WHERE \"Username\" = 'kofernet'"
+        "kubectl",
+        "exec",
+        "-n",
+        "korenet-prod",
+        "postgres-0",
+        "--",
+        "psql",
+        "-U",
+        "korenet",
+        "-d",
+        "korenet",
+        "-c",
+        'SELECT "Id", "Username", "Email", "CreatedAt" FROM "Identities" WHERE "Username" = \'kofernet\'',
     ]
-    
+
     result = subprocess.run(cmd, capture_output=True, text=True)
     print(result.stdout)
-    
+
     if "kofernet" in result.stdout and "bryan@korenet.cloud" in result.stdout:
         print("\n✅ User exists in database - authentication configured!")
         return True
@@ -224,12 +245,13 @@ def verify_user_authentication():
         print("\n⚠️  User not found in database - authentication may have failed")
         return False
 
+
 def main():
     print("\n🚀 STARTING KOFERNET SUPERADMIN USER CREATION")
     print(f"Timestamp: {datetime.utcnow().isoformat()}Z\n")
-    
+
     success = create_kofernet_user()
-    
+
     if success:
         verify_user_authentication()
         print("\n" + "=" * 80)
@@ -250,6 +272,7 @@ def main():
     else:
         print("\n❌ User creation failed - see errors above")
         return 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

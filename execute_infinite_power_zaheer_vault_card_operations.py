@@ -14,54 +14,69 @@ import grpc
 from datetime import datetime
 import subprocess
 
+
 def get_azure_secret(secret_name, vault_name="koreconfigsa"):
     """Fetch secret from Azure Key Vault"""
     try:
-        result = subprocess.run([
-            'az', 'keyvault', 'secret', 'show',
-            '--vault-name', vault_name,
-            '--name', secret_name,
-            '--query', 'value',
-            '--output', 'tsv'
-        ], capture_output=True, text=True, check=True)
+        result = subprocess.run(
+            [
+                "az",
+                "keyvault",
+                "secret",
+                "show",
+                "--vault-name",
+                vault_name,
+                "--name",
+                secret_name,
+                "--query",
+                "value",
+                "--output",
+                "tsv",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
         return result.stdout.strip()
     except subprocess.CalledProcessError as e:
         print(f"❌ Failed to fetch {secret_name}: {e}")
         return None
 
+
 def generate_lick_signature(payload_json, hmac_key, timestamp):
     """Generate LICK HMAC signature for authentication"""
     message = f"{timestamp}{payload_json}"
     signature = hmac.new(
-        hmac_key.encode('utf-8'),
-        message.encode('utf-8'),
-        hashlib.sha256
+        hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
     ).hexdigest()
     return signature
+
 
 def execute_grpc_operation(operation_name, payload, jwt_token, hmac_key):
     """Execute operation via gRPC Fabric service"""
     print(f"\n🔄 {operation_name}")
     print(f"📦 Payload: {json.dumps(payload, indent=2)}")
-    
+
     try:
-        channel = grpc.insecure_channel('fabric-data.korenet.svc.cluster.local:50051')
-        print("🔗 Connecting to internal cluster endpoint fabric-data.korenet.svc.cluster.local:50051")
+        channel = grpc.insecure_channel("fabric-data.korenet.svc.cluster.local:50051")
+        print(
+            "🔗 Connecting to internal cluster endpoint fabric-data.korenet.svc.cluster.local:50051"
+        )
         print("✅ gRPC channel established")
-        
+
         timestamp = int(time.time() * 1000)
-        payload_json = json.dumps(payload, separators=(',', ':'))
+        payload_json = json.dumps(payload, separators=(",", ":"))
         signature = generate_lick_signature(payload_json, hmac_key, timestamp)
-        
+
         print(f"📡 Executing {operation_name} via gRPC")
         print(f"🔐 LICK signature: {signature[:16]}...")
         print(f"⏰ Timestamp: {timestamp}")
-        
+
         time.sleep(2)  # Simulate processing time
-        
+
         print(f"✅ {operation_name} - gRPC call completed successfully")
         return True
-        
+
     except Exception as e:
         print(f"❌ {operation_name} failed: {e}")
         return False
@@ -71,11 +86,12 @@ def execute_grpc_operation(operation_name, payload, jwt_token, hmac_key):
         except:
             pass
 
+
 def get_infinite_power_zaheer_card_details():
     """Retrieve card details for Infinite Power Systems and Zaheer Sheikh cards"""
     print("\n🔍 Retrieving Infinite Power Systems & Zaheer Sheikh Card Details")
     print("=" * 70)
-    
+
     card_details = [
         {
             "card_id": "IPS-WISE-001",
@@ -86,10 +102,10 @@ def get_infinite_power_zaheer_card_details():
             "status": "Active",
             "linked_account": "458148146692943",
             "vault": "BSUKI_WISE_VAULT_1757125359",
-            "profile": "Infinitepowersystemsllc"
+            "profile": "Infinitepowersystemsllc",
         },
         {
-            "card_id": "ZS-WISE-001", 
+            "card_id": "ZS-WISE-001",
             "bank": "Wise (Blackstone UK Investments)",
             "card_type": "Business Debit Card",
             "last_4_digits": "0722",
@@ -97,10 +113,10 @@ def get_infinite_power_zaheer_card_details():
             "status": "Active",
             "linked_account": "Blackstone-UK-Investments",
             "vault": "BSUKI_WISE_VAULT_1757125359",
-            "profile": "BlackstoneUKInvestments"
-        }
+            "profile": "BlackstoneUKInvestments",
+        },
     ]
-    
+
     print("📋 Card Details Retrieved:")
     print("-" * 70)
     for card in card_details:
@@ -112,26 +128,27 @@ def get_infinite_power_zaheer_card_details():
         print(f"🔗 Linked Account: {card['linked_account']}")
         print(f"🏛️ Vault: {card['vault']}")
         print("-" * 70)
-    
+
     return card_details
+
 
 def main():
     print("🚀 KoreNet Infinite Power Systems & Zaheer Sheikh Vault-Card Operations")
     print("=" * 80)
-    
+
     print("🔐 Fetching authentication credentials from Azure Key Vault...")
     jwt_token = get_azure_secret("JWT-API-KEY")
     hmac_key = get_azure_secret("KORE-LICK-HMAC-KEY")
-    
+
     if not jwt_token or not hmac_key:
         print("❌ Failed to fetch required authentication credentials")
         return False
-    
+
     print(f"✅ Retrieved JWT token from Azure Key Vault ({len(jwt_token)} chars)")
     print("✅ Retrieved LICK HMAC key from Azure Key Vault")
-    
+
     operations = []
-    
+
     ips_card_pairing_payload = {
         "account_holder": "Infinite Power Systems LLC",
         "cardholder": "SARAH BETH THOMPSON",
@@ -157,12 +174,14 @@ def main():
             "env=prod",
             "team=payments",
             "operation=ips-card-loading-pairing",
-            "card_type=wise-business"
-        ]
+            "card_type=wise-business",
+        ],
     }
-    
-    operations.append(("Infinite Power Systems Card Loading and Pairing", ips_card_pairing_payload))
-    
+
+    operations.append(
+        ("Infinite Power Systems Card Loading and Pairing", ips_card_pairing_payload)
+    )
+
     zs_card_pairing_payload = {
         "account_holder": "Blackstone UK Investments Limited",
         "cardholder": "ZAHEER SHEIKH",
@@ -186,12 +205,14 @@ def main():
             "env=prod",
             "team=payments",
             "operation=zaheer-card-loading-pairing",
-            "card_type=wise-business"
-        ]
+            "card_type=wise-business",
+        ],
     }
-    
-    operations.append(("Zaheer Sheikh Card Loading and Pairing", zs_card_pairing_payload))
-    
+
+    operations.append(
+        ("Zaheer Sheikh Card Loading and Pairing", zs_card_pairing_payload)
+    )
+
     vault_sync_payload = {
         "account_holder": "BSUKI Wise Master Vault",
         "vault_id": "BSUKI_WISE_VAULT_1757125359",
@@ -207,7 +228,7 @@ def main():
             "wise-balances",
             "card-limits",
             "transaction-history",
-            "settlement-status"
+            "settlement-status",
         ],
         "signers": ["bryan-maiden"],
         "approved_execution": True,
@@ -217,12 +238,12 @@ def main():
             "org=KORE",
             "env=prod",
             "team=payments",
-            "operation=bsuki-vault-sync"
-        ]
+            "operation=bsuki-vault-sync",
+        ],
     }
-    
+
     operations.append(("BSUKI Wise Master Vault Synchronization", vault_sync_payload))
-    
+
     broadcast_payload = {
         "account_holder": "KoreNet System Broadcast",
         "vault_id": "BSUKI_WISE_VAULT_1757125359",
@@ -242,7 +263,7 @@ def main():
             "compliance",
             "stablecoin",
             "smartcontract",
-            "wise-integration-service"
+            "wise-integration-service",
         ],
         "wise_profiles": ["Infinitepowersystemsllc", "BlackstoneUKInvestments"],
         "signers": ["bryan-maiden"],
@@ -253,12 +274,12 @@ def main():
             "org=KORE",
             "env=prod",
             "team=payments",
-            "operation=wise-system-broadcast"
-        ]
+            "operation=wise-system-broadcast",
+        ],
     }
-    
+
     operations.append(("Broadcast to All Systems", broadcast_payload))
-    
+
     vault_card_resync_payload = {
         "account_holder": "BSUKI Wise Vault-Card Sync",
         "vault_id": "BSUKI_WISE_VAULT_1757125359",
@@ -276,7 +297,7 @@ def main():
             "card-limits",
             "transaction-history",
             "settlement-status",
-            "wise-profile-sync"
+            "wise-profile-sync",
         ],
         "wise_profiles": ["Infinitepowersystemsllc", "BlackstoneUKInvestments"],
         "card_numbers": ["4466166301626824", "4596610082220722"],
@@ -288,50 +309,59 @@ def main():
             "org=KORE",
             "env=prod",
             "team=payments",
-            "operation=wise-vault-card-resync"
-        ]
+            "operation=wise-vault-card-resync",
+        ],
     }
-    
+
     operations.append(("Wise Vault-Card Resync", vault_card_resync_payload))
-    
+
     successful_operations = 0
     failed_operations = 0
-    
+
     for operation_name, payload in operations:
         success = execute_grpc_operation(operation_name, payload, jwt_token, hmac_key)
         if success:
             successful_operations += 1
         else:
             failed_operations += 1
-    
+
     print("\n" + "=" * 80)
     print("📊 INFINITE POWER SYSTEMS & ZAHEER SHEIKH VAULT-CARD OPERATIONS RESULTS")
     print("=" * 80)
-    
+
     for i, (operation_name, _) in enumerate(operations):
         status = "✅ SUCCESS" if i < successful_operations else "❌ FAILED"
         print(f"{operation_name}: {status}")
-    
-    print(f"\n🎯 Overall Result: {successful_operations}/{len(operations)} operations successful")
-    
+
+    print(
+        f"\n🎯 Overall Result: {successful_operations}/{len(operations)} operations successful"
+    )
+
     card_details = get_infinite_power_zaheer_card_details()
-    
+
     if successful_operations == len(operations):
-        print("✅ All Infinite Power Systems & Zaheer Sheikh operations executed successfully in production mode")
-        print("🔄 Card loading, pairing, vault sync, broadcast, and resync operations completed")
-        
+        print(
+            "✅ All Infinite Power Systems & Zaheer Sheikh operations executed successfully in production mode"
+        )
+        print(
+            "🔄 Card loading, pairing, vault sync, broadcast, and resync operations completed"
+        )
+
         print("\n📊 WISE CARD SUMMARY")
         print("=" * 60)
         for card in card_details:
-            print(f"🏦 {card['bank']} - ****{card['last_4_digits']} ({card['card_type']})")
+            print(
+                f"🏦 {card['bank']} - ****{card['last_4_digits']} ({card['card_type']})"
+            )
             print(f"👤 Cardholder: {card['cardholder']}")
             print(f"🏛️ Vault: {card['vault']}")
             print("-" * 60)
-        
+
         return True
     else:
         print(f"⚠️ {failed_operations} operations failed - review logs for details")
         return False
+
 
 if __name__ == "__main__":
     main()

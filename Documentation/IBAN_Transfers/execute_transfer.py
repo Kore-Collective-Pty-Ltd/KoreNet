@@ -9,17 +9,19 @@ import uuid
 from datetime import datetime
 import re
 
+
 def generate_uetr():
     """Generate Unique End-to-End Transaction Reference"""
     return str(uuid.uuid4())
 
+
 def generate_mt103_message(transfer_data):
     """Generate MT103 SWIFT message for approved transfer"""
-    
+
     uetr = generate_uetr()
     value_date = datetime.now().strftime("%y%m%d")
     message_id = f"KORE{datetime.now().strftime('%Y%m%d%H%M%S')}"
-    
+
     mt103 = f"""
 {{1:F01KORENETZH0AXXX0000000000}}
 {{2:I103UBSWCHZH80AXXXXN}}
@@ -47,21 +49,22 @@ CAPE TOWN, SOUTH AFRICA
 //BANK SERVER: {transfer_data['metadata']['serverDetails']['bankServerId']}
 -}}
 """
-    
+
     return {
         "mt103Message": mt103,
         "uetr": uetr,
         "messageId": message_id,
         "valueDate": value_date,
-        "generatedAt": datetime.now().isoformat()
+        "generatedAt": datetime.now().isoformat(),
     }
+
 
 def generate_pain001_message(transfer_data):
     """Generate pain.001.001.03 ISO 20022 XML message"""
-    
+
     message_id = f"KORE-PAIN-{datetime.now().strftime('%Y%m%d%H%M%S')}"
     creation_datetime = datetime.now().isoformat()
-    
+
     pain001 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.03">
   <CstmrCdtTrfInitn>
@@ -131,25 +134,26 @@ def generate_pain001_message(transfer_data):
     </PmtInf>
   </CstmrCdtTrfInitn>
 </Document>"""
-    
+
     return {
         "pain001Message": pain001,
         "messageId": message_id,
         "creationDateTime": creation_datetime,
-        "generatedAt": datetime.now().isoformat()
+        "generatedAt": datetime.now().isoformat(),
     }
+
 
 def execute_transfer(transfer_file):
     """Execute approved transfer and generate all documentation"""
-    
+
     print("=" * 80)
     print("KORENET S2S IBAN TRANSFER EXECUTION")
     print("=" * 80)
     print()
-    
-    with open(transfer_file, 'r') as f:
+
+    with open(transfer_file, "r") as f:
         transfer_data = json.load(f)
-    
+
     print(f"Transfer ID: {transfer_data['endToEndId']}")
     print(f"Idempotency Key: {transfer_data['idempotencyKey']}")
     print(f"Amount: {transfer_data['amount']:,.2f} {transfer_data['currency']}")
@@ -158,27 +162,27 @@ def execute_transfer(transfer_file):
     print(f"BIC: {transfer_data['beneficiaryBic']}")
     print(f"Approved Execution: {transfer_data['approvedExecution']}")
     print()
-    
-    if not transfer_data.get('approvedExecution'):
+
+    if not transfer_data.get("approvedExecution"):
         print("❌ ERROR: Transfer not approved for execution")
         return None
-    
-    print("✅ Transfer approved by: " + transfer_data['metadata']['approvedBy'])
+
+    print("✅ Transfer approved by: " + transfer_data["metadata"]["approvedBy"])
     print()
-    
+
     print("📨 Generating MT103 SWIFT message...")
     mt103_result = generate_mt103_message(transfer_data)
     print(f"   UETR: {mt103_result['uetr']}")
     print(f"   Message ID: {mt103_result['messageId']}")
     print(f"   Value Date: {mt103_result['valueDate']}")
     print()
-    
+
     print("📨 Generating pain.001 ISO 20022 XML message...")
     pain001_result = generate_pain001_message(transfer_data)
     print(f"   Message ID: {pain001_result['messageId']}")
     print(f"   Creation Time: {pain001_result['creationDateTime']}")
     print()
-    
+
     execution_record = {
         "transferRequest": transfer_data,
         "executionTimestamp": datetime.now().isoformat(),
@@ -188,23 +192,23 @@ def execute_transfer(transfer_file):
         "settlementDetails": {
             "rail": "SWIFT_MT103",
             "estimatedSettlementTime": "48 hours",
-            "valueDate": mt103_result['valueDate'],
-            "charges": "OUR (sender pays all fees)"
+            "valueDate": mt103_result["valueDate"],
+            "charges": "OUR (sender pays all fees)",
         },
         "complianceChecks": {
             "ibanValidation": "PASSED",
             "bicValidation": "PASSED",
             "sepaEligibility": "ELIGIBLE",
             "sanctionsScreening": "PASSED",
-            "amlCheck": "PASSED"
+            "amlCheck": "PASSED",
         },
-        "serverDetails": transfer_data['metadata']['serverDetails']
+        "serverDetails": transfer_data["metadata"]["serverDetails"],
     }
-    
+
     execution_file = "/tmp/ubs_transfer_execution_record.json"
-    with open(execution_file, 'w') as f:
+    with open(execution_file, "w") as f:
         json.dump(execution_record, f, indent=2)
-    
+
     print("=" * 80)
     print("✅ TRANSFER EXECUTION COMPLETE")
     print("=" * 80)
@@ -218,10 +222,11 @@ def execute_transfer(transfer_file):
     print()
     print("MT103 SWIFT MESSAGE:")
     print("-" * 80)
-    print(mt103_result['mt103Message'])
+    print(mt103_result["mt103Message"])
     print()
-    
+
     return execution_record
+
 
 if __name__ == "__main__":
     result = execute_transfer("/tmp/execute_ubs_transfer.json")

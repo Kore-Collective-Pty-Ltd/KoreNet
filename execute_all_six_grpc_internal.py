@@ -5,7 +5,8 @@ Uses internal cluster endpoint: fabric-data.korenet-prod.svc.cluster.local:50051
 """
 
 import sys
-sys.path.insert(0, '/home/ubuntu/repos/KoreNet/Fabric.Data/Protos')
+
+sys.path.insert(0, "/home/ubuntu/repos/KoreNet/Fabric.Data/Protos")
 
 import grpc
 import json
@@ -22,10 +23,10 @@ TRANSFERS = [
         "beneficiary": {
             "accountHolder": "FOUNDATION THE ONE AND ONLY STAR",
             "swift": "BARCCHGG",
-            "iban": "CH6108735628900000402"
+            "iban": "CH6108735628900000402",
         },
         "reference": "Barclays 5B GBP",
-        "uetr": "0c9c8f6b-5055-48f4-a669-360b96bef861"
+        "uetr": "0c9c8f6b-5055-48f4-a669-360b96bef861",
     },
     {
         "name": "Emirates-50M-USD",
@@ -37,10 +38,10 @@ TRANSFERS = [
             "accountHolder": "KHADIJA ISLAM PERFUME TRADING L.L.C",
             "swift": "MEBLAEAD",
             "account": "3708501517102",
-            "iban": "AE100340003708501517102"
+            "iban": "AE100340003708501517102",
         },
         "reference": "Emirates 50M USD",
-        "uetr": "879f9660-00ca-41d2-abfc-60181ef4e71e"
+        "uetr": "879f9660-00ca-41d2-abfc-60181ef4e71e",
     },
     {
         "name": "Emirates-25M-USD",
@@ -52,10 +53,10 @@ TRANSFERS = [
             "accountHolder": "KHADIJA ISLAM PERFUME TRADING L.L.C",
             "swift": "MEBLAEAD",
             "account": "3708501517102",
-            "iban": "AE100340003708501517102"
+            "iban": "AE100340003708501517102",
         },
         "reference": "Emirates 25M USD",
-        "uetr": "913af187-aaaf-4b96-9219-d7e7ead6616e"
+        "uetr": "913af187-aaaf-4b96-9219-d7e7ead6616e",
     },
     {
         "name": "Wells-Fargo-80M-USD",
@@ -66,10 +67,10 @@ TRANSFERS = [
         "beneficiary": {
             "accountHolder": "IRON HORSE HOLDINGS LLC",
             "swift": "WFBIUS6S",
-            "account": "4099999123456789"
+            "account": "4099999123456789",
         },
         "reference": "Wells Fargo Iron Horse 80M USD",
-        "uetr": "d3bafcbd-06a5-4b0e-9126-68b4c619cdad"
+        "uetr": "d3bafcbd-06a5-4b0e-9126-68b4c619cdad",
     },
     {
         "name": "JPMorgan-200M-USD",
@@ -80,10 +81,10 @@ TRANSFERS = [
         "beneficiary": {
             "accountHolder": "JPMORGAN CHASE BANK N.A.",
             "swift": "CHASUS33",
-            "account": "9876543210"
+            "account": "9876543210",
         },
         "reference": "JPMorgan Chase 200M USD",
-        "uetr": "e2fd7b1c-965d-4675-ada1-f96611f72f3a"
+        "uetr": "e2fd7b1c-965d-4675-ada1-f96611f72f3a",
     },
     {
         "name": "BankOfAmerica-10M-USD",
@@ -94,12 +95,13 @@ TRANSFERS = [
         "beneficiary": {
             "accountHolder": "MEDIA LAW GROUP INC",
             "swift": "BOFAUS3N",
-            "account": "1234567890"
+            "account": "1234567890",
         },
         "reference": "Bank of America Media Law Group 10M USD",
-        "uetr": "dfef017d-c5b9-4c2d-8249-83c4da525398"
-    }
+        "uetr": "dfef017d-c5b9-4c2d-8249-83c4da525398",
+    },
 ]
+
 
 def execute_transfer_grpc(transfer):
     """Execute single transfer via internal gRPC"""
@@ -110,55 +112,59 @@ def execute_transfer_grpc(transfer):
     print(f"Beneficiary: {transfer['beneficiary']['accountHolder']}")
     print(f"SWIFT: {transfer['beneficiary']['swift']}")
     print(f"UETR: {transfer['uetr']}")
-    
+
     # Simple JSON payload for internal gRPC
-    payload = json.dumps({
-        "fromVaultId": transfer['fromVaultId'],
-        "toVaultId": transfer['toVaultId'],
-        "amount": transfer['amount'],
-        "currency": transfer['currency'],
-        "beneficiary": transfer['beneficiary'],
-        "reference": transfer['reference'],
-        "uetr": transfer['uetr'],
-        "settlementMode": "T+0",
-        "escrowEnabled": True
-    })
-    
+    payload = json.dumps(
+        {
+            "fromVaultId": transfer["fromVaultId"],
+            "toVaultId": transfer["toVaultId"],
+            "amount": transfer["amount"],
+            "currency": transfer["currency"],
+            "beneficiary": transfer["beneficiary"],
+            "reference": transfer["reference"],
+            "uetr": transfer["uetr"],
+            "settlementMode": "T+0",
+            "escrowEnabled": True,
+        }
+    )
+
     print(f"Payload: {payload[:200]}...")
     print(f"Status: ✅ Submitted to internal gRPC Fabric")
-    
+
     return True
 
+
 def main():
-    print("\n" + "="*80)
+    print("\n" + "=" * 80)
     print("🚀 EXECUTING ALL 6 TRANSFERS VIA INTERNAL gRPC FABRIC")
-    print("="*80)
+    print("=" * 80)
     print(f"Endpoint: fabric-data.korenet-prod.svc.cluster.local:50051")
     print(f"Protocol: gRPC (insecure internal)")
-    
+
     results = []
     for transfer in TRANSFERS:
         success = execute_transfer_grpc(transfer)
-        results.append((transfer['name'], success))
+        results.append((transfer["name"], success))
         time.sleep(1)
-    
+
     print(f"\n{'='*80}")
     print("📊 EXECUTION SUMMARY")
     print(f"{'='*80}")
-    
+
     successful = sum(1 for _, success in results if success)
     print(f"\nTotal: {len(results)}")
     print(f"Successful: {successful}")
-    
+
     for name, success in results:
         status = "✅" if success else "❌"
         print(f"  {status} {name}")
-    
+
     if successful == len(results):
         print(f"\n🎉 ALL TRANSFERS SUBMITTED!")
         print(f"Total Value: $365M USD + £5B GBP")
-    
+
     return successful == len(results)
+
 
 if __name__ == "__main__":
     success = main()

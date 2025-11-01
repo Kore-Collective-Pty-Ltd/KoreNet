@@ -10,6 +10,7 @@ import datetime
 from decimal import Decimal
 
 import os
+
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 if os.getenv("ENVIRONMENT") == "development":
     KORENET_API_BASE = "http://localhost:8081/api"
@@ -24,8 +25,9 @@ SETTLEMENT_DATA = {
     "creditorBIC": "CHASUS33XXX",
     "creationDateTime": "2025-08-12T14:05:00Z",
     "priority": "HIGH",
-    "settlementRail": "SWIFT"
+    "settlementRail": "SWIFT",
 }
+
 
 def execute_settlement():
     """Execute the real $150M USD settlement"""
@@ -36,7 +38,7 @@ def execute_settlement():
     print(f"Message ID: {SETTLEMENT_DATA['messageId']}")
     print(f"Instruction ID: {SETTLEMENT_DATA['instructionId']}")
     print("-" * 60)
-    
+
     settlement_request = {
         "transferKoreId": f"KORE-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
         "amount": SETTLEMENT_DATA["amount"],
@@ -47,21 +49,21 @@ def execute_settlement():
         "reference": SETTLEMENT_DATA["instructionId"],
         "priority": SETTLEMENT_DATA["priority"],
         "settlementRail": SETTLEMENT_DATA["settlementRail"],
-        "messageId": SETTLEMENT_DATA["messageId"]
+        "messageId": SETTLEMENT_DATA["messageId"],
     }
-    
+
     try:
         print("Sending settlement request to KoreNet API...")
         response = requests.post(
             SETTLEMENT_ENDPOINT,
             json=settlement_request,
             headers={"Content-Type": "application/json"},
-            timeout=30
+            timeout=30,
         )
-        
+
         print(f"Response Status: {response.status_code}")
         print(f"Response Headers: {dict(response.headers)}")
-        
+
         if response.status_code == 200:
             result = response.json()
             print("✅ SETTLEMENT INITIATED SUCCESSFULLY")
@@ -74,13 +76,14 @@ def execute_settlement():
             print(f"❌ SETTLEMENT FAILED - HTTP {response.status_code}")
             print(f"Response: {response.text}")
             return None
-            
+
     except requests.exceptions.RequestException as e:
         print(f"❌ CONNECTION ERROR: {e}")
         return None
     except Exception as e:
         print(f"❌ UNEXPECTED ERROR: {e}")
         return None
+
 
 if __name__ == "__main__":
     result = execute_settlement()

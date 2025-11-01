@@ -14,45 +14,50 @@ import uuid
 from datetime import datetime
 import os
 
+
 def run_kubectl_command(command):
     """Execute kubectl command and return output"""
     try:
-        result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=300)
+        result = subprocess.run(
+            command, shell=True, capture_output=True, text=True, timeout=300
+        )
         return result.stdout.strip(), result.stderr.strip(), result.returncode
     except subprocess.TimeoutExpired:
         return "", "Command timed out", 1
 
+
 def authenticate_with_azure():
     """Authenticate with Azure using service principal"""
     print("🔐 Authenticating with Azure using service principal...")
-    
-    azure_creds = os.getenv('Azure_Service_Principal')
+
+    azure_creds = os.getenv("Azure_Service_Principal")
     if not azure_creds:
         raise Exception("Azure_Service_Principal not found in environment")
-    
+
     creds = json.loads(azure_creds)
-    
+
     login_cmd = f"""az login --service-principal \
         --username {creds['clientId']} \
         --password {creds['clientSecret']} \
         --tenant {creds['tenantId']}"""
-    
+
     stdout, stderr, code = run_kubectl_command(login_cmd)
     if code != 0:
         raise Exception(f"Azure login failed: {stderr}")
-    
+
     sub_cmd = f"az account set --subscription {creds['subscriptionId']}"
     stdout, stderr, code = run_kubectl_command(sub_cmd)
     if code != 0:
         raise Exception(f"Azure subscription set failed: {stderr}")
-    
+
     aks_cmd = "az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing"
     stdout, stderr, code = run_kubectl_command(aks_cmd)
     if code != 0:
         raise Exception(f"AKS credentials failed: {stderr}")
-    
+
     print("✅ Azure authentication successful")
     return True
+
 
 def get_korenet_api_pod():
     """Get the name of a running korenet-api pod"""
@@ -62,31 +67,33 @@ def get_korenet_api_pod():
         return stdout
     return None
 
+
 def get_jwt_secret_from_keyvault():
     """Get JWT secret from Azure Key Vault"""
     cmd = "az keyvault secret show --vault-name koreconfigsa --name JWT-SECRET-KEY --query value -o tsv"
     stdout, stderr, code = run_kubectl_command(cmd)
     if code == 0 and stdout:
         return stdout.strip()
-    
+
     for secret_name in ["JWT-API-KEY", "jwt-secret", "JWT__SecretKey"]:
         cmd = f"az keyvault secret show --vault-name koreconfigsa --name {secret_name} --query value -o tsv"
         stdout, stderr, code = run_kubectl_command(cmd)
         if code == 0 and stdout:
             return stdout.strip()
-    
+
     return None
+
 
 def generate_jwt_token_server_side(pod_name, jwt_secret):
     """Generate JWT token using server-side Python inside the pod"""
     jwt_payload = {
         "iss": "korenet.cloud",
-        "aud": "api.korenet.cloud", 
+        "aud": "api.korenet.cloud",
         "exp": int(time.time()) + 172800,  # 48 hours
         "iat": int(time.time()),
         "sub": "bryan@korenet.cloud",
         "name": "bryan@korenet.cloud",
-        "username": "bryan@korenet.cloud", 
+        "username": "bryan@korenet.cloud",
         "email": "bryan@korenet.cloud",
         "role": "superadmin",
         "roles": "transfers.read,transfers.write,korevault.write,vault.admin",
@@ -94,10 +101,10 @@ def generate_jwt_token_server_side(pod_name, jwt_secret):
         "vault_access": ["*"],
         "blockchain_mode": "PRODUCTION",
         "card_operations": "enabled",
-        "bridge_operations": "enabled"
+        "bridge_operations": "enabled",
     }
-    
-    jwt_script = f'''
+
+    jwt_script = f"""
 import jwt
 import json
 import time
@@ -106,34 +113,36 @@ payload = {json.dumps(jwt_payload)}
 secret = "{jwt_secret}"
 token = jwt.encode(payload, secret.encode('utf-8'), algorithm="HS256")
 print(token)
-'''
-    
+"""
+
     write_cmd = f"kubectl exec -n korenet {pod_name} -- sh -c 'cat > /tmp/gen_jwt.py << \"EOF\"\n{jwt_script}\nEOF'"
     run_kubectl_command(write_cmd)
-    
+
     exec_cmd = f"kubectl exec -n korenet {pod_name} -- python3 /tmp/gen_jwt.py"
     stdout, stderr, code = run_kubectl_command(exec_cmd)
-    
+
     if code == 0 and stdout:
         return stdout.strip()
     return None
 
+
 def execute_server_side_operation(pod_name, token, operation_data, endpoint):
     """Execute operation directly from inside the pod"""
-    
-    curl_data = json.dumps(operation_data, separators=(',', ':'))
-    
-    curl_cmd = f'''kubectl exec -n korenet {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
+
+    curl_data = json.dumps(operation_data, separators=(",", ":"))
+
+    curl_cmd = f"""kubectl exec -n korenet {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
         -X POST "http://localhost:8080/api/{endpoint}" \\
         -H "Authorization: Bearer {token}" \\
         -H "Content-Type: application/json" \\
         -H "X-KoreNet-Client: server-side-production/v1.0" \\
         -H "X-Production-Mode: true" \\
         -H "X-No-Simulation: true" \\
-        -d '{curl_data}' '''
-    
+        -d '{curl_data}' """
+
     stdout, stderr, code = run_kubectl_command(curl_cmd)
     return stdout, stderr, code
+
 
 def main():
     print("🚀 CAPITEC VALE BRIDGE 3M ZAR - SERVER-SIDE PRODUCTION EXECUTION")
@@ -143,29 +152,29 @@ def main():
     print("💰 Amount: 3,000,000 ZAR")
     print("🌉 Bridge: Vale Liquidity Bridge (Multi-bank)")
     print("=" * 80)
-    
+
     try:
         print("\n🔧 STEP 1: AZURE AUTHENTICATION")
         authenticate_with_azure()
-        
+
         print("\n🔧 STEP 2: LOCATE KORENET API POD")
         pod_name = get_korenet_api_pod()
         if not pod_name:
             raise Exception("No running korenet-api pod found")
         print(f"✅ Using pod: {pod_name}")
-        
+
         print("\n🔧 STEP 3: RETRIEVE JWT SECRET FROM KEY VAULT")
         jwt_secret = get_jwt_secret_from_keyvault()
         if not jwt_secret:
             raise Exception("Failed to get JWT secret from Azure Key Vault")
         print(f"✅ JWT secret retrieved: {len(jwt_secret)} characters")
-        
+
         print("\n🔧 STEP 4: GENERATE PRODUCTION JWT TOKEN")
         token = generate_jwt_token_server_side(pod_name, jwt_secret)
         if not token:
             raise Exception("Failed to generate JWT token")
         print(f"✅ JWT token generated: {token[:50]}...")
-        
+
         print("\n🔧 STEP 5: CONFIGURE VALE LIQUIDITY BRIDGE")
         bridge_config = {
             "bridgeId": f"VALE-PROD-{str(uuid.uuid4())[:8]}",
@@ -176,20 +185,20 @@ def main():
             "liquidityAmount": 3000000,
             "currency": "ZAR",
             "productionMode": True,
-            "simulationMode": False
+            "simulationMode": False,
         }
-        
+
         stdout, stderr, code = execute_server_side_operation(
             pod_name, token, bridge_config, "bridge/configure-vale"
         )
-        
+
         if "HTTP_CODE:200" not in stdout and "HTTP_CODE:201" not in stdout:
             raise Exception(f"Vale bridge configuration failed: {stdout}")
-        
+
         print("✅ Vale bridge configured successfully")
-        bridge_response = json.loads(stdout.split('\n')[0])
-        bridge_id = bridge_response.get('bridgeId', bridge_config['bridgeId'])
-        
+        bridge_response = json.loads(stdout.split("\n")[0])
+        bridge_id = bridge_response.get("bridgeId", bridge_config["bridgeId"])
+
         print("\n🔧 STEP 6: PAIR CAPITEC BUSINESS CARD")
         card_pairing = {
             "cardNumber": "4016000013075456",
@@ -206,20 +215,20 @@ def main():
             "enable3DS": True,
             "panTokenization": True,
             "productionMode": True,
-            "simulationMode": False
+            "simulationMode": False,
         }
-        
+
         stdout, stderr, code = execute_server_side_operation(
             pod_name, token, card_pairing, "vault/pair-card"
         )
-        
+
         if "HTTP_CODE:200" not in stdout and "HTTP_CODE:201" not in stdout:
             raise Exception(f"Card pairing failed: {stdout}")
-        
+
         print("✅ Capitec card paired successfully")
-        card_response = json.loads(stdout.split('\n')[0])
-        card_id = card_response.get('cardId')
-        
+        card_response = json.loads(stdout.split("\n")[0])
+        card_id = card_response.get("cardId")
+
         print("\n🔧 STEP 7: LOAD 3M ZAR ON CARD")
         card_loading = {
             "cardId": card_id,
@@ -231,20 +240,20 @@ def main():
             "blockchainAnchor": True,
             "productionMode": True,
             "simulationMode": False,
-            "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-3M-ZAR"
+            "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-3M-ZAR",
         }
-        
+
         stdout, stderr, code = execute_server_side_operation(
             pod_name, token, card_loading, "vault/card-transaction"
         )
-        
+
         if "HTTP_CODE:200" not in stdout and "HTTP_CODE:201" not in stdout:
             raise Exception(f"Card loading failed: {stdout}")
-        
+
         print("✅ 3M ZAR loaded successfully")
-        loading_response = json.loads(stdout.split('\n')[0])
-        transaction_id = loading_response.get('transactionId')
-        
+        loading_response = json.loads(stdout.split("\n")[0])
+        transaction_id = loading_response.get("transactionId")
+
         print("\n🔧 STEP 8: EXECUTE COMPREHENSIVE RELEASE WORKFLOW")
         release_workflow = {
             "vaultId": "KV-MASTER-EUR-500B",
@@ -253,24 +262,24 @@ def main():
             "transactionId": transaction_id,
             "operations": [
                 "release_vault_funds",
-                "dissolve_pairings", 
+                "dissolve_pairings",
                 "sync_master_vault",
                 "broadcast_ull",
-                "reinstate_pairings"
+                "reinstate_pairings",
             ],
             "productionMode": True,
-            "simulationMode": False
+            "simulationMode": False,
         }
-        
+
         stdout, stderr, code = execute_server_side_operation(
             pod_name, token, release_workflow, "vault/release-workflow"
         )
-        
+
         if "HTTP_CODE:200" not in stdout and "HTTP_CODE:201" not in stdout:
             raise Exception(f"Release workflow failed: {stdout}")
-        
+
         print("✅ Release workflow completed successfully")
-        
+
         print("\n🔧 STEP 9: ANCHOR TRANSACTION ON BLOCKCHAIN")
         blockchain_anchoring = {
             "transactionId": transaction_id,
@@ -280,20 +289,20 @@ def main():
             "bridgeId": bridge_id,
             "anchorType": "production",
             "productionMode": True,
-            "simulationMode": False
+            "simulationMode": False,
         }
-        
+
         stdout, stderr, code = execute_server_side_operation(
             pod_name, token, blockchain_anchoring, "blockchain/anchor-transaction"
         )
-        
+
         if "HTTP_CODE:200" not in stdout and "HTTP_CODE:201" not in stdout:
             raise Exception(f"Blockchain anchoring failed: {stdout}")
-        
+
         print("✅ Transaction anchored on blockchain successfully")
-        anchor_response = json.loads(stdout.split('\n')[0])
-        blockchain_hash = anchor_response.get('blockchainHash')
-        
+        anchor_response = json.loads(stdout.split("\n")[0])
+        blockchain_hash = anchor_response.get("blockchainHash")
+
         print("\n🔧 STEP 10: GENERATE COMPREHENSIVE DOCUMENTATION")
         doc_generation = {
             "transactionId": transaction_id,
@@ -304,18 +313,21 @@ def main():
             "currency": "ZAR",
             "documentType": "comprehensive_release_pdf",
             "productionMode": True,
-            "simulationMode": False
+            "simulationMode": False,
         }
-        
+
         stdout, stderr, code = execute_server_side_operation(
-            pod_name, token, doc_generation, "documents/generate-comprehensive-release-pdf"
+            pod_name,
+            token,
+            doc_generation,
+            "documents/generate-comprehensive-release-pdf",
         )
-        
+
         if "HTTP_CODE:200" not in stdout and "HTTP_CODE:201" not in stdout:
             print(f"⚠️ Documentation generation failed: {stdout}")
         else:
             print("✅ Comprehensive documentation generated successfully")
-        
+
         print("\n" + "=" * 80)
         print("🎉 CAPITEC VALE BRIDGE WORKFLOW COMPLETED SUCCESSFULLY!")
         print("=" * 80)
@@ -331,12 +343,13 @@ def main():
         print("=" * 80)
         print("🚫 NO SIMULATIONS USED - ALL OPERATIONS EXECUTED IN PRODUCTION MODE")
         print(f"🕒 Completed at: {datetime.utcnow().isoformat()} UTC")
-        
+
     except Exception as e:
         print(f"\n❌ CRITICAL ERROR: {str(e)}")
         print("💥 PRODUCTION EXECUTION FAILED")
         print("🚫 NO SIMULATION FALLBACK AVAILABLE")
         raise
+
 
 if __name__ == "__main__":
     main()

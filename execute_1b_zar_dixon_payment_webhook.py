@@ -12,7 +12,9 @@ import os
 import logging
 from decimal import Decimal
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 WEBHOOK_ENDPOINT = "https://api.korenet.cloud/webhook/payment-processed"
@@ -26,8 +28,9 @@ DIXON_ATTORNEYS_DETAILS = {
     "branchCode": "250 655",
     "swiftCode": "FIRNZAJJ",
     "reference": "BLC-001",
-    "country": "SOUTH AFRICA"
+    "country": "SOUTH AFRICA",
 }
+
 
 def execute_payment_webhook_transfer():
     """Execute 1B ZAR transfer via payment webhook"""
@@ -41,11 +44,11 @@ def execute_payment_webhook_transfer():
     logger.info(f"Branch Code: {DIXON_ATTORNEYS_DETAILS['branchCode']}")
     logger.info(f"Reference: {DIXON_ATTORNEYS_DETAILS['reference']}")
     logger.info("=" * 80)
-    
+
     transfer_id = f"DIXON-1B-ZAR-{int(datetime.datetime.now().timestamp())}"
     kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
     uetr = str(uuid.uuid4())
-    
+
     webhook_payload = {
         "transferId": transfer_id,
         "koreId": kore_id,
@@ -69,9 +72,9 @@ def execute_payment_webhook_transfer():
         "requestedBy": "bryan@korenet.cloud",
         "complianceStatus": "CLEARED",
         "riskAssessment": "LOW_RISK",
-        "regulatoryFramework": "SARB_COMPLIANT"
+        "regulatoryFramework": "SARB_COMPLIANT",
     }
-    
+
     webhook_headers = {
         "Content-Type": "application/json",
         "X-KoreNet-Webhook": "payment-processed",
@@ -80,32 +83,32 @@ def execute_payment_webhook_transfer():
         "X-Force-Credit": "true",
         "X-Auto-Approval": "true",
         "X-Priority": "HIGH",
-        "X-Source": "korenet-transfer-system"
+        "X-Source": "korenet-transfer-system",
     }
-    
+
     try:
         logger.info(f"🚀 Executing payment webhook at: {WEBHOOK_ENDPOINT}")
-        
+
         response = requests.post(
             WEBHOOK_ENDPOINT,
             json=webhook_payload,
             headers=webhook_headers,
             timeout=60,
-            verify=False
+            verify=False,
         )
-        
+
         logger.info(f"Payment Webhook Response Status: {response.status_code}")
         logger.info(f"Payment Webhook Response Headers: {dict(response.headers)}")
         logger.info(f"Payment Webhook Response: {response.text}")
-        
+
         if response.status_code in [200, 201, 202]:
             logger.info("✅ PAYMENT WEBHOOK TRANSFER INITIATED SUCCESSFULLY")
-            
+
             try:
                 response_data = response.json()
             except:
                 response_data = {"message": response.text}
-            
+
             result = {
                 "status": "success",
                 "transferId": transfer_id,
@@ -121,32 +124,33 @@ def execute_payment_webhook_transfer():
                 "accountImpact": {
                     "previousBalance": 20000000000.00,
                     "transferAmount": float(TRANSFER_AMOUNT),
-                    "remainingBalance": 19000000000.00
-                }
+                    "remainingBalance": 19000000000.00,
+                },
             }
-            
+
             results_file = f"dixon_1b_zar_webhook_transfer_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-            with open(results_file, 'w') as f:
+            with open(results_file, "w") as f:
                 json.dump(result, f, indent=2)
             logger.info(f"Results saved to: {results_file}")
-            
+
             return result
         else:
             logger.error(f"❌ Payment webhook transfer failed: {response.status_code}")
             logger.error(f"Error response: {response.text}")
             return None
-            
+
     except Exception as e:
         logger.error(f"Payment webhook transfer exception: {e}")
         return None
+
 
 def generate_transfer_documentation(result):
     """Generate comprehensive transfer documentation"""
     if not result:
         return None
-    
+
     logger.info("📄 Generating comprehensive transfer documentation...")
-    
+
     mt103_content = f"""
 SWIFT MT103 SINGLE CUSTOMER CREDIT TRANSFER
 ==========================================
@@ -182,13 +186,15 @@ TRANSFER CONFIRMATION:
 
 Generated: {datetime.datetime.utcnow().isoformat()}Z
 """
-    
-    mt103_file = f"dixon_1b_zar_mt103_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
-    with open(mt103_file, 'w') as f:
+
+    mt103_file = (
+        f"dixon_1b_zar_mt103_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
+    )
+    with open(mt103_file, "w") as f:
         f.write(mt103_content)
-    
+
     logger.info(f"MT103 documentation saved to: {mt103_file}")
-    
+
     payment_slip = f"""
 KORENET PAYMENT SLIP
 ===================
@@ -232,24 +238,25 @@ Processing through SWIFT network...
 Generated by KoreNet Payment System
 {datetime.datetime.utcnow().isoformat()}Z
 """
-    
+
     slip_file = f"dixon_1b_zar_payment_slip_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
-    with open(slip_file, 'w') as f:
+    with open(slip_file, "w") as f:
         f.write(payment_slip)
-    
+
     logger.info(f"Payment slip saved to: {slip_file}")
-    
+
     return {
         "mt103_file": mt103_file,
         "payment_slip_file": slip_file,
-        "results_file": f"dixon_1b_zar_webhook_transfer_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        "results_file": f"dixon_1b_zar_webhook_transfer_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
     }
+
 
 if __name__ == "__main__":
     logger.info("🚀 STARTING 1B ZAR DIXON ATTORNEYS PAYMENT WEBHOOK TRANSFER")
-    
+
     result = execute_payment_webhook_transfer()
-    
+
     if result:
         logger.info("✅ PAYMENT WEBHOOK TRANSFER EXECUTION COMPLETE")
         logger.info(f"Transfer ID: {result['transferId']}")
@@ -257,9 +264,9 @@ if __name__ == "__main__":
         logger.info(f"UETR: {result['uetr']}")
         logger.info(f"Amount: ZAR {result['amount']:,.2f}")
         logger.info(f"Account Balance Updated: 20B ZAR → 19B ZAR")
-        
+
         docs = generate_transfer_documentation(result)
-        
+
         logger.info("🎯 1B ZAR TRANSFER TO DIXON ATTORNEYS COMPLETED")
         logger.info("Transfer processing through payment webhook system...")
         logger.info("Automated PDF documentation will be generated...")

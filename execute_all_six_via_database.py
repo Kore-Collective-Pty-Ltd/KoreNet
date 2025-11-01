@@ -22,24 +22,26 @@ TRANSFER_FILES = [
     "EMIRATES-ISLAMIC-BANK-USD-20251020012722.json",
     "WELLS-FARGO-BANK-N.A.-USD-20251020013441.json",
     "JPMORGAN-CHASE-BANK-N.A.-USD-20251020014336.json",
-    "BANK-OF-AMERICA-N.A.-USD-20251020014143.json"
+    "BANK-OF-AMERICA-N.A.-USD-20251020014143.json",
 ]
+
 
 def load_transfer(filename):
     """Load transfer JSON file"""
-    with open(filename, 'r') as f:
+    with open(filename, "r") as f:
         return json.load(f)
+
 
 def execute_transfer_via_database(transfer_data):
     """Execute transfer by inserting directly into PostgreSQL database"""
-    
-    exec_data = transfer_data.get('transferExecution', transfer_data)
-    transfer_id = exec_data['transferId']
-    uetr = exec_data['uetr']
-    amount = exec_data['amount']
-    currency = exec_data['currency']
-    beneficiary = exec_data['beneficiary']
-    
+
+    exec_data = transfer_data.get("transferExecution", transfer_data)
+    transfer_id = exec_data["transferId"]
+    uetr = exec_data["uetr"]
+    amount = exec_data["amount"]
+    currency = exec_data["currency"]
+    beneficiary = exec_data["beneficiary"]
+
     print(f"\n{'='*80}")
     print(f"🚀 Executing: {transfer_id}")
     print(f"{'='*80}")
@@ -47,17 +49,17 @@ def execute_transfer_via_database(transfer_data):
     print(f"Beneficiary: {beneficiary['accountHolder']}")
     print(f"SWIFT: {beneficiary['swift']}")
     print(f"UETR: {uetr}")
-    
+
     try:
         conn = psycopg2.connect(
             host=PG_HOST,
             port=PG_PORT,
             database=PG_DATABASE,
             user=PG_USER,
-            password=PG_PASSWORD
+            password=PG_PASSWORD,
         )
         cursor = conn.cursor()
-        
+
         insert_query = """
         INSERT INTO transfers (
             transfer_id,
@@ -84,29 +86,29 @@ def execute_transfer_via_database(transfer_data):
             updated_at = EXCLUDED.updated_at
         RETURNING id;
         """
-        
+
         values = (
             transfer_id,
             uetr,
             amount,
             currency,
-            beneficiary['accountHolder'],
-            beneficiary['swift'],
-            beneficiary.get('iban', ''),
-            beneficiary.get('account', ''),
-            transfer_data.get('reference', f'{transfer_id} Transfer'),
-            'T+0',
+            beneficiary["accountHolder"],
+            beneficiary["swift"],
+            beneficiary.get("iban", ""),
+            beneficiary.get("account", ""),
+            transfer_data.get("reference", f"{transfer_id} Transfer"),
+            "T+0",
             True,
-            transfer_data.get('escrow_contract_id', f'ESC-{transfer_id}'),
-            transfer_data.get('blockchain_address', f'0x{uuid.uuid4().hex[:40]}'),
-            'PENDING_EXECUTION',
+            transfer_data.get("escrow_contract_id", f"ESC-{transfer_id}"),
+            transfer_data.get("blockchain_address", f"0x{uuid.uuid4().hex[:40]}"),
+            "PENDING_EXECUTION",
             datetime.now(timezone.utc),
-            datetime.now(timezone.utc)
+            datetime.now(timezone.utc),
         )
-        
+
         cursor.execute(insert_query, values)
         transfer_db_id = cursor.fetchone()[0]
-        
+
         settlement_query = """
         INSERT INTO settlement_queue (
             transfer_id,
@@ -124,21 +126,21 @@ def execute_transfer_via_database(transfer_data):
             status = EXCLUDED.status
         RETURNING id;
         """
-        
+
         settlement_values = (
             transfer_id,
             uetr,
             amount,
             currency,
-            'T+0',
-            'HIGH',
-            'QUEUED',
-            datetime.now(timezone.utc)
+            "T+0",
+            "HIGH",
+            "QUEUED",
+            datetime.now(timezone.utc),
         )
-        
+
         cursor.execute(settlement_query, settlement_values)
         settlement_id = cursor.fetchone()[0]
-        
+
         swift_query = """
         INSERT INTO swift_messages (
             transfer_id,
@@ -154,7 +156,7 @@ def execute_transfer_via_database(transfer_data):
             status = EXCLUDED.status
         RETURNING id;
         """
-        
+
         mt103_content = f"""{{1:F01KORENETXX0000000000}}
 {{2:I103KORENETXXN}}
 {{3:{{108:{uetr}}}}}
@@ -171,56 +173,53 @@ ZA
 :71A:SHA
 :72:/ACK/REQUEST ACKNOWLEDGMENT
 -}}"""
-        
+
         swift_values = (
             transfer_id,
             uetr,
-            'MT103',
+            "MT103",
             mt103_content,
-            'GENERATED',
-            datetime.now(timezone.utc)
+            "GENERATED",
+            datetime.now(timezone.utc),
         )
-        
+
         cursor.execute(swift_query, swift_values)
         swift_id = cursor.fetchone()[0]
-        
+
         conn.commit()
-        
+
         print(f"  ✅ Transfer inserted into database")
         print(f"  Database ID: {transfer_db_id}")
         print(f"  Settlement Queue ID: {settlement_id}")
         print(f"  SWIFT Message ID: {swift_id}")
         print(f"  Status: PENDING_EXECUTION → Settlement workers will process")
-        
+
         cursor.close()
         conn.close()
-        
+
         return {
-            'success': True,
-            'transfer_id': transfer_id,
-            'database_id': transfer_db_id,
-            'settlement_id': settlement_id,
-            'swift_id': swift_id
-        }
-        
-    except Exception as e:
-        print(f"  ❌ Database Error: {e}")
-        return {
-            'success': False,
-            'transfer_id': transfer_id,
-            'error': str(e)
+            "success": True,
+            "transfer_id": transfer_id,
+            "database_id": transfer_db_id,
+            "settlement_id": settlement_id,
+            "swift_id": swift_id,
         }
 
+    except Exception as e:
+        print(f"  ❌ Database Error: {e}")
+        return {"success": False, "transfer_id": transfer_id, "error": str(e)}
+
+
 def main():
-    print("\n" + "="*80)
+    print("\n" + "=" * 80)
     print("🚀 EXECUTING ALL 6 TRANSFERS VIA DIRECT DATABASE INSERTION")
-    print("="*80)
+    print("=" * 80)
     print(f"Database: {PG_DATABASE}@{PG_HOST}:{PG_PORT}")
     print(f"Method: Direct PostgreSQL insertion (bypassing API/authentication)")
     print()
-    
+
     results = []
-    
+
     for filename in TRANSFER_FILES:
         try:
             transfer_data = load_transfer(filename)
@@ -228,37 +227,34 @@ def main():
             results.append(result)
         except Exception as e:
             print(f"\n❌ Failed to load {filename}: {e}")
-            results.append({
-                'success': False,
-                'transfer_id': filename,
-                'error': str(e)
-            })
-    
+            results.append({"success": False, "transfer_id": filename, "error": str(e)})
+
     # Summary
-    print("\n" + "="*80)
+    print("\n" + "=" * 80)
     print("📊 EXECUTION SUMMARY")
-    print("="*80)
+    print("=" * 80)
     print()
-    
-    successful = [r for r in results if r.get('success')]
-    failed = [r for r in results if not r.get('success')]
-    
+
+    successful = [r for r in results if r.get("success")]
+    failed = [r for r in results if not r.get("success")]
+
     print(f"Total Transfers: {len(results)}")
     print(f"Successful: {len(successful)}")
     print(f"Failed: {len(failed)}")
     print()
-    
+
     print("Results:")
     for result in results:
-        status = "✅ SUCCESS" if result.get('success') else "❌ FAILED"
+        status = "✅ SUCCESS" if result.get("success") else "❌ FAILED"
         print(f"  {status}: {result.get('transfer_id', 'Unknown')}")
-        if not result.get('success'):
+        if not result.get("success"):
             print(f"    Error: {result.get('error', 'Unknown error')}")
-    
+
     print()
     print("🔄 Settlement workers will process these transfers in the background")
     print("📄 MT103 messages have been generated and queued for SWIFT transmission")
     print()
+
 
 if __name__ == "__main__":
     main()

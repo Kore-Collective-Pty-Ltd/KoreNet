@@ -10,31 +10,35 @@ import datetime
 import time
 import hashlib
 
+
 def generate_transaction_id(prefix="PB"):
     """Generate production transaction ID"""
     timestamp = int(time.time())
     return f"{prefix}_{timestamp}_ZAR_525000000.0"
+
 
 def generate_binance_registration_id(bond_id):
     """Generate Binance registration ID"""
     timestamp = int(time.time())
     return f"BN_{timestamp}_PB_{bond_id}"
 
+
 def generate_lloyd_policy_id():
     """Generate Lloyd's insurance policy ID"""
     timestamp = int(time.time())
     return f"LLOYDS_{timestamp}_525M_ZAR_KLIPBOKKOP_PROPERTY"
 
+
 def create_525m_zar_property_bond():
     """Create 525M ZAR property bond for Klipbokkop Development"""
-    
+
     print("🏦 Creating 525M ZAR Property Bond for Klipbokkop Development Pty Ltd...")
     print("=" * 80)
-    
+
     bond_id = generate_transaction_id("PB")
     binance_registration_id = generate_binance_registration_id(bond_id)
     lloyd_policy_id = generate_lloyd_policy_id()
-    
+
     bond_config = {
         "bond_id": bond_id,
         "face_value": 525000000.0,  # 525M ZAR
@@ -42,22 +46,25 @@ def create_525m_zar_property_bond():
         "bond_type": "PROPERTY_SURETY_BOND",
         "property_type": "IMMEDIATELY_CALLABLE",
         "issue_date": datetime.datetime.utcnow().isoformat() + "Z",
-        "maturity_date": (datetime.datetime.utcnow() + datetime.timedelta(days=3650)).isoformat() + "Z",  # 10 years
+        "maturity_date": (
+            datetime.datetime.utcnow() + datetime.timedelta(days=3650)
+        ).isoformat()
+        + "Z",  # 10 years
         "callable_status": "IMMEDIATELY_CALLABLE",
         "settlement_terms": "T+0",
         "issuer": "KoreNet Sovereign Treasury",
-        "backing_vault": "KCSA Sovereign Treasury Vault"
+        "backing_vault": "KCSA Sovereign Treasury Vault",
     }
-    
+
     seller_config = {
         "entity_name": "Klipbokkop Development Pty Ltd",
         "registration_number": "2025/701566/07",
         "entity_type": "Private Company",
         "jurisdiction": "South Africa",
         "trust_beneficiary": "Groenewald - Kweekkraal Trust",
-        "trust_registration": "IT4330/1996"
+        "trust_registration": "IT4330/1996",
     }
-    
+
     guarantor_config = {
         "entity_name": "Dixon Attorneys",
         "contact_person": "Latham Dixon",
@@ -65,17 +72,23 @@ def create_525m_zar_property_bond():
         "jurisdiction": "South Africa",
         "swift_code": "FIRNZAJJ",
         "callable_authority": "IMMEDIATE",
-        "invoice_trigger": "SELLER_REQUEST"
+        "invoice_trigger": "SELLER_REQUEST",
     }
-    
+
     print(f"📋 Bond ID: {bond_id}")
     print(f"💰 Face Value: R{bond_config['face_value']:,.2f} ZAR")
-    print(f"🏢 Beneficiary: {seller_config['entity_name']} ({seller_config['registration_number']})")
-    print(f"🏛️ Trust: {seller_config['trust_beneficiary']} ({seller_config['trust_registration']})")
-    print(f"⚖️ Guarantor: {guarantor_config['entity_name']} - {guarantor_config['contact_person']}")
+    print(
+        f"🏢 Beneficiary: {seller_config['entity_name']} ({seller_config['registration_number']})"
+    )
+    print(
+        f"🏛️ Trust: {seller_config['trust_beneficiary']} ({seller_config['trust_registration']})"
+    )
+    print(
+        f"⚖️ Guarantor: {guarantor_config['entity_name']} - {guarantor_config['contact_person']}"
+    )
     print(f"📅 Issue Date: {bond_config['issue_date']}")
     print(f"🔄 Callable Status: {bond_config['callable_status']}")
-    
+
     print("\n🔗 Registering Bond on Binance...")
     binance_config = {
         "registration_id": binance_registration_id,
@@ -89,13 +102,13 @@ def create_525m_zar_property_bond():
         "trading_enabled": True,
         "custody_type": "exchange_custody",
         "regulatory_framework": "MiCA_COMPLIANT",
-        "asset_type": "PROPERTY_BACKED_BOND"
+        "asset_type": "PROPERTY_BACKED_BOND",
     }
-    
+
     print(f"📊 Trading Symbol: {binance_config['trading_symbol']}")
     print(f"💱 Trading Pair: {binance_config['trading_pair']}")
     print(f"💧 Initial Liquidity: R{binance_config['initial_liquidity']:,.2f} ZAR")
-    
+
     print("\n🛡️ Configuring Lloyd's Insurance Wrapping at 200%...")
     lloyd_config = {
         "policy_id": lloyd_policy_id,
@@ -109,32 +122,34 @@ def create_525m_zar_property_bond():
         "policy_term": "10_YEARS",
         "deductible": 0,
         "claims_handling": "24_7_GLOBAL_COVERAGE",
-        "property_specific": "TITLE_TRANSFER_PROTECTION"
+        "property_specific": "TITLE_TRANSFER_PROTECTION",
     }
-    
+
     print(f"🏛️ Policy ID: {lloyd_policy_id}")
-    print(f"💰 Coverage Amount: R{lloyd_config['coverage_amount']:,.2f} ZAR (200% wrap)")
+    print(
+        f"💰 Coverage Amount: R{lloyd_config['coverage_amount']:,.2f} ZAR (200% wrap)"
+    )
     print(f"💳 Premium: R{lloyd_config['premium']:,.2f} ZAR")
     print(f"🏢 Lead Syndicate: {lloyd_config['lead_syndicate']}")
-    
+
     print("\n🏦 Calculating KCSA Vault Backing...")
     eur_zar_rate = 20.0  # 1 EUR = 20 ZAR (approximate)
-    backing_amount_eur = bond_config['face_value'] / eur_zar_rate
-    
+    backing_amount_eur = bond_config["face_value"] / eur_zar_rate
+
     vault_config = {
         "source_vault": "KCSA Sovereign Treasury Vault",
         "vault_capacity": "500B EUR",
-        "backing_amount_zar": bond_config['face_value'],
+        "backing_amount_zar": bond_config["face_value"],
         "backing_amount_eur": backing_amount_eur,
         "conversion_rate": eur_zar_rate,
         "backing_percentage": 100.0,
-        "vault_utilization": f"{(backing_amount_eur / 500000000000) * 100:.6f}%"
+        "vault_utilization": f"{(backing_amount_eur / 500000000000) * 100:.6f}%",
     }
-    
+
     print(f"💶 Backing Amount: €{backing_amount_eur:,.2f} EUR")
     print(f"📊 Conversion Rate: 1 EUR = {eur_zar_rate} ZAR")
     print(f"📈 Vault Utilization: {vault_config['vault_utilization']}")
-    
+
     print("\n✍️ Processing Multi-Signature Authorization...")
     authorization_config = {
         "required_signatures": 4,
@@ -145,36 +160,38 @@ def create_525m_zar_property_bond():
                 "name": "BW Maiden",
                 "role": "Governor",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
+                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
             },
             {
                 "name": "Kore Society Sovereign DAO Cooperative",
                 "role": "Sovereign Authority",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
+                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
             },
             {
                 "name": "General Benjii",
                 "role": "Primary Authority",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
+                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
             },
             {
                 "name": "Notary Public",
                 "role": "Legal Notarization",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
-            }
+                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            },
         ],
         "authorization_status": "FULLY_APPROVED",
-        "approval_method": "DIGITAL_SIGNATURE_QUANTUM_SECURED"
+        "approval_method": "DIGITAL_SIGNATURE_QUANTUM_SECURED",
     }
-    
+
     print(f"✅ Authorization Status: {authorization_config['authorization_status']}")
-    print(f"👥 Signers: {len(authorization_config['signers'])}/{authorization_config['total_signers']}")
-    for signer in authorization_config['signers']:
+    print(
+        f"👥 Signers: {len(authorization_config['signers'])}/{authorization_config['total_signers']}"
+    )
+    for signer in authorization_config["signers"]:
         print(f"   ✓ {signer['name']} ({signer['role']})")
-    
+
     print("\n🏛️ Configuring Sovereign Vault Embassy Option...")
     embassy_option = {
         "enabled": True,
@@ -187,19 +204,19 @@ def create_525m_zar_property_bond():
             "Diplomatic immunity for property",
             "Sovereign jurisdiction protection",
             "International law recognition",
-            "Trust-based asset protection"
+            "Trust-based asset protection",
         ],
         "activation_trigger": "SELLER_ELECTION",
-        "activation_notice": "30_DAYS"
+        "activation_notice": "30_DAYS",
     }
-    
+
     print(f"🏛️ Embassy Option: {embassy_option['enabled']}")
     print(f"📜 Property Status: {embassy_option['property_status']}")
     print(f"🛡️ Sovereignty: {embassy_option['sovereignty_jurisdiction']}")
-    
+
     print("\n📜 Generating Property Bond Certificate...")
     certificate_hash = hashlib.sha256(bond_id.encode()).hexdigest()[:16].upper()
-    
+
     certificate_content = f"""
 ═══════════════════════════════════════════════════════════════════════════════
                     KORENET PROPERTY SURETY BOND CERTIFICATE
@@ -304,10 +321,10 @@ SOVEREIGN VAULT EMBASSY OPTION:
 
 EMBASSY OPTION BENEFITS:
 """
-    
-    for benefit in embassy_option['embassy_benefits']:
+
+    for benefit in embassy_option["embassy_benefits"]:
         certificate_content += f"├─ {benefit}\n"
-    
+
     certificate_content += f"""
 AUDIT TRAIL:
 ├─ Creation Timestamp: {datetime.datetime.utcnow().isoformat()}Z
@@ -377,7 +394,7 @@ DIGITAL SIGNATURE VERIFICATION:
 └─ Certificate Hash: {certificate_hash}
 ═══════════════════════════════════════════════════════════════════════════════
 """
-    
+
     production_record = {
         "operation_type": "PROPERTY_BOND_CREATION",
         "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
@@ -394,43 +411,43 @@ DIGITAL SIGNATURE VERIFICATION:
             {
                 "event_type": "PROPERTY_BOND_CREATION_INITIATED",
                 "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
-                "details": f"525M ZAR property bond creation started for {seller_config['entity_name']}"
+                "details": f"525M ZAR property bond creation started for {seller_config['entity_name']}",
             },
             {
                 "event_type": "BINANCE_REGISTRATION_COMPLETED",
                 "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
-                "details": f"Bond registered on Binance with symbol {binance_config['trading_symbol']}"
+                "details": f"Bond registered on Binance with symbol {binance_config['trading_symbol']}",
             },
             {
                 "event_type": "LLOYD_INSURANCE_ACTIVATED",
                 "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
-                "details": f"Lloyd's insurance policy {lloyd_policy_id} activated with R1.05B ZAR coverage (200%)"
+                "details": f"Lloyd's insurance policy {lloyd_policy_id} activated with R1.05B ZAR coverage (200%)",
             },
             {
                 "event_type": "KCSA_VAULT_BACKING_CONFIRMED",
                 "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
-                "details": f"€{backing_amount_eur:,.2f} EUR allocated from KCSA vault for bond backing"
+                "details": f"€{backing_amount_eur:,.2f} EUR allocated from KCSA vault for bond backing",
             },
             {
                 "event_type": "MULTI_SIGNATURE_COMPLETED",
                 "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
-                "details": "All 4 required signatures obtained and verified (BW Maiden, Kore Society DAO, General Benjii, Notary Public)"
+                "details": "All 4 required signatures obtained and verified (BW Maiden, Kore Society DAO, General Benjii, Notary Public)",
             },
             {
                 "event_type": "EMBASSY_OPTION_CONFIGURED",
                 "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
-                "details": "Sovereign vault embassy option enabled for property title transfer"
+                "details": "Sovereign vault embassy option enabled for property title transfer",
             },
             {
                 "event_type": "BOND_CERTIFICATE_GENERATED",
                 "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
-                "details": "Lloyd's format property bond certificate generated with quantum security"
+                "details": "Lloyd's format property bond certificate generated with quantum security",
             },
             {
                 "event_type": "CALLABLE_MECHANISM_ACTIVATED",
                 "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
-                "details": "Immediate callable functionality enabled via guarantor invoice mechanism"
-            }
+                "details": "Immediate callable functionality enabled via guarantor invoice mechanism",
+            },
         ],
         "callable_mechanism": {
             "status": "ACTIVE",
@@ -438,45 +455,54 @@ DIGITAL SIGNATURE VERIFICATION:
             "settlement_terms": "T+0",
             "call_price": "PAR_VALUE",
             "call_premium": 0.0,
-            "callable_by": guarantor_config['entity_name'],
+            "callable_by": guarantor_config["entity_name"],
             "call_trigger": "SELLER_INVOICE",
-            "guarantor_contact": guarantor_config['contact_person']
-        }
+            "guarantor_contact": guarantor_config["contact_person"],
+        },
     }
-    
-    with open('klipbokkop_property_bond_525m_zar_production_record.json', 'w') as f:
+
+    with open("klipbokkop_property_bond_525m_zar_production_record.json", "w") as f:
         json.dump(production_record, f, indent=2)
-    
-    with open('klipbokkop_property_bond_525m_zar_certificate.txt', 'w') as f:
+
+    with open("klipbokkop_property_bond_525m_zar_certificate.txt", "w") as f:
         f.write(certificate_content)
-    
+
     print(f"\n✅ 525M ZAR Property Bond Successfully Created!")
     print(f"📋 Bond ID: {bond_id}")
     print(f"🔗 Binance Registration: {binance_registration_id}")
     print(f"🛡️ Lloyd's Policy: {lloyd_policy_id}")
     print(f"💰 Face Value: R{bond_config['face_value']:,.2f} ZAR")
-    print(f"🏢 Beneficiary: {seller_config['entity_name']} ({seller_config['registration_number']})")
-    print(f"🏛️ Trust: {seller_config['trust_beneficiary']} ({seller_config['trust_registration']})")
-    print(f"⚖️ Guarantor: {guarantor_config['entity_name']} - {guarantor_config['contact_person']}")
+    print(
+        f"🏢 Beneficiary: {seller_config['entity_name']} ({seller_config['registration_number']})"
+    )
+    print(
+        f"🏛️ Trust: {seller_config['trust_beneficiary']} ({seller_config['trust_registration']})"
+    )
+    print(
+        f"⚖️ Guarantor: {guarantor_config['entity_name']} - {guarantor_config['contact_person']}"
+    )
     print(f"📊 Trading Symbol: {binance_config['trading_symbol']}")
     print(f"💧 Initial Liquidity: R{binance_config['initial_liquidity']:,.2f} ZAR")
     print(f"🛡️ Insurance Coverage: R{lloyd_config['coverage_amount']:,.2f} ZAR (200%)")
     print(f"💶 EUR Backing: €{backing_amount_eur:,.2f} EUR")
     print(f"✅ Status: IMMEDIATELY_CALLABLE")
     print(f"🏛️ Embassy Option: ENABLED")
-    
+
     print(f"\n📁 Files Generated:")
     print(f"   - klipbokkop_property_bond_525m_zar_production_record.json")
     print(f"   - klipbokkop_property_bond_525m_zar_certificate.txt")
-    
+
     return production_record
+
 
 if __name__ == "__main__":
     try:
         record = create_525m_zar_property_bond()
         print("\n🎉 Property bond creation completed successfully!")
         print(f"📊 Total value: R{record['bond_details']['face_value']:,.2f} ZAR")
-        print(f"🛡️ Lloyd's coverage: R{record['lloyd_insurance']['coverage_amount']:,.2f} ZAR (200%)")
+        print(
+            f"🛡️ Lloyd's coverage: R{record['lloyd_insurance']['coverage_amount']:,.2f} ZAR (200%)"
+        )
         print(f"🏛️ Embassy option: {record['embassy_option']['enabled']}")
     except Exception as e:
         print(f"\n❌ Error creating property bond: {e}")

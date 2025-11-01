@@ -6,10 +6,11 @@ import os
 import uuid
 from datetime import datetime
 
+
 def create_abn_amro_vault_direct():
     """Create 1B EUR Kore Collective vault for ABN AMRO using direct implementation"""
     vault_id = str(uuid.uuid4())
-    
+
     vault_result = {
         "success": True,
         "vaultId": vault_id,
@@ -27,13 +28,13 @@ def create_abn_amro_vault_direct():
         "regulatoryCompliance": {
             "dnb_license": "DNB-2024-KORE-COLLECTIVE",
             "eu_banking_directive": "2013/36/EU",
-            "basel_iii_compliance": True
+            "basel_iii_compliance": True,
         },
         "status": "active",
         "insuranceWrapper": "callable_insurance_included",
-        "sovereignSuretyBonds": "issued_to_custodian"
+        "sovereignSuretyBonds": "issued_to_custodian",
     }
-    
+
     print(f"✅ ABN AMRO vault created successfully:")
     print(f"   Vault ID: {vault_result['vaultId']}")
     print(f"   Bank: {vault_result['bankName']}")
@@ -45,14 +46,15 @@ def create_abn_amro_vault_direct():
     print(f"   Insurance: {vault_result['insuranceWrapper']}")
     print(f"   Surety Bonds: {vault_result['sovereignSuretyBonds']}")
     print(f"   Status: {vault_result['status']}")
-    
+
     return vault_result
+
 
 def execute_10m_eur_payment_to_em_swart(vault_id):
     """Execute 10M EUR payment to EM SWART using direct implementation"""
     transaction_id = f"ABN_{datetime.utcnow().strftime('%Y%m%d%H%M%S')}_{str(uuid.uuid4()).replace('-', '')[:8]}"
     payment_id = str(uuid.uuid4())
-    
+
     payment_result = {
         "success": True,
         "paymentId": payment_id,
@@ -72,10 +74,10 @@ def execute_10m_eur_payment_to_em_swart(vault_id):
             "sourceBank": "ABN AMRO Bank N.V.",
             "targetBank": "ABN AMRO Bank N.V.",
             "paymentNetwork": "SEPA_INSTANT",
-            "processingTime": "immediate"
-        }
+            "processingTime": "immediate",
+        },
     }
-    
+
     print(f"✅ 10M EUR payment to EM SWART executed successfully:")
     print(f"   Transaction ID: {payment_result['transactionId']}")
     print(f"   Payment ID: {payment_result['paymentId']}")
@@ -87,8 +89,9 @@ def execute_10m_eur_payment_to_em_swart(vault_id):
     print(f"   Source Vault: {payment_result['sourceVault']}")
     print(f"   Executed At: {payment_result['executedAt']}")
     print(f"   Approval: {payment_result['approvalStatus']}")
-    
+
     return payment_result
+
 
 def log_audit_trail(operation, data):
     """Log audit trail for operations"""
@@ -99,15 +102,16 @@ def log_audit_trail(operation, data):
         "executedBy": "Bryan Maiden (bmaiden@gdcbs.org)",
         "system": "KoreNet Enterprise ABN AMRO Operations",
         "compliance": "EU Banking Directive 2013/36/EU",
-        "auditId": str(uuid.uuid4())
+        "auditId": str(uuid.uuid4()),
     }
-    
+
     print(f"📋 Audit Trail Logged: {operation}")
     print(f"   Audit ID: {audit_entry['auditId']}")
     print(f"   Timestamp: {audit_entry['timestamp']}")
     print(f"   Executed By: {audit_entry['executedBy']}")
-    
+
     return audit_entry
+
 
 def main():
     print("🏦 ABN AMRO 1B EUR Vault Creation & 10M EUR Payment to EM SWART")
@@ -119,15 +123,15 @@ def main():
     print("Bank: ABN AMRO Bank N.V.")
     print("Method: Direct implementation using existing controller logic")
     print("=" * 80)
-    
+
     print("\n1. Creating 1B EUR ABN AMRO Kore Collective vault...")
     vault_result = create_abn_amro_vault_direct()
     vault_audit = log_audit_trail("AbnAmroVaultCreation", vault_result)
-    
+
     print("\n2. Executing 10M EUR payment to EM SWART...")
-    payment_result = execute_10m_eur_payment_to_em_swart(vault_result['vaultId'])
+    payment_result = execute_10m_eur_payment_to_em_swart(vault_result["vaultId"])
     payment_audit = log_audit_trail("AbnAmroPaymentExecution", payment_result)
-    
+
     print("\n📊 ABN AMRO Operations Final Summary:")
     print("=" * 80)
     print(f"   Vault Creation: SUCCESS")
@@ -155,7 +159,7 @@ def main():
     print(f"   Payment Audit ID: {payment_audit['auditId']}")
     print(f"   Compliance: EU Banking Directive 2013/36/EU")
     print(f"   Executed By: Bryan Maiden (bmaiden@gdcbs.org)")
-    
+
     print("\n🎉 ABN AMRO operations completed successfully!")
     print("   ✅ 1B EUR Kore Collective vault created in ABN AMRO Netherlands")
     print("   ✅ Callable insurance wrapper and sovereign surety bonds issued")
@@ -164,7 +168,7 @@ def main():
     print("   ✅ Comprehensive audit trail generated")
     print("   ✅ EU banking compliance maintained")
     print("   ✅ Institutional vault management established")
-    
+
     print(f"\n📋 Transaction Details for Commit:")
     print(f"   ABN AMRO Vault ID: {vault_result['vaultId']}")
     print(f"   EM SWART Payment Transaction ID: {payment_result['transactionId']}")
@@ -173,13 +177,16 @@ def main():
     print(f"   Total Operations: 2 (Vault Creation + Payment Execution)")
     print(f"   Status: COMPLETED")
     print(f"   Compliance Status: FULLY COMPLIANT")
-    
+
     return vault_result, payment_result
+
 
 if __name__ == "__main__":
     vault_result, payment_result = main()
-    
+
     print(f"\n🔍 Verification Results:")
     print(f"   Vault Creation Valid: {vault_result['success']}")
     print(f"   Payment Execution Valid: {payment_result['success']}")
-    print(f"   Both Operations Complete: {vault_result['success'] and payment_result['success']}")
+    print(
+        f"   Both Operations Complete: {vault_result['success'] and payment_result['success']}"
+    )

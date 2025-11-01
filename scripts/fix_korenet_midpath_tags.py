@@ -268,13 +268,13 @@ def main():
 
 if __name__ == '__main__':
     main()
-            lines = text.splitlines(keepends=True)
-            out = []
-            i = 0
-            repo_re = re.compile(r"^(?P<prefix>\s*repository:\s*)(?P<quote>[\"']?)(?P<repo>korenetsacr\.azurecr\.io/korenet:7\.7\.7/(?P<svc>[A-Za-z0-9_.\-]+))(?(quote)(?P=quote))\s*$")
-            tag_re = re.compile(r"^(?P<prefix>\s*tag:\s*)(?P<quote>[\"']?)(?P<tag>[^\"']+)(?(quote)(?P=quote))\s*$")
+    # lines = text.splitlines(keepends=True)
+    # out = []
+    # i = 0
+    # repo_re = re.compile(r"^(?P<prefix>\s*repository:\s*)(?P<quote>[\"']?)(?P<repo>korenetsacr\.azurecr\.io/korenet:7\.7\.7/(?P<svc>[A-Za-z0-9_.\-]+))(?(quote)(?P=quote))\s*$")
+    # tag_re = re.compile(r"^(?P<prefix>\s*tag:\s*)(?P<quote>[\"']?)(?P<tag>[^\"']+)(?(quote)(?P=quote))\s*$")
 
-            while i < len(lines):
+    # while i < len(lines):
                 line = lines[i]
                 m = repo_re.match(line)
                 if m:

@@ -7,12 +7,15 @@ import json
 import uuid
 from datetime import datetime, timezone
 
+
 def generate_mt199_swift_message(transfer_details):
     """Generate MT199 SWIFT message for BOC Hong Kong"""
-    
+
     uetr = transfer_details.get("uetr", str(uuid.uuid4()).upper())
-    transaction_ref = transfer_details.get("transaction_ref", f"INVESTEC-BOC-HK-{datetime.now().strftime('%Y%m%d%H%M%S')}")
-    
+    transaction_ref = transfer_details.get(
+        "transaction_ref", f"INVESTEC-BOC-HK-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+    )
+
     mt199_message = {
         "messageType": "MT199",
         "messageHeader": {
@@ -21,14 +24,14 @@ def generate_mt199_swift_message(transfer_details):
                 "destinationAddress": "BKCHHKHHXXX",
                 "priority": "U",
                 "deliveryMonitoring": "3",
-                "obsolescencePeriod": "020"
+                "obsolescencePeriod": "020",
             },
             "userHeader": {
                 "serviceIdentifier": "01",
                 "bankingPriority": "U",
                 "messageUserReference": f"MUR{datetime.now().strftime('%y%m%d%H%M%S')}",
-                "validationFlag": "STP"
-            }
+                "validationFlag": "STP",
+            },
         },
         "messageText": {
             "field20": transaction_ref,
@@ -36,37 +39,36 @@ def generate_mt199_swift_message(transfer_details):
             "field25": f"/{INVESTEC_NOSTRO_CONFIG['account_number']}/USD100000000,00",
             "field32A": f"{datetime.now().strftime('%y%m%d')}USD100000000,00",
             "field50K": f"/{INVESTEC_NOSTRO_CONFIG['account_number']}\n{INVESTEC_NOSTRO_CONFIG['account_name']}\nInvestec Bank Limited\nSandton, South Africa",
-            "field52A": INVESTEC_NOSTRO_CONFIG['swift_code'],
-            "field57A": BOC_HK_CONFIG['swift_code'],
+            "field52A": INVESTEC_NOSTRO_CONFIG["swift_code"],
+            "field57A": BOC_HK_CONFIG["swift_code"],
             "field59": f"/{BOC_HK_CONFIG['account_number']}\n{BOC_HK_CONFIG['account_name']}\nBank of China (Hong Kong) Limited\nHong Kong",
             "field70": f"100M USD Transfer to MSTAR BOC HK\n{transaction_ref}\nUETR: {uetr}",
             "field71A": "OUR",
-            "field72": f"/INS/CHQB\n/ACC/{BOC_HK_CONFIG['account_number']}\n/BNF/{BOC_HK_CONFIG['account_name']}"
+            "field72": f"/INS/CHQB\n/ACC/{BOC_HK_CONFIG['account_number']}\n/BNF/{BOC_HK_CONFIG['account_name']}",
         },
         "messageTrailer": {
-            "checksumTrailer": {
-                "checksum": "ABC123"
-            },
+            "checksumTrailer": {"checksum": "ABC123"},
             "systemTrailer": {
                 "delayedMessage": "N",
                 "messageReference": f"2509101000{uuid.uuid4().hex[:6].upper()}",
-                "timestamp": datetime.now(timezone.utc).strftime('%y%m%d%H%M')
-            }
+                "timestamp": datetime.now(timezone.utc).strftime("%y%m%d%H%M"),
+            },
         },
         "nudgeInstructions": {
             "nudgeType": "FORCE_CREDIT_NOTIFICATION",
             "priority": "URGENT",
             "forceExecution": True,
             "accountNudge": True,
-            "settlementInstruction": "T+0_IMMEDIATE"
-        }
+            "settlementInstruction": "T+0_IMMEDIATE",
+        },
     }
-    
+
     return mt199_message
+
 
 def generate_boc_hk_account_details():
     """Generate BOC Hong Kong account configuration"""
-    
+
     return {
         "bankDetails": {
             "bankName": "Bank of China (Hong Kong) Limited",
@@ -74,7 +76,7 @@ def generate_boc_hk_account_details():
             "bicCode": "BKCHHKHHXXX",
             "bankAddress": "Bank of China Tower, 1 Garden Road, Central, Hong Kong",
             "clearingCode": "003",
-            "jurisdiction": "Hong Kong SAR"
+            "jurisdiction": "Hong Kong SAR",
         },
         "accountDetails": {
             "accountName": "MSTAR BOC HK Institutional Account",
@@ -83,27 +85,28 @@ def generate_boc_hk_account_details():
             "currency": "USD",
             "branchCode": "001",
             "iban": None,
-            "routingNumber": None
+            "routingNumber": None,
         },
         "regulatoryInfo": {
             "regulatoryFramework": "HKMA",
             "complianceLevel": "INSTITUTIONAL",
             "amlStatus": "VERIFIED",
             "sanctionsScreening": "CLEAR",
-            "kycStatus": "APPROVED"
+            "kycStatus": "APPROVED",
         },
         "nudgeConfiguration": {
             "mt199Enabled": True,
             "forceCreditEnabled": True,
             "immediateSettlement": True,
             "accountNudgeProtocol": "URGENT_NOTIFICATION",
-            "settlementMode": "T+0"
-        }
+            "settlementMode": "T+0",
+        },
     }
+
 
 def generate_comprehensive_trace_config():
     """Generate comprehensive trace analysis configuration"""
-    
+
     return {
         "traceTypes": {
             "hummingbirdTrace": {
@@ -111,87 +114,100 @@ def generate_comprehensive_trace_config():
                 "levels": [1, 2, 3, 4, 5],
                 "behavioralAnalysis": True,
                 "datalogicTrace": True,
-                "realTimeMonitoring": True
+                "realTimeMonitoring": True,
             },
             "sniffSniffTrace": {
                 "enabled": True,
                 "levels": [1, 2, 3, 4, 5],
                 "downstreamMonitoring": True,
                 "ledgerTrace": True,
-                "complianceMonitoring": True
+                "complianceMonitoring": True,
             },
             "deepLedgerTrace": {
                 "enabled": True,
                 "downstreamAnalysis": True,
                 "upstreamAnalysis": True,
                 "crossReferenceAnalysis": True,
-                "auditTrail": True
-            }
+                "auditTrail": True,
+            },
         },
         "ledgerAnalysis": {
             "senderLedger": {
                 "bank": "Investec Bank Limited",
                 "account": "1560706447",
                 "analysisDepth": "COMPREHENSIVE",
-                "transactionHistory": "45_DAYS"
+                "transactionHistory": "45_DAYS",
             },
             "receiverLedger": {
                 "bank": "Bank of China (Hong Kong) Limited",
                 "account": "MSTAR-BOC-HK-100M-USD",
                 "analysisDepth": "COMPREHENSIVE",
-                "complianceVerification": "FULL"
+                "complianceVerification": "FULL",
             },
             "intermediaryLedgers": {
                 "correspondentBanks": True,
                 "clearingHouses": True,
-                "swiftNetwork": True
-            }
+                "swiftNetwork": True,
+            },
         },
         "documentationRequirements": {
             "swiftMessages": ["MT103", "MT199", "PACS008"],
-            "complianceDocuments": ["AML_VERIFICATION", "SANCTIONS_SCREENING", "KYC_DOCUMENTS"],
-            "supportingDocuments": ["PAYMENT_SLIPS", "OTT_DOCUMENTS", "WIRE_CONFIRMATIONS"],
-            "traceDocuments": ["HUMMINGBIRD_TRACES", "SNIFFSNIFF_TRACES", "DEEP_LEDGER_ANALYSIS"],
+            "complianceDocuments": [
+                "AML_VERIFICATION",
+                "SANCTIONS_SCREENING",
+                "KYC_DOCUMENTS",
+            ],
+            "supportingDocuments": [
+                "PAYMENT_SLIPS",
+                "OTT_DOCUMENTS",
+                "WIRE_CONFIRMATIONS",
+            ],
+            "traceDocuments": [
+                "HUMMINGBIRD_TRACES",
+                "SNIFFSNIFF_TRACES",
+                "DEEP_LEDGER_ANALYSIS",
+            ],
             "pidCodes": ["TRANSFER_PID", "NUDGE_PID", "FORCE_CREDIT_PID"],
-            "blackScreenCapture": True
-        }
+            "blackScreenCapture": True,
+        },
     }
+
 
 def main():
     """Generate MT199 BOC HK documentation package"""
-    
+
     print("📄 GENERATING MT199 BOC HONG KONG DOCUMENTATION PACKAGE")
     print("=" * 70)
-    
+
     transfer_details = {
         "amount": 100000000.0,
         "currency": "USD",
         "uetr": str(uuid.uuid4()).upper(),
-        "transaction_ref": f"INVESTEC-BOC-HK-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+        "transaction_ref": f"INVESTEC-BOC-HK-{datetime.now().strftime('%Y%m%d%H%M%S')}",
     }
-    
+
     mt199_message = generate_mt199_swift_message(transfer_details)
     boc_account_details = generate_boc_hk_account_details()
     trace_config = generate_comprehensive_trace_config()
-    
+
     documentation_package = {
         "packageInfo": {
             "packageType": "MT199_BOC_HK_COMPREHENSIVE_DOCUMENTATION",
             "generatedAt": datetime.now(timezone.utc).isoformat(),
             "version": "1.0",
             "transferAmount": "USD 100,000,000.00",
-            "destination": "Bank of China (Hong Kong) Limited"
+            "destination": "Bank of China (Hong Kong) Limited",
         },
         "mt199SwiftMessage": mt199_message,
         "bocHkAccountDetails": boc_account_details,
         "traceConfiguration": trace_config,
-        "transferDetails": transfer_details
+        "transferDetails": transfer_details,
     }
-    
+
     filename = f"MT199_BOC_HK_Documentation_Package_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-    with open(filename, 'w') as f:
+    with open(filename, "w") as f:
         json.dump(documentation_package, f, indent=2, default=str)
-    
+
     print(f"✅ Documentation package generated: {filename}")
     print(f"   MT199 Message: Generated")
     print(f"   BOC HK Account Details: Configured")
@@ -199,8 +215,9 @@ def main():
     print(f"   UETR: {transfer_details['uetr']}")
     print(f"   Transaction Ref: {transfer_details['transaction_ref']}")
     print("=" * 70)
-    
+
     return documentation_package
+
 
 INVESTEC_NOSTRO_CONFIG = {
     "bank_name": "Investec Bank Limited",
@@ -208,7 +225,7 @@ INVESTEC_NOSTRO_CONFIG = {
     "account_number": "1560706447",
     "swift_code": "IVESZAJJ",
     "currency": "USD",
-    "branch_code": "580105"
+    "branch_code": "580105",
 }
 
 BOC_HK_CONFIG = {
@@ -218,7 +235,7 @@ BOC_HK_CONFIG = {
     "swift_code": "BKCHHKHH",
     "currency": "USD",
     "branch_code": "001",
-    "jurisdiction": "Hong Kong"
+    "jurisdiction": "Hong Kong",
 }
 
 if __name__ == "__main__":
