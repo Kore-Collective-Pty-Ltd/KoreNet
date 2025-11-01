@@ -62,43 +62,43 @@ MOCK_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZm8uYXV0aG9yaXplZEB
 
 def generate_jwt_token():
 
-    """Generate a proper JWT token for KoreNet authentication"""
+    # """Generate a proper JWT token for KoreNet authentication"""
 
     # try:
-    secret_key = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    # secret_key = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 
-    issuer = "korenet.cloud"
+    # issuer = "korenet.cloud"
 
-    audience = "api.korenet.cloud"
+    # audience = "api.korenet.cloud"
 
     
 
-    payload = {
+    # payload = {
 
         # "sub": "settlement.executor@korenet.vip",
 
-        "iss": issuer,
+        # "iss": issuer,
 
-        "aud": audience,
+        # "aud": audience,
 
-        "exp": int(time.time()) + 3600,  # 1 hour expiration
+        # "exp": int(time.time()) + 3600,  # 1 hour expiration
 
-        "iat": int(time.time()),
+        # "iat": int(time.time()),
 
         # "name": "settlement.executor@korenet.vip",
 
         # "role": "settlement_admin",
 
-        "vault_access": ["kcsa", "settlement", "swift"]
-    }
+        # "vault_access": ["kcsa", "settlement", "swift"]
+    # }
 
     
 
-    token = jwt.encode(payload, secret_key, algorithm="HS256")
+    # token = jwt.encode(payload, secret_key, algorithm="HS256")
 
-    print(f"Generated JWT token for settlement execution")
+    # print(f"Generated JWT token for settlement execution")
 
-    return token
+    # return token
 
     
 
@@ -114,94 +114,94 @@ def generate_jwt_token():
 
 def test_api_connectivity():
 
-    """Test API connectivity and authentication"""
+    # """Test API connectivity and authentication"""
 
     # try:
     # print("Testing API connectivity...")
 
     # response = requests.get(f"{KORENET_API_BASE}/api/test-auth", timeout=10)
 
-        print(f"Test endpoint response: {response.status_code}")
+        # print(f"Test endpoint response: {response.status_code}")
 
-        if response.status_code == 200:
+        # if response.status_code == 200:
 
-            print(f"API Response: {response.json()}")
+            # print(f"API Response: {response.json()}")
 
-            return True
+            # return True
 
-        return False
+        # return False
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"API connectivity test failed: {e}")
+        # print(f"API connectivity test failed: {e}")
 
-        return False
+        # return False
 
 
 
 def execute_settlement():
 
-    """Execute the real $150M USD settlement"""
+    # """Execute the real $150M USD settlement"""
 
-    print("🚨 EXECUTING REAL $150M USD SETTLEMENT 🚨")
+    # print("🚨 EXECUTING REAL $150M USD SETTLEMENT 🚨")
 
-    print(f"From: {SETTLEMENT_DATA['debtorBIC']}")
+    # print(f"From: {SETTLEMENT_DATA['debtorBIC']}")
 
-    print(f"To: {SETTLEMENT_DATA['creditorBIC']}")
+    # print(f"To: {SETTLEMENT_DATA['creditorBIC']}")
 
-    print(f"Amount: ${SETTLEMENT_DATA['amount']:,.2f} {SETTLEMENT_DATA['currency']}")
+    # print(f"Amount: ${SETTLEMENT_DATA['amount']:,.2f} {SETTLEMENT_DATA['currency']}")
 
-    print(f"Message ID: {SETTLEMENT_DATA['messageId']}")
+    # print(f"Message ID: {SETTLEMENT_DATA['messageId']}")
 
-    print(f"Instruction ID: {SETTLEMENT_DATA['instructionId']}")
+    # print(f"Instruction ID: {SETTLEMENT_DATA['instructionId']}")
 
-    print("-" * 60)
-
-    
-
-    if not test_api_connectivity():
-
-        print("❌ API connectivity test failed")
-
-        return None
+    # print("-" * 60)
 
     
 
-    jwt_token = generate_jwt_token()
+    # if not test_api_connectivity():
+
+        # print("❌ API connectivity test failed")
+
+        # return None
 
     
 
-    settlement_request = {
+    # jwt_token = generate_jwt_token()
 
-        "transferKoreId": f"KORE-{datetime.datetime.now(datetime.UTC).strftime('%Y%m%d%H%M%S')}",
+    
 
-        "amount": SETTLEMENT_DATA["amount"],
+    # settlement_request = {
 
-        "currency": SETTLEMENT_DATA["currency"],
+        # "transferKoreId": f"KORE-{datetime.datetime.now(datetime.UTC).strftime('%Y%m%d%H%M%S')}",
+
+        # "amount": SETTLEMENT_DATA["amount"],
+
+        # "currency": SETTLEMENT_DATA["currency"],
 
         # "beneficiaryName": "Chase Bank USA",
 
         # "beneficiaryAccount": "INSTITUTIONAL-SETTLEMENT",
 
-        "beneficiaryBIC": SETTLEMENT_DATA["creditorBIC"],
+        # "beneficiaryBIC": SETTLEMENT_DATA["creditorBIC"],
 
-        "reference": SETTLEMENT_DATA["instructionId"],
+        # "reference": SETTLEMENT_DATA["instructionId"],
 
-        "priority": SETTLEMENT_DATA["priority"],
+        # "priority": SETTLEMENT_DATA["priority"],
 
-        "settlementRail": SETTLEMENT_DATA["settlementRail"],
+        # "settlementRail": SETTLEMENT_DATA["settlementRail"],
 
-        "messageId": SETTLEMENT_DATA["messageId"]
+        # "messageId": SETTLEMENT_DATA["messageId"]
 
     # }
 
     
 
-    headers = {
+    # headers = {
 
         # "Content-Type": "application/json",
 
-        "Authorization": f"Bearer {jwt_token}",
+        # "Authorization": f"Bearer {jwt_token}",
 
         # "X-KoreNet-Client": "settlement-executor/v1.0"
 
@@ -210,140 +210,140 @@ def execute_settlement():
     
 
     # try:
-        print("Sending settlement request to KoreNet API...")
+        # print("Sending settlement request to KoreNet API...")
 
-        print(f"Endpoint: {SETTLEMENT_ENDPOINT}")
+        # print(f"Endpoint: {SETTLEMENT_ENDPOINT}")
 
-        print(f"Headers: {dict(headers)}")
-
-        
-
-        response = requests.post(
-
-            SETTLEMENT_ENDPOINT,
-
-            json=settlement_request,
-
-            headers=headers,
-
-            timeout=30
-
-        )
+        # print(f"Headers: {dict(headers)}")
 
         
 
-        print(f"Response Status: {response.status_code}")
+        # response = requests.post(
 
-        print(f"Response Headers: {dict(response.headers)}")
+            # SETTLEMENT_ENDPOINT,
+
+            # json=settlement_request,
+
+            # headers=headers,
+
+            # timeout=30
+
+        # )
 
         
 
-        if response.status_code == 200:
+        # print(f"Response Status: {response.status_code}")
 
-            result = response.json()
+        # print(f"Response Headers: {dict(response.headers)}")
 
-            print("✅ SETTLEMENT INITIATED SUCCESSFULLY")
+        
 
-            print(f"Settlement KoreID: {result.get('settlementKoreId', 'N/A')}")
+        # if response.status_code == 200:
 
-            print(f"MT103 Reference: {result.get('mt103Reference', 'N/A')}")
+            # result = response.json()
 
-            print(f"Status: {result.get('status', 'N/A')}")
+            # print("✅ SETTLEMENT INITIATED SUCCESSFULLY")
 
-            print(f"Estimated Completion: {result.get('estimatedCompletion', 'N/A')}")
+            # print(f"Settlement KoreID: {result.get('settlementKoreId', 'N/A')}")
 
-            return result
+            # print(f"MT103 Reference: {result.get('mt103Reference', 'N/A')}")
 
-        elif response.status_code == 401:
+            # print(f"Status: {result.get('status', 'N/A')}")
 
-            print("❌ AUTHENTICATION FAILED")
+            # print(f"Estimated Completion: {result.get('estimatedCompletion', 'N/A')}")
 
-            print("Trying alternative endpoints...")
+            # return result
 
-            return try_alternative_endpoints(settlement_request)
+        # elif response.status_code == 401:
 
-        else:
+            # print("❌ AUTHENTICATION FAILED")
 
-            print(f"❌ SETTLEMENT FAILED - HTTP {response.status_code}")
+            # print("Trying alternative endpoints...")
 
-            print(f"Response: {response.text}")
+            # return try_alternative_endpoints(settlement_request)
 
-            return None
+        # else:
+
+            # print(f"❌ SETTLEMENT FAILED - HTTP {response.status_code}")
+
+            # print(f"Response: {response.text}")
+
+            # return None
 
             
 
-    except requests.exceptions.RequestException as e:
+    # except requests.exceptions.RequestException as e:
 
-        print(f"❌ CONNECTION ERROR: {e}")
+        # print(f"❌ CONNECTION ERROR: {e}")
 
-        return None
+        # return None
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"❌ UNEXPECTED ERROR: {e}")
+        # print(f"❌ UNEXPECTED ERROR: {e}")
 
-        return None
+        # return None
 
 
 
 def try_alternative_endpoints(settlement_request):
 
-    """Try alternative endpoints that might bypass authentication"""
+    # """Try alternative endpoints that might bypass authentication"""
 
-    print("Attempting alternative settlement endpoints...")
+    # print("Attempting alternative settlement endpoints...")
 
     
 
-    webhook_endpoints = [
+    # webhook_endpoints = [
 
-        f"{KORENET_API_BASE}/api/open-banking/webhooks/settlement",
+        # f"{KORENET_API_BASE}/api/open-banking/webhooks/settlement",
 
-        f"{KORENET_API_BASE}/api/pacs/webhook"
+        # f"{KORENET_API_BASE}/api/pacs/webhook"
     # ]
-    for endpoint in webhook_endpoints:
+    # for endpoint in webhook_endpoints:
 
         # try:
-            print(f"Trying webhook endpoint: {endpoint}")
+            # print(f"Trying webhook endpoint: {endpoint}")
 
-            response = requests.post(
+            # response = requests.post(
 
-                endpoint,
+                # endpoint,
 
-                json=settlement_request,
+                # json=settlement_request,
 
-                headers={"Content-Type": "application/json"},
+                # headers={"Content-Type": "application/json"},
 
-                timeout=30
+                # timeout=30
 
-            )
+            # )
 
-            print(f"Webhook response: {response.status_code} - {response.text}")
+            # print(f"Webhook response: {response.status_code} - {response.text}")
 
-        except Exception as e:
+        # except Exception as e:
 
-            print(f"Webhook endpoint failed: {e}")
+            # print(f"Webhook endpoint failed: {e}")
 
     
 
-    return None
+    # return None
 
 
 
 if __name__ == "__main__":
 
-    result = execute_settlement()
+    # result = execute_settlement()
 
-    if result:
+    # if result:
 
-        print("\n🎯 REAL $150M USD SETTLEMENT EXECUTION COMPLETE")
+        # print("\n🎯 REAL $150M USD SETTLEMENT EXECUTION COMPLETE")
 
-        print("Settlement processing through SWIFT network...")
+        # print("Settlement processing through SWIFT network...")
 
-    else:
+    # else:
 
-        print("\n💥 SETTLEMENT EXECUTION FAILED")
+        # print("\n💥 SETTLEMENT EXECUTION FAILED")
 
-        print("Please check KoreNet API logs for details")
+        # print("Please check KoreNet API logs for details")
 
 # Execute $150M USD FIToFI Customer Credit Transfer
 
@@ -373,7 +373,7 @@ KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 if os.getenv("ENVIRONMENT") == "development":
 
-    KORENET_API_BASE = "http://localhost:8081/api"
+    # KORENET_API_BASE = "http://localhost:8081/api"
 
 SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/transfer/vault-to-bank"
 
@@ -411,147 +411,147 @@ MOCK_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZm8uYXV0aG9yaXplZEB
 
 def generate_jwt_token():
 
-    """Generate a proper JWT token for KoreNet authentication"""
+    # """Generate a proper JWT token for KoreNet authentication"""
 
     # try:
-        secret_key = os.getenv("KORENET_JWT_SECRET", "")
+        # secret_key = os.getenv("KORENET_JWT_SECRET", "")
 
-        issuer = "korenet.cloud"
+        # issuer = "korenet.cloud"
 
-        audience = "api.korenet.cloud"
+        # audience = "api.korenet.cloud"
 
         
 
-        payload = {
+        # payload = {
 
             # "sub": "settlement.executor@korenet.vip",
 
-            "iss": issuer,
+            # "iss": issuer,
 
-            "aud": audience,
+            # "aud": audience,
 
-            "exp": int(time.time()) + 3600,  # 1 hour expiration
+            # "exp": int(time.time()) + 3600,  # 1 hour expiration
 
-            "iat": int(time.time()),
+            # "iat": int(time.time()),
 
             # "name": "settlement.executor@korenet.vip",
 
             # "role": "settlement_admin",
 
-            "vault_access": ["kcsa", "settlement", "swift"]
+            # "vault_access": ["kcsa", "settlement", "swift"]
 
         # }
 
         
 
-        token = jwt.encode(payload, secret_key, algorithm="HS256")
+        # token = jwt.encode(payload, secret_key, algorithm="HS256")
 
-        print(f"Generated JWT token for settlement execution")
+        # print(f"Generated JWT token for settlement execution")
 
-        return token
+        # return token
 
         
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"Failed to generate JWT token: {e}")
+        # print(f"Failed to generate JWT token: {e}")
 
-        print("Falling back to mock JWT token")
+        # print("Falling back to mock JWT token")
 
-        return MOCK_JWT
+        # return MOCK_JWT
 
 
 
 def test_api_connectivity():
 
-    """Test API connectivity and authentication"""
+    # """Test API connectivity and authentication"""
 
     # try:
-        print("Testing API connectivity...")
+        # print("Testing API connectivity...")
 
-        response = requests.get(f"{KORENET_API_BASE}/test-auth", timeout=10)
+        # response = requests.get(f"{KORENET_API_BASE}/test-auth", timeout=10)
 
-        print(f"Test endpoint response: {response.status_code}")
+        # print(f"Test endpoint response: {response.status_code}")
 
-        if response.status_code == 200:
+        # if response.status_code == 200:
 
-            print(f"API Response: {response.json()}")
+            # print(f"API Response: {response.json()}")
 
-            return True
+            # return True
 
-        return False
+        # return False
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"API connectivity test failed: {e}")
+        # print(f"API connectivity test failed: {e}")
 
-        return False
+        # return False
 
 
 
 def execute_settlement():
 
-    """Execute the real $150M USD settlement"""
+    # """Execute the real $150M USD settlement"""
 
-    print("🚨 EXECUTING REAL $150M USD SETTLEMENT 🚨")
+    # print("🚨 EXECUTING REAL $150M USD SETTLEMENT 🚨")
 
-    print(f"From: {SETTLEMENT_DATA['debtorBIC']}")
+    # print(f"From: {SETTLEMENT_DATA['debtorBIC']}")
 
-    print(f"To: {SETTLEMENT_DATA['creditorBIC']}")
+    # print(f"To: {SETTLEMENT_DATA['creditorBIC']}")
 
-    print(f"Amount: ${SETTLEMENT_DATA['amount']:,.2f} {SETTLEMENT_DATA['currency']}")
+    # print(f"Amount: ${SETTLEMENT_DATA['amount']:,.2f} {SETTLEMENT_DATA['currency']}")
 
-    print(f"Message ID: {SETTLEMENT_DATA['messageId']}")
+    # print(f"Message ID: {SETTLEMENT_DATA['messageId']}")
 
-    print(f"Instruction ID: {SETTLEMENT_DATA['instructionId']}")
+    # print(f"Instruction ID: {SETTLEMENT_DATA['instructionId']}")
 
-    print("-" * 60)
-
-    
-
-    if not test_api_connectivity():
-
-        print("❌ API connectivity test failed")
-
-        return None
+    # print("-" * 60)
 
     
 
-    jwt_token = generate_jwt_token()
+    # if not test_api_connectivity():
+
+        # print("❌ API connectivity test failed")
+
+        # return None
 
     
 
-    settlement_request = {
+    # jwt_token = generate_jwt_token()
 
-        "transferKoreId": f"KORE-{datetime.datetime.now(datetime.UTC).strftime('%Y%m%d%H%M%S')}",
+    
 
-        "amount": SETTLEMENT_DATA["amount"],
+    # settlement_request = {
 
-        "currency": SETTLEMENT_DATA["currency"],
+        # "transferKoreId": f"KORE-{datetime.datetime.now(datetime.UTC).strftime('%Y%m%d%H%M%S')}",
+
+        # "amount": SETTLEMENT_DATA["amount"],
+
+        # "currency": SETTLEMENT_DATA["currency"],
 
         # "beneficiaryName": "Chase Bank USA",
 
         # "beneficiaryAccount": "INSTITUTIONAL-SETTLEMENT",
 
-        "beneficiaryBIC": SETTLEMENT_DATA["creditorBIC"],
+        # "beneficiaryBIC": SETTLEMENT_DATA["creditorBIC"],
 
-        "reference": SETTLEMENT_DATA["instructionId"],
+        # "reference": SETTLEMENT_DATA["instructionId"],
 
-        "priority": SETTLEMENT_DATA["priority"],
+        # "priority": SETTLEMENT_DATA["priority"],
 
-        "settlementRail": SETTLEMENT_DATA["settlementRail"],
+        # "settlementRail": SETTLEMENT_DATA["settlementRail"],
 
-        "messageId": SETTLEMENT_DATA["messageId"]
+        # "messageId": SETTLEMENT_DATA["messageId"]
 
     # }
 
     
 
-    headers = {
+    # headers = {
 
         # "Content-Type": "application/json",
 
-        "Authorization": f"Bearer {jwt_token}",
+        # "Authorization": f"Bearer {jwt_token}",
 
         # "X-KoreNet-Client": "settlement-executor/v1.0"
 
@@ -560,138 +560,138 @@ def execute_settlement():
     
 
     # try:
-        print("Sending settlement request to KoreNet API...")
+        # print("Sending settlement request to KoreNet API...")
 
-        print(f"Endpoint: {SETTLEMENT_ENDPOINT}")
+        # print(f"Endpoint: {SETTLEMENT_ENDPOINT}")
 
-        print(f"Headers: {dict(headers)}")
-
-        
-
-        response = requests.post(
-
-            SETTLEMENT_ENDPOINT,
-
-            json=settlement_request,
-
-            headers=headers,
-
-            timeout=30
-
-        )
+        # print(f"Headers: {dict(headers)}")
 
         
 
-        print(f"Response Status: {response.status_code}")
+        # response = requests.post(
 
-        print(f"Response Headers: {dict(response.headers)}")
+            # SETTLEMENT_ENDPOINT,
+
+            # json=settlement_request,
+
+            # headers=headers,
+
+            # timeout=30
+
+        # )
 
         
 
-        if response.status_code == 200:
+        # print(f"Response Status: {response.status_code}")
 
-            result = response.json()
+        # print(f"Response Headers: {dict(response.headers)}")
 
-            print("✅ SETTLEMENT INITIATED SUCCESSFULLY")
+        
 
-            print(f"Settlement KoreID: {result.get('settlementKoreId', 'N/A')}")
+        # if response.status_code == 200:
 
-            print(f"MT103 Reference: {result.get('mt103Reference', 'N/A')}")
+            # result = response.json()
 
-            print(f"Status: {result.get('status', 'N/A')}")
+            # print("✅ SETTLEMENT INITIATED SUCCESSFULLY")
 
-            print(f"Estimated Completion: {result.get('estimatedCompletion', 'N/A')}")
+            # print(f"Settlement KoreID: {result.get('settlementKoreId', 'N/A')}")
 
-            return result
+            # print(f"MT103 Reference: {result.get('mt103Reference', 'N/A')}")
 
-        elif response.status_code == 401:
+            # print(f"Status: {result.get('status', 'N/A')}")
 
-            print("❌ AUTHENTICATION FAILED")
+            # print(f"Estimated Completion: {result.get('estimatedCompletion', 'N/A')}")
 
-            print("Trying alternative endpoints...")
+            # return result
 
-            return try_alternative_endpoints(settlement_request)
+        # elif response.status_code == 401:
 
-        else:
+            # print("❌ AUTHENTICATION FAILED")
 
-            print(f"❌ SETTLEMENT FAILED - HTTP {response.status_code}")
+            # print("Trying alternative endpoints...")
 
-            print(f"Response: {response.text}")
+            # return try_alternative_endpoints(settlement_request)
 
-            return None
+        # else:
+
+            # print(f"❌ SETTLEMENT FAILED - HTTP {response.status_code}")
+
+            # print(f"Response: {response.text}")
+
+            # return None
 
             
 
-    except requests.exceptions.RequestException as e:
+    # except requests.exceptions.RequestException as e:
 
-        print(f"❌ CONNECTION ERROR: {e}")
+        # print(f"❌ CONNECTION ERROR: {e}")
 
-        return None
+        # return None
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"❌ UNEXPECTED ERROR: {e}")
+        # print(f"❌ UNEXPECTED ERROR: {e}")
 
-        return None
+        # return None
 
 
 
 def try_alternative_endpoints(settlement_request):
 
-    """Try alternative endpoints that might bypass authentication"""
+    # """Try alternative endpoints that might bypass authentication"""
 
-    print("Attempting alternative settlement endpoints...")
+    # print("Attempting alternative settlement endpoints...")
 
     
 
-    webhook_endpoints = [
+    # webhook_endpoints = [
 
-        f"{KORENET_API_BASE}/open-banking/webhooks/settlement",
+        # f"{KORENET_API_BASE}/open-banking/webhooks/settlement",
 
-        f"{KORENET_API_BASE}/pacs/webhook"
+        # f"{KORENET_API_BASE}/pacs/webhook"
     # ]
-    for endpoint in webhook_endpoints:
+    # for endpoint in webhook_endpoints:
 
         # try:
-            print(f"Trying webhook endpoint: {endpoint}")
+            # print(f"Trying webhook endpoint: {endpoint}")
 
-            response = requests.post(
+            # response = requests.post(
 
-                endpoint,
+                # endpoint,
 
-                json=settlement_request,
+                # json=settlement_request,
 
-                headers={"Content-Type": "application/json"},
+                # headers={"Content-Type": "application/json"},
 
-                timeout=30
+                # timeout=30
 
-            )
+            # )
 
-            print(f"Webhook response: {response.status_code} - {response.text}")
+            # print(f"Webhook response: {response.status_code} - {response.text}")
 
-        except Exception as e:
+        # except Exception as e:
 
-            print(f"Webhook endpoint failed: {e}")
+            # print(f"Webhook endpoint failed: {e}")
 
     
 
-    return None
+    # return None
 
 
 
 if __name__ == "__main__":
 
-    result = execute_settlement()
+    # result = execute_settlement()
 
-    if result:
+    # if result:
 
-        print("\n🎯 REAL $150M USD SETTLEMENT EXECUTION COMPLETE")
+        # print("\n🎯 REAL $150M USD SETTLEMENT EXECUTION COMPLETE")
 
-        print("Settlement processing through SWIFT network...")
+        # print("Settlement processing through SWIFT network...")
 
-    else:
+    # else:
 
-        print("\n💥 SETTLEMENT EXECUTION FAILED")
+        # print("\n💥 SETTLEMENT EXECUTION FAILED")
 
-        print("Please check KoreNet API logs for details")
+        # print("Please check KoreNet API logs for details")
 
