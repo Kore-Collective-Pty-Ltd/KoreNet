@@ -15,7 +15,7 @@ public class AmexOptBlueService : ICardNetworkService
 {
     private readonly HttpClient _httpClient;
     private readonly ILogger<AmexOptBlueService> _logger;
-    private readonly CardNetworkOptions _options;
+    private readonly NetworkConfig _options;
     private readonly AsyncRetryPolicy<HttpResponseMessage> _retryPolicy;
     private readonly AsyncCircuitBreakerPolicy<HttpResponseMessage> _circuitBreakerPolicy;
 
