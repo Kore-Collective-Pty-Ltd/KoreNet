@@ -38,6 +38,9 @@ public static class DependencyInjection
         services.AddSingleton<IApiKoreMeshIntegrationService, ApiKoreMeshIntegrationService>();
         services.AddSingleton<IGlobalMeshIntegrationService, GlobalMeshIntegrationService>();
 
+        services.AddSingleton<ISwiftIntegrationService, SwiftIntegrationService>();
+        services.AddSingleton<ISwiftComIntegrationService, SwiftComIntegrationService>();
+
         return services;
     }
 }
