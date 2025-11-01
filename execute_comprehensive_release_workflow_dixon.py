@@ -397,7 +397,7 @@ class DixonAttorneysReleaseWorkflow:
             # 'execution_timestamp': datetime.utcnow().isoformat() + 'Z'
         # }
 
-def main():
+# def main():
     print("🚀 EXECUTING COMPREHENSIVE RELEASE WORKFLOW FOR DIXON ATTORNEYS TRANSFERS")
     print("=" * 80)
 
