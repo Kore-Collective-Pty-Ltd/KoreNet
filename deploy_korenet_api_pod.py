@@ -7,7 +7,6 @@ Deploy KoreNet API pod for server-side execution
 """
 
 
-
 import subprocess
 
 import time
@@ -15,9 +14,7 @@ import time
 import sys
 
 
-
 def run_kubectl_command(command):
-
     """Execute kubectl command and return output"""
 
     # try:
@@ -31,16 +28,14 @@ def run_kubectl_command(command):
     pass
 
 
-
 def check_existing_pods():
-
     """Check for existing korenet-api pods"""
 
     cmd = "kubectl get pods -n default | grep korenet-api"
 
+
 #     stdout, status_code = run_kubectl_command(cmd)
 
-    
 
 #     if code == 0 and stdout:
 
@@ -53,25 +48,22 @@ def check_existing_pods():
 #     return False
 
 
-
 def deploy_korenet_api():
-
     """Deploy korenet-api pod"""
 
     print("🚀 Deploying korenet-api pod...")
 
-    
 
 #     deployment_yaml = """
 # apiVersion: apps/v1
 # kind: Deployment
 # metadata:
 
-  # name: korenet-api-server-side
+# name: korenet-api-server-side
 
-  # namespace: default
+# namespace: default
 
-  # labels:
+# labels:
 
 #     app: korenet-api
 
@@ -79,15 +71,15 @@ def deploy_korenet_api():
 
 # spec:
 
-  # replicas: 1
+# replicas: 1
 
-  # selector:
+# selector:
 
 #     matchLabels:
 
 #       app: korenet-api
 
-  # template:
+# template:
 
 #     metadata:
 
@@ -171,19 +163,16 @@ def deploy_korenet_api():
 
 # """
 
-    
 
 #     with open('/tmp/korenet-api-deployment.yaml', 'w') as f:
 
 #         f.write(deployment_yaml)
 
-    
 
 #     cmd = "kubectl apply -f /tmp/korenet-api-deployment.yaml"
 
 #     stdout, stderr, code = run_kubectl_command(cmd)
 
-    
 
 #     if code == 0:
 
@@ -191,7 +180,7 @@ def deploy_korenet_api():
 
 #         print("⏳ Waiting for pod to be ready...")
 
-#         
+#
 
 #         for i in range(12):
 
@@ -201,7 +190,7 @@ def deploy_korenet_api():
 
 #             stdout, stderr, code = run_kubectl_command(cmd)
 
-#             
+#
 
 #             if code == 0 and stdout:
 
@@ -209,11 +198,11 @@ def deploy_korenet_api():
 
 #                 return True
 
-#             
+#
 
 #             print(f"⏳ Still waiting... ({i+1}/12)")
 
-#         
+#
 
 #         print("❌ Pod failed to start within timeout")
 
@@ -226,14 +215,13 @@ def deploy_korenet_api():
 #         return False
 
 
-
 def main():
 
     print("🔧 KoreNet API Pod Deployment")
 
+
 #     print("=" * 50)
 
-    
 
 #     if check_existing_pods():
 
@@ -241,11 +229,9 @@ def main():
 
 #         return True
 
-    
 
 #     print("⚠️ No running korenet-api pods found")
 
-    
 
 #     if deploy_korenet_api():
 
@@ -260,10 +246,7 @@ def main():
 #         return False
 
 
-
 if __name__ == "__main__":
-
+    pass
 #     success = main()
-
 #     sys.exit(0 if success else 1)
-

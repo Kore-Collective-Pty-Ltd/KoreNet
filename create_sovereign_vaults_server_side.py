@@ -9,7 +9,6 @@ Bypasses API routing issues by executing vault creation directly from KoreNet po
 """
 
 
-
 import subprocess
 
 import json
@@ -25,15 +24,13 @@ import sys
 from datetime import datetime
 
 
-
 def run_kubectl_command(command):
-
     """Execute kubectl command and return output"""
 
     # try:
-#         result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=300)
+    #         result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=300)
 
-#         return result.stdout.strip(), result.stderr.strip(), result.returncode
+    #         return result.stdout.strip(), result.stderr.strip(), result.returncode
 
     # except subprocess.TimeoutExpired:
 
@@ -41,12 +38,11 @@ def run_kubectl_command(command):
     pass
 
 
-
 def get_korenet_api_pod():
-
     """Get the name of a running korenet-api pod"""
 
     cmd = "kubectl get pods -n default | grep korenet-api | grep Running | head -1 | awk '{print $1}'"
+
 
 #     stdout, stderr, code = run_kubectl_command(cmd)
 
@@ -54,7 +50,6 @@ def get_korenet_api_pod():
 
 #         return stdout
 
-    
 
 #     cmd = "kubectl get pods -n korenet | grep korenet-api | grep Running | head -1 | awk '{print $1}'"
 
@@ -64,21 +59,18 @@ def get_korenet_api_pod():
 
 #         return stdout, "korenet"
 
-    
 
 #     return None, "default"
 
 
-
 def get_jwt_secret_from_pod(pod_name, namespace="default"):
-
     """Extract JWT secret from pod environment"""
 
     cmd = f"kubectl exec -n {namespace} {pod_name} -- env | grep -E '(JWT|SECRET)' | head -10"
 
+
 #     stdout, stderr, code = run_kubectl_command(cmd)
 
-    
 
 #     if code == 0 and stdout:
 
@@ -88,19 +80,15 @@ def get_jwt_secret_from_pod(pod_name, namespace="default"):
 
 #                 return line.split('=', 1)[1] if '=' in line else None
 
-    
 
 #     return "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
 
 
-
 def generate_jwt_token_server_side(pod_name, jwt_secret, namespace="default"):
-
     """Generate JWT token using local generation and use production token if available"""
 
-    
-
     prod_token = os.getenv("KORENET_PROD_TOKEN")
+
 
 #     if prod_token:
 
@@ -108,46 +96,45 @@ def generate_jwt_token_server_side(pod_name, jwt_secret, namespace="default"):
 
 #         return prod_token
 
-    
 
-    # try:
+# try:
 #         import jwt
 
 #         from datetime import datetime, timedelta
 
-#         
+#
 
 #         jwt_payload = {
 
-            # "iss": "korenet.cloud",
+# "iss": "korenet.cloud",
 
-            # "aud": "api.korenet.cloud", 
+# "aud": "api.korenet.cloud",
 
 #             "exp": int(time.time()) + 172800,
 
 #             "iat": int(time.time()),
 
-            # "sub": "bryan@korenet.cloud",
+# "sub": "bryan@korenet.cloud",
 
-            # "name": "bryan@korenet.cloud",
+# "name": "bryan@korenet.cloud",
 
-            # "username": "bryan@korenet.cloud", 
+# "username": "bryan@korenet.cloud",
 
-            # "email": "bryan@korenet.cloud",
+# "email": "bryan@korenet.cloud",
 
-            # "role": "superadmin",
+# "role": "superadmin",
 
-            # "roles": "korevault.write,transfers.read,transfers.write,vault.create,vault.read,vault.update,vault.delete",
+# "roles": "korevault.write,transfers.read,transfers.write,vault.create,vault.read,vault.update,vault.delete",
 
-            # "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access",
+# "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access",
 
 #             "vault_access": ["*"],
 
-            # "blockchain_mode": "PRODUCTION"
+# "blockchain_mode": "PRODUCTION"
 
-        # }
+# }
 
-#         
+#
 
 #         token = jwt.encode(jwt_payload, jwt_secret, algorithm="HS256")
 
@@ -155,7 +142,7 @@ def generate_jwt_token_server_side(pod_name, jwt_secret, namespace="default"):
 
 #         return token
 
-#         
+#
 
 #     except Exception as e:
 
@@ -164,16 +151,14 @@ def generate_jwt_token_server_side(pod_name, jwt_secret, namespace="default"):
 #         return None
 
 
-
-def create_vault_server_side(pod_name, token, vault_data, endpoint, namespace="default"):
-
+def create_vault_server_side(
+    pod_name, token, vault_data, endpoint, namespace="default"
+):
     """Create vault directly from inside the pod"""
     # 7.7.7
-    
 
-    curl_data = json.dumps(vault_data, separators=(',', ':'))
+    curl_data = json.dumps(vault_data, separators=(",", ":"))
 
-    
 
 #     curl_cmd = f'''kubectl exec -n {namespace} {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
 
@@ -189,27 +174,20 @@ def create_vault_server_side(pod_name, token, vault_data, endpoint, namespace="d
 
 #         -d '{curl_data}' '''
 
-    
 
 #     print(f"🚀 Creating {endpoint} vault server-side...")
 
 #     stdout, stderr, code = run_kubectl_command(curl_cmd)
 
-    
 
 #     return stdout, stderr, code
 
 
-
 def pair_mastercard_server_side(pod_name, token, card_data, namespace="default"):
-
     """Pair Mastercard with vault server-side"""
 
-    
+    curl_data = json.dumps(card_data, separators=(",", ":"))
 
-    curl_data = json.dumps(card_data, separators=(',', ':'))
-
-    
 
 #     curl_cmd = f'''kubectl exec -n {namespace} {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
 
@@ -223,27 +201,20 @@ def pair_mastercard_server_side(pod_name, token, card_data, namespace="default")
 
 #         -d '{curl_data}' '''
 
-    
 
 #     print(f"💳 Pairing Mastercard server-side...")
 
 #     stdout, stderr, code = run_kubectl_command(curl_cmd)
 
-    
 
 #     return stdout, stderr, code
 
 
-
 def create_joint_escrow_server_side(pod_name, token, escrow_data, namespace="default"):
-
     """Create joint escrow server-side"""
 
-    
+    curl_data = json.dumps(escrow_data, separators=(",", ":"))
 
-    curl_data = json.dumps(escrow_data, separators=(',', ':'))
-
-    
 
 #     curl_cmd = f'''kubectl exec -n {namespace} {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
 
@@ -257,27 +228,20 @@ def create_joint_escrow_server_side(pod_name, token, escrow_data, namespace="def
 
 #         -d '{curl_data}' '''
 
-    
 
 #     print(f"🤝 Creating joint escrow server-side...")
 
 #     stdout, stderr, code = run_kubectl_command(curl_cmd)
 
-    
 
 #     return stdout, stderr, code
 
 
-
 def execute_drawdown_server_side(pod_name, token, drawdown_data, namespace="default"):
-
     """Execute T+0 drawdown server-side"""
 
-    
+    curl_data = json.dumps(drawdown_data, separators=(",", ":"))
 
-    curl_data = json.dumps(drawdown_data, separators=(',', ':'))
-
-    
 
 #     curl_cmd = f'''kubectl exec -n {namespace} {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
 
@@ -291,31 +255,25 @@ def execute_drawdown_server_side(pod_name, token, drawdown_data, namespace="defa
 
 #         -d '{curl_data}' '''
 
-    
 
 #     print(f"💰 Executing T+0 drawdown server-side...")
 
 #     stdout, stderr, code = run_kubectl_command(curl_cmd)
 
-    
 
 #     return stdout, stderr, code
 
 
-
 def deploy_korenet_api_if_needed():
-
     """Deploy korenet-api pod if none are running"""
 
     print("🔧 Checking for running korenet-api pods...")
 
-    
 
 #     cmd = "kubectl get pods -n default | grep korenet-api | grep Running"
 
 #     stdout, stderr, code = run_kubectl_command(cmd)
 
-    
 
 #     if code == 0 and stdout:
 
@@ -323,11 +281,9 @@ def deploy_korenet_api_if_needed():
 
 #         return True
 
-    
 
 #     print("⚠️ No running korenet-api pods found, attempting deployment...")
 
-    
 
 #     deploy_cmd = '''kubectl run korenet-api-temp --image=korenetsacr.azurecr.io/korenet/api:7.7.7 \\
 
@@ -343,11 +299,9 @@ def deploy_korenet_api_if_needed():
 
 #         --command -- dotnet KoreNet.API.dll'''
 
-    
 
 #     stdout, stderr, code = run_kubectl_command(deploy_cmd)
 
-    
 
 #     if code == 0:
 
@@ -364,14 +318,13 @@ def deploy_korenet_api_if_needed():
 #         return False
 
 
-
 def main():
 
     print("🔧 KoreNet Server-Side Sovereign Vault Creation via kubectl")
 
+
 #     print("=" * 70)
 
-    
 
 #     if not deploy_korenet_api_if_needed():
 
@@ -379,7 +332,6 @@ def main():
 
 #         return False
 
-    
 
 #     print("🔍 Finding korenet-api pod...")
 
@@ -395,7 +347,6 @@ def main():
 
 #         namespace = "default"
 
-    
 
 #     if not pod_name:
 
@@ -405,7 +356,6 @@ def main():
 
 #     print(f"✅ Using pod: {pod_name} in namespace: {namespace}")
 
-    
 
 #     print("🔑 Extracting JWT secret...")
 
@@ -413,7 +363,6 @@ def main():
 
 #     print(f"✅ JWT secret obtained")
 
-    
 
 #     print("🎫 Generating JWT token...")
 
@@ -427,25 +376,24 @@ def main():
 
 #     print(f"✅ JWT token generated")
 
-    
 
 #     vaults = [
 
 #         {
 
-            # "name": "Kore_Sasfin Sovereign Perpetual Vault",
+# "name": "Kore_Sasfin Sovereign Perpetual Vault",
 
-            # "endpoint": "create-sasfin-vault",
+# "endpoint": "create-sasfin-vault",
 
 #             "data": {
 
-                # "accountNumber": "78602509692",
+# "accountNumber": "78602509692",
 
 #                 "initialBalance": 10000000000.0,
 
-                # "currency": "ZAR",
+# "currency": "ZAR",
 
-                # "vaultType": "sovereign_perpetual_vault",
+# "vaultType": "sovereign_perpetual_vault",
 
 #                 "enableEscrow": True,
 
@@ -465,43 +413,43 @@ def main():
 
 #                 "productionMode": True,
 
-                # "jurisdiction": "SOUTH_AFRICA",
+# "jurisdiction": "SOUTH_AFRICA",
 
 #                 "signers": ["General Benjii", "BW Maiden"],
 
 #                 "bankDetails": {
 
-                    # "bankName": "Sasfin Bank",
+# "bankName": "Sasfin Bank",
 
-                    # "swiftCode": "SFNBZAJJ",
+# "swiftCode": "SFNBZAJJ",
 
-                    # "branchCode": "683000"
+# "branchCode": "683000"
 
-                # }
+# }
 
-            # }
+# }
 
 #         },
 
 #         {
 
-            # "name": "Kore_Capitec Sovereign Perpetual Vault", 
+# "name": "Kore_Capitec Sovereign Perpetual Vault",
 
-            # "endpoint": "create-capitec-vault",
+# "endpoint": "create-capitec-vault",
 
 #             "data": {
 
-                # "accountNumber": "1560706447",
+# "accountNumber": "1560706447",
 
-                # "branchCode": "470010",
+# "branchCode": "470010",
 
-                # "accountHolder": "BW Maiden",
+# "accountHolder": "BW Maiden",
 
 #                 "initialBalance": 10000000000.0,
 
-                # "currency": "ZAR",
+# "currency": "ZAR",
 
-                # "vaultType": "sovereign_perpetual_vault",
+# "vaultType": "sovereign_perpetual_vault",
 
 #                 "enableEscrow": True,
 
@@ -521,17 +469,17 @@ def main():
 
 #                 "productionMode": True,
 
-                # "jurisdiction": "SOUTH_AFRICA",
+# "jurisdiction": "SOUTH_AFRICA",
 
 #                 "signers": ["General Benjii", "BW Maiden"],
 
 #                 "bankDetails": {
 
-                    # "bankName": "Capitec Bank",
+# "bankName": "Capitec Bank",
 
-                    # "swiftCode": "CABLZAJJ",
+# "swiftCode": "CABLZAJJ",
 
-                    # "branchCode": "470010"
+# "branchCode": "470010"
 
 #                 },
 
@@ -539,15 +487,14 @@ def main():
 
 #                 "autoTopUp": True
 
-            # }
+# }
 
-        # }
-    # ]
+# }
+# ]
 #     results = []
 
 #     vault_ids = {}
 
-    
 
 #     for vault in vaults:
 
@@ -555,7 +502,7 @@ def main():
 
 #         print("-" * 60)
 
-#         
+#
 
 #         stdout, stderr, code = create_vault_server_side(
 
@@ -563,7 +510,7 @@ def main():
 
 #         )
 
-#         
+#
 
 #         result = {
 
@@ -579,9 +526,9 @@ def main():
 
 #             "timestamp": datetime.utcnow().isoformat()
 
-        # }
+# }
 
-#         
+#
 
 #         if result['success']:
 
@@ -589,9 +536,9 @@ def main():
 
 #             print(f"📄 Response: {stdout}")
 
-#             
+#
 
-            # try:
+# try:
 #                 response_data = json.loads(stdout.split('\n')[0])
 
 #                 vault_id = response_data.get('vaultId') or response_data.get('id')
@@ -614,13 +561,12 @@ def main():
 
 #             print(f"📄 Response: {stdout}")
 
-#         
+#
 
 #         results.append(result)
 
 #         time.sleep(2)
 
-    
 
 #     if "Kore_Capitec Sovereign Perpetual Vault" in vault_ids:
 
@@ -628,23 +574,23 @@ def main():
 
 #         print("-" * 60)
 
-#         
+#
 
 #         card_data = {
 
 #             "vaultId": vault_ids["Kore_Capitec Sovereign Perpetual Vault"],
 
-            # "cardNumber": "5284193394048353",
+# "cardNumber": "5284193394048353",
 
-            # "expiryMonth": "11",
+# "expiryMonth": "11",
 
-            # "expiryYear": "28",
+# "expiryYear": "28",
 
-            # "cvv": "855",
+# "cvv": "855",
 
-            # "cardType": "mastercard",
+# "cardType": "mastercard",
 
-            # "cardHolder": "BW Maiden",
+# "cardHolder": "BW Maiden",
 
 #             "primaryFundingSource": True,
 
@@ -658,13 +604,13 @@ def main():
 
 #             "autoTopUp": True
 
-        # }
+# }
 
-#         
+#
 
 #         stdout, stderr, code = pair_mastercard_server_side(pod_name, token, card_data, namespace)
 
-#         
+#
 
 #         if code == 0 and ("HTTP_CODE:200" in stdout or "HTTP_CODE:201" in stdout):
 
@@ -680,7 +626,6 @@ def main():
 
 #             print(f"📄 Response: {stdout}")
 
-    
 
 #     if len(vault_ids) >= 2:
 
@@ -688,7 +633,7 @@ def main():
 
 #         print("-" * 60)
 
-#         
+#
 
 #         escrow_data = {
 
@@ -698,9 +643,9 @@ def main():
 
 #             "escrowAmount": 1000000000.0,
 
-            # "currency": "ZAR",
+# "currency": "ZAR",
 
-            # "escrowType": "joint_sovereign",
+# "escrowType": "joint_sovereign",
 
 #             "signers": ["General Benjii", "BW Maiden"],
 
@@ -708,13 +653,13 @@ def main():
 
 #             "productionMode": True
 
-        # }
+# }
 
-#         
+#
 
 #         stdout, stderr, code = create_joint_escrow_server_side(pod_name, token, escrow_data, namespace)
 
-#         
+#
 
 #         if code == 0 and ("HTTP_CODE:200" in stdout or "HTTP_CODE:201" in stdout):
 
@@ -730,7 +675,6 @@ def main():
 
 #             print(f"📄 Response: {stdout}")
 
-    
 
 #     if "Kore_Capitec Sovereign Perpetual Vault" in vault_ids:
 
@@ -738,7 +682,7 @@ def main():
 
 #         print("-" * 60)
 
-#         
+#
 
 #         drawdown_data = {
 
@@ -746,27 +690,27 @@ def main():
 
 #             "amount": 100000.0,
 
-            # "currency": "ZAR",
+# "currency": "ZAR",
 
-            # "settlementMode": "T+0",
+# "settlementMode": "T+0",
 
 #             "realTimeSettlement": True,
 
 #             "instantSettlement": True,
 
-            # "purpose": "Initial T+0 Drawdown Test",
+# "purpose": "Initial T+0 Drawdown Test",
 
 #             "authorizedSigners": ["General Benjii", "BW Maiden"],
 
 #             "productionMode": True
 
-        # }
+# }
 
-#         
+#
 
 #         stdout, stderr, code = execute_drawdown_server_side(pod_name, token, drawdown_data, namespace)
 
-#         
+#
 
 #         if code == 0 and ("HTTP_CODE:200" in stdout or "HTTP_CODE:201" in stdout):
 
@@ -782,7 +726,6 @@ def main():
 
 #             print(f"📄 Response: {stdout}")
 
-    
 
 #     print("\n" + "=" * 70)
 
@@ -790,19 +733,16 @@ def main():
 
 #     print("=" * 70)
 
-    
 
 #     successful = [r for r in results if r['success']]
 
 #     failed = [r for r in results if not r['success']]
 
-    
 
 #     print(f"✅ Successful vault creations: {len(successful)}")
 
 #     print(f"❌ Failed vault creations: {len(failed)}")
 
-    
 
 #     if successful:
 
@@ -812,7 +752,6 @@ def main():
 
 #             print(f"  • {result['name']}")
 
-    
 
 #     if failed:
 
@@ -822,7 +761,6 @@ def main():
 
 #             print(f"  • {result['name']}: {result['error']}")
 
-    
 
 #     print(f"\n🆔 Created Vault IDs:")
 
@@ -830,22 +768,16 @@ def main():
 
 #         print(f"  • {name}: {vault_id}")
 
-    
 
 #     print(f"\n🕒 Execution completed at: {datetime.utcnow().isoformat()} UTC")
 
 #     print("🔧 All vault operations executed server-side via kubectl exec")
 
-    
 
 #     return len(successful) == len(vaults)
 
 
-
 if __name__ == "__main__":
-
+    pass
 #     success = main()
-
 #     sys.exit(0 if success else 1)
-
-
