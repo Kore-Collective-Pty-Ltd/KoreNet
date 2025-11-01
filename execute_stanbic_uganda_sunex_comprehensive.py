@@ -54,7 +54,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 #         return f"KORE-TXN-{date_part}/{random_part}-{hash_part}"
     
 #     def setup_authentication(self):
-        """Fetch JWT and LICK HMAC key from Azure Key Vault"""
+        # """Fetch JWT and LICK HMAC key from Azure Key Vault"""
 #         logger.info("🔐 Setting up authentication credentials...")
 #         
         # try:
