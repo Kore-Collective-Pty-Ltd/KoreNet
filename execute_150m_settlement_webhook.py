@@ -42,7 +42,9 @@ PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
     # "instructionId": "KORE-INF01-150MUSD",
 
-    "amount": 150000000.00,  # $150M USD
+# Orphaned dictionary commented out:
+# PAYMENT_DATA = {
+#    "amount": 150000000.00,  # $150M USD
 
     # "currency": "USD",
 
@@ -373,7 +375,9 @@ PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
     # "instructionId": "KORE-INF01-150MUSD",
 
-    "amount": 150000000.00,  # $150M USD
+# Orphaned dictionary commented out:
+# PAYMENT_DATA = {
+#    "amount": 150000000.00,  # $150M USD
 
     # "currency": "USD",
 
