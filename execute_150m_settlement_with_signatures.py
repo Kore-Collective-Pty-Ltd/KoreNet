@@ -44,7 +44,9 @@ JWT_SECRET_KEY = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-L
 
     # "instructionId": "KORE-INF01-150MUSD",
 
-    "amount": 150000000.00,  # $150M USD
+# Orphaned dictionary commented out:
+# PAYMENT_DATA = {
+#    "amount": 150000000.00,  # $150M USD
 
     # "currency": "USD",
 
@@ -413,7 +415,9 @@ JWT_SECRET_KEY = os.getenv("KORENET_JWT_SECRET", "")
 
     # "instructionId": "KORE-INF01-150MUSD",
 
-    "amount": 150000000.00,  # $150M USD
+# Orphaned dictionary commented out:
+# PAYMENT_DATA = {
+#    "amount": 150000000.00,  # $150M USD
 
     # "currency": "USD",
 
