@@ -40,6 +40,7 @@ public static class DependencyInjection
 
         services.AddSingleton<ISwiftIntegrationService, SwiftIntegrationService>();
         services.AddSingleton<ISwiftComIntegrationService, SwiftComIntegrationService>();
+        services.AddSingleton<IPaystackIntegrationService, PaystackIntegrationService>();
 
         return services;
     }
