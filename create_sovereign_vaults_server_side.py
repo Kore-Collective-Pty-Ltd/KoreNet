@@ -35,9 +35,10 @@ def run_kubectl_command(command):
 
 #         return result.stdout.strip(), result.stderr.strip(), result.returncode
 
-    except subprocess.TimeoutExpired:
+    # except subprocess.TimeoutExpired:
 
-#         return "", "Command timed out", 1
+    #     return "", "Command timed out", 1
+    pass
 
 
 
