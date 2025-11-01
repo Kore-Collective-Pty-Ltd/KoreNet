@@ -372,7 +372,7 @@ def generate_production_jwt_token() -> str:
 
 def execute_27btc_okx_transfer():
 
-    """Execute the actual 27 BTC transfer to OKX exchange account"""
+    """Execute the actual 27 BTC transfer to OKX exchange account""""""
 
     print("🎯 EXECUTING 27 BTC TRANSFER TO OKX EXCHANGE ACCOUNT")
 

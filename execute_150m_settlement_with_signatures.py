@@ -81,7 +81,7 @@ def generate_proper_jwt_token():
     """Generate a proper JWT token using the correct secret key and SHA256 hashing"""
 
     # try:
-        key_bytes = JWT_SECRET_KEY.encode('utf-8')
+    key_bytes = JWT_SECRET_KEY.encode('utf-8')
 
         sha256_hash = hashlib.sha256(key_bytes).digest()
 
@@ -452,7 +452,7 @@ def generate_proper_jwt_token():
     """Generate a proper JWT token using the correct secret key and SHA256 hashing"""
 
     # try:
-        key_bytes = JWT_SECRET_KEY.encode('utf-8') if JWT_SECRET_KEY else b""
+    key_bytes = JWT_SECRET_KEY.encode('utf-8') if JWT_SECRET_KEY else b""
 
         sha256_hash = hashlib.sha256(key_bytes).digest() if key_bytes else hashlib.sha256(b"").digest()
 
