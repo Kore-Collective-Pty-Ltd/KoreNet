@@ -120,8 +120,7 @@ def execute_27btc_okx_transfer():
 
     
 
-    try:
-
+    # try:
         print(f"\n🚀 EXECUTING REAL 27 BTC TRANSFER...")
 
         response = requests.post(
@@ -210,8 +209,7 @@ def execute_27btc_okx_transfer():
 
             print(f"❌ 27 BTC transfer failed with status {response.status_code}")
 
-            try:
-
+            # try:
                 error_data = response.json()
 
                 print(f"Error details: {json.dumps(error_data, indent=2)}")
@@ -428,8 +426,7 @@ def execute_27btc_okx_transfer():
 
     
 
-    try:
-
+    # try:
         print(f"\n🚀 EXECUTING REAL 27 BTC TRANSFER...")
 
         base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
@@ -524,8 +521,7 @@ def execute_27btc_okx_transfer():
 
             print(f"❌ 27 BTC transfer failed with status {response.status_code}")
 
-            try:
-
+            # try:
                 error_data = response.json()
 
                 print(f"Error details: {json.dumps(error_data, indent=2)}")

@@ -34,7 +34,7 @@ MOCK_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZm8uYXV0aG9yaXplZEB
 
 
 
-SETTLEMENT_DATA = {
+# SETTLEMENT_DATA = {
 
     # "messageId": "KORENET-SETTLEMENT-20250812",
 
@@ -62,8 +62,7 @@ def generate_jwt_token():
 
     """Generate a proper JWT token for KoreNet authentication"""
 
-    try:
-
+    # try:
         secret_key = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 
         issuer = "korenet.cloud"
@@ -116,8 +115,7 @@ def test_api_connectivity():
 
     """Test API connectivity and authentication"""
 
-    try:
-
+    # try:
         print("Testing API connectivity...")
 
         response = requests.get(f"{KORENET_API_BASE}/api/test-auth", timeout=10)
@@ -210,8 +208,7 @@ def execute_settlement():
 
     
 
-    try:
-
+    # try:
         print("Sending settlement request to KoreNet API...")
 
         print(f"Endpoint: {SETTLEMENT_ENDPOINT}")
@@ -301,15 +298,10 @@ def try_alternative_endpoints(settlement_request):
         f"{KORENET_API_BASE}/api/open-banking/webhooks/settlement",
 
         f"{KORENET_API_BASE}/api/pacs/webhook"
-
-    ]
-
-    
-
+    # ]
     for endpoint in webhook_endpoints:
 
-        try:
-
+        # try:
             print(f"Trying webhook endpoint: {endpoint}")
 
             response = requests.post(
@@ -390,7 +382,7 @@ MOCK_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZm8uYXV0aG9yaXplZEB
 
 
 
-SETTLEMENT_DATA = {
+# SETTLEMENT_DATA = {
 
     # "messageId": "KORENET-SETTLEMENT-20250812",
 
@@ -418,8 +410,7 @@ def generate_jwt_token():
 
     """Generate a proper JWT token for KoreNet authentication"""
 
-    try:
-
+    # try:
         secret_key = os.getenv("KORENET_JWT_SECRET", "")
 
         issuer = "korenet.cloud"
@@ -472,8 +463,7 @@ def test_api_connectivity():
 
     """Test API connectivity and authentication"""
 
-    try:
-
+    # try:
         print("Testing API connectivity...")
 
         response = requests.get(f"{KORENET_API_BASE}/test-auth", timeout=10)
@@ -566,8 +556,7 @@ def execute_settlement():
 
     
 
-    try:
-
+    # try:
         print("Sending settlement request to KoreNet API...")
 
         print(f"Endpoint: {SETTLEMENT_ENDPOINT}")
@@ -657,15 +646,10 @@ def try_alternative_endpoints(settlement_request):
         f"{KORENET_API_BASE}/open-banking/webhooks/settlement",
 
         f"{KORENET_API_BASE}/pacs/webhook"
-
-    ]
-
-    
-
+    # ]
     for endpoint in webhook_endpoints:
 
-        try:
-
+        # try:
             print(f"Trying webhook endpoint: {endpoint}")
 
             response = requests.post(

@@ -198,8 +198,7 @@ class MasterPaymentExecutor:
 
         
 
-        try:
-
+        # try:
             result = subprocess.run(
 
                 [sys.executable, script_info['script']],
@@ -722,8 +721,7 @@ class MasterPaymentExecutor:
 
         
 
-        try:
-
+        # try:
             result = subprocess.run(
 
                 [sys.executable, script_info['script']],

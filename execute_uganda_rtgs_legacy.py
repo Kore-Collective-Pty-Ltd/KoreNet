@@ -134,8 +134,7 @@ def execute_uganda_rtgs_legacy():
 
     
 
-    try:
-
+    # try:
         response = requests.post(
 
             f"{LOCAL_API_URL}/api/transfer/crypto-transfer-legacy",
@@ -204,8 +203,7 @@ def execute_uganda_rtgs_legacy():
 
             print(f"❌ Transfer failed with status {response.status_code}")
 
-            try:
-
+            # try:
                 error_data = response.json()
 
                 print(f"Error: {error_data.get('error', 'Unknown error')}")
@@ -524,8 +522,7 @@ def execute_uganda_rtgs_legacy():
 
     
 
-    try:
-
+    # try:
         response = requests.post(
 
             f"{API_BASE}/transfer/crypto-transfer-legacy",
@@ -594,8 +591,7 @@ def execute_uganda_rtgs_legacy():
 
             print(f"❌ Transfer failed with status {response.status_code}")
 
-            try:
-
+            # try:
                 error_data = response.json()
 
                 print(f"Error: {error_data.get('error', 'Unknown error')}")

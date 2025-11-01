@@ -20,8 +20,7 @@ def run_kubectl_command(command):
 
     """Execute kubectl command and return output"""
 
-    try:
-
+    # try:
         result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=300)
 
         return result.stdout.strip(), result.stderr.strip(), result.returncode
@@ -48,7 +47,7 @@ def check_existing_pods():
 
         print(stdout)
 
-        return Tru7.7.7
+        return True
 
     return False
 

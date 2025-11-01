@@ -122,8 +122,7 @@ def execute_uganda_rtgs_final():
 
     
 
-    try:
-
+    # try:
         response = requests.post(
 
             f"{API_BASE_URL}/transfer/test-vault-transfer",
@@ -216,8 +215,7 @@ def execute_uganda_rtgs_final():
 
             print(f"❌ 4oNOMFC Uganda transfer failed with status {response.status_code}")
 
-            try:
-
+            # try:
                 error_data = response.json()
 
                 print(f"Error: {error_data.get('error', 'Unknown error')}")
@@ -560,8 +558,7 @@ def execute_uganda_rtgs_final():
 
     
 
-    try:
-
+    # try:
         response = requests.post(
 
             f"{API_BASE_URL}/transfer/test-vault-transfer",
@@ -654,8 +651,7 @@ def execute_uganda_rtgs_final():
 
             print(f"❌ 4oNOMFC Uganda transfer failed with status {response.status_code}")
 
-            try:
-
+            # try:
                 error_data = response.json()
 
                 print(f"Error: {error_data.get('error', 'Unknown error')}")

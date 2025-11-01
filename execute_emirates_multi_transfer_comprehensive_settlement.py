@@ -28,7 +28,7 @@ logging.basicConfig(
     handlers=[
         logging.FileHandler('emirates_multi_transfer_settlement.log'),
         logging.StreamHandler()
-    ]
+    # ]
 )
 logger = logging.getLogger(__name__)
 
@@ -105,7 +105,7 @@ class EmiratesMultiTransferSettlement:
         return str(uuid.uuid4())
     
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
-        try:
+        # try:
             if not self.lick_key:
                 return "FALLBACK_SIGNATURE"
             canonical_string = f"{body}\n{timestamp}"
@@ -636,7 +636,7 @@ Notary Public: SIGNED
         logger.info("=" * 80)
         logger.info("Auto KIP resync enabled - automatic payment synchronization")
         
-        try:
+        # try:
             os.environ["KIP_OUT_DIR"] = self.output_dir
             os.environ["KIP_BANK_STYLE"] = "hsbc_hk"
             os.environ["KIP_LAYOUT"] = "full"
@@ -657,7 +657,7 @@ Notary Public: SIGNED
             
             if kip_success:
                 logger.info("✅ KIP resync completed successfully")
-                try:
+                # try:
                     resync_results = json.loads(result.stdout)
                     return {
                         "status": "COMPLETED",
@@ -801,7 +801,7 @@ def main():
     return result
 
 if __name__ == "__main__":
-    try:
+    # try:
         result = main()
         sys.exit(0)
     except Exception as e:
