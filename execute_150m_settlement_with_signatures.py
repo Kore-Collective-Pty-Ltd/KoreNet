@@ -125,11 +125,11 @@ def generate_proper_jwt_token():
 
     
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"Failed to generate JWT token: {e}")
+        # print(f"Failed to generate JWT token: {e}")
 
-        return None
+        # return None
 
 
 
@@ -158,11 +158,11 @@ def test_api_connectivity():
 
     # return False
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"API connectivity test failed: {e}")
+        # print(f"API connectivity test failed: {e}")
 
-        return False
+        # return False
 
 
 
@@ -329,17 +329,17 @@ def execute_settlement():
 
         
 
-    except requests.exceptions.RequestException as e:
+    # except requests.exceptions.RequestException as e:
 
-        print(f"❌ CONNECTION ERROR: {e}")
+        # print(f"❌ CONNECTION ERROR: {e}")
 
-        return None
+        # return None
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"❌ UNEXPECTED ERROR: {e}")
+        # print(f"❌ UNEXPECTED ERROR: {e}")
 
-        return None
+        # return None
 
 
 
@@ -496,11 +496,11 @@ def generate_proper_jwt_token():
 
     
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"Failed to generate JWT token: {e}")
+        # print(f"Failed to generate JWT token: {e}")
 
-        return None
+        # return None
 
 
 
@@ -529,11 +529,11 @@ def test_api_connectivity():
 
     # return False
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"API connectivity test failed: {e}")
+        # print(f"API connectivity test failed: {e}")
 
-        return False
+        # return False
 
 
 
@@ -700,17 +700,17 @@ def execute_settlement():
 
         
 
-    except requests.exceptions.RequestException as e:
+    # except requests.exceptions.RequestException as e:
 
-        print(f"❌ CONNECTION ERROR: {e}")
+        # print(f"❌ CONNECTION ERROR: {e}")
 
-        return None
+        # return None
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"❌ UNEXPECTED ERROR: {e}")
+        # print(f"❌ UNEXPECTED ERROR: {e}")
 
-        return None
+        # return None
 
 
 

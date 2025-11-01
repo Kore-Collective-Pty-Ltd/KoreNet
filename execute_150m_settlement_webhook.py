@@ -95,11 +95,11 @@ def test_api_connectivity():
 
     # return False
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"API connectivity test failed: {e}")
+        # print(f"API connectivity test failed: {e}")
 
-        return False
+        # return False
 
 
 
@@ -232,11 +232,11 @@ def try_webhook_settlement():
 
         
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"Webhook settlement failed: {e}")
+        # print(f"Webhook settlement failed: {e}")
 
-        return try_pacs_webhook(settlement_request)
+        # return try_pacs_webhook(settlement_request)
 
 
 
@@ -305,11 +305,11 @@ def try_pacs_webhook(settlement_request):
 
         
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"PACS webhook settlement failed: {e}")
+        # print(f"PACS webhook settlement failed: {e}")
 
-        return None
+        # return None
 
 
 
@@ -428,11 +428,11 @@ def test_api_connectivity():
 
     # return False
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"API connectivity test failed: {e}")
+        # print(f"API connectivity test failed: {e}")
 
-        return False
+        # return False
 
 
 
@@ -565,11 +565,11 @@ def try_webhook_settlement():
 
         
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"Webhook settlement failed: {e}")
+        # print(f"Webhook settlement failed: {e}")
 
-        return try_pacs_webhook(settlement_request)
+        # return try_pacs_webhook(settlement_request)
 
 
 
@@ -638,11 +638,11 @@ def try_pacs_webhook(settlement_request):
 
         
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"PACS webhook settlement failed: {e}")
+        # print(f"PACS webhook settlement failed: {e}")
 
-        return None
+        # return None
 
 
 
