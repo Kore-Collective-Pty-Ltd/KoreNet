@@ -1,10 +1,11 @@
 using Grpc.Core;
 using InspectorGadget.Module.Protos;
 using InspectorGadget.Module.Models;
+using ProtoService = InspectorGadget.Module.Protos.InspectorGadgetService;
 
 namespace InspectorGadget.Module.Services;
 
-public class InspectorGadgetGrpcService : InspectorGadgetService.InspectorGadgetServiceBase
+public class InspectorGadgetGrpcService : ProtoService.InspectorGadgetServiceBase
 {
     private readonly IInspectorGadgetService _service;
     private readonly ILogger<InspectorGadgetGrpcService> _logger;
@@ -41,7 +42,7 @@ public class InspectorGadgetGrpcService : InspectorGadgetService.InspectorGadget
         };
     }
 
-    public override async Task<GeolocationResponse> TrackCellularDevice(CellularTrackingRequest request, ServerCallContext context)
+    public override async Task<GeolocationResponse> TrackCellularDevice(Protos.CellularTrackingRequest request, ServerCallContext context)
     {
         _logger.LogInformation("gRPC: TrackCellularDevice called");
 
@@ -70,7 +71,7 @@ public class InspectorGadgetGrpcService : InspectorGadgetService.InspectorGadget
         return response;
     }
 
-    public override async Task<ProfileResponse> GatherOSINT(OSINTRequest request, ServerCallContext context)
+    public override async Task<ProfileResponse> GatherOSINT(Protos.OSINTRequest request, ServerCallContext context)
     {
         _logger.LogInformation("gRPC: GatherOSINT called");
 
@@ -99,7 +100,7 @@ public class InspectorGadgetGrpcService : InspectorGadgetService.InspectorGadget
         return response;
     }
 
-    public override async Task<BlockchainResponse> TrackBlockchainTransaction(BlockchainTrackingRequest request, ServerCallContext context)
+    public override async Task<BlockchainResponse> TrackBlockchainTransaction(Protos.BlockchainTrackingRequest request, ServerCallContext context)
     {
         _logger.LogInformation("gRPC: TrackBlockchainTransaction called");
 
@@ -122,7 +123,7 @@ public class InspectorGadgetGrpcService : InspectorGadgetService.InspectorGadget
             MixingDetected = result.MixingDetected
         };
 
-        response.TransactionGraph.AddRange(result.TransactionGraph.Select(tx => new TransactionNode
+        response.TransactionGraph.AddRange(result.TransactionGraph.Select(tx => new Protos.TransactionNode
         {
             TxHash = tx.TxHash,
             FromAddress = tx.FromAddress,
@@ -173,7 +174,7 @@ public class InspectorGadgetGrpcService : InspectorGadgetService.InspectorGadget
         return response;
     }
 
-    public override async Task<InterceptionResponse> InterceptCommunications(InterceptionRequest request, ServerCallContext context)
+    public override async Task<InterceptionResponse> InterceptCommunications(Protos.InterceptionRequest request, ServerCallContext context)
     {
         _logger.LogInformation("gRPC: InterceptCommunications called");
 
@@ -194,7 +195,7 @@ public class InspectorGadgetGrpcService : InspectorGadgetService.InspectorGadget
             Status = result.Status
         };
 
-        response.Records.AddRange(result.Records.Select(r => new CommunicationRecord
+        response.Records.AddRange(result.Records.Select(r => new Protos.CommunicationRecord
         {
             RecordId = r.RecordId,
             Platform = r.Platform,
@@ -206,7 +207,7 @@ public class InspectorGadgetGrpcService : InspectorGadgetService.InspectorGadget
         return response;
     }
 
-    public override async Task<FinancialIntelResponse> AnalyzeFinancialIntelligence(FinancialIntelRequest request, ServerCallContext context)
+    public override async Task<FinancialIntelResponse> AnalyzeFinancialIntelligence(Protos.FinancialIntelRequest request, ServerCallContext context)
     {
         _logger.LogInformation("gRPC: AnalyzeFinancialIntelligence called");
 
@@ -227,7 +228,7 @@ public class InspectorGadgetGrpcService : InspectorGadgetService.InspectorGadget
             MoneyLaunderingScore = result.MoneyLaunderingScore
         };
 
-        response.Transactions.AddRange(result.Transactions.Select(t => new FinancialTransaction
+        response.Transactions.AddRange(result.Transactions.Select(t => new Protos.FinancialTransaction
         {
             TransactionId = t.TransactionId,
             Source = t.Source,
