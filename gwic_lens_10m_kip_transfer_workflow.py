@@ -125,7 +125,7 @@ class GwicLensKIPTransferWorkflow:
                     "status": "completed",
                     "completion_time": datetime.datetime.now().isoformat(),
                     "completion_percentage": ((i + 1) / len(transfer_pipeline)) * 100,
-                    "transaction_hash": f"0x{hashlib.sha256(f"{stage['stage']}{time.time()}".encode()).hexdigest()[:16]}",
+                    "transaction_hash": f"0x{hashlib.sha256((stage['stage'] + str(time.time())).encode()).hexdigest()[:16]}",
                     "stage_duration": "1.2s"
                 })
                 

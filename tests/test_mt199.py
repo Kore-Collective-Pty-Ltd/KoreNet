@@ -38,4 +38,10 @@ def test_validate_tx_ok():
     # missing signature will be present but not others
     assert "Missing signature" in issues
     # Ensure vaultId, pid and koreId are NOT reported missing for this sample
-    assert all(i not in issues for i in ["Missing vaultId", "Missing pid", "Missing koreId"]) is True
+    assert (
+        all(
+            i not in issues
+            for i in ["Missing vaultId", "Missing pid", "Missing koreId"]
+        )
+        is True
+    )

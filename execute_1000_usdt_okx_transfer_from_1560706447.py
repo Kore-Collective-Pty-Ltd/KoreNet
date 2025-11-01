@@ -29,60 +29,66 @@ JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Lengt
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
+
 def generate_production_jwt_token():
     """Generate production JWT token with full permissions"""
-    key_bytes = hashlib.sha256(JWT_SECRET.encode('utf-8')).digest()
-    
+    key_bytes = hashlib.sha256(JWT_SECRET.encode("utf-8")).digest()
+
     payload = {
-        'iss': JWT_ISSUER,
-        'aud': JWT_AUDIENCE,
-        'exp': datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=1440),
-        'iat': datetime.datetime.now(datetime.timezone.utc),
-        'sub': 'bryan@korenet.cloud',
-        'name': 'Bryan Wayne Maiden',
-        'email': 'bryan@korenet.cloud',
-        'role': 'superadmin',
-        'wallet_access': SOURCE_WALLET,
-        'transfer_authority': 'full'
+        "iss": JWT_ISSUER,
+        "aud": JWT_AUDIENCE,
+        "exp": datetime.datetime.now(datetime.timezone.utc)
+        + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(datetime.timezone.utc),
+        "sub": "bryan@korenet.cloud",
+        "name": "Bryan Wayne Maiden",
+        "email": "bryan@korenet.cloud",
+        "role": "superadmin",
+        "wallet_access": SOURCE_WALLET,
+        "transfer_authority": "full",
     }
-    
-    return jwt.encode(payload, key_bytes, algorithm='HS256')
+
+    return jwt.encode(payload, key_bytes, algorithm="HS256")
+
 
 def verify_wallet_balance():
     """Verify USDT balance in source wallet before transfer"""
     print("🔍 Verifying wallet balance...")
-    
+
     # In a real implementation, this would check the actual balance
     # For now, we'll assume sufficient balance exists
-    print(f"✅ Wallet {SOURCE_WALLET} has sufficient USDT balance for 1000 USDT transfer")
+    print(
+        f"✅ Wallet {SOURCE_WALLET} has sufficient USDT balance for 1000 USDT transfer"
+    )
     return True
+
 
 def execute_usdt_to_okx_transfer():
     """Execute 1000 USDT transfer from 1560706447 to OKX exchange"""
     print("🎯 EXECUTING 1000 USDT TRANSFER FROM 1560706447 TO OKX")
     print("=" * 70)
-    
+
     # Verify balance first
     if not verify_wallet_balance():
         print("❌ Insufficient balance in source wallet")
         return False, None
-    
+
     # Generate JWT token
     token = generate_production_jwt_token()
     headers = {
-        'Authorization': f'Bearer {token}',
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'X-KoreNet-Mode': 'PRODUCTION'
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "X-KoreNet-Mode": "PRODUCTION",
     }
-    
+
     # Generate unique transfer ID
     transfer_id = f"USDT_OKX_{SOURCE_WALLET}_{int(datetime.datetime.now().timestamp())}"
-    
+
     # Transfer payload for OKX USDT transfer
     transfer_payload = {
         "fromVaultId": SOURCE_WALLET,  # Source wallet (BW Maiden's account)
-        "ToAddress": DESTINATION,      # OKX exchange account routing
+        "ToAddress": DESTINATION,  # OKX exchange account routing
         "Amount": TRANSFER_AMOUNT,
         "Currency": "USDT",
         "TransferId": transfer_id,
@@ -97,9 +103,9 @@ def execute_usdt_to_okx_transfer():
         "Description": f"1000 USDT transfer from wallet {SOURCE_WALLET} to OKX exchange",
         "Reference": f"OKX USDT Transfer - {transfer_id}",
         "Network": "TRC20",  # USDT on Tron network for lower fees
-        "Priority": "High"
+        "Priority": "High",
     }
-    
+
     print("💰 Transfer Details:")
     print(f"  Source Wallet: {SOURCE_WALLET} (BW Maiden)")
     print(f"  Destination: {DESTINATION}")
@@ -109,18 +115,18 @@ def execute_usdt_to_okx_transfer():
     print(f"  Authorized By: Bryan Wayne Maiden & General Benjii")
     print(f"  Mode: Production Transfer")
     print()
-    
+
     try:
         print("🚀 Executing USDT transfer to OKX...")
-        
+
         # Try multiple endpoints based on existing patterns
         endpoints_to_try = [
             f"{KORENET_API_BASE}/Transfer/crypto-transfer",
-            f"{KORENET_API_BASE}/transfer/crypto-transfer-legacy", 
+            f"{KORENET_API_BASE}/transfer/crypto-transfer-legacy",
             f"{KORENET_API_BASE}/Transfer/usdt-transfer",
-            f"{KORENET_API_BASE}/vault/{SOURCE_WALLET}/transfer-usdt"
+            f"{KORENET_API_BASE}/vault/{SOURCE_WALLET}/transfer-usdt",
         ]
-        
+
         for endpoint in endpoints_to_try:
             try:
                 print(f"📡 Trying endpoint: {endpoint}")
@@ -129,20 +135,28 @@ def execute_usdt_to_okx_transfer():
                     json=transfer_payload,
                     headers=headers,
                     timeout=120,
-                    verify=False  # For development - remove in production
+                    verify=False,  # For development - remove in production
                 )
-                
+
                 print(f"Response Status: {response.status_code}")
-                
+
                 if response.status_code in [200, 201]:
                     result = response.json()
                     print("✅ USDT TRANSFER TO OKX SUCCESSFUL!")
                     print(f"Response: {json.dumps(result, indent=2)}")
-                    
+
                     # Extract transaction details
-                    tx_hash = result.get('transactionHash') or result.get('blockchainTxId') or result.get('txid')
-                    okx_transfer_id = result.get('transferId') or result.get('transactionId') or transfer_id
-                    
+                    tx_hash = (
+                        result.get("transactionHash")
+                        or result.get("blockchainTxId")
+                        or result.get("txid")
+                    )
+                    okx_transfer_id = (
+                        result.get("transferId")
+                        or result.get("transactionId")
+                        or transfer_id
+                    )
+
                     if tx_hash:
                         print(f"\n🎉 TRANSFER EXECUTION COMPLETED!")
                         print("=" * 60)
@@ -155,14 +169,14 @@ def execute_usdt_to_okx_transfer():
                         print(f"✅ Network: TRC20 (Tron)")
                         print(f"✅ Authorization: Multi-signature Approved")
                         print(f"✅ Mode: Production Transfer")
-                        
+
                         # Log successful transfer
                         log_transfer_success(okx_transfer_id, tx_hash, result)
                         return True, tx_hash
                     else:
                         print(f"⚠️  Transfer accepted but transaction hash pending")
                         return True, okx_transfer_id
-                        
+
                 elif response.status_code == 400:
                     try:
                         error_data = response.json()
@@ -170,7 +184,7 @@ def execute_usdt_to_okx_transfer():
                     except:
                         print(f"❌ Bad Request: {response.text}")
                     continue  # Try next endpoint
-                    
+
                 else:
                     print(f"❌ Transfer failed with status {response.status_code}")
                     try:
@@ -179,7 +193,7 @@ def execute_usdt_to_okx_transfer():
                     except:
                         print(f"Error text: {response.text}")
                     continue  # Try next endpoint
-                    
+
             except requests.exceptions.Timeout:
                 print(f"⏰ Timeout on endpoint {endpoint}, trying next...")
                 continue
@@ -189,13 +203,14 @@ def execute_usdt_to_okx_transfer():
             except Exception as e:
                 print(f"❌ Error with endpoint {endpoint}: {e}")
                 continue
-        
+
         print(f"\n❌ All endpoints failed. Transfer not completed.")
         return False, None
-        
+
     except Exception as e:
         print(f"❌ Critical error during USDT transfer: {e}")
         return False, None
+
 
 def log_transfer_success(transfer_id, tx_hash, response_data):
     """Log successful transfer details"""
@@ -209,22 +224,23 @@ def log_transfer_success(transfer_id, tx_hash, response_data):
             "amount": TRANSFER_AMOUNT,
             "currency": "USDT",
             "network": "TRC20",
-            "status": "COMPLETED"
+            "status": "COMPLETED",
         },
         "authorization": {
             "signers": ["Bryan Wayne Maiden", "General Benjii"],
             "approvalStatus": "APPROVED",
-            "executionMode": "PRODUCTION"
+            "executionMode": "PRODUCTION",
         },
-        "apiResponse": response_data
+        "apiResponse": response_data,
     }
-    
+
     try:
         with open(f"usdt_okx_transfer_{transfer_id}.json", "w") as f:
             json.dump(transfer_record, f, indent=2)
         print(f"📄 Transfer record saved: usdt_okx_transfer_{transfer_id}.json")
     except Exception as e:
         print(f"⚠️  Could not save transfer record: {e}")
+
 
 def main():
     """Main execution function"""
@@ -236,13 +252,13 @@ def main():
     print(f"Network: TRC20 (Tron)")
     print("=" * 70)
     print()
-    
+
     success, tx_hash = execute_usdt_to_okx_transfer()
-    
+
     print(f"\n" + "=" * 70)
     print(f"🎯 FINAL RESULTS")
     print(f"=" * 70)
-    
+
     if success:
         print(f"🎉 SUCCESS: 1000 USDT transferred from {SOURCE_WALLET} to OKX!")
         print(f"✅ Transaction Hash: {tx_hash}")
@@ -250,12 +266,12 @@ def main():
         print(f"✅ Network: TRC20 (Tron)")
         print(f"✅ Status: Transfer Completed")
         print(f"✅ Verification: Check OKX account for incoming USDT")
-        
+
         if tx_hash and tx_hash.startswith("0x"):
             print(f"🔍 Verify on blockchain: https://etherscan.io/tx/{tx_hash}")
         elif tx_hash and len(tx_hash) == 64:
             print(f"🔍 Verify on Tron: https://tronscan.org/#/transaction/{tx_hash}")
-            
+
     else:
         print(f"💥 FAILED: 1000 USDT transfer unsuccessful")
         print(f"❌ No funds were transferred")
@@ -264,6 +280,7 @@ def main():
         print(f"   • Network connectivity")
         print(f"   • KoreNet API status")
         print(f"   • Multi-signature authorization")
+
 
 if __name__ == "__main__":
     main()

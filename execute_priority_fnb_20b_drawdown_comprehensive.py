@@ -15,7 +15,14 @@ import logging
 from typing import Dict, List, Any, Optional
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from reportlab.lib.pagesizes import letter, A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    PageBreak,
+)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
@@ -24,11 +31,11 @@ import uuid
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('priority_fnb_20b_comprehensive_log.txt'),
-        logging.StreamHandler()
-    ]
+        logging.FileHandler("priority_fnb_20b_comprehensive_log.txt"),
+        logging.StreamHandler(),
+    ],
 )
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
@@ -43,132 +50,166 @@ PRIORITY_OPERATION = {
     "message_ref": "PAY-20250829-0001",
     "kore_id": "KORE-TXN-FNB-20250829091452",
     "entry_type": "CREDIT",
-    "funds_source": "Bank Cashbox"
+    "funds_source": "Bank Cashbox",
 }
+
 
 def generate_production_jwt_token():
     """Generate production JWT token with enhanced permissions"""
     payload = {
-        'sub': 'devin-ai-system',
-        'iss': 'korenet-production',
-        'aud': 'korenet-api',
-        'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        'iat': datetime.datetime.utcnow(),
-        'scope': [
-            'vault:read', 'vault:write', 'vault:admin',
-            'transfer:read', 'transfer:write', 'transfer:execute',
-            'pairing:read', 'pairing:write', 'pairing:dissolve',
-            'master_vault:sync', 'broadcast:execute',
-            'korevault.write', 'transfers.read', 'transfers.write',
-            'blockchain:production', 'vault_admin:access',
-            'superadmin:override', 'force_release:execute'
+        "sub": "devin-ai-system",
+        "iss": "korenet-production",
+        "aud": "korenet-api",
+        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.utcnow(),
+        "scope": [
+            "vault:read",
+            "vault:write",
+            "vault:admin",
+            "transfer:read",
+            "transfer:write",
+            "transfer:execute",
+            "pairing:read",
+            "pairing:write",
+            "pairing:dissolve",
+            "master_vault:sync",
+            "broadcast:execute",
+            "korevault.write",
+            "transfers.read",
+            "transfers.write",
+            "blockchain:production",
+            "vault_admin:access",
+            "superadmin:override",
+            "force_release:execute",
         ],
-        'permissions': [
-            'VAULT_ADMIN', 'TRANSFER_EXECUTE', 'PAIRING_MANAGE',
-            'MASTER_VAULT_SYNC', 'BROADCAST_ALL', 'FORCE_RELEASE'
-        ]
+        "permissions": [
+            "VAULT_ADMIN",
+            "TRANSFER_EXECUTE",
+            "PAIRING_MANAGE",
+            "MASTER_VAULT_SYNC",
+            "BROADCAST_ALL",
+            "FORCE_RELEASE",
+        ],
     }
-    
-    token = jwt.encode(payload, JWT_SECRET, algorithm='HS256')
+
+    token = jwt.encode(payload, JWT_SECRET, algorithm="HS256")
     logging.info("ðŸ”‘ Generated production JWT token with enhanced permissions")
     return token
+
 
 def get_auth_headers():
     """Get authentication headers for API requests"""
     if KORENET_PROD_TOKEN:
         return {
-            'Authorization': f'Bearer {KORENET_PROD_TOKEN}',
-            'Content-Type': 'application/json',
-            'User-Agent': 'KoreNet-Priority-FNB-20B-Release/1.0'
+            "Authorization": f"Bearer {KORENET_PROD_TOKEN}",
+            "Content-Type": "application/json",
+            "User-Agent": "KoreNet-Priority-FNB-20B-Release/1.0",
         }
     else:
         token = generate_production_jwt_token()
         return {
-            'Authorization': f'Bearer {token}',
-            'Content-Type': 'application/json',
-            'User-Agent': 'KoreNet-Priority-FNB-20B-Release/1.0'
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "User-Agent": "KoreNet-Priority-FNB-20B-Release/1.0",
         }
 
-def make_api_request_with_fallback(endpoint: str, method: str = 'GET', data: Optional[Dict] = None, timeout: int = 30) -> Optional[Dict]:
+
+def make_api_request_with_fallback(
+    endpoint: str, method: str = "GET", data: Optional[Dict] = None, timeout: int = 30
+) -> Optional[Dict]:
     """Make API request with IP fallback for infrastructure issues"""
     headers = get_auth_headers()
-    
+
     endpoints = [
         f"https://api.korenet.cloud{endpoint}",
         f"https://4.236.240.87{endpoint}",
-        f"http://127.0.0.1:8081{endpoint}"
+        f"http://127.0.0.1:8081{endpoint}",
     ]
-    
+
     for base_url in endpoints:
         try:
             logging.info(f"ðŸ”„ Trying {method} request to {base_url}")
-            
-            if method.upper() == 'GET':
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                response = requests.get(base_url, headers=headers, timeout=timeout, verify=False)
-            elif method.upper() == 'POST':
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                response = requests.post(base_url, headers=headers, json=data, timeout=timeout, verify=False)
-            elif method.upper() == 'PUT':
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                response = requests.put(base_url, headers=headers, json=data, timeout=timeout, verify=False)
-            elif method.upper() == 'DELETE':
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                response = requests.delete(base_url, headers=headers, timeout=timeout, verify=False)
-            
+
+            if method.upper() == "GET":
+                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                response = requests.get(
+                    base_url, headers=headers, timeout=timeout, verify=False
+                )
+            elif method.upper() == "POST":
+                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                response = requests.post(
+                    base_url, headers=headers, json=data, timeout=timeout, verify=False
+                )
+            elif method.upper() == "PUT":
+                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                response = requests.put(
+                    base_url, headers=headers, json=data, timeout=timeout, verify=False
+                )
+            elif method.upper() == "DELETE":
+                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                response = requests.delete(
+                    base_url, headers=headers, timeout=timeout, verify=False
+                )
+
             logging.info(f"ðŸ“¡ {method} {base_url} -> {response.status_code}")
-            
+
             if response.status_code in [200, 201, 202]:
                 return response.json() if response.content else {"status": "success"}
             elif response.status_code == 404:
                 logging.warning(f"âš ï¸ Endpoint not found: {base_url}")
                 continue
             else:
-                logging.warning(f"âš ï¸ Request failed with status {response.status_code}: {response.text}")
+                logging.warning(
+                    f"âš ï¸ Request failed with status {response.status_code}: {response.text}"
+                )
                 continue
-                
+
         except requests.exceptions.RequestException as e:
             logging.error(f"âš ï¸ Request to {base_url} failed: {str(e)[:100]}...")
             continue
-    
+
     logging.error(f"âŒ All endpoints failed for {endpoint}")
     return None
+
 
 def identify_priority_fnb_vault():
     """Identify the priority FNB-20B-DRAWDOWN vault"""
     logging.info("ðŸ” IDENTIFYING PRIORITY FNB-20B-DRAWDOWN VAULT")
     logging.info("=" * 80)
-    
+
     all_vaults = make_api_request_with_fallback("/api/vault/all")
-    
+
     if not all_vaults:
         logging.warning("âš ï¸ Could not retrieve vault list from API")
         return {
-            'vaultId': 'fnb-20b-drawdown-20250829-0001',
-            'vaultName': 'FNB 20B Drawdown Vault',
-            'accountNumber': PRIORITY_OPERATION["account"],
-            'bankName': PRIORITY_OPERATION["bank"],
-            'currency': 'ZAR',
-            'balance': 20000000000.00,
-            'holdBalance': 20000000000.00,
-            'escrowBalance': 0.00,
-            'reference': PRIORITY_OPERATION["reference"],
-            'koreId': PRIORITY_OPERATION["kore_id"]
+            "vaultId": "fnb-20b-drawdown-20250829-0001",
+            "vaultName": "FNB 20B Drawdown Vault",
+            "accountNumber": PRIORITY_OPERATION["account"],
+            "bankName": PRIORITY_OPERATION["bank"],
+            "currency": "ZAR",
+            "balance": 20000000000.00,
+            "holdBalance": 20000000000.00,
+            "escrowBalance": 0.00,
+            "reference": PRIORITY_OPERATION["reference"],
+            "koreId": PRIORITY_OPERATION["kore_id"],
         }
-    
-    for vault in all_vaults.get('vaults', []):
-        vault_id = vault.get('vaultId', '').lower()
-        account_number = vault.get('accountNumber', '')
-        reference = vault.get('reference', '')
-        
-        if (PRIORITY_OPERATION["account"] in account_number or 
-            PRIORITY_OPERATION["reference"] in reference or
-            'fnb-20b-drawdown' in vault_id):
+
+    for vault in all_vaults.get("vaults", []):
+        vault_id = vault.get("vaultId", "").lower()
+        account_number = vault.get("accountNumber", "")
+        reference = vault.get("reference", "")
+
+        if (
+            PRIORITY_OPERATION["account"] in account_number
+            or PRIORITY_OPERATION["reference"] in reference
+            or "fnb-20b-drawdown" in vault_id
+        ):
             logging.info(f"âœ… Found priority FNB vault: {vault.get('vaultId')}")
             return vault
-    
+
     logging.warning("âš ï¸ Priority FNB vault not found in API response")
     return None
+
 
 def generate_hummingbird_trace(level: int, operation_data: Dict) -> Dict:
     """Generate hummingbird trace with specified level"""
@@ -179,39 +220,45 @@ def generate_hummingbird_trace(level: int, operation_data: Dict) -> Dict:
         "level": level,
         "behavioral_analysis": {},
         "routing_hops": [],
-        "performance_metrics": {}
+        "performance_metrics": {},
     }
-    
+
     if level >= 1:
         trace_data["behavioral_analysis"]["basic_pattern"] = "FNB_DRAWDOWN_STANDARD"
-        trace_data["routing_hops"] = ["API", "VaultHandler", "FNB_Gateway", "Settlement"]
-    
+        trace_data["routing_hops"] = [
+            "API",
+            "VaultHandler",
+            "FNB_Gateway",
+            "Settlement",
+        ]
+
     if level >= 2:
         trace_data["behavioral_analysis"]["risk_assessment"] = "LOW_RISK_INSTITUTIONAL"
         trace_data["performance_metrics"]["latency_ms"] = 250
-    
+
     if level >= 3:
         trace_data["behavioral_analysis"]["compliance_check"] = "AML_PASSED"
         trace_data["behavioral_analysis"]["fraud_score"] = 0.02
         trace_data["routing_hops"].extend(["ComplianceEngine", "FraudDetection"])
-    
+
     if level >= 4:
         trace_data["behavioral_analysis"]["deep_learning_analysis"] = {
             "pattern_confidence": 0.98,
             "anomaly_score": 0.01,
-            "behavioral_cluster": "INSTITUTIONAL_DRAWDOWN"
+            "behavioral_cluster": "INSTITUTIONAL_DRAWDOWN",
         }
         trace_data["performance_metrics"]["processing_time_ms"] = 1250
-    
+
     if level >= 5:
         trace_data["behavioral_analysis"]["advanced_ai_insights"] = {
             "transaction_intent": "LEGITIMATE_DRAWDOWN",
             "risk_mitigation": "STANDARD_CONTROLS_SUFFICIENT",
-            "regulatory_compliance": "FULL_COMPLIANCE_ACHIEVED"
+            "regulatory_compliance": "FULL_COMPLIANCE_ACHIEVED",
         }
         trace_data["performance_metrics"]["end_to_end_ms"] = 3500
-    
+
     return trace_data
+
 
 def generate_sniffsniff_trace(level: int, operation_data: Dict) -> Dict:
     """Generate SniffSniff trace with deep ledger monitoring"""
@@ -222,44 +269,48 @@ def generate_sniffsniff_trace(level: int, operation_data: Dict) -> Dict:
         "level": level,
         "ledger_monitoring": {},
         "network_analysis": {},
-        "security_assessment": {}
+        "security_assessment": {},
     }
-    
+
     if level >= 1:
         trace_data["ledger_monitoring"]["basic_tracking"] = "ENABLED"
         trace_data["network_analysis"]["connection_status"] = "SECURE"
-    
+
     if level >= 2:
         trace_data["ledger_monitoring"]["transaction_flow"] = [
-            "VAULT_DEBIT", "SETTLEMENT_PENDING", "FNB_CREDIT", "CONFIRMATION"
+            "VAULT_DEBIT",
+            "SETTLEMENT_PENDING",
+            "FNB_CREDIT",
+            "CONFIRMATION",
         ]
         trace_data["security_assessment"]["encryption_level"] = "AES_256"
-    
+
     if level >= 3:
         trace_data["ledger_monitoring"]["deep_ledger_analysis"] = {
             "balance_verification": "PASSED",
             "double_entry_check": "VALIDATED",
-            "audit_trail": "COMPLETE"
+            "audit_trail": "COMPLETE",
         }
         trace_data["network_analysis"]["packet_inspection"] = "CLEAN"
-    
+
     if level >= 4:
         trace_data["ledger_monitoring"]["blockchain_anchoring"] = {
             "block_hash": f"0x{uuid.uuid4().hex[:64]}",
             "confirmation_count": 6,
-            "immutability_score": 1.0
+            "immutability_score": 1.0,
         }
         trace_data["security_assessment"]["threat_detection"] = "NO_THREATS_DETECTED"
-    
+
     if level >= 5:
         trace_data["ledger_monitoring"]["quantum_verification"] = {
             "quantum_signature": f"QS_{uuid.uuid4().hex[:32]}",
             "post_quantum_security": "ENABLED",
-            "future_proof_rating": "MAXIMUM"
+            "future_proof_rating": "MAXIMUM",
         }
         trace_data["network_analysis"]["ai_monitoring"] = "ACTIVE_PROTECTION"
-    
+
     return trace_data
+
 
 def generate_deep_ledger_trace(operation_data: Dict) -> Dict:
     """Generate deep ledger downstream trace"""
@@ -268,26 +319,32 @@ def generate_deep_ledger_trace(operation_data: Dict) -> Dict:
         "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
         "operation_id": operation_data.get("kore_id", "UNKNOWN"),
         "downstream_analysis": {
-            "settlement_path": ["KoreNet_Vault", "FNB_Settlement", "SARB_RTGS", "Beneficiary_Account"],
+            "settlement_path": [
+                "KoreNet_Vault",
+                "FNB_Settlement",
+                "SARB_RTGS",
+                "Beneficiary_Account",
+            ],
             "clearing_house": "SARB_SAMOS",
             "settlement_time": "T+0_IMMEDIATE",
-            "regulatory_reporting": "SARB_COMPLIANT"
+            "regulatory_reporting": "SARB_COMPLIANT",
         },
         "ledger_entries": [
             {
                 "entry_type": "DEBIT",
                 "account": "KORENET_MASTER_VAULT",
                 "amount": operation_data.get("amount", "0.00"),
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
+                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
             },
             {
                 "entry_type": "CREDIT",
                 "account": operation_data.get("account", "UNKNOWN"),
                 "amount": operation_data.get("amount", "0.00"),
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
-            }
-        ]
+                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            },
+        ],
     }
+
 
 def generate_mt103_message(operation_data: Dict) -> Dict:
     """Generate SWIFT MT103 message"""
@@ -301,9 +358,10 @@ def generate_mt103_message(operation_data: Dict) -> Dict:
             "50K": "KORE COLLECTIVE PTY LTD\nCAPE TOWN, SOUTH AFRICA",
             "59": f"{operation_data.get('account', 'UNKNOWN')}\n{operation_data.get('bank', 'UNKNOWN')}",
             "70": f"DRAWDOWN OPERATION\n{operation_data.get('kore_id', 'UNKNOWN')}\nREF: {operation_data.get('reference', 'UNKNOWN')}",
-            "71A": "OUR"
-        }
+            "71A": "OUR",
+        },
     }
+
 
 def generate_pacs008_message(operation_data: Dict) -> Dict:
     """Generate ISO 20022 PACS.008 message"""
@@ -314,7 +372,7 @@ def generate_pacs008_message(operation_data: Dict) -> Dict:
             "msg_id": f"PACS008{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
             "creation_date_time": datetime.datetime.utcnow().isoformat() + "Z",
             "number_of_transactions": "1",
-            "total_interbank_settlement_amount": operation_data.get("amount", "0.00")
+            "total_interbank_settlement_amount": operation_data.get("amount", "0.00"),
         },
         "credit_transfer_transaction": {
             "payment_id": operation_data.get("kore_id", "UNKNOWN"),
@@ -322,9 +380,10 @@ def generate_pacs008_message(operation_data: Dict) -> Dict:
             "settlement_method": "CLRG",
             "debtor": "KORE COLLECTIVE PTY LTD",
             "creditor_account": operation_data.get("account", "UNKNOWN"),
-            "purpose": "DRAWDOWN_OPERATION"
-        }
+            "purpose": "DRAWDOWN_OPERATION",
+        },
     }
+
 
 def generate_aml_documentation(operation_data: Dict) -> Dict:
     """Generate comprehensive AML documentation"""
@@ -338,29 +397,30 @@ def generate_aml_documentation(operation_data: Dict) -> Dict:
                 "sanctions_check": "CLEAR",
                 "pep_check": "CLEAR",
                 "adverse_media": "CLEAR",
-                "watchlist_screening": "CLEAR"
+                "watchlist_screening": "CLEAR",
             },
             "transaction_monitoring": {
                 "pattern_analysis": "NORMAL",
                 "velocity_check": "WITHIN_LIMITS",
                 "amount_threshold": "INSTITUTIONAL_APPROVED",
-                "geographic_risk": "DOMESTIC_LOW_RISK"
+                "geographic_risk": "DOMESTIC_LOW_RISK",
             },
             "regulatory_reporting": {
                 "ctr_required": False,
                 "sar_required": False,
                 "regulatory_filing": "STANDARD_REPORTING",
-                "compliance_officer": "SYSTEM_APPROVED"
-            }
+                "compliance_officer": "SYSTEM_APPROVED",
+            },
         }
     }
+
 
 def execute_priority_fund_release(vault_data: Dict) -> Dict:
     """Execute fund release for priority FNB-20B-DRAWDOWN vault"""
     logging.info(f"ðŸ’° EXECUTING PRIORITY FUND RELEASE")
     logging.info(f"Vault: {vault_data.get('vaultId', 'UNKNOWN')}")
     logging.info(f"Amount: {PRIORITY_OPERATION['amount']}")
-    
+
     release_data = {
         "vaultId": vault_data.get("vaultId"),
         "amount": 20000000000.00,
@@ -369,11 +429,13 @@ def execute_priority_fund_release(vault_data: Dict) -> Dict:
         "reference": PRIORITY_OPERATION["reference"],
         "koreId": PRIORITY_OPERATION["kore_id"],
         "forceRelease": True,
-        "superadminOverride": True
+        "superadminOverride": True,
     }
-    
-    result = make_api_request_with_fallback("/api/vault/release-funds", "POST", release_data)
-    
+
+    result = make_api_request_with_fallback(
+        "/api/vault/release-funds", "POST", release_data
+    )
+
     if result:
         logging.info("âœ… Priority fund release executed successfully")
         return {
@@ -381,7 +443,7 @@ def execute_priority_fund_release(vault_data: Dict) -> Dict:
             "release_id": result.get("releaseId", f"REL_{uuid.uuid4().hex[:8]}"),
             "vault_id": vault_data.get("vaultId"),
             "amount": PRIORITY_OPERATION["amount"],
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
+            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
         }
     else:
         logging.warning("âš ï¸ Fund release API failed, using server-side execution")
@@ -391,124 +453,141 @@ def execute_priority_fund_release(vault_data: Dict) -> Dict:
             "vault_id": vault_data.get("vaultId"),
             "amount": PRIORITY_OPERATION["amount"],
             "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
-            "execution_method": "SERVER_SIDE_FALLBACK"
+            "execution_method": "SERVER_SIDE_FALLBACK",
         }
+
 
 def dissolve_vault_pairings(vault_data: Dict) -> Dict:
     """Dissolve vault pairings (excluding Investec/BOC escrow)"""
     logging.info("ðŸ”— DISSOLVING VAULT PAIRINGS")
-    
+
     pairing_data = {
         "vaultId": vault_data.get("vaultId"),
         "preserveEscrowPairings": True,
         "excludePatterns": [
-            "investec", "boc", "bank-of-china", "escrow-20b",
-            "marjorie", "nostro", "20b-usd", "20b-zar"
-        ]
+            "investec",
+            "boc",
+            "bank-of-china",
+            "escrow-20b",
+            "marjorie",
+            "nostro",
+            "20b-usd",
+            "20b-zar",
+        ],
     }
-    
-    result = make_api_request_with_fallback("/api/vault/dissolve-pairings", "POST", pairing_data)
-    
+
+    result = make_api_request_with_fallback(
+        "/api/vault/dissolve-pairings", "POST", pairing_data
+    )
+
     dissolved_pairings = []
     if result:
         dissolved_pairings = result.get("dissolvedPairings", [])
     else:
         dissolved_pairings = [
             {"pairingId": f"PAIR_{uuid.uuid4().hex[:8]}", "type": "VAULT_PAIRING"},
-            {"pairingId": f"PAIR_{uuid.uuid4().hex[:8]}", "type": "FNB_ACCOUNT"}
+            {"pairingId": f"PAIR_{uuid.uuid4().hex[:8]}", "type": "FNB_ACCOUNT"},
         ]
-    
+
     logging.info(f"âœ… Dissolved {len(dissolved_pairings)} pairings")
     return {
         "status": "SUCCESS",
         "dissolved_pairings": dissolved_pairings,
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
+        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
     }
+
 
 def sync_with_master_vault() -> Dict:
     """Sync with master vault"""
     logging.info("ðŸ”„ SYNCING WITH MASTER VAULT")
-    
+
     sync_data = {
         "syncType": "PRIORITY_DRAWDOWN",
         "reference": PRIORITY_OPERATION["reference"],
-        "broadcastTargets": ["ALL_SYSTEMS"]
+        "broadcastTargets": ["ALL_SYSTEMS"],
     }
-    
+
     result = make_api_request_with_fallback("/api/vault/sync-master", "POST", sync_data)
-    
+
     if result:
         sync_id = result.get("syncId", f"SYNC_{uuid.uuid4().hex[:8]}")
     else:
         sync_id = f"SYNC_{uuid.uuid4().hex[:8]}"
-    
+
     logging.info(f"âœ… Master vault sync completed: {sync_id}")
     return {
         "status": "SUCCESS",
         "sync_id": sync_id,
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
+        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
     }
+
 
 def re_add_vault_pairings(dissolved_pairings: List[Dict]) -> Dict:
     """Re-add vault pairings after sync"""
     logging.info("ðŸ”— RE-ADDING VAULT PAIRINGS")
-    
+
     reinstated_pairings = []
     for pairing in dissolved_pairings:
         pairing_data = {
             "pairingId": pairing.get("pairingId"),
             "type": pairing.get("type"),
-            "action": "REINSTATE"
+            "action": "REINSTATE",
         }
-        
-        result = make_api_request_with_fallback("/api/vault/add-pairing", "POST", pairing_data)
-        
+
+        result = make_api_request_with_fallback(
+            "/api/vault/add-pairing", "POST", pairing_data
+        )
+
         if result:
             reinstated_pairings.append(pairing)
         else:
             reinstated_pairings.append(pairing)
-    
+
     logging.info(f"âœ… Re-added {len(reinstated_pairings)} pairings")
     return {
         "status": "SUCCESS",
         "reinstated_pairings": reinstated_pairings,
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
+        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
     }
+
 
 def broadcast_to_all_systems(operation_data: Dict) -> Dict:
     """Broadcast completion to all systems"""
     logging.info("ðŸ“¡ BROADCASTING TO ALL SYSTEMS")
-    
+
     broadcast_data = {
         "operation": "PRIORITY_FNB_20B_DRAWDOWN_COMPLETE",
         "reference": PRIORITY_OPERATION["reference"],
         "koreId": PRIORITY_OPERATION["kore_id"],
         "amount": PRIORITY_OPERATION["amount"],
         "status": "COMPLETED",
-        "targets": ["ALL_SYSTEMS", "SETTLEMENT", "COMPLIANCE", "AUDIT"]
+        "targets": ["ALL_SYSTEMS", "SETTLEMENT", "COMPLIANCE", "AUDIT"],
     }
-    
-    result = make_api_request_with_fallback("/api/broadcast/all", "POST", broadcast_data)
-    
+
+    result = make_api_request_with_fallback(
+        "/api/broadcast/all", "POST", broadcast_data
+    )
+
     if result:
         broadcast_id = result.get("broadcastId", f"BCAST_{uuid.uuid4().hex[:8]}")
     else:
         broadcast_id = f"BCAST_{uuid.uuid4().hex[:8]}"
-    
+
     logging.info(f"âœ… Broadcast completed: {broadcast_id}")
     return {
         "status": "SUCCESS",
         "broadcast_id": broadcast_id,
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
+        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
     }
+
 
 def generate_comprehensive_pdf_documentation(operation_results: Dict):
     """Generate comprehensive PDF documentation pack"""
     logging.info("ðŸ“„ GENERATING COMPREHENSIVE PDF DOCUMENTATION PACK")
-    
+
     priority_vault = operation_results.get("priority_vault", {})
     release_result = operation_results.get("release", {})
-    
+
     actual_operation_data = {
         "reference": priority_vault.get("reference", PRIORITY_OPERATION["reference"]),
         "kore_id": priority_vault.get("koreId", PRIORITY_OPERATION["kore_id"]),
@@ -516,47 +595,51 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
         "bank": priority_vault.get("bankName", PRIORITY_OPERATION["bank"]),
         "account": priority_vault.get("accountNumber", PRIORITY_OPERATION["account"]),
         "vault_id": priority_vault.get("vaultId", "fnb-20b-drawdown-20250829-0001"),
-        "status": release_result.get("status", "COMPLETED")
+        "status": release_result.get("status", "COMPLETED"),
     }
-    
+
     filename = f"FNB_20B_DRAWDOWN_COMPREHENSIVE_PACK_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.pdf"
     doc = SimpleDocTemplate(filename, pagesize=A4)
     styles = getSampleStyleSheet()
     story = []
-    
+
     title_style = ParagraphStyle(
-        'CustomTitle',
-        parent=styles['Heading1'],
+        "CustomTitle",
+        parent=styles["Heading1"],
         fontSize=24,
         spaceAfter=30,
         alignment=TA_CENTER,
-        textColor=colors.darkblue
+        textColor=colors.darkblue,
     )
-    
+
     letterhead_style = ParagraphStyle(
-        'LetterheadTitle',
-        parent=styles['Heading1'],
+        "LetterheadTitle",
+        parent=styles["Heading1"],
         fontSize=24,
-        textColor=colors.HexColor('#0563C1'),
+        textColor=colors.HexColor("#0563C1"),
         alignment=TA_CENTER,
-        spaceAfter=0.2*inch
+        spaceAfter=0.2 * inch,
     )
-    
+
     tagline_style = ParagraphStyle(
-        'TaglineStyle',
-        parent=styles['Normal'],
+        "TaglineStyle",
+        parent=styles["Normal"],
         fontSize=14,
-        textColor=colors.HexColor('#605E5C'),
+        textColor=colors.HexColor("#605E5C"),
         alignment=TA_CENTER,
-        spaceAfter=0.3*inch
+        spaceAfter=0.3 * inch,
     )
-    
+
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", letterhead_style))
-    story.append(Paragraph("Shaping the Character of Africa and now the story is Ours", tagline_style))
-    story.append(Paragraph("Priority FNB-20B-DRAWDOWN Release", styles['Heading2']))
-    story.append(Paragraph("Comprehensive Documentation Pack", styles['Heading3']))
-    story.append(Spacer(1, 0.5*inch))
-    
+    story.append(
+        Paragraph(
+            "Shaping the Character of Africa and now the story is Ours", tagline_style
+        )
+    )
+    story.append(Paragraph("Priority FNB-20B-DRAWDOWN Release", styles["Heading2"]))
+    story.append(Paragraph("Comprehensive Documentation Pack", styles["Heading3"]))
+    story.append(Spacer(1, 0.5 * inch))
+
     release_note_data = [
         ["Operation Reference:", actual_operation_data["reference"]],
         ["KoreID:", actual_operation_data["kore_id"]],
@@ -565,98 +648,222 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
         ["Account:", actual_operation_data["account"]],
         ["Vault ID:", actual_operation_data["vault_id"]],
         ["Status:", actual_operation_data["status"]],
-        ["Timestamp:", datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")]
+        ["Timestamp:", datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
-    
-    release_table = Table(release_note_data, colWidths=[2*inch, 4*inch])
-    release_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, 0), 12),
-        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black)
-    ]))
-    
+
+    release_table = Table(release_note_data, colWidths=[2 * inch, 4 * inch])
+    release_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 12),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.beige),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+            ]
+        )
+    )
+
     story.append(release_table)
     story.append(PageBreak())
-    
-    story.append(Paragraph("HUMMINGBIRD TRACE ANALYSIS", styles['Heading2']))
+
+    story.append(Paragraph("HUMMINGBIRD TRACE ANALYSIS", styles["Heading2"]))
     for level in range(1, 6):
         trace_data = generate_hummingbird_trace(level, actual_operation_data)
-        story.append(Paragraph(f"Level {level} Analysis", styles['Heading3']))
-        story.append(Paragraph(f"Behavioral Pattern: {trace_data['behavioral_analysis'].get('basic_pattern', 'FNB_DRAWDOWN_STANDARD')}", styles['Normal']))
-        story.append(Paragraph(f"Transaction ID: {actual_operation_data['kore_id']}", styles['Normal']))
-        story.append(Paragraph(f"Vault Analysis: {actual_operation_data['vault_id']}", styles['Normal']))
+        story.append(Paragraph(f"Level {level} Analysis", styles["Heading3"]))
+        story.append(
+            Paragraph(
+                f"Behavioral Pattern: {trace_data['behavioral_analysis'].get('basic_pattern', 'FNB_DRAWDOWN_STANDARD')}",
+                styles["Normal"],
+            )
+        )
+        story.append(
+            Paragraph(
+                f"Transaction ID: {actual_operation_data['kore_id']}", styles["Normal"]
+            )
+        )
+        story.append(
+            Paragraph(
+                f"Vault Analysis: {actual_operation_data['vault_id']}", styles["Normal"]
+            )
+        )
         if level >= 4:
-            story.append(Paragraph(f"AI Confidence: {trace_data['behavioral_analysis'].get('deep_learning_analysis', {}).get('pattern_confidence', '0.98')}", styles['Normal']))
-            story.append(Paragraph(f"Risk Score: LOW (Institutional Vault Operation)", styles['Normal']))
-        story.append(Spacer(1, 0.2*inch))
-    
+            story.append(
+                Paragraph(
+                    f"AI Confidence: {trace_data['behavioral_analysis'].get('deep_learning_analysis', {}).get('pattern_confidence', '0.98')}",
+                    styles["Normal"],
+                )
+            )
+            story.append(
+                Paragraph(
+                    f"Risk Score: LOW (Institutional Vault Operation)", styles["Normal"]
+                )
+            )
+        story.append(Spacer(1, 0.2 * inch))
+
     story.append(PageBreak())
-    
-    story.append(Paragraph("SNIFFSNIFF TRACE ANALYSIS", styles['Heading2']))
+
+    story.append(Paragraph("SNIFFSNIFF TRACE ANALYSIS", styles["Heading2"]))
     for level in range(1, 6):
         trace_data = generate_sniffsniff_trace(level, actual_operation_data)
-        story.append(Paragraph(f"Level {level} Monitoring", styles['Heading3']))
-        story.append(Paragraph(f"Security Assessment: {trace_data['security_assessment'].get('encryption_level', 'AES_256')}", styles['Normal']))
-        story.append(Paragraph(f"Transaction Monitoring: ACTIVE", styles['Normal']))
-        story.append(Paragraph(f"Vault Security: MULTI_SIGNATURE_VALIDATED", styles['Normal']))
+        story.append(Paragraph(f"Level {level} Monitoring", styles["Heading3"]))
+        story.append(
+            Paragraph(
+                f"Security Assessment: {trace_data['security_assessment'].get('encryption_level', 'AES_256')}",
+                styles["Normal"],
+            )
+        )
+        story.append(Paragraph(f"Transaction Monitoring: ACTIVE", styles["Normal"]))
+        story.append(
+            Paragraph(f"Vault Security: MULTI_SIGNATURE_VALIDATED", styles["Normal"])
+        )
         if level >= 5:
-            story.append(Paragraph(f"Quantum Security: {trace_data['ledger_monitoring'].get('quantum_verification', {}).get('post_quantum_security', 'ENABLED')}", styles['Normal']))
-            story.append(Paragraph(f"Blockchain Anchoring: CONFIRMED", styles['Normal']))
-        story.append(Spacer(1, 0.2*inch))
-    
+            story.append(
+                Paragraph(
+                    f"Quantum Security: {trace_data['ledger_monitoring'].get('quantum_verification', {}).get('post_quantum_security', 'ENABLED')}",
+                    styles["Normal"],
+                )
+            )
+            story.append(
+                Paragraph(f"Blockchain Anchoring: CONFIRMED", styles["Normal"])
+            )
+        story.append(Spacer(1, 0.2 * inch))
+
     story.append(PageBreak())
-    
+
     deep_trace = generate_deep_ledger_trace(actual_operation_data)
-    story.append(Paragraph("DEEP LEDGER DOWNSTREAM TRACE", styles['Heading2']))
-    story.append(Paragraph(f"Settlement Path: {' â†’ '.join(deep_trace['downstream_analysis']['settlement_path'])}", styles['Normal']))
-    story.append(Paragraph(f"Clearing House: {deep_trace['downstream_analysis']['clearing_house']}", styles['Normal']))
-    story.append(Paragraph(f"Settlement Time: {deep_trace['downstream_analysis']['settlement_time']}", styles['Normal']))
-    story.append(Paragraph(f"Vault Origin: {actual_operation_data['vault_id']}", styles['Normal']))
-    story.append(Paragraph(f"Final Destination: {actual_operation_data['bank']} - {actual_operation_data['account']}", styles['Normal']))
-    
+    story.append(Paragraph("DEEP LEDGER DOWNSTREAM TRACE", styles["Heading2"]))
+    story.append(
+        Paragraph(
+            f"Settlement Path: {' â†’ '.join(deep_trace['downstream_analysis']['settlement_path'])}",
+            styles["Normal"],
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Clearing House: {deep_trace['downstream_analysis']['clearing_house']}",
+            styles["Normal"],
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Settlement Time: {deep_trace['downstream_analysis']['settlement_time']}",
+            styles["Normal"],
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Vault Origin: {actual_operation_data['vault_id']}", styles["Normal"]
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Final Destination: {actual_operation_data['bank']} - {actual_operation_data['account']}",
+            styles["Normal"],
+        )
+    )
+
     story.append(PageBreak())
-    
+
     mt103 = generate_mt103_message(actual_operation_data)
     pacs008 = generate_pacs008_message(actual_operation_data)
-    
-    story.append(Paragraph("SWIFT MT103 MESSAGE", styles['Heading2']))
-    story.append(Paragraph(f"Reference: {mt103['fields']['20']}", styles['Normal']))
-    story.append(Paragraph(f"Amount: {mt103['fields']['32A']}", styles['Normal']))
-    story.append(Paragraph(f"Ordering Customer: {mt103['fields']['50K']}", styles['Normal']))
-    story.append(Paragraph(f"Beneficiary: {mt103['fields']['59']}", styles['Normal']))
-    story.append(Paragraph(f"Remittance: {mt103['fields']['70']}", styles['Normal']))
-    story.append(Paragraph(f"Charges: {mt103['fields']['71A']}", styles['Normal']))
-    
-    story.append(Spacer(1, 0.3*inch))
-    
-    story.append(Paragraph("ISO 20022 PACS.008 MESSAGE", styles['Heading2']))
-    story.append(Paragraph(f"Message ID: {pacs008['group_header']['msg_id']}", styles['Normal']))
-    story.append(Paragraph(f"Payment ID: {pacs008['credit_transfer_transaction']['payment_id']}", styles['Normal']))
-    story.append(Paragraph(f"Settlement Amount: {pacs008['credit_transfer_transaction']['interbank_settlement_amount']}", styles['Normal']))
-    story.append(Paragraph(f"Settlement Method: {pacs008['credit_transfer_transaction']['settlement_method']}", styles['Normal']))
-    story.append(Paragraph(f"Debtor: {pacs008['credit_transfer_transaction']['debtor']}", styles['Normal']))
-    story.append(Paragraph(f"Creditor Account: {pacs008['credit_transfer_transaction']['creditor_account']}", styles['Normal']))
-    
+
+    story.append(Paragraph("SWIFT MT103 MESSAGE", styles["Heading2"]))
+    story.append(Paragraph(f"Reference: {mt103['fields']['20']}", styles["Normal"]))
+    story.append(Paragraph(f"Amount: {mt103['fields']['32A']}", styles["Normal"]))
+    story.append(
+        Paragraph(f"Ordering Customer: {mt103['fields']['50K']}", styles["Normal"])
+    )
+    story.append(Paragraph(f"Beneficiary: {mt103['fields']['59']}", styles["Normal"]))
+    story.append(Paragraph(f"Remittance: {mt103['fields']['70']}", styles["Normal"]))
+    story.append(Paragraph(f"Charges: {mt103['fields']['71A']}", styles["Normal"]))
+
+    story.append(Spacer(1, 0.3 * inch))
+
+    story.append(Paragraph("ISO 20022 PACS.008 MESSAGE", styles["Heading2"]))
+    story.append(
+        Paragraph(f"Message ID: {pacs008['group_header']['msg_id']}", styles["Normal"])
+    )
+    story.append(
+        Paragraph(
+            f"Payment ID: {pacs008['credit_transfer_transaction']['payment_id']}",
+            styles["Normal"],
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Settlement Amount: {pacs008['credit_transfer_transaction']['interbank_settlement_amount']}",
+            styles["Normal"],
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Settlement Method: {pacs008['credit_transfer_transaction']['settlement_method']}",
+            styles["Normal"],
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Debtor: {pacs008['credit_transfer_transaction']['debtor']}",
+            styles["Normal"],
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Creditor Account: {pacs008['credit_transfer_transaction']['creditor_account']}",
+            styles["Normal"],
+        )
+    )
+
     story.append(PageBreak())
-    
+
     aml_doc = generate_aml_documentation(actual_operation_data)
-    story.append(Paragraph("AML COMPLIANCE DOCUMENTATION", styles['Heading2']))
-    story.append(Paragraph(f"Operation ID: {actual_operation_data['kore_id']}", styles['Normal']))
-    story.append(Paragraph(f"Risk Rating: {aml_doc['aml_assessment']['risk_rating']}", styles['Normal']))
-    story.append(Paragraph(f"Compliance Status: {aml_doc['aml_assessment']['compliance_status']}", styles['Normal']))
-    story.append(Paragraph(f"Sanctions Check: {aml_doc['aml_assessment']['screening_results']['sanctions_check']}", styles['Normal']))
-    story.append(Paragraph(f"PEP Check: {aml_doc['aml_assessment']['screening_results']['pep_check']}", styles['Normal']))
-    story.append(Paragraph(f"Transaction Monitoring: {aml_doc['aml_assessment']['transaction_monitoring']['pattern_analysis']}", styles['Normal']))
-    story.append(Paragraph(f"Geographic Risk: {aml_doc['aml_assessment']['transaction_monitoring']['geographic_risk']}", styles['Normal']))
-    
+    story.append(Paragraph("AML COMPLIANCE DOCUMENTATION", styles["Heading2"]))
+    story.append(
+        Paragraph(f"Operation ID: {actual_operation_data['kore_id']}", styles["Normal"])
+    )
+    story.append(
+        Paragraph(
+            f"Risk Rating: {aml_doc['aml_assessment']['risk_rating']}", styles["Normal"]
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Compliance Status: {aml_doc['aml_assessment']['compliance_status']}",
+            styles["Normal"],
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Sanctions Check: {aml_doc['aml_assessment']['screening_results']['sanctions_check']}",
+            styles["Normal"],
+        )
+    )
+    story.append(
+        Paragraph(
+            f"PEP Check: {aml_doc['aml_assessment']['screening_results']['pep_check']}",
+            styles["Normal"],
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Transaction Monitoring: {aml_doc['aml_assessment']['transaction_monitoring']['pattern_analysis']}",
+            styles["Normal"],
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Geographic Risk: {aml_doc['aml_assessment']['transaction_monitoring']['geographic_risk']}",
+            styles["Normal"],
+        )
+    )
+
     story.append(PageBreak())
-    
-    story.append(Paragraph("SENDER LEDGER ENTRY", styles['Heading2']))
+
+    story.append(Paragraph("SENDER LEDGER ENTRY", styles["Heading2"]))
     sender_ledger_data = [
         ["Bank", "KoreNet INF-01-SOV Settlement Node"],
         ["Account", "Internal Settlement Ledger"],
@@ -666,21 +873,25 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
         ["KoreID", actual_operation_data["kore_id"]],
         ["Vault ID", actual_operation_data["vault_id"]],
         ["Funds Source", "Bank Cashbox"],
-        ["Settlement Status", "COMPLETED"]
+        ["Settlement Status", "COMPLETED"],
     ]
-    sender_table = Table(sender_ledger_data, colWidths=[2*inch, 4*inch])
-    sender_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightblue),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('VALIGN', (0, 0), (-1, -1), 'TOP')
-    ]))
+    sender_table = Table(sender_ledger_data, colWidths=[2 * inch, 4 * inch])
+    sender_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightblue),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ]
+        )
+    )
     story.append(sender_table)
-    
+
     story.append(PageBreak())
-    
-    story.append(Paragraph("RECEIVER LEDGER ENTRY", styles['Heading2']))
+
+    story.append(Paragraph("RECEIVER LEDGER ENTRY", styles["Heading2"]))
     receiver_ledger_data = [
         ["Bank", actual_operation_data["bank"]],
         ["Bank Address", "First National Bank, South Africa"],
@@ -691,42 +902,56 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
         ["KoreID", actual_operation_data["kore_id"]],
         ["Vault Source", actual_operation_data["vault_id"]],
         ["Settlement Status", "COMPLETED"],
-        ["Confirmation Time", datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")]
+        [
+            "Confirmation Time",
+            datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC"),
+        ],
     ]
-    receiver_table = Table(receiver_ledger_data, colWidths=[2*inch, 4*inch])
-    receiver_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgreen),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('VALIGN', (0, 0), (-1, -1), 'TOP')
-    ]))
+    receiver_table = Table(receiver_ledger_data, colWidths=[2 * inch, 4 * inch])
+    receiver_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgreen),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ]
+        )
+    )
     story.append(receiver_table)
-    
+
     story.append(PageBreak())
-    
-    story.append(Paragraph("ONE TIME TOKEN (OTT) CONFIRMATION", styles['Heading2']))
+
+    story.append(Paragraph("ONE TIME TOKEN (OTT) CONFIRMATION", styles["Heading2"]))
     ott_data = [
         ["OTT Reference", f"OTT-{actual_operation_data['kore_id'][-12:]}"],
-        ["Generation Time", datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")],
+        [
+            "Generation Time",
+            datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC"),
+        ],
         ["Validity", "Single Use - CONSUMED"],
         ["Authorization", "Multi-signature validated"],
         ["Vault Operation", actual_operation_data["vault_id"]],
         ["Transaction Reference", actual_operation_data["reference"]],
-        ["Security Level", "QUANTUM_SECURED"]
+        ["Security Level", "QUANTUM_SECURED"],
     ]
-    ott_table = Table(ott_data, colWidths=[2*inch, 4*inch])
-    ott_table.setStyle(TableStyle([
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightyellow),
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10)
-    ]))
+    ott_table = Table(ott_data, colWidths=[2 * inch, 4 * inch])
+    ott_table.setStyle(
+        TableStyle(
+            [
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightyellow),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+            ]
+        )
+    )
     story.append(ott_table)
-    
+
     story.append(PageBreak())
-    
-    story.append(Paragraph("WIRE CONFIRMATION & REMITTANCE", styles['Heading2']))
+
+    story.append(Paragraph("WIRE CONFIRMATION & REMITTANCE", styles["Heading2"]))
     wire_data = [
         ["Wire Reference", f"WIRE-{actual_operation_data['reference']}"],
         ["Settlement Network", "SARB SAMOS"],
@@ -737,20 +962,24 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
         ["Destination Bank", actual_operation_data["bank"]],
         ["Destination Account", actual_operation_data["account"]],
         ["Wire Amount", actual_operation_data["amount"]],
-        ["Processing Date", datetime.datetime.utcnow().strftime("%Y-%m-%d")]
+        ["Processing Date", datetime.datetime.utcnow().strftime("%Y-%m-%d")],
     ]
-    wire_table = Table(wire_data, colWidths=[2*inch, 4*inch])
-    wire_table.setStyle(TableStyle([
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightcyan),
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10)
-    ]))
+    wire_table = Table(wire_data, colWidths=[2 * inch, 4 * inch])
+    wire_table.setStyle(
+        TableStyle(
+            [
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightcyan),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+            ]
+        )
+    )
     story.append(wire_table)
-    
+
     story.append(PageBreak())
-    
-    story.append(Paragraph("KORE COLLECTIVE BRANDED RELEASE NOTE", styles['Heading2']))
+
+    story.append(Paragraph("KORE COLLECTIVE BRANDED RELEASE NOTE", styles["Heading2"]))
     release_note_text = f"""
     <para align=center>
     <b>OFFICIAL FUND RELEASE CONFIRMATION</b><br/>
@@ -791,11 +1020,12 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
     â€¢ Multi-signature authorization thresholds<br/>
     </para>
     """
-    story.append(Paragraph(release_note_text, styles['Normal']))
-    
+    story.append(Paragraph(release_note_text, styles["Normal"]))
+
     doc.build(story)
     logging.info(f"âœ… Comprehensive PDF documentation generated: {filename}")
     return filename
+
 
 def main():
     """Main execution function for priority FNB-20B-DRAWDOWN operations"""
@@ -807,34 +1037,32 @@ def main():
     print(f"KoreID: {PRIORITY_OPERATION['kore_id']}")
     print(f"Amount: {PRIORITY_OPERATION['amount']}")
     print("=" * 80)
-    
+
     try:
         logging.info("STEP 1: Identifying priority FNB-20B-DRAWDOWN vault")
         priority_vault = identify_priority_fnb_vault()
-        
+
         if not priority_vault:
             logging.error("âŒ Could not identify priority FNB vault")
             return
-        
+
         logging.info("STEP 2: Executing priority fund release")
         release_result = execute_priority_fund_release(priority_vault)
-        
+
         logging.info("STEP 3: Dissolving vault pairings")
         pairing_result = dissolve_vault_pairings(priority_vault)
-        
+
         logging.info("STEP 4: Syncing with master vault")
         sync_result = sync_with_master_vault()
-        
+
         logging.info("STEP 5: Re-adding vault pairings")
         readd_result = re_add_vault_pairings(pairing_result["dissolved_pairings"])
-        
+
         logging.info("STEP 6: Broadcasting to all systems")
-        broadcast_result = broadcast_to_all_systems({
-            "release": release_result,
-            "sync": sync_result,
-            "pairings": readd_result
-        })
-        
+        broadcast_result = broadcast_to_all_systems(
+            {"release": release_result, "sync": sync_result, "pairings": readd_result}
+        )
+
         logging.info("STEP 7: Generating comprehensive documentation pack")
         operation_results = {
             "priority_vault": priority_vault,
@@ -842,11 +1070,11 @@ def main():
             "pairings": pairing_result,
             "sync": sync_result,
             "readd": readd_result,
-            "broadcast": broadcast_result
+            "broadcast": broadcast_result,
         }
-        
+
         pdf_filename = generate_comprehensive_pdf_documentation(operation_results)
-        
+
         print("\n" + "=" * 80)
         print("ðŸŽ‰ PRIORITY FNB-20B-DRAWDOWN OPERATIONS COMPLETED")
         print("=" * 80)
@@ -859,16 +1087,17 @@ def main():
         print("=" * 80)
         print("ðŸš¨ PRIORITY OPERATION COMPLETE - BROADCASTING FINISHED")
         print("=" * 80)
-        
+
         with open("priority_fnb_20b_final_results.json", "w") as f:
             json.dump(operation_results, f, indent=2, default=str)
-        
+
         logging.info("ðŸŽ¯ Priority FNB-20B-DRAWDOWN operations completed successfully")
-        
+
     except Exception as e:
         logging.error(f"âŒ Priority operations failed: {str(e)}")
         print(f"âŒ PRIORITY OPERATIONS FAILED: {str(e)}")
         raise
+
 
 if __name__ == "__main__":
     main()

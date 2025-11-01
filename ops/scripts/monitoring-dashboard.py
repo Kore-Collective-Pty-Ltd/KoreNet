@@ -301,11 +301,11 @@ def load_metrics():
     """Load metrics from file"""
     try:
         if METRICS_FILE.exists():
-            with open(METRICS_FILE, 'r') as f:
+            with open(METRICS_FILE, "r") as f:
                 return json.load(f)
     except Exception as e:
         print(f"Error loading metrics: {e}")
-    
+
     return {
         "timestamp": datetime.utcnow().isoformat(),
         "certificate_checks": 0,
@@ -317,35 +317,39 @@ def load_metrics():
         "last_success": None,
         "last_failure": None,
         "uptime_percentage": 100.0,
-        "endpoints": {}
+        "endpoints": {},
     }
 
 
-@app.route('/')
+@app.route("/")
 def dashboard():
     """Render dashboard"""
     metrics = load_metrics()
-    
+
     total_endpoints = len(metrics.get("endpoints", {}))
-    healthy_endpoints = len([
-        ep for ep, data in metrics.get("endpoints", {}).items()
-        if data.get("failures", 0) == 0 or (
-            data.get("last_success") and 
-            data.get("last_check") and 
-            data.get("last_success") >= data.get("last_check")
-        )
-    ])
-    
+    healthy_endpoints = len(
+        [
+            ep
+            for ep, data in metrics.get("endpoints", {}).items()
+            if data.get("failures", 0) == 0
+            or (
+                data.get("last_success")
+                and data.get("last_check")
+                and data.get("last_success") >= data.get("last_check")
+            )
+        ]
+    )
+
     uptime = round(metrics.get("uptime_percentage", 100), 2)
-    
+
     last_success = metrics.get("last_success", "Never")
     if last_success and last_success != "Never":
         try:
-            dt = datetime.fromisoformat(last_success.replace('Z', '+00:00'))
+            dt = datetime.fromisoformat(last_success.replace("Z", "+00:00"))
             last_success = dt.strftime("%Y-%m-%d %H:%M:%S UTC")
         except:
             pass
-    
+
     return render_template_string(
         DASHBOARD_HTML,
         metrics=metrics,
@@ -354,38 +358,40 @@ def dashboard():
         healthy_endpoints=healthy_endpoints,
         total_endpoints=total_endpoints,
         last_success=last_success,
-        current_time=datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+        current_time=datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC"),
     )
 
 
-@app.route('/api/metrics')
+@app.route("/api/metrics")
 def api_metrics():
     """Return metrics as JSON"""
     return jsonify(load_metrics())
 
 
-@app.route('/api/trigger/<action>', methods=['POST'])
+@app.route("/api/trigger/<action>", methods=["POST"])
 def trigger_action(action):
     """Trigger manual actions"""
     scripts = {
         "autoheal": "/home/ubuntu/repos/KoreNet/ops/scripts/diag-api-autoheal.sh",
-        "rollback": "/home/ubuntu/repos/KoreNet/ops/scripts/rollback-api.sh"
+        "rollback": "/home/ubuntu/repos/KoreNet/ops/scripts/rollback-api.sh",
     }
-    
+
     if action not in scripts:
         return jsonify({"success": False, "message": "Invalid action"}), 400
-    
+
     try:
         subprocess.Popen(["bash", scripts[action]])
-        return jsonify({
-            "success": True,
-            "message": f"{action.capitalize()} triggered successfully. Check logs for progress."
-        })
+        return jsonify(
+            {
+                "success": True,
+                "message": f"{action.capitalize()} triggered successfully. Check logs for progress.",
+            }
+        )
     except Exception as e:
         return jsonify({"success": False, "message": str(e)}), 500
 
 
-def run_dashboard(host='0.0.0.0', port=8088):
+def run_dashboard(host="0.0.0.0", port=8088):
     """Run the dashboard server"""
     print(f"🚀 Starting KoreNet AutoHeal Dashboard on http://{host}:{port}")
     print(f"📊 Dashboard URL: http://localhost:{port}")

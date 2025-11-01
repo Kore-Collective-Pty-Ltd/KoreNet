@@ -15,7 +15,9 @@ API_BASE_URL = "https://api.korenet.cloud/api"
 KORENET_PROD_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwibmFtZSI6IkJyeWFuIE1haWRlbiIsInJvbGUiOiJzdXBlcmFkbWluIiwicm9sZXMiOiJrb3JldmF1bHQud3JpdGUsdHJhbnNmZXJzLnJlYWQsdHJhbnNmZXJzLndyaXRlLGJsb2NrY2hhaW46cHJvZHVjdGlvbix2YXVsdDpjcmVhdGUsdHJhbnNmZXI6ZXhlY3V0ZSx2YXVsdF9hZG1pbjphY2Nlc3MiLCJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJpYXQiOjE3NjE0MzExNDcsImV4cCI6MTc2MTUxNzU0Nywic3VwZXJhZG1pbk92ZXJyaWRlIjp0cnVlfQ.vxhae-BiFqKVufNK5R25IytodxUUxx5p3LoHRXPNM20"
 
 # LICK-KEY-BRYAN-MAIDEN from Azure Key Vault (hex format)
-LICK_BRYAN_MAIDEN_KEY = "306acec422fb5697854f89bce9cf2829f243bd6a7df7aca781ad7654a47e6885"
+LICK_BRYAN_MAIDEN_KEY = (
+    "306acec422fb5697854f89bce9cf2829f243bd6a7df7aca781ad7654a47e6885"
+)
 
 kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8]}-{uuid.uuid4().hex[:8].upper()}"
 uetr = str(uuid.uuid4())
@@ -58,14 +60,18 @@ transfer_payload = {
     "superadminOverride": True,
     "autoApproval": True,
     "generateMT103": True,
-    "generatePDF": True
+    "generatePDF": True,
 }
 
-canonical_json = json.dumps(transfer_payload, separators=(',', ':'), ensure_ascii=False)
+canonical_json = json.dumps(transfer_payload, separators=(",", ":"), ensure_ascii=False)
 timestamp = str(int(time.time()))
 canonical_string = canonical_json + "\n" + timestamp
-key_bytes = LICK_BRYAN_MAIDEN_KEY.encode('utf-8')
-signature = hmac.new(key_bytes, canonical_string.encode('utf-8'), hashlib.sha256).hexdigest().lower()
+key_bytes = LICK_BRYAN_MAIDEN_KEY.encode("utf-8")
+signature = (
+    hmac.new(key_bytes, canonical_string.encode("utf-8"), hashlib.sha256)
+    .hexdigest()
+    .lower()
+)
 
 print(f"\n🔐 LICK-KEY-BRYAN-MAIDEN Authentication:")
 print(f"  Signer: bryan-maiden")
@@ -80,26 +86,48 @@ headers = {
     "x-lick-sig": signature,
     "x-lick-signer": "bryan-maiden",
     "X-KoreNet-Client": "escrow-settlement/v2.0",
-    "X-Transaction-ID": transaction_ref
+    "X-Transaction-ID": transaction_ref,
 }
 
 print("\n🚀 Executing transfer...")
 
-endpoints = ["/transfer/vault-to-vault", "/transfer/nostro-transfer", "/transfer/execute"]
+endpoints = [
+    "/transfer/vault-to-vault",
+    "/transfer/nostro-transfer",
+    "/transfer/execute",
+]
 
 success = False
 for endpoint in endpoints:
     try:
         print(f"\n📡 {endpoint}")
-        response = requests.post(f"{API_BASE_URL}{endpoint}", data=canonical_json, headers=headers, timeout=120, verify=True)
+        response = requests.post(
+            f"{API_BASE_URL}{endpoint}",
+            data=canonical_json,
+            headers=headers,
+            timeout=120,
+            verify=True,
+        )
         print(f"  Status: {response.status_code}")
-        
+
         if response.status_code in [200, 201, 202]:
             print(f"\n✅ SUCCESS via {endpoint}")
             result = response.json()
             print(json.dumps(result, indent=2))
-            with open(f"absa_hireonevet_2b_success_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json", 'w') as f:
-                json.dump({"success": True, "kore_id": kore_id, "uetr": uetr, "response": result}, f, indent=2)
+            with open(
+                f"absa_hireonevet_2b_success_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json",
+                "w",
+            ) as f:
+                json.dump(
+                    {
+                        "success": True,
+                        "kore_id": kore_id,
+                        "uetr": uetr,
+                        "response": result,
+                    },
+                    f,
+                    indent=2,
+                )
             success = True
             break
         else:

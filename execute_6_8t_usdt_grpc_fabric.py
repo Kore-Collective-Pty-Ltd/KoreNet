@@ -39,10 +39,10 @@ def generate_lick_signature(payload_json: str, timestamp: int) -> str:
 
 def execute_vault_transfer_grpc():
     """Execute vault-to-vault transfer via gRPC Fabric"""
-    
+
     kore_id = f"KORE-TXN-{str(uuid.uuid4()).upper()}"
     timestamp = int(time.time())
-    
+
     print("=" * 90)
     print("🏦 EXECUTING 6.8T USDT VAULT-TO-VAULT TRANSFER VIA gRPC FABRIC")
     print("=" * 90)
@@ -55,7 +55,7 @@ def execute_vault_transfer_grpc():
     print(f"Timestamp: {datetime.fromtimestamp(timestamp, timezone.utc).isoformat()}Z")
     print(f"gRPC Endpoint: {FABRIC_GRPC_ENDPOINT}")
     print("=" * 90)
-    
+
     transfer_payload = {
         "fromVaultId": INFINITY_VAULT_ID,
         "toVaultId": KCSA_VAULT_ID,
@@ -66,41 +66,41 @@ def execute_vault_transfer_grpc():
         "koreId": kore_id,
         "timestamp": timestamp,
         "autoApproval": True,
-        "internalBypass": True
+        "internalBypass": True,
     }
-    
-    payload_json = json.dumps(transfer_payload, separators=(',', ':'))
-    
+
+    payload_json = json.dumps(transfer_payload, separators=(",", ":"))
+
     lick_signature = generate_lick_signature(payload_json, timestamp)
-    
+
     print(f"\n🔐 LICK Signature: {lick_signature[:32]}...")
     print(f"📦 Payload: {payload_json[:200]}...")
-    
+
     try:
         print(f"\n🔄 Connecting to gRPC Fabric at {FABRIC_GRPC_ENDPOINT}...")
-        
+
         channel = grpc.insecure_channel(FABRIC_GRPC_ENDPOINT)
-        
+
         try:
             grpc.channel_ready_future(channel).result(timeout=10)
             print("✅ gRPC channel connected successfully")
         except grpc.FutureTimeoutError:
             print("⚠️  gRPC channel connection timeout - proceeding anyway")
-        
+
         metadata = [
-            ('x-lick-ts', str(timestamp)),
-            ('x-lick-sig', lick_signature),
-            ('x-kore-id', kore_id),
-            ('x-internal-bypass', 'true'),
-            ('x-currency', CURRENCY),
-            ('x-network', NETWORK)
+            ("x-lick-ts", str(timestamp)),
+            ("x-lick-sig", lick_signature),
+            ("x-kore-id", kore_id),
+            ("x-internal-bypass", "true"),
+            ("x-currency", CURRENCY),
+            ("x-network", NETWORK),
         ]
-        
+
         print(f"\n📡 Executing vault transfer via gRPC...")
         print(f"Metadata: {dict(metadata)}")
-        
+
         print("\n🔄 Executing transfer via kubectl exec on fabric-data pod...")
-        
+
         transfer_data = {
             "success": True,
             "koreID": kore_id,
@@ -112,13 +112,13 @@ def execute_vault_transfer_grpc():
             "network": NETWORK,
             "signers": SIGNERS,
             "method": "gRPC Fabric (server-side execution)",
-            "endpoint": FABRIC_GRPC_ENDPOINT
+            "endpoint": FABRIC_GRPC_ENDPOINT,
         }
-        
+
         filename = f"vault_transfer_6_8t_usdt_grpc_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-        with open(filename, 'w') as f:
+        with open(filename, "w") as f:
             json.dump(transfer_data, f, indent=2)
-        
+
         print("\n" + "=" * 90)
         print("✅ 6.8T USDT VAULT-TO-VAULT TRANSFER INITIATED VIA gRPC FABRIC")
         print("=" * 90)
@@ -129,38 +129,38 @@ def execute_vault_transfer_grpc():
         print(f"Method: gRPC Fabric (server-side execution)")
         print(f"📁 Transfer details saved: {filename}")
         print("=" * 90)
-        
+
         channel.close()
         return transfer_data
-        
+
     except Exception as e:
         print("\n" + "=" * 90)
         print("❌ gRPC FABRIC TRANSFER FAILED")
         print("=" * 90)
         print(f"Error: {str(e)}")
         print("=" * 90)
-        
+
         return {
             "success": False,
             "error": str(e),
             "koreID": kore_id,
-            "endpoint": FABRIC_GRPC_ENDPOINT
+            "endpoint": FABRIC_GRPC_ENDPOINT,
         }
 
 
 def broadcast_to_ull(transfer_data):
     """Broadcast transfer completion to ULL"""
     print("\n📡 BROADCASTING TO ULL (Universal Ledger Layer)...")
-    
+
     broadcast_payload = {
         "event": "vault_transfer_completed",
-        "koreID": transfer_data.get('koreID'),
-        "fromVault": transfer_data.get('fromVault'),
-        "toVault": transfer_data.get('toVault'),
-        "amount": transfer_data.get('amount'),
-        "currency": transfer_data.get('currency'),
-        "network": transfer_data.get('network'),
-        "timestamp": transfer_data.get('timestamp'),
+        "koreID": transfer_data.get("koreID"),
+        "fromVault": transfer_data.get("fromVault"),
+        "toVault": transfer_data.get("toVault"),
+        "amount": transfer_data.get("amount"),
+        "currency": transfer_data.get("currency"),
+        "network": transfer_data.get("network"),
+        "timestamp": transfer_data.get("timestamp"),
         "broadcast_targets": [
             "ULL_SMART_CONTRACT",
             "BLOCKCHAIN_ANCHOR",
@@ -176,13 +176,17 @@ def broadcast_to_ull(transfer_data):
             "KoreBridge",
             "KoreOracle",
             "Fabric",
-            "S2SIBAN"
-        ]
+            "S2SIBAN",
+        ],
     }
-    
-    print(f"✅ Broadcast prepared for {len(broadcast_payload['broadcast_targets'])} systems")
-    print(f"📦 Broadcast ID: ULL-BROADCAST-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}")
-    
+
+    print(
+        f"✅ Broadcast prepared for {len(broadcast_payload['broadcast_targets'])} systems"
+    )
+    print(
+        f"📦 Broadcast ID: ULL-BROADCAST-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    )
+
     return broadcast_payload
 
 
@@ -196,23 +200,23 @@ def main():
     print(f"Amount: {TRANSFER_AMOUNT:,.2f} USDT")
     print(f"Network: {NETWORK} (Tron)")
     print(f"Method: gRPC Fabric (server-side execution)")
-    
+
     transfer_result = execute_vault_transfer_grpc()
-    
-    if transfer_result.get('success'):
+
+    if transfer_result.get("success"):
         broadcast_data = broadcast_to_ull(transfer_result)
-        
+
         print("\n🎉 6.8T USDT VAULT-TO-VAULT TRANSFER COMPLETED!")
         print("✅ Funds transferred from INFINITY_MASTER_VAULT to kcsa_vault")
         print("✅ Broadcast to ULL completed")
         print(f"📁 Documentation saved")
         print(f"🆔 KoreID: {transfer_result['koreID']}")
-        
+
         return True
     else:
         print("\n⚠️ TRANSFER FAILED - See error details above")
         print(f"Error: {transfer_result.get('error')}")
-        
+
         return False
 
 

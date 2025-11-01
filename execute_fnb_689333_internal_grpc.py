@@ -9,24 +9,25 @@ import sys
 import os
 
 # Add proto path
-sys.path.insert(0, 'Fabric.Data/Protos')
+sys.path.insert(0, "Fabric.Data/Protos")
 
 import payments_pb2
 import payments_pb2_grpc
 
+
 def execute_fnb_payment():
     """Execute FNB payment via internal Fabric gRPC"""
-    
+
     print("=" * 80)
     print("FNB R689,333 ZAR PAYMENT EXECUTION - PRODUCTION MODE")
     print("Internal Fabric gRPC Service (Server-side Execution)")
     print("=" * 80)
     print()
-    
+
     # Payment details
     TRANSFER_ID = "FNB-ZAR-20251028011338-AFFB4989"
     KORE_ID = "10280113/e701e693-858f-49e6-a0b3-009a51fa5ba2"
-    
+
     print("📋 PAYMENT DETAILS:")
     print(f"   Transfer ID: {TRANSFER_ID}")
     print(f"   KoreID: {KORE_ID}")
@@ -35,11 +36,11 @@ def execute_fnb_payment():
     print(f"   To: FNB Commercial Account 62176919896")
     print(f"   Bank: First National Bank (FIRNZAJJ)")
     print()
-    
+
     # Create gRPC channel (insecure for internal cluster communication)
-    channel = grpc.insecure_channel('localhost:50051')
+    channel = grpc.insecure_channel("localhost:50051")
     stub = payments_pb2_grpc.PaymentsStub(channel)
-    
+
     # Build request
     request = payments_pb2.ExecuteTreasuryTransferRequest(
         from_vault_id="INVESTEC-NOSTRO-MARJORIE-20B",
@@ -58,18 +59,18 @@ def execute_fnb_payment():
         signers=["bryan-maiden", "general-benjii", "settlement.executor@korenet.vip"],
         approved_execution=True,
         dry_run=False,
-        transfer_type="nostro-transfer"
+        transfer_type="nostro-transfer",
     )
-    
+
     print("🚀 EXECUTING PRODUCTION TRANSFER...")
     print("⚠️  WARNING: This is a REAL production transfer")
     print("⚠️  R689,333.00 ZAR will be transferred from Investec to FNB")
     print()
-    
+
     try:
         # Execute transfer
         response = stub.ExecuteTreasuryTransfer(request, timeout=120)
-        
+
         print("=" * 80)
         print("✅ PAYMENT EXECUTION SUCCESSFUL")
         print("=" * 80)
@@ -81,21 +82,24 @@ def execute_fnb_payment():
         print(f"Created At: {response.created_at}")
         print(f"Completed At: {response.completed_at}")
         print()
-        
+
         if response.mt103_base64:
-            print(f"✅ MT103 PDF generated (base64 length: {len(response.mt103_base64)})")
-            
+            print(
+                f"✅ MT103 PDF generated (base64 length: {len(response.mt103_base64)})"
+            )
+
             # Save MT103 PDF
             import base64
+
             pdf_data = base64.b64decode(response.mt103_base64)
             pdf_filename = f"fnb_689333_mt103_{response.transfer_id}.pdf"
             with open(pdf_filename, "wb") as f:
                 f.write(pdf_data)
             print(f"💾 MT103 PDF saved: {pdf_filename}")
-        
+
         print()
         return True
-        
+
     except grpc.RpcError as e:
         print("=" * 80)
         print("❌ PAYMENT EXECUTION FAILED")
@@ -105,9 +109,10 @@ def execute_fnb_payment():
         print(f"Details: {e.details()}")
         print()
         return False
-    
+
     finally:
         channel.close()
+
 
 if __name__ == "__main__":
     success = execute_fnb_payment()

@@ -61,45 +61,47 @@ transfer_payload = {
     "superadminOverride": True,
     "autoApproval": True,
     "generateMT103": True,
-    "generatePDF": True
+    "generatePDF": True,
 }
 
 # Canonicalize ONCE and use for both signing and sending
-canonical_json = json.dumps(transfer_payload, separators=(',', ':'), ensure_ascii=False)
+canonical_json = json.dumps(transfer_payload, separators=(",", ":"), ensure_ascii=False)
 
 print(f"\n🔐 Standard LICK Authentication (Corrected):")
 print(f"  Canonical JSON length: {len(canonical_json)} bytes")
 print(f"  First 100 chars: {canonical_json[:100]}")
-print(f"  Amount in JSON: {transfer_payload['amount']} (type: {type(transfer_payload['amount']).__name__})")
+print(
+    f"  Amount in JSON: {transfer_payload['amount']} (type: {type(transfer_payload['amount']).__name__})"
+)
 
 endpoints = [
     "/transfer/vault-to-vault",
     "/transfer/nostro-transfer",
-    "/transfer/execute"
+    "/transfer/execute",
 ]
 
 success = False
 for endpoint in endpoints:
     # CRITICAL: Fresh timestamp per request (avoid 120s skew)
     timestamp = str(int(time.time()))
-    
+
     # Canonical string: canonical_json + "\n" + timestamp
     canonical_string = canonical_json + "\n" + timestamp
-    
+
     # Key: UTF-8 encode the LICK key string (NOT base64 decode)
-    key_bytes = LICK_HMAC_KEY.encode('utf-8')
-    
+    key_bytes = LICK_HMAC_KEY.encode("utf-8")
+
     # Signature: HMAC-SHA256, output as lowercase hex
-    signature = hmac.new(
-        key_bytes,
-        canonical_string.encode('utf-8'),
-        hashlib.sha256
-    ).hexdigest().lower()
-    
+    signature = (
+        hmac.new(key_bytes, canonical_string.encode("utf-8"), hashlib.sha256)
+        .hexdigest()
+        .lower()
+    )
+
     print(f"\n📡 Trying: {endpoint}")
     print(f"  Timestamp: {timestamp} (Unix seconds)")
     print(f"  Signature: {signature[:32]}...")
-    
+
     # Headers - NO x-lick-signer (let it default to bryan-maiden)
     headers = {
         "Authorization": f"Bearer {KORENET_PROD_TOKEN}",
@@ -107,9 +109,9 @@ for endpoint in endpoints:
         "x-lick-ts": timestamp,
         "x-lick-sig": signature,
         "X-KoreNet-Client": "escrow-settlement/v2.0",
-        "X-Transaction-ID": transaction_ref
+        "X-Transaction-ID": transaction_ref,
     }
-    
+
     try:
         # Send the EXACT canonical_json we signed
         response = requests.post(
@@ -117,32 +119,36 @@ for endpoint in endpoints:
             data=canonical_json,
             headers=headers,
             timeout=120,
-            verify=True
+            verify=True,
         )
-        
+
         print(f"  Status: {response.status_code}")
-        
+
         if response.status_code in [200, 201, 202]:
             print(f"\n✅ SUCCESS via {endpoint}")
             result = response.json()
             print(json.dumps(result, indent=2))
-            
+
             output_file = f"absa_hireonevet_2b_success_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-            with open(output_file, 'w') as f:
-                json.dump({
-                    "success": True,
-                    "endpoint": endpoint,
-                    "kore_id": kore_id,
-                    "uetr": uetr,
-                    "response": result
-                }, f, indent=2)
+            with open(output_file, "w") as f:
+                json.dump(
+                    {
+                        "success": True,
+                        "endpoint": endpoint,
+                        "kore_id": kore_id,
+                        "uetr": uetr,
+                        "response": result,
+                    },
+                    f,
+                    indent=2,
+                )
             print(f"📄 Saved: {output_file}")
-            
+
             success = True
             break
         else:
             print(f"  Response: {response.text[:200]}")
-            
+
     except Exception as e:
         print(f"  Error: {str(e)[:200]}")
 

@@ -41,11 +41,7 @@ ESCROW_REQUEST = {
         "routingNumber": "111000614",
         "bankName": "Chase Bank",
         "swiftCode": "CHASUS33",
-        "contact": {
-            "name": "Bob",
-            "email": "Beringer",
-            "phone": "+12404756858"
-        }
+        "contact": {"name": "Bob", "email": "Beringer", "phone": "+12404756858"},
     },
     "escrowContract": {
         "platform": "KoreNet Escrow Framework",
@@ -54,19 +50,19 @@ ESCROW_REQUEST = {
         "currencyHandling": "fiat-rail (USD) with on-chain USD stablecoin mirror / proof-of-funds",
         "settlementPolicy": {
             "requestedSettlement": "T+0",
-            "finality": "subject to beneficiary bank credit and treasury confirmation"
+            "finality": "subject to beneficiary bank credit and treasury confirmation",
         },
         "multisig": {
             "requiredSigners": 2,
-            "signerRoles": ["Treasury_Signer", "Legal_Signer"]
+            "signerRoles": ["Treasury_Signer", "Legal_Signer"],
         },
         "releaseConditions": [
             "bank_credit_confirmation_received",
             "treasury_release_approved",
-            "client_portal_visibility_flag_set"
+            "client_portal_visibility_flag_set",
         ],
         "disputeWindowHours": 24,
-        "auditTrailEnabled": True
+        "auditTrailEnabled": True,
     },
     "preExecutionChecks": {
         "kycDocId": "KYC-HIRE-ONE-VET-20251030",
@@ -75,18 +71,18 @@ ESCROW_REQUEST = {
         "treasuryBalanceProofId": "TREASURY-BALANCE-2B-USD-20251030",
         "boardApprovalDocId": "BOARD-APPROVAL-2B-ESCROW-20251030",
         "correspondentBankConfirmed": True,
-        "swiftUetrEnabled": True
+        "swiftUetrEnabled": True,
     },
     "requestorEmail": "bryan@korenet.cloud",
     "environment": "production",
-    "priority": "Critical"
+    "priority": "Critical",
 }
 
 
 def generate_superadmin_jwt(jwt_secret: str) -> str:
     """Generate superadmin JWT token with enhanced permissions"""
     import jwt as pyjwt
-    
+
     payload = {
         "sub": "superadmin@korenet.cloud",
         "email": "superadmin@korenet.cloud",
@@ -108,34 +104,36 @@ def generate_superadmin_jwt(jwt_secret: str) -> str:
             "escrow:manage",
             "escrow:create",
             "escrow:release",
-            "swift:dispatch"
+            "swift:dispatch",
         ],
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
         "iat": int(time.time()),
         "exp": int(time.time()) + (48 * 3600),
         "superadminOverride": True,
-        "bypassApproval": True
+        "bypassApproval": True,
     }
-    
-    token = pyjwt.encode(payload, jwt_secret, algorithm='HS256')
+
+    token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
     return token
 
 
-def generate_lick_signature(lick_secret_b64: str, body_json: str, timestamp: int) -> str:
+def generate_lick_signature(
+    lick_secret_b64: str, body_json: str, timestamp: int
+) -> str:
     """Generate LICK HMAC-SHA256 signature with base64 decoded secret"""
     lick_secret = base64.b64decode(lick_secret_b64)
-    
+
     message = f"{body_json}\n{timestamp}".encode()
-    
+
     signature = hmac.new(lick_secret, message, hashlib.sha256).digest()
-    
+
     return signature.hex()
 
 
 def execute_real_escrow_settlement() -> Dict[str, Any]:
     """Execute REAL escrow settlement via KoreNet API"""
-    
+
     print("=" * 80)
     print("REAL ESCROW SETTLEMENT EXECUTION - PRODUCTION")
     print("=" * 80)
@@ -145,20 +143,20 @@ def execute_real_escrow_settlement() -> Dict[str, Any]:
     print(f"Account: {ESCROW_REQUEST['beneficiary']['accountNumber']}")
     print(f"Routing: {ESCROW_REQUEST['beneficiary']['routingNumber']}")
     print("=" * 80)
-    
+
     print("\n[1/4] Generating superadmin JWT token...")
     jwt_token = generate_superadmin_jwt(JWT_SECRET)
     print(f"✓ JWT Token: {jwt_token[:50]}...")
-    
+
     print("\n[2/4] Preparing escrow settlement request...")
-    body_json = json.dumps(ESCROW_REQUEST, separators=(',', ':'))
-    
+    body_json = json.dumps(ESCROW_REQUEST, separators=(",", ":"))
+
     print("\n[3/4] Generating LICK HMAC-SHA256 signature...")
     timestamp = int(time.time())
     lick_signature = generate_lick_signature(LICK_SECRET_B64, body_json, timestamp)
     print(f"✓ Timestamp: {timestamp}")
     print(f"✓ LICK Signature: {lick_signature[:32]}...")
-    
+
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
@@ -167,35 +165,32 @@ def execute_real_escrow_settlement() -> Dict[str, Any]:
         "x-sentinel-trace": "ESCROW-SETTLEMENT-2B-USD-HIRE-ONE-VET-REAL",
         "x-krpt-route": "treasury-settlement",
         "Idempotency-Key": f"escrow-settlement-2b-usd-{timestamp}",
-        "audit_tags": "escrow,swift,dispatch,hire-one-vet,2b-usd,production,real"
+        "audit_tags": "escrow,swift,dispatch,hire-one-vet,2b-usd,production,real",
     }
-    
+
     api_url = f"{API_BASE_URL}/escrow/settlement/initiate"
-    
+
     print(f"\n[4/4] Calling KoreNet API: {api_url}")
     print("=" * 80)
-    
+
     try:
         import urllib3
+
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-        
+
         response = requests.post(
-            api_url,
-            data=body_json,
-            headers=headers,
-            timeout=60,
-            verify=False
+            api_url, data=body_json, headers=headers, timeout=60, verify=False
         )
-        
+
         print(f"\nAPI Response Status: {response.status_code}")
-        
+
         if response.status_code == 200:
             result = response.json()
             print("\n" + "=" * 80)
             print("✓ ESCROW SETTLEMENT SUCCESSFULLY INITIATED")
             print("=" * 80)
-            
-            if result.get('success'):
+
+            if result.get("success"):
                 print(f"\nEscrow ID: {result.get('escrowAddress', 'N/A')}")
                 print(f"UETR: {result.get('uetr', 'N/A')}")
                 print(f"KoreID: {result.get('bankInstructionReference', 'N/A')}")
@@ -203,7 +198,7 @@ def execute_real_escrow_settlement() -> Dict[str, Any]:
                 print(f"Contract Hash: {result.get('escrowContractHash', 'N/A')}")
                 print(f"Status: {result.get('finalStatus', 'N/A')}")
                 print(f"Client Portal Ref: {result.get('clientPortalRef', 'N/A')}")
-                
+
                 print("\n" + "=" * 80)
                 print("REAL FUNDS MOVEMENT INITIATED")
                 print("=" * 80)
@@ -212,41 +207,45 @@ def execute_real_escrow_settlement() -> Dict[str, Any]:
                 print("✓ Bank payment instruction sent to Chase Bank")
                 print("✓ UETR tracking activated for bank confirmation")
                 print("\nNext Steps:")
-                print("1. Monitor UETR for bank credit confirmation (120-minute timeout)")
+                print(
+                    "1. Monitor UETR for bank credit confirmation (120-minute timeout)"
+                )
                 print("2. Execute multisig release after bank confirmation")
                 print("3. Update client portal with visible/spendable flags")
                 print("4. Generate comprehensive KIP Report Pack PDF")
-                
+
                 output_file = f"/tmp/real_escrow_settlement_result_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
-                with open(output_file, 'w') as f:
+                with open(output_file, "w") as f:
                     json.dump(result, f, indent=2)
                 print(f"\n✓ Result saved to: {output_file}")
-                
+
                 return {
                     "success": True,
                     "status_code": 200,
                     "result": result,
-                    "output_file": output_file
+                    "output_file": output_file,
                 }
             else:
-                print(f"\n✗ Escrow settlement failed: {result.get('errorMessage', 'Unknown error')}")
+                print(
+                    f"\n✗ Escrow settlement failed: {result.get('errorMessage', 'Unknown error')}"
+                )
                 return {
                     "success": False,
                     "status_code": 200,
-                    "error": result.get('errorMessage', 'Unknown error'),
-                    "result": result
+                    "error": result.get("errorMessage", "Unknown error"),
+                    "result": result,
                 }
         else:
             print(f"\n✗ API Request Failed")
             print(f"Status Code: {response.status_code}")
             print(f"Response: {response.text}")
-            
+
             return {
                 "success": False,
                 "status_code": response.status_code,
-                "error": response.text
+                "error": response.text,
             }
-            
+
     except requests.exceptions.ConnectionError as e:
         print(f"\n✗ Connection Error: Cannot reach KoreNet API")
         print(f"Error: {e}")
@@ -255,32 +254,23 @@ def execute_real_escrow_settlement() -> Dict[str, Any]:
         print("- Ingress controller not accessible")
         print("- DNS resolution failure")
         print("- Network connectivity issues")
-        print("\nWait for user confirmation that infrastructure is live before retrying.")
-        
-        return {
-            "success": False,
-            "error": "CONNECTION_ERROR",
-            "details": str(e)
-        }
+        print(
+            "\nWait for user confirmation that infrastructure is live before retrying."
+        )
+
+        return {"success": False, "error": "CONNECTION_ERROR", "details": str(e)}
     except requests.exceptions.Timeout as e:
         print(f"\n✗ Timeout Error: API request timed out")
         print(f"Error: {e}")
-        
-        return {
-            "success": False,
-            "error": "TIMEOUT_ERROR",
-            "details": str(e)
-        }
+
+        return {"success": False, "error": "TIMEOUT_ERROR", "details": str(e)}
     except Exception as e:
         print(f"\n✗ Unexpected Error: {e}")
         import traceback
+
         traceback.print_exc()
-        
-        return {
-            "success": False,
-            "error": "UNEXPECTED_ERROR",
-            "details": str(e)
-        }
+
+        return {"success": False, "error": "UNEXPECTED_ERROR", "details": str(e)}
 
 
 def main():
@@ -291,7 +281,7 @@ def main():
     print("Amount: $2,000,000,000.00 USD")
     print("Beneficiary: Hire One Vet (Chase Bank)")
     print("=" * 80)
-    
+
     if not JWT_SECRET or not LICK_SECRET_B64:
         print("\n✗ ERROR: Missing required secrets")
         print("Please set environment variables:")
@@ -299,10 +289,10 @@ def main():
         print("  - KORE_LICK_HMAC_KEY")
         print("\nSecrets are stored in Azure Key Vault: koreconfigsa")
         return 1
-    
+
     result = execute_real_escrow_settlement()
-    
-    if result['success']:
+
+    if result["success"]:
         print("\n" + "=" * 80)
         print("SUCCESS: Real escrow settlement initiated")
         print("=" * 80)

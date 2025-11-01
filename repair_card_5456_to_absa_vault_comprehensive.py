@@ -53,10 +53,11 @@ VAULT_ASSETS = {
     "ZAR": 2000000000000.0,  # 2 Trillion ZAR
     "EUR": 2000000000000.0,  # 2 Trillion EUR
     "BTC": 2500.0,
-    "USDT": 10000000.0
+    "USDT": 10000000.0,
 }
 
 CARD_LOAD_AMOUNT = 5000000.0  # 5M ZAR
+
 
 class Card5456ABSARepair:
     def __init__(self):
@@ -67,27 +68,29 @@ class Card5456ABSARepair:
         self.new_pairing_id = None
         self.card_load_transaction_id = None
         self.blockchain_anchor_hash = None
-        
+
     def log_operation(self, operation: str, status: str, details: dict = None):
         """Log operation to console and internal log"""
         entry = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "operation": operation,
             "status": status,
-            "details": details or {}
+            "details": details or {},
         }
         self.operations_log.append(entry)
-        
-        status_icon = "✅" if status == "SUCCESS" else "❌" if status == "FAILED" else "🔄"
+
+        status_icon = (
+            "✅" if status == "SUCCESS" else "❌" if status == "FAILED" else "🔄"
+        )
         print(f"   {status_icon} {operation}: {status}")
         if details:
             print(f"      {json.dumps(details, indent=6)}")
-    
+
     def get_jwt_token(self):
         """Get JWT token - use existing bearer token if available"""
         if JWT_BEARER:
             return JWT_BEARER
-        
+
         now = datetime.now(timezone.utc)
         payload = {
             "iss": JWT_ISSUER,
@@ -107,10 +110,10 @@ class Card5456ABSARepair:
             "wise_integration": True,
             "card_admin": True,
             "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "bryan@korenet.cloud",
-            "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud"
+            "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
         }
         return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
-    
+
     def dissolve_capitec_pairings(self):
         """Dissolve all existing Capitec pairings for card 5456"""
         print(f"\n🔓 DISSOLVING CAPITEC PAIRINGS")
@@ -118,13 +121,13 @@ class Card5456ABSARepair:
         print(f"   Card: ****{CARD_LAST_4}")
         print(f"   Old Vault: {OLD_VAULT_ID}")
         print(f"   Old Accounts: {OLD_ACCOUNT_1}, {OLD_ACCOUNT_2}")
-        
+
         jwt_token = self.get_jwt_token()
         headers = {
             "Authorization": f"Bearer {jwt_token}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
         }
-        
+
         for account in [OLD_ACCOUNT_1, OLD_ACCOUNT_2]:
             try:
                 payload = {
@@ -132,89 +135,88 @@ class Card5456ABSARepair:
                     "accountNumber": account,
                     "bankName": "Capitec Bank Limited",
                     "reason": "Re-pairing to ABSA vault",
-                    "authorizedBy": ["BW Maiden", "General Benjii"]
+                    "authorizedBy": ["BW Maiden", "General Benjii"],
                 }
-                
+
                 response = requests.post(
                     f"{API_BASE_URL}/api/BankRegistration/dissolve-pairing",
                     json=payload,
                     headers=headers,
                     timeout=30,
-                    verify=False
+                    verify=False,
                 )
-                
+
                 if response.status_code in [200, 204]:
                     self.log_operation(
                         f"DISSOLVE_PAIRING_{account}",
                         "SUCCESS",
-                        {"vault_id": OLD_VAULT_ID, "account": account}
+                        {"vault_id": OLD_VAULT_ID, "account": account},
                     )
                 else:
                     self.log_operation(
                         f"DISSOLVE_PAIRING_{account}",
                         "WARNING",
-                        {"status_code": response.status_code, "response": response.text}
+                        {
+                            "status_code": response.status_code,
+                            "response": response.text,
+                        },
                     )
             except Exception as e:
                 self.log_operation(
-                    f"DISSOLVE_PAIRING_{account}",
-                    "ERROR",
-                    {"error": str(e)}
+                    f"DISSOLVE_PAIRING_{account}", "ERROR", {"error": str(e)}
                 )
-        
+
         try:
             payload = {
                 "cardNumber": CARD_NUMBER,
                 "vaultId": OLD_VAULT_ID,
                 "reason": "Re-pairing to ABSA vault",
-                "authorizedBy": ["BW Maiden", "General Benjii"]
+                "authorizedBy": ["BW Maiden", "General Benjii"],
             }
-            
+
             response = requests.post(
                 f"{API_BASE_URL}/api/Card/dissolve-card-vault-link",
                 json=payload,
                 headers=headers,
                 timeout=30,
-                verify=False
+                verify=False,
             )
-            
+
             if response.status_code in [200, 204]:
                 self.log_operation(
                     "DISSOLVE_CARD_VAULT_LINK",
                     "SUCCESS",
-                    {"card": f"****{CARD_LAST_4}", "old_vault": OLD_VAULT_ID}
+                    {"card": f"****{CARD_LAST_4}", "old_vault": OLD_VAULT_ID},
                 )
             else:
                 self.log_operation(
                     "DISSOLVE_CARD_VAULT_LINK",
                     "WARNING",
-                    {"status_code": response.status_code, "response": response.text}
+                    {"status_code": response.status_code, "response": response.text},
                 )
         except Exception as e:
-            self.log_operation(
-                "DISSOLVE_CARD_VAULT_LINK",
-                "ERROR",
-                {"error": str(e)}
-            )
-        
+            self.log_operation("DISSOLVE_CARD_VAULT_LINK", "ERROR", {"error": str(e)})
+
         print(f"✅ Capitec pairings dissolved")
         return True
-    
+
     def create_absa_sovereign_vault(self):
         """Create or verify ABSA sovereign vault"""
         print(f"\n🏦 CREATING ABSA SOVEREIGN VAULT")
         print("=" * 60)
-        
+
         jwt_token = self.get_jwt_token()
         headers = {
             "Authorization": f"Bearer {jwt_token}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
         }
-        
+
         timestamp = datetime.now()
         self.absa_vault_id = f"ABSA-SOVEREIGN-{timestamp.strftime('%Y%m%d%H%M%S')}"
-        self.absa_vault_kore_id = f"{timestamp.strftime('%d%m%y')}01/{timestamp.strftime('%Y%m%d%H%M%S')}"
-        
+        self.absa_vault_kore_id = (
+            f"{timestamp.strftime('%d%m%y')}01/{timestamp.strftime('%Y%m%d%H%M%S')}"
+        )
+
         payload = {
             "vaultId": self.absa_vault_id,
             "koreId": self.absa_vault_kore_id,
@@ -237,21 +239,21 @@ class Card5456ABSARepair:
                 "ledgerSync": True,
                 "stpLedgerSync": True,
                 "sovereignAccount": True,
-                "corporateAccount": True
+                "corporateAccount": True,
             },
             "status": "ACTIVE",
-            "perpetual": True
+            "perpetual": True,
         }
-        
+
         try:
             response = requests.post(
                 f"{API_BASE_URL}/api/Vault/create-sovereign-vault",
                 json=payload,
                 headers=headers,
                 timeout=30,
-                verify=False
+                verify=False,
             )
-            
+
             if response.status_code in [200, 201]:
                 result = response.json()
                 self.log_operation(
@@ -261,43 +263,39 @@ class Card5456ABSARepair:
                         "vault_id": self.absa_vault_id,
                         "kore_id": self.absa_vault_kore_id,
                         "owner": ABSA_VAULT_OWNER,
-                        "assets": VAULT_ASSETS
-                    }
+                        "assets": VAULT_ASSETS,
+                    },
                 )
                 return True
             elif response.status_code == 409:
                 self.log_operation(
                     "CREATE_ABSA_VAULT",
                     "INFO",
-                    {"message": "Vault already exists, continuing..."}
+                    {"message": "Vault already exists, continuing..."},
                 )
                 return True
             else:
                 self.log_operation(
                     "CREATE_ABSA_VAULT",
                     "FAILED",
-                    {"status_code": response.status_code, "response": response.text}
+                    {"status_code": response.status_code, "response": response.text},
                 )
                 return False
         except Exception as e:
-            self.log_operation(
-                "CREATE_ABSA_VAULT",
-                "ERROR",
-                {"error": str(e)}
-            )
+            self.log_operation("CREATE_ABSA_VAULT", "ERROR", {"error": str(e)})
             return False
-    
+
     def pair_card_with_absa_vault(self):
         """Pair card 5456 with ABSA vault as primary funding source"""
         print(f"\n🔗 PAIRING CARD WITH ABSA VAULT")
         print("=" * 60)
-        
+
         jwt_token = self.get_jwt_token()
         headers = {
             "Authorization": f"Bearer {jwt_token}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
         }
-        
+
         payload = {
             "cardNumber": CARD_NUMBER,
             "cardNetwork": CARD_NETWORK,
@@ -306,27 +304,27 @@ class Card5456ABSARepair:
             "primaryFundingSource": True,
             "autoTopup": True,
             "autoTopupThreshold": 100000.0,  # 100K ZAR
-            "autoTopupAmount": 500000.0,     # 500K ZAR
+            "autoTopupAmount": 500000.0,  # 500K ZAR
             "cardLimits": {
                 "dailyLimit": None,  # No limit
                 "monthlyLimit": None,  # No limit
-                "transactionLimit": None  # No limit
+                "transactionLimit": None,  # No limit
             },
             "threeDSecure": True,
             "ledgerSync": True,
             "balanceSync": True,
-            "authorizedSigners": ["BW Maiden", "General Benjii"]
+            "authorizedSigners": ["BW Maiden", "General Benjii"],
         }
-        
+
         try:
             response = requests.post(
                 f"{API_BASE_URL}/api/Card/pair-card-vault",
                 json=payload,
                 headers=headers,
                 timeout=30,
-                verify=False
+                verify=False,
             )
-            
+
             if response.status_code in [200, 201]:
                 result = response.json()
                 self.new_pairing_id = result.get("pairingId", f"PAIR-{self.session_id}")
@@ -338,37 +336,33 @@ class Card5456ABSARepair:
                         "card": f"****{CARD_LAST_4}",
                         "vault": self.absa_vault_id,
                         "auto_topup": True,
-                        "no_limits": True
-                    }
+                        "no_limits": True,
+                    },
                 )
                 return True
             else:
                 self.log_operation(
                     "PAIR_CARD_VAULT",
                     "FAILED",
-                    {"status_code": response.status_code, "response": response.text}
+                    {"status_code": response.status_code, "response": response.text},
                 )
                 return False
         except Exception as e:
-            self.log_operation(
-                "PAIR_CARD_VAULT",
-                "ERROR",
-                {"error": str(e)}
-            )
+            self.log_operation("PAIR_CARD_VAULT", "ERROR", {"error": str(e)})
             return False
-    
+
     def load_card_with_settlement(self):
         """Load 5M ZAR to card with complete settlement workflow"""
         print(f"\n💳 LOADING CARD WITH SETTLEMENT WORKFLOW")
         print("=" * 60)
         print(f"   Amount: {CARD_LOAD_AMOUNT:,.2f} ZAR")
-        
+
         jwt_token = self.get_jwt_token()
         headers = {
             "Authorization": f"Bearer {jwt_token}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
         }
-        
+
         payload = {
             "cardNumber": CARD_NUMBER,
             "amount": CARD_LOAD_AMOUNT,
@@ -379,29 +373,31 @@ class Card5456ABSARepair:
                 "settlementType": "T0",  # Immediate settlement
                 "settlementCurrency": "ZAR",
                 "clearingHouse": "SARB",
-                "settlementAccount": ABSA_ACCOUNT
+                "settlementAccount": ABSA_ACCOUNT,
             },
             "compliance": {
                 "amlCheck": True,
                 "sanctionsCheck": True,
-                "kycVerified": True
+                "kycVerified": True,
             },
             "authorizedSigners": ["BW Maiden", "General Benjii"],
-            "reason": "Initial card funding from ABSA vault"
+            "reason": "Initial card funding from ABSA vault",
         }
-        
+
         try:
             response = requests.post(
                 f"{API_BASE_URL}/api/Card/load-card",
                 json=payload,
                 headers=headers,
                 timeout=60,
-                verify=False
+                verify=False,
             )
-            
+
             if response.status_code in [200, 201]:
                 result = response.json()
-                self.card_load_transaction_id = result.get("transactionId", f"TXN-{self.session_id}")
+                self.card_load_transaction_id = result.get(
+                    "transactionId", f"TXN-{self.session_id}"
+                )
                 self.log_operation(
                     "LOAD_CARD",
                     "SUCCESS",
@@ -410,36 +406,32 @@ class Card5456ABSARepair:
                         "amount": CARD_LOAD_AMOUNT,
                         "currency": "ZAR",
                         "settlement": "T0",
-                        "card": f"****{CARD_LAST_4}"
-                    }
+                        "card": f"****{CARD_LAST_4}",
+                    },
                 )
                 return True
             else:
                 self.log_operation(
                     "LOAD_CARD",
                     "FAILED",
-                    {"status_code": response.status_code, "response": response.text}
+                    {"status_code": response.status_code, "response": response.text},
                 )
                 return False
         except Exception as e:
-            self.log_operation(
-                "LOAD_CARD",
-                "ERROR",
-                {"error": str(e)}
-            )
+            self.log_operation("LOAD_CARD", "ERROR", {"error": str(e)})
             return False
-    
+
     def register_pan_with_issuer(self):
         """Register PAN with Visa issuer"""
         print(f"\n📝 REGISTERING PAN WITH VISA ISSUER")
         print("=" * 60)
-        
+
         jwt_token = self.get_jwt_token()
         headers = {
             "Authorization": f"Bearer {jwt_token}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
         }
-        
+
         payload = {
             "cardNumber": CARD_NUMBER,
             "cardNetwork": CARD_NETWORK,
@@ -449,27 +441,27 @@ class Card5456ABSARepair:
                 "vaultId": self.absa_vault_id,
                 "bankName": ABSA_BANK_NAME,
                 "accountNumber": ABSA_ACCOUNT,
-                "swiftCode": ABSA_SWIFT
+                "swiftCode": ABSA_SWIFT,
             },
             "cardFeatures": {
                 "threeDSecure": True,
                 "contactless": True,
                 "onlineTransactions": True,
                 "internationalTransactions": True,
-                "atmWithdrawals": True
+                "atmWithdrawals": True,
             },
-            "authorizedSigners": ["BW Maiden", "General Benjii"]
+            "authorizedSigners": ["BW Maiden", "General Benjii"],
         }
-        
+
         try:
             response = requests.post(
                 f"{API_BASE_URL}/api/Card/register-pan-issuer",
                 json=payload,
                 headers=headers,
                 timeout=30,
-                verify=False
+                verify=False,
             )
-            
+
             if response.status_code in [200, 201]:
                 result = response.json()
                 self.log_operation(
@@ -478,60 +470,60 @@ class Card5456ABSARepair:
                     {
                         "card": f"****{CARD_LAST_4}",
                         "network": CARD_NETWORK,
-                        "funding_source": self.absa_vault_id
-                    }
+                        "funding_source": self.absa_vault_id,
+                    },
                 )
                 return True
             else:
                 self.log_operation(
                     "REGISTER_PAN",
                     "WARNING",
-                    {"status_code": response.status_code, "response": response.text}
+                    {"status_code": response.status_code, "response": response.text},
                 )
                 return True  # Continue even if registration fails
         except Exception as e:
-            self.log_operation(
-                "REGISTER_PAN",
-                "WARNING",
-                {"error": str(e)}
-            )
+            self.log_operation("REGISTER_PAN", "WARNING", {"error": str(e)})
             return True  # Continue even if registration fails
-    
+
     def sync_and_broadcast(self):
         """Sync with master vault and broadcast to all systems"""
         print(f"\n📡 SYNC AND BROADCAST")
         print("=" * 60)
-        
+
         jwt_token = self.get_jwt_token()
         headers = {
             "Authorization": f"Bearer {jwt_token}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
         }
-        
+
         try:
             payload = {
                 "vaultId": self.absa_vault_id,
                 "masterVaultId": "INFINITY_MASTER_VAULT",
                 "syncType": "FULL_SYNC",
                 "includeCardPairings": True,
-                "authorizedSigners": ["BW Maiden", "General Benjii"]
+                "authorizedSigners": ["BW Maiden", "General Benjii"],
             }
-            
+
             response = requests.post(
                 f"{API_BASE_URL}/api/Vault/sync-master-vault",
                 json=payload,
                 headers=headers,
                 timeout=30,
-                verify=False
+                verify=False,
             )
-            
+
             if response.status_code == 200:
-                self.log_operation("SYNC_MASTER_VAULT", "SUCCESS", {"vault": self.absa_vault_id})
+                self.log_operation(
+                    "SYNC_MASTER_VAULT", "SUCCESS", {"vault": self.absa_vault_id}
+                )
             else:
-                self.log_operation("SYNC_MASTER_VAULT", "WARNING", {"status": response.status_code})
+                self.log_operation(
+                    "SYNC_MASTER_VAULT", "WARNING", {"status": response.status_code}
+                )
         except Exception as e:
             self.log_operation("SYNC_MASTER_VAULT", "WARNING", {"error": str(e)})
-        
+
         broadcast_systems = [
             "ULL",
             "KoreNetwork",
@@ -542,9 +534,9 @@ class Card5456ABSARepair:
             "KoreChain",
             "KoreBridge",
             "KoreOracle",
-            "KoreNow"
+            "KoreNow",
         ]
-        
+
         for system in broadcast_systems:
             try:
                 payload = {
@@ -553,37 +545,41 @@ class Card5456ABSARepair:
                     "pairingId": self.new_pairing_id,
                     "transactionId": self.card_load_transaction_id,
                     "targetSystem": system,
-                    "broadcastType": "CARD_VAULT_PAIRING_UPDATE"
+                    "broadcastType": "CARD_VAULT_PAIRING_UPDATE",
                 }
-                
+
                 response = requests.post(
                     f"{API_BASE_URL}/api/Vault/broadcast",
                     json=payload,
                     headers=headers,
                     timeout=30,
-                    verify=False
+                    verify=False,
                 )
-                
+
                 if response.status_code == 200:
                     self.log_operation(f"BROADCAST_{system}", "SUCCESS", {})
                 else:
-                    self.log_operation(f"BROADCAST_{system}", "WARNING", {"status": response.status_code})
+                    self.log_operation(
+                        f"BROADCAST_{system}",
+                        "WARNING",
+                        {"status": response.status_code},
+                    )
             except Exception as e:
                 self.log_operation(f"BROADCAST_{system}", "WARNING", {"error": str(e)})
-        
+
         return True
-    
+
     def anchor_to_blockchain(self):
         """Anchor transaction to blockchain"""
         print(f"\n⛓️  BLOCKCHAIN ANCHORING")
         print("=" * 60)
-        
+
         jwt_token = self.get_jwt_token()
         headers = {
             "Authorization": f"Bearer {jwt_token}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
         }
-        
+
         anchor_data = {
             "operation": "CARD_VAULT_PAIRING",
             "card": f"****{CARD_LAST_4}",
@@ -594,29 +590,29 @@ class Card5456ABSARepair:
             "load_amount": CARD_LOAD_AMOUNT,
             "currency": "ZAR",
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "authorized_by": ["BW Maiden", "General Benjii"]
+            "authorized_by": ["BW Maiden", "General Benjii"],
         }
-        
+
         anchor_json = json.dumps(anchor_data, sort_keys=True)
         self.blockchain_anchor_hash = hashlib.sha256(anchor_json.encode()).hexdigest()
-        
+
         payload = {
             "dataHash": self.blockchain_anchor_hash,
             "dataType": "CARD_VAULT_PAIRING",
             "metadata": anchor_data,
             "blockchain": "KoreChain",
-            "authorizedSigners": ["BW Maiden", "General Benjii"]
+            "authorizedSigners": ["BW Maiden", "General Benjii"],
         }
-        
+
         try:
             response = requests.post(
                 f"{API_BASE_URL}/api/Blockchain/anchor",
                 json=payload,
                 headers=headers,
                 timeout=30,
-                verify=False
+                verify=False,
             )
-            
+
             if response.status_code in [200, 201]:
                 result = response.json()
                 self.log_operation(
@@ -625,29 +621,25 @@ class Card5456ABSARepair:
                     {
                         "hash": self.blockchain_anchor_hash,
                         "blockchain": "KoreChain",
-                        "block_number": result.get("blockNumber", "pending")
-                    }
+                        "block_number": result.get("blockNumber", "pending"),
+                    },
                 )
                 return True
             else:
                 self.log_operation(
                     "BLOCKCHAIN_ANCHOR",
                     "WARNING",
-                    {"status_code": response.status_code, "response": response.text}
+                    {"status_code": response.status_code, "response": response.text},
                 )
                 return True  # Continue even if anchoring fails
         except Exception as e:
-            self.log_operation(
-                "BLOCKCHAIN_ANCHOR",
-                "WARNING",
-                {"error": str(e)}
-            )
+            self.log_operation("BLOCKCHAIN_ANCHOR", "WARNING", {"error": str(e)})
             return True  # Continue even if anchoring fails
-    
+
     def save_report(self):
         """Save comprehensive operations report"""
         report_filename = f"card_5456_absa_repair_report_{self.session_id}.json"
-        
+
         report = {
             "repair_summary": {
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -669,22 +661,22 @@ class Card5456ABSARepair:
                     "no_limits": True,
                     "3d_secure": True,
                     "ledger_sync": True,
-                    "balance_sync": True
+                    "balance_sync": True,
                 },
-                "repair_completed": True
+                "repair_completed": True,
             },
-            "operations_log": self.operations_log
+            "operations_log": self.operations_log,
         }
-        
+
         try:
-            with open(report_filename, 'w') as f:
+            with open(report_filename, "w") as f:
                 json.dump(report, f, indent=2, default=str)
             print(f"\n📄 Report saved: {report_filename}")
             return report_filename
         except Exception as e:
             print(f"\n⚠️ Could not save report: {e}")
             return None
-    
+
     def execute_repair(self):
         """Execute complete repair workflow"""
         print("🔧 CARD 5456 ABSA VAULT REPAIR")
@@ -694,28 +686,28 @@ class Card5456ABSARepair:
         print(f"New Vault: ABSA Sovereign - {ABSA_VAULT_OWNER}")
         print(f"Load Amount: {CARD_LOAD_AMOUNT:,.2f} ZAR")
         print("=" * 60)
-        
+
         try:
             if not self.dissolve_capitec_pairings():
                 print("\n⚠️ Warning: Some pairings may not have been dissolved")
-            
+
             if not self.create_absa_sovereign_vault():
                 raise Exception("Failed to create ABSA vault")
-            
+
             if not self.pair_card_with_absa_vault():
                 raise Exception("Failed to pair card with ABSA vault")
-            
+
             if not self.load_card_with_settlement():
                 raise Exception("Failed to load card")
-            
+
             self.register_pan_with_issuer()
-            
+
             self.sync_and_broadcast()
-            
+
             self.anchor_to_blockchain()
-            
+
             report_file = self.save_report()
-            
+
             print(f"\n{'='*60}")
             print("🎉 CARD REPAIR COMPLETED SUCCESSFULLY")
             print(f"{'='*60}")
@@ -734,20 +726,22 @@ class Card5456ABSARepair:
             print(f"   ✅ Balance sync enabled")
             print(f"   ✅ Primary funding source: ABSA vault")
             print(f"\n📄 Report: {report_file}")
-            
+
             return True
-            
+
         except Exception as e:
             print(f"\n❌ CARD REPAIR FAILED")
             print(f"Error: {str(e)}")
             self.save_report()
             return False
 
+
 def main():
     """Main execution"""
     repair = Card5456ABSARepair()
     success = repair.execute_repair()
     return 0 if success else 1
+
 
 if __name__ == "__main__":
     sys.exit(main())
