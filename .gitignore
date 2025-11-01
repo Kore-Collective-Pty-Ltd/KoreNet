@@ -116,3 +116,4 @@ kubeconfig-*.yaml
 WellsFargo_*_Comprehensive_KIP_Report_Pack_*.pdf
 *.tgz
 *.zip
+*.tgz
