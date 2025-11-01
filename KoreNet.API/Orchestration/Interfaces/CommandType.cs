@@ -104,7 +104,13 @@ namespace KoreNet.API.Orchestration.Interfaces
         SwiftSendMT199,
         SwiftTrackUETR,
         SwiftGeneratePaymentPack,
-        SwiftComConnect
+        SwiftComConnect,
+        
+        GenerateComplianceReport,
+        GenerateTransactionDashboard,
+        GenerateKIPReportPack,
+        GeneratePaymentTraceReport,
+        GenerateSystemHealthDashboard
     }
     
     public static class CommandTypeExtensions
