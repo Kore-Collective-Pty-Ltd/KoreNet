@@ -38,105 +38,105 @@ JWT_AUDIENCE = "api.korenet.cloud"
 
 API_ENDPOINTS = [
 
-    "https://api.korenet.cloud",
+#     "https://api.korenet.cloud",
 
-    "http://4.236.240.87",
+#     "http://4.236.240.87",
 
-    "http://4.156.27.147",
+#     "http://4.156.27.147",
 
-    "https://api.korenet.vip"
+#     "https://api.korenet.vip"
+# ]
+# DESTINATION_ADDRESS = "bc1qch4fs6mf7gex3cu7p4yd57mgc923e86t9d20f7"
 
-]
-
-DESTINATION_ADDRESS = "bc1qch4fs6mf7gex3cu7p4yd57mgc923e86t9d20f7"
-
-TRANSFER_AMOUNT = 30.0
+# TRANSFER_AMOUNT = 30.0
 
 
 
-WORKING_API_URL = None
+# WORKING_API_URL = None
 
 
 
-def generate_production_jwt_token():
+# def generate_production_jwt_token():
+    pass
 
-    """Generate production JWT token for liquidity bridge Bitcoin transfer"""
+    # """Generate production JWT token for liquidity bridge Bitcoin transfer"""
 
-    payload = {
+    # payload = {
 
-        'iss': JWT_ISSUER,
+#         'iss': JWT_ISSUER,
 
-        'aud': JWT_AUDIENCE,
+#         'aud': JWT_AUDIENCE,
 
-        'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
+#         'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
 
-        'iat': datetime.datetime.utcnow(),
+#         'iat': datetime.datetime.utcnow(),
 
-        'sub': 'liquidity-bridge-bitcoin-transfer',
+#         'sub': 'liquidity-bridge-bitcoin-transfer',
 
-        'role': 'superadmin',
+#         'role': 'superadmin',
 
-        'permissions': [
+#         'permissions': [
 
-            'blockchain:mainnet', 
+#             'blockchain:mainnet', 
 
-            'transfer:execute', 
+#             'transfer:execute', 
 
-            'liquidity:bridge',
+#             'liquidity:bridge',
 
-            'bitcoin:send',
+#             'bitcoin:send',
 
-            'vault:access'
+#             'vault:access'
 
-        ],
+#         ],
 
-        'username': 'bryan@korenet.cloud',
+#         'username': 'bryan@korenet.cloud',
 
-        'email': 'bryan@korenet.cloud',
+#         'email': 'bryan@korenet.cloud',
 
-        'vault_access': ['KORE-KCSA-EUR500B', 'LIQUIDITY-BRIDGE'],
+#         'vault_access': ['KORE-KCSA-EUR500B', 'LIQUIDITY-BRIDGE'],
 
-        'blockchain_mode': 'PRODUCTION',
+#         'blockchain_mode': 'PRODUCTION',
 
-        'bridge_access': True
+#         'bridge_access': True
 
-    # }
+#     }
 
     
 
-    return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
+#     return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
 
 
 
 def bridge_address_to_liquidity_bridge():
+    pass
 
-    """Bridge the destination address to liquidity bridge for sync"""
+    # """Bridge the destination address to liquidity bridge for sync"""
 
-    print("🌉 Bridging Address to Liquidity Bridge")
+    # print("🌉 Bridging Address to Liquidity Bridge")
 
-    print("=" * 50)
-
-    
-
-    token = generate_production_jwt_token()
-
-    headers = {
-
-        'Authorization': f'Bearer {token}',
-
-        'Content-Type': 'application/json',
-
-        'Accept': 'application/json',
-
-        'X-KoreNet-Client': 'liquidity-bridge/v1.0'
-
-    # }
+#     print("=" * 50)
 
     
 
-    bridge_payload = {
+#     token = generate_production_jwt_token()
 
-        "destinationAddress": DESTINATION_ADDRESS,
+#     headers = {
+
+#         'Authorization': f'Bearer {token}',
+
+#         'Content-Type': 'application/json',
+
+#         'Accept': 'application/json',
+
+#         'X-KoreNet-Client': 'liquidity-bridge/v1.0'
+
+#     }
+
+    
+
+#     bridge_payload = {
+
+#         "destinationAddress": DESTINATION_ADDRESS,
 
         # "bridgeType": "LIQUIDITY_SYNC",
 
@@ -144,105 +144,105 @@ def bridge_address_to_liquidity_bridge():
 
         # "operation": "BRIDGE_SYNC",
 
-        "signers": ["Bryan Wayne Maiden", "General Benjii"]
+#         "signers": ["Bryan Wayne Maiden", "General Benjii"]
 
-    # }
-
-    
-
-    print(f"Bridging Address: {DESTINATION_ADDRESS}")
-
-    print(f"Bridge Type: {bridge_payload['bridgeType']}")
+#     }
 
     
 
-    try:
+#     print(f"Bridging Address: {DESTINATION_ADDRESS}")
 
-        response = requests.post(
+#     print(f"Bridge Type: {bridge_payload['bridgeType']}")
 
-            f"{WORKING_API_URL}/api/bridge/sync-address",
+    
 
-            json=bridge_payload,
+    # try:
+#         response = requests.post(
 
-            headers=headers,
+#             f"{WORKING_API_URL}/api/bridge/sync-address",
 
-            timeout=60
+#             json=bridge_payload,
 
-        )
+#             headers=headers,
 
-        
+#             timeout=60
 
-        print(f"Bridge Response: {response.status_code}")
+#         )
 
-        
+#         
 
-        if response.status_code == 200:
+#         print(f"Bridge Response: {response.status_code}")
 
-            result = response.json()
+#         
 
-            print("✅ Address successfully bridged to liquidity bridge!")
+#         if response.status_code == 200:
 
-            print(f"Bridge ID: {result.get('bridge_id', 'N/A')}")
+#             result = response.json()
 
-            print(f"Sync Status: {result.get('sync_status', 'N/A')}")
+#             print("✅ Address successfully bridged to liquidity bridge!")
 
-            return True
+#             print(f"Bridge ID: {result.get('bridge_id', 'N/A')}")
 
-        else:
+#             print(f"Sync Status: {result.get('sync_status', 'N/A')}")
 
-            print(f"⚠️  Bridge response: {response.text}")
+#             return True
 
-            print("Proceeding with direct liquidity bridge transfer...")
+#         else:
 
-            return True  # Continue even if bridge sync fails
+#             print(f"⚠️  Bridge response: {response.text}")
 
-            
+#             print("Proceeding with direct liquidity bridge transfer...")
 
-    except Exception as e:
+#             return True  # Continue even if bridge sync fails
 
-        print(f"⚠️  Bridge sync error: {e}")
+#             
 
-        print("Proceeding with direct liquidity bridge transfer...")
+#     except Exception as e:
 
-        return True  # Continue even if bridge sync fails
+#         print(f"⚠️  Bridge sync error: {e}")
+
+#         print("Proceeding with direct liquidity bridge transfer...")
+
+#         return True  # Continue even if bridge sync fails
 
 
 
 def execute_liquidity_bridge_bitcoin_transfer():
+    pass
 
-    """Execute 30 BTC transfer from liquidity bridge to destination address"""
+    # """Execute 30 BTC transfer from liquidity bridge to destination address"""
 
-    print("₿ Executing 30 BTC Liquidity Bridge Transfer")
+    # print("₿ Executing 30 BTC Liquidity Bridge Transfer")
 
-    print("=" * 50)
-
-    
-
-    token = generate_production_jwt_token()
-
-    headers = {
-
-        'Authorization': f'Bearer {token}',
-
-        'Content-Type': 'application/json',
-
-        'Accept': 'application/json',
-
-        'X-KoreNet-Client': 'liquidity-bridge/v1.0'
-
-    # }
+#     print("=" * 50)
 
     
 
-    transfer_payload = {
+#     token = generate_production_jwt_token()
+
+#     headers = {
+
+#         'Authorization': f'Bearer {token}',
+
+#         'Content-Type': 'application/json',
+
+#         'Accept': 'application/json',
+
+#         'X-KoreNet-Client': 'liquidity-bridge/v1.0'
+
+#     }
+
+    
+
+#     transfer_payload = {
 
         # "sourceType": "LIQUIDITY_BRIDGE",
 
         # "vaultId": "LIQUIDITY-BRIDGE",
 
-        "toAddress": DESTINATION_ADDRESS,
+#         "toAddress": DESTINATION_ADDRESS,
 
-        "amount": TRANSFER_AMOUNT,
+#         "amount": TRANSFER_AMOUNT,
 
         # "currency": "BTC",
 
@@ -252,313 +252,312 @@ def execute_liquidity_bridge_bitcoin_transfer():
 
         # "instruction_type": "crypto_transfer",
 
-        "signers": ["Bryan Wayne Maiden", "General Benjii"],
+#         "signers": ["Bryan Wayne Maiden", "General Benjii"],
 
-        "reference": f"LICK-BTC-TRANSFER-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+#         "reference": f"LICK-BTC-TRANSFER-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
 
         # "blockchain_mode": "PRODUCTION",
 
-        "bridge_mode": True
+#         "bridge_mode": True
 
-    # }
-
-    
-
-    print(f"Transfer Details:")
-
-    print(f"  Source: Liquidity Bridge")
-
-    print(f"  Amount: {transfer_payload['amount']} BTC")
-
-    print(f"  Destination: {transfer_payload['toAddress']}")
-
-    print(f"  Priority: {transfer_payload['priority']}")
-
-    print(f"  Signers: {', '.join(transfer_payload['signers'])}")
-
-    print(f"  Reference: {transfer_payload['reference']}")
+#     }
 
     
 
-    try:
+#     print(f"Transfer Details:")
 
-        response = requests.post(
+#     print(f"  Source: Liquidity Bridge")
 
-            f"{WORKING_API_URL}/api/Transfer/liquidity-bridge-crypto-transfer",
+#     print(f"  Amount: {transfer_payload['amount']} BTC")
 
-            json=transfer_payload,
+#     print(f"  Destination: {transfer_payload['toAddress']}")
 
-            headers=headers,
+#     print(f"  Priority: {transfer_payload['priority']}")
 
-            timeout=120
+#     print(f"  Signers: {', '.join(transfer_payload['signers'])}")
 
-        )
+#     print(f"  Reference: {transfer_payload['reference']}")
 
-        
+    
 
-        print(f"\nLiquidity Bridge Transfer Response: {response.status_code}")
+    # try:
+#         response = requests.post(
 
-        
+#             f"{WORKING_API_URL}/api/Transfer/liquidity-bridge-crypto-transfer",
 
-        if response.status_code == 200:
+#             json=transfer_payload,
 
-            result = response.json()
+#             headers=headers,
 
-            print("✅ LIQUIDITY BRIDGE BITCOIN TRANSFER SUCCESSFUL!")
+#             timeout=120
 
-            print(f"Transaction ID: {result.get('transaction_id', 'N/A')}")
+#         )
 
-            print(f"Blockchain Hash: {result.get('blockchain_tx_id', 'N/A')}")
+#         
 
-            print(f"Status: {result.get('status', 'N/A')}")
+#         print(f"\nLiquidity Bridge Transfer Response: {response.status_code}")
 
-            print(f"Bridge Status: {result.get('bridge_status', 'N/A')}")
+#         
 
-            
+#         if response.status_code == 200:
 
-            tx_hash = result.get('blockchain_tx_id', '')
+#             result = response.json()
 
-            if tx_hash and len(tx_hash) == 64 and tx_hash.isalnum():
+#             print("✅ LIQUIDITY BRIDGE BITCOIN TRANSFER SUCCESSFUL!")
 
-                print(f"✅ Real blockchain transaction confirmed: {tx_hash}")
+#             print(f"Transaction ID: {result.get('transaction_id', 'N/A')}")
 
-                print(f"🔗 View on blockchain: https://blockstream.info/tx/{tx_hash}")
+#             print(f"Blockchain Hash: {result.get('blockchain_tx_id', 'N/A')}")
 
-                return True, tx_hash
+#             print(f"Status: {result.get('status', 'N/A')}")
 
-            else:
+#             print(f"Bridge Status: {result.get('bridge_status', 'N/A')}")
 
-                print(f"⚠️  Transaction processing: {result}")
+#             
 
-                return True, result.get('transaction_id', 'PENDING')
+#             tx_hash = result.get('blockchain_tx_id', '')
 
-        else:
+#             if tx_hash and len(tx_hash) == 64 and tx_hash.isalnum():
 
-            print(f"❌ Transfer failed: {response.status_code}")
+#                 print(f"✅ Real blockchain transaction confirmed: {tx_hash}")
 
-            print(f"Error: {response.text}")
+#                 print(f"🔗 View on blockchain: https://blockstream.info/tx/{tx_hash}")
 
-            
+#                 return True, tx_hash
 
-            print("\n🔄 Trying alternative Bitcoin transfer endpoint...")
+#             else:
 
-            alt_response = requests.post(
+#                 print(f"⚠️  Transaction processing: {result}")
 
-                f"{WORKING_API_URL}/api/Transfer/bitcoin-transfer",
+#                 return True, result.get('transaction_id', 'PENDING')
 
-                json={
+#         else:
+
+#             print(f"❌ Transfer failed: {response.status_code}")
+
+#             print(f"Error: {response.text}")
+
+#             
+
+#             print("\n🔄 Trying alternative Bitcoin transfer endpoint...")
+
+#             alt_response = requests.post(
+
+#                 f"{WORKING_API_URL}/api/Transfer/bitcoin-transfer",
+
+#                 json={
 
                     # "vaultId": "LIQUIDITY-BRIDGE",
 
-                    "toAddress": DESTINATION_ADDRESS,
+#                     "toAddress": DESTINATION_ADDRESS,
 
-                    "amount": TRANSFER_AMOUNT,
+#                     "amount": TRANSFER_AMOUNT,
 
-                    "signers": ["Bryan Wayne Maiden", "General Benjii"]
+#                     "signers": ["Bryan Wayne Maiden", "General Benjii"]
 
-                },
+#                 },
 
-                headers=headers,
+#                 headers=headers,
 
-                timeout=120
+#                 timeout=120
 
-            )
+#             )
 
-            
+#             
 
-            if alt_response.status_code == 200:
+#             if alt_response.status_code == 200:
 
-                alt_result = alt_response.json()
+#                 alt_result = alt_response.json()
 
-                print("✅ Alternative endpoint successful!")
+#                 print("✅ Alternative endpoint successful!")
 
-                print(f"Transaction ID: {alt_result.get('transaction_id', 'N/A')}")
+#                 print(f"Transaction ID: {alt_result.get('transaction_id', 'N/A')}")
 
-                return True, alt_result.get('transaction_id', 'SUCCESS')
+#                 return True, alt_result.get('transaction_id', 'SUCCESS')
 
-            else:
+#             else:
 
-                print(f"❌ Alternative endpoint also failed: {alt_response.status_code}")
+#                 print(f"❌ Alternative endpoint also failed: {alt_response.status_code}")
 
-                return False, None
+#                 return False, None
 
-            
+#             
 
-    except Exception as e:
+#     except Exception as e:
 
-        print(f"❌ Transfer error: {e}")
+#         print(f"❌ Transfer error: {e}")
 
-        return False, None
+#         return False, None
 
 
 
 def verify_bitcoin_transfer(tx_id):
+    pass
 
-    """Verify the Bitcoin transfer on blockchain"""
+    # """Verify the Bitcoin transfer on blockchain"""
 
-    if not tx_id or tx_id == 'PENDING':
+    # if not tx_id or tx_id == 'PENDING':
 
-        print("⏳ Transaction is pending blockchain confirmation...")
+#         print("⏳ Transaction is pending blockchain confirmation...")
 
-        return
+#         return
 
-        
+#         
 
-    print(f"\n🔍 Verifying Bitcoin Transfer: {tx_id}")
+#     print(f"\n🔍 Verifying Bitcoin Transfer: {tx_id}")
 
     
 
-    if len(tx_id) == 64 and tx_id.isalnum():
+#     if len(tx_id) == 64 and tx_id.isalnum():
 
-        print(f"✅ Valid Bitcoin transaction hash format")
+#         print(f"✅ Valid Bitcoin transaction hash format")
 
-        print(f"🔗 Blockchain Explorer: https://blockstream.info/tx/{tx_id}")
+#         print(f"🔗 Blockchain Explorer: https://blockstream.info/tx/{tx_id}")
 
-        print(f"🔗 Alternative Explorer: https://mempool.space/tx/{tx_id}")
+#         print(f"🔗 Alternative Explorer: https://mempool.space/tx/{tx_id}")
 
-    else:
+#     else:
 
-        print(f"ℹ️  Transaction ID: {tx_id}")
+#         print(f"ℹ️  Transaction ID: {tx_id}")
 
-        print("⏳ Awaiting blockchain confirmation...")
+#         print("⏳ Awaiting blockchain confirmation...")
 
 
 
 def check_api_health(api_url):
+    pass
 
-    """Check if the KoreNet API is available at the given URL"""
+    # """Check if the KoreNet API is available at the given URL"""
 
-    try:
+    # try:
+#         response = requests.get(f"{api_url}/health", timeout=5)
 
-        response = requests.get(f"{api_url}/health", timeout=5)
+#         if response.status_code == 200:
 
-        if response.status_code == 200:
+#             print(f"✅ KoreNet API is available at {api_url}")
 
-            print(f"✅ KoreNet API is available at {api_url}")
+#             return True
 
-            return True
+#         else:
 
-        else:
+#             print(f"⚠️ KoreNet API health check returned status code: {response.status_code} at {api_url}")
 
-            print(f"⚠️ KoreNet API health check returned status code: {response.status_code} at {api_url}")
+#             return False
 
-            return False
+    # except RequestException as e:
 
-    except RequestException as e:
+#         print(f"⚠️ KoreNet API health check failed at {api_url}: {e}")
 
-        print(f"⚠️ KoreNet API health check failed at {api_url}: {e}")
-
-        return False
+#         return False
 
 
 
 def find_working_api_endpoint():
+    pass
 
-    """Try all API endpoints and find one that works"""
+    # """Try all API endpoints and find one that works"""
 
-    global WORKING_API_URL
-
-    
-
-    print("🔍 Checking KoreNet API availability...")
-
-    for endpoint in API_ENDPOINTS:
-
-        print(f"  Testing endpoint: {endpoint}")
-
-        if check_api_health(endpoint):
-
-            WORKING_API_URL = endpoint
-
-            print(f"✅ Found working API endpoint: {WORKING_API_URL}")
-
-            return True
+    # global WORKING_API_URL
 
     
 
-    print("❌ No working KoreNet API endpoints found")
+#     print("🔍 Checking KoreNet API availability...")
 
-    return False
+#     for endpoint in API_ENDPOINTS:
+
+#         print(f"  Testing endpoint: {endpoint}")
+
+#         if check_api_health(endpoint):
+
+#             WORKING_API_URL = endpoint
+
+#             print(f"✅ Found working API endpoint: {WORKING_API_URL}")
+
+#             return True
+
+    
+
+#     print("❌ No working KoreNet API endpoints found")
+
+#     return False
 
 
 
 if __name__ == "__main__":
 
-    print("⚠️  WARNING: This will execute a REAL Bitcoin transaction!")
+#     print("⚠️  WARNING: This will execute a REAL Bitcoin transaction!")
 
-    print(f"⚠️  {TRANSFER_AMOUNT} BTC will be transferred from Liquidity Bridge!")
+#     print(f"⚠️  {TRANSFER_AMOUNT} BTC will be transferred from Liquidity Bridge!")
 
-    print(f"⚠️  Destination: {DESTINATION_ADDRESS}")
+#     print(f"⚠️  Destination: {DESTINATION_ADDRESS}")
 
-    print("⚠️  This cannot be undone!")
-
-    
-
-    api_available = find_working_api_endpoint()
-
-    if not api_available:
-
-        print("❌ KoreNet API is not available. Please check if the services are deployed and running.")
-
-        print("❌ Cannot proceed with the transfer without a working API.")
-
-        sys.exit(1)
+#     print("⚠️  This cannot be undone!")
 
     
 
-    confirm = input(f"\nType 'EXECUTE' to proceed with {TRANSFER_AMOUNT} BTC liquidity bridge transfer: ")
+#     api_available = find_working_api_endpoint()
 
-    if confirm == "EXECUTE":
+#     if not api_available:
 
-        print("\n🌉 Step 1: Bridging address to liquidity bridge...")
+#         print("❌ KoreNet API is not available. Please check if the services are deployed and running.")
 
-        bridge_success = bridge_address_to_liquidity_bridge()
+#         print("❌ Cannot proceed with the transfer without a working API.")
 
-        
+#         sys.exit(1)
 
-        if bridge_success:
+    
 
-            print("\n₿ Step 2: Executing liquidity bridge Bitcoin transfer...")
+#     confirm = input(f"\nType 'EXECUTE' to proceed with {TRANSFER_AMOUNT} BTC liquidity bridge transfer: ")
 
-            success, tx_id = execute_liquidity_bridge_bitcoin_transfer()
+#     if confirm == "EXECUTE":
 
-            
+#         print("\n🌉 Step 1: Bridging address to liquidity bridge...")
 
-            if success:
+#         bridge_success = bridge_address_to_liquidity_bridge()
 
-                print(f"\n🎉 Liquidity Bridge Bitcoin transfer initiated successfully!")
+#         
 
-                verify_bitcoin_transfer(tx_id)
+#         if bridge_success:
 
-                
+#             print("\n₿ Step 2: Executing liquidity bridge Bitcoin transfer...")
 
-                print(f"\n📋 Transfer Summary:")
+#             success, tx_id = execute_liquidity_bridge_bitcoin_transfer()
 
-                print(f"   Amount: {TRANSFER_AMOUNT} BTC")
+#             
 
-                print(f"   Source: KoreNet Liquidity Bridge")
+#             if success:
 
-                print(f"   Destination: {DESTINATION_ADDRESS}")
+#                 print(f"\n🎉 Liquidity Bridge Bitcoin transfer initiated successfully!")
 
-                print(f"   Transaction ID: {tx_id}")
+#                 verify_bitcoin_transfer(tx_id)
 
-                print(f"   Status: Executed via Production API")
+#                 
 
-            else:
+#                 print(f"\n📋 Transfer Summary:")
 
-                print(f"\n💥 Liquidity Bridge Bitcoin transfer failed")
+#                 print(f"   Amount: {TRANSFER_AMOUNT} BTC")
 
-        else:
+#                 print(f"   Source: KoreNet Liquidity Bridge")
 
-            print(f"\n💥 Address bridging failed")
+#                 print(f"   Destination: {DESTINATION_ADDRESS}")
 
-    else:
+#                 print(f"   Transaction ID: {tx_id}")
 
-        print("Transfer cancelled by user")
+#                 print(f"   Status: Executed via Production API")
 
-Production Bitcoin blockchain transfer using liquidity bridge system with T+0 settlement
+#             else:
 
-"""
+#                 print(f"\n💥 Liquidity Bridge Bitcoin transfer failed")
+
+#         else:
+
+#             print(f"\n💥 Address bridging failed")
+
+#     else:
+
+#         print("Transfer cancelled by user")
+
+# Production Bitcoin blockchain transfer using liquidity bridge system with T+0 settlement
 
 
 
@@ -590,10 +589,8 @@ JWT_AUDIENCE = "api.korenet.cloud"
 
 API_ENDPOINTS = [
 
-    os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api").rstrip("/api"),
-
-]
-
+#     os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api").rstrip("/api"),
+    # ]
 DESTINATION_ADDRESS = "bc1q2s8yyhd0mqquu3kaszmpwzdxv7jz5k900zs5y3"
 
 TRANSFER_AMOUNT = 100.0
@@ -604,85 +601,87 @@ WORKING_API_URL = None
 
 
 
-def generate_production_jwt_token():
+# def generate_production_jwt_token():
+    pass
 
-    """Generate production JWT token for liquidity bridge Bitcoin transfer"""
+    # """Generate production JWT token for liquidity bridge Bitcoin transfer"""
 
-    payload = {
+    # payload = {
 
-        'iss': JWT_ISSUER,
+#         'iss': JWT_ISSUER,
 
-        'aud': JWT_AUDIENCE,
+#         'aud': JWT_AUDIENCE,
 
-        'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
+#         'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
 
-        'iat': datetime.datetime.utcnow(),
+#         'iat': datetime.datetime.utcnow(),
 
-        'sub': 'liquidity-bridge-bitcoin-transfer',
+#         'sub': 'liquidity-bridge-bitcoin-transfer',
 
-        'role': 'superadmin',
+#         'role': 'superadmin',
 
-        'permissions': [
+#         'permissions': [
 
-            'blockchain:mainnet', 
+#             'blockchain:mainnet', 
 
-            'transfer:execute', 
+#             'transfer:execute', 
 
-            'liquidity:bridge',
+#             'liquidity:bridge',
 
-            'bitcoin:send',
+#             'bitcoin:send',
 
-            'vault:access'
+#             'vault:access'
 
-        ],
+#         ],
 
-        'username': 'bryan@korenet.cloud',
+#         'username': 'bryan@korenet.cloud',
 
-        'email': 'bryan@korenet.cloud',
+#         'email': 'bryan@korenet.cloud',
 
-        'vault_access': ['KORE-KCSA-EUR500B', 'LIQUIDITY-BRIDGE'],
+#         'vault_access': ['KORE-KCSA-EUR500B', 'LIQUIDITY-BRIDGE'],
 
-        'blockchain_mode': 'PRODUCTION',
+#         'blockchain_mode': 'PRODUCTION',
 
-        'bridge_access': True
+#         'bridge_access': True
 
-    # }
+#     }
 
     
 
-    return jwt.encode(payload, (JWT_SECRET or "").encode("utf-8"), algorithm='HS256')
+#     return jwt.encode(payload, (JWT_SECRET or "").encode("utf-8"), algorithm='HS256')
 
 
 
 def bridge_address_to_liquidity_bridge():
+    pass
 
-    """Bridge the destination address to liquidity bridge for sync"""
+    # """Bridge the destination address to liquidity bridge for sync"""
 
-    print("🌉 Bridging Address to Liquidity Bridge")
+    # print("🌉 Bridging Address to Liquidity Bridge")
 
-    print("=" * 50)
-
-    
-
-    token = generate_production_jwt_token()
-
-    headers = {
-
-        'Authorization': f'Bearer {token}',
-
-        'Content-Type': 'application/json',
-
-        'Accept': 'application/json',
-
-        'X-KoreNet-Client': 'liquidity-bridge/v1.0'
-
-    # }
+#     print("=" * 50)
 
     
 
-    bridge_payload = {
+#     token = generate_production_jwt_token()
 
-        "destinationAddress": DESTINATION_ADDRESS,
+#     headers = {
+
+#         'Authorization': f'Bearer {token}',
+
+#         'Content-Type': 'application/json',
+
+#         'Accept': 'application/json',
+
+#         'X-KoreNet-Client': 'liquidity-bridge/v1.0'
+
+#     }
+
+    
+
+#     bridge_payload = {
+
+#         "destinationAddress": DESTINATION_ADDRESS,
 
         # "bridgeType": "LIQUIDITY_SYNC",
 
@@ -690,105 +689,105 @@ def bridge_address_to_liquidity_bridge():
 
         # "operation": "BRIDGE_SYNC",
 
-        "signers": ["Bryan Wayne Maiden", "General Benjii"]
+#         "signers": ["Bryan Wayne Maiden", "General Benjii"]
 
-    # }
-
-    
-
-    print(f"Bridging Address: {DESTINATION_ADDRESS}")
-
-    print(f"Bridge Type: {bridge_payload['bridgeType']}")
+#     }
 
     
 
-    try:
+#     print(f"Bridging Address: {DESTINATION_ADDRESS}")
 
-        response = requests.post(
+#     print(f"Bridge Type: {bridge_payload['bridgeType']}")
 
-            f"{WORKING_API_URL.rstrip('/')}/api/bridge/sync-address",
+    
 
-            json=bridge_payload,
+    # try:
+#         response = requests.post(
 
-            headers=headers,
+#             f"{WORKING_API_URL.rstrip('/')}/api/bridge/sync-address",
 
-            timeout=60
+#             json=bridge_payload,
 
-        )
+#             headers=headers,
 
-        
+#             timeout=60
 
-        print(f"Bridge Response: {response.status_code}")
+#         )
 
-        
+#         
 
-        if response.status_code == 200:
+#         print(f"Bridge Response: {response.status_code}")
 
-            result = response.json()
+#         
 
-            print("✅ Address successfully bridged to liquidity bridge!")
+#         if response.status_code == 200:
 
-            print(f"Bridge ID: {result.get('bridge_id', 'N/A')}")
+#             result = response.json()
 
-            print(f"Sync Status: {result.get('sync_status', 'N/A')}")
+#             print("✅ Address successfully bridged to liquidity bridge!")
 
-            return True
+#             print(f"Bridge ID: {result.get('bridge_id', 'N/A')}")
 
-        else:
+#             print(f"Sync Status: {result.get('sync_status', 'N/A')}")
 
-            print(f"⚠️  Bridge response: {response.text}")
+#             return True
 
-            print("Proceeding with direct liquidity bridge transfer...")
+#         else:
 
-            return True  # Continue even if bridge sync fails
+#             print(f"⚠️  Bridge response: {response.text}")
 
-            
+#             print("Proceeding with direct liquidity bridge transfer...")
 
-    except Exception as e:
+#             return True  # Continue even if bridge sync fails
 
-        print(f"⚠️  Bridge sync error: {e}")
+#             
 
-        print("Proceeding with direct liquidity bridge transfer...")
+#     except Exception as e:
 
-        return True  # Continue even if bridge sync fails
+#         print(f"⚠️  Bridge sync error: {e}")
+
+#         print("Proceeding with direct liquidity bridge transfer...")
+
+#         return True  # Continue even if bridge sync fails
 
 
 
 def execute_liquidity_bridge_bitcoin_transfer():
+    pass
 
-    """Execute 100 BTC transfer from liquidity bridge to destination address with T+0 settlement"""
+    # """Execute 100 BTC transfer from liquidity bridge to destination address with T+0 settlement"""
 
-    print("₿ Executing 100 BTC Liquidity Bridge Transfer with T+0 Settlement")
+    # print("₿ Executing 100 BTC Liquidity Bridge Transfer with T+0 Settlement")
 
-    print("=" * 60)
-
-    
-
-    token = generate_production_jwt_token()
-
-    headers = {
-
-        'Authorization': f'Bearer {token}',
-
-        'Content-Type': 'application/json',
-
-        'Accept': 'application/json',
-
-        'X-KoreNet-Client': 'liquidity-bridge/v1.0'
-
-    # }
+#     print("=" * 60)
 
     
 
-    transfer_payload = {
+#     token = generate_production_jwt_token()
+
+#     headers = {
+
+#         'Authorization': f'Bearer {token}',
+
+#         'Content-Type': 'application/json',
+
+#         'Accept': 'application/json',
+
+#         'X-KoreNet-Client': 'liquidity-bridge/v1.0'
+
+#     }
+
+    
+
+#     transfer_payload = {
 
         # "sourceType": "LIQUIDITY_BRIDGE",
 
         # "vaultId": "LIQUIDITY-BRIDGE",
 
-        "toAddress": DESTINATION_ADDRESS,
+#         "toAddress": DESTINATION_ADDRESS,
 
-        "amount": TRANSFER_AMOUNT,
+#         "amount": TRANSFER_AMOUNT,
 
         # "currency": "BTC",
 
@@ -798,323 +797,324 @@ def execute_liquidity_bridge_bitcoin_transfer():
 
         # "instruction_type": "crypto_transfer",
 
-        "signers": ["bryan-maiden", "general-benjii"],
+#         "signers": ["bryan-maiden", "general-benjii"],
 
-        "reference": f"LICK-BTC-TRANSFER-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+#         "reference": f"LICK-BTC-TRANSFER-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
 
         # "blockchain_mode": "PRODUCTION",
 
-        "bridge_mode": True,
+#         "bridge_mode": True,
 
         # "settlement_mode": "T+0",
 
-        "realTimeSettlement": True,
+#         "realTimeSettlement": True,
 
-        "instantSettlement": True,
+#         "instantSettlement": True,
 
-        "enableInfinityFeatures": True,
+#         "enableInfinityFeatures": True,
 
-        "sync_operations": ["ssync", "pair", "bridge", "initialise"],
+#         "sync_operations": ["ssync", "pair", "bridge", "initialise"],
 
-        "approved_execution": True
+#         "approved_execution": True
 
-    # }
-
-    
-
-    print(f"Transfer Details:")
-
-    print(f"  Source: Liquidity Bridge")
-
-    print(f"  Amount: {transfer_payload['amount']} BTC")
-
-    print(f"  Destination: {transfer_payload['toAddress']}")
-
-    print(f"  Priority: {transfer_payload['priority']}")
-
-    print(f"  Settlement: {transfer_payload['settlement_mode']}")
-
-    print(f"  Signers: {', '.join(transfer_payload['signers'])}")
-
-    print(f"  Reference: {transfer_payload['reference']}")
-
-    print(f"  Operations: {', '.join(transfer_payload['sync_operations'])}")
+#     }
 
     
 
-    try:
+#     print(f"Transfer Details:")
 
-        response = requests.post(
+#     print(f"  Source: Liquidity Bridge")
 
-            f"{WORKING_API_URL.rstrip('/')}/api/transfer/crypto-transfer",
+#     print(f"  Amount: {transfer_payload['amount']} BTC")
 
-            json=transfer_payload,
+#     print(f"  Destination: {transfer_payload['toAddress']}")
 
-            headers=headers,
+#     print(f"  Priority: {transfer_payload['priority']}")
 
-            timeout=120
+#     print(f"  Settlement: {transfer_payload['settlement_mode']}")
 
-        )
+#     print(f"  Signers: {', '.join(transfer_payload['signers'])}")
 
-        
+#     print(f"  Reference: {transfer_payload['reference']}")
 
-        print(f"\nLiquidity Bridge Transfer Response: {response.status_code}")
+#     print(f"  Operations: {', '.join(transfer_payload['sync_operations'])}")
 
-        
+    
 
-        if response.status_code == 200:
+    # try:
+#         response = requests.post(
 
-            result = response.json()
+#             f"{WORKING_API_URL.rstrip('/')}/api/transfer/crypto-transfer",
 
-            print("✅ LIQUIDITY BRIDGE BITCOIN TRANSFER SUCCESSFUL!")
+#             json=transfer_payload,
 
-            print(f"Transaction ID: {result.get('transaction_id', 'N/A')}")
+#             headers=headers,
 
-            print(f"Blockchain Hash: {result.get('blockchain_tx_id', 'N/A')}")
+#             timeout=120
 
-            print(f"Status: {result.get('status', 'N/A')}")
+#         )
 
-            print(f"Bridge Status: {result.get('bridge_status', 'N/A')}")
+#         
 
-            
+#         print(f"\nLiquidity Bridge Transfer Response: {response.status_code}")
 
-            tx_hash = result.get('blockchain_tx_id', '')
+#         
 
-            if tx_hash and len(tx_hash) == 64 and tx_hash.isalnum():
+#         if response.status_code == 200:
 
-                print(f"✅ Real blockchain transaction confirmed: {tx_hash}")
+#             result = response.json()
 
-                print(f"🔗 View on blockchain: https://blockstream.info/tx/{tx_hash}")
+#             print("✅ LIQUIDITY BRIDGE BITCOIN TRANSFER SUCCESSFUL!")
 
-                return True, tx_hash
+#             print(f"Transaction ID: {result.get('transaction_id', 'N/A')}")
 
-            else:
+#             print(f"Blockchain Hash: {result.get('blockchain_tx_id', 'N/A')}")
 
-                print(f"⚠️  Transaction processing: {result}")
+#             print(f"Status: {result.get('status', 'N/A')}")
 
-                return True, result.get('transaction_id', 'PENDING')
+#             print(f"Bridge Status: {result.get('bridge_status', 'N/A')}")
 
-        else:
+#             
 
-            print(f"❌ Transfer failed: {response.status_code}")
+#             tx_hash = result.get('blockchain_tx_id', '')
 
-            print(f"Error: {response.text}")
+#             if tx_hash and len(tx_hash) == 64 and tx_hash.isalnum():
 
-            
+#                 print(f"✅ Real blockchain transaction confirmed: {tx_hash}")
 
-            print("\n🔄 Trying alternative Bitcoin transfer endpoint...")
+#                 print(f"🔗 View on blockchain: https://blockstream.info/tx/{tx_hash}")
 
-            alt_response = requests.post(
+#                 return True, tx_hash
 
-                f"{WORKING_API_URL.rstrip('/')}/api/bitcoin/transfer",
+#             else:
 
-                json={
+#                 print(f"⚠️  Transaction processing: {result}")
+
+#                 return True, result.get('transaction_id', 'PENDING')
+
+#         else:
+
+#             print(f"❌ Transfer failed: {response.status_code}")
+
+#             print(f"Error: {response.text}")
+
+#             
+
+#             print("\n🔄 Trying alternative Bitcoin transfer endpoint...")
+
+#             alt_response = requests.post(
+
+#                 f"{WORKING_API_URL.rstrip('/')}/api/bitcoin/transfer",
+
+#                 json={
 
                     # "vaultId": "LIQUIDITY-BRIDGE",
 
-                    "toAddress": DESTINATION_ADDRESS",
+#                     "toAddress": DESTINATION_ADDRESS",
 
-                    "amount": TRANSFER_AMOUNT,
+#                     "amount": TRANSFER_AMOUNT,
 
-                    "signers": ["Bryan Wayne Maiden", "General Benjii"]
+#                     "signers": ["Bryan Wayne Maiden", "General Benjii"]
 
-                },
+#                 },
 
-                headers=headers,
+#                 headers=headers,
 
-                timeout=120
+#                 timeout=120
 
-            )
+#             )
 
-            
+#             
 
-            if alt_response.status_code == 200:
+#             if alt_response.status_code == 200:
 
-                alt_result = alt_response.json()
+#                 alt_result = alt_response.json()
 
-                print("✅ Alternative endpoint successful!")
+#                 print("✅ Alternative endpoint successful!")
 
-                print(f"Transaction ID: {alt_result.get('transaction_id', 'N/A')}")
+#                 print(f"Transaction ID: {alt_result.get('transaction_id', 'N/A')}")
 
-                return True, alt_result.get('transaction_id', 'SUCCESS')
+#                 return True, alt_result.get('transaction_id', 'SUCCESS')
 
-            else:
+#             else:
 
-                print(f"❌ Alternative endpoint also failed: {alt_response.status_code}")
+#                 print(f"❌ Alternative endpoint also failed: {alt_response.status_code}")
 
-                return False, None
+#                 return False, None
 
-            
+#             
 
-    except Exception as e:
+#     except Exception as e:
 
-        print(f"❌ Transfer error: {e}")
+#         print(f"❌ Transfer error: {e}")
 
-        return False, None
+#         return False, None
 
 
 
 def verify_bitcoin_transfer(tx_id):
+    pass
 
-    """Verify the Bitcoin transfer on blockchain"""
+    # """Verify the Bitcoin transfer on blockchain"""
 
-    if not tx_id or tx_id == 'PENDING':
+    # if not tx_id or tx_id == 'PENDING':
 
-        print("⏳ Transaction is pending blockchain confirmation...")
+#         print("⏳ Transaction is pending blockchain confirmation...")
 
-        return
+#         return
 
-        
+#         
 
-    print(f"\n🔍 Verifying Bitcoin Transfer: {tx_id}")
+#     print(f"\n🔍 Verifying Bitcoin Transfer: {tx_id}")
 
     
 
-    if len(tx_id) == 64 and tx_id.isalnum():
+#     if len(tx_id) == 64 and tx_id.isalnum():
 
-        print(f"✅ Valid Bitcoin transaction hash format")
+#         print(f"✅ Valid Bitcoin transaction hash format")
 
-        print(f"🔗 Blockchain Explorer: https://blockstream.info/tx/{tx_id}")
+#         print(f"🔗 Blockchain Explorer: https://blockstream.info/tx/{tx_id}")
 
-        print(f"🔗 Alternative Explorer: https://mempool.space/tx/{tx_id}")
+#         print(f"🔗 Alternative Explorer: https://mempool.space/tx/{tx_id}")
 
-    else:
+#     else:
 
-        print(f"ℹ️  Transaction ID: {tx_id}")
+#         print(f"ℹ️  Transaction ID: {tx_id}")
 
-        print("⏳ Awaiting blockchain confirmation...")
+#         print("⏳ Awaiting blockchain confirmation...")
 
 
 
 def check_api_health(api_url):
+    pass
 
-    """Check if the KoreNet API is available at the given URL"""
+    # """Check if the KoreNet API is available at the given URL"""
 
-    try:
+    # try:
+#         response = requests.get(f"{api_url.rstrip('/')}/health", timeout=5)
 
-        response = requests.get(f"{api_url.rstrip('/')}/health", timeout=5)
+#         if response.status_code == 200:
 
-        if response.status_code == 200:
+#             print(f"✅ KoreNet API is available at {api_url}")
 
-            print(f"✅ KoreNet API is available at {api_url}")
+#             return True
 
-            return True
+#         else:
 
-        else:
+#             print(f"⚠️ KoreNet API health check returned status code: {response.status_code} at {api_url}")
 
-            print(f"⚠️ KoreNet API health check returned status code: {response.status_code} at {api_url}")
+#             return False
 
-            return False
+    # except RequestException as e:
 
-    except RequestException as e:
+#         print(f"⚠️ KoreNet API health check failed at {api_url}: {e}")
 
-        print(f"⚠️ KoreNet API health check failed at {api_url}: {e}")
-
-        return False
+#         return False
 
 
 
 def find_working_api_endpoint():
+    pass
 
-    """Try all API endpoints and find one that works"""
+    # """Try all API endpoints and find one that works"""
 
-    global WORKING_API_URL
-
-    
-
-    print("🔍 Checking KoreNet API availability...")
-
-    for endpoint in API_ENDPOINTS:
-
-        print(f"  Testing endpoint: {endpoint}")
-
-        if check_api_health(endpoint):
-
-            WORKING_API_URL = endpoint
-
-            print(f"✅ Found working API endpoint: {WORKING_API_URL}")
-
-            return True
+    # global WORKING_API_URL
 
     
 
-    print("❌ No working KoreNet API endpoints found")
+#     print("🔍 Checking KoreNet API availability...")
 
-    return False
+#     for endpoint in API_ENDPOINTS:
+
+#         print(f"  Testing endpoint: {endpoint}")
+
+#         if check_api_health(endpoint):
+
+#             WORKING_API_URL = endpoint
+
+#             print(f"✅ Found working API endpoint: {WORKING_API_URL}")
+
+#             return True
+
+    
+
+#     print("❌ No working KoreNet API endpoints found")
+
+#     return False
 
 
 
 if __name__ == "__main__":
 
-    print("⚠️  WARNING: This will execute a REAL Bitcoin transaction!")
+#     print("⚠️  WARNING: This will execute a REAL Bitcoin transaction!")
 
-    print(f"⚠️  {TRANSFER_AMOUNT} BTC will be transferred from Liquidity Bridge!")
+#     print(f"⚠️  {TRANSFER_AMOUNT} BTC will be transferred from Liquidity Bridge!")
 
-    print(f"⚠️  Destination: {DESTINATION_ADDRESS}")
+#     print(f"⚠️  Destination: {DESTINATION_ADDRESS}")
 
-    print("⚠️  This cannot be undone!")
-
-    
-
-    api_available = find_working_api_endpoint()
-
-    if not api_available:
-
-        print("❌ KoreNet API is not available. Please check if the services are deployed and running.")
-
-        print("❌ Cannot proceed with the transfer without a working API.")
-
-        sys.exit(1)
+#     print("⚠️  This cannot be undone!")
 
     
 
-    confirm = input(f"\nType 'EXECUTE' to proceed with {TRANSFER_AMOUNT} BTC liquidity bridge transfer: ")
+#     api_available = find_working_api_endpoint()
 
-    if confirm == "EXECUTE":
+#     if not api_available:
 
-        print("\n🌉 Step 1: Bridging address to liquidity bridge...")
+#         print("❌ KoreNet API is not available. Please check if the services are deployed and running.")
 
-        bridge_success = bridge_address_to_liquidity_bridge()
+#         print("❌ Cannot proceed with the transfer without a working API.")
 
-        
+#         sys.exit(1)
 
-        if bridge_success:
+    
 
-            print("\n₿ Step 2: Executing liquidity bridge Bitcoin transfer...")
+#     confirm = input(f"\nType 'EXECUTE' to proceed with {TRANSFER_AMOUNT} BTC liquidity bridge transfer: ")
 
-            success, tx_id = execute_liquidity_bridge_bitcoin_transfer()
+#     if confirm == "EXECUTE":
 
-            
+#         print("\n🌉 Step 1: Bridging address to liquidity bridge...")
 
-            if success:
+#         bridge_success = bridge_address_to_liquidity_bridge()
 
-                print(f"\n🎉 Liquidity Bridge Bitcoin transfer initiated successfully!")
+#         
 
-                verify_bitcoin_transfer(tx_id)
+#         if bridge_success:
 
-                
+#             print("\n₿ Step 2: Executing liquidity bridge Bitcoin transfer...")
 
-                print(f"\n📋 Transfer Summary:")
+#             success, tx_id = execute_liquidity_bridge_bitcoin_transfer()
 
-                print(f"   Amount: {TRANSFER_AMOUNT} BTC")
+#             
 
-                print(f"   Source: KoreNet Liquidity Bridge")
+#             if success:
 
-                print(f"   Destination: {DESTINATION_ADDRESS}")
+#                 print(f"\n🎉 Liquidity Bridge Bitcoin transfer initiated successfully!")
 
-                print(f"   Transaction ID: {tx_id}")
+#                 verify_bitcoin_transfer(tx_id)
 
-                print(f"   Status: Executed via Production API")
+#                 
 
-            else:
+#                 print(f"\n📋 Transfer Summary:")
 
-                print(f"\n💥 Liquidity Bridge Bitcoin transfer failed")
+#                 print(f"   Amount: {TRANSFER_AMOUNT} BTC")
 
-        else:
+#                 print(f"   Source: KoreNet Liquidity Bridge")
 
-            print(f"\n💥 Address bridging failed")
+#                 print(f"   Destination: {DESTINATION_ADDRESS}")
 
-    else:
+#                 print(f"   Transaction ID: {tx_id}")
 
-        print("Transfer cancelled by user")
+#                 print(f"   Status: Executed via Production API")
+
+#             else:
+
+#                 print(f"\n💥 Liquidity Bridge Bitcoin transfer failed")
+
+#         else:
+
+#             print(f"\n💥 Address bridging failed")
+
+#     else:
+
+#         print("Transfer cancelled by user")
 

@@ -342,7 +342,7 @@ class AdditionalPacsMessageProcessor:
 
             # }
 
-        ]
+    # ]
 
     
 
@@ -446,7 +446,7 @@ class AdditionalPacsMessageProcessor:
 
             ["Purpose:", payment_data['purpose']]
 
-        ]
+    # ]
 
         
 
@@ -506,7 +506,7 @@ class AdditionalPacsMessageProcessor:
 
             ["Field 71A: Details of Charges", "OUR"]
 
-        ]
+    # ]
 
         
 
@@ -556,7 +556,7 @@ class AdditionalPacsMessageProcessor:
 
             ["Multi-Signature:", "APPROVED"]
 
-        ]
+    # ]
 
         
 
@@ -606,7 +606,7 @@ class AdditionalPacsMessageProcessor:
 
             ["Digital Signature:", "Enhanced RSA-SHA256"]
 
-        ]
+    # ]
 
         
 
@@ -795,6 +795,7 @@ Institutional Financial Infrastructure
 
 
 def main():
+    pass
 
     processor = AdditionalPacsMessageProcessor()
 
@@ -1146,7 +1147,7 @@ class AdditionalPacsMessageProcessor:
 
             # }
 
-        ]
+    # ]
 
     
 
@@ -1250,7 +1251,7 @@ class AdditionalPacsMessageProcessor:
 
             ["Purpose:", payment_data['purpose']]
 
-        ]
+    # ]
 
         
 
@@ -1310,7 +1311,7 @@ class AdditionalPacsMessageProcessor:
 
             ["Field 71A: Details of Charges", "OUR"]
 
-        ]
+    # ]
 
         
 
@@ -1360,7 +1361,7 @@ class AdditionalPacsMessageProcessor:
 
             ["Multi-Signature:", "APPROVED"]
 
-        ]
+    # ]
 
         
 
@@ -1410,7 +1411,7 @@ class AdditionalPacsMessageProcessor:
 
             ["Digital Signature:", "Enhanced RSA-SHA256"]
 
-        ]
+    # ]
 
         
 
@@ -1477,8 +1478,8 @@ Institutional Financial Infrastructure
     
 
     def process_all_additional_payments(self):
-
-        """Process all additional PACS.008 payment messages"""
+        pass
+#         Process all additional PACS.008 payment messages
 
         
 
@@ -1599,6 +1600,7 @@ Institutional Financial Infrastructure
 
 
 def main():
+    pass
 
     processor = AdditionalPacsMessageProcessor()
 
