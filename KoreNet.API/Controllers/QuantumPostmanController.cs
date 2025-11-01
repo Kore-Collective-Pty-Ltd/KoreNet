@@ -48,7 +48,7 @@ namespace KoreNet.API.Controllers
                         AccountNumber = request.To.Contains("701988997") ? "701988997" : request.To,
                         RoutingNumber = "111000614",
                         BankName = "Chase Bank",
-                        SwiftBic = "CHASUS33",
+                        SwiftCode = "CHASUS33",
                         Contact = new BeneficiaryContact
                         {
                             Name = "Bob Beringer",
@@ -70,7 +70,7 @@ namespace KoreNet.API.Controllers
                         Multisig = new MultisigConfig
                         {
                             RequiredSigners = 2,
-                            SignerRoles = new[] { "Treasury_Signer", "Legal_Signer" }
+                            SignerRoles = new List<string> { "Treasury_Signer", "Legal_Signer" }
                         }
                     },
                     PreExecutionChecks = new PreExecutionChecks
