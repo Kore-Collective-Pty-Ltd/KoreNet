@@ -335,12 +335,9 @@ if __name__ == "__main__":
 
         print("All webhook endpoints failed - check KoreNet API configuration")
 
-Execute $150M USD FIToFI Customer Credit Transfer via Webhook Endpoints
-
-Real settlement between KORENETVXXX and CHASUS33XXX
-
-Using webhook endpoints that bypass authentication
-
+# Execute $150M USD FIToFI Customer Credit Transfer via Webhook Endpoints
+# Real settlement between KORENETVXXX and CHASUS33XXX
+# Using webhook endpoints that bypass authentication
 """
 
 
