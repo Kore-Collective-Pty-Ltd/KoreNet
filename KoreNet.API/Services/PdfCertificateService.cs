@@ -682,7 +682,8 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to generate bond overview PDF for {BondId}", bondId);
+                var sanitizedBondId = LogSanitizer.Hash(bondId);
+                _logger.LogError(ex, "Failed to generate bond overview PDF for bond {SanitizedBondId}", sanitizedBondId);
                 throw;
             }
         }
@@ -717,7 +718,8 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to generate production record PDF for {BondId}", bondId);
+                var sanitizedBondId = LogSanitizer.Hash(bondId);
+                _logger.LogError(ex, "Failed to generate production record PDF for bond {SanitizedBondId}", sanitizedBondId);
                 throw;
             }
         }
