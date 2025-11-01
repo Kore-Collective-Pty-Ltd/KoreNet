@@ -55,9 +55,10 @@ def check_api_availability():
 
 #         return response.status_code == 200
 
-    except:
+    # except:
 
 #         return False
+    pass
 
 
 
