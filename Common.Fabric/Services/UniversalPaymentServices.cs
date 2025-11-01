@@ -127,6 +127,10 @@ namespace Common.Fabric.Services
                     PaymentChannel.SEPA => "SEPA-CT -> KoreRouter -> UniversalSettlement",
                     PaymentChannel.CBDC => "CBDC-Bridge -> KoreRouter -> UniversalSettlement",
                     PaymentChannel.Crypto => "BlockchainValidator -> KoreRouter -> UniversalSettlement",
+                    PaymentChannel.Paystack => "Paystack-API -> KoreOrchestrator -> UniversalSettlement",
+                    PaymentChannel.Stripe => "Stripe-API -> KoreOrchestrator -> UniversalSettlement",
+                    PaymentChannel.Flutterwave => "Flutterwave-API -> KoreOrchestrator -> UniversalSettlement",
+                    PaymentChannel.VertoFX => "VertoFX-API -> KoreOrchestrator -> UniversalSettlement",
                     _ => "DirectRoute -> UniversalSettlement"
                 },
                 EstimatedSettlementTime = TimeSpan.FromMinutes(10)
@@ -283,7 +287,11 @@ namespace Common.Fabric.Services
         CBDC,
         Crypto,
         RTP,
-        ACH
+        ACH,
+        Paystack,
+        Stripe,
+        Flutterwave,
+        VertoFX
     }
 
     public class PaymentGatewayResult
