@@ -228,7 +228,7 @@ def execute_remaining_layers_with_escrow(tx: Dict[str, Any]) -> None:
 def create_ledger_posting_escrow(tx: Dict[str, Any]) -> Dict[str, Any]:
     """Layer 2: Create Ledger Posting Escrow"""
     return {
-        "contract_address": f"0x{hash(f'{tx["id"]}_ledger') % (16**40):040x}",
+#         "contract_address": f"0x{hash(f'{tx["id"]}_ledger') % (16**40):040x}",
         "escrow_type": "LedgerPostingEscrow",
         "functions": ["lockLedgerUpdate", "validateMT910", "confirmLedgerConsistency", "commitLedgerChanges"],
         "status": "LEDGER_LOCKED"
@@ -238,7 +238,7 @@ def create_ledger_posting_escrow(tx: Dict[str, Any]) -> Dict[str, Any]:
 def create_reconciliation_escrow(tx: Dict[str, Any]) -> Dict[str, Any]:
     """Layer 3: Create Reconciliation Escrow"""
     return {
-        "contract_address": f"0x{hash(f'{tx["id"]}_reconcile') % (16**40):040x}",
+#         "contract_address": f"0x{hash(f'{tx["id"]}_reconcile') % (16**40):040x}",
         "escrow_type": "ReconciliationEscrow", 
         "functions": ["lockForReconciliation", "validateBalanceMatch", "confirmReconciliation", "finalizeAccountUpdate"],
         "status": "RECONCILIATION_LOCKED"
@@ -248,7 +248,7 @@ def create_reconciliation_escrow(tx: Dict[str, Any]) -> Dict[str, Any]:
 def create_payment_execution_escrow(tx: Dict[str, Any]) -> Dict[str, Any]:
     """Layer 4: Create Payment Execution Escrow"""
     return {
-        "contract_address": f"0x{hash(f'{tx["id"]}_execution') % (16**40):040x}",
+#         "contract_address": f"0x{hash(f'{tx["id"]}_execution') % (16**40):040x}",
         "escrow_type": "PaymentExecutionEscrow",
         "functions": ["lockPaymentFunds", "validateLedgerReference", "executePayment", "confirmDelivery"],
         "status": "EXECUTION_READY"
@@ -258,7 +258,7 @@ def create_payment_execution_escrow(tx: Dict[str, Any]) -> Dict[str, Any]:
 def create_product_integration_escrow(tx: Dict[str, Any]) -> Dict[str, Any]:
     """Layer 5: Create Product Integration Escrow"""
     return {
-        "contract_address": f"0x{hash(f'{tx["id"]}_integration') % (16**40):040x}",
+#         "contract_address": f"0x{hash(f'{tx["id"]}_integration') % (16**40):040x}",
         "escrow_type": "ProductSyncEscrow",
         "functions": ["lockForSync", "validateSystemConsistency", "coordinateUpdates", "confirmSynchronization"],
         "status": "SYNC_READY"
