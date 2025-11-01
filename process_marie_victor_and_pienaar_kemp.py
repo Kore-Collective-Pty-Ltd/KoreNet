@@ -130,7 +130,7 @@ class MarieVictorPienaarKempProcessor:
 
     # ]
 
-    
+    pass
 
     def generate_kore_id(self, payment_ref: str) -> str:
 
@@ -769,9 +769,9 @@ if __name__ == "__main__":
 
     main()
 
-Process 2.5M ZAR to Marie Victor Attorneys and 4.6M ZAR to P. Nienaber via Pienaar Kemp Inc
+# Process 2.5M ZAR to Marie Victor Attorneys and 4.6M ZAR to P. Nienaber via Pienaar Kemp Inc
 
-"""
+# """
 
 
 
@@ -899,7 +899,7 @@ class MarieVictorPienaarKempProcessor:
 
     # ]
 
-    
+    pass
 
     def generate_kore_id(self, payment_ref: str) -> str:
 

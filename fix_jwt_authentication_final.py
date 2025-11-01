@@ -240,7 +240,7 @@ def test_all_configuration_sources():
 def test_alternative_user_claims():
     pass
 
-    """Test different user identity claims that might work"""
+    # """Test different user identity claims that might work"""
 
     print("\n👤 Testing Alternative User Claims")
 
@@ -786,7 +786,7 @@ def test_all_configuration_sources():
 def test_alternative_user_claims():
     pass
 
-    """Test different user identity claims that might work"""
+    # """Test different user identity claims that might work"""
 
     print("\n👤 Testing Alternative User Claims")
 
