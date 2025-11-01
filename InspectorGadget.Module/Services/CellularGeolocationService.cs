@@ -158,49 +158,37 @@ Generate movement intelligence report.";
 
     private async Task<(double Latitude, double Longitude, double AccuracyMeters, List<string> BaseStations)> AnalyzeCellularNetworkAsync(string phoneNumber)
     {
+        _logger.LogWarning("Cellular geolocation requires MCC/MNC/LAC/CellID data. Phone number alone cannot provide coordinates. Returning analysis-only result.");
+        
         await Task.Delay(50);
         
-        var random = new Random(phoneNumber.GetHashCode());
-        var latitude = -26.2041 + (random.NextDouble() * 0.1);
-        var longitude = 28.0473 + (random.NextDouble() * 0.1);
-        
-        return (latitude, longitude, 15.5, new List<string> { "BS-001", "BS-045", "BS-127" });
+        return (0, 0, 0, new List<string> { "Requires network identifiers (MCC/MNC/LAC/CID)" });
     }
 
     private async Task<(double Latitude, double Longitude, double AccuracyMeters)> PerformTriangulationAsync(string deviceId, string[] baseStations)
     {
+        _logger.LogInformation("Triangulation requires real base station coordinates and signal data");
+        
         await Task.Delay(50);
         
-        var random = new Random(deviceId.GetHashCode());
-        var latitude = -26.2041 + (random.NextDouble() * 0.01);
-        var longitude = 28.0473 + (random.NextDouble() * 0.01);
-        
-        return (latitude, longitude, 1.8);
+        return (0, 0, 0);
     }
 
     private async Task<GeolocationResult[]> AnalyzeMovementPatternsAsync(string deviceId, TimeSpan duration)
     {
+        _logger.LogInformation("Movement tracking requires continuous cellular network data feed");
+        
         await Task.Delay(50);
         
-        var results = new List<GeolocationResult>();
-        var random = new Random(deviceId.GetHashCode());
-        var baseLatitude = -26.2041;
-        var baseLongitude = 28.0473;
-
-        for (int i = 0; i < 5; i++)
+        return new[] { new GeolocationResult
         {
-            results.Add(new GeolocationResult
-            {
-                Success = true,
-                Latitude = baseLatitude + (random.NextDouble() * 0.01),
-                Longitude = baseLongitude + (random.NextDouble() * 0.01),
-                AccuracyMeters = 2.5,
-                LocationDescription = $"Movement tracking point {i + 1}",
-                BaseStations = new List<string> { "BS-001", "BS-045" },
-                Timestamp = DateTime.UtcNow.AddMinutes(i * 5)
-            });
-        }
-
-        return results.ToArray();
+            Success = false,
+            Latitude = 0,
+            Longitude = 0,
+            AccuracyMeters = 0,
+            LocationDescription = "Movement tracking requires real-time cellular network data integration",
+            BaseStations = new List<string>(),
+            Timestamp = DateTime.UtcNow
+        }};
     }
 }
