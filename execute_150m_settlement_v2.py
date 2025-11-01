@@ -56,7 +56,7 @@ MOCK_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZm8uYXV0aG9yaXplZEB
 
     # "settlementRail": "SWIFT"
 
-}
+# }
 
 
 
@@ -406,7 +406,7 @@ MOCK_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZm8uYXV0aG9yaXplZEB
 
     # "settlementRail": "SWIFT"
 
-}
+# }
 
 
 
