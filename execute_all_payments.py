@@ -331,7 +331,7 @@ SUCCESSFUL PAYMENTS:
 
             summary += f"""
 
-✅ {result['description']}
+\u2705 {result[\'description\']}
 
    Amount: {result['amount']}
 
@@ -359,7 +359,7 @@ FAILED PAYMENTS:
 
                 summary += f"""
 
-❌ {result['description']}
+\u274c {result[\'description\']}
 
    Amount: {result['amount']}
 
@@ -854,7 +854,7 @@ SUCCESSFUL PAYMENTS:
 
             summary += f"""
 
-✅ {result['description']}
+\u2705 {result[\'description\']}
 
    Amount: {result['amount']}
 
@@ -882,7 +882,7 @@ FAILED PAYMENTS:
 
                 summary += f"""
 
-❌ {result['description']}
+\u274c {result[\'description\']}
 
    Amount: {result['amount']}
 
