@@ -58,7 +58,7 @@ PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
     # "settlementRail": "SWIFT"
 
-}
+# }
 
 
 
@@ -391,7 +391,7 @@ PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
     # "settlementRail": "SWIFT"
 
-}
+# }
 
 
 

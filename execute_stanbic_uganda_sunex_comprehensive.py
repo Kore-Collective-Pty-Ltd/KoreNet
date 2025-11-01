@@ -18,8 +18,8 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 
 # try:
-    from azure.identity import DefaultAzureCredential, ClientSecretCredential
-    from azure.keyvault.secrets import SecretClient
+#     from azure.identity import DefaultAzureCredential, ClientSecretCredential
+#     from azure.keyvault.secrets import SecretClient
 #     AZURE_AVAILABLE = True
 except ImportError:
 #     AZURE_AVAILABLE = False

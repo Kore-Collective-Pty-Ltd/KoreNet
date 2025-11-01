@@ -134,7 +134,7 @@ def test_all_configuration_sources():
 
         # }
 
-    ]
+    # ]
 
     
 
@@ -264,7 +264,7 @@ def test_alternative_user_claims():
 
         {"sub": "admin@korenet.cloud", "name": "admin@korenet.cloud"}
 
-    ]
+    # ]
 
     
 
@@ -676,7 +676,7 @@ def test_all_configuration_sources():
 
         # }
 
-    ]
+    # ]
 
     
 
@@ -806,7 +806,7 @@ def test_alternative_user_claims():
 
         {"sub": "admin@korenet.cloud", "name": "admin@korenet.cloud"}
 
-    ]
+    # ]
 
     
 
