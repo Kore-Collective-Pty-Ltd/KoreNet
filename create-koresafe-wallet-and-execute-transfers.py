@@ -807,20 +807,18 @@ def main():
 
 
 if __name__ == "__main__":
+    pass
+
 
 #     success = main()
 
 #     sys.exit(0 if success else 1)
 
         # "currency": "EUR",
-
-        # "vaultName": "KoreSafe Wallet - Multi-Currency",
-
-#         "multiSigThreshold": 2,
-
-#         "authorizedSigners": ["bryan-maiden", "general-benjii", "koresafe-admin"]
-
-    # }
+#             # "vaultName": "KoreSafe Wallet - Multi-Currency",
+#     #         "multiSigThreshold": 2,
+#     #         "authorizedSigners": ["bryan-maiden", "general-benjii", "koresafe-admin"]
+#         # }
 
     
 
