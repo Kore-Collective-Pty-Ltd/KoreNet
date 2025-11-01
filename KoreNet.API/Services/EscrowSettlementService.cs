@@ -518,39 +518,32 @@ namespace KoreNet.API.Services
 
             var isDomestic = instruction.Beneficiary.BankName?.Contains("South Africa") ?? false;
             
-            var mt103Result = await _swiftService.GenerateMt103MessageAsync(
-                instruction.Currency,
-                instruction.Amount,
-                instruction.KoreId,
-                instruction.Beneficiary.AccountNumber,
-                instruction.Beneficiary.AccountName,
-                instruction.Beneficiary.SwiftBic ?? "CHASUS33",
-                instruction.Purpose,
-                isDomestic);
+            var mt103Result = await _swiftService.GenerateMT103MessageAsync(
+                instruction,
+                instruction.KoreId);
 
             var transferResult = await _settlementService.ExecuteSwiftTransferAsync(
                 instruction.Beneficiary.AccountNumber,
                 instruction.Beneficiary.AccountName,
                 instruction.Beneficiary.BankName ?? "Chase Bank",
-                instruction.Beneficiary.SwiftBic ?? "CHASUS33",
+                instruction.Beneficiary.SwiftCode ?? "CHASUS33",
                 instruction.Amount,
                 instruction.Currency,
                 instruction.Uetr,
                 instruction.KoreId,
-                mt103Result.Message);
+                mt103Result);
 
             await _auditTrail.LogAsync("TreasuryQueueSubmission_PRODUCTION", new
             {
                 escrowId,
                 paymentInstruction = instruction,
-                mt103Reference = mt103Result.Reference,
-                swiftMessage = mt103Result.Message,
+                swiftMessage = mt103Result,
                 transferExecuted = transferResult.Success,
                 queuedAt = DateTime.UtcNow,
                 status = "SWIFT_DISPATCHED"
             });
 
-            _logger.LogInformation("PRODUCTION: SWIFT MT103 dispatched successfully. Reference: {Reference}", mt103Result.Reference);
+            _logger.LogInformation("PRODUCTION: SWIFT MT103 dispatched successfully. UETR: {UETR}", instruction.Uetr);
         }
 
         private async Task<BankCreditConfirmation> CheckBankCreditStatusAsync(
@@ -643,7 +636,18 @@ namespace KoreNet.API.Services
                 }
             };
 
-            await _pdfService.GenerateComprehensiveEscrowPackAsync(pdfComponents, pdfPath);
+            var generatedPdfPath = await _pdfService.GenerateComprehensiveEscrowPackAsync(
+                result.EscrowAddress,
+                result.Uetr,
+                result.BankInstructionReference,
+                request.Amount,
+                request.Currency,
+                request.Beneficiary.AccountName,
+                request.Beneficiary.AccountNumber,
+                "MT103 message generated",
+                ct);
+            
+            return generatedPdfPath;
 
             _logger.LogInformation("PRODUCTION: Comprehensive PDF generated at {PdfPath}", pdfPath);
 
