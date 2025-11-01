@@ -41,6 +41,7 @@ KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
 def execute_uganda_rtgs_legacy():
+    pass
 
     # """Execute 500K USD RTGS transfer using legacy crypto-transfer endpoint"""
 
@@ -231,6 +232,7 @@ def execute_uganda_rtgs_legacy():
 
 
 def generate_transfer_confirmation(result, request):
+    pass
 
     # """Generate transfer confirmation document"""
 
@@ -429,6 +431,7 @@ KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
 def execute_uganda_rtgs_legacy():
+    pass
 
     # """Execute 500K USD RTGS transfer using legacy crypto-transfer endpoint"""
 
@@ -619,6 +622,7 @@ def execute_uganda_rtgs_legacy():
 
 
 def generate_transfer_confirmation(result, request):
+    pass
 
     # """Generate transfer confirmation document"""
 

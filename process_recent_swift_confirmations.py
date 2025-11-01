@@ -573,6 +573,7 @@ Institutional Financial Infrastructure
 
 
 def main():
+    pass
 
     processor = RecentSwiftConfirmationProcessor()
 
@@ -963,6 +964,7 @@ Institutional Financial Infrastructure
 
 
 def main():
+    pass
 
     processor = RecentSwiftConfirmationProcessor()
 

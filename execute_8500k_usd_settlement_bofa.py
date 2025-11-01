@@ -116,6 +116,7 @@ KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
 def test_api_connectivity():
+    pass
 
     # """Test API connectivity"""
 
@@ -146,6 +147,7 @@ def test_api_connectivity():
 
 
 def execute_8500k_usd_settlement():
+    pass
 
     # """Execute $8.5M USD settlement to Bank of America via PACS webhook"""
 
@@ -472,6 +474,7 @@ KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
 def test_api_connectivity():
+    pass
 
     # """Test API connectivity"""
 
@@ -502,6 +505,7 @@ def test_api_connectivity():
 
 
 def execute_8500k_usd_settlement():
+    pass
 
     # """Execute $8.5M USD settlement to Bank of America via PACS webhook"""
 
