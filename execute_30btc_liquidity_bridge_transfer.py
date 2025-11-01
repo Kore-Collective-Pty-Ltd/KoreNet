@@ -45,8 +45,8 @@ API_ENDPOINTS = [
 #     "http://4.156.27.147",
 
 #     "https://api.korenet.vip"
-    # ]
-DESTINATION_ADDRESS = "bc1qch4fs6mf7gex3cu7p4yd57mgc923e86t9d20f7"
+# ]
+# DESTINATION_ADDRESS = "bc1qch4fs6mf7gex3cu7p4yd57mgc923e86t9d20f7"
 
 TRANSFER_AMOUNT = 30.0
 
