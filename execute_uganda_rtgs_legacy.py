@@ -4,7 +4,7 @@
 
 Execute 500K USD RTGS transfer from KCSA vault to NCBA Bank Uganda Limited
 
-Using LEGACY crypto-transfer endpoint with anonymous access
+# Using LEGACY crypto-transfer endpoint with anonymous access
 
 Beneficiary: Moses Ediomu
 
@@ -388,7 +388,7 @@ if __name__ == "__main__":
 
 #         sys.exit(1)
 
-Using LEGACY crypto-transfer endpoint with anonymous access
+# Using LEGACY crypto-transfer endpoint with anonymous access
 
 Beneficiary: Moses Ediomu
 

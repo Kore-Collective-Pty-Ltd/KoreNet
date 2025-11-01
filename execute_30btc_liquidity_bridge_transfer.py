@@ -56,7 +56,7 @@ API_ENDPOINTS = [
 
 
 
-def generate_production_jwt_token():
+# def generate_production_jwt_token():
     pass
 
     # """Generate production JWT token for liquidity bridge Bitcoin transfer"""
@@ -601,7 +601,7 @@ WORKING_API_URL = None
 
 
 
-def generate_production_jwt_token():
+# def generate_production_jwt_token():
     pass
 
     # """Generate production JWT token for liquidity bridge Bitcoin transfer"""
