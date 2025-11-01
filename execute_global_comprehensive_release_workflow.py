@@ -484,6 +484,7 @@ class GlobalComprehensiveReleaseWorkflow:
         )
 
         release_workflow_steps = [
+            "MERGE_LEDGER_DEPOSITED_WITH_COMMON_LEDGER",
             "FUND_RELEASE_FROM_VAULT",
             "DISSOLVE_VAULT_PAIRINGS",
             "SYNC_MASTER_VAULT",
@@ -509,6 +510,7 @@ class GlobalComprehensiveReleaseWorkflow:
             "broadcastType": "COMPREHENSIVE_RELEASE_WITH_GLOBAL_RESYNC",
             "priority": "HIGH",
             "vaultOperations": {
+                "mergeLedgerDepositedWithCommonLedger": True,
                 "fundRelease": True,
                 "pairingDissolution": True,
                 "masterVaultSync": True,
@@ -519,6 +521,7 @@ class GlobalComprehensiveReleaseWorkflow:
                 "systems": ull_systems,
                 "syncLedgers": True,
                 "broadcastUpdate": True,
+                "mergeCommonLedger": True,
             },
         }
 
