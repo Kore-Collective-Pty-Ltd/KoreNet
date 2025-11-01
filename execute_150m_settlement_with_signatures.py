@@ -60,7 +60,7 @@ JWT_SECRET_KEY = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-L
 
     # "settlementRail": "SWIFT"
 
-}
+# }
 
 
 
@@ -431,7 +431,7 @@ JWT_SECRET_KEY = os.getenv("KORENET_JWT_SECRET", "")
 
     # "settlementRail": "SWIFT"
 
-}
+# }
 
 
 

@@ -342,7 +342,7 @@ class AdditionalPacsMessageProcessor:
 
             # }
 
-        ]
+    # ]
 
     
 
@@ -446,7 +446,7 @@ class AdditionalPacsMessageProcessor:
 
             ["Purpose:", payment_data['purpose']]
 
-        ]
+    # ]
 
         
 
@@ -506,7 +506,7 @@ class AdditionalPacsMessageProcessor:
 
             ["Field 71A: Details of Charges", "OUR"]
 
-        ]
+    # ]
 
         
 
@@ -556,7 +556,7 @@ class AdditionalPacsMessageProcessor:
 
             ["Multi-Signature:", "APPROVED"]
 
-        ]
+    # ]
 
         
 
@@ -606,7 +606,7 @@ class AdditionalPacsMessageProcessor:
 
             ["Digital Signature:", "Enhanced RSA-SHA256"]
 
-        ]
+    # ]
 
         
 
@@ -1146,7 +1146,7 @@ class AdditionalPacsMessageProcessor:
 
             # }
 
-        ]
+    # ]
 
     
 
@@ -1250,7 +1250,7 @@ class AdditionalPacsMessageProcessor:
 
             ["Purpose:", payment_data['purpose']]
 
-        ]
+    # ]
 
         
 
@@ -1310,7 +1310,7 @@ class AdditionalPacsMessageProcessor:
 
             ["Field 71A: Details of Charges", "OUR"]
 
-        ]
+    # ]
 
         
 
@@ -1360,7 +1360,7 @@ class AdditionalPacsMessageProcessor:
 
             ["Multi-Signature:", "APPROVED"]
 
-        ]
+    # ]
 
         
 
@@ -1410,7 +1410,7 @@ class AdditionalPacsMessageProcessor:
 
             ["Digital Signature:", "Enhanced RSA-SHA256"]
 
-        ]
+    # ]
 
         
 

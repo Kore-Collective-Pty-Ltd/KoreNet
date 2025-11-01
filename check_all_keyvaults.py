@@ -57,7 +57,7 @@ def list_all_secrets_in_vault(access_token, vault_url):
 #         else:
 #             print(f"Failed to list secrets in {vault_url}: {response.status_code}")
 #             return []
-    except Exception as e:
+    # except Exception as e:
 #         print(f"Error listing secrets in {vault_url}: {e}")
 #         return []
 
@@ -76,7 +76,7 @@ def get_secret_value(access_token, vault_url, secret_name):
 #             secret_data = response.json()
 #             return secret_data.get('value')
 #         return None
-    except Exception as e:
+    # except Exception as e:
 #         print(f"Error getting secret {secret_name}: {e}")
 #         return None
 

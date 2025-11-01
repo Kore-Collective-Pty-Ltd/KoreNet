@@ -128,7 +128,7 @@ class MarieVictorPienaarKempProcessor:
 
             # }
 
-        ]
+    # ]
 
     
 
@@ -340,7 +340,7 @@ class MarieVictorPienaarKempProcessor:
 
             ["Field 71A", "Details of Charges", "OUR"]
 
-        ]
+    # ]
 
         
 
@@ -404,7 +404,7 @@ class MarieVictorPienaarKempProcessor:
 
             ["Branch Name", payment.get('branch_name', 'N/A')]
 
-        ]
+    # ]
 
         
 
@@ -458,7 +458,7 @@ class MarieVictorPienaarKempProcessor:
 
             ["System Authority", "settlement.executor@korenet.vip", "✓ Validated"]
 
-        ]
+    # ]
 
         
 
@@ -896,7 +896,7 @@ class MarieVictorPienaarKempProcessor:
 
             # }
 
-        ]
+    # ]
 
     
 
@@ -1108,7 +1108,7 @@ class MarieVictorPienaarKempProcessor:
 
             ["Field 71A", "Details of Charges", "OUR"]
 
-        ]
+    # ]
 
         
 
@@ -1172,7 +1172,7 @@ class MarieVictorPienaarKempProcessor:
 
             ["Branch Name", payment.get('branch_name', 'N/A')]
 
-        ]
+    # ]
 
         
 
@@ -1226,7 +1226,7 @@ class MarieVictorPienaarKempProcessor:
 
             ["System Authority", "settlement.executor@korenet.vip", "✓ Validated"]
 
-        ]
+    # ]
 
         
 
