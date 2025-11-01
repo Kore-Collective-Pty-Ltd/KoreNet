@@ -32,109 +32,109 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 
 
-SERVICES = {
+# SERVICES = {
 
-    "KoreNet.API": {
+#     "KoreNet.API": {
 
-        "url": os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"),
+#         "url": os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"),
 
-        # "health_endpoint": "/health",
+#         "health_endpoint": "/health",
 
-        "port": 8081,
+#         "port": 8081,
 
-        # "description": "Main API Gateway"
+#         "description": "Main API Gateway"
 
-    },
+#     },
 
-    "Fabric.Data": {
+#     "Fabric.Data": {
 
         # "url": "grpc://localhost:5002",
 
-        "health_endpoint": None,
+#         "health_endpoint": None,
 
-        "port": 5002,
+#         "port": 5002,
 
         # "description": "Data Access Layer (gRPC)"
 
-    },
+#     },
 
-    "KoreID.Module": {
+#     "KoreID.Module": {
 
         # "url": "http://localhost:5003",
 
         # "health_endpoint": "/health",
 
-        "port": 5003,
+#         "port": 5003,
 
         # "description": "Identity Management"
 
-    },
+#     },
 
-    "KoreValues.Module": {
+#     "KoreValues.Module": {
 
         # "url": "http://localhost:5004",
 
         # "health_endpoint": "/health",
 
-        "port": 5004,
+#         "port": 5004,
 
         # "description": "Financial Value Processing"
 
-    },
+#     },
 
-    "LICK.Module": {
+#     "LICK.Module": {
 
         # "url": "http://localhost:5005",
 
         # "health_endpoint": "/health",
 
-        "port": 5005,
+#         "port": 5005,
 
         # "description": "Liquidity Contracts"
 
-    },
+#     },
 
-    "KorePulse.Module": {
+#     "KorePulse.Module": {
 
         # "url": "http://localhost:5006",
 
         # "health_endpoint": "/health",
 
-        "port": 5006,
+#         "port": 5006,
 
         # "description": "Real-time Monitoring"
 
-    },
+#     },
 
-    "Stablecoin.Module": {
+#     "Stablecoin.Module": {
 
         # "url": "http://localhost:5007",
 
         # "health_endpoint": "/health",
 
-        "port": 5007,
+#         "port": 5007,
 
         # "description": "EURC Basket Management"
 
-    },
+#     },
 
-    "KoreDoctor.Module": {
+#     "KoreDoctor.Module": {
 
         # "url": "http://localhost:5008",
 
         # "health_endpoint": "/health",
 
-        "port": 5008,
+#         "port": 5008,
 
         # "description": "Health Diagnostics"
 
     # }
 
-}
+# }
 
 
 
-PRODUCTION_SERVICES = {
+# PRODUCTION_SERVICES = {
 
     # "KoreNet Production API": "https://api.korenet.cloud",
 
@@ -148,517 +148,511 @@ PRODUCTION_SERVICES = {
 
     # "Monitor Dashboard": "https://monitor.korenet.cloud"
 
-}
+# }
 
 
 
 def check_port_availability(port):
+    pass
+    # """Check if a port is open and listening"""
 
-    """Check if a port is open and listening"""
+    # try:
+#         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
-    try:
+#         sock.settimeout(1)
 
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+#         result = sock.connect_ex(('localhost', port))
 
-        sock.settimeout(1)
+#         sock.close()
 
-        result = sock.connect_ex(('localhost', port))
+#         return result == 0
 
-        sock.close()
+    # except Exception:
 
-        return result == 0
-
-    except Exception:
-
-        return False
+#         return False
+    # pass
 
 
 
 def check_service_health(service_name, service_config):
-
-    """Check health of a specific service"""
-
-    
-
-    print(f"\n🔍 Checking {service_name}...")
+    pass
+    # """Check health of a specific service"""
 
     
 
-    port = service_config['port']
-
-    port_open = check_port_availability(port)
+    # print(f"\n🔍 Checking {service_name}...")
 
     
 
-    status = {
+#     port = service_config['port']
 
-        "service_name": service_name,
+#     port_open = check_port_availability(port)
 
-        "description": service_config['description'],
+    
 
-        "port": port,
+#     status = {
 
-        "port_open": port_open,
+#         "service_name": service_name,
+
+#         "description": service_config['description'],
+
+#         "port": port,
+
+#         "port_open": port_open,
 
         # "health_status": "UNKNOWN",
 
-        "response_time_ms": 0,
+#         "response_time_ms": 0,
 
-        "error": None
+#         "error": None
 
     # }
 
     
 
-    if not port_open:
+#     if not port_open:
 
-        print(f"   ❌ Port {port} is not open")
+#         print(f"   ❌ Port {port} is not open")
 
-        status["health_status"] = "OFFLINE"
+#         status["health_status"] = "OFFLINE"
 
-        status["error"] = f"Port {port} not listening"
+#         status["error"] = f"Port {port} not listening"
 
-        return status
-
-    
-
-    print(f"   ✅ Port {port} is open")
+#         return status
 
     
 
-    if service_config['health_endpoint'] and not service_config['url'].startswith('grpc://'):
-
-        try:
-
-            health_url = service_config['url'] + service_config['health_endpoint']
-
-            start_time = datetime.now()
-
-            
-
-            response = requests.get(health_url, timeout=5)
-
-            
-
-            end_time = datetime.now()
-
-            response_time = (end_time - start_time).total_seconds() * 1000
-
-            
-
-            status["response_time_ms"] = round(response_time, 2)
-
-            
-
-            if response.status_code == 200:
-
-                print(f"   ✅ Health check passed ({response.status_code}) - {response_time:.2f}ms")
-
-                status["health_status"] = "HEALTHY"
-
-                
-
-                try:
-
-                    health_data = response.json()
-
-                    status["health_data"] = health_data
-
-                except:
-
-                    status["health_data"] = response.text
-
-                    
-
-            else:
-
-                print(f"   ⚠️  Health check returned {response.status_code}")
-
-                status["health_status"] = "UNHEALTHY"
-
-                status["error"] = f"HTTP {response.status_code}"
-
-                
-
-        except Exception as e:
-
-            print(f"   ❌ Health check failed: {e}")
-
-            status["health_status"] = "ERROR"
-
-            status["error"] = str(e)
+#     print(f"   ✅ Port {port} is open")
 
     
 
-    elif service_config['url'].startswith('grpc://'):
+#     if service_config['health_endpoint'] and not service_config['url'].startswith('grpc://'):
 
-        print(f"   ⚠️  gRPC service - cannot check health via HTTP")
+        # try:
+#             health_url = service_config['url'] + service_config['health_endpoint']
 
-        status["health_status"] = "GRPC_UNKNOWN"
+#             start_time = datetime.now()
+
+#             
+
+#             response = requests.get(health_url, timeout=5)
+
+#             
+
+#             end_time = datetime.now()
+
+#             response_time = (end_time - start_time).total_seconds() * 1000
+
+#             
+
+#             status["response_time_ms"] = round(response_time, 2)
+
+#             
+
+#             if response.status_code == 200:
+
+#                 print(f"   ✅ Health check passed ({response.status_code}) - {response_time:.2f}ms")
+
+#                 status["health_status"] = "HEALTHY"
+
+#                 
+
+                # try:
+#                     health_data = response.json()
+
+#                     status["health_data"] = health_data
+
+#                 except:
+
+#                     status["health_data"] = response.text
+
+#                     
+
+#             else:
+
+#                 print(f"   ⚠️  Health check returned {response.status_code}")
+
+#                 status["health_status"] = "UNHEALTHY"
+
+#                 status["error"] = f"HTTP {response.status_code}"
+
+#                 
+
+#         except Exception as e:
+
+#             print(f"   ❌ Health check failed: {e}")
+
+#             status["health_status"] = "ERROR"
+
+#             status["error"] = str(e)
 
     
 
-    else:
+#     elif service_config['url'].startswith('grpc://'):
 
-        print(f"   ⚠️  No health endpoint configured")
+#         print(f"   ⚠️  gRPC service - cannot check health via HTTP")
 
-        status["health_status"] = "NO_HEALTH_CHECK"
+#         status["health_status"] = "GRPC_UNKNOWN"
 
     
 
-    return status
+#     else:
+
+#         print(f"   ⚠️  No health endpoint configured")
+
+#         status["health_status"] = "NO_HEALTH_CHECK"
+
+    
+
+#     return status
 
 
 
 def check_production_services():
 
-    """Check production service endpoints"""
+    # """Check production service endpoints"""
 
     
 
-    print(f"\n🌐 CHECKING PRODUCTION SERVICES")
+    # print(f"\n🌐 CHECKING PRODUCTION SERVICES")
 
-    print("=" * 60)
-
-    
-
-    production_status = {}
+#     print("=" * 60)
 
     
 
-    for service_name, url in PRODUCTION_SERVICES.items():
+#     production_status = {}
 
-        print(f"\n🔍 Checking {service_name} ({url})...")
+    
 
-        
+#     for service_name, url in PRODUCTION_SERVICES.items():
 
-        try:
+#         print(f"\n🔍 Checking {service_name} ({url})...")
 
-            start_time = datetime.now()
+#         
 
-            response = requests.get(url, timeout=10)
+        # try:
+#             start_time = datetime.now()
 
-            end_time = datetime.now()
+#             response = requests.get(url, timeout=10)
 
-            
+#             end_time = datetime.now()
 
-            response_time = (end_time - start_time).total_seconds() * 1000
+#             
 
-            
+#             response_time = (end_time - start_time).total_seconds() * 1000
 
-            status = {
+#             
 
-                "url": url,
+#             status = {
 
-                "status_code": response.status_code,
+#                 "url": url,
 
-                "response_time_ms": round(response_time, 2),
+#                 "status_code": response.status_code,
 
-                "available": response.status_code < 500
+#                 "response_time_ms": round(response_time, 2),
+
+#                 "available": response.status_code < 500
 
             # }
 
-            
+#             
 
-            if response.status_code < 400:
+#             if response.status_code < 400:
 
-                print(f"   ✅ Available ({response.status_code}) - {response_time:.2f}ms")
+#                 print(f"   ✅ Available ({response.status_code}) - {response_time:.2f}ms")
 
-            elif response.status_code < 500:
+#             elif response.status_code < 500:
 
-                print(f"   ⚠️  Client error ({response.status_code}) - {response_time:.2f}ms")
+#                 print(f"   ⚠️  Client error ({response.status_code}) - {response_time:.2f}ms")
 
-            else:
+#             else:
 
-                print(f"   ❌ Server error ({response.status_code}) - {response_time:.2f}ms")
+#                 print(f"   ❌ Server error ({response.status_code}) - {response_time:.2f}ms")
 
-                
+#                 
 
-            production_status[service_name] = status
+#             production_status[service_name] = status
 
-            
+#             
 
-        except Exception as e:
+#         except Exception as e:
 
-            print(f"   ❌ Connection failed: {e}")
+#             print(f"   ❌ Connection failed: {e}")
 
-            production_status[service_name] = {
+#             production_status[service_name] = {
 
-                "url": url,
+#                 "url": url,
 
-                "status_code": 0,
+#                 "status_code": 0,
 
-                "response_time_ms": 0,
+#                 "response_time_ms": 0,
 
-                "available": False,
+#                 "available": False,
 
-                "error": str(e)
+#                 "error": str(e)
 
             # }
 
     
 
-    return production_status
+#     return production_status
 
 
 
-def check_dotnet_processes():
+# def check_dotnet_processes():
 
-    """Check for running .NET processes"""
-
-    
-
-    print(f"\n🔧 CHECKING .NET PROCESSES")
-
-    print("=" * 40)
+    # """Check for running .NET processes"""
 
     
 
-    try:
+    # print(f"\n🔧 CHECKING .NET PROCESSES")
 
-        result = subprocess.run(['ps', 'aux'], capture_output=True, text=True)
+#     print("=" * 40)
 
-        processes = result.stdout
+    
 
-        
+    # try:
+#         result = subprocess.run(['ps', 'aux'], capture_output=True, text=True)
 
-        dotnet_processes = []
+#         processes = result.stdout
 
-        for line in processes.split('\n'):
+#         
 
-            if 'dotnet' in line.lower() and 'korenet' in line.lower():
+#         dotnet_processes = []
 
-                dotnet_processes.append(line.strip())
+#         for line in processes.split('\n'):
 
-        
+#             if 'dotnet' in line.lower() and 'korenet' in line.lower():
 
-        if dotnet_processes:
+#                 dotnet_processes.append(line.strip())
 
-            print(f"✅ Found {len(dotnet_processes)} KoreNet .NET processes:")
+#         
 
-            for i, process in enumerate(dotnet_processes, 1):
+#         if dotnet_processes:
 
-                print(f"   {i}. {process}")
+#             print(f"✅ Found {len(dotnet_processes)} KoreNet .NET processes:")
 
-        else:
+#             for i, process in enumerate(dotnet_processes, 1):
 
-            print("❌ No KoreNet .NET processes found")
+#                 print(f"   {i}. {process}")
 
-            
+#         else:
 
-        return dotnet_processes
+#             print("❌ No KoreNet .NET processes found")
 
-        
+#             
 
-    except Exception as e:
+#         return dotnet_processes
 
-        print(f"❌ Error checking processes: {e}")
+#         
 
-        return []
+#     except Exception as e:
+
+#         print(f"❌ Error checking processes: {e}")
+
+#         return []
 
 
 
 def check_docker_containers():
 
-    """Check for running Docker containers"""
+    # """Check for running Docker containers"""
 
     
 
-    print(f"\n🐳 CHECKING DOCKER CONTAINERS")
+    # print(f"\n🐳 CHECKING DOCKER CONTAINERS")
 
-    print("=" * 40)
+#     print("=" * 40)
 
     
 
-    try:
+    # try:
+#         result = subprocess.run(['docker', 'ps'], capture_output=True, text=True)
 
-        result = subprocess.run(['docker', 'ps'], capture_output=True, text=True)
+#         
 
-        
+#         if result.returncode == 0:
 
-        if result.returncode == 0:
+#             containers = result.stdout
 
-            containers = result.stdout
+#             
 
-            
+#             korenet_containers = []
 
-            korenet_containers = []
+#             for line in containers.split('\n')[1:]:  # Skip header
 
-            for line in containers.split('\n')[1:]:  # Skip header
+#                 if line.strip() and ('korenet' in line.lower() or 'kore' in line.lower() or 'infrastructure-' in line.lower() or 'fabric-data' in line.lower()):
 
-                if line.strip() and ('korenet' in line.lower() or 'kore' in line.lower() or 'infrastructure-' in line.lower() or 'fabric-data' in line.lower()):
+#                     korenet_containers.append(line.strip())
 
-                    korenet_containers.append(line.strip())
+#             
 
-            
+#             if korenet_containers:
 
-            if korenet_containers:
+#                 print(f"✅ Found {len(korenet_containers)} KoreNet containers:")
 
-                print(f"✅ Found {len(korenet_containers)} KoreNet containers:")
+#                 for i, container in enumerate(korenet_containers, 1):
 
-                for i, container in enumerate(korenet_containers, 1):
+#                     print(f"   {i}. {container}")
 
-                    print(f"   {i}. {container}")
+#             else:
 
-            else:
+#                 print("❌ No KoreNet Docker containers found")
 
-                print("❌ No KoreNet Docker containers found")
+#                 
 
-                
+#             return korenet_containers
 
-            return korenet_containers
+#         else:
 
-        else:
+#             print("❌ Docker not available or not running")
 
-            print("❌ Docker not available or not running")
+#             return []
 
-            return []
+#             
 
-            
+#     except Exception as e:
 
-    except Exception as e:
+#         print(f"❌ Error checking Docker: {e}")
 
-        print(f"❌ Error checking Docker: {e}")
-
-        return []
+#         return []
 
 
 
 def check_kubernetes_pods():
 
-    """Check for Kubernetes pods"""
+    # """Check for Kubernetes pods"""
 
     
 
-    print(f"\n☸️  CHECKING KUBERNETES PODS")
+    # print(f"\n☸️  CHECKING KUBERNETES PODS")
 
-    print("=" * 40)
+#     print("=" * 40)
 
     
 
-    try:
+    # try:
+#         result = subprocess.run(['kubectl', 'get', 'pods', '-A'], capture_output=True, text=True)
 
-        result = subprocess.run(['kubectl', 'get', 'pods', '-A'], capture_output=True, text=True)
+#         
 
-        
+#         if result.returncode == 0:
 
-        if result.returncode == 0:
+#             pods = result.stdout
 
-            pods = result.stdout
+#             
 
-            
+#             korenet_pods = []
 
-            korenet_pods = []
+#             for line in pods.split('\n')[1:]:  # Skip header
 
-            for line in pods.split('\n')[1:]:  # Skip header
+#                 if line.strip() and ('korenet' in line.lower() or 'kore' in line.lower()):
 
-                if line.strip() and ('korenet' in line.lower() or 'kore' in line.lower()):
+#                     korenet_pods.append(line.strip())
 
-                    korenet_pods.append(line.strip())
+#             
 
-            
+#             if korenet_pods:
 
-            if korenet_pods:
+#                 print(f"✅ Found {len(korenet_pods)} KoreNet pods:")
 
-                print(f"✅ Found {len(korenet_pods)} KoreNet pods:")
+#                 for i, pod in enumerate(korenet_pods, 1):
 
-                for i, pod in enumerate(korenet_pods, 1):
+#                     print(f"   {i}. {pod}")
 
-                    print(f"   {i}. {pod}")
+#             else:
 
-            else:
+#                 print("❌ No KoreNet Kubernetes pods found")
 
-                print("❌ No KoreNet Kubernetes pods found")
+#                 
 
-                
+#             return korenet_pods
 
-            return korenet_pods
+#         else:
 
-        else:
+#             print("❌ kubectl not available or cluster not accessible")
 
-            print("❌ kubectl not available or cluster not accessible")
+#             return []
 
-            return []
+#             
 
-            
+#     except Exception as e:
 
-    except Exception as e:
+#         print(f"❌ Error checking Kubernetes: {e}")
 
-        print(f"❌ Error checking Kubernetes: {e}")
-
-        return []
+#         return []
 
 
 
 def generate_comprehensive_status_report(local_services, production_services, dotnet_processes, docker_containers, k8s_pods):
 
-    """Generate comprehensive status report"""
+    # """Generate comprehensive status report"""
 
     
 
-    report = {
+    # report = {
 
-        "korenet_comprehensive_status_report": {
+#         "korenet_comprehensive_status_report": {
 
-            "timestamp": datetime.now().isoformat() + "Z",
+#             "timestamp": datetime.now().isoformat() + "Z",
 
-            "local_services": {
+#             "local_services": {
 
-                "total_services": len(local_services),
+#                 "total_services": len(local_services),
 
-                "healthy_services": len([s for s in local_services if s["health_status"] == "HEALTHY"]),
+#                 "healthy_services": len([s for s in local_services if s["health_status"] == "HEALTHY"]),
 
-                "offline_services": len([s for s in local_services if s["health_status"] == "OFFLINE"]),
+#                 "offline_services": len([s for s in local_services if s["health_status"] == "OFFLINE"]),
 
-                "services": local_services
+#                 "services": local_services
 
-            },
+#             },
 
-            "production_services": {
+#             "production_services": {
 
-                "total_services": len(production_services),
+#                 "total_services": len(production_services),
 
-                "available_services": len([s for s in production_services.values() if s.get("available", False)]),
+#                 "available_services": len([s for s in production_services.values() if s.get("available", False)]),
 
-                "services": production_services
+#                 "services": production_services
 
-            },
+#             },
 
-            "infrastructure": {
+#             "infrastructure": {
 
-                "dotnet_processes": {
+#                 "dotnet_processes": {
 
-                    "count": len(dotnet_processes),
+#                     "count": len(dotnet_processes),
 
-                    "processes": dotnet_processes
+#                     "processes": dotnet_processes
 
-                },
+#                 },
 
-                "docker_containers": {
+#                 "docker_containers": {
 
-                    "count": len(docker_containers),
+#                     "count": len(docker_containers),
 
-                    "containers": docker_containers
+#                     "containers": docker_containers
 
-                },
+#                 },
 
-                "kubernetes_pods": {
+#                 "kubernetes_pods": {
 
-                    "count": len(k8s_pods),
+#                     "count": len(k8s_pods),
 
-                    "pods": k8s_pods
+#                     "pods": k8s_pods
 
                 # }
 
-            },
+#             },
 
-            "overall_status": {
+#             "overall_status": {
 
-                "local_infrastructure": "HEALTHY" if any(s["health_status"] == "HEALTHY" for s in local_services) else "OFFLINE",
+#                 "local_infrastructure": "HEALTHY" if any(s["health_status"] == "HEALTHY" for s in local_services) else "OFFLINE",
 
-                "production_infrastructure": "AVAILABLE" if any(s.get("available", False) for s in production_services.values()) else "UNAVAILABLE",
+#                 "production_infrastructure": "AVAILABLE" if any(s.get("available", False) for s in production_services.values()) else "UNAVAILABLE",
 
-                "deployment_status": "DEPLOYED" if (dotnet_processes or docker_containers or k8s_pods) else "NOT_DEPLOYED"
+#                 "deployment_status": "DEPLOYED" if (dotnet_processes or docker_containers or k8s_pods) else "NOT_DEPLOYED"
 
             # }
 
@@ -668,591 +662,587 @@ def generate_comprehensive_status_report(local_services, production_services, do
 
     
 
-    filename = f"korenet_comprehensive_status_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+#     filename = f"korenet_comprehensive_status_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
 
-    with open(filename, 'w') as f:
+#     with open(filename, 'w') as f:
 
-        json.dump(report, f, indent=2)
+#         json.dump(report, f, indent=2)
 
     
 
-    print(f"\n📄 Comprehensive status report saved: {filename}")
+#     print(f"\n📄 Comprehensive status report saved: {filename}")
 
-    return filename, report
+#     return filename, report
+
 
 
 
 if __name__ == "__main__":
+    pass
 
-    print("🚀 Starting Comprehensive KoreNet Service Status Check...")
+#     print("🚀 Starting Comprehensive KoreNet Service Status Check...")
 
-    print("🔍 Checking all modules, components, and services")
-
-    
-
-    print("\n" + "="*80)
-
-    print("🏠 LOCAL SERVICES STATUS CHECK")
-
-    print("="*80)
+#     print("🔍 Checking all modules, components, and services")
 
     
 
-    local_service_status = []
+#     print("\n" + "="*80)
 
-    for service_name, service_config in SERVICES.items():
+#     print("🏠 LOCAL SERVICES STATUS CHECK")
 
-        status = check_service_health(service_name, service_config)
-
-        local_service_status.append(status)
+#     print("="*80)
 
     
 
-    production_service_status = check_production_services()
+#     local_service_status = []
+
+#     for service_name, service_config in SERVICES.items():
+
+#         status = check_service_health(service_name, service_config)
+
+#         local_service_status.append(status)
 
     
 
-    dotnet_processes = check_dotnet_processes()
-
-    docker_containers = check_docker_containers()
-
-    k8s_pods = check_kubernetes_pods()
+#     production_service_status = check_production_services()
 
     
 
-    report_file, report_data = generate_comprehensive_status_report(
+#     dotnet_processes = check_dotnet_processes()
 
-        local_service_status, production_service_status, 
+#     docker_containers = check_docker_containers()
 
-        dotnet_processes, docker_containers, k8s_pods
-
-    )
+#     k8s_pods = check_kubernetes_pods()
 
     
 
-    print("\n" + "="*80)
+#     report_file, report_data = generate_comprehensive_status_report(
 
-    print("🎯 KORENET COMPREHENSIVE STATUS SUMMARY")
+#         local_service_status, production_service_status, 
 
-    print("="*80)
+#         dotnet_processes, docker_containers, k8s_pods
 
-    
-
-    healthy_local = len([s for s in local_service_status if s["health_status"] == "HEALTHY"])
-
-    total_local = len(local_service_status)
-
-    available_prod = len([s for s in production_service_status.values() if s.get("available", False)])
-
-    total_prod = len(production_service_status)
+#     )
 
     
 
-    print(f"🏠 Local Services: {healthy_local}/{total_local} healthy")
+#     print("\n" + "="*80)
 
-    print(f"🌐 Production Services: {available_prod}/{total_prod} available")
+#     print("🎯 KORENET COMPREHENSIVE STATUS SUMMARY")
 
-    print(f"🔧 .NET Processes: {len(dotnet_processes)} running")
-
-    print(f"🐳 Docker Containers: {len(docker_containers)} running")
-
-    print(f"☸️  Kubernetes Pods: {len(k8s_pods)} running")
+#     print("="*80)
 
     
 
-    overall_status = report_data["korenet_comprehensive_status_report"]["overall_status"]
+#     healthy_local = len([s for s in local_service_status if s["health_status"] == "HEALTHY"])
+
+#     total_local = len(local_service_status)
+
+#     available_prod = len([s for s in production_service_status.values() if s.get("available", False)])
+
+#     total_prod = len(production_service_status)
 
     
 
-    print(f"\n📊 Overall Status:")
+#     print(f"🏠 Local Services: {healthy_local}/{total_local} healthy")
 
-    print(f"   Local Infrastructure: {overall_status['local_infrastructure']}")
+#     print(f"🌐 Production Services: {available_prod}/{total_prod} available")
 
-    print(f"   Production Infrastructure: {overall_status['production_infrastructure']}")
+#     print(f"🔧 .NET Processes: {len(dotnet_processes)} running")
 
-    print(f"   Deployment Status: {overall_status['deployment_status']}")
+#     print(f"🐳 Docker Containers: {len(docker_containers)} running")
 
-    
-
-    print(f"\n📄 Detailed Report: {report_file}")
+#     print(f"☸️  Kubernetes Pods: {len(k8s_pods)} running")
 
     
 
-    if healthy_local == 0 and len(dotnet_processes) == 0:
+#     overall_status = report_data["korenet_comprehensive_status_report"]["overall_status"]
 
-        print("\n⚠️  NO SERVICES RUNNING - DEPLOYMENT REQUIRED")
+    
 
-        print("💡 Use deployment scripts to start services")
+#     print(f"\n📊 Overall Status:")
 
-        sys.exit(1)
+#     print(f"   Local Infrastructure: {overall_status['local_infrastructure']}")
 
-    elif healthy_local < total_local:
+#     print(f"   Production Infrastructure: {overall_status['production_infrastructure']}")
 
-        print(f"\n⚠️  PARTIAL SERVICE AVAILABILITY - {total_local - healthy_local} services need attention")
+#     print(f"   Deployment Status: {overall_status['deployment_status']}")
 
-        sys.exit(2)
+    
 
-    else:
+#     print(f"\n📄 Detailed Report: {report_file}")
 
-        print("\n✅ ALL SERVICES OPERATIONAL")
+    
 
-        sys.exit(0)
+#     if healthy_local == 0 and len(dotnet_processes) == 0:
 
-        "error": None
+#         print("\n⚠️  NO SERVICES RUNNING - DEPLOYMENT REQUIRED")
+
+#         print("💡 Use deployment scripts to start services")
+
+#         sys.exit(1)
+
+#     elif healthy_local < total_local:
+
+#         print(f"\n⚠️  PARTIAL SERVICE AVAILABILITY - {total_local - healthy_local} services need attention")
+
+#         sys.exit(2)
+
+#     else:
+
+#         print("\n✅ ALL SERVICES OPERATIONAL")
+
+#         sys.exit(0)
+
+#         "error": None
 
     # }
 
     
 
-    if not port_open:
+#     if not port_open:
 
-        print(f"   ❌ Port {port} is not open")
+#         print(f"   ❌ Port {port} is not open")
 
-        status["health_status"] = "OFFLINE"
+#         status["health_status"] = "OFFLINE"
 
-        status["error"] = f"Port {port} not listening"
+#         status["error"] = f"Port {port} not listening"
 
-        return status
-
-    
-
-    print(f"   ✅ Port {port} is open")
+#         return status
 
     
 
-    if service_config['health_endpoint'] and not service_config['url'].startswith('grpc://'):
-
-        try:
-
-            health_url = service_config['url'] + service_config['health_endpoint']
-
-            start_time = datetime.now()
-
-            
-
-            response = requests.get(health_url, timeout=5)
-
-            
-
-            end_time = datetime.now()
-
-            response_time = (end_time - start_time).total_seconds() * 1000
-
-            
-
-            status["response_time_ms"] = round(response_time, 2)
-
-            
-
-            if response.status_code == 200:
-
-                print(f"   ✅ Health check passed ({response.status_code}) - {response_time:.2f}ms")
-
-                status["health_status"] = "HEALTHY"
-
-                
-
-                try:
-
-                    health_data = response.json()
-
-                    status["health_data"] = health_data
-
-                except:
-
-                    status["health_data"] = response.text
-
-                    
-
-            else:
-
-                print(f"   ⚠️  Health check returned {response.status_code}")
-
-                status["health_status"] = "UNHEALTHY"
-
-                status["error"] = f"HTTP {response.status_code}"
-
-                
-
-        except Exception as e:
-
-            print(f"   ❌ Health check failed: {e}")
-
-            status["health_status"] = "ERROR"
-
-            status["error"] = str(e)
+#     print(f"   ✅ Port {port} is open")
 
     
 
-    elif service_config['url'].startswith('grpc://'):
+#     if service_config['health_endpoint'] and not service_config['url'].startswith('grpc://'):
 
-        print(f"   ⚠️  gRPC service - cannot check health via HTTP")
+        # try:
+#             health_url = service_config['url'] + service_config['health_endpoint']
 
-        status["health_status"] = "GRPC_UNKNOWN"
+#             start_time = datetime.now()
+
+#             
+
+#             response = requests.get(health_url, timeout=5)
+
+#             
+
+#             end_time = datetime.now()
+
+#             response_time = (end_time - start_time).total_seconds() * 1000
+
+#             
+
+#             status["response_time_ms"] = round(response_time, 2)
+
+#             
+
+#             if response.status_code == 200:
+
+#                 print(f"   ✅ Health check passed ({response.status_code}) - {response_time:.2f}ms")
+
+#                 status["health_status"] = "HEALTHY"
+
+#                 
+
+                # try:
+#                     health_data = response.json()
+
+#                     status["health_data"] = health_data
+
+#                 except:
+
+#                     status["health_data"] = response.text
+
+#                     
+
+#             else:
+
+#                 print(f"   ⚠️  Health check returned {response.status_code}")
+
+#                 status["health_status"] = "UNHEALTHY"
+
+#                 status["error"] = f"HTTP {response.status_code}"
+
+#                 
+
+#         except Exception as e:
+
+#             print(f"   ❌ Health check failed: {e}")
+
+#             status["health_status"] = "ERROR"
+
+#             status["error"] = str(e)
 
     
 
-    else:
+#     elif service_config['url'].startswith('grpc://'):
 
-        print(f"   ⚠️  No health endpoint configured")
+#         print(f"   ⚠️  gRPC service - cannot check health via HTTP")
 
-        status["health_status"] = "NO_HEALTH_CHECK"
+#         status["health_status"] = "GRPC_UNKNOWN"
 
     
 
-    return status
+#     else:
+
+#         print(f"   ⚠️  No health endpoint configured")
+
+#         status["health_status"] = "NO_HEALTH_CHECK"
+
+    
+
+#     return status
 
 
 
 def check_production_services():
 
-    """Check production service endpoints"""
+    # """Check production service endpoints"""
 
     
 
-    print(f"\n🌐 CHECKING PRODUCTION SERVICES")
+    # print(f"\n🌐 CHECKING PRODUCTION SERVICES")
 
-    print("=" * 60)
-
-    
-
-    production_status = {}
+#     print("=" * 60)
 
     
 
-    for service_name, url in PRODUCTION_SERVICES.items():
+#     production_status = {}
 
-        print(f"\n🔍 Checking {service_name} ({url})...")
+    
 
-        
+#     for service_name, url in PRODUCTION_SERVICES.items():
 
-        try:
+#         print(f"\n🔍 Checking {service_name} ({url})...")
 
-            start_time = datetime.now()
+#         
 
-            response = requests.get(url, timeout=10)
+        # try:
+#             start_time = datetime.now()
 
-            end_time = datetime.now()
+#             response = requests.get(url, timeout=10)
 
-            
+#             end_time = datetime.now()
 
-            response_time = (end_time - start_time).total_seconds() * 1000
+#             
 
-            
+#             response_time = (end_time - start_time).total_seconds() * 1000
 
-            status = {
+#             
 
-                "url": url,
+#             status = {
 
-                "status_code": response.status_code,
+#                 "url": url,
 
-                "response_time_ms": round(response_time, 2),
+#                 "status_code": response.status_code,
 
-                "available": response.status_code < 500
+#                 "response_time_ms": round(response_time, 2),
+
+#                 "available": response.status_code < 500
 
             # }
 
-            
+#             
 
-            if response.status_code < 400:
+#             if response.status_code < 400:
 
-                print(f"   ✅ Available ({response.status_code}) - {response_time:.2f}ms")
+#                 print(f"   ✅ Available ({response.status_code}) - {response_time:.2f}ms")
 
-            elif response.status_code < 500:
+#             elif response.status_code < 500:
 
-                print(f"   ⚠️  Client error ({response.status_code}) - {response_time:.2f}ms")
+#                 print(f"   ⚠️  Client error ({response.status_code}) - {response_time:.2f}ms")
 
-            else:
+#             else:
 
-                print(f"   ❌ Server error ({response.status_code}) - {response_time:.2f}ms")
+#                 print(f"   ❌ Server error ({response.status_code}) - {response_time:.2f}ms")
 
-                
+#                 
 
-            production_status[service_name] = status
+#             production_status[service_name] = status
 
-            
+#             
 
-        except Exception as e:
+#         except Exception as e:
 
-            print(f"   ❌ Connection failed: {e}")
+#             print(f"   ❌ Connection failed: {e}")
 
-            production_status[service_name] = {
+#             production_status[service_name] = {
 
-                "url": url,
+#                 "url": url,
 
-                "status_code": 0,
+#                 "status_code": 0,
 
-                "response_time_ms": 0,
+#                 "response_time_ms": 0,
 
-                "available": False,
+#                 "available": False,
 
-                "error": str(e)
+#                 "error": str(e)
 
             # }
 
     
 
-    return production_status
+#     return production_status
 
 
 
-def check_dotnet_processes():
+# def check_dotnet_processes():
 
-    """Check for running .NET processes"""
-
-    
-
-    print(f"\n🔧 CHECKING .NET PROCESSES")
-
-    print("=" * 40)
+    # """Check for running .NET processes"""
 
     
 
-    try:
+    # print(f"\n🔧 CHECKING .NET PROCESSES")
 
-        result = subprocess.run(['ps', 'aux'], capture_output=True, text=True)
+#     print("=" * 40)
 
-        processes = result.stdout
+    
 
-        
+    # try:
+#         result = subprocess.run(['ps', 'aux'], capture_output=True, text=True)
 
-        dotnet_processes = []
+#         processes = result.stdout
 
-        for line in processes.split('\n'):
+#         
 
-            if 'dotnet' in line.lower() and 'korenet' in line.lower():
+#         dotnet_processes = []
 
-                dotnet_processes.append(line.strip())
+#         for line in processes.split('\n'):
 
-        
+#             if 'dotnet' in line.lower() and 'korenet' in line.lower():
 
-        if dotnet_processes:
+#                 dotnet_processes.append(line.strip())
 
-            print(f"✅ Found {len(dotnet_processes)} KoreNet .NET processes:")
+#         
 
-            for i, process in enumerate(dotnet_processes, 1):
+#         if dotnet_processes:
 
-                print(f"   {i}. {process}")
+#             print(f"✅ Found {len(dotnet_processes)} KoreNet .NET processes:")
 
-        else:
+#             for i, process in enumerate(dotnet_processes, 1):
 
-            print("❌ No KoreNet .NET processes found")
+#                 print(f"   {i}. {process}")
 
-            
+#         else:
 
-        return dotnet_processes
+#             print("❌ No KoreNet .NET processes found")
 
-        
+#             
 
-    except Exception as e:
+#         return dotnet_processes
 
-        print(f"❌ Error checking processes: {e}")
+#         
 
-        return []
+#     except Exception as e:
+
+#         print(f"❌ Error checking processes: {e}")
+
+#         return []
 
 
 
 def check_docker_containers():
 
-    """Check for running Docker containers"""
+    # """Check for running Docker containers"""
 
     
 
-    print(f"\n🐳 CHECKING DOCKER CONTAINERS")
+    # print(f"\n🐳 CHECKING DOCKER CONTAINERS")
 
-    print("=" * 40)
+#     print("=" * 40)
 
     
 
-    try:
+    # try:
+#         result = subprocess.run(['docker', 'ps'], capture_output=True, text=True)
 
-        result = subprocess.run(['docker', 'ps'], capture_output=True, text=True)
+#         
 
-        
+#         if result.returncode == 0:
 
-        if result.returncode == 0:
+#             containers = result.stdout
 
-            containers = result.stdout
+#             
 
-            
+#             korenet_containers = []
 
-            korenet_containers = []
+#             for line in containers.split('\n')[1:]:  # Skip header
 
-            for line in containers.split('\n')[1:]:  # Skip header
+#                 if line.strip() and ('korenet' in line.lower() or 'kore' in line.lower() or 'infrastructure-' in line.lower() or 'fabric-data' in line.lower()):
 
-                if line.strip() and ('korenet' in line.lower() or 'kore' in line.lower() or 'infrastructure-' in line.lower() or 'fabric-data' in line.lower()):
+#                     korenet_containers.append(line.strip())
 
-                    korenet_containers.append(line.strip())
+#             
 
-            
+#             if korenet_containers:
 
-            if korenet_containers:
+#                 print(f"✅ Found {len(korenet_containers)} KoreNet containers:")
 
-                print(f"✅ Found {len(korenet_containers)} KoreNet containers:")
+#                 for i, container in enumerate(korenet_containers, 1):
 
-                for i, container in enumerate(korenet_containers, 1):
+#                     print(f"   {i}. {container}")
 
-                    print(f"   {i}. {container}")
+#             else:
 
-            else:
+#                 print("❌ No KoreNet Docker containers found")
 
-                print("❌ No KoreNet Docker containers found")
+#                 
 
-                
+#             return korenet_containers
 
-            return korenet_containers
+#         else:
 
-        else:
+#             print("❌ Docker not available or not running")
 
-            print("❌ Docker not available or not running")
+#             return []
 
-            return []
+#             
 
-            
+#     except Exception as e:
 
-    except Exception as e:
+#         print(f"❌ Error checking Docker: {e}")
 
-        print(f"❌ Error checking Docker: {e}")
-
-        return []
+#         return []
 
 
 
 def check_kubernetes_pods():
 
-    """Check for Kubernetes pods"""
+    # """Check for Kubernetes pods"""
 
     
 
-    print(f"\n☸️  CHECKING KUBERNETES PODS")
+    # print(f"\n☸️  CHECKING KUBERNETES PODS")
 
-    print("=" * 40)
+#     print("=" * 40)
 
     
 
-    try:
+    # try:
+#         result = subprocess.run(['kubectl', 'get', 'pods', '-A'], capture_output=True, text=True)
 
-        result = subprocess.run(['kubectl', 'get', 'pods', '-A'], capture_output=True, text=True)
+#         
 
-        
+#         if result.returncode == 0:
 
-        if result.returncode == 0:
+#             pods = result.stdout
 
-            pods = result.stdout
+#             
 
-            
+#             korenet_pods = []
 
-            korenet_pods = []
+#             for line in pods.split('\n')[1:]:  # Skip header
 
-            for line in pods.split('\n')[1:]:  # Skip header
+#                 if line.strip() and ('korenet' in line.lower() or 'kore' in line.lower()):
 
-                if line.strip() and ('korenet' in line.lower() or 'kore' in line.lower()):
+#                     korenet_pods.append(line.strip())
 
-                    korenet_pods.append(line.strip())
+#             
 
-            
+#             if korenet_pods:
 
-            if korenet_pods:
+#                 print(f"✅ Found {len(korenet_pods)} KoreNet pods:")
 
-                print(f"✅ Found {len(korenet_pods)} KoreNet pods:")
+#                 for i, pod in enumerate(korenet_pods, 1):
 
-                for i, pod in enumerate(korenet_pods, 1):
+#                     print(f"   {i}. {pod}")
 
-                    print(f"   {i}. {pod}")
+#             else:
 
-            else:
+#                 print("❌ No KoreNet Kubernetes pods found")
 
-                print("❌ No KoreNet Kubernetes pods found")
+#                 
 
-                
+#             return korenet_pods
 
-            return korenet_pods
+#         else:
 
-        else:
+#             print("❌ kubectl not available or cluster not accessible")
 
-            print("❌ kubectl not available or cluster not accessible")
+#             return []
 
-            return []
+#             
 
-            
+#     except Exception as e:
 
-    except Exception as e:
+#         print(f"❌ Error checking Kubernetes: {e}")
 
-        print(f"❌ Error checking Kubernetes: {e}")
-
-        return []
+#         return []
 
 
 
 def generate_comprehensive_status_report(local_services, production_services, dotnet_processes, docker_containers, k8s_pods):
 
-    """Generate comprehensive status report"""
+    # """Generate comprehensive status report"""
 
     
 
-    report = {
+    # report = {
 
-        "korenet_comprehensive_status_report": {
+#         "korenet_comprehensive_status_report": {
 
-            "timestamp": datetime.now().isoformat() + "Z",
+#             "timestamp": datetime.now().isoformat() + "Z",
 
-            "local_services": {
+#             "local_services": {
 
-                "total_services": len(local_services),
+#                 "total_services": len(local_services),
 
-                "healthy_services": len([s for s in local_services if s["health_status"] == "HEALTHY"]),
+#                 "healthy_services": len([s for s in local_services if s["health_status"] == "HEALTHY"]),
 
-                "offline_services": len([s for s in local_services if s["health_status"] == "OFFLINE"]),
+#                 "offline_services": len([s for s in local_services if s["health_status"] == "OFFLINE"]),
 
-                "services": local_services
+#                 "services": local_services
 
-            },
+#             },
 
-            "production_services": {
+#             "production_services": {
 
-                "total_services": len(production_services),
+#                 "total_services": len(production_services),
 
-                "available_services": len([s for s in production_services.values() if s.get("available", False)]),
+#                 "available_services": len([s for s in production_services.values() if s.get("available", False)]),
 
-                "services": production_services
+#                 "services": production_services
 
-            },
+#             },
 
-            "infrastructure": {
+#             "infrastructure": {
 
-                "dotnet_processes": {
+#                 "dotnet_processes": {
 
-                    "count": len(dotnet_processes),
+#                     "count": len(dotnet_processes),
 
-                    "processes": dotnet_processes
+#                     "processes": dotnet_processes
 
-                },
+#                 },
 
-                "docker_containers": {
+#                 "docker_containers": {
 
-                    "count": len(docker_containers),
+#                     "count": len(docker_containers),
 
-                    "containers": docker_containers
+#                     "containers": docker_containers
 
-                },
+#                 },
 
-                "kubernetes_pods": {
+#                 "kubernetes_pods": {
 
-                    "count": len(k8s_pods),
+#                     "count": len(k8s_pods),
 
-                    "pods": k8s_pods
+#                     "pods": k8s_pods
 
                 # }
 
-            },
+#             },
 
-            "overall_status": {
+#             "overall_status": {
 
-                "local_infrastructure": "HEALTHY" if any(s["health_status"] == "HEALTHY" for s in local_services) else "OFFLINE",
+#                 "local_infrastructure": "HEALTHY" if any(s["health_status"] == "HEALTHY" for s in local_services) else "OFFLINE",
 
-                "production_infrastructure": "AVAILABLE" if any(s.get("available", False) for s in production_services.values()) else "UNAVAILABLE",
+#                 "production_infrastructure": "AVAILABLE" if any(s.get("available", False) for s in production_services.values()) else "UNAVAILABLE",
 
-                "deployment_status": "DEPLOYED" if (dotnet_processes or docker_containers or k8s_pods) else "NOT_DEPLOYED"
+#                 "deployment_status": "DEPLOYED" if (dotnet_processes or docker_containers or k8s_pods) else "NOT_DEPLOYED"
 
             # }
 
@@ -1262,133 +1252,135 @@ def generate_comprehensive_status_report(local_services, production_services, do
 
     
 
-    filename = f"korenet_comprehensive_status_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+#     filename = f"korenet_comprehensive_status_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
 
-    with open(filename, 'w') as f:
+#     with open(filename, 'w') as f:
 
-        json.dump(report, f, indent=2)
+#         json.dump(report, f, indent=2)
 
     
 
-    print(f"\n📄 Comprehensive status report saved: {filename}")
+#     print(f"\n📄 Comprehensive status report saved: {filename}")
 
-    return filename, report
+#     return filename, report
+
 
 
 
 if __name__ == "__main__":
+    pass
 
-    print("🚀 Starting Comprehensive KoreNet Service Status Check...")
+#     print("🚀 Starting Comprehensive KoreNet Service Status Check...")
 
-    print("🔍 Checking all modules, components, and services")
-
-    
-
-    print("\n" + "="*80)
-
-    print("🏠 LOCAL SERVICES STATUS CHECK")
-
-    print("="*80)
+#     print("🔍 Checking all modules, components, and services")
 
     
 
-    local_service_status = []
+#     print("\n" + "="*80)
 
-    for service_name, service_config in SERVICES.items():
+#     print("🏠 LOCAL SERVICES STATUS CHECK")
 
-        status = check_service_health(service_name, service_config)
-
-        local_service_status.append(status)
+#     print("="*80)
 
     
 
-    production_service_status = check_production_services()
+#     local_service_status = []
+
+#     for service_name, service_config in SERVICES.items():
+
+#         status = check_service_health(service_name, service_config)
+
+#         local_service_status.append(status)
 
     
 
-    dotnet_processes = check_dotnet_processes()
-
-    docker_containers = check_docker_containers()
-
-    k8s_pods = check_kubernetes_pods()
+#     production_service_status = check_production_services()
 
     
 
-    report_file, report_data = generate_comprehensive_status_report(
+#     dotnet_processes = check_dotnet_processes()
 
-        local_service_status, production_service_status, 
+#     docker_containers = check_docker_containers()
 
-        dotnet_processes, docker_containers, k8s_pods
-
-    )
+#     k8s_pods = check_kubernetes_pods()
 
     
 
-    print("\n" + "="*80)
+#     report_file, report_data = generate_comprehensive_status_report(
 
-    print("🎯 KORENET COMPREHENSIVE STATUS SUMMARY")
+#         local_service_status, production_service_status, 
 
-    print("="*80)
+#         dotnet_processes, docker_containers, k8s_pods
 
-    
-
-    healthy_local = len([s for s in local_service_status if s["health_status"] == "HEALTHY"])
-
-    total_local = len(local_service_status)
-
-    available_prod = len([s for s in production_service_status.values() if s.get("available", False)])
-
-    total_prod = len(production_service_status)
+#     )
 
     
 
-    print(f"🏠 Local Services: {healthy_local}/{total_local} healthy")
+#     print("\n" + "="*80)
 
-    print(f"🌐 Production Services: {available_prod}/{total_prod} available")
+#     print("🎯 KORENET COMPREHENSIVE STATUS SUMMARY")
 
-    print(f"🔧 .NET Processes: {len(dotnet_processes)} running")
-
-    print(f"🐳 Docker Containers: {len(docker_containers)} running")
-
-    print(f"☸️  Kubernetes Pods: {len(k8s_pods)} running")
+#     print("="*80)
 
     
 
-    overall_status = report_data["korenet_comprehensive_status_report"]["overall_status"]
+#     healthy_local = len([s for s in local_service_status if s["health_status"] == "HEALTHY"])
+
+#     total_local = len(local_service_status)
+
+#     available_prod = len([s for s in production_service_status.values() if s.get("available", False)])
+
+#     total_prod = len(production_service_status)
 
     
 
-    print(f"\n📊 Overall Status:")
+#     print(f"🏠 Local Services: {healthy_local}/{total_local} healthy")
 
-    print(f"   Local Infrastructure: {overall_status['local_infrastructure']}")
+#     print(f"🌐 Production Services: {available_prod}/{total_prod} available")
 
-    print(f"   Production Infrastructure: {overall_status['production_infrastructure']}")
+#     print(f"🔧 .NET Processes: {len(dotnet_processes)} running")
 
-    print(f"   Deployment Status: {overall_status['deployment_status']}")
+#     print(f"🐳 Docker Containers: {len(docker_containers)} running")
 
-    
-
-    print(f"\n📄 Detailed Report: {report_file}")
+#     print(f"☸️  Kubernetes Pods: {len(k8s_pods)} running")
 
     
 
-    if healthy_local == 0 and len(dotnet_processes) == 0:
+#     overall_status = report_data["korenet_comprehensive_status_report"]["overall_status"]
 
-        print("\n⚠️  NO SERVICES RUNNING - DEPLOYMENT REQUIRED")
+    
 
-        print("💡 Use deployment scripts to start services")
+#     print(f"\n📊 Overall Status:")
 
-        sys.exit(1)
+#     print(f"   Local Infrastructure: {overall_status['local_infrastructure']}")
 
-    elif healthy_local < total_local:
+#     print(f"   Production Infrastructure: {overall_status['production_infrastructure']}")
 
-        print(f"\n⚠️  PARTIAL SERVICE AVAILABILITY - {total_local - healthy_local} services need attention")
+#     print(f"   Deployment Status: {overall_status['deployment_status']}")
 
-        sys.exit(2)
+    
 
-    else:
+#     print(f"\n📄 Detailed Report: {report_file}")
 
-        print("\n✅ ALL SERVICES OPERATIONAL")
+    
 
-        sys.exit(0)
+#     if healthy_local == 0 and len(dotnet_processes) == 0:
+
+#         print("\n⚠️  NO SERVICES RUNNING - DEPLOYMENT REQUIRED")
+
+#         print("💡 Use deployment scripts to start services")
+
+#         sys.exit(1)
+
+#     elif healthy_local < total_local:
+
+#         print(f"\n⚠️  PARTIAL SERVICE AVAILABILITY - {total_local - healthy_local} services need attention")
+
+#         sys.exit(2)
+
+#     else:
+
+#         print("\n✅ ALL SERVICES OPERATIONAL")
+
+#         sys.exit(0)
 

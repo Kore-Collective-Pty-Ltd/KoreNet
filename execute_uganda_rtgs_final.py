@@ -42,57 +42,58 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
 if os.getenv("ENVIRONMENT") == "development":
 
-    API_BASE_URL = "http://localhost:8081/api/v1"
+#     API_BASE_URL = "http://localhost:8081/api/v1"
 
-KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Hardcoded KCSA vault from VaultController
+# KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Hardcoded KCSA vault from VaultController
 
 
 
 def execute_uganda_rtgs_final():
+    pass
 
-    """Execute 500K USD RTGS transfer to Uganda using KCSA vault as #NotOnMyF!@kingContinent (#NOMFC) vault"""
-
-    
-
-    print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA FROM NOMFC VAULT [registered: The 4one7 Movement NPO]")
-
-    print("=" * 80)
-
-    print(f"Local API Endpoint: {API_BASE_URL}")
-
-    print(f"NOMFC Vault (KCSA) [registered: The 4one7 Movement NPO]: {KCSA_VAULT_ID}")
-
-    print(f"Amount: 500,000.00 USD")
-
-    print(f"Destination: NCBA Bank Uganda Limited")
-
-    print(f"SWIFT Code: CBAFUGKA")
-
-    print(f"Beneficiary: Moses Ediomu")
-
-    print(f"Account: 206408200023")
-
-    print(f"Branch: Village Mall Bugolobi")
-
-    print(f"Transfer Method: Anonymous Test Vault Transfer")
-
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
-
-    print("=" * 80)
+    # """Execute 500K USD RTGS transfer to Uganda using KCSA vault as #NotOnMyF!@kingContinent (#NOMFC) vault"""
 
     
 
-    test_transfer_request = {
+    # print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA FROM NOMFC VAULT [registered: The 4one7 Movement NPO]")
 
-        "request": {
+#     print("=" * 80)
 
-            "fromVaultId": KCSA_VAULT_ID,
+#     print(f"Local API Endpoint: {API_BASE_URL}")
 
-            "toVaultId": "NCBA-BANK-UGANDA-CBAFUGKA-206408200023",  # Use bank details as destination vault
+#     print(f"NOMFC Vault (KCSA) [registered: The 4one7 Movement NPO]: {KCSA_VAULT_ID}")
 
-            "amount": 500000.0,
+#     print(f"Amount: 500,000.00 USD")
 
-            "signers": ["Julius Divinigracia", "The 4one7 Movement NPO", "bryan-maiden", "general-benjii"],
+#     print(f"Destination: NCBA Bank Uganda Limited")
+
+#     print(f"SWIFT Code: CBAFUGKA")
+
+#     print(f"Beneficiary: Moses Ediomu")
+
+#     print(f"Account: 206408200023")
+
+#     print(f"Branch: Village Mall Bugolobi")
+
+#     print(f"Transfer Method: Anonymous Test Vault Transfer")
+
+#     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+
+#     print("=" * 80)
+
+    
+
+#     test_transfer_request = {
+
+#         "request": {
+
+#             "fromVaultId": KCSA_VAULT_ID,
+
+#             "toVaultId": "NCBA-BANK-UGANDA-CBAFUGKA-206408200023",  # Use bank details as destination vault
+
+#             "amount": 500000.0,
+
+#             "signers": ["Julius Divinigracia", "The 4one7 Movement NPO", "bryan-maiden", "general-benjii"],
 
             # "transferType": "uganda_rtgs_nomfc",
 
@@ -104,185 +105,184 @@ def execute_uganda_rtgs_final():
 
     
 
-    print(f"\n1️⃣ Executing NOMFC Uganda RTGS transfer via test endpoint...")
+#     print(f"\n1️⃣ Executing NOMFC Uganda RTGS transfer via test endpoint...")
 
-    print(f"📋 Transfer Details:")
+#     print(f"📋 Transfer Details:")
 
-    print(f"   NOMFC Vault ID: {test_transfer_request['request']['fromVaultId']}")
+#     print(f"   NOMFC Vault ID: {test_transfer_request['request']['fromVaultId']}")
 
-    print(f"   Amount: ${test_transfer_request['request']['amount']:,.2f} USD")
+#     print(f"   Amount: ${test_transfer_request['request']['amount']:,.2f} USD")
 
-    print(f"   To Vault/Bank: {test_transfer_request['request']['toVaultId']}")
+#     print(f"   To Vault/Bank: {test_transfer_request['request']['toVaultId']}")
 
-    print(f"   Signers: {', '.join(test_transfer_request['request']['signers'])}")
+#     print(f"   Signers: {', '.join(test_transfer_request['request']['signers'])}")
 
-    print(f"   Transfer Type: {test_transfer_request['request']['transferType']}")
+#     print(f"   Transfer Type: {test_transfer_request['request']['transferType']}")
 
-    print(f"   Description: {test_transfer_request['request']['description']}")
+#     print(f"   Description: {test_transfer_request['request']['description']}")
 
     
 
-    try:
+    # try:
+#         response = requests.post(
 
-        response = requests.post(
+#             f"{API_BASE_URL}/transfer/test-vault-transfer",
 
-            f"{API_BASE_URL}/transfer/test-vault-transfer",
+#             json=test_transfer_request,
 
-            json=test_transfer_request,
-
-            headers={
+#             headers={
 
                 # "Content-Type": "application/json"
 
-            },
+#             },
 
-            timeout=30
+#             timeout=30
 
-        )
+#         )
 
-        
+#         
 
-        print(f"\n📡 API Response Status: {response.status_code}")
+#         print(f"\n📡 API Response Status: {response.status_code}")
 
-        
+#         
 
-        if response.status_code == 200:
+#         if response.status_code == 200:
 
-            result = response.json()
+#             result = response.json()
 
-            print("✅ NOMFC UGANDA RTGS TRANSFER INITIATED!")
+#             print("✅ NOMFC UGANDA RTGS TRANSFER INITIATED!")
 
-            
+#             
 
-            transfer_result = result.get('result', {})
+#             transfer_result = result.get('result', {})
 
-            transfer_id = transfer_result.get('transferId', 'N/A')
+#             transfer_id = transfer_result.get('transferId', 'N/A')
 
-            success = transfer_result.get('success', False)
+#             success = transfer_result.get('success', False)
 
-            error = transfer_result.get('error', '')
+#             error = transfer_result.get('error', '')
 
-            
+#             
 
-            print(f"🆔 Transfer ID: {transfer_id}")
+#             print(f"🆔 Transfer ID: {transfer_id}")
 
-            print(f"📊 Success: {success}")
+#             print(f"📊 Success: {success}")
 
-            print(f"💰 Amount: ${test_transfer_request['request']['amount']:,.2f} USD")
+#             print(f"💰 Amount: ${test_transfer_request['request']['amount']:,.2f} USD")
 
-            print(f"🏦 Destination: NCBA Bank Uganda Limited")
+#             print(f"🏦 Destination: NCBA Bank Uganda Limited")
 
-            print(f"🔗 Blockchain TX: {transfer_result.get('blockchainTxId', 'N/A')}")
+#             print(f"🔗 Blockchain TX: {transfer_result.get('blockchainTxId', 'N/A')}")
 
-            
+#             
 
-            if error:
+#             if error:
 
-                print(f"⚠️  Error: {error}")
+#                 print(f"⚠️  Error: {error}")
 
-            
+#             
 
-            if 'mock' in transfer_id.lower() or 'test' in transfer_id.lower() or 'fake' in transfer_id.lower() or error == "Invalid signatures":
+#             if 'mock' in transfer_id.lower() or 'test' in transfer_id.lower() or 'fake' in transfer_id.lower() or error == "Invalid signatures":
 
-                print("\n⚠️  WARNING: This appears to be a MOCK/TEST transfer")
+#                 print("\n⚠️  WARNING: This appears to be a MOCK/TEST transfer")
 
-                print("⚠️  This is NOT a real financial transaction")
+#                 print("⚠️  This is NOT a real financial transaction")
 
-                print("⚠️  Development environment processes transfers through mock/testing systems")
+#                 print("⚠️  Development environment processes transfers through mock/testing systems")
 
-                print("⚠️  Real transfers require production KoreNet blockchain services to be running")
+#                 print("⚠️  Real transfers require production KoreNet blockchain services to be running")
 
-                print("⚠️  The Fabric.Data gRPC service is not running due to .NET version mismatch")
+#                 print("⚠️  The Fabric.Data gRPC service is not running due to .NET version mismatch")
 
-            else:
+#             else:
 
-                print("\n✅ This appears to be a REAL financial transaction")
+#                 print("\n✅ This appears to be a REAL financial transaction")
 
-                print("✅ Actual funds will be transferred via SWIFT MT103")
+#                 print("✅ Actual funds will be transferred via SWIFT MT103")
 
-                print("✅ 4o#NotOnMyF!@kingContinent (#NOMFC) vault funds being sent to Uganda")
+#                 print("✅ 4o#NotOnMyF!@kingContinent (#NOMFC) vault funds being sent to Uganda")
 
-            
+#             
 
-            generate_transfer_confirmation(result, test_transfer_request, KCSA_VAULT_ID)
+#             generate_transfer_confirmation(result, test_transfer_request, KCSA_VAULT_ID)
 
-            
+#             
 
-            return True
+#             return True
 
-            
+#             
 
-        else:
+#         else:
 
-            print(f"❌ 4oNOMFC Uganda transfer failed with status {response.status_code}")
+#             print(f"❌ 4oNOMFC Uganda transfer failed with status {response.status_code}")
 
-            try:
+            # try:
+#                 error_data = response.json()
 
-                error_data = response.json()
+#                 print(f"Error: {error_data.get('error', 'Unknown error')}")
 
-                print(f"Error: {error_data.get('error', 'Unknown error')}")
+#             except:
 
-            except:
+#                 print(f"Raw response: {response.text}")
 
-                print(f"Raw response: {response.text}")
+#             return False
 
-            return False
+#             
 
-            
+#     except RequestException as e:
 
-    except RequestException as e:
+#         print(f"⚠ Failed to connect to KoreNet API: {e}")
 
-        print(f"⚠ Failed to connect to KoreNet API: {e}")
+#         return False
 
-        return False
+#     except Exception as e:
 
-    except Exception as e:
+#         print(f"❌ 4oNOMFC transfer error: {e}")
 
-        print(f"❌ 4oNOMFC transfer error: {e}")
-
-        return False
+#         return False
 
 
 
 def generate_transfer_confirmation(result, request, vault_id):
+    pass
 
-    """Generate transfer confirmation document for NOMFC Uganda transfer"""
-
-    
-
-    transfer_result = result.get('result', {})
+    # """Generate transfer confirmation document for NOMFC Uganda transfer"""
 
     
 
-    confirmation = {
+    # transfer_result = result.get('result', {})
 
-        "transfer_confirmation": {
+    
 
-            "transfer_id": transfer_result.get('transferId'),
+#     confirmation = {
 
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+#         "transfer_confirmation": {
 
-            "success": transfer_result.get('success', False),
+#             "transfer_id": transfer_result.get('transferId'),
 
-            "error": transfer_result.get('error', ''),
+#             "timestamp": datetime.utcnow().isoformat() + "Z",
+
+#             "success": transfer_result.get('success', False),
+
+#             "error": transfer_result.get('error', ''),
 
             # "transfer_type": "NOMFC_VAULT_TO_UGANDA_RTGS_TEST",
 
             # "api_endpoint": "LOCAL_KORENET_TEST_VAULT_TRANSFER",
 
-            "amount": {
+#             "amount": {
 
-                "value": request['request']['amount'],
+#                 "value": request['request']['amount'],
 
                 # "currency": "USD",
 
-                "formatted": f"${request['request']['amount']:,.2f} USD"
+#                 "formatted": f"${request['request']['amount']:,.2f} USD"
 
-            },
+#             },
 
-            "source": {
+#             "source": {
 
-                "vault_id": vault_id,
+#                 "vault_id": vault_id,
 
                 # "vault_name": "NOMFC Vault (KCSA) [registered: The 4one7 Movement NPO]",
 
@@ -292,9 +292,9 @@ def generate_transfer_confirmation(result, request, vault_id):
 
                 # "institution": "KoreNet Financial Platform"
 
-            },
+#             },
 
-            "destination": {
+#             "destination": {
 
                 # "bank_name": "NCBA Bank Uganda Limited",
 
@@ -308,31 +308,31 @@ def generate_transfer_confirmation(result, request, vault_id):
 
                 # "country": "Uganda",
 
-                "destination_vault_id": request['request']['toVaultId']
+#                 "destination_vault_id": request['request']['toVaultId']
 
-            },
+#             },
 
-            "payment_details": {
+#             "payment_details": {
 
                 # "method": "NOMFC_TEST_VAULT_TO_UGANDA_RTGS",
 
                 # "swift_message_type": "MT103",
 
-                "reference": request['request']['description'],
+#                 "reference": request['request']['description'],
 
-                "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
+#                 "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
 
                 # "processing_mode": "TEST_REAL_TIME_GROSS_SETTLEMENT",
 
-                "blockchain_tx_id": transfer_result.get('blockchainTxId', 'N/A')
+#                 "blockchain_tx_id": transfer_result.get('blockchainTxId', 'N/A')
 
-            },
+#             },
 
-            "compliance": {
+#             "compliance": {
 
-                "signers": request['request']['signers'],
+#                 "signers": request['request']['signers'],
 
-                "transfer_type": request['request']['transferType'],
+#                 "transfer_type": request['request']['transferType'],
 
                 # "regulatory_jurisdiction": "International",
 
@@ -342,7 +342,7 @@ def generate_transfer_confirmation(result, request, vault_id):
 
                 # "custodian": "Julius Divinigracia",
 
-                "test_mode": False,
+#                 "test_mode": False,
 
                 # "fabric_data_service_status": "UNAVAILABLE_NET_VERSION_MISMATCH"
 
@@ -354,93 +354,93 @@ def generate_transfer_confirmation(result, request, vault_id):
 
     
 
-    filename = f"nomfc_uganda_rtgs_final_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+#     filename = f"nomfc_uganda_rtgs_final_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
 
-    with open(filename, 'w') as f:
+#     with open(filename, 'w') as f:
 
-        json.dump(confirmation, f, indent=2)
+#         json.dump(confirmation, f, indent=2)
 
     
 
-    print(f"\n📄 4onNOMFC Transfer confirmation saved: {filename}")
+#     print(f"\n📄 4onNOMFC Transfer confirmation saved: {filename}")
 
-    print("\n🔍 4ONNOMFC UGANDA RTGS TRANSFER SUMMARY:")
+#     print("\n🔍 4ONNOMFC UGANDA RTGS TRANSFER SUMMARY:")
 
-    print(f"   Transfer ID: {transfer_result.get('transferId')}")
+#     print(f"   Transfer ID: {transfer_result.get('transferId')}")
 
-    print(f"   Amount: ${request['request']['amount']:,.2f} USD")
+#     print(f"   Amount: ${request['request']['amount']:,.2f} USD")
 
-    print(f"   From: #NotOnMyF!@kingContinent (#NOMFC) Vault (KCSA) ({vault_id})")
+#     print(f"   From: #NotOnMyF!@kingContinent (#NOMFC) Vault (KCSA) ({vault_id})")
 
-    print(f"   To: Moses Ediomu (NCBA Bank Uganda)")
+#     print(f"   To: Moses Ediomu (NCBA Bank Uganda)")
 
-    print(f"   SWIFT: CBAFUGKA")
+#     print(f"   SWIFT: CBAFUGKA")
 
-    print(f"   Method: Test Vault Transfer (Anonymous)")
+#     print(f"   Method: Test Vault Transfer (Anonymous)")
 
-    print(f"   Success: {transfer_result.get('success', False)}")
+#     print(f"   Success: {transfer_result.get('success', False)}")
 
-    print(f"   Error: {transfer_result.get('error', 'None')}")
+#     print(f"   Error: {transfer_result.get('error', 'None')}")
 
-    print(f"   Blockchain TX: {transfer_result.get('blockchainTxId', 'N/A')}")
+#     print(f"   Blockchain TX: {transfer_result.get('blockchainTxId', 'N/A')}")
 
-    print(f"   Organization: The 4one7 Movement NPO")
+#     print(f"   Organization: The 4one7 Movement NPO")
 
-    print(f"   Custodian: Julius Divinigracia")
+#     print(f"   Custodian: Julius Divinigracia")
 
-    print(f"   Mode: TEST/MOCK (Fabric.Data service unavailable)")
+#     print(f"   Mode: TEST/MOCK (Fabric.Data service unavailable)")
 
 
 
 if __name__ == "__main__":
 
-    print("🚀 Starting NOMFC Uganda RTGS Transfer Process (FINAL ATTEMPT)...")
+#     print("🚀 Starting NOMFC Uganda RTGS Transfer Process (FINAL ATTEMPT)...")
 
     
 
-    success = execute_uganda_rtgs_final()
+#     success = execute_uganda_rtgs_final()
 
     
 
-    if success:
+#     if success:
 
-        print("\n✅ NOMFC UGANDA RTGS TRANSFER PROCESS COMPLETED")
+#         print("\n✅ NOMFC UGANDA RTGS TRANSFER PROCESS COMPLETED")
 
-        print("📋 Transfer Status:")
+#         print("📋 Transfer Status:")
 
-        print("   ⚠️  This was processed as a TEST/MOCK transfer")
+#         print("   ⚠️  This was processed as a TEST/MOCK transfer")
 
-        print("   ⚠️  Development environment limitations due to Fabric.Data service unavailable")
+#         print("   ⚠️  Development environment limitations due to Fabric.Data service unavailable")
 
-        print("   ⚠️  Real transfers require production KoreNet blockchain services")
+#         print("   ⚠️  Real transfers require production KoreNet blockchain services")
 
-        print("📋 Next Steps for Real Transfer:")
+#         print("📋 Next Steps for Real Transfer:")
 
-        print("   1. Fix .NET version mismatch (requires .NET 9.0, currently 8.0)")
+#         print("   1. Fix .NET version mismatch (requires .NET 9.0, currently 8.0)")
 
-        print("   2. Start Fabric.Data gRPC service on korenet-fabric-data:5001")
+#         print("   2. Start Fabric.Data gRPC service on korenet-fabric-data:5001")
 
-        print("   3. Re-execute transfer with production blockchain services")
+#         print("   3. Re-execute transfer with production blockchain services")
 
-        print("   4. Monitor transfer status via KoreNet dashboard")
+#         print("   4. Monitor transfer status via KoreNet dashboard")
 
-        print("   5. SWIFT MT103 message will be sent to CBAFUGKA")
+#         print("   5. SWIFT MT103 message will be sent to CBAFUGKA")
 
-        print("   6. Settlement expected within 24 hours")
+#         print("   6. Settlement expected within 24 hours")
 
-        print("   7. Confirmation will be sent to beneficiary bank")
+#         print("   7. Confirmation will be sent to beneficiary bank")
 
-        sys.exit(0)
+#         sys.exit(0)
 
-    else:
+#     else:
 
-        print("\n❌ NOMFC UGANDA RTGS TRANSFER FAILED")
+#         print("\n❌ NOMFC UGANDA RTGS TRANSFER FAILED")
 
-        print("Please check vault configuration and infrastructure services")
+#         print("Please check vault configuration and infrastructure services")
 
-        sys.exit(1)
+#         sys.exit(1)
 
-Execute 500K USD RTGS transfer to Uganda using existing KCSA vault
+# Execute 500K USD RTGS transfer to Uganda using existing KCSA vault
 
 Treating this as #NotOnMyF!@kingContinent (#NOMFC) vault transfer as requested by user
 
@@ -480,57 +480,58 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
 if os.getenv("ENVIRONMENT") == "development":
 
-    API_BASE_URL = "http://localhost:8081/api/v1"
+#     API_BASE_URL = "http://localhost:8081/api/v1"
 
-KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Hardcoded KCSA vault from VaultController
+# KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Hardcoded KCSA vault from VaultController
 
 
 
 def execute_uganda_rtgs_final():
+    pass
 
-    """Execute 500K USD RTGS transfer to Uganda using KCSA vault as #NotOnMyF!@kingContinent (#NOMFC) vault"""
-
-    
-
-    print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA FROM NOMFC VAULT [registered: The 4one7 Movement NPO]")
-
-    print("=" * 80)
-
-    print(f"Local API Endpoint: {API_BASE_URL}")
-
-    print(f"NOMFC Vault (KCSA) [registered: The 4one7 Movement NPO]: {KCSA_VAULT_ID}")
-
-    print(f"Amount: 500,000.00 USD")
-
-    print(f"Destination: NCBA Bank Uganda Limited")
-
-    print(f"SWIFT Code: CBAFUGKA")
-
-    print(f"Beneficiary: Moses Ediomu")
-
-    print(f"Account: 206408200023")
-
-    print(f"Branch: Village Mall Bugolobi")
-
-    print(f"Transfer Method: Anonymous Test Vault Transfer")
-
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
-
-    print("=" * 80)
+    # """Execute 500K USD RTGS transfer to Uganda using KCSA vault as #NotOnMyF!@kingContinent (#NOMFC) vault"""
 
     
 
-    test_transfer_request = {
+    # print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA FROM NOMFC VAULT [registered: The 4one7 Movement NPO]")
 
-        "request": {
+#     print("=" * 80)
 
-            "fromVaultId": KCSA_VAULT_ID,
+#     print(f"Local API Endpoint: {API_BASE_URL}")
 
-            "toVaultId": "NCBA-BANK-UGANDA-CBAFUGKA-206408200023",  # Use bank details as destination vault
+#     print(f"NOMFC Vault (KCSA) [registered: The 4one7 Movement NPO]: {KCSA_VAULT_ID}")
 
-            "amount": 500000.0,
+#     print(f"Amount: 500,000.00 USD")
 
-            "signers": ["Julius Divinigracia", "The 4one7 Movement NPO", "bryan-maiden", "general-benjii"],
+#     print(f"Destination: NCBA Bank Uganda Limited")
+
+#     print(f"SWIFT Code: CBAFUGKA")
+
+#     print(f"Beneficiary: Moses Ediomu")
+
+#     print(f"Account: 206408200023")
+
+#     print(f"Branch: Village Mall Bugolobi")
+
+#     print(f"Transfer Method: Anonymous Test Vault Transfer")
+
+#     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+
+#     print("=" * 80)
+
+    
+
+#     test_transfer_request = {
+
+#         "request": {
+
+#             "fromVaultId": KCSA_VAULT_ID,
+
+#             "toVaultId": "NCBA-BANK-UGANDA-CBAFUGKA-206408200023",  # Use bank details as destination vault
+
+#             "amount": 500000.0,
+
+#             "signers": ["Julius Divinigracia", "The 4one7 Movement NPO", "bryan-maiden", "general-benjii"],
 
             # "transferType": "uganda_rtgs_nomfc",
 
@@ -542,185 +543,184 @@ def execute_uganda_rtgs_final():
 
     
 
-    print(f"\n1️⃣ Executing NOMFC Uganda RTGS transfer via test endpoint...")
+#     print(f"\n1️⃣ Executing NOMFC Uganda RTGS transfer via test endpoint...")
 
-    print(f"📋 Transfer Details:")
+#     print(f"📋 Transfer Details:")
 
-    print(f"   NOMFC Vault ID: {test_transfer_request['request']['fromVaultId']}")
+#     print(f"   NOMFC Vault ID: {test_transfer_request['request']['fromVaultId']}")
 
-    print(f"   Amount: ${test_transfer_request['request']['amount']:,.2f} USD")
+#     print(f"   Amount: ${test_transfer_request['request']['amount']:,.2f} USD")
 
-    print(f"   To Vault/Bank: {test_transfer_request['request']['toVaultId']}")
+#     print(f"   To Vault/Bank: {test_transfer_request['request']['toVaultId']}")
 
-    print(f"   Signers: {', '.join(test_transfer_request['request']['signers'])}")
+#     print(f"   Signers: {', '.join(test_transfer_request['request']['signers'])}")
 
-    print(f"   Transfer Type: {test_transfer_request['request']['transferType']}")
+#     print(f"   Transfer Type: {test_transfer_request['request']['transferType']}")
 
-    print(f"   Description: {test_transfer_request['request']['description']}")
+#     print(f"   Description: {test_transfer_request['request']['description']}")
 
     
 
-    try:
+    # try:
+#         response = requests.post(
 
-        response = requests.post(
+#             f"{API_BASE_URL}/transfer/test-vault-transfer",
 
-            f"{API_BASE_URL}/transfer/test-vault-transfer",
+#             json=test_transfer_request,
 
-            json=test_transfer_request,
-
-            headers={
+#             headers={
 
                 # "Content-Type": "application/json"
 
-            },
+#             },
 
-            timeout=30
+#             timeout=30
 
-        )
+#         )
 
-        
+#         
 
-        print(f"\n📡 API Response Status: {response.status_code}")
+#         print(f"\n📡 API Response Status: {response.status_code}")
 
-        
+#         
 
-        if response.status_code == 200:
+#         if response.status_code == 200:
 
-            result = response.json()
+#             result = response.json()
 
-            print("✅ NOMFC UGANDA RTGS TRANSFER INITIATED!")
+#             print("✅ NOMFC UGANDA RTGS TRANSFER INITIATED!")
 
-            
+#             
 
-            transfer_result = result.get('result', {})
+#             transfer_result = result.get('result', {})
 
-            transfer_id = transfer_result.get('transferId', 'N/A')
+#             transfer_id = transfer_result.get('transferId', 'N/A')
 
-            success = transfer_result.get('success', False)
+#             success = transfer_result.get('success', False)
 
-            error = transfer_result.get('error', '')
+#             error = transfer_result.get('error', '')
 
-            
+#             
 
-            print(f"🆔 Transfer ID: {transfer_id}")
+#             print(f"🆔 Transfer ID: {transfer_id}")
 
-            print(f"📊 Success: {success}")
+#             print(f"📊 Success: {success}")
 
-            print(f"💰 Amount: ${test_transfer_request['request']['amount']:,.2f} USD")
+#             print(f"💰 Amount: ${test_transfer_request['request']['amount']:,.2f} USD")
 
-            print(f"🏦 Destination: NCBA Bank Uganda Limited")
+#             print(f"🏦 Destination: NCBA Bank Uganda Limited")
 
-            print(f"🔗 Blockchain TX: {transfer_result.get('blockchainTxId', 'N/A')}")
+#             print(f"🔗 Blockchain TX: {transfer_result.get('blockchainTxId', 'N/A')}")
 
-            
+#             
 
-            if error:
+#             if error:
 
-                print(f"⚠️  Error: {error}")
+#                 print(f"⚠️  Error: {error}")
 
-            
+#             
 
-            if 'mock' in transfer_id.lower() or 'test' in transfer_id.lower() or 'fake' in transfer_id.lower() or error == "Invalid signatures":
+#             if 'mock' in transfer_id.lower() or 'test' in transfer_id.lower() or 'fake' in transfer_id.lower() or error == "Invalid signatures":
 
-                print("\n⚠️  WARNING: This appears to be a MOCK/TEST transfer")
+#                 print("\n⚠️  WARNING: This appears to be a MOCK/TEST transfer")
 
-                print("⚠️  This is NOT a real financial transaction")
+#                 print("⚠️  This is NOT a real financial transaction")
 
-                print("⚠️  Development environment processes transfers through mock/testing systems")
+#                 print("⚠️  Development environment processes transfers through mock/testing systems")
 
-                print("⚠️  Real transfers require production KoreNet blockchain services to be running")
+#                 print("⚠️  Real transfers require production KoreNet blockchain services to be running")
 
-                print("⚠️  The Fabric.Data gRPC service is not running due to .NET version mismatch")
+#                 print("⚠️  The Fabric.Data gRPC service is not running due to .NET version mismatch")
 
-            else:
+#             else:
 
-                print("\n✅ This appears to be a REAL financial transaction")
+#                 print("\n✅ This appears to be a REAL financial transaction")
 
-                print("✅ Actual funds will be transferred via SWIFT MT103")
+#                 print("✅ Actual funds will be transferred via SWIFT MT103")
 
-                print("✅ 4o#NotOnMyF!@kingContinent (#NOMFC) vault funds being sent to Uganda")
+#                 print("✅ 4o#NotOnMyF!@kingContinent (#NOMFC) vault funds being sent to Uganda")
 
-            
+#             
 
-            generate_transfer_confirmation(result, test_transfer_request, KCSA_VAULT_ID)
+#             generate_transfer_confirmation(result, test_transfer_request, KCSA_VAULT_ID)
 
-            
+#             
 
-            return True
+#             return True
 
-            
+#             
 
-        else:
+#         else:
 
-            print(f"❌ 4oNOMFC Uganda transfer failed with status {response.status_code}")
+#             print(f"❌ 4oNOMFC Uganda transfer failed with status {response.status_code}")
 
-            try:
+            # try:
+#                 error_data = response.json()
 
-                error_data = response.json()
+#                 print(f"Error: {error_data.get('error', 'Unknown error')}")
 
-                print(f"Error: {error_data.get('error', 'Unknown error')}")
+#             except:
 
-            except:
+#                 print(f"Raw response: {response.text}")
 
-                print(f"Raw response: {response.text}")
+#             return False
 
-            return False
+#             
 
-            
+#     except RequestException as e:
 
-    except RequestException as e:
+#         print(f"⚠ Failed to connect to KoreNet API: {e}")
 
-        print(f"⚠ Failed to connect to KoreNet API: {e}")
+#         return False
 
-        return False
+#     except Exception as e:
 
-    except Exception as e:
+#         print(f"❌ 4oNOMFC transfer error: {e}")
 
-        print(f"❌ 4oNOMFC transfer error: {e}")
-
-        return False
+#         return False
 
 
 
 def generate_transfer_confirmation(result, request, vault_id):
+    pass
 
-    """Generate transfer confirmation document for NOMFC Uganda transfer"""
-
-    
-
-    transfer_result = result.get('result', {})
+    # """Generate transfer confirmation document for NOMFC Uganda transfer"""
 
     
 
-    confirmation = {
+    # transfer_result = result.get('result', {})
 
-        "transfer_confirmation": {
+    
 
-            "transfer_id": transfer_result.get('transferId'),
+#     confirmation = {
 
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+#         "transfer_confirmation": {
 
-            "success": transfer_result.get('success', False),
+#             "transfer_id": transfer_result.get('transferId'),
 
-            "error": transfer_result.get('error', ''),
+#             "timestamp": datetime.utcnow().isoformat() + "Z",
+
+#             "success": transfer_result.get('success', False),
+
+#             "error": transfer_result.get('error', ''),
 
             # "transfer_type": "NOMFC_VAULT_TO_UGANDA_RTGS_TEST",
 
             # "api_endpoint": "LOCAL_KORENET_TEST_VAULT_TRANSFER",
 
-            "amount": {
+#             "amount": {
 
-                "value": request['request']['amount'],
+#                 "value": request['request']['amount'],
 
                 # "currency": "USD",
 
-                "formatted": f"${request['request']['amount']:,.2f} USD"
+#                 "formatted": f"${request['request']['amount']:,.2f} USD"
 
-            },
+#             },
 
-            "source": {
+#             "source": {
 
-                "vault_id": vault_id,
+#                 "vault_id": vault_id,
 
                 # "vault_name": "NOMFC Vault (KCSA) [registered: The 4one7 Movement NPO]",
 
@@ -730,9 +730,9 @@ def generate_transfer_confirmation(result, request, vault_id):
 
                 # "institution": "KoreNet Financial Platform"
 
-            },
+#             },
 
-            "destination": {
+#             "destination": {
 
                 # "bank_name": "NCBA Bank Uganda Limited",
 
@@ -746,31 +746,31 @@ def generate_transfer_confirmation(result, request, vault_id):
 
                 # "country": "Uganda",
 
-                "destination_vault_id": request['request']['toVaultId']
+#                 "destination_vault_id": request['request']['toVaultId']
 
-            },
+#             },
 
-            "payment_details": {
+#             "payment_details": {
 
                 # "method": "NOMFC_TEST_VAULT_TO_UGANDA_RTGS",
 
                 # "swift_message_type": "MT103",
 
-                "reference": request['request']['description'],
+#                 "reference": request['request']['description'],
 
-                "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
+#                 "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
 
                 # "processing_mode": "TEST_REAL_TIME_GROSS_SETTLEMENT",
 
-                "blockchain_tx_id": transfer_result.get('blockchainTxId', 'N/A')
+#                 "blockchain_tx_id": transfer_result.get('blockchainTxId', 'N/A')
 
-            },
+#             },
 
-            "compliance": {
+#             "compliance": {
 
-                "signers": request['request']['signers'],
+#                 "signers": request['request']['signers'],
 
-                "transfer_type": request['request']['transferType'],
+#                 "transfer_type": request['request']['transferType'],
 
                 # "regulatory_jurisdiction": "International",
 
@@ -780,7 +780,7 @@ def generate_transfer_confirmation(result, request, vault_id):
 
                 # "custodian": "Julius Divinigracia",
 
-                "test_mode": False,
+#                 "test_mode": False,
 
                 # "fabric_data_service_status": "UNAVAILABLE_NET_VERSION_MISMATCH"
 
@@ -792,89 +792,89 @@ def generate_transfer_confirmation(result, request, vault_id):
 
     
 
-    filename = f"nomfc_uganda_rtgs_final_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+#     filename = f"nomfc_uganda_rtgs_final_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
 
-    with open(filename, 'w') as f:
+#     with open(filename, 'w') as f:
 
-        json.dump(confirmation, f, indent=2)
+#         json.dump(confirmation, f, indent=2)
 
     
 
-    print(f"\n📄 4onNOMFC Transfer confirmation saved: {filename}")
+#     print(f"\n📄 4onNOMFC Transfer confirmation saved: {filename}")
 
-    print("\n🔍 4ONNOMFC UGANDA RTGS TRANSFER SUMMARY:")
+#     print("\n🔍 4ONNOMFC UGANDA RTGS TRANSFER SUMMARY:")
 
-    print(f"   Transfer ID: {transfer_result.get('transferId')}")
+#     print(f"   Transfer ID: {transfer_result.get('transferId')}")
 
-    print(f"   Amount: ${request['request']['amount']:,.2f} USD")
+#     print(f"   Amount: ${request['request']['amount']:,.2f} USD")
 
-    print(f"   From: #NotOnMyF!@kingContinent (#NOMFC) Vault (KCSA) ({vault_id})")
+#     print(f"   From: #NotOnMyF!@kingContinent (#NOMFC) Vault (KCSA) ({vault_id})")
 
-    print(f"   To: Moses Ediomu (NCBA Bank Uganda)")
+#     print(f"   To: Moses Ediomu (NCBA Bank Uganda)")
 
-    print(f"   SWIFT: CBAFUGKA")
+#     print(f"   SWIFT: CBAFUGKA")
 
-    print(f"   Method: Test Vault Transfer (Anonymous)")
+#     print(f"   Method: Test Vault Transfer (Anonymous)")
 
-    print(f"   Success: {transfer_result.get('success', False)}")
+#     print(f"   Success: {transfer_result.get('success', False)}")
 
-    print(f"   Error: {transfer_result.get('error', 'None')}")
+#     print(f"   Error: {transfer_result.get('error', 'None')}")
 
-    print(f"   Blockchain TX: {transfer_result.get('blockchainTxId', 'N/A')}")
+#     print(f"   Blockchain TX: {transfer_result.get('blockchainTxId', 'N/A')}")
 
-    print(f"   Organization: The 4one7 Movement NPO")
+#     print(f"   Organization: The 4one7 Movement NPO")
 
-    print(f"   Custodian: Julius Divinigracia")
+#     print(f"   Custodian: Julius Divinigracia")
 
-    print(f"   Mode: TEST/MOCK (Fabric.Data service unavailable)")
+#     print(f"   Mode: TEST/MOCK (Fabric.Data service unavailable)")
 
 
 
 if __name__ == "__main__":
 
-    print("🚀 Starting NOMFC Uganda RTGS Transfer Process (FINAL ATTEMPT)...")
+#     print("🚀 Starting NOMFC Uganda RTGS Transfer Process (FINAL ATTEMPT)...")
 
     
 
-    success = execute_uganda_rtgs_final()
+#     success = execute_uganda_rtgs_final()
 
     
 
-    if success:
+#     if success:
 
-        print("\n✅ NOMFC UGANDA RTGS TRANSFER PROCESS COMPLETED")
+#         print("\n✅ NOMFC UGANDA RTGS TRANSFER PROCESS COMPLETED")
 
-        print("📋 Transfer Status:")
+#         print("📋 Transfer Status:")
 
-        print("   ⚠️  This was processed as a TEST/MOCK transfer")
+#         print("   ⚠️  This was processed as a TEST/MOCK transfer")
 
-        print("   ⚠️  Development environment limitations due to Fabric.Data service unavailable")
+#         print("   ⚠️  Development environment limitations due to Fabric.Data service unavailable")
 
-        print("   ⚠️  Real transfers require production KoreNet blockchain services")
+#         print("   ⚠️  Real transfers require production KoreNet blockchain services")
 
-        print("📋 Next Steps for Real Transfer:")
+#         print("📋 Next Steps for Real Transfer:")
 
-        print("   1. Fix .NET version mismatch (requires .NET 9.0, currently 8.0)")
+#         print("   1. Fix .NET version mismatch (requires .NET 9.0, currently 8.0)")
 
-        print("   2. Start Fabric.Data gRPC service on korenet-fabric-data:5001")
+#         print("   2. Start Fabric.Data gRPC service on korenet-fabric-data:5001")
 
-        print("   3. Re-execute transfer with production blockchain services")
+#         print("   3. Re-execute transfer with production blockchain services")
 
-        print("   4. Monitor transfer status via KoreNet dashboard")
+#         print("   4. Monitor transfer status via KoreNet dashboard")
 
-        print("   5. SWIFT MT103 message will be sent to CBAFUGKA")
+#         print("   5. SWIFT MT103 message will be sent to CBAFUGKA")
 
-        print("   6. Settlement expected within 24 hours")
+#         print("   6. Settlement expected within 24 hours")
 
-        print("   7. Confirmation will be sent to beneficiary bank")
+#         print("   7. Confirmation will be sent to beneficiary bank")
 
-        sys.exit(0)
+#         sys.exit(0)
 
-    else:
+#     else:
 
-        print("\n❌ NOMFC UGANDA RTGS TRANSFER FAILED")
+#         print("\n❌ NOMFC UGANDA RTGS TRANSFER FAILED")
 
-        print("Please check vault configuration and infrastructure services")
+#         print("Please check vault configuration and infrastructure services")
 
-        sys.exit(1)
+#         sys.exit(1)
 
