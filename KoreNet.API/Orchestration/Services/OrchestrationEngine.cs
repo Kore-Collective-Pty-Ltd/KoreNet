@@ -27,6 +27,7 @@ namespace KoreNet.API.Orchestration.Services
         private readonly IBlockchainEscrowAdapter _blockchainAdapter;
         private readonly IMLDataIntegrationAdapter _mlAdapter;
         private readonly ISwiftIntegrationAdapter _swiftAdapter;
+        private readonly IDashboardReportingAdapter _dashboardAdapter;
         
         public OrchestrationEngine(
             ILogger<OrchestrationEngine> logger,
@@ -37,7 +38,8 @@ namespace KoreNet.API.Orchestration.Services
             ILickIntegrationAdapter lickAdapter,
             IBlockchainEscrowAdapter blockchainAdapter,
             IMLDataIntegrationAdapter mlAdapter,
-            ISwiftIntegrationAdapter swiftAdapter)
+            ISwiftIntegrationAdapter swiftAdapter,
+            IDashboardReportingAdapter dashboardAdapter)
         {
             _logger = logger;
             _benjiiAdapter = benjiiAdapter;
@@ -48,6 +50,7 @@ namespace KoreNet.API.Orchestration.Services
             _blockchainAdapter = blockchainAdapter;
             _mlAdapter = mlAdapter;
             _swiftAdapter = swiftAdapter;
+            _dashboardAdapter = dashboardAdapter;
         }
         
         public async Task<OrchestrationResult> ExecuteAsync(OrchestrationCommand command)
@@ -344,6 +347,26 @@ namespace KoreNet.API.Orchestration.Services
                 CommandType.SwiftComConnect =>
                     await _swiftAdapter.SwiftComConnectAsync(
                         System.Text.Json.JsonSerializer.Deserialize<SwiftComConnectionRequest>(command.Payload?.ToString() ?? "{}")),
+                
+                CommandType.GenerateComplianceReport =>
+                    await _dashboardAdapter.GenerateComplianceReportAsync(
+                        System.Text.Json.JsonSerializer.Deserialize<ComplianceReportRequest>(command.Payload?.ToString() ?? "{}")),
+                
+                CommandType.GenerateTransactionDashboard =>
+                    await _dashboardAdapter.GenerateTransactionDashboardAsync(
+                        System.Text.Json.JsonSerializer.Deserialize<TransactionDashboardRequest>(command.Payload?.ToString() ?? "{}")),
+                
+                CommandType.GenerateKIPReportPack =>
+                    await _dashboardAdapter.GenerateKIPReportPackAsync(
+                        System.Text.Json.JsonSerializer.Deserialize<KIPReportPackRequest>(command.Payload?.ToString() ?? "{}")),
+                
+                CommandType.GeneratePaymentTraceReport =>
+                    await _dashboardAdapter.GeneratePaymentTraceReportAsync(
+                        System.Text.Json.JsonSerializer.Deserialize<PaymentTraceReportRequest>(command.Payload?.ToString() ?? "{}")),
+                
+                CommandType.GenerateSystemHealthDashboard =>
+                    await _dashboardAdapter.GenerateSystemHealthDashboardAsync(
+                        System.Text.Json.JsonSerializer.Deserialize<SystemHealthDashboardRequest>(command.Payload?.ToString() ?? "{}")),
                 
                 _ => new OrchestrationResult
                 {
