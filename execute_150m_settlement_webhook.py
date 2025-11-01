@@ -79,21 +79,21 @@ def test_api_connectivity():
     """Test API connectivity"""
 
     # try:
-        print("Testing API connectivity...")
+    print("Testing API connectivity...")
 
-        response = requests.get(f"{KORENET_API_BASE}/health", timeout=10)
+    response = requests.get(f"{KORENET_API_BASE}/health", timeout=10)
 
-        print(f"Health endpoint response: {response.status_code}")
+    print(f"Health endpoint response: {response.status_code}")
 
-        if response.status_code == 200:
+    if response.status_code == 200:
 
-            result = response.json()
+        result = response.json()
 
-            print(f"API Health: {result}")
+        print(f"API Health: {result}")
 
-            return True
+        return True
 
-        return False
+    return False
 
     except Exception as e:
 
@@ -174,63 +174,63 @@ def try_webhook_settlement():
     
 
     # try:
-        print(f"Attempting webhook settlement at: {WEBHOOK_SETTLEMENT_ENDPOINT}")
+    print(f"Attempting webhook settlement at: {WEBHOOK_SETTLEMENT_ENDPOINT}")
+
+    
+
+    webhook_headers = {
+
+        # "Content-Type": "application/json",
+
+        # "X-KoreNet-Client": "settlement-executor/v1.0",
+
+        # "X-Settlement-Type": "REAL",
+
+        # "X-Transaction-Priority": "HIGH",
+
+        # "X-Webhook-Source": "korenet-settlement",
+
+        # "X-Multi-Signature-Required": "true"
+
+    # }
+
+    
+
+    response = requests.post(
+
+        WEBHOOK_SETTLEMENT_ENDPOINT,
+
+        json=settlement_request,
+
+        headers=webhook_headers,
+
+        timeout=60
+
+    )
+
+    
+
+    print(f"Webhook Response Status: {response.status_code}")
+
+    print(f"Webhook Response Headers: {dict(response.headers)}")
+
+    print(f"Webhook Response: {response.text}")
+
+    
+
+    if response.status_code == 200:
+
+        print("✅ WEBHOOK SETTLEMENT INITIATED")
+
+        return {"status": "webhook_initiated", "response": response.text}
+
+    else:
+
+        print("Trying PACS webhook endpoint...")
+
+        return try_pacs_webhook(settlement_request)
 
         
-
-        webhook_headers = {
-
-            # "Content-Type": "application/json",
-
-            # "X-KoreNet-Client": "settlement-executor/v1.0",
-
-            # "X-Settlement-Type": "REAL",
-
-            # "X-Transaction-Priority": "HIGH",
-
-            # "X-Webhook-Source": "korenet-settlement",
-
-            # "X-Multi-Signature-Required": "true"
-
-        # }
-
-        
-
-        response = requests.post(
-
-            WEBHOOK_SETTLEMENT_ENDPOINT,
-
-            json=settlement_request,
-
-            headers=webhook_headers,
-
-            timeout=60
-
-        )
-
-        
-
-        print(f"Webhook Response Status: {response.status_code}")
-
-        print(f"Webhook Response Headers: {dict(response.headers)}")
-
-        print(f"Webhook Response: {response.text}")
-
-        
-
-        if response.status_code == 200:
-
-            print("✅ WEBHOOK SETTLEMENT INITIATED")
-
-            return {"status": "webhook_initiated", "response": response.text}
-
-        else:
-
-            print("Trying PACS webhook endpoint...")
-
-            return try_pacs_webhook(settlement_request)
-
-            
 
     except Exception as e:
 
@@ -245,65 +245,65 @@ def try_pacs_webhook(settlement_request):
     """Try settlement via PACS webhook endpoint"""
 
     # try:
-        print(f"Attempting PACS webhook settlement at: {PACS_WEBHOOK_ENDPOINT}")
+    print(f"Attempting PACS webhook settlement at: {PACS_WEBHOOK_ENDPOINT}")
+
+    
+
+    pacs_headers = {
+
+        # "Content-Type": "application/json",
+
+        # "X-PACS-Message-Type": "pacs.008.001.08",
+
+        "X-Settlement-Amount": str(settlement_request["amount"]),
+
+        "X-Settlement-Currency": settlement_request["currency"],
+
+        # "X-KoreNet-Client": "settlement-executor/v1.0",
+
+        # "X-Settlement-Type": "REAL",
+
+        # "X-Transaction-Priority": "HIGH"
+
+    # }
+
+    
+
+    response = requests.post(
+
+        PACS_WEBHOOK_ENDPOINT,
+
+        json=settlement_request,
+
+        headers=pacs_headers,
+
+        timeout=60
+
+    )
+
+    
+
+    print(f"PACS Webhook Response Status: {response.status_code}")
+
+    print(f"PACS Webhook Response Headers: {dict(response.headers)}")
+
+    print(f"PACS Webhook Response: {response.text}")
+
+    
+
+    if response.status_code == 200:
+
+        print("✅ PACS WEBHOOK SETTLEMENT INITIATED")
+
+        return {"status": "pacs_webhook_initiated", "response": response.text}
+
+    else:
+
+        print("❌ All settlement endpoints failed")
+
+        return None
 
         
-
-        pacs_headers = {
-
-            # "Content-Type": "application/json",
-
-            # "X-PACS-Message-Type": "pacs.008.001.08",
-
-            "X-Settlement-Amount": str(settlement_request["amount"]),
-
-            "X-Settlement-Currency": settlement_request["currency"],
-
-            # "X-KoreNet-Client": "settlement-executor/v1.0",
-
-            # "X-Settlement-Type": "REAL",
-
-            # "X-Transaction-Priority": "HIGH"
-
-        # }
-
-        
-
-        response = requests.post(
-
-            PACS_WEBHOOK_ENDPOINT,
-
-            json=settlement_request,
-
-            headers=pacs_headers,
-
-            timeout=60
-
-        )
-
-        
-
-        print(f"PACS Webhook Response Status: {response.status_code}")
-
-        print(f"PACS Webhook Response Headers: {dict(response.headers)}")
-
-        print(f"PACS Webhook Response: {response.text}")
-
-        
-
-        if response.status_code == 200:
-
-            print("✅ PACS WEBHOOK SETTLEMENT INITIATED")
-
-            return {"status": "pacs_webhook_initiated", "response": response.text}
-
-        else:
-
-            print("❌ All settlement endpoints failed")
-
-            return None
-
-            
 
     except Exception as e:
 
@@ -412,21 +412,21 @@ def test_api_connectivity():
     """Test API connectivity"""
 
     # try:
-        print("Testing API connectivity...")
+    print("Testing API connectivity...")
 
-        response = requests.get(f"{KORENET_API_BASE}/health", timeout=10)
+    response = requests.get(f"{KORENET_API_BASE}/health", timeout=10)
 
-        print(f"Health endpoint response: {response.status_code}")
+    print(f"Health endpoint response: {response.status_code}")
 
-        if response.status_code == 200:
+    if response.status_code == 200:
 
-            result = response.json()
+        result = response.json()
 
-            print(f"API Health: {result}")
+        print(f"API Health: {result}")
 
-            return True
+        return True
 
-        return False
+    return False
 
     except Exception as e:
 
@@ -507,63 +507,63 @@ def try_webhook_settlement():
     
 
     # try:
-        print(f"Attempting webhook settlement at: {WEBHOOK_SETTLEMENT_ENDPOINT}")
+    print(f"Attempting webhook settlement at: {WEBHOOK_SETTLEMENT_ENDPOINT}")
+
+    
+
+    webhook_headers = {
+
+        # "Content-Type": "application/json",
+
+        # "X-KoreNet-Client": "settlement-executor/v1.0",
+
+        # "X-Settlement-Type": "REAL",
+
+        # "X-Transaction-Priority": "HIGH",
+
+        # "X-Webhook-Source": "korenet-settlement",
+
+        # "X-Multi-Signature-Required": "true"
+
+    # }
+
+    
+
+    response = requests.post(
+
+        WEBHOOK_SETTLEMENT_ENDPOINT,
+
+        json=settlement_request,
+
+        headers=webhook_headers,
+
+        timeout=60
+
+    )
+
+    
+
+    print(f"Webhook Response Status: {response.status_code}")
+
+    print(f"Webhook Response Headers: {dict(response.headers)}")
+
+    print(f"Webhook Response: {response.text}")
+
+    
+
+    if response.status_code == 200:
+
+        print("✅ WEBHOOK SETTLEMENT INITIATED")
+
+        return {"status": "webhook_initiated", "response": response.text}
+
+    else:
+
+        print("Trying PACS webhook endpoint...")
+
+        return try_pacs_webhook(settlement_request)
 
         
-
-        webhook_headers = {
-
-            # "Content-Type": "application/json",
-
-            # "X-KoreNet-Client": "settlement-executor/v1.0",
-
-            # "X-Settlement-Type": "REAL",
-
-            # "X-Transaction-Priority": "HIGH",
-
-            # "X-Webhook-Source": "korenet-settlement",
-
-            # "X-Multi-Signature-Required": "true"
-
-        # }
-
-        
-
-        response = requests.post(
-
-            WEBHOOK_SETTLEMENT_ENDPOINT,
-
-            json=settlement_request,
-
-            headers=webhook_headers,
-
-            timeout=60
-
-        )
-
-        
-
-        print(f"Webhook Response Status: {response.status_code}")
-
-        print(f"Webhook Response Headers: {dict(response.headers)}")
-
-        print(f"Webhook Response: {response.text}")
-
-        
-
-        if response.status_code == 200:
-
-            print("✅ WEBHOOK SETTLEMENT INITIATED")
-
-            return {"status": "webhook_initiated", "response": response.text}
-
-        else:
-
-            print("Trying PACS webhook endpoint...")
-
-            return try_pacs_webhook(settlement_request)
-
-            
 
     except Exception as e:
 
@@ -578,65 +578,65 @@ def try_pacs_webhook(settlement_request):
     """Try settlement via PACS webhook endpoint"""
 
     # try:
-        print(f"Attempting PACS webhook settlement at: {PACS_WEBHOOK_ENDPOINT}")
+    print(f"Attempting PACS webhook settlement at: {PACS_WEBHOOK_ENDPOINT}")
+
+    
+
+    pacs_headers = {
+
+        # "Content-Type": "application/json",
+
+        # "X-PACS-Message-Type": "pacs.008.001.08",
+
+        "X-Settlement-Amount": str(settlement_request["amount"]),
+
+        "X-Settlement-Currency": settlement_request["currency"],
+
+        # "X-KoreNet-Client": "settlement-executor/v1.0",
+
+        # "X-Settlement-Type": "REAL",
+
+        # "X-Transaction-Priority": "HIGH"
+
+    # }
+
+    
+
+    response = requests.post(
+
+        PACS_WEBHOOK_ENDPOINT,
+
+        json=settlement_request,
+
+        headers=pacs_headers,
+
+        timeout=60
+
+    )
+
+    
+
+    print(f"PACS Webhook Response Status: {response.status_code}")
+
+    print(f"PACS Webhook Response Headers: {dict(response.headers)}")
+
+    print(f"PACS Webhook Response: {response.text}")
+
+    
+
+    if response.status_code == 200:
+
+        print("✅ PACS WEBHOOK SETTLEMENT INITIATED")
+
+        return {"status": "pacs_webhook_initiated", "response": response.text}
+
+    else:
+
+        print("❌ All settlement endpoints failed")
+
+        return None
 
         
-
-        pacs_headers = {
-
-            # "Content-Type": "application/json",
-
-            # "X-PACS-Message-Type": "pacs.008.001.08",
-
-            "X-Settlement-Amount": str(settlement_request["amount"]),
-
-            "X-Settlement-Currency": settlement_request["currency"],
-
-            # "X-KoreNet-Client": "settlement-executor/v1.0",
-
-            # "X-Settlement-Type": "REAL",
-
-            # "X-Transaction-Priority": "HIGH"
-
-        # }
-
-        
-
-        response = requests.post(
-
-            PACS_WEBHOOK_ENDPOINT,
-
-            json=settlement_request,
-
-            headers=pacs_headers,
-
-            timeout=60
-
-        )
-
-        
-
-        print(f"PACS Webhook Response Status: {response.status_code}")
-
-        print(f"PACS Webhook Response Headers: {dict(response.headers)}")
-
-        print(f"PACS Webhook Response: {response.text}")
-
-        
-
-        if response.status_code == 200:
-
-            print("✅ PACS WEBHOOK SETTLEMENT INITIATED")
-
-            return {"status": "pacs_webhook_initiated", "response": response.text}
-
-        else:
-
-            print("❌ All settlement endpoints failed")
-
-            return None
-
-            
 
     except Exception as e:
 
