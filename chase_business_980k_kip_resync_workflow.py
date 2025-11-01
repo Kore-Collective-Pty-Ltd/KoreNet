@@ -454,7 +454,7 @@ if __name__ == "__main__":
             # return None
 
     # def execute_complete_workflow(self):
-        # """Execute the complete KIP resync workflow"""
+        # Execute the complete KIP resync workflow
         # logger.info("🚀 Starting Chase Business 980k KIP Resync Workflow")
         # logger.info(f"💰 Amount: ${self.chase_config['amount']:,.2f} {self.chase_config['currency']}")
         # logger.info(f"🏦 Beneficiary: {self.chase_config['account_name']}")
