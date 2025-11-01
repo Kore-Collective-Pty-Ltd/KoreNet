@@ -1,0 +1,226 @@
+using InspectorGadget.Module.Models;
+using Sentinel.Core.Models;
+
+namespace InspectorGadget.Module.Services;
+
+public class InspectorGadgetService : IInspectorGadgetService
+{
+    private readonly ISS7ExploitationService _ss7Service;
+    private readonly ICellularGeolocationService _geolocationService;
+    private readonly IOSINTProfilingService _osintService;
+    private readonly IBlockchainTrackingService _blockchainService;
+    private readonly InspectorGadgetPersona _persona;
+    private readonly ILogger<InspectorGadgetService> _logger;
+
+    public InspectorGadgetService(
+        ISS7ExploitationService ss7Service,
+        ICellularGeolocationService geolocationService,
+        IOSINTProfilingService osintService,
+        IBlockchainTrackingService blockchainService,
+        ILogger<InspectorGadgetService> logger)
+    {
+        _ss7Service = ss7Service;
+        _geolocationService = geolocationService;
+        _osintService = osintService;
+        _blockchainService = blockchainService;
+        _persona = new InspectorGadgetPersona();
+        _logger = logger;
+    }
+
+    public async Task<IntelligenceOperationResult> ExecuteSS7ExploitationAsync(SS7OperationRequest request)
+    {
+        _logger.LogInformation("Executing SS7 exploitation operation: {OperationType}", request.OperationType);
+        
+        try
+        {
+            var result = await _ss7Service.ExploitSS7NetworkAsync(request);
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "SS7 exploitation failed");
+            return new IntelligenceOperationResult
+            {
+                Success = false,
+                Message = $"SS7 exploitation failed: {ex.Message}",
+                OperationId = Guid.NewGuid().ToString()
+            };
+        }
+    }
+
+    public async Task<GeolocationResult> TrackCellularDeviceAsync(CellularTrackingRequest request)
+    {
+        _logger.LogInformation("Tracking cellular device: {PhoneNumber}", request.PhoneNumber);
+        
+        try
+        {
+            var result = await _geolocationService.LocateDeviceAsync(request.PhoneNumber, request.IdentityNumber);
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Cellular tracking failed");
+            return new GeolocationResult
+            {
+                Success = false,
+                Message = $"Tracking failed: {ex.Message}"
+            };
+        }
+    }
+
+    public async Task<OSINTProfileResult> GatherOSINTAsync(OSINTRequest request)
+    {
+        _logger.LogInformation("Gathering OSINT for target: {Target}", request.TargetIdentifier);
+        
+        try
+        {
+            var result = await _osintService.BuildProfileAsync(request.TargetIdentifier, request.Sources);
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "OSINT gathering failed");
+            return new OSINTProfileResult
+            {
+                Success = false,
+                Message = $"OSINT gathering failed: {ex.Message}",
+                ProfileId = Guid.NewGuid().ToString()
+            };
+        }
+    }
+
+    public async Task<BlockchainTrackingResult> TrackBlockchainTransactionAsync(BlockchainTrackingRequest request)
+    {
+        _logger.LogInformation("Tracking blockchain transaction: {TxHash} on {Blockchain}", 
+            request.TransactionHash, request.Blockchain);
+        
+        try
+        {
+            var result = await _blockchainService.TrackTransactionAsync(request.TransactionHash, request.Blockchain);
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Blockchain tracking failed");
+            return new BlockchainTrackingResult
+            {
+                Success = false,
+                Message = $"Blockchain tracking failed: {ex.Message}",
+                TransactionId = request.TransactionHash
+            };
+        }
+    }
+
+    public async Task<TrainingResult> ExecuteTrainingModuleAsync(string moduleName)
+    {
+        _logger.LogInformation("Executing training module: {ModuleName}", moduleName);
+        
+        try
+        {
+            _persona.Status = PersonaStatus.Training;
+            var result = await _persona.ExecuteTrainingModule(moduleName);
+            _persona.Status = PersonaStatus.Active;
+
+            return new TrainingResult
+            {
+                Success = result.IsSuccess,
+                ModuleName = moduleName,
+                Status = result.Status,
+                Message = result.Message,
+                CompletionTime = result.Timestamp
+            };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Training module execution failed");
+            _persona.Status = PersonaStatus.Active;
+            return new TrainingResult
+            {
+                Success = false,
+                ModuleName = moduleName,
+                Status = "Failed",
+                Message = $"Training failed: {ex.Message}",
+                CompletionTime = DateTime.UtcNow
+            };
+        }
+    }
+
+    public Task<PersonaStatus> GetPersonaStatusAsync()
+    {
+        var status = new PersonaStatus
+        {
+            PersonaName = _persona.Name,
+            Status = _persona.Status.ToString(),
+            TrainingCompletion = _persona.TrainingCompletionPercentage,
+            Specialties = _persona.Specialties.ToArray(),
+            ActiveOperations = 0 // Would track from a database in production
+        };
+
+        return Task.FromResult(status);
+    }
+
+    public async Task<InterceptionResult> InterceptCommunicationsAsync(InterceptionRequest request)
+    {
+        _logger.LogInformation("Intercepting communications for target: {Target}", request.TargetIdentifier);
+        
+        await Task.Delay(100);
+        
+        return new InterceptionResult
+        {
+            Success = true,
+            OperationId = Guid.NewGuid().ToString(),
+            Status = "Active",
+            Records = new List<CommunicationRecord>()
+        };
+    }
+
+    public async Task<FinancialIntelligenceResult> AnalyzeFinancialIntelligenceAsync(FinancialIntelRequest request)
+    {
+        _logger.LogInformation("Analyzing financial intelligence for: {Target}", request.TargetIdentifier);
+        
+        try
+        {
+            var transactions = new List<FinancialTransaction>();
+            
+            foreach (var blockchain in request.Blockchains)
+            {
+                var result = await _blockchainService.TrackWalletAsync(request.TargetIdentifier, blockchain);
+                if (result.Success && result.TransactionGraph != null)
+                {
+                    transactions.AddRange(result.TransactionGraph.Select(tx => new FinancialTransaction
+                    {
+                        TransactionId = tx.TxHash,
+                        Source = tx.FromAddress,
+                        Destination = tx.ToAddress,
+                        Amount = tx.Amount,
+                        Currency = blockchain,
+                        Timestamp = tx.Timestamp
+                    }));
+                }
+            }
+
+            var totalVolume = transactions.Sum(t => t.Amount);
+            
+            return new FinancialIntelligenceResult
+            {
+                Success = true,
+                Transactions = transactions,
+                TotalVolumeUSD = totalVolume,
+                RiskIndicators = new List<string>(),
+                MoneyLaunderingScore = "Low"
+            };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Financial intelligence analysis failed");
+            return new FinancialIntelligenceResult
+            {
+                Success = false,
+                Transactions = new List<FinancialTransaction>(),
+                TotalVolumeUSD = 0,
+                RiskIndicators = new List<string> { $"Analysis failed: {ex.Message}" },
+                MoneyLaunderingScore = "Unknown"
+            };
+        }
+    }
+}
