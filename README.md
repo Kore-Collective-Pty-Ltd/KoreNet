@@ -4,6 +4,7 @@ KoreNet — Universal Payment Gateway & Settlement System v7.7.7
 [![Version](https://img.shields.io/badge/version-7.7.7-blue.svg)](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/releases/tag/7.7.7)
 
 <!-- Repository access verified -->
+<!-- Verification test: repo access, lint, and PR workflow confirmed -->
 
 Overview
 --------
