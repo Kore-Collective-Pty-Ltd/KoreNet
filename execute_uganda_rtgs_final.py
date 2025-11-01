@@ -50,11 +50,11 @@ KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Hardcoded KCSA vault f
 
 def execute_uganda_rtgs_final():
 
-    """Execute 500K USD RTGS transfer to Uganda using KCSA vault as #NotOnMyF!@kingContinent (#NOMFC) vault"""
+    # """Execute 500K USD RTGS transfer to Uganda using KCSA vault as #NotOnMyF!@kingContinent (#NOMFC) vault"""
 
     
 
-    print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA FROM NOMFC VAULT [registered: The 4one7 Movement NPO]")
+    # print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA FROM NOMFC VAULT [registered: The 4one7 Movement NPO]")
 
 #     print("=" * 80)
 
@@ -244,11 +244,11 @@ def execute_uganda_rtgs_final():
 
 def generate_transfer_confirmation(result, request, vault_id):
 
-    """Generate transfer confirmation document for NOMFC Uganda transfer"""
+    # """Generate transfer confirmation document for NOMFC Uganda transfer"""
 
     
 
-    transfer_result = result.get('result', {})
+    # transfer_result = result.get('result', {})
 
     
 
@@ -486,11 +486,11 @@ KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Hardcoded KCSA vault f
 
 def execute_uganda_rtgs_final():
 
-    """Execute 500K USD RTGS transfer to Uganda using KCSA vault as #NotOnMyF!@kingContinent (#NOMFC) vault"""
+    # """Execute 500K USD RTGS transfer to Uganda using KCSA vault as #NotOnMyF!@kingContinent (#NOMFC) vault"""
 
     
 
-    print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA FROM NOMFC VAULT [registered: The 4one7 Movement NPO]")
+    # print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA FROM NOMFC VAULT [registered: The 4one7 Movement NPO]")
 
 #     print("=" * 80)
 
@@ -680,11 +680,11 @@ def execute_uganda_rtgs_final():
 
 def generate_transfer_confirmation(result, request, vault_id):
 
-    """Generate transfer confirmation document for NOMFC Uganda transfer"""
+    # """Generate transfer confirmation document for NOMFC Uganda transfer"""
 
     
 
-    transfer_result = result.get('result', {})
+    # transfer_result = result.get('result', {})
 
     
 
