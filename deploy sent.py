@@ -157,4 +157,5 @@ zip -r Sentinel.KoreNet.Web.zip src/Sentinel.KoreNet.Web
 
 if __name__ == "__main__":
     import subprocess
+
     subprocess.run(BASH_SCRIPT, shell=True)
