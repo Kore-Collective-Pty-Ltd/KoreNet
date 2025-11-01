@@ -492,14 +492,17 @@ jobs:
           fetch-depth: 2
 
       - name: Gather deployment info
+        env:
+          MATRIX_JSON: ${{ needs.discover-and-set-matrix.outputs.matrix_json }}
         run: |
           SUMMARY_FILE=deployment_summary.txt
-          echo "KoreNet Deployment Summary" > $SUMMARY_FILE
-          echo "=========================" >> $SUMMARY_FILE
-          for SERVICE in ${{ fromJSON(needs.discover-and-set-matrix.outputs.matrix_json) }}; do
-            echo "- Service: $SERVICE, Version: 7.7.7" >> $SUMMARY_FILE
+          echo "KoreNet Deployment Summary" > "$SUMMARY_FILE"
+          echo "=========================" >> "$SUMMARY_FILE"
+          echo "Matrix JSON: ${MATRIX_JSON:-[]}"
+          echo "${MATRIX_JSON:-[]}" | jq -r '.[]? // empty' | while read -r SERVICE; do
+            echo "- Service: $SERVICE, Version: 7.7.7" >> "$SUMMARY_FILE"
           done
-          cat $SUMMARY_FILE
+          cat "$SUMMARY_FILE"
 
       - name: Upload summary artifact
         uses: actions/upload-artifact@v4
