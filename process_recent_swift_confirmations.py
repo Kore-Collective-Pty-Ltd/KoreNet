@@ -48,7 +48,7 @@ class RecentSwiftConfirmationProcessor:
 
             # "Content-Type": "application/json",
 
-            "Authorization": f"Bearer {os.getenv('KORENET_API_TOKEN', 'dev-token')}"
+#             "Authorization": f"Bearer {os.getenv('KORENET_API_TOKEN', 'dev-token')}"
 
         # }
 

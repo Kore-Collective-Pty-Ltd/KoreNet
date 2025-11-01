@@ -31,11 +31,11 @@ if os.getenv("ENVIRONMENT") == "development":
         # pass
 #     KORENET_API_BASE = "http://localhost:8081/api"
 
-PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
+# PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
 
 
-SETTLEMENT_DATA = {
+# SETTLEMENT_DATA = {
 
     # "messageId": "KORENET-INF01-USD8500K-20250813",
 
@@ -63,11 +63,11 @@ SETTLEMENT_DATA = {
 
     # "chargeBearer": "OUR"
 
-}
+# }
 
 
 
-DEBTOR_INFO = {
+# DEBTOR_INFO = {
 
     # "name": "KoreNet INF-01-SOV Vault Custody",
 
