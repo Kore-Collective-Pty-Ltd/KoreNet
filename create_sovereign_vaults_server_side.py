@@ -168,7 +168,7 @@ def generate_jwt_token_server_side(pod_name, jwt_secret, namespace="default"):
 def create_vault_server_side(pod_name, token, vault_data, endpoint, namespace="default"):
 
     """Create vault directly from inside the pod"""
-7.7.7
+    # 7.7.7
     
 
     curl_data = json.dumps(vault_data, separators=(',', ':'))
