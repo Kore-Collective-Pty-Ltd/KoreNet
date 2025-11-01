@@ -46,7 +46,17 @@ namespace Common.Fabric.Security
         public async Task<bool> ValidateLickSignatureAsync(string payload, string signature, string timestamp, string signerId, CancellationToken ct = default)
         {
             var key = await GetLickKeyAsync(signerId, ct);
-            var keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
+            
+            byte[] keyBytes;
+            try
+            {
+                keyBytes = Convert.FromBase64String(key);
+            }
+            catch
+            {
+                keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
+            }
+            
             var canonical = LickHmac.Canonicalize(payload);
             var expectedSignature = LickHmac.ComputeHexHmac(canonical, timestamp.ToString(), keyBytes);
             return LickHmac.EqualsSig(expectedSignature, signature);
@@ -56,9 +66,19 @@ namespace Common.Fabric.Security
         {
             var key = await GetLickKeyAsync(signerId, ct);
             
+            byte[] keyBytes;
+            try
+            {
+                keyBytes = Convert.FromBase64String(key);
+            }
+            catch
+            {
+                keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
+            }
+            
             var signaturePayload = $"{payload}|{timestamp}|{nonce}|{signerId}";
             
-            using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(key));
+            using var hmac = new System.Security.Cryptography.HMACSHA256(keyBytes);
             var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(signaturePayload));
             var expectedSignature = Convert.ToBase64String(hash);
             
