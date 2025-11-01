@@ -33,15 +33,33 @@ data:
     rpcbind=0.0.0.0
     rpcport=8332
     
-    dbcache=8192
-    maxmempool=2048
-    maxconnections=125
+    dbcache=32768
+    maxmempool=16384
+    maxconnections=250
+    
+    assumevalid=1
+    par=16
+    checkblocks=6
+    checklevel=0
     
     txindex=1
     
     port=8333
     
     disablewallet=0
+    
+    maxuploadtarget=0
+    dns=1
+    dnsseed=1
+    blocksonly=0
+    maxorphantx=1000
+    maxsigcachesize=100
+    maxtipage=604800
+    blockreconstructionextratxn=1000
+    maxreceivebuffer=50000
+    maxsendbuffer=50000
+    checkblockindex=0
+    checkmempool=0
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -64,29 +82,21 @@ spec:
     spec:
       containers:
       - name: bitcoin-core
-        image: ruimarinho/bitcoin-core:23.0
+        image: ruimarinho/bitcoin-core:26.0
         command: ["bitcoind"]
         args:
-        - "-server=1"
-        - "-txindex=1"
-        - "-rpcuser=bryanadmin"
-        - "-rpcpassword=S!exy123!@#"
-        - "-rpcallowip=0.0.0.0/0"
-        - "-rpcbind=0.0.0.0"
-        - "-rpcport=8332"
-        - "-dbcache=65536"
-        - "-maxmempool=32768"
-        - "-maxconnections=500"
-        - "-assumevalid=1"
-        - "-par=32"
-        - "-checkblocks=0"
-        - "-checklevel=0"
-        - "-maxsigcachesize=2048"
-        - "-maxscriptcachesize=2048"
-        - "-blocksonly=0"
-        - "-maxorphantx=1000"
-        - "-maxuploadtarget=0"
-        - "-prune=0"
+        - "-conf=/etc/bitcoin/bitcoin.conf"
+        - "-datadir=/home/bitcoin/.bitcoin"
+        - "-printtoconsole"
+        - "-debug=bench"
+        - "-debug=net"
+        env:
+        - name: BITCOIN_NETWORK
+          value: "mainnet"
+        - name: SYNC_MODE
+          value: "supersonic"
+        - name: MULTICHAIN_FAST_SYNC
+          value: "enabled"
         ports:
         - containerPort: 8332
           name: rpc
@@ -102,6 +112,8 @@ spec:
             memory: "128Gi"
             cpu: "32000m"
         volumeMounts:
+        - name: bitcoin-config
+          mountPath: /etc/bitcoin
         - name: bitcoin-data
           mountPath: /home/bitcoin/.bitcoin
         livenessProbe:
@@ -127,6 +139,9 @@ spec:
           timeoutSeconds: 60
           failureThreshold: 10
       volumes:
+      - name: bitcoin-config
+        configMap:
+          name: bitcoin-config
       - name: bitcoin-data
         persistentVolumeClaim:
           claimName: bitcoin-data
