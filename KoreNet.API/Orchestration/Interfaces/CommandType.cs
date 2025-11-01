@@ -59,7 +59,46 @@ namespace KoreNet.API.Orchestration.Interfaces
         KoreSocietyManage,
         KoreSocietyCommunity,
         KoreChainSync,
-        KoreChainValidate
+        KoreChainValidate,
+        
+        GlobalPassportVerify,
+        GlobalPassportIssue,
+        SymbolicAnalyze,
+        SymbolicTransform,
+        QuestInitiate,
+        QuestComplete,
+        OneKoreSync,
+        OneKoreIntegrate,
+        KoreHQManage,
+        KoreHQMonitor,
+        KESFSecure,
+        KESFValidate,
+        OmniversalSync,
+        OmniversalIntegrate,
+        
+        PortalManage,
+        PortalAccess,
+        ITTTransferAdvanced,
+        ITTProcess,
+        KIPProcessAdvanced,
+        KIPWorkflow,
+        SettlementExecute,
+        SettlementValidate,
+        ReleaseWorkflow,
+        ReleaseExecute,
+        KIPResyncInitiate,
+        KIPResyncComplete,
+        MASSSecure,
+        MASSIntegrate,
+        
+        GetBackProcess,
+        GetBackIntegrate,
+        AfriCommodityNexusRoute,
+        AfriCommodityNexusProcess,
+        SaharaSandRoute,
+        SaharaSandProcess,
+        RRRAdvanced,
+        RRRIntegrate
     }
     
     public static class CommandTypeExtensions
