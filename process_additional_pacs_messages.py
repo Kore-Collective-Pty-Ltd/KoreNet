@@ -795,6 +795,7 @@ Institutional Financial Infrastructure
 
 
 def main():
+    pass
 
     processor = AdditionalPacsMessageProcessor()
 
@@ -1599,6 +1600,7 @@ Institutional Financial Infrastructure
 
 
 def main():
+    pass
 
     processor = AdditionalPacsMessageProcessor()
 
