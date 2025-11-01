@@ -1,3 +1,4 @@
+using KoreOrchestrator.Module;
 using KoreOrchestrator.Module.Services;
 using Common.Fabric;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -68,6 +69,8 @@ builder.Services.AddScoped<IEscrowService, EscrowService>();
 builder.Services.AddScoped<IAIEnhancementService, AIEnhancementService>();
 builder.Services.AddScoped<IMonitoringService, MonitoringService>();
 builder.Services.AddScoped<IValidationService, ValidationService>();
+
+builder.Services.AddKoreOrchestratorServices();
 
 builder.Services.AddSingleton<IConnectionFactory>(sp =>
 {
