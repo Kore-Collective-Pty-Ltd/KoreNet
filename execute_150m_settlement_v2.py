@@ -117,9 +117,9 @@ def test_api_connectivity():
     """Test API connectivity and authentication"""
 
     # try:
-        print("Testing API connectivity...")
+    # print("Testing API connectivity...")
 
-        response = requests.get(f"{KORENET_API_BASE}/api/test-auth", timeout=10)
+    # response = requests.get(f"{KORENET_API_BASE}/api/test-auth", timeout=10)
 
         print(f"Test endpoint response: {response.status_code}")
 
