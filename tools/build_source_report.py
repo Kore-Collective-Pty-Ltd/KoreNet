@@ -1,20 +1,24 @@
 import sys, json, os, time
 
+
 def pick_source_from_lookup(resp):
     if not isinstance(resp, dict):
         return None
     data = resp.get("data") or {}
     if isinstance(data, dict):
-        for key in ("source","holding","account","swiftRecord"):
+        for key in ("source", "holding", "account", "swiftRecord"):
             if isinstance(data.get(key), dict):
                 return data.get(key)
         if "records" in data and isinstance(data["records"], list) and data["records"]:
             return data["records"][0]
     return None
 
+
 def main():
     if len(sys.argv) < 4:
-        print("usage: python tools/build_source_report.py <usd_lookup.json> <zar_lookup.json> <out.json>")
+        print(
+            "usage: python tools/build_source_report.py <usd_lookup.json> <zar_lookup.json> <out.json>"
+        )
         sys.exit(2)
     usd_lookup = sys.argv[1]
     zar_lookup = sys.argv[2]
@@ -40,13 +44,14 @@ def main():
         "ZAR_90M": zar_res,
         "evidence": {
             "usd_lookup_file": os.path.abspath(usd_lookup),
-            "zar_lookup_file": os.path.abspath(zar_lookup)
+            "zar_lookup_file": os.path.abspath(zar_lookup),
         },
-        "ts": int(time.time())
+        "ts": int(time.time()),
     }
     with open(outp, "w") as f:
         json.dump(report, f, indent=2)
     print(outp)
+
 
 if __name__ == "__main__":
     main()

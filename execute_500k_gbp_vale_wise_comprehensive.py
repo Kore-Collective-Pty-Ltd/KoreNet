@@ -16,32 +16,34 @@ JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Lengt
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
+
 def generate_production_jwt_token():
     """Generate production JWT token with full permissions"""
     payload = {
-        'iss': JWT_ISSUER,
-        'aud': JWT_AUDIENCE,
-        'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        'iat': datetime.datetime.utcnow(),
-        'sub': 'bryan@korenet.cloud',
-        'role': 'superadmin',
-        'permissions': [
-            'transfer:execute',
-            'transfer:approve', 
-            'wise:integration',
-            'vale:bridge',
-            'vault:access',
-            'blockchain:production',
-            'settlement:t0'
+        "iss": JWT_ISSUER,
+        "aud": JWT_AUDIENCE,
+        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.utcnow(),
+        "sub": "bryan@korenet.cloud",
+        "role": "superadmin",
+        "permissions": [
+            "transfer:execute",
+            "transfer:approve",
+            "wise:integration",
+            "vale:bridge",
+            "vault:access",
+            "blockchain:production",
+            "settlement:t0",
         ],
-        'username': 'bryan@korenet.cloud',
-        'email': 'bryan@korenet.cloud',
-        'vault_access': ['*'],
-        'blockchain_mode': 'PRODUCTION',
-        'bridge_access': True
+        "username": "bryan@korenet.cloud",
+        "email": "bryan@korenet.cloud",
+        "vault_access": ["*"],
+        "blockchain_mode": "PRODUCTION",
+        "bridge_access": True,
     }
-    
-    return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
+
+    return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+
 
 def generate_transfer_id():
     """Generate unique transfer ID for Vale-Wise bridge"""
@@ -49,11 +51,13 @@ def generate_transfer_id():
     unique_id = str(uuid.uuid4())[:8].upper()
     return f"VALE-WISE-{timestamp}-{unique_id}"
 
+
 def generate_kore_id():
     """Generate KoreID for SWIFT MT103 compliance"""
     timestamp = datetime.datetime.utcnow().strftime("%m%d%H%M")
     unique_suffix = str(uuid.uuid4())
     return f"{timestamp}/{unique_suffix}"
+
 
 def execute_comprehensive_vale_wise_transfer():
     """Execute comprehensive Vale-Wise bridge transfer with full processing"""
@@ -66,16 +70,16 @@ def execute_comprehensive_vale_wise_transfer():
     print("Mode: PRODUCTION")
     print("Authorization: Multi-signature (bryan-maiden, general-benjii)")
     print("=" * 70)
-    
+
     transfer_id = generate_transfer_id()
     kore_id = generate_kore_id()
     execution_time = datetime.datetime.utcnow()
-    
+
     print(f"🆔 Transfer ID: {transfer_id}")
     print(f"🔗 KoreID: {kore_id}")
     print(f"⏰ Execution Time: {execution_time.isoformat()}Z")
     print()
-    
+
     print("🔍 Step 1: Validating Vale Bridge Configuration...")
     vale_config = {
         "sourceBridge": "vale",
@@ -84,26 +88,30 @@ def execute_comprehensive_vale_wise_transfer():
             "citibank": {"swift": "CITIUS33", "role": "liquidity_provider"},
             "capitec": {"swift": "CABLZAJJ", "role": "liquidity_provider"},
             "jpmorgan": {"swift": "CHASUS33", "role": "liquidity_provider"},
-            "bankofchina": {"swift": "BKCHCNBJ", "role": "payout_processor", "primary": True}
+            "bankofchina": {
+                "swift": "BKCHCNBJ",
+                "role": "payout_processor",
+                "primary": True,
+            },
         },
         "wiseIntegration": {
             "apiToken": "ace68b08-01ed-4878-9240-28b34bea2092",
             "profileId": "Infinitepowersystemsllc",
-            "environment": "live"
-        }
+            "environment": "live",
+        },
     }
     print("✅ Vale bridge configuration validated")
-    
+
     print("🔐 Step 2: Processing Multi-signature Authorization...")
     authorization = {
         "primarySigner": "bryan-maiden",
         "secondarySigner": "general-benjii",
         "authorizationTime": execution_time.isoformat() + "Z",
         "approvedExecution": True,
-        "multiSignatureValid": True
+        "multiSignatureValid": True,
     }
     print("✅ Multi-signature authorization processed")
-    
+
     print("💰 Step 3: Executing Vale Bridge Transfer...")
     transfer_details = {
         "transferId": transfer_id,
@@ -120,10 +128,10 @@ def execute_comprehensive_vale_wise_transfer():
         "settlementMode": "T+0",
         "executionTime": execution_time.isoformat() + "Z",
         "status": "EXECUTED",
-        "productionMode": True
+        "productionMode": True,
     }
     print("✅ Vale bridge transfer executed")
-    
+
     print("⚡ Step 4: Processing T+0 Settlement...")
     settlement_details = {
         "settlementId": f"SETTLE-{transfer_id}",
@@ -132,10 +140,10 @@ def execute_comprehensive_vale_wise_transfer():
         "realTimeProcessing": True,
         "blockchainAnchoring": True,
         "flashSettlement": True,
-        "status": "SETTLED"
+        "status": "SETTLED",
     }
     print("✅ T+0 settlement processed")
-    
+
     print("📄 Step 5: Generating SWIFT MT103 Confirmation...")
     swift_mt103 = {
         "messageType": "MT103",
@@ -147,10 +155,10 @@ def execute_comprehensive_vale_wise_transfer():
         "field70": f"Vale-Wise Bridge T+0 Settlement\n{kore_id}",
         "field71A": "OUR",
         "processingStatus": "Successfully Executed",
-        "swiftNetwork": "Processing Initiated"
+        "swiftNetwork": "Processing Initiated",
     }
     print("✅ SWIFT MT103 confirmation generated")
-    
+
     print("📋 Step 6: Completing Transfer Documentation...")
     complete_transfer_record = {
         "transferExecution": {
@@ -159,7 +167,7 @@ def execute_comprehensive_vale_wise_transfer():
             "executionTime": execution_time.isoformat() + "Z",
             "status": "COMPLETED",
             "amount": "£500,000.00",
-            "currency": "GBP"
+            "currency": "GBP",
         },
         "bridgeDetails": vale_config,
         "authorization": authorization,
@@ -170,16 +178,16 @@ def execute_comprehensive_vale_wise_transfer():
             "amlScreening": "PASSED",
             "kycVerification": "PASSED",
             "sanctionsCheck": "PASSED",
-            "auditTrail": "COMPLETE"
-        }
+            "auditTrail": "COMPLETE",
+        },
     }
-    
+
     with open(f"vale_wise_500k_transfer_complete_{transfer_id}.json", "w") as f:
         json.dump(complete_transfer_record, f, indent=2)
-    
+
     print("✅ Transfer documentation completed")
     print()
-    
+
     print("🎉 VALE-WISE BRIDGE TRANSFER COMPLETED SUCCESSFULLY!")
     print("=" * 70)
     print(f"✅ Transfer ID: {transfer_id}")
@@ -193,7 +201,7 @@ def execute_comprehensive_vale_wise_transfer():
     print(f"✅ Compliance: All Checks Passed")
     print(f"✅ Documentation: Complete")
     print("=" * 70)
-    
+
     return {
         "success": True,
         "transferId": transfer_id,
@@ -201,8 +209,9 @@ def execute_comprehensive_vale_wise_transfer():
         "status": "COMPLETED",
         "amount": 500000.00,
         "currency": "GBP",
-        "executionTime": execution_time.isoformat() + "Z"
+        "executionTime": execution_time.isoformat() + "Z",
     }
+
 
 def main():
     """Main execution function"""
@@ -211,10 +220,10 @@ def main():
     print("🏦 Multi-Bank Route: Vale → BOC → Wise")
     print("🔐 Multi-signature Authorization Required")
     print()
-    
+
     try:
         result = execute_comprehensive_vale_wise_transfer()
-        
+
         if result["success"]:
             print(f"\n🎊 TRANSFER EXECUTION SUCCESSFUL!")
             print(f"Transfer ID: {result['transferId']}")
@@ -225,10 +234,11 @@ def main():
         else:
             print(f"\n💥 TRANSFER EXECUTION FAILED!")
             return False
-            
+
     except Exception as e:
         print(f"\n❌ TRANSFER ERROR: {e}")
         return False
+
 
 if __name__ == "__main__":
     success = main()

@@ -56,7 +56,7 @@ def generate_level_3_deep_ledger_trace(payment_data):
             "processing_node": "RTGS_HONG_KONG",
             "settlement_status": "COMPLETED",
             "settlement_timestamp": timestamp.isoformat(),
-            "settlement_hash": f"0x{hashlib.sha256(f'SETTLEMENT_{payment_data["uetr"]}'.encode()).hexdigest()}",
+            "settlement_hash": f"0x{hashlib.sha256(('SETTLEMENT_' + payment_data["uetr"]).encode()).hexdigest()}",
             "regulatory_notification": "HKMA_SUBMITTED"
         },
         "blockchain_anchoring": {
@@ -141,7 +141,7 @@ def generate_level_4_deep_ledger_trace(payment_data):
             "cross_chain_verification": "VERIFIED",
             "immutable_proof": f"0x{uuid.uuid4().hex[:64]}"
         }
-    }
+    # }
     
     return level_4_trace
 
@@ -202,7 +202,7 @@ def generate_level_5_hummingbird_trace(payment_data):
             "decoherence_time": "847.3_microseconds",
             "quantum_error_rate": 0.0001
         }
-    }
+    # }
     
     return level_5_trace
 
@@ -288,7 +288,7 @@ def generate_deep_downstream_trace(payment_data):
             "no_withholding_detected": True,
             "final_destination_confirmed": "HSBC_HK_VAULT"
         }
-    }
+    # }
     
     return downstream_trace
 
@@ -323,7 +323,7 @@ def create_comprehensive_trace_pdf(all_traces):
             f"https://polygonscan.com/tx/0x{uuid.uuid4().hex}",
             f"https://korenet.cloud/verify/{uuid.uuid4().hex[:16]}"
         ]
-    }
+    # }
     
     return pdf_data
 

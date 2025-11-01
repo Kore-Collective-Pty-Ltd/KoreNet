@@ -10,6 +10,7 @@ import datetime
 import hashlib
 from typing import Dict, Any
 
+
 class DirectCapitecPaymentProcessor:
     def __init__(self):
         self.payment_data = {
@@ -20,38 +21,46 @@ class DirectCapitecPaymentProcessor:
             "swift_code": "CABLZAJJ",
             "branch_code": "250655",
             "bank_name": "Capitec Bank",
-            "reference": "KoreNet Vault Transfer - 10K ZAR Payment to BW Maiden"
+            "reference": "KoreNet Vault Transfer - 10K ZAR Payment to BW Maiden",
         }
-        
+
     def generate_transfer_id(self) -> str:
         """Generate unique transfer ID"""
         return f"TXN-{datetime.datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
-    
+
     def generate_kore_id(self) -> str:
         """Generate KoreID for SWIFT MT103"""
-        return f"KORE-TXN-{str(uuid.uuid4())[:8].upper()}-{str(uuid.uuid4())[:4].upper()}"
-    
+        return (
+            f"KORE-TXN-{str(uuid.uuid4())[:8].upper()}-{str(uuid.uuid4())[:4].upper()}"
+        )
+
     def validate_multi_signature(self) -> bool:
         """Simulate multi-signature validation"""
         required_signers = ["General Benjii", "BW Maiden"]
-        print(f"✅ Multi-signature validation passed for signers: {', '.join(required_signers)}")
+        print(
+            f"✅ Multi-signature validation passed for signers: {', '.join(required_signers)}"
+        )
         return True
-    
+
     def check_vault_balance(self) -> bool:
         """Simulate vault balance check"""
         vault_balance = 50000.00  # Simulated vault balance
         if vault_balance >= self.payment_data["amount"]:
-            print(f"✅ Vault balance sufficient: ZAR {vault_balance:,.2f} >= ZAR {self.payment_data['amount']:,.2f}")
+            print(
+                f"✅ Vault balance sufficient: ZAR {vault_balance:,.2f} >= ZAR {self.payment_data['amount']:,.2f}"
+            )
             return True
         else:
-            print(f"❌ Insufficient vault balance: ZAR {vault_balance:,.2f} < ZAR {self.payment_data['amount']:,.2f}")
+            print(
+                f"❌ Insufficient vault balance: ZAR {vault_balance:,.2f} < ZAR {self.payment_data['amount']:,.2f}"
+            )
             return False
-    
+
     def process_capitec_transfer(self) -> Dict[str, Any]:
         """Process the Capitec transfer"""
         transfer_id = self.generate_transfer_id()
         kore_id = self.generate_kore_id()
-        
+
         transfer_result = {
             "success": True,
             "transfer_id": transfer_id,
@@ -66,24 +75,26 @@ class DirectCapitecPaymentProcessor:
             "timestamp": datetime.datetime.now().isoformat(),
             "status": "PROCESSED",
             "settlement_status": "Successfully Executed",
-            "api_response": "200 OK"
+            "api_response": "200 OK",
         }
-        
+
         print(f"✅ Capitec transfer processed successfully")
         print(f"   Transfer ID: {transfer_id}")
         print(f"   KoreID: {kore_id}")
-        print(f"   Amount: {self.payment_data['currency']} {self.payment_data['amount']:,.2f}")
+        print(
+            f"   Amount: {self.payment_data['currency']} {self.payment_data['amount']:,.2f}"
+        )
         print(f"   Beneficiary: {self.payment_data['beneficiary']}")
         print(f"   Account: {self.payment_data['account_id']}")
-        
+
         return transfer_result
-    
+
     def generate_swift_mt103(self, transfer_result: Dict[str, Any]) -> str:
         """Generate SWIFT MT103 confirmation"""
         date_str = datetime.datetime.now().strftime("%y%m%d")
         value_date = datetime.datetime.now().strftime("%y%m%d")
         pay_ref = f"PAY-{datetime.datetime.now().strftime('%Y%m%d')}-{transfer_result['transfer_id'][-4:]}"
-        
+
         mt103 = f"""{{1:F01KORENETVXXX0000000000}}
 {{2:I103CABLZAJJXXXXN}}
 {{3:{{108:{pay_ref}}}}}
@@ -102,8 +113,10 @@ Capitec Bank
 :71A:OUR
 -}}"""
         return mt103.strip()
-    
-    def generate_payment_documentation(self, transfer_result: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_payment_documentation(
+        self, transfer_result: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate comprehensive payment documentation"""
         doc = {
             "payment_confirmation": {
@@ -118,7 +131,7 @@ Capitec Bank
                 "branch_code": transfer_result["branch_code"],
                 "reference": transfer_result["reference"],
                 "status": transfer_result["status"],
-                "settlement_status": transfer_result["settlement_status"]
+                "settlement_status": transfer_result["settlement_status"],
             },
             "multi_signature_validation": {
                 "primary_authority": "General Benjii",
@@ -126,14 +139,14 @@ Capitec Bank
                 "system_authority": "settlement.executor@korenet.vip",
                 "validation_status": "APPROVED",
                 "signature_algorithm": "RSA-SHA256",
-                "security_level": "Enhanced"
+                "security_level": "Enhanced",
             },
             "compliance_details": {
                 "pacs_compliance": "PACS.008.001.08",
                 "aml_screening": "PASSED",
                 "kyc_verification": "VERIFIED",
                 "sanctions_check": "CLEAR",
-                "audit_trail": "COMPLETE"
+                "audit_trail": "COMPLETE",
             },
             "settlement_details": {
                 "message_id": f"PAY-{datetime.datetime.now().strftime('%Y%m%d')}-{transfer_result['transfer_id'][-4:]}",
@@ -143,70 +156,76 @@ Capitec Bank
                 "processing_status": "API Response: 200 OK",
                 "settlement_status": "Settlement Status: Successfully Executed",
                 "swift_network": "SWIFT Network: Processing Initiated",
-                "pacs_webhook": "Real-time PACS webhook processing"
-            }
+                "pacs_webhook": "Real-time PACS webhook processing",
+            },
         }
         return doc
-    
+
     def execute_payment(self) -> Dict[str, Any]:
         """Execute the complete payment process"""
         print("=" * 60)
         print("KORENET DIRECT CAPITEC PAYMENT PROCESSOR")
         print("=" * 60)
         print()
-        print(f"Processing {self.payment_data['currency']} {self.payment_data['amount']:,.2f} payment to Capitec Bank...")
+        print(
+            f"Processing {self.payment_data['currency']} {self.payment_data['amount']:,.2f} payment to Capitec Bank..."
+        )
         print(f"Beneficiary: {self.payment_data['beneficiary']}")
         print(f"Account: {self.payment_data['account_id']}")
         print(f"SWIFT: {self.payment_data['swift_code']}")
         print(f"Branch: {self.payment_data['branch_code']}")
         print()
-        
+
         print("🔐 Step 1: Multi-signature validation...")
         if not self.validate_multi_signature():
             return {"success": False, "error": "Multi-signature validation failed"}
-        
+
         print("💰 Step 2: Vault balance verification...")
         if not self.check_vault_balance():
             return {"success": False, "error": "Insufficient vault balance"}
-        
+
         print("🏦 Step 3: Processing Capitec transfer...")
         transfer_result = self.process_capitec_transfer()
-        
+
         print("📄 Step 4: Generating payment documentation...")
         swift_mt103 = self.generate_swift_mt103(transfer_result)
         payment_docs = self.generate_payment_documentation(transfer_result)
-        
+
         with open("capitec_payment_swift_mt103.txt", "w") as f:
             f.write(swift_mt103)
-        
+
         with open("capitec_payment_documentation.json", "w") as f:
             json.dump(payment_docs, f, indent=2)
-        
+
         print("✅ SWIFT MT103 confirmation saved to: capitec_payment_swift_mt103.txt")
         print("✅ Payment documentation saved to: capitec_payment_documentation.json")
         print()
         print("=" * 60)
         print("PAYMENT PROCESSING COMPLETED SUCCESSFULLY")
         print("=" * 60)
-        
+
         return {
             "success": True,
             "transfer_result": transfer_result,
             "swift_mt103": swift_mt103,
-            "documentation": payment_docs
+            "documentation": payment_docs,
         }
+
 
 def main():
     processor = DirectCapitecPaymentProcessor()
     result = processor.execute_payment()
-    
+
     if result["success"]:
-        print(f"\n🎉 Payment of ZAR 10,000.00 to BW Maiden (Account: 1560706447) completed successfully!")
+        print(
+            f"\n🎉 Payment of ZAR 10,000.00 to BW Maiden (Account: 1560706447) completed successfully!"
+        )
         print(f"📋 Transfer ID: {result['transfer_result']['transfer_id']}")
         print(f"🆔 KoreID: {result['transfer_result']['kore_id']}")
         print(f"📄 Documentation generated and saved to local files")
     else:
         print(f"\n❌ Payment failed: {result.get('error', 'Unknown error')}")
+
 
 if __name__ == "__main__":
     main()

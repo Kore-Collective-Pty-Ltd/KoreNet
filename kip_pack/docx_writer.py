@@ -4,7 +4,13 @@ from docx.shared import Pt, Inches
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from .letterhead import LetterheadConfig
 
-def write_docx(path: str, letterhead: LetterheadConfig, manifest: Dict[str, Any], slip: bool = False) -> None:
+
+def write_docx(
+    path: str,
+    letterhead: LetterheadConfig,
+    manifest: Dict[str, Any],
+    slip: bool = False,
+) -> None:
     d = Document()
     title = d.add_heading(letterhead.company_name, 0)
     if title.runs:
@@ -35,7 +41,8 @@ def write_docx(path: str, letterhead: LetterheadConfig, manifest: Dict[str, Any]
         core = manifest["transaction_core"]
         slip_block = {
             "PID": core.get("pid", ""),
-            "UETR": core.get("uetr", "") or manifest["transaction_core"].get("uetr", ""),
+            "UETR": core.get("uetr", "")
+            or manifest["transaction_core"].get("uetr", ""),
             "TRN": manifest["transaction_core"].get("trn", ""),
             "Amount": core.get("amount", ""),
             "Beneficiary": core.get("beneficiary", ""),
@@ -44,18 +51,24 @@ def write_docx(path: str, letterhead: LetterheadConfig, manifest: Dict[str, Any]
             "Value Date": meta["timestamp"][:10],
         }
         add_kv("Slip Summary", slip_block)
-        add_kv("Messaging Evidence (Summary)", {
-            "MT103": (manifest["messaging"].get("mt103") or "")[:300],
-            "PACS.008": (manifest["messaging"].get("pacs008") or "")[:300],
-        })
+        add_kv(
+            "Messaging Evidence (Summary)",
+            {
+                "MT103": (manifest["messaging"].get("mt103") or "")[:300],
+                "PACS.008": (manifest["messaging"].get("pacs008") or "")[:300],
+            },
+        )
         add_kv("Signatories", {"Signers": ", ".join(manifest.get("signatures", []))})
         d.add_page_break()
 
     add_kv("Transaction Core", manifest["transaction_core"])
-    add_kv("Messaging Evidence", {
-        "MT103": manifest["messaging"]["mt103"],
-        "PACS.008": manifest["messaging"]["pacs008"],
-    })
+    add_kv(
+        "Messaging Evidence",
+        {
+            "MT103": manifest["messaging"]["mt103"],
+            "PACS.008": manifest["messaging"]["pacs008"],
+        },
+    )
     add_kv("Vault Evidence", manifest["vault_evidence"])
     add_kv("Compliance & Approvals", manifest["compliance"])
     add_kv("Ledger & Notifications", manifest["ledgers"])

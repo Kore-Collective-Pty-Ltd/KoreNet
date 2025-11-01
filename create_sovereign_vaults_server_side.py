@@ -120,33 +120,33 @@ def generate_jwt_token_server_side(pod_name, jwt_secret, namespace="default"):
 
         jwt_payload = {
 
-            "iss": "korenet.cloud",
+            # "iss": "korenet.cloud",
 
-            "aud": "api.korenet.cloud", 
+            # "aud": "api.korenet.cloud", 
 
             "exp": int(time.time()) + 172800,
 
             "iat": int(time.time()),
 
-            "sub": "bryan@korenet.cloud",
+            # "sub": "bryan@korenet.cloud",
 
-            "name": "bryan@korenet.cloud",
+            # "name": "bryan@korenet.cloud",
 
-            "username": "bryan@korenet.cloud", 
+            # "username": "bryan@korenet.cloud", 
 
-            "email": "bryan@korenet.cloud",
+            # "email": "bryan@korenet.cloud",
 
-            "role": "superadmin",
+            # "role": "superadmin",
 
-            "roles": "korevault.write,transfers.read,transfers.write,vault.create,vault.read,vault.update,vault.delete",
+            # "roles": "korevault.write,transfers.read,transfers.write,vault.create,vault.read,vault.update,vault.delete",
 
-            "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access",
+            # "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access",
 
             "vault_access": ["*"],
 
-            "blockchain_mode": "PRODUCTION"
+            # "blockchain_mode": "PRODUCTION"
 
-        }
+        # }
 
         
 
@@ -434,19 +434,19 @@ def main():
 
         {
 
-            "name": "Kore_Sasfin Sovereign Perpetual Vault",
+            # "name": "Kore_Sasfin Sovereign Perpetual Vault",
 
-            "endpoint": "create-sasfin-vault",
+            # "endpoint": "create-sasfin-vault",
 
             "data": {
 
-                "accountNumber": "78602509692",
+                # "accountNumber": "78602509692",
 
                 "initialBalance": 10000000000.0,
 
-                "currency": "ZAR",
+                # "currency": "ZAR",
 
-                "vaultType": "sovereign_perpetual_vault",
+                # "vaultType": "sovereign_perpetual_vault",
 
                 "enableEscrow": True,
 
@@ -466,43 +466,43 @@ def main():
 
                 "productionMode": True,
 
-                "jurisdiction": "SOUTH_AFRICA",
+                # "jurisdiction": "SOUTH_AFRICA",
 
                 "signers": ["General Benjii", "BW Maiden"],
 
                 "bankDetails": {
 
-                    "bankName": "Sasfin Bank",
+                    # "bankName": "Sasfin Bank",
 
-                    "swiftCode": "SFNBZAJJ",
+                    # "swiftCode": "SFNBZAJJ",
 
-                    "branchCode": "683000"
+                    # "branchCode": "683000"
 
-                }
+                # }
 
-            }
+            # }
 
         },
 
         {
 
-            "name": "Kore_Capitec Sovereign Perpetual Vault", 
+            # "name": "Kore_Capitec Sovereign Perpetual Vault", 
 
-            "endpoint": "create-capitec-vault",
+            # "endpoint": "create-capitec-vault",
 
             "data": {
 
-                "accountNumber": "1560706447",
+                # "accountNumber": "1560706447",
 
-                "branchCode": "470010",
+                # "branchCode": "470010",
 
-                "accountHolder": "BW Maiden",
+                # "accountHolder": "BW Maiden",
 
                 "initialBalance": 10000000000.0,
 
-                "currency": "ZAR",
+                # "currency": "ZAR",
 
-                "vaultType": "sovereign_perpetual_vault",
+                # "vaultType": "sovereign_perpetual_vault",
 
                 "enableEscrow": True,
 
@@ -522,17 +522,17 @@ def main():
 
                 "productionMode": True,
 
-                "jurisdiction": "SOUTH_AFRICA",
+                # "jurisdiction": "SOUTH_AFRICA",
 
                 "signers": ["General Benjii", "BW Maiden"],
 
                 "bankDetails": {
 
-                    "bankName": "Capitec Bank",
+                    # "bankName": "Capitec Bank",
 
-                    "swiftCode": "CABLZAJJ",
+                    # "swiftCode": "CABLZAJJ",
 
-                    "branchCode": "470010"
+                    # "branchCode": "470010"
 
                 },
 
@@ -540,9 +540,9 @@ def main():
 
                 "autoTopUp": True
 
-            }
+            # }
 
-        }
+        # }
 
     ]
 
@@ -584,7 +584,7 @@ def main():
 
             "timestamp": datetime.utcnow().isoformat()
 
-        }
+        # }
 
         
 
@@ -640,17 +640,17 @@ def main():
 
             "vaultId": vault_ids["Kore_Capitec Sovereign Perpetual Vault"],
 
-            "cardNumber": "5284193394048353",
+            # "cardNumber": "5284193394048353",
 
-            "expiryMonth": "11",
+            # "expiryMonth": "11",
 
-            "expiryYear": "28",
+            # "expiryYear": "28",
 
-            "cvv": "855",
+            # "cvv": "855",
 
-            "cardType": "mastercard",
+            # "cardType": "mastercard",
 
-            "cardHolder": "BW Maiden",
+            # "cardHolder": "BW Maiden",
 
             "primaryFundingSource": True,
 
@@ -664,7 +664,7 @@ def main():
 
             "autoTopUp": True
 
-        }
+        # }
 
         
 
@@ -704,9 +704,9 @@ def main():
 
             "escrowAmount": 1000000000.0,
 
-            "currency": "ZAR",
+            # "currency": "ZAR",
 
-            "escrowType": "joint_sovereign",
+            # "escrowType": "joint_sovereign",
 
             "signers": ["General Benjii", "BW Maiden"],
 
@@ -714,7 +714,7 @@ def main():
 
             "productionMode": True
 
-        }
+        # }
 
         
 
@@ -752,21 +752,21 @@ def main():
 
             "amount": 100000.0,
 
-            "currency": "ZAR",
+            # "currency": "ZAR",
 
-            "settlementMode": "T+0",
+            # "settlementMode": "T+0",
 
             "realTimeSettlement": True,
 
             "instantSettlement": True,
 
-            "purpose": "Initial T+0 Drawdown Test",
+            # "purpose": "Initial T+0 Drawdown Test",
 
             "authorizedSigners": ["General Benjii", "BW Maiden"],
 
             "productionMode": True
 
-        }
+        # }
 
         
 

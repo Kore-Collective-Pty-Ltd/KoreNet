@@ -28,6 +28,7 @@ from ..rollback.rollback_system import SymbolicRollbackSystem
 @dataclass
 class Identity:
     """KoreID identity record"""
+
     identity_id: str
     owner_id: str
     identity_type: str
@@ -45,6 +46,7 @@ class Identity:
 @dataclass
 class VerificationRecord:
     """Identity verification record"""
+
     verification_id: str
     identity_id: str
     verification_type: str
@@ -61,6 +63,7 @@ class VerificationRecord:
 @dataclass
 class AuthenticationSession:
     """Authentication session record"""
+
     session_id: str
     identity_id: str
     authentication_method: str
@@ -77,209 +80,235 @@ class KoreIDIntegration:
     KoreID integration with SYMBOLIC ecosystem
     Provides advanced identity management with quantum-resistant security
     """
-    
+
     def __init__(self, config: Optional[Dict] = None):
         self.config = config or self._default_config()
         self.logger = logging.getLogger("SYMBOLIC.KoreID")
-        
+
         # Initialize SYMBOLIC components
         self.quantum_hasher = QuantumResistantHasher()
         self.ledger = PatentedLedgerSystem()
         self.rollback_system = SymbolicRollbackSystem()
-        
+
         # Identity storage
         self.identities = {}
         self.verification_records = []
         self.active_sessions = {}
-        
+
         # Verification levels
         self.verification_levels = {
-            'basic': {'security_bits': 128, 'methods': ['password', 'email']},
-            'enhanced': {'security_bits': 192, 'methods': ['2fa', 'biometric', 'device']},
-            'quantum_safe': {'security_bits': 256, 'methods': ['quantum_key', 'biometric', 'multi_factor']},
-            'maximum': {'security_bits': 384, 'methods': ['quantum_multi', 'biometric_deep', 'hardware_token']}
+            "basic": {"security_bits": 128, "methods": ["password", "email"]},
+            "enhanced": {
+                "security_bits": 192,
+                "methods": ["2fa", "biometric", "device"],
+            },
+            "quantum_safe": {
+                "security_bits": 256,
+                "methods": ["quantum_key", "biometric", "multi_factor"],
+            },
+            "maximum": {
+                "security_bits": 384,
+                "methods": ["quantum_multi", "biometric_deep", "hardware_token"],
+            },
         }
-        
+
         # Identity types
         self.identity_types = {
-            'individual': {'max_identities': 5, 'verification_required': 'enhanced'},
-            'corporate': {'max_identities': 100, 'verification_required': 'quantum_safe'},
-            'government': {'max_identities': 1000, 'verification_required': 'maximum'},
-            'system': {'max_identities': 10, 'verification_required': 'quantum_safe'}
+            "individual": {"max_identities": 5, "verification_required": "enhanced"},
+            "corporate": {
+                "max_identities": 100,
+                "verification_required": "quantum_safe",
+            },
+            "government": {"max_identities": 1000, "verification_required": "maximum"},
+            "system": {"max_identities": 10, "verification_required": "quantum_safe"},
         }
-        
+
         # Performance tracking
         self.identity_stats = {
-            'total_identities': 0,
-            'total_verifications': 0,
-            'active_sessions': 0,
-            'verification_success_rate': 0.0
+            "total_identities": 0,
+            "total_verifications": 0,
+            "active_sessions": 0,
+            "verification_success_rate": 0.0,
         }
-        
+
         self.logger.info("KoreID SYMBOLIC Integration initialized")
-    
+
     def _default_config(self) -> Dict:
         """Default KoreID configuration"""
         return {
-            'default_verification_level': 'enhanced',
-            'enable_biometric_verification': True,
-            'session_timeout_hours': 24,
-            'max_failed_attempts': 3,
-            'enable_quantum_keys': True,
-            'audit_all_operations': True,
-            'verification_level': 'quantum_safe',
-            'auto_renewal_enabled': True,
-            'multi_factor_required': True
+            "default_verification_level": "enhanced",
+            "enable_biometric_verification": True,
+            "session_timeout_hours": 24,
+            "max_failed_attempts": 3,
+            "enable_quantum_keys": True,
+            "audit_all_operations": True,
+            "verification_level": "quantum_safe",
+            "auto_renewal_enabled": True,
+            "multi_factor_required": True,
         }
-    
-    async def create_identity(self, 
-                            owner_id: str,
-                            identity_type: str,
-                            verification_level: str = 'enhanced',
-                            credentials: Optional[Dict[str, Any]] = None,
-                            biometric_data: Optional[bytes] = None) -> Identity:
+
+    async def create_identity(
+        self,
+        owner_id: str,
+        identity_type: str,
+        verification_level: str = "enhanced",
+        credentials: Optional[Dict[str, Any]] = None,
+        biometric_data: Optional[bytes] = None,
+    ) -> Identity:
         """
         Create a new KoreID identity with SYMBOLIC tracking
         """
         try:
             self.logger.info(f"Creating KoreID identity for {owner_id}")
-            
+
             # Validate identity type
             if identity_type not in self.identity_types:
                 raise ValueError(f"Invalid identity type: {identity_type}")
-            
+
             # Generate identity ID
-            identity_id = f"ID_{identity_type.upper()}_{owner_id}_{uuid.uuid4().hex[:8]}"
-            
+            identity_id = (
+                f"ID_{identity_type.upper()}_{owner_id}_{uuid.uuid4().hex[:8]}"
+            )
+
             # Process biometric data
             biometric_hash = None
             if biometric_data:
-                biometric_hash = await self._process_biometric_data(biometric_data, identity_id)
-            
+                biometric_hash = await self._process_biometric_data(
+                    biometric_data, identity_id
+                )
+
             # Generate encryption keys
             encryption_keys = await self._generate_identity_keys(verification_level)
-            
+
             # Create identity
             identity = Identity(
                 identity_id=identity_id,
                 owner_id=owner_id,
                 identity_type=identity_type,
                 verification_level=verification_level,
-                credentials=self._encrypt_credentials(credentials or {}, encryption_keys),
+                credentials=self._encrypt_credentials(
+                    credentials or {}, encryption_keys
+                ),
                 biometric_hash=biometric_hash,
                 creation_timestamp=datetime.now(timezone.utc).isoformat(),
                 last_verification=datetime.now(timezone.utc).isoformat(),
-                status='created',
-                symbolic_hash='',
+                status="created",
+                symbolic_hash="",
                 encryption_keys=encryption_keys,
-                access_permissions=[owner_id]
+                access_permissions=[owner_id],
             )
-            
+
             # Generate symbolic hash for identity
             hash_context = create_hash_context(
                 operation_id=f"CREATE_IDENTITY_{identity_id}",
-                component='KoreID',
-                security_level=self.config['verification_level']
+                component="KoreID",
+                security_level=self.config["verification_level"],
             )
-            
+
             identity_hash_obj = self.quantum_hasher.generate_symbolic_hash(
                 identity.__dict__, hash_context
             )
             identity.symbolic_hash = identity_hash_obj.hash_value
-            
+
             # Store identity
             self.identities[identity_id] = identity
-            
+
             # Create rollback point
-            if self.config['audit_all_operations']:
+            if self.config["audit_all_operations"]:
                 await self.rollback_system.create_rollback_point(
-                    component='KoreID',
+                    component="KoreID",
                     version=f"identity_{identity_id}_creation",
                     description=f"Identity creation for {owner_id}",
-                    state_data=identity.__dict__
+                    state_data=identity.__dict__,
                 )
-            
+
             # Record in ledger
             await self.ledger.record_operation(
                 operation_id=f"CREATE_IDENTITY_{identity_id}",
-                component='KoreID',
-                operation_type='identity_creation',
+                component="KoreID",
+                operation_type="identity_creation",
                 operation_data={
-                    'identity_id': identity_id,
-                    'owner_id': owner_id,
-                    'identity_type': identity_type,
-                    'verification_level': verification_level,
-                    'has_biometric': biometric_hash is not None,
-                    'symbolic_hash': identity.symbolic_hash
-                }
+                    "identity_id": identity_id,
+                    "owner_id": owner_id,
+                    "identity_type": identity_type,
+                    "verification_level": verification_level,
+                    "has_biometric": biometric_hash is not None,
+                    "symbolic_hash": identity.symbolic_hash,
+                },
             )
-            
-            self.identity_stats['total_identities'] += 1
-            
-            self.logger.info(f"Created KoreID identity {identity_id} with hash {identity.symbolic_hash[:16]}...")
+
+            self.identity_stats["total_identities"] += 1
+
+            self.logger.info(
+                f"Created KoreID identity {identity_id} with hash {identity.symbolic_hash[:16]}..."
+            )
             return identity
-            
+
         except Exception as e:
             self.logger.error(f"Failed to create identity for {owner_id}: {str(e)}")
             raise
-    
-    async def _process_biometric_data(self, biometric_data: bytes, identity_id: str) -> str:
+
+    async def _process_biometric_data(
+        self, biometric_data: bytes, identity_id: str
+    ) -> str:
         """Process and hash biometric data securely"""
         try:
             # Generate salt for biometric hashing
             salt = f"BIOMETRIC_{identity_id}_{secrets.token_hex(16)}".encode()
-            
+
             # Hash biometric data with salt
             combined_data = salt + biometric_data
-            
+
             # Use quantum hasher for biometric security
             hash_context = create_hash_context(
                 operation_id=f"BIOMETRIC_{identity_id}",
-                component='KoreID',
-                security_level='maximum'  # Always use maximum security for biometrics
+                component="KoreID",
+                security_level="maximum",  # Always use maximum security for biometrics
             )
-            
+
             biometric_hash_obj = self.quantum_hasher.generate_symbolic_hash(
                 combined_data, hash_context
             )
-            
+
             return biometric_hash_obj.hash_value
-            
+
         except Exception as e:
             self.logger.error(f"Failed to process biometric data: {str(e)}")
             raise
-    
+
     async def _generate_identity_keys(self, verification_level: str) -> Dict[str, str]:
         """Generate encryption keys for identity"""
         try:
             keys = {}
-            
-            if verification_level in ['basic', 'enhanced']:
+
+            if verification_level in ["basic", "enhanced"]:
                 # Standard encryption keys
-                keys['primary'] = base64.b64encode(secrets.token_bytes(32)).decode()
-                keys['secondary'] = base64.b64encode(secrets.token_bytes(32)).decode()
-            
-            elif verification_level in ['quantum_safe', 'maximum']:
+                keys["primary"] = base64.b64encode(secrets.token_bytes(32)).decode()
+                keys["secondary"] = base64.b64encode(secrets.token_bytes(32)).decode()
+
+            elif verification_level in ["quantum_safe", "maximum"]:
                 # Quantum-resistant keys
-                keys['quantum_primary'] = f"QR_ID_KEY_{uuid.uuid4().hex}"
-                keys['quantum_secondary'] = f"QR_ID_KEY_{uuid.uuid4().hex}"
-                keys['backup'] = base64.b64encode(secrets.token_bytes(64)).decode()
-            
-            keys['created'] = datetime.now(timezone.utc).isoformat()
-            keys['verification_level'] = verification_level
-            keys['key_version'] = '2.1.0'
-            
+                keys["quantum_primary"] = f"QR_ID_KEY_{uuid.uuid4().hex}"
+                keys["quantum_secondary"] = f"QR_ID_KEY_{uuid.uuid4().hex}"
+                keys["backup"] = base64.b64encode(secrets.token_bytes(64)).decode()
+
+            keys["created"] = datetime.now(timezone.utc).isoformat()
+            keys["verification_level"] = verification_level
+            keys["key_version"] = "2.1.0"
+
             return keys
-            
+
         except Exception as e:
             self.logger.error(f"Failed to generate identity keys: {str(e)}")
             return {}
-    
-    def _encrypt_credentials(self, credentials: Dict[str, Any], keys: Dict[str, str]) -> Dict[str, Any]:
+
+    def _encrypt_credentials(
+        self, credentials: Dict[str, Any], keys: Dict[str, str]
+    ) -> Dict[str, Any]:
         """Encrypt credentials using identity keys (simplified implementation)"""
         try:
             encrypted_credentials = {}
-            
+
             for key, value in credentials.items():
                 if isinstance(value, str):
                     # Simple encryption simulation (in production, use proper encryption)
@@ -289,38 +318,42 @@ class KoreIDIntegration:
                     encrypted_credentials[key] = encrypted_value
                 else:
                     encrypted_credentials[key] = value
-            
+
             return encrypted_credentials
-            
+
         except Exception as e:
             self.logger.error(f"Failed to encrypt credentials: {str(e)}")
             return credentials
-    
-    async def verify_identity(self, 
-                            identity_id: str,
-                            verification_type: str,
-                            verification_data: Dict[str, Any],
-                            verifier_id: str) -> VerificationRecord:
+
+    async def verify_identity(
+        self,
+        identity_id: str,
+        verification_type: str,
+        verification_data: Dict[str, Any],
+        verifier_id: str,
+    ) -> VerificationRecord:
         """
         Verify a KoreID identity with SYMBOLIC tracking
         """
         try:
-            self.logger.info(f"Verifying identity {identity_id} with {verification_type}")
-            
+            self.logger.info(
+                f"Verifying identity {identity_id} with {verification_type}"
+            )
+
             # Check identity exists
             if identity_id not in self.identities:
                 raise ValueError(f"Identity {identity_id} not found")
-            
+
             identity = self.identities[identity_id]
-            
+
             # Generate verification ID
             verification_id = f"VERIFY_{identity_id}_{uuid.uuid4().hex[:8]}"
-            
+
             # Perform verification based on type
             verification_result = await self._perform_verification(
                 identity, verification_type, verification_data
             )
-            
+
             # Create verification record
             verification_record = VerificationRecord(
                 verification_id=verification_id,
@@ -330,228 +363,267 @@ class KoreIDIntegration:
                 verification_data=self._sanitize_verification_data(verification_data),
                 verification_level=identity.verification_level,
                 timestamp=datetime.now(timezone.utc).isoformat(),
-                result=verification_result['result'],
-                confidence_score=verification_result['confidence_score'],
-                symbolic_hash='',
-                proof_chain=verification_result.get('proof_chain', [])
+                result=verification_result["result"],
+                confidence_score=verification_result["confidence_score"],
+                symbolic_hash="",
+                proof_chain=verification_result.get("proof_chain", []),
             )
-            
+
             # Generate symbolic hash for verification
             hash_context = create_hash_context(
                 operation_id=verification_id,
-                component='KoreID',
-                security_level=self.config['verification_level']
+                component="KoreID",
+                security_level=self.config["verification_level"],
             )
-            
+
             verification_hash_obj = self.quantum_hasher.generate_symbolic_hash(
                 verification_record.__dict__, hash_context
             )
             verification_record.symbolic_hash = verification_hash_obj.hash_value
-            
+
             # Update identity last verification
             identity.last_verification = verification_record.timestamp
-            
+
             # Store verification record
             self.verification_records.append(verification_record)
-            
+
             # Record in ledger
             await self.ledger.record_operation(
                 operation_id=verification_id,
-                component='KoreID',
-                operation_type='identity_verification',
+                component="KoreID",
+                operation_type="identity_verification",
                 operation_data={
-                    'identity_id': identity_id,
-                    'verification_type': verification_type,
-                    'verifier_id': verifier_id,
-                    'result': verification_result['result'],
-                    'confidence_score': verification_result['confidence_score'],
-                    'verification_hash': verification_record.symbolic_hash
-                }
+                    "identity_id": identity_id,
+                    "verification_type": verification_type,
+                    "verifier_id": verifier_id,
+                    "result": verification_result["result"],
+                    "confidence_score": verification_result["confidence_score"],
+                    "verification_hash": verification_record.symbolic_hash,
+                },
             )
-            
-            self.identity_stats['total_verifications'] += 1
-            if verification_result['result'] == 'success':
-                self.identity_stats['verification_success_rate'] = (
-                    (self.identity_stats['verification_success_rate'] * 
-                     (self.identity_stats['total_verifications'] - 1) + 1.0) /
-                    self.identity_stats['total_verifications']
-                )
-            
-            self.logger.info(f"Verification completed: {verification_id} - {verification_result['result']}")
+
+            self.identity_stats["total_verifications"] += 1
+            if verification_result["result"] == "success":
+                self.identity_stats["verification_success_rate"] = (
+                    self.identity_stats["verification_success_rate"]
+                    * (self.identity_stats["total_verifications"] - 1)
+                    + 1.0
+                ) / self.identity_stats["total_verifications"]
+
+            self.logger.info(
+                f"Verification completed: {verification_id} - {verification_result['result']}"
+            )
             return verification_record
-            
+
         except Exception as e:
-            self.logger.error(f"Identity verification failed for {identity_id}: {str(e)}")
+            self.logger.error(
+                f"Identity verification failed for {identity_id}: {str(e)}"
+            )
             raise
-    
-    async def _perform_verification(self, identity: Identity, 
-                                  verification_type: str, 
-                                  verification_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _perform_verification(
+        self,
+        identity: Identity,
+        verification_type: str,
+        verification_data: Dict[str, Any],
+    ) -> Dict[str, Any]:
         """Perform the actual identity verification"""
         try:
-            if verification_type == 'password':
+            if verification_type == "password":
                 return await self._verify_password(identity, verification_data)
-            elif verification_type == 'biometric':
+            elif verification_type == "biometric":
                 return await self._verify_biometric(identity, verification_data)
-            elif verification_type == '2fa':
+            elif verification_type == "2fa":
                 return await self._verify_2fa(identity, verification_data)
-            elif verification_type == 'quantum_key':
+            elif verification_type == "quantum_key":
                 return await self._verify_quantum_key(identity, verification_data)
             else:
                 return {
-                    'result': 'failed',
-                    'confidence_score': 0.0,
-                    'error': f'Unknown verification type: {verification_type}'
+                    "result": "failed",
+                    "confidence_score": 0.0,
+                    "error": f"Unknown verification type: {verification_type}",
                 }
-                
+
         except Exception as e:
-            return {
-                'result': 'error',
-                'confidence_score': 0.0,
-                'error': str(e)
-            }
-    
-    async def _verify_password(self, identity: Identity, 
-                             verification_data: Dict[str, Any]) -> Dict[str, Any]:
+            return {"result": "error", "confidence_score": 0.0, "error": str(e)}
+
+    async def _verify_password(
+        self, identity: Identity, verification_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Verify password credentials"""
         try:
             # Simplified password verification (in production, use proper password hashing)
-            stored_password = identity.credentials.get('password')
-            provided_password = verification_data.get('password')
-            
+            stored_password = identity.credentials.get("password")
+            provided_password = verification_data.get("password")
+
             if not stored_password or not provided_password:
-                return {'result': 'failed', 'confidence_score': 0.0, 'error': 'Missing password data'}
-            
+                return {
+                    "result": "failed",
+                    "confidence_score": 0.0,
+                    "error": "Missing password data",
+                }
+
             # Simple verification (replace with proper password verification)
             if stored_password == provided_password:
-                return {'result': 'success', 'confidence_score': 0.8}
+                return {"result": "success", "confidence_score": 0.8}
             else:
-                return {'result': 'failed', 'confidence_score': 0.0}
-                
+                return {"result": "failed", "confidence_score": 0.0}
+
         except Exception as e:
-            return {'result': 'error', 'confidence_score': 0.0, 'error': str(e)}
-    
-    async def _verify_biometric(self, identity: Identity, 
-                              verification_data: Dict[str, Any]) -> Dict[str, Any]:
+            return {"result": "error", "confidence_score": 0.0, "error": str(e)}
+
+    async def _verify_biometric(
+        self, identity: Identity, verification_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Verify biometric data"""
         try:
             if not identity.biometric_hash:
-                return {'result': 'failed', 'confidence_score': 0.0, 'error': 'No biometric data stored'}
-            
-            provided_biometric = verification_data.get('biometric_data')
+                return {
+                    "result": "failed",
+                    "confidence_score": 0.0,
+                    "error": "No biometric data stored",
+                }
+
+            provided_biometric = verification_data.get("biometric_data")
             if not provided_biometric:
-                return {'result': 'failed', 'confidence_score': 0.0, 'error': 'No biometric data provided'}
-            
+                return {
+                    "result": "failed",
+                    "confidence_score": 0.0,
+                    "error": "No biometric data provided",
+                }
+
             # Process provided biometric data
             provided_hash = await self._process_biometric_data(
                 provided_biometric, identity.identity_id
             )
-            
+
             # Compare hashes (simplified - in production, use fuzzy matching)
             if provided_hash == identity.biometric_hash:
-                return {'result': 'success', 'confidence_score': 0.95}
+                return {"result": "success", "confidence_score": 0.95}
             else:
                 # Simulate biometric matching confidence
-                confidence = 0.7  # Would be calculated based on actual biometric matching
+                confidence = (
+                    0.7  # Would be calculated based on actual biometric matching
+                )
                 if confidence > 0.8:
-                    return {'result': 'success', 'confidence_score': confidence}
+                    return {"result": "success", "confidence_score": confidence}
                 else:
-                    return {'result': 'failed', 'confidence_score': confidence}
-                    
+                    return {"result": "failed", "confidence_score": confidence}
+
         except Exception as e:
-            return {'result': 'error', 'confidence_score': 0.0, 'error': str(e)}
-    
-    async def _verify_2fa(self, identity: Identity, 
-                        verification_data: Dict[str, Any]) -> Dict[str, Any]:
+            return {"result": "error", "confidence_score": 0.0, "error": str(e)}
+
+    async def _verify_2fa(
+        self, identity: Identity, verification_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Verify 2FA token"""
         try:
-            stored_2fa_secret = identity.credentials.get('2fa_secret')
-            provided_token = verification_data.get('2fa_token')
-            
+            stored_2fa_secret = identity.credentials.get("2fa_secret")
+            provided_token = verification_data.get("2fa_token")
+
             if not stored_2fa_secret or not provided_token:
-                return {'result': 'failed', 'confidence_score': 0.0, 'error': 'Missing 2FA data'}
-            
+                return {
+                    "result": "failed",
+                    "confidence_score": 0.0,
+                    "error": "Missing 2FA data",
+                }
+
             # Simplified 2FA verification (in production, use proper TOTP verification)
             # This would normally involve time-based one-time password verification
-            expected_token = f"TOTP_{stored_2fa_secret}_{int(datetime.now().timestamp() // 30)}"
+            expected_token = (
+                f"TOTP_{stored_2fa_secret}_{int(datetime.now().timestamp() // 30)}"
+            )
             expected_hash = hashlib.sha256(expected_token.encode()).hexdigest()[:6]
-            
+
             if provided_token == expected_hash:
-                return {'result': 'success', 'confidence_score': 0.9}
+                return {"result": "success", "confidence_score": 0.9}
             else:
-                return {'result': 'failed', 'confidence_score': 0.0}
-                
+                return {"result": "failed", "confidence_score": 0.0}
+
         except Exception as e:
-            return {'result': 'error', 'confidence_score': 0.0, 'error': str(e)}
-    
-    async def _verify_quantum_key(self, identity: Identity, 
-                                verification_data: Dict[str, Any]) -> Dict[str, Any]:
+            return {"result": "error", "confidence_score": 0.0, "error": str(e)}
+
+    async def _verify_quantum_key(
+        self, identity: Identity, verification_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Verify quantum-resistant key"""
         try:
-            quantum_key = identity.encryption_keys.get('quantum_primary')
-            provided_signature = verification_data.get('quantum_signature')
-            
+            quantum_key = identity.encryption_keys.get("quantum_primary")
+            provided_signature = verification_data.get("quantum_signature")
+
             if not quantum_key or not provided_signature:
-                return {'result': 'failed', 'confidence_score': 0.0, 'error': 'Missing quantum key data'}
-            
+                return {
+                    "result": "failed",
+                    "confidence_score": 0.0,
+                    "error": "Missing quantum key data",
+                }
+
             # Simplified quantum signature verification
             # In production, this would use actual post-quantum cryptographic verification
-            expected_signature = f"QR_SIG_{quantum_key}_{verification_data.get('challenge', 'default')}"
+            expected_signature = (
+                f"QR_SIG_{quantum_key}_{verification_data.get('challenge', 'default')}"
+            )
             expected_hash = hashlib.sha3_256(expected_signature.encode()).hexdigest()
-            
+
             if provided_signature == expected_hash:
                 return {
-                    'result': 'success', 
-                    'confidence_score': 0.99,
-                    'proof_chain': [quantum_key[:16], expected_hash[:16]]
+                    "result": "success",
+                    "confidence_score": 0.99,
+                    "proof_chain": [quantum_key[:16], expected_hash[:16]],
                 }
             else:
-                return {'result': 'failed', 'confidence_score': 0.0}
-                
+                return {"result": "failed", "confidence_score": 0.0}
+
         except Exception as e:
-            return {'result': 'error', 'confidence_score': 0.0, 'error': str(e)}
-    
-    def _sanitize_verification_data(self, verification_data: Dict[str, Any]) -> Dict[str, Any]:
+            return {"result": "error", "confidence_score": 0.0, "error": str(e)}
+
+    def _sanitize_verification_data(
+        self, verification_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Sanitize verification data for storage"""
         sanitized = verification_data.copy()
-        
+
         # Remove sensitive data
-        sensitive_keys = ['password', 'biometric_data', 'private_key', 'secret']
+        sensitive_keys = ["password", "biometric_data", "private_key", "secret"]
         for key in sensitive_keys:
             if key in sanitized:
-                sanitized[key] = '[REDACTED]'
-        
+                sanitized[key] = "[REDACTED]"
+
         return sanitized
-    
-    async def authenticate(self, 
-                         identity_id: str,
-                         authentication_method: str,
-                         authentication_data: Dict[str, Any]) -> AuthenticationSession:
+
+    async def authenticate(
+        self,
+        identity_id: str,
+        authentication_method: str,
+        authentication_data: Dict[str, Any],
+    ) -> AuthenticationSession:
         """
         Authenticate identity and create session
         """
         try:
             self.logger.info(f"Authenticating identity {identity_id}")
-            
+
             # Verify identity first
             verification_record = await self.verify_identity(
                 identity_id=identity_id,
                 verification_type=authentication_method,
                 verification_data=authentication_data,
-                verifier_id='system_authenticator'
+                verifier_id="system_authenticator",
             )
-            
-            if verification_record.result != 'success':
+
+            if verification_record.result != "success":
                 raise ValueError(f"Authentication failed: {verification_record.result}")
-            
+
             # Create authentication session
             session_id = f"SESSION_{identity_id}_{uuid.uuid4().hex[:8]}"
             session_start = datetime.now(timezone.utc)
-            session_expiry = session_start + timedelta(hours=self.config['session_timeout_hours'])
-            
+            session_expiry = session_start + timedelta(
+                hours=self.config["session_timeout_hours"]
+            )
+
             # Get identity for permissions
             identity = self.identities[identity_id]
-            
+
             session = AuthenticationSession(
                 session_id=session_id,
                 identity_id=identity_id,
@@ -560,240 +632,260 @@ class KoreIDIntegration:
                 session_expiry=session_expiry.isoformat(),
                 permissions=identity.access_permissions.copy(),
                 session_data={
-                    'verification_id': verification_record.verification_id,
-                    'confidence_score': verification_record.confidence_score,
-                    'authentication_ip': authentication_data.get('source_ip', 'unknown'),
-                    'user_agent': authentication_data.get('user_agent', 'unknown')
+                    "verification_id": verification_record.verification_id,
+                    "confidence_score": verification_record.confidence_score,
+                    "authentication_ip": authentication_data.get(
+                        "source_ip", "unknown"
+                    ),
+                    "user_agent": authentication_data.get("user_agent", "unknown"),
                 },
-                symbolic_hash='',
-                status='active'
+                symbolic_hash="",
+                status="active",
             )
-            
+
             # Generate symbolic hash for session
             hash_context = create_hash_context(
                 operation_id=session_id,
-                component='KoreID',
-                security_level=self.config['verification_level']
+                component="KoreID",
+                security_level=self.config["verification_level"],
             )
-            
+
             session_hash_obj = self.quantum_hasher.generate_symbolic_hash(
                 session.__dict__, hash_context
             )
             session.symbolic_hash = session_hash_obj.hash_value
-            
+
             # Store active session
             self.active_sessions[session_id] = session
-            
+
             # Record in ledger
             await self.ledger.record_operation(
                 operation_id=session_id,
-                component='KoreID',
-                operation_type='authentication',
+                component="KoreID",
+                operation_type="authentication",
                 operation_data={
-                    'identity_id': identity_id,
-                    'session_id': session_id,
-                    'authentication_method': authentication_method,
-                    'session_expiry': session.session_expiry,
-                    'confidence_score': verification_record.confidence_score,
-                    'session_hash': session.symbolic_hash
-                }
+                    "identity_id": identity_id,
+                    "session_id": session_id,
+                    "authentication_method": authentication_method,
+                    "session_expiry": session.session_expiry,
+                    "confidence_score": verification_record.confidence_score,
+                    "session_hash": session.symbolic_hash,
+                },
             )
-            
-            self.identity_stats['active_sessions'] += 1
-            
+
+            self.identity_stats["active_sessions"] += 1
+
             self.logger.info(f"Authentication successful: {session_id}")
             return session
-            
+
         except Exception as e:
             self.logger.error(f"Authentication failed for {identity_id}: {str(e)}")
             raise
-    
+
     async def get_identity(self, identity_id: str) -> Optional[Identity]:
         """Get identity by ID"""
         return self.identities.get(identity_id)
-    
-    async def get_verification_history(self, identity_id: str, limit: int = 50) -> List[VerificationRecord]:
+
+    async def get_verification_history(
+        self, identity_id: str, limit: int = 50
+    ) -> List[VerificationRecord]:
         """Get verification history for an identity"""
         try:
             identity_verifications = [
-                record for record in self.verification_records
+                record
+                for record in self.verification_records
                 if record.identity_id == identity_id
             ]
-            
+
             # Sort by timestamp (newest first)
             identity_verifications.sort(key=lambda x: x.timestamp, reverse=True)
-            
+
             return identity_verifications[:limit]
-            
+
         except Exception as e:
-            self.logger.error(f"Failed to get verification history for {identity_id}: {str(e)}")
+            self.logger.error(
+                f"Failed to get verification history for {identity_id}: {str(e)}"
+            )
             return []
-    
+
     async def revoke_session(self, session_id: str) -> bool:
         """Revoke an active session"""
         try:
             if session_id not in self.active_sessions:
                 return False
-            
+
             session = self.active_sessions[session_id]
-            session.status = 'revoked'
-            
+            session.status = "revoked"
+
             # Record revocation in ledger
             await self.ledger.record_operation(
                 operation_id=f"REVOKE_{session_id}",
-                component='KoreID',
-                operation_type='session_revocation',
+                component="KoreID",
+                operation_type="session_revocation",
                 operation_data={
-                    'session_id': session_id,
-                    'identity_id': session.identity_id,
-                    'revocation_timestamp': datetime.now(timezone.utc).isoformat()
-                }
+                    "session_id": session_id,
+                    "identity_id": session.identity_id,
+                    "revocation_timestamp": datetime.now(timezone.utc).isoformat(),
+                },
             )
-            
+
             # Remove from active sessions
             del self.active_sessions[session_id]
-            self.identity_stats['active_sessions'] -= 1
-            
+            self.identity_stats["active_sessions"] -= 1
+
             self.logger.info(f"Session revoked: {session_id}")
             return True
-            
+
         except Exception as e:
             self.logger.error(f"Failed to revoke session {session_id}: {str(e)}")
             return False
-    
+
     async def cleanup_expired_sessions(self):
         """Clean up expired sessions"""
         try:
             current_time = datetime.now(timezone.utc)
             expired_sessions = []
-            
+
             for session_id, session in self.active_sessions.items():
-                expiry_time = datetime.fromisoformat(session.session_expiry.replace('Z', '+00:00'))
+                expiry_time = datetime.fromisoformat(
+                    session.session_expiry.replace("Z", "+00:00")
+                )
                 if current_time > expiry_time:
                     expired_sessions.append(session_id)
-            
+
             for session_id in expired_sessions:
                 await self.revoke_session(session_id)
-            
+
             self.logger.info(f"Cleaned up {len(expired_sessions)} expired sessions")
-            
+
         except Exception as e:
             self.logger.error(f"Failed to cleanup expired sessions: {str(e)}")
-    
+
     async def get_status(self) -> Dict[str, Any]:
         """Get comprehensive KoreID integration status"""
         try:
             return {
-                'component': 'KoreIDIntegration',
-                'status': 'operational',
-                'version': '2.1.0',
-                'statistics': self.identity_stats,
-                'configuration': self.config,
-                'verification_levels': list(self.verification_levels.keys()),
-                'identity_types': list(self.identity_types.keys()),
-                'active_identities': len(self.identities),
-                'recent_verifications': len([
-                    record for record in self.verification_records
-                    if (datetime.now(timezone.utc) - 
-                        datetime.fromisoformat(record.timestamp.replace('Z', '+00:00'))).total_seconds() < 3600
-                ]),
-                'capabilities': [
-                    'identity_creation',
-                    'multi_factor_verification',
-                    'biometric_verification',
-                    'quantum_resistant_keys',
-                    'session_management',
-                    'symbolic_tracking',
-                    'ledger_integration',
-                    'rollback_support'
+                "component": "KoreIDIntegration",
+                "status": "operational",
+                "version": "2.1.0",
+                "statistics": self.identity_stats,
+                "configuration": self.config,
+                "verification_levels": list(self.verification_levels.keys()),
+                "identity_types": list(self.identity_types.keys()),
+                "active_identities": len(self.identities),
+                "recent_verifications": len(
+                    [
+                        record
+                        for record in self.verification_records
+                        if (
+                            datetime.now(timezone.utc)
+                            - datetime.fromisoformat(
+                                record.timestamp.replace("Z", "+00:00")
+                            )
+                        ).total_seconds()
+                        < 3600
+                    ]
+                ),
+                "capabilities": [
+                    "identity_creation",
+                    "multi_factor_verification",
+                    "biometric_verification",
+                    "quantum_resistant_keys",
+                    "session_management",
+                    "symbolic_tracking",
+                    "ledger_integration",
+                    "rollback_support",
                 ],
-                'timestamp': datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
         except Exception as e:
             return {
-                'component': 'KoreIDIntegration',
-                'status': 'error',
-                'error': str(e),
-                'timestamp': datetime.now(timezone.utc).isoformat()
+                "component": "KoreIDIntegration",
+                "status": "error",
+                "error": str(e),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
 
 async def main():
     """Test KoreID integration"""
     koreid_integration = KoreIDIntegration()
-    
+
     print("Testing KoreID SYMBOLIC Integration:")
-    
+
     # Create test identity
     identity = await koreid_integration.create_identity(
-        owner_id='user_123',
-        identity_type='individual',
-        verification_level='quantum_safe',
-        credentials={
-            'password': 'secure_password_123',
-            '2fa_secret': 'ABCDEF123456'
-        },
-        biometric_data=b'simulated_fingerprint_data'
+        owner_id="user_123",
+        identity_type="individual",
+        verification_level="quantum_safe",
+        credentials={"password": "secure_password_123", "2fa_secret": "ABCDEF123456"},
+        biometric_data=b"simulated_fingerprint_data",
     )
-    
+
     print(f"  Created Identity: {identity.identity_id}")
     print(f"    Type: {identity.identity_type}")
     print(f"    Verification Level: {identity.verification_level}")
     print(f"    Hash: {identity.symbolic_hash[:16]}...")
     print(f"    Has Biometric: {identity.biometric_hash is not None}")
-    
+
     # Test password verification
     password_verification = await koreid_integration.verify_identity(
         identity_id=identity.identity_id,
-        verification_type='password',
-        verification_data={'password': 'secure_password_123'},
-        verifier_id='test_system'
+        verification_type="password",
+        verification_data={"password": "secure_password_123"},
+        verifier_id="test_system",
     )
-    
+
     print(f"\n  Password Verification: {password_verification.verification_id}")
     print(f"    Result: {password_verification.result}")
     print(f"    Confidence: {password_verification.confidence_score}")
     print(f"    Hash: {password_verification.symbolic_hash[:16]}...")
-    
+
     # Test 2FA verification
     tfa_verification = await koreid_integration.verify_identity(
         identity_id=identity.identity_id,
-        verification_type='2fa',
-        verification_data={'2fa_token': hashlib.sha256(f"TOTP_ABCDEF123456_{int(datetime.now().timestamp() // 30)}".encode()).hexdigest()[:6]},
-        verifier_id='test_system'
+        verification_type="2fa",
+        verification_data={
+            "2fa_token": hashlib.sha256(
+                f"TOTP_ABCDEF123456_{int(datetime.now().timestamp() // 30)}".encode()
+            ).hexdigest()[:6]
+        },
+        verifier_id="test_system",
     )
-    
+
     print(f"\n  2FA Verification: {tfa_verification.verification_id}")
     print(f"    Result: {tfa_verification.result}")
     print(f"    Confidence: {tfa_verification.confidence_score}")
-    
+
     # Test authentication
     session = await koreid_integration.authenticate(
         identity_id=identity.identity_id,
-        authentication_method='password',
+        authentication_method="password",
         authentication_data={
-            'password': 'secure_password_123',
-            'source_ip': '192.168.1.100',
-            'user_agent': 'Test Agent'
-        }
+            "password": "secure_password_123",
+            "source_ip": "192.168.1.100",
+            "user_agent": "Test Agent",
+        },
     )
-    
+
     print(f"\n  Authentication Session: {session.session_id}")
     print(f"    Status: {session.status}")
     print(f"    Expiry: {session.session_expiry}")
     print(f"    Hash: {session.symbolic_hash[:16]}...")
-    
+
     # Test verification history
     history = await koreid_integration.get_verification_history(identity.identity_id)
     print(f"\n  Verification History: {len(history)} records")
-    
+
     for record in history:
-        print(f"    {record.verification_type}: {record.result} ({record.confidence_score})")
-    
+        print(
+            f"    {record.verification_type}: {record.result} ({record.confidence_score})"
+        )
+
     # Test session cleanup
     await koreid_integration.cleanup_expired_sessions()
-    
+
     # Get status
     status = await koreid_integration.get_status()
     print(f"\n  KoreID Integration Status:")

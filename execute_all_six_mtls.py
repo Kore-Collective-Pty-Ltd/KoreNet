@@ -17,6 +17,7 @@ API_BASE_URL = "https://api.korenet.cloud/api/transfer"
 CERT_FILE = "korenet-client-cert.pem"
 KEY_FILE = "korenet-client-key.pem"
 
+
 def generate_jwt():
     """Generate production JWT token"""
     payload = {
@@ -29,20 +30,23 @@ def generate_jwt():
         "iat": datetime.now(timezone.utc),
         "exp": datetime.now(timezone.utc) + timedelta(hours=24),
         "nbf": datetime.now(timezone.utc),
-        "jti": f"prod-mtls-{int(time.time())}"
+        "jti": f"prod-mtls-{int(time.time())}",
     }
     return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
+
 def generate_universal_lick(payload_dict, signer_id="bryan-maiden"):
     """Generate Universal LICK signature"""
-    payload_json = json.dumps(payload_dict, separators=(',', ':'), sort_keys=True)
+    payload_json = json.dumps(payload_dict, separators=(",", ":"), sort_keys=True)
     timestamp = str(int(time.time()))
     nonce = uuid.uuid4().hex
     canonical = f"{payload_json}|{timestamp}|{nonce}|{signer_id}"
-    key = BRYAN_LICK_KEY.encode('utf-8')
-    signature = hmac.new(key, canonical.encode('utf-8'), hashlib.sha256).digest()
+    key = BRYAN_LICK_KEY.encode("utf-8")
+    signature = hmac.new(key, canonical.encode("utf-8"), hashlib.sha256).digest()
     import base64
-    return base64.b64encode(signature).decode('utf-8'), timestamp, nonce
+
+    return base64.b64encode(signature).decode("utf-8"), timestamp, nonce
+
 
 def execute_transfer(name, amount, currency, uetr, beneficiary_name, swift, account):
     """Execute a single transfer with mTLS authentication"""
@@ -52,7 +56,7 @@ def execute_transfer(name, amount, currency, uetr, beneficiary_name, swift, acco
     print(f"   SWIFT: {swift}")
     print(f"   Account: {account}")
     print(f"{'='*80}")
-    
+
     payload = {
         "fromVaultId": "INF-01-SOV",
         "toVaultId": f"{name.upper().replace('-', '_')}_VAULT",
@@ -64,12 +68,12 @@ def execute_transfer(name, amount, currency, uetr, beneficiary_name, swift, acco
         "blockchainAnchoring": True,
         "beneficiaryName": beneficiary_name,
         "beneficiaryAccount": account,
-        "beneficiarySwift": swift
+        "beneficiarySwift": swift,
     }
-    
+
     lick_sig, timestamp, nonce = generate_universal_lick(payload)
     jwt_token = generate_jwt()
-    
+
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
@@ -78,9 +82,9 @@ def execute_transfer(name, amount, currency, uetr, beneficiary_name, swift, acco
         "x-lick-nonce": nonce,
         "x-lick-signer": "bryan-maiden",
         "x-sentinel-trace": uetr,
-        "idempotency-key": uetr
+        "idempotency-key": uetr,
     }
-    
+
     try:
         print(f"  → Calling {API_BASE_URL}/vault-to-vault with mTLS...")
         response = requests.post(
@@ -89,13 +93,13 @@ def execute_transfer(name, amount, currency, uetr, beneficiary_name, swift, acco
             json=payload,
             cert=(CERT_FILE, KEY_FILE),
             verify=True,
-            timeout=60
+            timeout=60,
         )
-        
+
         print(f"  ← Status: {response.status_code}")
         if response.text:
             print(f"  ← Response: {response.text[:500]}")
-        
+
         if response.status_code in [200, 201]:
             print(f"  ✅ SUCCESS - Transfer executed!")
             return True, response.json() if response.text else {}
@@ -106,26 +110,77 @@ def execute_transfer(name, amount, currency, uetr, beneficiary_name, swift, acco
         print(f"  ❌ ERROR: {e}")
         return False, {}
 
-print("\n" + "="*80)
+
+print("\n" + "=" * 80)
 print("🚀 EXECUTING ALL 6 SWIFT TRANSFERS WITH mTLS CLIENT CERTIFICATE")
-print("="*80)
+print("=" * 80)
 print("\n🔐 Authentication: mTLS + Universal LICK + JWT")
 print(f"📍 Target: {API_BASE_URL}")
 print(f"🔑 Certificate: {CERT_FILE}")
 print("")
 
 transfers = [
-    ("BARCLAYS-BANK-(SUISSE)-SA-GBP", 5000000000, "GBP", "0c9c8f6b-5055-48f4-a669-360b96bef861", "FOUNDATION THE ONE AND ONLY STAR", "BARCCHGG", "CH9300767000U12345678"),
-    ("EMIRATES-ISLAMIC-BANK-USD", 50000000, "USD", "879f9660-00ca-41d2-abfc-60181ef4e71e", "KHADIJA ISLAM PERFUME TRADING L.L.C", "MEBLAEAD", "AE100340003708501517102"),
-    ("EMIRATES-ISLAMIC-BANK-USD", 25000000, "USD", "913af187-aaaf-4b96-9219-d7e7ead6616e", "KHADIJA ISLAM PERFUME TRADING L.L.C", "MEBLAEAD", "AE100340003708501517102"),
-    ("WELLS-FARGO-BANK-N.A.-USD", 80000000, "USD", "d3bafcbd-06a5-4b0e-9126-68b4c619cdad", "IRON HORSE HOLDINGS LLC", "WFBIUS6S", "WELLS-FARGO-IRON-HORSE-80M"),
-    ("JPMORGAN-CHASE-BANK-N.A.-USD", 200000000, "USD", "e2fd7b1c-965d-4675-ada1-f96611f72f3a", "JPMORGAN CHASE BANK N.A.", "CHASUS33", "JPMORGAN-200M"),
-    ("BANK-OF-AMERICA-N.A.-USD", 10000000, "USD", "dfef017d-c5b9-4c2d-8249-83c4da525398", "MEDIA LAW GROUP INC", "BOFAUS3N", "BANK-OF-AMERICA-10M")
+    (
+        "BARCLAYS-BANK-(SUISSE)-SA-GBP",
+        5000000000,
+        "GBP",
+        "0c9c8f6b-5055-48f4-a669-360b96bef861",
+        "FOUNDATION THE ONE AND ONLY STAR",
+        "BARCCHGG",
+        "CH9300767000U12345678",
+    ),
+    (
+        "EMIRATES-ISLAMIC-BANK-USD",
+        50000000,
+        "USD",
+        "879f9660-00ca-41d2-abfc-60181ef4e71e",
+        "KHADIJA ISLAM PERFUME TRADING L.L.C",
+        "MEBLAEAD",
+        "AE100340003708501517102",
+    ),
+    (
+        "EMIRATES-ISLAMIC-BANK-USD",
+        25000000,
+        "USD",
+        "913af187-aaaf-4b96-9219-d7e7ead6616e",
+        "KHADIJA ISLAM PERFUME TRADING L.L.C",
+        "MEBLAEAD",
+        "AE100340003708501517102",
+    ),
+    (
+        "WELLS-FARGO-BANK-N.A.-USD",
+        80000000,
+        "USD",
+        "d3bafcbd-06a5-4b0e-9126-68b4c619cdad",
+        "IRON HORSE HOLDINGS LLC",
+        "WFBIUS6S",
+        "WELLS-FARGO-IRON-HORSE-80M",
+    ),
+    (
+        "JPMORGAN-CHASE-BANK-N.A.-USD",
+        200000000,
+        "USD",
+        "e2fd7b1c-965d-4675-ada1-f96611f72f3a",
+        "JPMORGAN CHASE BANK N.A.",
+        "CHASUS33",
+        "JPMORGAN-200M",
+    ),
+    (
+        "BANK-OF-AMERICA-N.A.-USD",
+        10000000,
+        "USD",
+        "dfef017d-c5b9-4c2d-8249-83c4da525398",
+        "MEDIA LAW GROUP INC",
+        "BOFAUS3N",
+        "BANK-OF-AMERICA-10M",
+    ),
 ]
 
 results = []
 for name, amount, currency, uetr, beneficiary, swift, account in transfers:
-    success, response_data = execute_transfer(name, amount, currency, uetr, beneficiary, swift, account)
+    success, response_data = execute_transfer(
+        name, amount, currency, uetr, beneficiary, swift, account
+    )
     results.append((name, success, response_data))
     time.sleep(2)
 
@@ -142,7 +197,7 @@ for name, success, data in results:
     status = "✅ SUCCESS" if success else "❌ FAILED"
     print(f"  {status}: {name}")
     if success and data:
-        transfer_id = data.get('transferId', data.get('transfer_id', 'N/A'))
+        transfer_id = data.get("transferId", data.get("transfer_id", "N/A"))
         print(f"           Transfer ID: {transfer_id}")
 
 if successful == len(results):

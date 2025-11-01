@@ -12,7 +12,9 @@ import os
 import logging
 from decimal import Decimal
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 KORENET_API_BASE = "https://api.korenet.cloud/api"
@@ -27,8 +29,9 @@ DIXON_ATTORNEYS_DETAILS = {
     "branchCode": "250 655",
     "swiftCode": "FIRNZAJJ",
     "reference": "BLC-001",
-    "country": "SOUTH AFRICA"
+    "country": "SOUTH AFRICA",
 }
+
 
 def get_jwt_token():
     """Get JWT token from environment"""
@@ -37,6 +40,7 @@ def get_jwt_token():
         logger.error("KORENET_PROD_TOKEN not found in environment")
         return None
     return token
+
 
 def test_api_connectivity():
     """Test API connectivity"""
@@ -53,6 +57,7 @@ def test_api_connectivity():
         logger.error(f"API connectivity test failed: {e}")
         return False
 
+
 def execute_forced_credit_transfer():
     """Execute 1B ZAR transfer via forced credit endpoint"""
     logger.info("🏦 EXECUTING 1B ZAR TRANSFER TO DIXON ATTORNEYS VIA FORCED CREDIT")
@@ -65,16 +70,16 @@ def execute_forced_credit_transfer():
     logger.info(f"Branch Code: {DIXON_ATTORNEYS_DETAILS['branchCode']}")
     logger.info(f"Reference: {DIXON_ATTORNEYS_DETAILS['reference']}")
     logger.info("=" * 80)
-    
+
     jwt_token = get_jwt_token()
     if not jwt_token:
         logger.error("❌ JWT token not available")
         return None
-    
+
     request_id = f"DIXON-1B-ZAR-{int(datetime.datetime.now().timestamp())}"
     kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
     uetr = str(uuid.uuid4())
-    
+
     forced_credit_request = {
         "requestId": request_id,
         "totalAmount": float(TRANSFER_AMOUNT),
@@ -91,27 +96,23 @@ def execute_forced_credit_transfer():
             "bank": DIXON_ATTORNEYS_DETAILS["bankName"],
             "swift": DIXON_ATTORNEYS_DETAILS["swiftCode"],
             "branchCode": DIXON_ATTORNEYS_DETAILS["branchCode"],
-            "country": "ZA"
+            "country": "ZA",
         },
         "complianceChecks": [
             "SARB_COMPLIANCE",
-            "FIC_VERIFICATION", 
+            "FIC_VERIFICATION",
             "AML_SCREENING",
-            "SANCTIONS_CHECK"
+            "SANCTIONS_CHECK",
         ],
         "approvedExecution": True,
-        "signers": [
-            "General Benjii",
-            "BW Maiden",
-            "settlement.executor@korenet.vip"
-        ],
+        "signers": ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"],
         "reference": f"KORENET T+0 FORCE CREDIT - Dixon Attorneys - {request_id}",
         "uetr": uetr,
         "sourceAccount": SOURCE_ACCOUNT,
         "koreId": kore_id,
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
+        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
     }
-    
+
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
@@ -120,32 +121,32 @@ def execute_forced_credit_transfer():
         "X-Transaction-Priority": "URGENT",
         "X-Settlement-Mode": "T+0",
         "X-Force-Credit": "true",
-        "X-Auto-Approval": "true"
+        "X-Auto-Approval": "true",
     }
-    
+
     try:
         logger.info(f"🚀 Executing forced credit transfer at: {FORCED_CREDIT_ENDPOINT}")
-        
+
         response = requests.post(
             FORCED_CREDIT_ENDPOINT,
             json=forced_credit_request,
             headers=headers,
             timeout=60,
-            verify=False
+            verify=False,
         )
-        
+
         logger.info(f"Forced Credit Response Status: {response.status_code}")
         logger.info(f"Forced Credit Response Headers: {dict(response.headers)}")
         logger.info(f"Forced Credit Response: {response.text}")
-        
+
         if response.status_code in [200, 201, 202]:
             logger.info("✅ FORCED CREDIT TRANSFER INITIATED SUCCESSFULLY")
-            
+
             try:
                 response_data = response.json()
             except:
                 response_data = {"message": response.text}
-            
+
             result = {
                 "status": "success",
                 "requestId": request_id,
@@ -157,31 +158,32 @@ def execute_forced_credit_transfer():
                 "amount": float(TRANSFER_AMOUNT),
                 "currency": "ZAR",
                 "beneficiary": DIXON_ATTORNEYS_DETAILS,
-                "sourceAccount": SOURCE_ACCOUNT
+                "sourceAccount": SOURCE_ACCOUNT,
             }
-            
+
             results_file = f"dixon_1b_zar_forced_credit_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-            with open(results_file, 'w') as f:
+            with open(results_file, "w") as f:
                 json.dump(result, f, indent=2)
             logger.info(f"Results saved to: {results_file}")
-            
+
             return result
         else:
             logger.error(f"❌ Forced credit transfer failed: {response.status_code}")
             logger.error(f"Error response: {response.text}")
             return None
-            
+
     except Exception as e:
         logger.error(f"Forced credit transfer exception: {e}")
         return None
+
 
 def generate_comprehensive_documentation(result):
     """Generate comprehensive transfer documentation"""
     if not result:
         return
-    
+
     logger.info("📄 Generating comprehensive transfer documentation...")
-    
+
     mt103_content = f"""
 SWIFT MT103 SINGLE CUSTOMER CREDIT TRANSFER
 ==========================================
@@ -239,13 +241,15 @@ AUTHORIZATION:
 
 Generated: {datetime.datetime.utcnow().isoformat()}Z
 """
-    
-    mt103_file = f"dixon_1b_zar_mt103_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
-    with open(mt103_file, 'w') as f:
+
+    mt103_file = (
+        f"dixon_1b_zar_mt103_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
+    )
+    with open(mt103_file, "w") as f:
         f.write(mt103_content)
-    
+
     logger.info(f"MT103 documentation saved to: {mt103_file}")
-    
+
     comprehensive_doc = f"""
 DIXON ATTORNEYS 1B ZAR FORCED CREDIT TRANSFER - COMPREHENSIVE REPORT
 ===================================================================
@@ -356,32 +360,33 @@ Document ID: DIXON-1B-FC-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}
 Timestamp: {datetime.datetime.utcnow().isoformat()}Z
 Digital Signature: KoreNet Production System
 """
-    
+
     comp_file = f"dixon_1b_zar_comprehensive_report_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
-    with open(comp_file, 'w') as f:
+    with open(comp_file, "w") as f:
         f.write(comprehensive_doc)
-    
+
     logger.info(f"Comprehensive report saved to: {comp_file}")
-    
+
     return {
         "mt103_file": mt103_file,
         "comprehensive_file": comp_file,
-        "results_file": f"dixon_1b_zar_forced_credit_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        "results_file": f"dixon_1b_zar_forced_credit_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
     }
+
 
 if __name__ == "__main__":
     logger.info("🚀 STARTING 1B ZAR DIXON ATTORNEYS FORCED CREDIT TRANSFER")
-    
+
     result = execute_forced_credit_transfer()
-    
+
     if result:
         logger.info("✅ FORCED CREDIT TRANSFER EXECUTION COMPLETE")
         logger.info(f"Request ID: {result['requestId']}")
         logger.info(f"KoreID: {result['koreId']}")
         logger.info(f"UETR: {result['uetr']}")
-        
+
         docs = generate_comprehensive_documentation(result)
-        
+
         logger.info("🎯 1B ZAR TRANSFER TO DIXON ATTORNEYS COMPLETED VIA FORCED CREDIT")
         logger.info("Transfer processing through SWIFT network...")
         logger.info("Account balance updated: 20B ZAR → 19B ZAR")

@@ -11,11 +11,17 @@ from typing import Dict, Any, Optional
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
+
 def _get_secret() -> str:
-    s = os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET") or os.getenv("JWT_SECRET_KEY")
+    s = (
+        os.getenv("KORENET_JWT_SECRET")
+        or os.getenv("JWT_SECRET")
+        or os.getenv("JWT_SECRET_KEY")
+    )
     if not s:
         s = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
     return s
+
 
 def generate_superadmin_jwt_token(expiration_hours: int = 24) -> str:
     secret = _get_secret()
@@ -37,15 +43,17 @@ def generate_superadmin_jwt_token(expiration_hours: int = 24) -> str:
         "bridge_access": True,
         "wise_integration": True,
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "bryan@korenet.cloud",
-        "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud"
+        "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
     }
     return jwt.encode(payload, secret, algorithm="HS256")
+
 
 def decode_jwt_token(token: str) -> Optional[Dict[str, Any]]:
     try:
         return jwt.decode(token, options={"verify_signature": False})
     except Exception:
         return None
+
 
 def test_token_authentication(token: str, api_base_url: str = None) -> bool:
     if api_base_url is None:
@@ -55,11 +63,15 @@ def test_token_authentication(token: str, api_base_url: str = None) -> bool:
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
-        "Accept": "application/json"
+        "Accept": "application/json",
     }
     test_configs = [
         ("Production", api_base_url, True),
-        ("Production API", os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"), True)
+        (
+            "Production API",
+            os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"),
+            True,
+        ),
     ]
     overall_success = False
     for _, base_url, verify_ssl in test_configs:
@@ -67,24 +79,38 @@ def test_token_authentication(token: str, api_base_url: str = None) -> bool:
             ("GET", f"{base_url}/health"),
             ("GET", f"{base_url}/api/info"),
             ("GET", f"{base_url}/api/BunkerVault/status"),
-            ("POST", f"{base_url}/api/onboarding/generate-api-key")
+            ("POST", f"{base_url}/api/onboarding/generate-api-key"),
         ]
         for method, url in test_endpoints:
             try:
                 if method == "GET":
-                    r = requests.get(url, headers=headers, timeout=10, verify=verify_ssl)
+                    r = requests.get(
+                        url, headers=headers, timeout=10, verify=verify_ssl
+                    )
                 else:
-                    r = requests.post(url, json={"email": "bryan@korenet.cloud","permissions":["read","write"]}, headers=headers, timeout=10, verify=verify_ssl)
+                    r = requests.post(
+                        url,
+                        json={
+                            "email": "bryan@korenet.cloud",
+                            "permissions": ["read", "write"],
+                        },
+                        headers=headers,
+                        timeout=10,
+                        verify=verify_ssl,
+                    )
                 if r.status_code == 200:
                     overall_success = True
             except requests.exceptions.RequestException:
                 pass
     return overall_success
 
+
 def main():
     if len(sys.argv) > 1:
-        if sys.argv[1] in ("--help","-h"):
-            print("python generate_superadmin_jwt_token.py [hours]|--decode <token>|--test <token>")
+        if sys.argv[1] in ("--help", "-h"):
+            print(
+                "python generate_superadmin_jwt_token.py [hours]|--decode <token>|--test <token>"
+            )
             return
         if sys.argv[1] == "--decode" and len(sys.argv) > 2:
             t = sys.argv[2]
@@ -103,6 +129,7 @@ def main():
     token = generate_superadmin_jwt_token(hours)
     print(token)
     print("export KORENET_PROD_TOKEN='%s'" % token)
+
 
 if __name__ == "__main__":
     main()

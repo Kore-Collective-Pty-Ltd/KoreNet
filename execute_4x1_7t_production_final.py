@@ -16,8 +16,7 @@ from datetime import datetime, timezone
 import logging
 
 logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s'
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
@@ -44,14 +43,10 @@ UBS_BENEFICIARY = {
     "address": "Europaallee 23, 8004 Zürich, Switzerland",
     "city": "Zürich",
     "country": "Switzerland",
-    "postalCode": "8004"
+    "postalCode": "8004",
 }
 
-REQUIRED_SIGNERS = [
-    "General Benjii",
-    "BW Maiden",
-    "settlement.executor@korenet.vip"
-]
+REQUIRED_SIGNERS = ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"]
 
 
 def generate_lick_signature(body_str, timestamp_seconds):
@@ -60,15 +55,15 @@ def generate_lick_signature(body_str, timestamp_seconds):
     Format: HMAC-SHA256(secret, body + "\n" + timestamp)
     Returns: lowercase hex string
     """
-    key = LICK_HMAC_SECRET.encode('utf-8')
-    message = f"{body_str}\n{timestamp_seconds}".encode('utf-8')
+    key = LICK_HMAC_SECRET.encode("utf-8")
+    message = f"{body_str}\n{timestamp_seconds}".encode("utf-8")
     signature = hmac.new(key, message, hashlib.sha256).hexdigest()
-    
+
     logger.info(f"🔐 LICK Signature Generated:")
     logger.info(f"   Timestamp: {timestamp_seconds}")
     logger.info(f"   Body length: {len(body_str)} bytes")
     logger.info(f"   Signature: {signature[:20]}...")
-    
+
     return signature
 
 
@@ -77,10 +72,10 @@ def execute_transfer(payment_number):
     logger.info(f"\n{'='*80}")
     logger.info(f"🚀 EXECUTING PAYMENT {payment_number}/4")
     logger.info(f"{'='*80}")
-    
+
     uetr = str(uuid.uuid4())
     kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
-    
+
     payload = {
         "koreId": kore_id,
         "uetr": uetr,
@@ -99,23 +94,25 @@ def execute_transfer(payment_number):
         "requireSanctionsScreening": True,
         "useEscrow": False,
         "flashSettlement": True,
-        "signers": REQUIRED_SIGNERS
+        "signers": REQUIRED_SIGNERS,
     }
-    
-    body_str = json.dumps(payload, separators=(',', ':'), ensure_ascii=False, sort_keys=True)
-    
+
+    body_str = json.dumps(
+        payload, separators=(",", ":"), ensure_ascii=False, sort_keys=True
+    )
+
     timestamp_seconds = int(time.time())
     lick_sig = generate_lick_signature(body_str, timestamp_seconds)
-    
+
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {JWT_TOKEN}",
         "x-lick-ts": str(timestamp_seconds),
         "x-lick-sig": lick_sig,
         "x-sentinel-trace": str(uuid.uuid4()),
-        "idempotency_key": str(uuid.uuid4())
+        "idempotency_key": str(uuid.uuid4()),
     }
-    
+
     logger.info(f"📡 Sending to: {TRANSFER_ENDPOINT}")
     logger.info(f"   UETR: {uetr}")
     logger.info(f"   KoreID: {kore_id}")
@@ -123,56 +120,57 @@ def execute_transfer(payment_number):
     logger.info(f"   Beneficiary: {UBS_BENEFICIARY['name']}")
     logger.info(f"   IBAN: {UBS_BENEFICIARY['iban']}")
     logger.info(f"   SWIFT/BIC: {UBS_BENEFICIARY['swiftBic']}")
-    
+
     try:
         response = requests.post(
-            TRANSFER_ENDPOINT,
-            data=body_str,
-            headers=headers,
-            timeout=180
+            TRANSFER_ENDPOINT, data=body_str, headers=headers, timeout=180
         )
-        
+
         logger.info(f"📥 Response Status: {response.status_code}")
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
             logger.info(f"✅ PAYMENT {payment_number} SUCCESS")
             logger.info(f"   TRN: {result.get('trn', 'N/A')}")
             logger.info(f"   UETR: {result.get('uetr', 'N/A')}")
             logger.info(f"   Status: {result.get('status', 'N/A')}")
-            logger.info(f"   Settlement Status: {result.get('settlementStatus', 'N/A')}")
+            logger.info(
+                f"   Settlement Status: {result.get('settlementStatus', 'N/A')}"
+            )
             logger.info(f"   Settlement Rail: {result.get('settlementRail', 'N/A')}")
             logger.info(f"   MT103 Reference: {result.get('mt103Reference', 'N/A')}")
             logger.info(f"   PDF Enqueued: {result.get('pdfEnqueued', False)}")
-            
-            with open(f"/home/ubuntu/repos/KoreNet/payment_{payment_number}_success.json", 'w') as f:
+
+            with open(
+                f"/home/ubuntu/repos/KoreNet/payment_{payment_number}_success.json", "w"
+            ) as f:
                 json.dump(result, f, indent=2)
-            
+
             return {
                 "paymentNumber": payment_number,
                 "status": "SUCCESS",
                 "uetr": uetr,
                 "koreId": kore_id,
-                "trn": result.get('trn'),
-                "settlementStatus": result.get('settlementStatus'),
-                "mt103Reference": result.get('mt103Reference'),
-                "pdfPath": result.get('pdfPath'),
-                "response": result
+                "trn": result.get("trn"),
+                "settlementStatus": result.get("settlementStatus"),
+                "mt103Reference": result.get("mt103Reference"),
+                "pdfPath": result.get("pdfPath"),
+                "response": result,
             }
         else:
             logger.error(f"❌ PAYMENT {payment_number} FAILED")
             logger.error(f"   Status: {response.status_code}")
             logger.error(f"   Response: {response.text[:1000]}")
-            
+
             return {
                 "paymentNumber": payment_number,
                 "status": "FAILED",
                 "error": response.text,
                 "statusCode": response.status_code,
                 "uetr": uetr,
-                "koreId": kore_id
+                "koreId": kore_id,
             }
-            
+
     except Exception as e:
         logger.error(f"❌ PAYMENT {payment_number} EXCEPTION: {str(e)}")
         return {
@@ -180,52 +178,56 @@ def execute_transfer(payment_number):
             "status": "EXCEPTION",
             "error": str(e),
             "uetr": uetr,
-            "koreId": kore_id
+            "koreId": kore_id,
         }
 
 
 def main():
-    logger.info("="*80)
+    logger.info("=" * 80)
     logger.info("MAHKOTA VAULT → UBS SWITZERLAND S2S IBAN TRANSFERS")
     logger.info("4 x 1.7 Trillion EUR Payments - PRODUCTION MODE")
     logger.info("🔴 REAL TRANSFERS WITH COMPREHENSIVE DOCUMENTATION 🔴")
-    logger.info("="*80)
-    
+    logger.info("=" * 80)
+
     try:
         health_response = requests.get(HEALTH_ENDPOINT, timeout=10)
         logger.info(f"✅ API Health Check: {health_response.status_code}")
     except Exception as e:
         logger.warning(f"⚠️ API Health Check Failed: {e}")
         logger.info("Proceeding with transfers anyway...")
-    
+
     results = []
     for i in range(1, NUM_PAYMENTS + 1):
         result = execute_transfer(i)
         results.append(result)
-        
+
         if i < NUM_PAYMENTS:
             time.sleep(2)
-    
+
     logger.info(f"\n{'='*80}")
     logger.info("EXECUTION SUMMARY")
-    logger.info("="*80)
-    
+    logger.info("=" * 80)
+
     successful = [r for r in results if r["status"] == "SUCCESS"]
     failed = [r for r in results if r["status"] != "SUCCESS"]
-    
+
     logger.info(f"✅ Successful: {len(successful)}/{NUM_PAYMENTS}")
     logger.info(f"❌ Failed: {len(failed)}/{NUM_PAYMENTS}")
-    
+
     if successful:
         logger.info("\n✅ Successful Payments:")
         for r in successful:
-            logger.info(f"  Payment {r['paymentNumber']}: TRN={r.get('trn', 'N/A')}, UETR={r['uetr']}")
-    
+            logger.info(
+                f"  Payment {r['paymentNumber']}: TRN={r.get('trn', 'N/A')}, UETR={r['uetr']}"
+            )
+
     if failed:
         logger.info("\n❌ Failed Payments:")
         for r in failed:
-            logger.info(f"  Payment {r['paymentNumber']}: {r.get('error', 'Unknown error')[:200]}")
-    
+            logger.info(
+                f"  Payment {r['paymentNumber']}: {r.get('error', 'Unknown error')[:200]}"
+            )
+
     report = {
         "executionTime": datetime.now(timezone.utc).isoformat(),
         "totalPayments": NUM_PAYMENTS,
@@ -235,15 +237,15 @@ def main():
         "currency": CURRENCY,
         "originatorAccount": INVESTEC_NOSTRO,
         "beneficiary": UBS_BENEFICIARY,
-        "results": results
+        "results": results,
     }
-    
+
     report_path = "/home/ubuntu/repos/KoreNet/4x1_7t_production_execution_report.json"
-    with open(report_path, 'w') as f:
+    with open(report_path, "w") as f:
         json.dump(report, f, indent=2)
-    
+
     logger.info(f"\n✅ Execution complete. Report saved to: {report_path}")
-    
+
     return results
 
 

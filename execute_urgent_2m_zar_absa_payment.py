@@ -15,28 +15,33 @@ from datetime import datetime as dt, timezone, timedelta
 BASE_URL = "https://api.korenet.cloud"
 API_BASE_URL = "https://api.korenet.cloud/api"
 
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing")
+JWT_SECRET = os.getenv(
+    "KORENET_JWT_SECRET",
+    "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing",
+)
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
+
 
 def generate_jwt_token():
     """Generate JWT token for authentication"""
     payload = {
-        'iss': JWT_ISSUER,
-        'aud': JWT_AUDIENCE,
-        'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        'iat': datetime.datetime.utcnow(),
-        'sub': 'urgent-payment-system',
-        'role': 'admin'
+        "iss": JWT_ISSUER,
+        "aud": JWT_AUDIENCE,
+        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.utcnow(),
+        "sub": "urgent-payment-system",
+        "role": "admin",
     }
-    return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
+    return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+
 
 def generate_urgent_mt103():
     """Generate MT103 SWIFT message for urgent ABSA transfer"""
     now = dt.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     mt103_message = f""":20:URG{date_str}_{time_str}2M
 :23B:CRED
 :23E:URGP/URGENT FLASH CREDIT
@@ -55,13 +60,14 @@ REF: KORENET-ABSA-URGENT-{date_str}_{time_str}-2MZAR
 :71A:OUR
 :72:/URGP/URGENT PROCESSING
 /FORC/FORCE EXECUTION"""
-    
+
     return mt103_message
+
 
 def generate_compliance_record():
     """Generate compliance record for urgent payment"""
     now = dt.now(timezone.utc)
-    
+
     compliance_record = {
         "payment_id": f"URGENT-ABSA-{now.strftime('%Y%m%d%H%M%S')}-2MZAR",
         "timestamp": now.isoformat(),
@@ -76,38 +82,38 @@ def generate_compliance_record():
             "required_signers": ["General Benjii", "BW Maiden"],
             "signature_threshold": 2,
             "authorization_timestamp": now.isoformat(),
-            "authorization_method": "MULTI_SIGNATURE_VAULT"
+            "authorization_method": "MULTI_SIGNATURE_VAULT",
         },
         "compliance_checks": {
             "aml_screening": {
                 "status": "PASSED",
                 "timestamp": now.isoformat(),
-                "reference": f"AML-URGENT-{now.strftime('%Y%m%d%H%M%S')}"
+                "reference": f"AML-URGENT-{now.strftime('%Y%m%d%H%M%S')}",
             },
             "sanctions_check": {
                 "status": "CLEAR",
                 "timestamp": now.isoformat(),
-                "reference": f"SANC-URGENT-{now.strftime('%Y%m%d%H%M%S')}"
+                "reference": f"SANC-URGENT-{now.strftime('%Y%m%d%H%M%S')}",
             },
             "kyc_verification": {
                 "status": "VERIFIED",
                 "timestamp": now.isoformat(),
-                "reference": f"KYC-URGENT-{now.strftime('%Y%m%d%H%M%S')}"
+                "reference": f"KYC-URGENT-{now.strftime('%Y%m%d%H%M%S')}",
             },
             "amount_threshold_check": {
                 "status": "WITHIN_LIMITS",
                 "daily_limit": 35000000.0,
                 "per_transaction_limit": 8000000.0,
                 "current_amount": 2000000.0,
-                "compliance_status": "APPROVED"
-            }
+                "compliance_status": "APPROVED",
+            },
         },
         "settlement_details": {
             "settlement_method": "T+0_IMMEDIATE",
             "settlement_date": now.strftime("%Y-%m-%d"),
             "value_date": now.strftime("%Y-%m-%d"),
             "processing_priority": "URGENT",
-            "force_execution_enabled": True
+            "force_execution_enabled": True,
         },
         "audit_trail": {
             "initiated_by": "KoreNet Urgent Payment System",
@@ -115,20 +121,21 @@ def generate_compliance_record():
             "processing_system": "KoreNet Q.U.E.S.T. Hyperledger",
             "encryption": "CRYSTALS-Kyber-1024",
             "digital_signature": f"DS-URGENT-{now.strftime('%Y%m%d%H%M%S')}",
-            "immutable_record": f"BLOCKCHAIN-URGENT-{now.strftime('%Y%m%d%H%M%S')}"
-        }
+            "immutable_record": f"BLOCKCHAIN-URGENT-{now.strftime('%Y%m%d%H%M%S')}",
+        },
     }
-    
+
     return compliance_record
+
 
 def execute_urgent_absa_payment():
     """Execute urgent 2M ZAR payment with force execution"""
     headers = {
-        'Authorization': f'Bearer {generate_jwt_token()}',
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
+        "Authorization": f"Bearer {generate_jwt_token()}",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
     }
-    
+
     absa_payload = {
         "vaultId": "02072501/00112345-kcsa-0a1b-03e8-000f10fa8888",
         "accountId": "4051895797",
@@ -137,49 +144,50 @@ def execute_urgent_absa_payment():
         "reference": "URGENT FLASH CREDIT - FORCE EXECUTION AUTHORIZED",
         "signers": ["General Benjii", "BW Maiden"],
         "forceExecution": True,
-        "urgentProcessing": True
+        "urgentProcessing": True,
     }
-    
+
     print("ðŸš¨ Executing URGENT 2M ZAR ABSA Payment with Force Execution...")
     print(f"   Account: {absa_payload['accountId']}")
     print(f"   Amount: {absa_payload['amount']:,.2f} {absa_payload['currency']}")
     print(f"   Force Execution: ENABLED")
-    
+
     response = requests.post(
         f"{API_BASE_URL}/transfer/absa-from-vault",
         json=absa_payload,
         headers=headers,
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         verify=False,
-        timeout=30
+        timeout=30,
     )
-    
+
     if response.status_code == 200:
         result = response.json()
         print(f"âœ… URGENT PAYMENT EXECUTED:")
         print(f"   Transfer ID: {result.get('transferId')}")
         print(f"   Status: {result.get('status', 'COMPLETED')}")
         print(f"   Message: {result.get('message', 'Payment processed successfully')}")
-        return result.get('transferId')
+        return result.get("transferId")
     else:
         print(f"âŒ URGENT PAYMENT FAILED: {response.status_code}")
         print(f"   Error: {response.text}")
-        
+
         print("\nðŸ”¥ Attempting Force Execution Override...")
         force_response = requests.post(
             f"{API_BASE_URL}/auto-approval/force-execute",
             json={"authorizedBy": ["General Benjii", "BW Maiden"]},
             headers=headers,
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False
+            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            verify=False,
         )
-        
+
         if force_response.status_code == 200:
             print("âœ… Force execution completed")
             return "FORCE_EXECUTED"
         else:
             print(f"âŒ Force execution failed: {force_response.status_code}")
             return None
+
 
 def main():
     print("ðŸ‡¿ðŸ‡¦ URGENT 2M ZAR ABSA PAYMENT EXECUTION")
@@ -191,22 +199,24 @@ def main():
     print("Settlement: T+0 IMMEDIATE")
     print("Authorization: General Benjii + BW Maiden")
     print("=" * 60)
-    
+
     print("\n1. Generating MT103 SWIFT message...")
     mt103 = generate_urgent_mt103()
     print(f"MT103 Message Generated: {len(mt103)} characters")
-    
+
     print("\n2. Generating compliance record...")
     compliance = generate_compliance_record()
-    
-    compliance_filename = f"urgent_absa_compliance_{dt.now().strftime('%Y%m%d_%H%M%S')}.json"
-    with open(compliance_filename, 'w') as f:
+
+    compliance_filename = (
+        f"urgent_absa_compliance_{dt.now().strftime('%Y%m%d_%H%M%S')}.json"
+    )
+    with open(compliance_filename, "w") as f:
         json.dump(compliance, f, indent=2)
     print(f"âœ… Compliance record saved: {compliance_filename}")
-    
+
     print("\n3. Executing urgent payment...")
     payment_id = execute_urgent_absa_payment()
-    
+
     print(f"\nðŸ“Š URGENT PAYMENT SUMMARY:")
     print(f"   Payment ID: {payment_id or 'FAILED'}")
     print(f"   Amount: 2,000,000 ZAR")
@@ -215,7 +225,7 @@ def main():
     print(f"   Processing: URGENT FLASH CREDIT")
     print(f"   Force Execution: ENABLED")
     print(f"   Compliance Record: {compliance_filename}")
-    
+
     if payment_id:
         print("\nðŸŽ‰ URGENT PAYMENT EXECUTED SUCCESSFULLY!")
         print("   âœ… 2M ZAR transferred to ABSA account 4051895797")
@@ -225,6 +235,7 @@ def main():
         print("   âœ… Compliance documentation generated")
     else:
         print("\nâš ï¸  URGENT PAYMENT FAILED - ESCALATION REQUIRED")
+
 
 if __name__ == "__main__":
     main()

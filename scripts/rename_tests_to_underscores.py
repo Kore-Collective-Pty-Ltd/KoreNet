@@ -14,20 +14,24 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+
 def find_hyphen_tests(root: Path):
-    return sorted(root.glob('**/test-*.py'))
+    return sorted(root.glob("**/test-*.py"))
+
 
 def hyphen_to_underscore(p: Path) -> Path:
-    return p.with_name(p.name.replace('-', '_'))
+    return p.with_name(p.name.replace("-", "_"))
+
 
 def git_mv(src: Path, dst: Path):
     print(f"Renaming: {src} -> {dst}")
-    subprocess.check_call(['git', 'mv', str(src), str(dst)])
+    subprocess.check_call(["git", "mv", str(src), str(dst)])
+
 
 def main():
     files = find_hyphen_tests(ROOT)
     if not files:
-        print('No hyphenated test files found.')
+        print("No hyphenated test files found.")
         return
 
     for f in files:
@@ -42,10 +46,18 @@ def main():
 
     # create a commit if there are staged changes
     try:
-        subprocess.check_call(['git', 'commit', '-m', 'chore(tests): rename hyphenated test files to underscores'])
-        print('Committed renames.')
+        subprocess.check_call(
+            [
+                "git",
+                "commit",
+                "-m",
+                "chore(tests): rename hyphenated test files to underscores",
+            ]
+        )
+        print("Committed renames.")
     except subprocess.CalledProcessError:
-        print('No changes to commit or commit failed.')
+        print("No changes to commit or commit failed.")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

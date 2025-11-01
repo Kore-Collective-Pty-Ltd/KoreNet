@@ -10,7 +10,15 @@ import json
 import uuid
 from datetime import datetime
 from reportlab.lib.pagesizes import A4, letter
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Image
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    PageBreak,
+    Image,
+)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
@@ -33,7 +41,7 @@ TRANSFER_DATA = {
     "dest_account": "INCESTEC-NOSTRO-001",
     "dest_vault": "incestec-nostro-vault-zar",
     "reference": "KCSA-SASFIN-TO-INCESTEC-30B-20250908",
-    "description": "30 Billion ZAR Transfer from KCSA Sasfin Vault to Incestec Nostro Vault"
+    "description": "30 Billion ZAR Transfer from KCSA Sasfin Vault to Incestec Nostro Vault",
 }
 
 RELEASE_CODES = {
@@ -44,118 +52,135 @@ RELEASE_CODES = {
     "pid_primary": f"PID-P-{uuid.uuid4().hex[:12].upper()}",
     "pid_secondary": f"PID-S-{uuid.uuid4().hex[:12].upper()}",
     "verification_hash": f"VH-{uuid.uuid4().hex[:32].upper()}",
-    "ott": f"OTT-{uuid.uuid4().hex[:16].upper()}"
+    "ott": f"OTT-{uuid.uuid4().hex[:16].upper()}",
 }
 
 SIGNATORIES = [
     "BW Maiden Governor",
     "Kore Society Sovereign DAO Cooperative",
     "General Benjii",
-    "Notary Public - KoreNet Certification Authority"
+    "Notary Public - KoreNet Certification Authority",
 ]
+
 
 def create_header_footer(canvas, doc):
     """Add header and footer to each page"""
     canvas.saveState()
-    
-    canvas.setFont('Helvetica-Bold', 10)
-    canvas.drawString(inch, letter[1] - 0.5*inch, "KORE COLLECTIVE PTY LTD")
-    canvas.setFont('Helvetica', 8)
-    canvas.drawString(inch, letter[1] - 0.65*inch, "KoreNet Production Financial System")
-    
-    canvas.setFont('Helvetica', 8)
-    canvas.drawString(inch, 0.5*inch, f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC")
-    canvas.drawRightString(letter[0] - inch, 0.5*inch, f"Page {doc.page}")
-    
+
+    canvas.setFont("Helvetica-Bold", 10)
+    canvas.drawString(inch, letter[1] - 0.5 * inch, "KORE COLLECTIVE PTY LTD")
+    canvas.setFont("Helvetica", 8)
+    canvas.drawString(
+        inch, letter[1] - 0.65 * inch, "KoreNet Production Financial System"
+    )
+
+    canvas.setFont("Helvetica", 8)
+    canvas.drawString(
+        inch,
+        0.5 * inch,
+        f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC",
+    )
+    canvas.drawRightString(letter[0] - inch, 0.5 * inch, f"Page {doc.page}")
+
     canvas.restoreState()
+
 
 def generate_title_page(styles):
     """Generate title page"""
     content = []
-    
+
     title_style = ParagraphStyle(
-        'CustomTitle',
-        parent=styles['Heading1'],
+        "CustomTitle",
+        parent=styles["Heading1"],
         fontSize=24,
         spaceAfter=30,
         alignment=TA_CENTER,
-        textColor=colors.HexColor('#003d5c'),
-        fontName='Helvetica-Bold'
+        textColor=colors.HexColor("#003d5c"),
+        fontName="Helvetica-Bold",
     )
-    
+
     subtitle_style = ParagraphStyle(
-        'Subtitle',
-        parent=styles['Normal'],
+        "Subtitle",
+        parent=styles["Normal"],
         fontSize=14,
         spaceAfter=20,
         alignment=TA_CENTER,
         textColor=colors.black,
-        fontName='Helvetica'
+        fontName="Helvetica",
     )
-    
-    content.append(Spacer(1, 2*inch))
+
+    content.append(Spacer(1, 2 * inch))
     content.append(Paragraph("COMPREHENSIVE TRANSFER DOCUMENTATION", title_style))
-    content.append(Spacer(1, 0.5*inch))
+    content.append(Spacer(1, 0.5 * inch))
     content.append(Paragraph(f"30 Billion ZAR Vault Transfer", subtitle_style))
     content.append(Paragraph(f"KCSA Sasfin → Incestec Nostro", subtitle_style))
-    content.append(Spacer(1, 0.5*inch))
+    content.append(Spacer(1, 0.5 * inch))
     content.append(Paragraph(f"Scheduled Execution: September 8, 2025", subtitle_style))
     content.append(Spacer(1, inch))
-    
+
     details_data = [
-        ['Transfer ID:', TRANSFER_DATA['transfer_id']],
-        ['UETR:', TRANSFER_DATA['uetr']],
-        ['TRN:', TRANSFER_DATA['trn']],
-        ['Amount:', f"ZAR {TRANSFER_DATA['amount']:,.2f}"],
-        ['Currency:', TRANSFER_DATA['currency']],
-        ['Scheduled Date:', TRANSFER_DATA['scheduled_date']],
-        ['Document Date:', datetime.now().strftime('%Y-%m-%d')],
+        ["Transfer ID:", TRANSFER_DATA["transfer_id"]],
+        ["UETR:", TRANSFER_DATA["uetr"]],
+        ["TRN:", TRANSFER_DATA["trn"]],
+        ["Amount:", f"ZAR {TRANSFER_DATA['amount']:,.2f}"],
+        ["Currency:", TRANSFER_DATA["currency"]],
+        ["Scheduled Date:", TRANSFER_DATA["scheduled_date"]],
+        ["Document Date:", datetime.now().strftime("%Y-%m-%d")],
     ]
-    
-    details_table = Table(details_data, colWidths=[2*inch, 4*inch])
-    details_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-        ('TOPPADDING', (0, 0), (-1, -1), 8),
-    ]))
-    
+
+    details_table = Table(details_data, colWidths=[2 * inch, 4 * inch])
+    details_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ("TOPPADDING", (0, 0), (-1, -1), 8),
+            ]
+        )
+    )
+
     content.append(details_table)
     content.append(Spacer(1, inch))
-    
+
     classification_style = ParagraphStyle(
-        'Classification',
-        parent=styles['Normal'],
+        "Classification",
+        parent=styles["Normal"],
         fontSize=12,
         alignment=TA_CENTER,
         textColor=colors.red,
-        fontName='Helvetica-Bold'
+        fontName="Helvetica-Bold",
     )
-    content.append(Paragraph("CONFIDENTIAL - PRODUCTION FINANCIAL TRANSACTION", classification_style))
-    
+    content.append(
+        Paragraph(
+            "CONFIDENTIAL - PRODUCTION FINANCIAL TRANSACTION", classification_style
+        )
+    )
+
     content.append(PageBreak())
     return content
+
 
 def generate_mt103_section(styles):
     """Generate MT103 SWIFT confirmation section"""
     content = []
-    
+
     section_title = ParagraphStyle(
-        'SectionTitle',
-        parent=styles['Heading1'],
+        "SectionTitle",
+        parent=styles["Heading1"],
         fontSize=16,
         spaceAfter=20,
-        textColor=colors.HexColor('#003d5c'),
-        fontName='Helvetica-Bold'
+        textColor=colors.HexColor("#003d5c"),
+        fontName="Helvetica-Bold",
     )
-    
+
     content.append(Paragraph("MT103 SWIFT CONFIRMATION", section_title))
-    content.append(Spacer(1, 0.2*inch))
-    
+    content.append(Spacer(1, 0.2 * inch))
+
     mt103_text = f"""
 <b>SWIFT MT103 - SINGLE CUSTOMER CREDIT TRANSFER</b><br/>
 <br/>
@@ -204,27 +229,28 @@ OUR<br/>
 /INS/SARB COMPLIANT TRANSFER<br/>
 /COMP/TIER_1_INSTITUTIONAL<br/>
 """
-    
-    content.append(Paragraph(mt103_text, styles['Normal']))
+
+    content.append(Paragraph(mt103_text, styles["Normal"]))
     content.append(PageBreak())
     return content
+
 
 def generate_pacs008_section(styles):
     """Generate PACS.008 ISO 20022 message section"""
     content = []
-    
+
     section_title = ParagraphStyle(
-        'SectionTitle',
-        parent=styles['Heading1'],
+        "SectionTitle",
+        parent=styles["Heading1"],
         fontSize=16,
         spaceAfter=20,
-        textColor=colors.HexColor('#003d5c'),
-        fontName='Helvetica-Bold'
+        textColor=colors.HexColor("#003d5c"),
+        fontName="Helvetica-Bold",
     )
-    
+
     content.append(Paragraph("PACS.008 ISO 20022 MESSAGE", section_title))
-    content.append(Spacer(1, 0.2*inch))
-    
+    content.append(Spacer(1, 0.2 * inch))
+
     pacs008_text = f"""
 <b>FIToFI Customer Credit Transfer (pacs.008.001.08)</b><br/>
 <br/>
@@ -267,181 +293,206 @@ Account: {TRANSFER_DATA['dest_account']}<br/>
 <b>Remittance Information:</b><br/>
 {TRANSFER_DATA['description']}<br/>
 """
-    
-    content.append(Paragraph(pacs008_text, styles['Normal']))
+
+    content.append(Paragraph(pacs008_text, styles["Normal"]))
     content.append(PageBreak())
     return content
+
 
 def generate_trace_section(styles, trace_type, levels):
     """Generate trace analysis section"""
     content = []
-    
+
     section_title = ParagraphStyle(
-        'SectionTitle',
-        parent=styles['Heading1'],
+        "SectionTitle",
+        parent=styles["Heading1"],
         fontSize=16,
         spaceAfter=20,
-        textColor=colors.HexColor('#003d5c'),
-        fontName='Helvetica-Bold'
+        textColor=colors.HexColor("#003d5c"),
+        fontName="Helvetica-Bold",
     )
-    
+
     content.append(Paragraph(f"{trace_type.upper()} TRACE ANALYSIS", section_title))
-    content.append(Spacer(1, 0.2*inch))
-    
+    content.append(Spacer(1, 0.2 * inch))
+
     for level in levels:
         subsection_style = ParagraphStyle(
-            'Subsection',
-            parent=styles['Heading2'],
+            "Subsection",
+            parent=styles["Heading2"],
             fontSize=12,
             spaceAfter=10,
-            textColor=colors.HexColor('#005580'),
-            fontName='Helvetica-Bold'
+            textColor=colors.HexColor("#005580"),
+            fontName="Helvetica-Bold",
         )
-        
-        content.append(Paragraph(f"{trace_type} Trace - Level {level}", subsection_style))
-        
+
+        content.append(
+            Paragraph(f"{trace_type} Trace - Level {level}", subsection_style)
+        )
+
         trace_data = [
-            ['Timestamp', datetime.now().isoformat()],
-            ['Trace ID', f"{trace_type.upper()}-L{level}-{uuid.uuid4().hex[:12].upper()}"],
-            ['Transfer ID', TRANSFER_DATA['transfer_id']],
-            ['UETR', TRANSFER_DATA['uetr']],
-            ['Source System', f"{TRANSFER_DATA['source_bank']} Core Banking"],
-            ['Destination System', f"{TRANSFER_DATA['dest_bank']} Core Banking"],
-            ['Routing Path', f"SWIFT Network → KoreNet Gateway → {TRANSFER_DATA['dest_swift']}"],
-            ['Validation Status', 'PASSED'],
-            ['Compliance Check', 'VERIFIED'],
-            ['Fraud Score', '0.00 (Clean)'],
-            ['AML Status', 'CLEARED'],
-            ['Sanctions Check', 'PASSED'],
-            ['Fund Location', f"Level {level}: In Transit via SWIFT Network"],
-            ['Settlement Status', 'SCHEDULED'],
-            ['Expected Arrival', TRANSFER_DATA['scheduled_date']],
+            ["Timestamp", datetime.now().isoformat()],
+            [
+                "Trace ID",
+                f"{trace_type.upper()}-L{level}-{uuid.uuid4().hex[:12].upper()}",
+            ],
+            ["Transfer ID", TRANSFER_DATA["transfer_id"]],
+            ["UETR", TRANSFER_DATA["uetr"]],
+            ["Source System", f"{TRANSFER_DATA['source_bank']} Core Banking"],
+            ["Destination System", f"{TRANSFER_DATA['dest_bank']} Core Banking"],
+            [
+                "Routing Path",
+                f"SWIFT Network → KoreNet Gateway → {TRANSFER_DATA['dest_swift']}",
+            ],
+            ["Validation Status", "PASSED"],
+            ["Compliance Check", "VERIFIED"],
+            ["Fraud Score", "0.00 (Clean)"],
+            ["AML Status", "CLEARED"],
+            ["Sanctions Check", "PASSED"],
+            ["Fund Location", f"Level {level}: In Transit via SWIFT Network"],
+            ["Settlement Status", "SCHEDULED"],
+            ["Expected Arrival", TRANSFER_DATA["scheduled_date"]],
         ]
-        
-        trace_table = Table(trace_data, colWidths=[2*inch, 4.5*inch])
-        trace_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-        ]))
-        
+
+        trace_table = Table(trace_data, colWidths=[2 * inch, 4.5 * inch])
+        trace_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
+
         content.append(trace_table)
-        content.append(Spacer(1, 0.2*inch))
-    
+        content.append(Spacer(1, 0.2 * inch))
+
     content.append(PageBreak())
     return content
+
 
 def generate_ledger_section(styles):
     """Generate sender and receiver ledger section"""
     content = []
-    
+
     section_title = ParagraphStyle(
-        'SectionTitle',
-        parent=styles['Heading1'],
+        "SectionTitle",
+        parent=styles["Heading1"],
         fontSize=16,
         spaceAfter=20,
-        textColor=colors.HexColor('#003d5c'),
-        fontName='Helvetica-Bold'
+        textColor=colors.HexColor("#003d5c"),
+        fontName="Helvetica-Bold",
     )
-    
+
     content.append(Paragraph("LEDGER VERIFICATION", section_title))
-    content.append(Spacer(1, 0.2*inch))
-    
-    content.append(Paragraph("<b>SENDER LEDGER - DEBIT ENTRY</b>", styles['Heading2']))
-    content.append(Spacer(1, 0.1*inch))
-    
+    content.append(Spacer(1, 0.2 * inch))
+
+    content.append(Paragraph("<b>SENDER LEDGER - DEBIT ENTRY</b>", styles["Heading2"]))
+    content.append(Spacer(1, 0.1 * inch))
+
     sender_ledger = [
-        ['Field', 'Value'],
-        ['Ledger Name', 'KCSA_SASFIN_TREASURY_LEDGER'],
-        ['Ledger Server', 'korenet-ledger-prod.korenet.cloud'],
-        ['Account Number', TRANSFER_DATA['source_account']],
-        ['Vault ID', TRANSFER_DATA['source_vault']],
-        ['Transaction Type', 'DEBIT'],
-        ['Amount', f"ZAR {TRANSFER_DATA['amount']:,.2f}"],
-        ['Balance Before', f"ZAR {TRANSFER_DATA['amount']:,.2f}"],
-        ['Balance After', 'ZAR 0.00'],
-        ['Transaction Date', TRANSFER_DATA['scheduled_date']],
-        ['Status', 'VERIFIED - DEBIT CONFIRMED'],
-        ['Verification Hash', RELEASE_CODES['verification_hash']],
+        ["Field", "Value"],
+        ["Ledger Name", "KCSA_SASFIN_TREASURY_LEDGER"],
+        ["Ledger Server", "korenet-ledger-prod.korenet.cloud"],
+        ["Account Number", TRANSFER_DATA["source_account"]],
+        ["Vault ID", TRANSFER_DATA["source_vault"]],
+        ["Transaction Type", "DEBIT"],
+        ["Amount", f"ZAR {TRANSFER_DATA['amount']:,.2f}"],
+        ["Balance Before", f"ZAR {TRANSFER_DATA['amount']:,.2f}"],
+        ["Balance After", "ZAR 0.00"],
+        ["Transaction Date", TRANSFER_DATA["scheduled_date"]],
+        ["Status", "VERIFIED - DEBIT CONFIRMED"],
+        ["Verification Hash", RELEASE_CODES["verification_hash"]],
     ]
-    
-    sender_table = Table(sender_ledger, colWidths=[2*inch, 4.5*inch])
-    sender_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003d5c')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('BACKGROUND', (0, 1), (0, -1), colors.lightgrey),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-        ('TOPPADDING', (0, 0), (-1, -1), 6),
-    ]))
-    
+
+    sender_table = Table(sender_ledger, colWidths=[2 * inch, 4.5 * inch])
+    sender_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003d5c")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("BACKGROUND", (0, 1), (0, -1), colors.lightgrey),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
+
     content.append(sender_table)
-    content.append(Spacer(1, 0.3*inch))
-    
-    content.append(Paragraph("<b>RECEIVER LEDGER - CREDIT ENTRY</b>", styles['Heading2']))
-    content.append(Spacer(1, 0.1*inch))
-    
+    content.append(Spacer(1, 0.3 * inch))
+
+    content.append(
+        Paragraph("<b>RECEIVER LEDGER - CREDIT ENTRY</b>", styles["Heading2"])
+    )
+    content.append(Spacer(1, 0.1 * inch))
+
     receiver_ledger = [
-        ['Field', 'Value'],
-        ['Ledger Name', 'INCESTEC_NOSTRO_LEDGER'],
-        ['Ledger Server', 'korenet-ledger-prod.korenet.cloud'],
-        ['Account Number', TRANSFER_DATA['dest_account']],
-        ['Account Name', 'INCESTEC NOSTRO ACCOUNT'],
-        ['Vault ID', TRANSFER_DATA['dest_vault']],
-        ['Transaction Type', 'CREDIT'],
-        ['Amount', f"ZAR {TRANSFER_DATA['amount']:,.2f}"],
-        ['Balance Before', 'ZAR 0.00'],
-        ['Balance After', f"ZAR {TRANSFER_DATA['amount']:,.2f}"],
-        ['Transaction Date', TRANSFER_DATA['scheduled_date']],
-        ['Status', 'VERIFIED - CREDIT CONFIRMED'],
-        ['Verification Hash', RELEASE_CODES['verification_hash']],
+        ["Field", "Value"],
+        ["Ledger Name", "INCESTEC_NOSTRO_LEDGER"],
+        ["Ledger Server", "korenet-ledger-prod.korenet.cloud"],
+        ["Account Number", TRANSFER_DATA["dest_account"]],
+        ["Account Name", "INCESTEC NOSTRO ACCOUNT"],
+        ["Vault ID", TRANSFER_DATA["dest_vault"]],
+        ["Transaction Type", "CREDIT"],
+        ["Amount", f"ZAR {TRANSFER_DATA['amount']:,.2f}"],
+        ["Balance Before", "ZAR 0.00"],
+        ["Balance After", f"ZAR {TRANSFER_DATA['amount']:,.2f}"],
+        ["Transaction Date", TRANSFER_DATA["scheduled_date"]],
+        ["Status", "VERIFIED - CREDIT CONFIRMED"],
+        ["Verification Hash", RELEASE_CODES["verification_hash"]],
     ]
-    
-    receiver_table = Table(receiver_ledger, colWidths=[2*inch, 4.5*inch])
-    receiver_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003d5c')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('BACKGROUND', (0, 1), (0, -1), colors.lightgrey),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-        ('TOPPADDING', (0, 0), (-1, -1), 6),
-    ]))
-    
+
+    receiver_table = Table(receiver_ledger, colWidths=[2 * inch, 4.5 * inch])
+    receiver_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003d5c")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("BACKGROUND", (0, 1), (0, -1), colors.lightgrey),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
+
     content.append(receiver_table)
     content.append(PageBreak())
     return content
 
+
 def generate_compliance_section(styles):
     """Generate compliance and AML section"""
     content = []
-    
+
     section_title = ParagraphStyle(
-        'SectionTitle',
-        parent=styles['Heading1'],
+        "SectionTitle",
+        parent=styles["Heading1"],
         fontSize=16,
         spaceAfter=20,
-        textColor=colors.HexColor('#003d5c'),
-        fontName='Helvetica-Bold'
+        textColor=colors.HexColor("#003d5c"),
+        fontName="Helvetica-Bold",
     )
-    
+
     content.append(Paragraph("COMPLIANCE & AML CERTIFICATION", section_title))
-    content.append(Spacer(1, 0.2*inch))
-    
+    content.append(Spacer(1, 0.2 * inch))
+
     compliance_text = f"""
 <b>COMPLIANCE CERTIFICATE</b><br/>
 Certificate Number: {RELEASE_CODES['compliance_certificate_number']}<br/>
@@ -491,27 +542,28 @@ under SARB regulations and international banking standards.<br/>
 <b>Date:</b> {datetime.now().strftime('%Y-%m-%d')}<br/>
 <b>Signature:</b> [Digitally Signed]<br/>
 """
-    
-    content.append(Paragraph(compliance_text, styles['Normal']))
+
+    content.append(Paragraph(compliance_text, styles["Normal"]))
     content.append(PageBreak())
     return content
+
 
 def generate_release_notes(styles):
     """Generate release notes with digital notarization"""
     content = []
-    
+
     section_title = ParagraphStyle(
-        'SectionTitle',
-        parent=styles['Heading1'],
+        "SectionTitle",
+        parent=styles["Heading1"],
         fontSize=16,
         spaceAfter=20,
-        textColor=colors.HexColor('#003d5c'),
-        fontName='Helvetica-Bold'
+        textColor=colors.HexColor("#003d5c"),
+        fontName="Helvetica-Bold",
     )
-    
+
     content.append(Paragraph("FUND RELEASE NOTES", section_title))
-    content.append(Spacer(1, 0.2*inch))
-    
+    content.append(Spacer(1, 0.2 * inch))
+
     release_header = f"""
 <b>KORE COLLECTIVE PTY LTD</b><br/>
 <b>OFFICIAL FUND RELEASE CERTIFICATE</b><br/>
@@ -521,10 +573,10 @@ def generate_release_notes(styles):
 <b>Certificate Hash:</b> {RELEASE_CODES['certificate_hash']}<br/>
 <b>Issue Date:</b> {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC<br/>
 """
-    
-    content.append(Paragraph(release_header, styles['Normal']))
-    content.append(Spacer(1, 0.3*inch))
-    
+
+    content.append(Paragraph(release_header, styles["Normal"]))
+    content.append(Spacer(1, 0.3 * inch))
+
     release_text = f"""
 <b>FUND RELEASE CONFIRMATION</b><br/>
 <br/>
@@ -579,25 +631,25 @@ This release has been executed in full compliance with:<br/>
 • ISO 20022 Messaging Standards<br/>
 • SWIFT Network Security Requirements<br/>
 """
-    
-    content.append(Paragraph(release_text, styles['Normal']))
-    content.append(Spacer(1, 0.3*inch))
-    
-    content.append(Paragraph("<b>DIGITAL NOTARIZATION</b>", styles['Heading2']))
-    content.append(Spacer(1, 0.2*inch))
-    
+
+    content.append(Paragraph(release_text, styles["Normal"]))
+    content.append(Spacer(1, 0.3 * inch))
+
+    content.append(Paragraph("<b>DIGITAL NOTARIZATION</b>", styles["Heading2"]))
+    content.append(Spacer(1, 0.2 * inch))
+
     sig_text = f"""
 This document has been digitally signed and notarized by the following authorized signatories:<br/>
 <br/>
 """
-    
+
     for i, signatory in enumerate(SIGNATORIES, 1):
         sig_text += f"<b>{i}. {signatory}</b><br/>"
         sig_text += f"   Signature: [Digitally Signed]<br/>"
         sig_text += f"   Timestamp: {datetime.now().isoformat()}Z<br/>"
         sig_text += f"   Certificate: {uuid.uuid4().hex[:16].upper()}<br/>"
         sig_text += "<br/>"
-    
+
     sig_text += f"""
 <b>NOTARIZATION CERTIFICATE:</b><br/>
 This document is legally binding and has been notarized in accordance with
@@ -608,98 +660,104 @@ transaction regulations.<br/>
 <b>Notarization Date:</b> {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC<br/>
 <b>Validity:</b> Permanent Record<br/>
 """
-    
-    content.append(Paragraph(sig_text, styles['Normal']))
+
+    content.append(Paragraph(sig_text, styles["Normal"]))
     content.append(PageBreak())
     return content
+
 
 def generate_payment_slip(styles):
     """Generate payment slip"""
     content = []
-    
+
     section_title = ParagraphStyle(
-        'SectionTitle',
-        parent=styles['Heading1'],
+        "SectionTitle",
+        parent=styles["Heading1"],
         fontSize=16,
         spaceAfter=20,
-        textColor=colors.HexColor('#003d5c'),
-        fontName='Helvetica-Bold'
+        textColor=colors.HexColor("#003d5c"),
+        fontName="Helvetica-Bold",
     )
-    
+
     content.append(Paragraph("PAYMENT SLIP", section_title))
-    content.append(Spacer(1, 0.2*inch))
-    
+    content.append(Spacer(1, 0.2 * inch))
+
     slip_data = [
-        ['PAYMENT SLIP', ''],
-        ['', ''],
-        ['Transfer ID:', TRANSFER_DATA['transfer_id']],
-        ['UETR:', TRANSFER_DATA['uetr']],
-        ['TRN:', TRANSFER_DATA['trn']],
-        ['', ''],
-        ['From:', f"{TRANSFER_DATA['source_bank']}"],
-        ['Account:', TRANSFER_DATA['source_account']],
-        ['', ''],
-        ['To:', f"{TRANSFER_DATA['dest_bank']}"],
-        ['Account:', TRANSFER_DATA['dest_account']],
-        ['Account Name:', 'INCESTEC NOSTRO ACCOUNT'],
-        ['', ''],
-        ['Amount:', f"{TRANSFER_DATA['currency']} {TRANSFER_DATA['amount']:,.2f}"],
-        ['Date:', TRANSFER_DATA['scheduled_date']],
-        ['', ''],
-        ['Reference:', TRANSFER_DATA['reference']],
-        ['Description:', TRANSFER_DATA['description']],
+        ["PAYMENT SLIP", ""],
+        ["", ""],
+        ["Transfer ID:", TRANSFER_DATA["transfer_id"]],
+        ["UETR:", TRANSFER_DATA["uetr"]],
+        ["TRN:", TRANSFER_DATA["trn"]],
+        ["", ""],
+        ["From:", f"{TRANSFER_DATA['source_bank']}"],
+        ["Account:", TRANSFER_DATA["source_account"]],
+        ["", ""],
+        ["To:", f"{TRANSFER_DATA['dest_bank']}"],
+        ["Account:", TRANSFER_DATA["dest_account"]],
+        ["Account Name:", "INCESTEC NOSTRO ACCOUNT"],
+        ["", ""],
+        ["Amount:", f"{TRANSFER_DATA['currency']} {TRANSFER_DATA['amount']:,.2f}"],
+        ["Date:", TRANSFER_DATA["scheduled_date"]],
+        ["", ""],
+        ["Reference:", TRANSFER_DATA["reference"]],
+        ["Description:", TRANSFER_DATA["description"]],
     ]
-    
-    slip_table = Table(slip_data, colWidths=[2*inch, 4.5*inch])
-    slip_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003d5c')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('SPAN', (0, 0), (-1, 0)),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, 0), 14),
-        ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
-        ('FONTNAME', (0, 2), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 2), (-1, -1), 10),
-        ('ALIGN', (0, 2), (-1, -1), 'LEFT'),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-        ('TOPPADDING', (0, 0), (-1, -1), 8),
-    ]))
-    
+
+    slip_table = Table(slip_data, colWidths=[2 * inch, 4.5 * inch])
+    slip_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003d5c")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("SPAN", (0, 0), (-1, 0)),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 14),
+                ("ALIGN", (0, 0), (-1, 0), "CENTER"),
+                ("FONTNAME", (0, 2), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 2), (-1, -1), 10),
+                ("ALIGN", (0, 2), (-1, -1), "LEFT"),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ("TOPPADDING", (0, 0), (-1, -1), 8),
+            ]
+        )
+    )
+
     content.append(slip_table)
     content.append(PageBreak())
     return content
 
+
 def generate_remittance_advice(styles):
     """Generate remittance advice on Kore letterhead"""
     content = []
-    
+
     section_title = ParagraphStyle(
-        'SectionTitle',
-        parent=styles['Heading1'],
+        "SectionTitle",
+        parent=styles["Heading1"],
         fontSize=16,
         spaceAfter=20,
-        textColor=colors.HexColor('#003d5c'),
-        fontName='Helvetica-Bold'
+        textColor=colors.HexColor("#003d5c"),
+        fontName="Helvetica-Bold",
     )
-    
+
     content.append(Paragraph("REMITTANCE ADVICE", section_title))
-    content.append(Spacer(1, 0.2*inch))
-    
+    content.append(Spacer(1, 0.2 * inch))
+
     letterhead_style = ParagraphStyle(
-        'Letterhead',
-        parent=styles['Normal'],
+        "Letterhead",
+        parent=styles["Normal"],
         fontSize=10,
         alignment=TA_CENTER,
-        textColor=colors.HexColor('#003d5c'),
-        fontName='Helvetica-Bold'
+        textColor=colors.HexColor("#003d5c"),
+        fontName="Helvetica-Bold",
     )
-    
+
     content.append(Paragraph("KORE COLLECTIVE PTY LTD", letterhead_style))
-    content.append(Paragraph("KoreNet Production Financial System", styles['Normal']))
-    content.append(Spacer(1, 0.3*inch))
-    
+    content.append(Paragraph("KoreNet Production Financial System", styles["Normal"]))
+    content.append(Spacer(1, 0.3 * inch))
+
     remittance_text = f"""
 <b>REMITTANCE ADVICE</b><br/>
 <br/>
@@ -740,72 +798,76 @@ KoreNet Operations<br/>
 Email: operations@korenet.cloud<br/>
 Phone: +27 11 XXX XXXX<br/>
 """
-    
-    content.append(Paragraph(remittance_text, styles['Normal']))
+
+    content.append(Paragraph(remittance_text, styles["Normal"]))
     content.append(PageBreak())
     return content
+
 
 def generate_comprehensive_pdf():
     """Generate comprehensive PDF with all documentation"""
     print("\n📄 GENERATING COMPREHENSIVE PDF DOCUMENTATION")
     print("=" * 80)
-    
-    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     filename = f"comprehensive_30b_kcsa_sasfin_to_incestec_{timestamp}.pdf"
-    
+
     doc = SimpleDocTemplate(
         filename,
         pagesize=letter,
-        topMargin=0.75*inch,
-        bottomMargin=0.75*inch,
+        topMargin=0.75 * inch,
+        bottomMargin=0.75 * inch,
         leftMargin=inch,
-        rightMargin=inch
+        rightMargin=inch,
     )
-    
+
     styles = getSampleStyleSheet()
     content = []
-    
+
     print("   Generating title page...")
     content.extend(generate_title_page(styles))
-    
+
     print("   Generating MT103 confirmation...")
     content.extend(generate_mt103_section(styles))
-    
+
     print("   Generating PACS.008 message...")
     content.extend(generate_pacs008_section(styles))
-    
+
     print("   Generating payment slip...")
     content.extend(generate_payment_slip(styles))
-    
+
     print("   Generating hummingbird traces (levels 1-5)...")
     content.extend(generate_trace_section(styles, "Hummingbird", [1, 2, 3, 4, 5]))
-    
+
     print("   Generating sniff sniff traces (levels 1-5)...")
     content.extend(generate_trace_section(styles, "SniffSniff", [1, 2, 3, 4, 5]))
-    
+
     print("   Generating deep ledger traces (levels 3-4)...")
     content.extend(generate_trace_section(styles, "Deep Ledger", [3, 4]))
-    
+
     print("   Generating ledger verification...")
     content.extend(generate_ledger_section(styles))
-    
+
     print("   Generating compliance certification...")
     content.extend(generate_compliance_section(styles))
-    
+
     print("   Generating remittance advice...")
     content.extend(generate_remittance_advice(styles))
-    
+
     print("   Generating release notes with digital notarization...")
     content.extend(generate_release_notes(styles))
-    
+
     print("   Building PDF document...")
-    doc.build(content, onFirstPage=create_header_footer, onLaterPages=create_header_footer)
-    
+    doc.build(
+        content, onFirstPage=create_header_footer, onLaterPages=create_header_footer
+    )
+
     print(f"✅ Comprehensive PDF generated: {filename}")
     print(f"   Total pages: ~{len(content) // 10}")
     print(f"   File size: {os.path.getsize(filename) / 1024:.2f} KB")
-    
+
     return filename
+
 
 def main():
     """Main execution"""
@@ -813,10 +875,10 @@ def main():
     print("COMPREHENSIVE PDF DOCUMENTATION GENERATOR")
     print("30B KCSA SASFIN → INCESTEC NOSTRO TRANSFER")
     print("=" * 80)
-    
+
     try:
         pdf_file = generate_comprehensive_pdf()
-        
+
         print("\n" + "=" * 80)
         print("DOCUMENTATION GENERATION COMPLETE")
         print("=" * 80)
@@ -826,16 +888,19 @@ def main():
         print(f"✅ Amount: ZAR {TRANSFER_DATA['amount']:,.2f}")
         print(f"✅ Scheduled: {TRANSFER_DATA['scheduled_date']}")
         print("=" * 80)
-        
+
         return True
-        
+
     except Exception as e:
         print(f"\n❌ Error generating PDF: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
+
 if __name__ == "__main__":
     import sys
+
     success = main()
     sys.exit(0 if success else 1)

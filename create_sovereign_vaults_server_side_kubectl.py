@@ -11,13 +11,17 @@ import uuid
 from datetime import datetime
 import os
 
+
 def run_kubectl_command(command):
     """Execute kubectl command and return output"""
     try:
-        result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=300)
+        result = subprocess.run(
+            command, shell=True, capture_output=True, text=True, timeout=300
+        )
         return result.stdout.strip(), result.stderr.strip(), result.returncode
     except subprocess.TimeoutExpired:
         return "", "Command timed out", 1
+
 
 def get_korenet_api_pod():
     """Get the name of a running korenet-api pod"""
@@ -27,25 +31,26 @@ def get_korenet_api_pod():
         return stdout
     return None
 
+
 def generate_jwt_token_server_side(pod_name):
     """Generate JWT token using server-side Python inside the pod"""
     jwt_payload = {
         "iss": "korenet.cloud",
-        "aud": "api.korenet.cloud", 
+        "aud": "api.korenet.cloud",
         "exp": int(time.time()) + 172800,  # 48 hours
         "iat": int(time.time()),
         "sub": "bryan@korenet.cloud",
         "name": "bryan@korenet.cloud",
-        "username": "bryan@korenet.cloud", 
+        "username": "bryan@korenet.cloud",
         "email": "bryan@korenet.cloud",
         "role": "superadmin",
         "roles": "transfers.read,transfers.write,korevault.write",
         "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access",
         "vault_access": ["*"],
-        "blockchain_mode": "PRODUCTION"
+        "blockchain_mode": "PRODUCTION",
     }
-    
-    jwt_script = f'''
+
+    jwt_script = f"""
 import jwt
 import json
 import time
@@ -56,21 +61,22 @@ secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
 
 token = jwt.encode(payload, secret, algorithm="HS256")
 print(token)
-'''
-    
+"""
+
     cmd = f'kubectl exec {pod_name} -- python3 -c "{jwt_script}"'
     stdout, stderr, code = run_kubectl_command(cmd)
-    
+
     if code == 0 and stdout:
         return stdout.strip()
     else:
         print(f"JWT generation failed: {stderr}")
         return None
 
+
 def create_sasfin_vault_server_side(pod_name, jwt_token):
     """Create Kore_Sasfin sovereign perpetual vault"""
     print("Creating Kore_Sasfin sovereign perpetual vault...")
-    
+
     vault_payload = {
         "vaultName": "Kore_Sasfin",
         "bankName": "Sasfin Bank",
@@ -95,14 +101,14 @@ def create_sasfin_vault_server_side(pod_name, jwt_token):
             "perpetualVault": True,
             "productionMode": True,
             "realTimeSettlement": True,
-            "instantSettlement": True
+            "instantSettlement": True,
         },
         "jurisdiction": "South Africa",
         "regulatoryCompliance": True,
-        "blockchainMode": "PRODUCTION"
+        "blockchainMode": "PRODUCTION",
     }
-    
-    vault_script = f'''
+
+    vault_script = f"""
 import requests
 import json
 import sys
@@ -129,21 +135,22 @@ try:
 except Exception as e:
     print(f"ERROR: {{str(e)}}")
     sys.exit(1)
-'''
-    
+"""
+
     cmd = f'kubectl exec {pod_name} -- python3 -c "{vault_script}"'
     stdout, stderr, code = run_kubectl_command(cmd)
-    
+
     print(f"Sasfin vault creation output: {stdout}")
     if stderr:
         print(f"Sasfin vault creation errors: {stderr}")
-    
+
     return code == 0
+
 
 def create_capitec_vault_server_side(pod_name, jwt_token):
     """Create Kore_Capitec sovereign perpetual vault"""
     print("Creating Kore_Capitec sovereign perpetual vault...")
-    
+
     vault_payload = {
         "vaultName": "Kore_Capitec",
         "bankName": "Capitec Bank",
@@ -171,14 +178,14 @@ def create_capitec_vault_server_side(pod_name, jwt_token):
             "instantSettlement": True,
             "cardPairingEnabled": True,
             "autoTopUpEnabled": True,
-            "minimumBalance": 100000.00  # 100K ZAR minimum
+            "minimumBalance": 100000.00,  # 100K ZAR minimum
         },
         "jurisdiction": "South Africa",
         "regulatoryCompliance": True,
-        "blockchainMode": "PRODUCTION"
+        "blockchainMode": "PRODUCTION",
     }
-    
-    vault_script = f'''
+
+    vault_script = f"""
 import requests
 import json
 import sys
@@ -205,21 +212,22 @@ try:
 except Exception as e:
     print(f"ERROR: {{str(e)}}")
     sys.exit(1)
-'''
-    
+"""
+
     cmd = f'kubectl exec {pod_name} -- python3 -c "{vault_script}"'
     stdout, stderr, code = run_kubectl_command(cmd)
-    
+
     print(f"Capitec vault creation output: {stdout}")
     if stderr:
         print(f"Capitec vault creation errors: {stderr}")
-    
+
     return code == 0
+
 
 def pair_mastercard_with_vault(pod_name, jwt_token):
     """Pair Mastercard with Kore_Capitec vault"""
     print("Pairing Mastercard with Kore_Capitec vault...")
-    
+
     card_payload = {
         "vaultName": "Kore_Capitec",
         "cardDetails": {
@@ -228,7 +236,7 @@ def pair_mastercard_with_vault(pod_name, jwt_token):
             "expiryYear": "28",
             "cvv": "855",
             "cardType": "MASTERCARD",
-            "cardHolder": "BW MAIDEN"
+            "cardHolder": "BW MAIDEN",
         },
         "pairingConfig": {
             "primaryFundingSource": True,
@@ -237,12 +245,12 @@ def pair_mastercard_with_vault(pod_name, jwt_token):
             "topUpAmount": 50000.00,
             "enabledTransactionTypes": ["ATM", "POS", "ONLINE", "CONTACTLESS"],
             "dailyLimit": 500000.00,
-            "monthlyLimit": 2000000.00
+            "monthlyLimit": 2000000.00,
         },
-        "productionMode": True
+        "productionMode": True,
     }
-    
-    card_script = f'''
+
+    card_script = f"""
 import requests
 import json
 import sys
@@ -269,21 +277,22 @@ try:
 except Exception as e:
     print(f"ERROR: {{str(e)}}")
     sys.exit(1)
-'''
-    
+"""
+
     cmd = f'kubectl exec {pod_name} -- python3 -c "{card_script}"'
     stdout, stderr, code = run_kubectl_command(cmd)
-    
+
     print(f"Card pairing output: {stdout}")
     if stderr:
         print(f"Card pairing errors: {stderr}")
-    
+
     return code == 0
+
 
 def create_joint_escrow(pod_name, jwt_token):
     """Create 1B ZAR joint escrow between vaults"""
     print("Creating 1B ZAR joint escrow between vaults...")
-    
+
     escrow_payload = {
         "escrowName": "Kore_Sasfin_Capitec_Joint_Escrow",
         "participantVaults": ["Kore_Sasfin", "Kore_Capitec"],
@@ -294,12 +303,12 @@ def create_joint_escrow(pod_name, jwt_token):
         "releaseConditions": {
             "multiSignatureRequired": True,
             "minimumSignatures": 2,
-            "timelock": False
+            "timelock": False,
         },
-        "productionMode": True
+        "productionMode": True,
     }
-    
-    escrow_script = f'''
+
+    escrow_script = f"""
 import requests
 import json
 import sys
@@ -326,21 +335,22 @@ try:
 except Exception as e:
     print(f"ERROR: {{str(e)}}")
     sys.exit(1)
-'''
-    
+"""
+
     cmd = f'kubectl exec {pod_name} -- python3 -c "{escrow_script}"'
     stdout, stderr, code = run_kubectl_command(cmd)
-    
+
     print(f"Joint escrow creation output: {stdout}")
     if stderr:
         print(f"Joint escrow creation errors: {stderr}")
-    
+
     return code == 0
+
 
 def execute_t0_drawdown(pod_name, jwt_token):
     """Execute T+0 immediate drawdown of 100K ZAR"""
     print("Executing T+0 immediate drawdown of 100,000 ZAR...")
-    
+
     drawdown_payload = {
         "sourceVault": "Kore_Capitec",
         "amount": 100000.00,
@@ -351,11 +361,11 @@ def execute_t0_drawdown(pod_name, jwt_token):
         "authorization": {
             "authorizedBy": "BW Maiden",
             "authorizationCode": f"DRAWDOWN-{int(time.time())}",
-            "productionMode": True
-        }
+            "productionMode": True,
+        },
     }
-    
-    drawdown_script = f'''
+
+    drawdown_script = f"""
 import requests
 import json
 import sys
@@ -382,21 +392,22 @@ try:
 except Exception as e:
     print(f"ERROR: {{str(e)}}")
     sys.exit(1)
-'''
-    
+"""
+
     cmd = f'kubectl exec {pod_name} -- python3 -c "{drawdown_script}"'
     stdout, stderr, code = run_kubectl_command(cmd)
-    
+
     print(f"T+0 drawdown output: {stdout}")
     if stderr:
         print(f"T+0 drawdown errors: {stderr}")
-    
+
     return code == 0
+
 
 def create_bridge_connections(pod_name, jwt_token):
     """Create bridge connections to Vale, Investec, and Bank of China"""
     print("Creating bridge connections...")
-    
+
     bridge_payload = {
         "sourceVaults": ["Kore_Sasfin", "Kore_Capitec"],
         "bridges": [
@@ -404,24 +415,24 @@ def create_bridge_connections(pod_name, jwt_token):
                 "bridgeType": "VALE_LIQUIDITY_BRIDGE",
                 "targetSystem": "Vale Liquidity Pool",
                 "participants": ["Citibank", "Capitec", "JP Morgan", "Bank of China"],
-                "payoutBank": "Bank of China"
+                "payoutBank": "Bank of China",
             },
             {
                 "bridgeType": "INVESTEC_HUB_BRIDGE",
                 "targetSystem": "Investec Hub",
                 "infinityFeatures": True,
-                "hubIntegration": True
+                "hubIntegration": True,
             },
             {
                 "bridgeType": "BANK_OF_CHINA_ESCROW_BRIDGE",
                 "targetSystem": "Bank of China Joint Escrow",
-                "escrowType": "INTERNATIONAL_JOINT"
-            }
+                "escrowType": "INTERNATIONAL_JOINT",
+            },
         ],
-        "productionMode": True
+        "productionMode": True,
     }
-    
-    bridge_script = f'''
+
+    bridge_script = f"""
 import requests
 import json
 import sys
@@ -448,48 +459,61 @@ try:
 except Exception as e:
     print(f"ERROR: {{str(e)}}")
     sys.exit(1)
-'''
-    
+"""
+
     cmd = f'kubectl exec {pod_name} -- python3 -c "{bridge_script}"'
     stdout, stderr, code = run_kubectl_command(cmd)
-    
+
     print(f"Bridge creation output: {stdout}")
     if stderr:
         print(f"Bridge creation errors: {stderr}")
-    
+
     return code == 0
+
 
 def main():
     """Main execution function"""
     print("=== Sovereign Perpetual Vaults Creation - Server-Side Execution ===")
     print(f"Execution started at: {datetime.now()}")
-    
+
     pod_name = get_korenet_api_pod()
     if not pod_name:
         print("ERROR: No running korenet-api pod found")
         return False
-    
+
     print(f"Using pod: {pod_name}")
-    
+
     jwt_token = generate_jwt_token_server_side(pod_name)
     if not jwt_token:
         print("ERROR: Failed to generate JWT token")
         return False
-    
+
     print("JWT token generated successfully")
-    
+
     success_count = 0
     total_operations = 6
-    
+
     operations = [
-        ("Create Kore_Sasfin Vault", lambda: create_sasfin_vault_server_side(pod_name, jwt_token)),
-        ("Create Kore_Capitec Vault", lambda: create_capitec_vault_server_side(pod_name, jwt_token)),
-        ("Pair Mastercard with Vault", lambda: pair_mastercard_with_vault(pod_name, jwt_token)),
+        (
+            "Create Kore_Sasfin Vault",
+            lambda: create_sasfin_vault_server_side(pod_name, jwt_token),
+        ),
+        (
+            "Create Kore_Capitec Vault",
+            lambda: create_capitec_vault_server_side(pod_name, jwt_token),
+        ),
+        (
+            "Pair Mastercard with Vault",
+            lambda: pair_mastercard_with_vault(pod_name, jwt_token),
+        ),
         ("Create Joint Escrow", lambda: create_joint_escrow(pod_name, jwt_token)),
         ("Execute T+0 Drawdown", lambda: execute_t0_drawdown(pod_name, jwt_token)),
-        ("Create Bridge Connections", lambda: create_bridge_connections(pod_name, jwt_token))
+        (
+            "Create Bridge Connections",
+            lambda: create_bridge_connections(pod_name, jwt_token),
+        ),
     ]
-    
+
     for operation_name, operation_func in operations:
         print(f"\n--- {operation_name} ---")
         try:
@@ -500,18 +524,19 @@ def main():
                 print(f"❌ {operation_name} failed")
         except Exception as e:
             print(f"❌ {operation_name} failed with exception: {str(e)}")
-    
+
     print(f"\n=== Execution Summary ===")
     print(f"Completed: {success_count}/{total_operations} operations")
     print(f"Success Rate: {(success_count/total_operations)*100:.1f}%")
     print(f"Execution finished at: {datetime.now()}")
-    
+
     if success_count == total_operations:
         print("🎉 All sovereign perpetual vault operations completed successfully!")
         return True
     else:
         print("⚠️  Some operations failed. Check logs above for details.")
         return False
+
 
 if __name__ == "__main__":
     success = main()
