@@ -17,13 +17,6 @@ builder.Services.AddSwaggerGen();
 // Add module services
 builder.Services.AddScoped<IKoreLedgerService, KoreLedgerService>();
 
-// Add OpenTelemetry
-builder.Services.AddOpenTelemetry()
-    .WithTracing(tracing => tracing
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddOtlpExporter());
-
 var app = builder.Build();
 
 // Configure HTTP pipeline
