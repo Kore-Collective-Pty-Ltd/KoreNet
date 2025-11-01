@@ -55,7 +55,7 @@ class ChaseBusinessKIPResyncWorkflow:
         """Execute pre-resync validation checks"""
         logger.info("🔍 Executing KIP pre-resync validation...")
         
-        try:
+        # try:
             validation_checks = [
                 {"check": "payment_existence", "status": "validating", "description": "Verifying Chase Business 980k payment exists in KIP"},
                 {"check": "vault_connectivity", "status": "validating", "description": "Testing Wells Fargo vault connectivity"},
@@ -86,7 +86,7 @@ class ChaseBusinessKIPResyncWorkflow:
         """Execute comprehensive KIP resync workflow"""
         logger.info("🔄 Executing KIP resync workflow for Chase Business 980k...")
         
-        try:
+        # try:
             # Enhanced KIP resync pipeline
             kip_resync_pipeline = [
                 {"stage": "payment_identification", "status": "pending", "description": "Identifying Chase Business 980k payment in KIP"},
@@ -134,7 +134,7 @@ class ChaseBusinessKIPResyncWorkflow:
         """Execute post-resync verification and testing"""
         logger.info("🧪 Executing KIP post-resync verification...")
         
-        try:
+        # try:
             verification_tests = [
                 {"test": "balance_query_test", "status": "running", "description": "Testing balance query functionality"},
                 {"test": "spendable_status_test", "status": "running", "description": "Testing spendable status retrieval"},
@@ -170,7 +170,7 @@ class ChaseBusinessKIPResyncWorkflow:
         """Generate comprehensive KIP resync report data"""
         logger.info("📊 Generating KIP resync report data...")
         
-        try:
+        # try:
             report_data = {
                 "report_id": f"KIP-REPORT-{self.execution_timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
                 "report_type": "KIP_RESYNC_COMPREHENSIVE",
@@ -224,7 +224,7 @@ class ChaseBusinessKIPResyncWorkflow:
         """Generate comprehensive PDF report for KIP resync"""
         logger.info("📄 Generating KIP resync PDF report...")
         
-        try:
+        # try:
             pdf_generator_script = f"""
 import json
 from reportlab.lib.pagesizes import letter, A4
@@ -418,7 +418,7 @@ if __name__ == "__main__":
         """Save all resync results to JSON file"""
         logger.info("💾 Saving KIP resync results...")
         
-        try:
+        # try:
             results = {
                 "workflow_execution": {
                     "execution_id": f"EXEC-{self.execution_timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
@@ -459,7 +459,7 @@ if __name__ == "__main__":
         logger.info(f"🏦 Beneficiary: {self.chase_config['account_name']}")
         logger.info(f"📊 Account: {self.chase_config['account_number']}")
         
-        try:
+        # try:
             logger.info("\n" + "="*60)
             logger.info("STEP 1: KIP Pre-Resync Validation")
             logger.info("="*60)

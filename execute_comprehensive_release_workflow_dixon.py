@@ -60,7 +60,7 @@ class DixonAttorneysReleaseWorkflow:
 
     def generate_lick_signature(self, payload: str) -> str:
         """Generate LICK HMAC-SHA256 signature for authentication"""
-        try:
+        # try:
             secret_key = os.environ.get('JWT_SECRET', 'korenet-production-secret-key')
             signature = hmac.new(
                 secret_key.encode('utf-8'),
@@ -102,7 +102,7 @@ class DixonAttorneysReleaseWorkflow:
             'Content-Type': 'application/json'
         # }
 
-        try:
+        # try:
             response = requests.post(
                 'https://api.korenet.cloud/api/v1/vault/release-funds',
                 json=payload,
@@ -365,7 +365,7 @@ class DixonAttorneysReleaseWorkflow:
 
             for future in as_completed(future_to_transfer):
                 transfer = future_to_transfer[future]
-                try:
+                # try:
                     result = future.result()
                     workflow_results.append(result)
                     print(f"✅ Completed workflow for {transfer['transfer_id']}")

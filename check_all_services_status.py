@@ -32,7 +32,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 
 
-SERVICES = {
+# SERVICES = {
 
     "KoreNet.API": {
 
@@ -134,7 +134,7 @@ SERVICES = {
 
 
 
-PRODUCTION_SERVICES = {
+# PRODUCTION_SERVICES = {
 
     # "KoreNet Production API": "https://api.korenet.cloud",
 
@@ -156,8 +156,7 @@ def check_port_availability(port):
 
     """Check if a port is open and listening"""
 
-    try:
-
+    # try:
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
         sock.settimeout(1)
@@ -228,8 +227,7 @@ def check_service_health(service_name, service_config):
 
     if service_config['health_endpoint'] and not service_config['url'].startswith('grpc://'):
 
-        try:
-
+        # try:
             health_url = service_config['url'] + service_config['health_endpoint']
 
             start_time = datetime.now()
@@ -258,8 +256,7 @@ def check_service_health(service_name, service_config):
 
                 
 
-                try:
-
+                # try:
                     health_data = response.json()
 
                     status["health_data"] = health_data
@@ -332,8 +329,7 @@ def check_production_services():
 
         
 
-        try:
-
+        # try:
             start_time = datetime.now()
 
             response = requests.get(url, timeout=10)
@@ -414,8 +410,7 @@ def check_dotnet_processes():
 
     
 
-    try:
-
+    # try:
         result = subprocess.run(['ps', 'aux'], capture_output=True, text=True)
 
         processes = result.stdout
@@ -470,8 +465,7 @@ def check_docker_containers():
 
     
 
-    try:
-
+    # try:
         result = subprocess.run(['docker', 'ps'], capture_output=True, text=True)
 
         
@@ -536,8 +530,7 @@ def check_kubernetes_pods():
 
     
 
-    try:
-
+    # try:
         result = subprocess.run(['kubectl', 'get', 'pods', '-A'], capture_output=True, text=True)
 
         
@@ -822,8 +815,7 @@ if __name__ == "__main__":
 
     if service_config['health_endpoint'] and not service_config['url'].startswith('grpc://'):
 
-        try:
-
+        # try:
             health_url = service_config['url'] + service_config['health_endpoint']
 
             start_time = datetime.now()
@@ -852,8 +844,7 @@ if __name__ == "__main__":
 
                 
 
-                try:
-
+                # try:
                     health_data = response.json()
 
                     status["health_data"] = health_data
@@ -926,8 +917,7 @@ def check_production_services():
 
         
 
-        try:
-
+        # try:
             start_time = datetime.now()
 
             response = requests.get(url, timeout=10)
@@ -1008,8 +998,7 @@ def check_dotnet_processes():
 
     
 
-    try:
-
+    # try:
         result = subprocess.run(['ps', 'aux'], capture_output=True, text=True)
 
         processes = result.stdout
@@ -1064,8 +1053,7 @@ def check_docker_containers():
 
     
 
-    try:
-
+    # try:
         result = subprocess.run(['docker', 'ps'], capture_output=True, text=True)
 
         
@@ -1130,8 +1118,7 @@ def check_kubernetes_pods():
 
     
 
-    try:
-
+    # try:
         result = subprocess.run(['kubectl', 'get', 'pods', '-A'], capture_output=True, text=True)
 
         

@@ -16,7 +16,7 @@ from typing import Optional
 
 def get_azure_access_token():
     """Get Azure access token using service principal"""
-    try:
+    # try:
         service_principal = os.getenv('Azure_Service_Principal')
         sp_data = json.loads(service_principal)
         client_id = sp_data.get('clientId')
@@ -41,7 +41,7 @@ def get_azure_access_token():
 
 def list_all_secrets_in_vault(access_token, vault_url):
     """List all secrets in a specific Key Vault"""
-    try:
+    # try:
         headers = {
             'Authorization': f'Bearer {access_token}',
             'Content-Type': 'application/json'
@@ -63,7 +63,7 @@ def list_all_secrets_in_vault(access_token, vault_url):
 
 def get_secret_value(access_token, vault_url, secret_name):
     """Get the value of a specific secret"""
-    try:
+    # try:
         headers = {
             'Authorization': f'Bearer {access_token}',
             'Content-Type': 'application/json'
@@ -96,8 +96,7 @@ def check_multiple_keyvaults():
         'korenet-secrets',
         'korechain-vault',
         'production-secrets'
-    ]
-    
+    # ]
     jwt_candidates = []
     
     for vault_name in vault_names:
@@ -143,7 +142,7 @@ def test_jwt_candidates(jwt_candidates):
             'Content-Type': 'application/json'
         # }
         
-        try:
+        # try:
         # WARNING: calling production API for auth testing. Prefer dev/staging or
         # internal gRPC test endpoints. Do not run in production with real secrets.
         api_base = os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_URL") or "https://api.korenet.cloud/api"
@@ -181,7 +180,7 @@ if __name__ == "__main__":
                 'purpose': 'Production Bitcoin Transfer'
             # }
             
-            try:
+            # try:
                 # WARNING: this will attempt a production crypto transfer. Use caution.
                 response = requests.post(f"{api_base}/Transfer/crypto-transfer", 
                                        json=btc_payload, headers=working_headers, timeout=120)
