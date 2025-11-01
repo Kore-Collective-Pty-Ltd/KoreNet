@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign Onboarding - KoreNet</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%); color: #fff; min-height: 100vh; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+        .header { text-align: center; margin-bottom: 50px; }
+        .header h1 { font-size: 3em; color: #00d4ff; margin-bottom: 10px; }
+        .header p { font-size: 1.3em; color: #8b9dc3; }
+        .steps { display: flex; justify-content: center; gap: 20px; margin-bottom: 50px; flex-wrap: wrap; }
+        .step { background: rgba(0, 212, 255, 0.1); border: 2px solid rgba(0, 212, 255, 0.3); border-radius: 50%; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 1.5em; font-weight: bold; color: #00d4ff; }
+        .step.active { background: #00d4ff; color: #000; }
+        .step.completed { background: #00ff88; border-color: #00ff88; color: #000; }
+        .form-section { background: linear-gradient(135deg, #1e2a4a 0%, #0f1729 100%); border-radius: 12px; padding: 40px; box-shadow: 0 8px 32px rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.2); margin-bottom: 30px; }
+        .form-section h2 { color: #00d4ff; margin-bottom: 25px; font-size: 2em; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; color: #8b9dc3; margin-bottom: 8px; font-weight: 500; }
+        .input-group input, .input-group select, .input-group textarea { width: 100%; padding: 12px; border-radius: 6px; border: 1px solid rgba(0, 212, 255, 0.3); background: rgba(255,255,255,0.05); color: #fff; font-family: inherit; font-size: 1em; }
+        .input-group textarea { min-height: 100px; resize: vertical; }
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus { outline: none; border-color: #00d4ff; background: rgba(0, 212, 255, 0.1); }
+        .btn { background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%); color: #fff; border: none; padding: 15px 40px; border-radius: 6px; cursor: pointer; font-size: 1.1em; font-weight: 600; transition: all 0.3; margin: 10px 5px; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 212, 255, 0.4); }
+        .btn-secondary { background: linear-gradient(135deg, #6c757d 0%, #495057 100%); }
+        .success { background: #00ff88; color: #000; padding: 20px; border-radius: 6px; margin: 20px 0; font-weight: 600; }
+        .error { background: #ff4444; padding: 20px; border-radius: 6px; margin: 20px 0; }
+        .info-box { background: rgba(0, 212, 255, 0.1); border-left: 4px solid #00d4ff; padding: 20px; margin: 20px 0; border-radius: 6px; }
+        .info-box h3 { color: #00d4ff; margin-bottom: 10px; }
+        .benefits { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 30px 0; }
+        .benefit-card { background: rgba(0, 255, 136, 0.1); border: 1px solid rgba(0, 255, 136, 0.3); border-radius: 8px; padding: 20px; text-align: center; }
+        .benefit-card h3 { color: #00ff88; margin-bottom: 10px; font-size: 1.3em; }
+        .hidden { display: none; }
+        .progress-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; margin: 20px 0; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #00d4ff 0%, #00ff88 100%); transition: width 0.3s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌍 Sovereign Entity Onboarding</h1>
+            <p>Join the KoreNet Global Financial Infrastructure</p>
+        </div>
+        
+        <div class="steps">
+            <div class="step active" id="step1">1</div>
+            <div class="step" id="step2">2</div>
+            <div class="step" id="step3">3</div>
+            <div class="step" id="step4">4</div>
+            <div class="step" id="step5">5</div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 20%"></div>
+        </div>
+        
+        <div id="step1Content" class="form-section">
+            <h2>Step 1: Entity Information</h2>
+            <div class="info-box">
+                <h3>Welcome to KoreNet</h3>
+                <p>Please provide your sovereign entity details to begin the onboarding process. All information is encrypted and stored securely.</p>
+            </div>
+            
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>Entity Name *</label>
+                    <input type="text" id="entityName" placeholder="Republic of..." required>
+                </div>
+                <div class="input-group">
+                    <label>Entity Type *</label>
+                    <select id="entityType" required>
+                        <option value="">Select Type</option>
+                        <option value="nation">Nation State</option>
+                        <option value="territory">Territory</option>
+                        <option value="autonomous">Autonomous Region</option>
+                        <option value="federation">Federation</option>
+                        <option value="union">Economic Union</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>ISO Country Code *</label>
+                    <input type="text" id="countryCode" placeholder="ZA" maxlength="2" required>
+                </div>
+                <div class="input-group">
+                    <label>Population</label>
+                    <input type="number" id="population" placeholder="50000000">
+                </div>
+                <div class="input-group">
+                    <label>Official Language(s) *</label>
+                    <input type="text" id="languages" placeholder="English, French" required>
+                </div>
+                <div class="input-group">
+                    <label>Currency Code *</label>
+                    <input type="text" id="currencyCode" placeholder="USD" maxlength="3" required>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="nextStep(2)">Next: Contact Information →</button>
+        </div>
+        
+        <div id="step2Content" class="form-section hidden">
+            <h2>Step 2: Contact Information</h2>
+            
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>Primary Contact Name *</label>
+                    <input type="text" id="contactName" placeholder="Minister of Finance" required>
+                </div>
+                <div class="input-group">
+                    <label>Title/Position *</label>
+                    <input type="text" id="contactTitle" placeholder="Finance Minister" required>
+                </div>
+                <div class="input-group">
+                    <label>Email Address *</label>
+                    <input type="email" id="contactEmail" placeholder="finance@government.gov" required>
+                </div>
+                <div class="input-group">
+                    <label>Phone Number *</label>
+                    <input type="tel" id="contactPhone" placeholder="+1 234 567 8900" required>
+                </div>
+                <div class="input-group">
+                    <label>Official Website</label>
+                    <input type="url" id="website" placeholder="https://government.gov">
+                </div>
+                <div class="input-group">
+                    <label>Physical Address *</label>
+                    <textarea id="address" placeholder="Ministry of Finance, Capital City" required></textarea>
+                </div>
+            </div>
+            
+            <button class="btn btn-secondary" onclick="prevStep(1)">← Previous</button>
+            <button class="btn" onclick="nextStep(3)">Next: Financial Information →</button>
+        </div>
+        
+        <div id="step3Content" class="form-section hidden">
+            <h2>Step 3: Financial Information</h2>
+            
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>Central Bank Name *</label>
+                    <input type="text" id="centralBank" placeholder="Central Bank of..." required>
+                </div>
+                <div class="input-group">
+                    <label>Central Bank BIC/SWIFT Code *</label>
+                    <input type="text" id="centralBankBIC" placeholder="CBXXXXXX" required>
+                </div>
+                <div class="input-group">
+                    <label>Treasury Account Number *</label>
+                    <input type="text" id="treasuryAccount" placeholder="TR-123456789" required>
+                </div>
+                <div class="input-group">
+                    <label>Annual GDP (USD)</label>
+                    <input type="number" id="gdp" placeholder="500000000000">
+                </div>
+                <div class="input-group">
+                    <label>Foreign Reserves (USD)</label>
+                    <input type="number" id="reserves" placeholder="50000000000">
+                </div>
+                <div class="input-group">
+                    <label>Sovereign Credit Rating</label>
+                    <select id="creditRating">
+                        <option value="">Select Rating</option>
+                        <option value="AAA">AAA</option>
+                        <option value="AA">AA</option>
+                        <option value="A">A</option>
+                        <option value="BBB">BBB</option>
+                        <option value="BB">BB</option>
+                        <option value="B">B</option>
+                        <option value="CCC">CCC</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button class="btn btn-secondary" onclick="prevStep(2)">← Previous</button>
+            <button class="btn" onclick="nextStep(4)">Next: Services Selection →</button>
+        </div>
+        
+        <div id="step4Content" class="form-section hidden">
+            <h2>Step 4: Services Selection</h2>
+            
+            <div class="info-box">
+                <h3>KoreNet Services</h3>
+                <p>Select the services you wish to activate for your sovereign entity.</p>
+            </div>
+            
+            <div class="benefits">
+                <div class="benefit-card">
+                    <h3>🌐 SWIFT Integration</h3>
+                    <p>Direct access to SWIFT network with MT103/MT199 messaging</p>
+                    <input type="checkbox" id="serviceSwift" checked>
+                </div>
+                <div class="benefit-card">
+                    <h3>💰 Treasury Management</h3>
+                    <p>Advanced treasury operations and reserve management</p>
+                    <input type="checkbox" id="serviceTreasury" checked>
+                </div>
+                <div class="benefit-card">
+                    <h3>🔗 Blockchain Integration</h3>
+                    <p>Bitcoin, Ethereum, and multi-chain support</p>
+                    <input type="checkbox" id="serviceBlockchain" checked>
+                </div>
+                <div class="benefit-card">
+                    <h3>📊 Compliance & Reporting</h3>
+                    <p>AML/KYC compliance and regulatory reporting</p>
+                    <input type="checkbox" id="serviceCompliance" checked>
+                </div>
+                <div class="benefit-card">
+                    <h3>🏦 Vault Services</h3>
+                    <p>Secure multi-currency vault management</p>
+                    <input type="checkbox" id="serviceVault" checked>
+                </div>
+                <div class="benefit-card">
+                    <h3>🔍 Payment Tracking</h3>
+                    <p>Real-time UETR tracking and payment monitoring</p>
+                    <input type="checkbox" id="serviceTracking" checked>
+                </div>
+            </div>
+            
+            <button class="btn btn-secondary" onclick="prevStep(3)">← Previous</button>
+            <button class="btn" onclick="nextStep(5)">Next: Review & Submit →</button>
+        </div>
+        
+        <div id="step5Content" class="form-section hidden">
+            <h2>Step 5: Review & Submit</h2>
+            
+            <div class="info-box">
+                <h3>Application Review</h3>
+                <p>Please review your information before submitting. Our team will review your application within 24-48 hours.</p>
+            </div>
+            
+            <div id="reviewContent"></div>
+            
+            <div class="input-group">
+                <label>
+                    <input type="checkbox" id="termsAccept" required>
+                    I accept the KoreNet Terms of Service and Privacy Policy
+                </label>
+            </div>
+            
+            <button class="btn btn-secondary" onclick="prevStep(4)">← Previous</button>
+            <button class="btn" onclick="submitApplication()">Submit Application ✓</button>
+        </div>
+        
+        <div id="successMessage" class="hidden">
+            <div class="success">
+                <h2>✅ Application Submitted Successfully!</h2>
+                <p>Your sovereign entity onboarding application has been received. Application ID: <strong id="applicationId"></strong></p>
+                <p>Our team will review your application and contact you within 24-48 hours.</p>
+                <p>You will receive an email confirmation at <strong id="confirmEmail"></strong></p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentStep = 1;
+        
+        function nextStep(step) {
+            document.getElementById(`step${currentStep}Content`).classList.add('hidden');
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            document.getElementById(`step${currentStep}`).classList.add('completed');
+            
+            currentStep = step;
+            document.getElementById(`step${currentStep}Content`).classList.remove('hidden');
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            
+            updateProgress();
+        }
+        
+        function prevStep(step) {
+            document.getElementById(`step${currentStep}Content`).classList.add('hidden');
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            
+            currentStep = step;
+            document.getElementById(`step${currentStep}Content`).classList.remove('hidden');
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            document.getElementById(`step${currentStep}`).classList.remove('completed');
+            
+            updateProgress();
+        }
+        
+        function updateProgress() {
+            const progress = (currentStep / 5) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            if (currentStep === 5) {
+                showReview();
+            }
+        }
+        
+        function showReview() {
+            const reviewContent = document.getElementById('reviewContent');
+            reviewContent.innerHTML = `
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>Entity Name:</label>
+                        <strong>${document.getElementById('entityName').value}</strong>
+                    </div>
+                    <div class="input-group">
+                        <label>Entity Type:</label>
+                        <strong>${document.getElementById('entityType').value}</strong>
+                    </div>
+                    <div class="input-group">
+                        <label>Country Code:</label>
+                        <strong>${document.getElementById('countryCode').value}</strong>
+                    </div>
+                    <div class="input-group">
+                        <label>Contact Name:</label>
+                        <strong>${document.getElementById('contactName').value}</strong>
+                    </div>
+                    <div class="input-group">
+                        <label>Email:</label>
+                        <strong>${document.getElementById('contactEmail').value}</strong>
+                    </div>
+                    <div class="input-group">
+                        <label>Central Bank:</label>
+                        <strong>${document.getElementById('centralBank').value}</strong>
+                    </div>
+                </div>
+            `;
+        }
+        
+        async function submitApplication() {
+            if (!document.getElementById('termsAccept').checked) {
+                alert('Please accept the Terms of Service');
+                return;
+            }
+            
+            const applicationData = {
+                EntityName: document.getElementById('entityName').value,
+                EntityType: document.getElementById('entityType').value,
+                CountryCode: document.getElementById('countryCode').value,
+                Population: document.getElementById('population').value,
+                Languages: document.getElementById('languages').value,
+                CurrencyCode: document.getElementById('currencyCode').value,
+                ContactName: document.getElementById('contactName').value,
+                ContactTitle: document.getElementById('contactTitle').value,
+                ContactEmail: document.getElementById('contactEmail').value,
+                ContactPhone: document.getElementById('contactPhone').value,
+                Website: document.getElementById('website').value,
+                Address: document.getElementById('address').value,
+                CentralBank: document.getElementById('centralBank').value,
+                CentralBankBIC: document.getElementById('centralBankBIC').value,
+                TreasuryAccount: document.getElementById('treasuryAccount').value,
+                GDP: document.getElementById('gdp').value,
+                Reserves: document.getElementById('reserves').value,
+                CreditRating: document.getElementById('creditRating').value,
+                Services: {
+                    Swift: document.getElementById('serviceSwift').checked,
+                    Treasury: document.getElementById('serviceTreasury').checked,
+                    Blockchain: document.getElementById('serviceBlockchain').checked,
+                    Compliance: document.getElementById('serviceCompliance').checked,
+                    Vault: document.getElementById('serviceVault').checked,
+                    Tracking: document.getElementById('serviceTracking').checked
+                }
+            };
+            
+            // Generate application ID
+            const applicationId = 'SOV-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+            
+            // Hide form and show success message
+            document.getElementById('step5Content').classList.add('hidden');
+            document.getElementById('successMessage').classList.remove('hidden');
+            document.getElementById('applicationId').textContent = applicationId;
+            document.getElementById('confirmEmail').textContent = applicationData.ContactEmail;
+            
+            // In production, this would send to the API
+            console.log('Application submitted:', applicationData);
+        }
+    </script>
+</body>
+</html>
