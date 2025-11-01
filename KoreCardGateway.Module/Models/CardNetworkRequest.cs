@@ -33,6 +33,8 @@ public class CardNetworkResponse
     public string Message { get; set; } = string.Empty;
     public decimal ProcessedAmount { get; set; }
     public DateTime ProcessedAt { get; set; }
+    public int ProcessingTimeMs { get; set; }
+    public Dictionary<string, string> Metadata { get; set; } = new();
     public Dictionary<string, string> AdditionalData { get; set; } = new();
 }
 
