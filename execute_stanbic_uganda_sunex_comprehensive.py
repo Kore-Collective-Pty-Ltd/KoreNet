@@ -47,7 +47,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
         # self.lick_signature = self.generate_lick_signature()
     
 #     def generate_kore_id(self):
-        """Generate KoreID following standard format"""
+        # """Generate KoreID following standard format"""
 #         date_part = self.timestamp.strftime('%m%d%y')
 #         random_part = uuid.uuid4().hex[:4].upper()
 #         hash_part = uuid.uuid4().hex[:4].upper()
