@@ -289,27 +289,27 @@ namespace KoreNet.API.Services
                             msg.Item().PaddingTop(10).Text("PACS.008 MESSAGE").SemiBold().FontSize(12);
                             msg.Item().Border(1).BorderColor(Colors.Grey.Lighten2).Padding(8).Column(pacs =>
                             {
-                                pacs.Item().Text($"<FIToFICstmrCdtTrf>");
-                                pacs.Item().Text($"  <GrpHdr>");
-                                pacs.Item().Text($"    <MsgId>{koreId}</MsgId>");
-                                pacs.Item().Text($"    <CreDtTm>{now:yyyy-MM-ddTHH:mm:ss}</CreDtTm>");
-                                pacs.Item().Text($"  </GrpHdr>");
-                                pacs.Item().Text($"  <CdtTrfTxInf>");
-                                pacs.Item().Text($"    <PmtId>");
-                                pacs.Item().Text($"      <EndToEndId>{uetr}</EndToEndId>");
-                                pacs.Item().Text($"      <TxId>{settlementTxId}</TxId>");
-                                pacs.Item().Text($"      <UETR>{uetr}</UETR>");
-                                pacs.Item().Text($"    </PmtId>");
-                                pacs.Item().Text($"    <IntrBkSttlmAmt Ccy=\"{currency}\">{amount}</IntrBkSttlmAmt>");
-                                pacs.Item().Text($"    <Cdtr>");
-                                pacs.Item().Text($"      <Nm>{beneficiaryName}</Nm>");
-                                pacs.Item().Text($"    </Cdtr>");
-                                pacs.Item().Text($"    <CdtrAcct>");
-                                pacs.Item().Text($"      <Id><Othr><Id>{beneficiaryAccount}</Id></Othr></Id>");
-                                pacs.Item().Text($"    </CdtrAcct>");
-                                pacs.Item().Text($"  </CdtTrfTxInf>");
-                                pacs.Item().Text($"</FIToFICstmrCdtTrf>");
-                            }).FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"<FIToFICstmrCdtTrf>").FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"  <GrpHdr>").FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"    <MsgId>{koreId}</MsgId>").FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"    <CreDtTm>{now:yyyy-MM-ddTHH:mm:ss}</CreDtTm>").FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"  </GrpHdr>").FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"  <CdtTrfTxInf>").FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"    <PmtId>").FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"      <EndToEndId>{uetr}</EndToEndId>").FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"      <TxId>{settlementTxId}</TxId>").FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"      <UETR>{uetr}</UETR>").FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"    </PmtId>").FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"    <IntrBkSttlmAmt Ccy=\"{currency}\">{amount}</IntrBkSttlmAmt>").FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"    <Cdtr>").FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"      <Nm>{beneficiaryName}</Nm>").FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"    </Cdtr>").FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"    <CdtrAcct>").FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"      <Id><Othr><Id>{beneficiaryAccount}</Id></Othr></Id>").FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"    </CdtrAcct>").FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"  </CdtTrfTxInf>").FontSize(9).FontFamily("Courier New");
+                                pacs.Item().Text($"</FIToFICstmrCdtTrf>").FontSize(9).FontFamily("Courier New");
+                            });
                         });
 
                         col.Item().PaddingTop(15).Text("COMPLIANCE & APPROVALS").Bold().FontSize(14).FontColor(Colors.Blue.Darken2);
