@@ -98,7 +98,7 @@ def generate_production_jwt_token():
 
         'bridge_access': True
 
-    # }
+    }
 
     
 
@@ -128,7 +128,7 @@ def bridge_address_to_liquidity_bridge():
 
         'X-KoreNet-Client': 'liquidity-bridge/v1.0'
 
-    # }
+    }
 
     
 
@@ -144,7 +144,7 @@ def bridge_address_to_liquidity_bridge():
 
         "signers": ["Bryan Wayne Maiden", "General Benjii"]
 
-    # }
+    }
 
     
 
@@ -227,7 +227,7 @@ def execute_liquidity_bridge_bitcoin_transfer():
 
         'X-KoreNet-Client': 'liquidity-bridge/v1.0'
 
-    # }
+    }
 
     
 
@@ -257,7 +257,7 @@ def execute_liquidity_bridge_bitcoin_transfer():
 
         "bridge_mode": True
 
-    # }
+    }
 
     
 
@@ -639,7 +639,7 @@ def generate_production_jwt_token():
 
         'bridge_access': True
 
-    # }
+    }
 
     
 
@@ -669,7 +669,7 @@ def bridge_address_to_liquidity_bridge():
 
         'X-KoreNet-Client': 'liquidity-bridge/v1.0'
 
-    # }
+    }
 
     
 
@@ -685,7 +685,7 @@ def bridge_address_to_liquidity_bridge():
 
         "signers": ["Bryan Wayne Maiden", "General Benjii"]
 
-    # }
+    }
 
     
 
@@ -768,7 +768,7 @@ def execute_liquidity_bridge_bitcoin_transfer():
 
         'X-KoreNet-Client': 'liquidity-bridge/v1.0'
 
-    # }
+    }
 
     
 
@@ -810,7 +810,7 @@ def execute_liquidity_bridge_bitcoin_transfer():
 
         "approved_execution": True
 
-    # }
+    }
 
     
 

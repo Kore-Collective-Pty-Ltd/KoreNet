@@ -1,3 +1,7 @@
+#!/usr/bin/env python3
+"""Bash script for deploying Sentinel.KoreNet.Web"""
+
+BASH_SCRIPT = """
 #!/bin/bash
 set -e
 
@@ -149,3 +153,8 @@ RAZOR
 zip -r Sentinel.KoreNet.Web.zip src/Sentinel.KoreNet.Web
 
 # echo "✅ Sentinel.KoreNet.Web.zip created at $ROOT_DIR"
+"""
+
+if __name__ == "__main__":
+    import subprocess
+    subprocess.run(BASH_SCRIPT, shell=True)

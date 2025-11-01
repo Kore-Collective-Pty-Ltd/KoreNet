@@ -40,7 +40,9 @@ MOCK_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZm8uYXV0aG9yaXplZEB
 
     # "instructionId": "KORE-INF01-150MUSD",
 
-    "amount": 150000000.00,  # $150M USD
+# Orphaned dictionary commented out:
+# PAYMENT_DATA = {
+#    "amount": 150000000.00,  # $150M USD
 
     # "currency": "USD",
 
@@ -388,7 +390,9 @@ MOCK_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZm8uYXV0aG9yaXplZEB
 
     # "instructionId": "KORE-INF01-150MUSD",
 
-    "amount": 150000000.00,  # $150M USD
+# Orphaned dictionary commented out:
+# PAYMENT_DATA = {
+#    "amount": 150000000.00,  # $150M USD
 
     # "currency": "USD",
 
