@@ -23,6 +23,7 @@
     <Protobuf Include="Protos/omniversal_integration.proto" GrpcServices="Both" />
   </ItemGroup>  <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
+    <ProjectReference Include="../KoreCardGateway.Module/KoreCardGateway.Module.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.0">
