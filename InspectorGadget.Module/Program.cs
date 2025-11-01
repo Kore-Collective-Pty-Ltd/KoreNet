@@ -47,12 +47,14 @@ builder.Services.AddSingleton(sentinelConfig);
 
 builder.Services.AddHttpClient<IKoreAIService, KoreAIService>();
 
+builder.Services.AddHttpClient();
+builder.Services.AddHttpClient<ICellularGeolocationService, CellularGeolocationService>();
+builder.Services.AddHttpClient<IBlockchainTrackingService, BlockchainTrackingService>();
+
 // Add module services
 builder.Services.AddScoped<IInspectorGadgetService, InspectorGadgetService>();
 builder.Services.AddScoped<ISS7ExploitationService, SS7ExploitationService>();
-builder.Services.AddScoped<ICellularGeolocationService, CellularGeolocationService>();
 builder.Services.AddScoped<IOSINTProfilingService, OSINTProfilingService>();
-builder.Services.AddScoped<IBlockchainTrackingService, BlockchainTrackingService>();
 
 var app = builder.Build();
 
