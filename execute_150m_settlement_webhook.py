@@ -75,6 +75,7 @@ KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
 def test_api_connectivity():
+    pass
 
     # """Test API connectivity"""
 
@@ -104,6 +105,7 @@ def test_api_connectivity():
 
 
 def try_webhook_settlement():
+    pass
 
     # """Try settlement via webhook endpoint that bypasses authentication"""
 
@@ -241,6 +243,7 @@ def try_webhook_settlement():
 
 
 def try_pacs_webhook(settlement_request):
+    pass
 
     # """Try settlement via PACS webhook endpoint"""
 
@@ -405,6 +408,7 @@ KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
 def test_api_connectivity():
+    pass
 
     # """Test API connectivity"""
 
@@ -434,6 +438,7 @@ def test_api_connectivity():
 
 
 def try_webhook_settlement():
+    pass
 
     # """Try settlement via webhook endpoint that bypasses authentication"""
 
@@ -571,6 +576,7 @@ def try_webhook_settlement():
 
 
 def try_pacs_webhook(settlement_request):
+    pass
 
     # """Try settlement via PACS webhook endpoint"""
 

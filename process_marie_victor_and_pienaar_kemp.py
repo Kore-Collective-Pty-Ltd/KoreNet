@@ -755,6 +755,7 @@ Document Hash: SHA-256 verified<br/>
 
 
 def main():
+    pass
 
     processor = MarieVictorPienaarKempProcessor()
 
@@ -1523,6 +1524,7 @@ Document Hash: SHA-256 verified<br/>
 
 
 def main():
+    pass
 
     processor = MarieVictorPienaarKempProcessor()
 
