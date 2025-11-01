@@ -28,6 +28,8 @@ builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddSingleton<LickSigner>();
 builder.Services.AddSingleton<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
+builder.Services.AddSingleton<Common.Fabric.Audit.IAuditTrail, Common.Fabric.Audit.AuditTrail>();
+builder.Services.AddSingleton<Common.Fabric.Services.IKoreIdService, Common.Fabric.Services.KoreIdService>();
 
 builder.Services.AddKoreCardGateway(builder.Configuration);
 
