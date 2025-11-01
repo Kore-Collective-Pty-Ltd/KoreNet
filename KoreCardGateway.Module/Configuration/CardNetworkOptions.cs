@@ -14,9 +14,23 @@ public class NetworkConfig
     public string BaseUrl { get; set; } = string.Empty;
     public string ApiKey { get; set; } = string.Empty;
     public string MerchantId { get; set; } = string.Empty;
+    public string TerminalId { get; set; } = string.Empty;
     public bool Enabled { get; set; } = true;
     public int Timeout { get; set; } = 30000;
     public RetryPolicyConfig RetryPolicy { get; set; } = new();
+    
+    public string ClientCertificatePath { get; set; } = string.Empty;
+    public string ClientCertificatePassword { get; set; } = string.Empty;
+    public string ClientId { get; set; } = string.Empty;
+    public string ClientSecret { get; set; } = string.Empty;
+    
+    public string AcquiringBin { get; set; } = string.Empty;
+    public string AcquirerCountryCode { get; set; } = string.Empty;
+    
+    public string PartnerId { get; set; } = string.Empty;
+    public string ParticipationId { get; set; } = string.Empty;
+    public string ConsumerKey { get; set; } = string.Empty;
+    public string SigningKey { get; set; } = string.Empty;
 }
 
 public class RetryPolicyConfig
