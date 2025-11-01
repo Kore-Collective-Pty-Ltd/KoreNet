@@ -1,0 +1,43 @@
+using KoreOrchestrator.Module.Services;
+using KoreOrchestrator.Module.Services.Implementations;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace KoreOrchestrator.Module;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddKoreOrchestratorServices(this IServiceCollection services)
+    {
+        services.AddSingleton<IOmniversalOrchestrationService, EnhancedOmniversalOrchestrationService>();
+
+        services.AddSingleton<IGlobalPassportIntegrationService, GlobalPassportIntegrationService>();
+        services.AddSingleton<ISymbolicIntegrationService, SymbolicIntegrationService>();
+        services.AddSingleton<IQuestIntegrationService, QuestIntegrationService>();
+        services.AddSingleton<IOneKoreIntegrationService, OneKoreIntegrationService>();
+        services.AddSingleton<IKoreHQIntegrationService, KoreHQIntegrationService>();
+        services.AddSingleton<IKESFIntegrationService, KESFIntegrationService>();
+        services.AddSingleton<IPortalIntegrationService, PortalIntegrationService>();
+        services.AddSingleton<IITTIntegrationService, ITTIntegrationService>();
+        services.AddSingleton<IReleaseIntegrationService, ReleaseIntegrationService>();
+        services.AddSingleton<IMASSIntegrationService, MASSIntegrationService>();
+        services.AddSingleton<ISaharaSandsIntegrationService, SaharaSandsIntegrationService>();
+        services.AddSingleton<IRRRIntegrationService, RRRIntegrationService>();
+        services.AddSingleton<IGetBackIntegrationService, GetBackIntegrationService>();
+        services.AddSingleton<IAfriCommodityNexusIntegrationService, AfriCommodityNexusIntegrationService>();
+
+        services.AddSingleton<IKoreNationIntegrationService, KoreNationIntegrationService>();
+        services.AddSingleton<IKoreSocietyIntegrationService, KoreSocietyIntegrationService>();
+        services.AddSingleton<ITreasuryIntegrationService, TreasuryIntegrationService>();
+        services.AddSingleton<IGovernanceIntegrationService, GovernanceIntegrationService>();
+        services.AddSingleton<IComplianceIntegrationService, ComplianceIntegrationService>();
+        services.AddSingleton<IKoreNowIntegrationService, KoreNowIntegrationService>();
+        services.AddSingleton<IKorePulseIntegrationService, KorePulseIntegrationService>();
+        services.AddSingleton<IKoreGuardIntegrationService, KoreGuardIntegrationService>();
+        services.AddSingleton<IWatchdogIntegrationService, WatchdogIntegrationService>();
+        services.AddSingleton<IKoreDoctorIntegrationService, KoreDoctorIntegrationService>();
+        services.AddSingleton<IApiKoreMeshIntegrationService, ApiKoreMeshIntegrationService>();
+        services.AddSingleton<IGlobalMeshIntegrationService, GlobalMeshIntegrationService>();
+
+        return services;
+    }
+}
