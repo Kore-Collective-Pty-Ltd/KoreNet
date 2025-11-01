@@ -408,6 +408,11 @@ builder.Services.AddScoped<Common.Fabric.Payments.IPaymentGateway, Common.Fabric
 builder.Services.AddScoped<Common.Fabric.Payments.Adapters.Wise.IWisePaymentsPort, KoreNet.API.Services.Payments.WisePaymentsAdapter>();
 builder.Services.AddScoped<Common.Fabric.Payments.IPaymentService, Common.Fabric.Payments.PaymentService>();
 
+builder.Services.AddScoped<KoreNet.API.Services.IValeLiquidityBridgeService, KoreNet.API.Services.ValeLiquidityBridgeService>();
+builder.Services.AddScoped<KoreNet.API.Services.IWiseBridgeService, KoreNet.API.Services.WiseBridgeService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.ValeLiquidityBridgeService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.WiseBridgeService>();
+
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
