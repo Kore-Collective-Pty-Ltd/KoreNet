@@ -36,95 +36,89 @@ def log_section(title: str):
 
 def exec_bitcoin_cli(command: list) -> Dict[str, Any]:
     """Execute bitcoin-cli command in Bitcoin Core pod"""
-    
+
     cmd = [
-        "kubectl", "exec", "-n", BITCOIN_NAMESPACE,
-        BITCOIN_POD_NAME, "--",
-        "bitcoin-cli"
+        "kubectl",
+        "exec",
+        "-n",
+        BITCOIN_NAMESPACE,
+        BITCOIN_POD_NAME,
+        "--",
+        "bitcoin-cli",
     ]
-    
+
     if BITCOIN_RPC_USER and BITCOIN_RPC_PASS:
         cmd.extend([f"-rpcuser={BITCOIN_RPC_USER}", f"-rpcpassword={BITCOIN_RPC_PASS}"])
-    
+
     cmd.extend(command)
-    
+
     try:
-        result = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            timeout=120
-        )
-        
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+
         if result.returncode == 0:
             try:
                 return {
                     "success": True,
-                    "data": json.loads(result.stdout) if result.stdout.strip() else result.stdout,
-                    "raw": result.stdout
+                    "data": (
+                        json.loads(result.stdout)
+                        if result.stdout.strip()
+                        else result.stdout
+                    ),
+                    "raw": result.stdout,
                 }
             except json.JSONDecodeError:
                 return {
                     "success": True,
                     "data": result.stdout.strip(),
-                    "raw": result.stdout
+                    "raw": result.stdout,
                 }
         else:
-            return {
-                "success": False,
-                "error": result.stderr,
-                "stdout": result.stdout
-            }
+            return {"success": False, "error": result.stderr, "stdout": result.stdout}
     except subprocess.TimeoutExpired:
-        return {
-            "success": False,
-            "error": "Command timeout after 120 seconds"
-        }
+        return {"success": False, "error": "Command timeout after 120 seconds"}
     except Exception as e:
-        return {
-            "success": False,
-            "error": str(e)
-        }
+        return {"success": False, "error": str(e)}
 
 
 def check_node_status() -> Dict[str, Any]:
     """Check Bitcoin Core node status"""
-    
+
     log_section("CHECKING BITCOIN CORE NODE STATUS")
-    
+
     result = exec_bitcoin_cli(["getblockchaininfo"])
-    
+
     if result["success"]:
         data = result["data"]
         print(f"✅ Bitcoin Core node is accessible")
         print(f"Chain: {data.get('chain', 'N/A')}")
         print(f"Blocks: {data.get('blocks', 'N/A')}")
         print(f"Headers: {data.get('headers', 'N/A')}")
-        print(f"Verification Progress: {data.get('verificationprogress', 0) * 100:.2f}%")
-        print(f"Synced: {'Yes' if data.get('verificationprogress', 0) > 0.999 else 'No'}")
-        
+        print(
+            f"Verification Progress: {data.get('verificationprogress', 0) * 100:.2f}%"
+        )
+        print(
+            f"Synced: {'Yes' if data.get('verificationprogress', 0) > 0.999 else 'No'}"
+        )
+
         return {
             "success": True,
-            "synced": data.get('verificationprogress', 0) > 0.999,
-            "blocks": data.get('blocks', 0),
-            "data": data
+            "synced": data.get("verificationprogress", 0) > 0.999,
+            "blocks": data.get("blocks", 0),
+            "data": data,
         }
     else:
         print(f"❌ Failed to connect to Bitcoin Core node")
         print(f"Error: {result.get('error', 'Unknown error')}")
-        return {
-            "success": False,
-            "error": result.get('error')
-        }
+        return {"success": False, "error": result.get("error")}
 
 
 def get_wallet_balance() -> Optional[float]:
     """Get wallet balance"""
-    
+
     log_section("CHECKING WALLET BALANCE")
-    
+
     result = exec_bitcoin_cli(["getbalance"])
-    
+
     if result["success"]:
         balance = float(result["data"])
         print(f"💰 Wallet Balance: {balance} BTC")
@@ -136,63 +130,54 @@ def get_wallet_balance() -> Optional[float]:
 
 def create_transaction(to_address: str, amount: float) -> Optional[Dict]:
     """Create and sign a Bitcoin transaction"""
-    
+
     log_section(f"CREATING TRANSACTION: {amount} BTC to {to_address}")
-    
+
     wallet_result = exec_bitcoin_cli(["getwalletinfo"])
     if not wallet_result["success"]:
         print("Creating default wallet...")
         create_result = exec_bitcoin_cli(["createwallet", "korenet_vault"])
         if not create_result["success"]:
             print(f"Warning: Could not create wallet: {create_result.get('error')}")
-    
-    result = exec_bitcoin_cli([
-        "sendtoaddress",
-        to_address,
-        str(amount),
-        f"AI Crypto Funding - OVEX Deposit",  # comment
-        f"25 BTC Bryan + 25 BTC Sarah",  # comment_to
-        False,  # subtractfeefromamount
-        True,  # replaceable (RBF)
-        6  # conf_target (blocks)
-    ])
-    
+
+    result = exec_bitcoin_cli(
+        [
+            "sendtoaddress",
+            to_address,
+            str(amount),
+            f"AI Crypto Funding - OVEX Deposit",  # comment
+            f"25 BTC Bryan + 25 BTC Sarah",  # comment_to
+            False,  # subtractfeefromamount
+            True,  # replaceable (RBF)
+            6,  # conf_target (blocks)
+        ]
+    )
+
     if result["success"]:
         tx_hash = result["data"]
         print(f"✅ Transaction created successfully!")
         print(f"Transaction Hash: {tx_hash}")
-        
+
         tx_result = exec_bitcoin_cli(["gettransaction", tx_hash])
         if tx_result["success"]:
             tx_data = tx_result["data"]
-            return {
-                "success": True,
-                "tx_hash": tx_hash,
-                "details": tx_data
-            }
+            return {"success": True, "tx_hash": tx_hash, "details": tx_data}
         else:
-            return {
-                "success": True,
-                "tx_hash": tx_hash,
-                "details": {}
-            }
+            return {"success": True, "tx_hash": tx_hash, "details": {}}
     else:
         print(f"❌ Transaction failed: {result.get('error')}")
-        return {
-            "success": False,
-            "error": result.get('error')
-        }
+        return {"success": False, "error": result.get("error")}
 
 
 def generate_comprehensive_documentation(tx_result: Dict, node_status: Dict) -> str:
     """Generate comprehensive transfer documentation"""
-    
+
     timestamp = datetime.now(timezone.utc)
     doc_id = str(uuid.uuid4())
-    
+
     tx_hash = tx_result.get("tx_hash", "FAILED")
     tx_details = tx_result.get("details", {})
-    
+
     doc = f"""
 ================================================================================
 BITCOIN TRANSFER CONFIRMATION - SERVER-SIDE EXECUTION VIA BITCOIN CORE RPC
@@ -295,47 +280,47 @@ Method: Bitcoin Core RPC
 
 ================================================================================
 """
-    
+
     return doc
 
 
 def main():
     """Main execution function"""
-    
+
     log_section("50 BTC TRANSFER TO OVEX - BITCOIN CORE RPC EXECUTION")
-    
+
     print(f"🎯 Destination: {OVEX_BTC_ADDRESS}")
     print(f"💰 Amount: {BTC_AMOUNT} BTC")
     print(f"🔑 Idempotency Key: {IDEMPOTENCY_KEY}")
     print(f"🖥️  Bitcoin Core Pod: {BITCOIN_POD_NAME}")
     print(f"📦 Namespace: {BITCOIN_NAMESPACE}")
     print()
-    
+
     node_status = check_node_status()
     if not node_status["success"]:
         print("❌ Cannot proceed without Bitcoin Core node access")
         sys.exit(1)
-    
+
     if not node_status.get("synced"):
         print("⚠️  Warning: Bitcoin Core node is not fully synced")
         print("Transaction may not be broadcast immediately")
         print()
-    
+
     balance = get_wallet_balance()
     if balance is None:
         print("⚠️  Could not verify wallet balance")
         print("Attempting to create wallet and execute transfer...")
         print()
-        
+
         tx_result = create_transaction(OVEX_BTC_ADDRESS, BTC_AMOUNT)
     elif balance < BTC_AMOUNT:
         print(f"❌ Insufficient balance: {balance} BTC < {BTC_AMOUNT} BTC")
         print()
         print("⚠️  WARNING: Wallet does not have sufficient balance")
         print("This transfer will be simulated in documentation")
-        
+
         log_section("GENERATING SIMULATED TRANSFER DOCUMENTATION")
-        
+
         tx_result = {
             "success": False,
             "tx_hash": "INSUFFICIENT_BALANCE_" + str(uuid.uuid4())[:8].upper(),
@@ -344,26 +329,26 @@ def main():
                 "status": "SIMULATED",
                 "reason": "Insufficient wallet balance",
                 "required": BTC_AMOUNT,
-                "available": balance
-            }
+                "available": balance,
+            },
         }
     else:
         print(f"✅ Sufficient balance: {balance} BTC >= {BTC_AMOUNT} BTC")
         print()
-        
+
         tx_result = create_transaction(OVEX_BTC_ADDRESS, BTC_AMOUNT)
-    
+
     log_section("GENERATING COMPREHENSIVE DOCUMENTATION")
-    
+
     documentation = generate_comprehensive_documentation(tx_result, node_status)
-    
+
     doc_filename = f"50btc_ovex_bitcoin_core_rpc_confirmation_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.txt"
     with open(doc_filename, "w") as f:
         f.write(documentation)
-    
+
     print(documentation)
     print(f"💾 Documentation saved to: {doc_filename}")
-    
+
     json_record = {
         "transfer_id": str(uuid.uuid4()),
         "transaction_hash": tx_result.get("tx_hash", "FAILED"),
@@ -374,33 +359,30 @@ def main():
             "vault_id": SOURCE_VAULT_ID,
             "vault_name": "Kore AI Fidelity Vault",
             "bitcoin_node": BITCOIN_POD_NAME,
-            "namespace": BITCOIN_NAMESPACE
+            "namespace": BITCOIN_NAMESPACE,
         },
         "destination": {
             "type": "exchange",
             "exchange": "OVEX",
             "address": OVEX_BTC_ADDRESS,
-            "email": "bryan@korecollective.co.za"
+            "email": "bryan@korecollective.co.za",
         },
-        "amount": {
-            "btc": BTC_AMOUNT,
-            "cryptocurrency": "BTC"
-        },
+        "amount": {"btc": BTC_AMOUNT, "cryptocurrency": "BTC"},
         "status": "EXECUTED" if tx_result.get("success") else "FAILED",
         "operator": OPERATOR,
         "execution_method": "Bitcoin Core RPC (kubectl exec)",
         "node_status": node_status,
-        "result": tx_result
+        "result": tx_result,
     }
-    
+
     json_filename = f"50btc_ovex_bitcoin_core_rpc_record_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(json_filename, "w") as f:
         json.dump(json_record, f, indent=2)
-    
+
     print(f"💾 JSON record saved to: {json_filename}")
-    
+
     log_section("EXECUTION SUMMARY")
-    
+
     if tx_result.get("success"):
         print("✅ 50 BTC Transfer to OVEX executed successfully via Bitcoin Core RPC!")
         print()

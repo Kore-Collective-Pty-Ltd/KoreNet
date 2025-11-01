@@ -38,7 +38,7 @@ def check_existing_pods():
 
     cmd = "kubectl get pods -n default | grep korenet-api"
 
-    stdout, st7.7.7 code = run_kubectl_command(cmd)
+    stdout, status_code = run_kubectl_command(cmd)
 
     
 

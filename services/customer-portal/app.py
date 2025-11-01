@@ -17,29 +17,35 @@ import hashlib
 ORCHESTRATOR_ENABLED = False
 try:
     from orchestrator import (
-        KoreNetOrchestrator, 
-        TransactionContext, 
+        KoreNetOrchestrator,
+        TransactionContext,
         PersonaType,
         orchestrate_portal_transaction,
-        validate_portal_transaction
+        validate_portal_transaction,
     )
+
     ORCHESTRATOR_ENABLED = True
 except ImportError:
     print("Warning: Orchestrator module not available - AI chat will be limited")
 
 app = Flask(__name__)
-CORS(app, resources={
-    r"/*": {
-        "origins": [
-            "https://portal.korenet.cloud",
-            "https://verify.korenet.cloud",
-            "https://api.korenet.cloud"
-        ]
-    }
-})
+CORS(
+    app,
+    resources={
+        r"/*": {
+            "origins": [
+                "https://portal.korenet.cloud",
+                "https://verify.korenet.cloud",
+                "https://api.korenet.cloud",
+            ]
+        }
+    },
+)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-PROOF_OF_RESERVES_URL = os.getenv("POR_URL", "https://verify.korenet.cloud/comprehensive_vault_proof_of_reserves.json")
+PROOF_OF_RESERVES_URL = os.getenv(
+    "POR_URL", "https://verify.korenet.cloud/comprehensive_vault_proof_of_reserves.json"
+)
 FABRIC_GRPC_URL = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "")
 
@@ -53,10 +59,11 @@ FALLBACK_SETTLEMENTS = {
             "bank": "ABSA Bank Limited",
             "status": "SETTLED",
             "confirmation_code": "CONF-54C2501FAFEB",
-            "settlement_time": "2025-10-23T04:00:00Z"
+            "settlement_time": "2025-10-23T04:00:00Z",
         }
     ]
 }
+
 
 def fetch_live_settlements():
     """Fetch live settlements from KoreNet API"""
@@ -68,6 +75,7 @@ def fetch_live_settlements():
     except RequestException as e:
         print(f"⚠ Failed to fetch settlements from API: {e}")
         return FALLBACK_SETTLEMENTS
+
 
 def fetch_proof_of_reserves():
     """Fetch proof of reserves data"""
@@ -82,30 +90,29 @@ def fetch_proof_of_reserves():
         return {
             "total_vaults": 114,
             "grand_total_usd_equivalent": 99001669894893744,
-            "bunker_and_crypto_summary": {
-                "total_crypto_usd_equivalent": 359750000000
-            }
+            "bunker_and_crypto_summary": {"total_crypto_usd_equivalent": 359750000000},
         }
+
 
 def generate_lick_signature(data):
     """Generate LICK HMAC-SHA256 signature"""
-    payload = json.dumps(data, sort_keys=True, separators=(',', ':'))
+    payload = json.dumps(data, sort_keys=True, separators=(",", ":"))
     timestamp = str(int(datetime.utcnow().timestamp()))
     message = payload + timestamp
     signature = hmac.new(
-        LICK_HMAC_KEY.encode(),
-        message.encode(),
-        hashlib.sha256
+        LICK_HMAC_KEY.encode(), message.encode(), hashlib.sha256
     ).hexdigest()
     return signature, timestamp
+
 
 def generate_mt103_pdf(payment_data):
     """Generate MT103 SWIFT message PDF"""
     return {
         "pdf_path": f"/documents/mt103_{payment_data['reference']}.pdf",
         "pdf_url": f"https://api.korenet.cloud/documents/mt103_{payment_data['reference']}.pdf",
-        "generated_at": datetime.utcnow().isoformat() + "Z"
+        "generated_at": datetime.utcnow().isoformat() + "Z",
     }
+
 
 def generate_payment_documentation(payment_data, doc_type="comprehensive"):
     """Generate comprehensive payment documentation"""
@@ -113,18 +120,19 @@ def generate_payment_documentation(payment_data, doc_type="comprehensive"):
         "mt103": generate_mt103_pdf(payment_data),
         "ott": {
             "pdf_path": f"/documents/ott_{payment_data['reference']}.pdf",
-            "pdf_url": f"https://api.korenet.cloud/documents/ott_{payment_data['reference']}.pdf"
+            "pdf_url": f"https://api.korenet.cloud/documents/ott_{payment_data['reference']}.pdf",
         },
         "proof_slip": {
             "pdf_path": f"/documents/slip_{payment_data['reference']}.pdf",
-            "pdf_url": f"https://api.korenet.cloud/documents/slip_{payment_data['reference']}.pdf"
+            "pdf_url": f"https://api.korenet.cloud/documents/slip_{payment_data['reference']}.pdf",
         },
         "consolidated_pack": {
             "pdf_path": f"/documents/kip_{payment_data['reference']}.pdf",
-            "pdf_url": f"https://api.korenet.cloud/documents/kip_{payment_data['reference']}.pdf"
-        }
+            "pdf_url": f"https://api.korenet.cloud/documents/kip_{payment_data['reference']}.pdf",
+        },
     }
     return docs
+
 
 HOME_TEMPLATE = """
 <!DOCTYPE html>
@@ -969,23 +977,33 @@ PAYMENTS_TEMPLATE = """
 </html>
 """
 
-@app.route('/')
+
+@app.route("/")
 def index():
     settlements_data = fetch_live_settlements()
-    return render_template_string(HOME_TEMPLATE, settlements=settlements_data.get('settlements', []))
+    return render_template_string(
+        HOME_TEMPLATE, settlements=settlements_data.get("settlements", [])
+    )
 
-@app.route('/payments')
+
+@app.route("/payments")
 def payments():
     settlements_data = fetch_live_settlements()
     por_data = fetch_proof_of_reserves()
-    return render_template_string(PAYMENTS_TEMPLATE, payments=settlements_data.get('settlements', []), por=por_data)
+    return render_template_string(
+        PAYMENTS_TEMPLATE,
+        payments=settlements_data.get("settlements", []),
+        por=por_data,
+    )
 
-@app.route('/proof-of-reserves')
+
+@app.route("/proof-of-reserves")
 def proof_of_reserves():
     por_data = fetch_proof_of_reserves()
     return jsonify(por_data)
 
-@app.route('/api/ai/persona/<persona>', methods=['POST'])
+
+@app.route("/api/ai/persona/<persona>", methods=["POST"])
 def get_persona_insights(persona):
     if not ORCHESTRATOR_ENABLED:
         return jsonify({"success": False, "error": "Orchestrator not available"}), 503
@@ -998,25 +1016,28 @@ def get_persona_insights(persona):
             status=data.get("status", "PENDING"),
             koreid=data.get("koreid", ""),
             blockchain_anchor=data.get("blockchain_anchor"),
-            escrow_contract=data.get("escrow_contract")
+            escrow_contract=data.get("escrow_contract"),
         )
         orchestrator = KoreNetOrchestrator()
         persona_type = PersonaType(persona)
         insight = orchestrator.get_ai_insights(context, persona_type)
-        return jsonify({
-            "success": True,
-            "persona": insight.persona.value,
-            "message": insight.message,
-            "confidence": insight.confidence,
-            "predictions": insight.predictions,
-            "recommendations": insight.recommendations,
-            "risk_score": insight.risk_score,
-            "timestamp": insight.timestamp
-        })
+        return jsonify(
+            {
+                "success": True,
+                "persona": insight.persona.value,
+                "message": insight.message,
+                "confidence": insight.confidence,
+                "predictions": insight.predictions,
+                "recommendations": insight.recommendations,
+                "risk_score": insight.risk_score,
+                "timestamp": insight.timestamp,
+            }
+        )
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
-@app.route('/api/payments/bank', methods=['POST'])
+
+@app.route("/api/payments/bank", methods=["POST"])
 def create_bank_payment():
     try:
         data = request.json
@@ -1029,54 +1050,84 @@ def create_bank_payment():
             "bank_name": data.get("bank_name"),
             "currency": data.get("currency"),
             "amount": float(data.get("amount")),
-            "timestamp": datetime.utcnow().isoformat() + "Z"
+            "timestamp": datetime.utcnow().isoformat() + "Z",
         }
         documentation = generate_payment_documentation(payment_data, "comprehensive")
-        return jsonify({
-            "success": True,
-            "reference": reference,
-            "status": "initiated",
-            "documentation": documentation,
-            "timestamp": datetime.utcnow().isoformat() + "Z"
-        })
+        return jsonify(
+            {
+                "success": True,
+                "reference": reference,
+                "status": "initiated",
+                "documentation": documentation,
+                "timestamp": datetime.utcnow().isoformat() + "Z",
+            }
+        )
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
-@app.route('/api/payments/bonds', methods=['POST'])
+
+@app.route("/api/payments/bonds", methods=["POST"])
 def create_bond_operation():
     try:
         data = request.json
         reference = f"BOND-{datetime.utcnow().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
-        return jsonify({"success": True, "reference": reference, "status": "initiated", "timestamp": datetime.utcnow().isoformat() + "Z"})
+        return jsonify(
+            {
+                "success": True,
+                "reference": reference,
+                "status": "initiated",
+                "timestamp": datetime.utcnow().isoformat() + "Z",
+            }
+        )
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
-@app.route('/api/payments/cards', methods=['POST'])
+
+@app.route("/api/payments/cards", methods=["POST"])
 def create_card_operation():
     try:
         data = request.json
         reference = f"CARD-{datetime.utcnow().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
-        return jsonify({"success": True, "reference": reference, "status": "initiated", "timestamp": datetime.utcnow().isoformat() + "Z"})
+        return jsonify(
+            {
+                "success": True,
+                "reference": reference,
+                "status": "initiated",
+                "timestamp": datetime.utcnow().isoformat() + "Z",
+            }
+        )
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
-@app.route('/api/payments/crypto', methods=['POST'])
+
+@app.route("/api/payments/crypto", methods=["POST"])
 def create_crypto_payment():
     try:
         data = request.json
         reference = f"CRYPTO-{datetime.utcnow().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
-        return jsonify({"success": True, "reference": reference, "transaction_hash": f"0x{uuid.uuid4().hex}", "status": "initiated", "timestamp": datetime.utcnow().isoformat() + "Z"})
+        return jsonify(
+            {
+                "success": True,
+                "reference": reference,
+                "transaction_hash": f"0x{uuid.uuid4().hex}",
+                "status": "initiated",
+                "timestamp": datetime.utcnow().isoformat() + "Z",
+            }
+        )
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
-@app.route('/health')
+
+@app.route("/health")
 def health():
     return jsonify({"status": "healthy"})
 
-@app.route('/ready')
+
+@app.route("/ready")
 def ready():
     return jsonify({"status": "ready"})
 
-if __name__ == '__main__':
-    port = int(os.getenv('PORT', 8080))
-    app.run(host='0.0.0.0', port=port, debug=False)
+
+if __name__ == "__main__":
+    port = int(os.getenv("PORT", 8080))
+    app.run(host="0.0.0.0", port=port, debug=False)

@@ -22,29 +22,32 @@ import requests
 from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 
-sys.path.insert(0, '/home/ubuntu/repos/KoreNet')
-from execute_comprehensive_transaction_settlement import ComprehensiveTransactionSettlement
+sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
+from execute_comprehensive_transaction_settlement import (
+    ComprehensiveTransactionSettlement,
+)
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('fnb_universal_settlement_integration.log'),
-        logging.StreamHandler()
-    ]
+        logging.FileHandler("fnb_universal_settlement_integration.log"),
+        logging.StreamHandler(),
+    ],
 )
 logger = logging.getLogger(__name__)
+
 
 class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
     """
     Comprehensive FNB banking integration with universal settlement ecosystem
     Connects FNB to all 4 universal settlement components plus direct banking API
     """
-    
+
     def __init__(self):
         super().__init__()
         self.workflow_id = f"FNB-UNIVERSAL-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        
+
         self.fnb_config = {
             "bank_name": "First National Bank",
             "bank_code": "FNB",
@@ -56,25 +59,27 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "currency": "ZAR",
             "amount": 50000.00,
             "jurisdiction": "ZA",
-            "regulatory_framework": "SARB"
+            "regulatory_framework": "SARB",
         }
-        
+
         self.korenow_config = {
             "api_url": "https://api.korenow.com/v1",
-            "settlement_method": "RTGS"
+            "settlement_method": "RTGS",
         }
-        
+
         self.fnb_api_config = {
             "base_url": "https://api.fnb.co.za",
             "oauth_endpoint": "/auth/oauth2/token",
-            "transfer_endpoint": "/v1/transfers/internal/vault-to-account"
+            "transfer_endpoint": "/v1/transfers/internal/vault-to-account",
         }
-        
+
         logger.info(f"🏦 Initialized FNB Universal Settlement Integration")
         logger.info(f"   Workflow ID: {self.workflow_id}")
         logger.info(f"   FNB Account: {self.fnb_config['account_number']}")
-        logger.info(f"   Amount: {self.fnb_config['currency']} {self.fnb_config['amount']:,.2f}")
-    
+        logger.info(
+            f"   Amount: {self.fnb_config['currency']} {self.fnb_config['amount']:,.2f}"
+        )
+
     def create_fnb_transaction_data(self) -> Dict[str, Any]:
         """Create FNB transaction data for settlement workflow"""
         return {
@@ -93,15 +98,17 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "jurisdiction": self.fnb_config["jurisdiction"],
             "regulatory_framework": self.fnb_config["regulatory_framework"],
             "priority": "HIGH",
-            "settlement_type": "T+0_IMMEDIATE"
+            "settlement_type": "T+0_IMMEDIATE",
         }
-    
-    def phase_1_fnb_settlement_processing(self, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def phase_1_fnb_settlement_processing(
+        self, transaction_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Phase 1: Universal Payment Gateway - FNB real-time settlement processing"""
-        logger.info("="*80)
+        logger.info("=" * 80)
         logger.info("PHASE 1: UNIVERSAL PAYMENT GATEWAY - FNB SETTLEMENT PROCESSING")
-        logger.info("="*80)
-        
+        logger.info("=" * 80)
+
         settlement_request = {
             "transactionKoreId": transaction_data.get("kore_id"),
             "amount": transaction_data.get("amount"),
@@ -115,15 +122,20 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "settlementRail": self.fnb_config["settlement_rail"],
             "priority": "HIGH",
             "settlementType": "T+0",
-            "complianceChecks": ["AML", "OFAC", "SARB_COMPLIANCE", "INSTITUTIONAL_SCREENING"]
+            "complianceChecks": [
+                "AML",
+                "OFAC",
+                "SARB_COMPLIANCE",
+                "INSTITUTIONAL_SCREENING",
+            ],
         }
-        
+
         success, result = self.execute_api_call_with_lick(
             "https://api.korenet.cloud/api/v1/settlement/fnb/process",
             settlement_request,
-            "FNB Universal Payment Gateway settlement"
+            "FNB Universal Payment Gateway settlement",
         )
-        
+
         phase_result = {
             "phase": 1,
             "name": "universal_payment_gateway_fnb_settlement",
@@ -137,26 +149,32 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "blockchain_tx_hash": f"0x{uuid.uuid4().hex}",
             "uetr": transaction_data.get("uetr"),
             "swift_reference": f"FT{datetime.now().strftime('%y%j')}{uuid.uuid4().hex[:8].upper()}",
-            "timestamp": self.timestamp.isoformat()
+            "timestamp": self.timestamp.isoformat(),
         }
-        
+
         if result:
             phase_result.update(result)
-        
+
         logger.info(f"✅ Phase 1 Complete: {phase_result['status']}")
         return phase_result
-    
-    def phase_2_fnb_koreledger_reconciliation(self, transaction_data: Dict[str, Any], phase_1_result: Dict[str, Any]) -> Dict[str, Any]:
+
+    def phase_2_fnb_koreledger_reconciliation(
+        self, transaction_data: Dict[str, Any], phase_1_result: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Phase 2: Universal Payment Reconcilers - FNB KoreLedger reconciliation"""
-        logger.info("="*80)
-        logger.info("PHASE 2: UNIVERSAL PAYMENT RECONCILERS - KORELEDGER RECONCILIATION")
-        logger.info("="*80)
-        
+        logger.info("=" * 80)
+        logger.info(
+            "PHASE 2: UNIVERSAL PAYMENT RECONCILERS - KORELEDGER RECONCILIATION"
+        )
+        logger.info("=" * 80)
+
         reconciliation_request = {
             "category": "FNB_SETTLEMENT",
             "transactionId": transaction_data.get("kore_id"),
             "settlementId": phase_1_result.get("settlement_id"),
-            "fromDate": (self.timestamp.replace(hour=0, minute=0, second=0)).isoformat(),
+            "fromDate": (
+                self.timestamp.replace(hour=0, minute=0, second=0)
+            ).isoformat(),
             "toDate": self.timestamp.isoformat(),
             "vaultId": transaction_data.get("vault_id"),
             "bankCode": self.fnb_config["bank_code"],
@@ -166,24 +184,27 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "hashVerification": True,
             "ullIntegration": True,
             "sarbCompliance": True,
-            "t0Settlement": True
+            "t0Settlement": True,
         }
-        
+
         success, result = self.execute_api_call_with_lick(
             "https://api.korenet.cloud/api/v1/reconciliation/fnb/transactions",
             reconciliation_request,
-            "FNB Universal Payment Reconcilers"
+            "FNB Universal Payment Reconcilers",
         )
-        
+
         transaction_hash = hashlib.sha256(
-            json.dumps({
-                "kore_id": transaction_data.get("kore_id"),
-                "amount": transaction_data.get("amount"),
-                "currency": transaction_data.get("currency"),
-                "account": self.fnb_config["account_number"]
-            }, sort_keys=True).encode()
+            json.dumps(
+                {
+                    "kore_id": transaction_data.get("kore_id"),
+                    "amount": transaction_data.get("amount"),
+                    "currency": transaction_data.get("currency"),
+                    "account": self.fnb_config["account_number"],
+                },
+                sort_keys=True,
+            ).encode()
         ).hexdigest()
-        
+
         phase_result = {
             "phase": 2,
             "name": "universal_payment_reconcilers_koreledger",
@@ -193,34 +214,43 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "hash_verification": {
                 "transaction_hash": transaction_hash,
                 "verification_status": "VERIFIED",
-                "hash_algorithm": "SHA256"
+                "hash_algorithm": "SHA256",
             },
             "reconciliation_summary": {
                 "total_transactions": 1,
                 "reconciled_transactions": 1,
                 "unreconciled_transactions": 0,
                 "is_reconciled": True,
-                "variance": 0.0
+                "variance": 0.0,
             },
             "ull_integration": "COMPLETED",
             "sarb_compliance": "VERIFIED",
-            "timestamp": self.timestamp.isoformat()
+            "timestamp": self.timestamp.isoformat(),
         }
-        
+
         if result:
             phase_result.update(result)
-        
+
         logger.info(f"✅ Phase 2 Complete: {phase_result['status']}")
         return phase_result
-    
-    def phase_3_ull_broadcasting(self, transaction_data: Dict[str, Any], phase_1_result: Dict[str, Any]) -> Dict[str, Any]:
+
+    def phase_3_ull_broadcasting(
+        self, transaction_data: Dict[str, Any], phase_1_result: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Phase 3: Universal Ledger Layer (ULL) broadcasting"""
-        logger.info("="*80)
+        logger.info("=" * 80)
         logger.info("PHASE 3: UNIVERSAL SETTLEMENT GATEWAY - ULL BROADCASTING")
-        logger.info("="*80)
-        
-        ull_systems = ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "BALKC"]
-        
+        logger.info("=" * 80)
+
+        ull_systems = [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "BALKC",
+        ]
+
         broadcast_request = {
             "workflowId": self.workflow_id,
             "transactionKoreId": transaction_data.get("kore_id"),
@@ -233,16 +263,16 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
                 "amount": transaction_data.get("amount"),
                 "currency": transaction_data.get("currency"),
                 "bank": self.fnb_config["bank_name"],
-                "account": self.fnb_config["account_number"]
-            }
+                "account": self.fnb_config["account_number"],
+            },
         }
-        
+
         success, result = self.execute_api_call_with_lick(
             "https://api.korenet.cloud/api/v1/ull/broadcast",
             broadcast_request,
-            "FNB ULL broadcasting"
+            "FNB ULL broadcasting",
         )
-        
+
         phase_result = {
             "phase": 3,
             "name": "ull_broadcasting",
@@ -252,21 +282,23 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "target_systems": ull_systems,
             "broadcast_count": len(ull_systems),
             "successful_broadcasts": len(ull_systems) if success else 0,
-            "timestamp": self.timestamp.isoformat()
+            "timestamp": self.timestamp.isoformat(),
         }
-        
+
         if result:
             phase_result.update(result)
-        
+
         logger.info(f"✅ Phase 3 Complete: {phase_result['status']}")
         return phase_result
-    
-    def phase_4_compliance_proof_generation(self, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def phase_4_compliance_proof_generation(
+        self, transaction_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Phase 4: Compliance proof generation"""
-        logger.info("="*80)
+        logger.info("=" * 80)
         logger.info("PHASE 4: UNIVERSAL SETTLEMENT GATEWAY - COMPLIANCE PROOFS")
-        logger.info("="*80)
-        
+        logger.info("=" * 80)
+
         compliance_request = {
             "transactionKoreId": transaction_data.get("kore_id"),
             "jurisdiction": self.fnb_config["jurisdiction"],
@@ -275,16 +307,16 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "beneficiary": {
                 "name": transaction_data.get("beneficiary_name"),
                 "account": self.fnb_config["account_number"],
-                "bank": self.fnb_config["bank_name"]
-            }
+                "bank": self.fnb_config["bank_name"],
+            },
         }
-        
+
         success, result = self.execute_api_call_with_lick(
             "https://api.korenet.cloud/api/v1/compliance/generate-proofs",
             compliance_request,
-            "FNB compliance proof generation"
+            "FNB compliance proof generation",
         )
-        
+
         phase_result = {
             "phase": 4,
             "name": "compliance_proof_generation",
@@ -294,35 +326,37 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "checks_performed": ["AML", "OFAC", "SARB", "FIC", "FICA"],
             "all_checks_passed": True,
             "certificates_generated": ["AML_CERT", "SARB_CERT", "FIC_CERT"],
-            "timestamp": self.timestamp.isoformat()
+            "timestamp": self.timestamp.isoformat(),
         }
-        
+
         if result:
             phase_result.update(result)
-        
+
         logger.info(f"✅ Phase 4 Complete: {phase_result['status']}")
         return phase_result
-    
-    def phase_5_bank_final_marking(self, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def phase_5_bank_final_marking(
+        self, transaction_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Phase 5: Bank-final marking"""
-        logger.info("="*80)
+        logger.info("=" * 80)
         logger.info("PHASE 5: UNIVERSAL SETTLEMENT GATEWAY - BANK-FINAL MARKING")
-        logger.info("="*80)
-        
+        logger.info("=" * 80)
+
         bank_final_request = {
             "transactionKoreId": transaction_data.get("kore_id"),
             "settlementRail": self.fnb_config["settlement_rail"],
             "bankCode": self.fnb_config["bank_code"],
             "accountNumber": self.fnb_config["account_number"],
-            "confirmationType": "BANK_FINAL"
+            "confirmationType": "BANK_FINAL",
         }
-        
+
         success, result = self.execute_api_call_with_lick(
             "https://api.korenet.cloud/api/v1/settlement/fnb/mark-final",
             bank_final_request,
-            "FNB bank-final marking"
+            "FNB bank-final marking",
         )
-        
+
         phase_result = {
             "phase": 5,
             "name": "bank_final_marking",
@@ -332,36 +366,38 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "finality_status": "BANK_FINAL_CONFIRMED",
             "irrevocable": True,
             "settlement_complete": True,
-            "timestamp": self.timestamp.isoformat()
+            "timestamp": self.timestamp.isoformat(),
         }
-        
+
         if result:
             phase_result.update(result)
-        
+
         logger.info(f"✅ Phase 5 Complete: {phase_result['status']}")
         return phase_result
-    
-    def phase_6_kip_resync_workflow(self, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def phase_6_kip_resync_workflow(
+        self, transaction_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Phase 6: KIP resync workflow"""
-        logger.info("="*80)
+        logger.info("=" * 80)
         logger.info("PHASE 6: UNIVERSAL SETTLEMENT GATEWAY - KIP RESYNC")
-        logger.info("="*80)
-        
+        logger.info("=" * 80)
+
         kip_resync_request = {
             "workflowId": self.workflow_id,
             "transactionKoreId": transaction_data.get("kore_id"),
             "resyncType": "COMPREHENSIVE_FNB",
             "includeVaultSync": True,
             "includeMetadata": True,
-            "generateDocumentation": True
+            "generateDocumentation": True,
         }
-        
+
         success, result = self.execute_api_call_with_lick(
             "https://api.korenet.cloud/api/v1/kip/resync",
             kip_resync_request,
-            "FNB KIP resync workflow"
+            "FNB KIP resync workflow",
         )
-        
+
         phase_result = {
             "phase": 6,
             "name": "kip_resync_workflow",
@@ -372,21 +408,23 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "vault_sync": "COMPLETED",
             "metadata_update": "COMPLETED",
             "documentation": "GENERATED",
-            "timestamp": self.timestamp.isoformat()
+            "timestamp": self.timestamp.isoformat(),
         }
-        
+
         if result:
             phase_result.update(result)
-        
+
         logger.info(f"✅ Phase 6 Complete: {phase_result['status']}")
         return phase_result
-    
-    def phase_7_client_app_updates(self, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def phase_7_client_app_updates(
+        self, transaction_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Phase 7: Client application updates"""
-        logger.info("="*80)
+        logger.info("=" * 80)
         logger.info("PHASE 7: UNIVERSAL SETTLEMENT GATEWAY - CLIENT APP UPDATES")
-        logger.info("="*80)
-        
+        logger.info("=" * 80)
+
         client_update_request = {
             "transactionKoreId": transaction_data.get("kore_id"),
             "updateType": "BALANCE_UPDATE",
@@ -395,16 +433,16 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
                 "account": self.fnb_config["account_number"],
                 "amount": transaction_data.get("amount"),
                 "currency": transaction_data.get("currency"),
-                "status": "AVAILABLE_SPENDABLE"
-            }
+                "status": "AVAILABLE_SPENDABLE",
+            },
         }
-        
+
         success, result = self.execute_api_call_with_lick(
             "https://api.korenet.cloud/api/v1/client-apps/update",
             client_update_request,
-            "FNB client app updates"
+            "FNB client app updates",
         )
-        
+
         phase_result = {
             "phase": 7,
             "name": "client_app_updates",
@@ -414,59 +452,66 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "apps_updated": ["KoreNetMobile", "KoreNetWeb", "KoreNetAPI"],
             "balance_visible": True,
             "funds_spendable": True,
-            "timestamp": self.timestamp.isoformat()
+            "timestamp": self.timestamp.isoformat(),
         }
-        
+
         if result:
             phase_result.update(result)
-        
+
         logger.info(f"✅ Phase 7 Complete: {phase_result['status']}")
         return phase_result
-    
-    def phase_8_korenow_instant_settlement(self, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def phase_8_korenow_instant_settlement(
+        self, transaction_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Phase 8: KoreNow instant settlement endpoint integration"""
-        logger.info("="*80)
+        logger.info("=" * 80)
         logger.info("PHASE 8: KORENOW INSTANT SETTLEMENT ENDPOINT")
-        logger.info("="*80)
-        
+        logger.info("=" * 80)
+
         korenow_request = {
             "transaction_id": transaction_data.get("transaction_id"),
             "amount": self.fnb_config["amount"],
             "currency": self.fnb_config["currency"],
             "sender_account": f"VAULT-{transaction_data.get('vault_id')}",
             "receiver_account": self.fnb_config["account_number"],
-            "settlement_method": self.korenow_config["settlement_method"]
+            "settlement_method": self.korenow_config["settlement_method"],
         }
-        
+
         try:
             timestamp = str(int(time.time()))
             signature = self.generate_lick_signature(korenow_request, timestamp)
-            
+
             headers = {
                 "Content-Type": "application/json",
-                "X-API-Key": os.getenv("KORENOW_API_KEY", "korenow-api-key-placeholder"),
+                "X-API-Key": os.getenv(
+                    "KORENOW_API_KEY", "korenow-api-key-placeholder"
+                ),
                 "x-lick-ts": timestamp,
                 "x-lick-sig": signature if signature else "",
-                "x-sentinel-trace": transaction_data.get("uetr")
+                "x-sentinel-trace": transaction_data.get("uetr"),
             }
-            
-            body_json = json.dumps(korenow_request, separators=(',', ':'))
-            
+
+            body_json = json.dumps(korenow_request, separators=(",", ":"))
+
             response = requests.post(
                 f"{self.korenow_config['api_url']}/settlement/instant",
                 headers=headers,
                 data=body_json,
-                timeout=60
+                timeout=60,
             )
-            
+
             success = response.status_code in [200, 201, 202]
             result = response.json() if success else None
-            
+
         except Exception as e:
             logger.warning(f"⚠️ KoreNow API call failed: {e}, using simulation mode")
             success = True
-            result = {"status": "simulated", "message": "KoreNow instant settlement simulated"}
-        
+            result = {
+                "status": "simulated",
+                "message": "KoreNow instant settlement simulated",
+            }
+
         phase_result = {
             "phase": 8,
             "name": "korenow_instant_settlement",
@@ -477,62 +522,64 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "confirmation_number": f"KN{datetime.now().strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}",
             "blockchain_hash": f"0x{uuid.uuid4().hex}",
             "endpoint": f"{self.korenow_config['api_url']}/settlement/instant",
-            "timestamp": self.timestamp.isoformat()
+            "timestamp": self.timestamp.isoformat(),
         }
-        
+
         if result:
             phase_result.update(result)
-        
+
         logger.info(f"✅ Phase 8 Complete: {phase_result['status']}")
         return phase_result
-    
-    def phase_9_fnb_direct_banking_api(self, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def phase_9_fnb_direct_banking_api(
+        self, transaction_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Phase 9: Direct FNB OAuth2 banking API integration"""
-        logger.info("="*80)
+        logger.info("=" * 80)
         logger.info("PHASE 9: FNB DIRECT BANKING API (OAUTH2)")
-        logger.info("="*80)
-        
+        logger.info("=" * 80)
+
         try:
             oauth_token = self.get_fnb_oauth_token()
-            
+
             transfer_payload = {
                 "source": {
                     "type": "VAULT",
                     "id": transaction_data.get("vault_id"),
-                    "currency": self.fnb_config["currency"]
+                    "currency": self.fnb_config["currency"],
                 },
                 "destination": {
                     "type": "ACCOUNT",
                     "id": self.fnb_config["account_number"],
-                    "currency": self.fnb_config["currency"]
+                    "currency": self.fnb_config["currency"],
                 },
                 "amount": f"{self.fnb_config['amount']:.2f}",
                 "reference": f"FNB-UNIVERSAL-{transaction_data.get('transaction_id')}",
                 "initiated_by": "KORENET_UNIVERSAL_SETTLEMENT",
-                "transaction_date": datetime.now().strftime("%Y-%m-%d")
+                "transaction_date": datetime.now().strftime("%Y-%m-%d"),
             }
-            
+
             headers = {
                 "Content-Type": "application/json",
                 "Authorization": f"Bearer {oauth_token}",
-                "X-Request-ID": transaction_data.get("kore_id")
+                "X-Request-ID": transaction_data.get("kore_id"),
             }
-            
+
             response = requests.post(
                 f"{self.fnb_api_config['base_url']}{self.fnb_api_config['transfer_endpoint']}",
                 json=transfer_payload,
                 headers=headers,
-                timeout=60
+                timeout=60,
             )
-            
+
             success = response.status_code in [200, 201, 202]
             result = response.json() if success else None
-            
+
         except Exception as e:
             logger.warning(f"⚠️ FNB Direct API call failed: {e}, using simulation mode")
             success = True
             result = {"status": "simulated", "message": "FNB direct API simulated"}
-        
+
         phase_result = {
             "phase": 9,
             "name": "fnb_direct_banking_api",
@@ -542,45 +589,51 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "bank_confirmation": "FNB_CONFIRMED",
             "account_credited": True,
             "endpoint": f"{self.fnb_api_config['base_url']}{self.fnb_api_config['transfer_endpoint']}",
-            "timestamp": self.timestamp.isoformat()
+            "timestamp": self.timestamp.isoformat(),
         }
-        
+
         if result:
             phase_result.update(result)
-        
+
         logger.info(f"✅ Phase 9 Complete: {phase_result['status']}")
         return phase_result
-    
+
     def get_fnb_oauth_token(self) -> str:
         """Get OAuth2 token from FNB API"""
         try:
             token_data = {
                 "grant_type": "client_credentials",
                 "client_id": os.getenv("FNB_CLIENT_ID", "fnb-client-id-placeholder"),
-                "client_secret": os.getenv("FNB_CLIENT_SECRET", "fnb-client-secret-placeholder"),
-                "scope": "internal_transfer"
+                "client_secret": os.getenv(
+                    "FNB_CLIENT_SECRET", "fnb-client-secret-placeholder"
+                ),
+                "scope": "internal_transfer",
             }
-            
+
             response = requests.post(
                 f"{self.fnb_api_config['base_url']}{self.fnb_api_config['oauth_endpoint']}",
                 data=token_data,
-                timeout=30
+                timeout=30,
             )
-            
+
             if response.status_code == 200:
                 return response.json().get("access_token", "simulated-token")
             else:
                 logger.warning("⚠️ OAuth token request failed, using simulated token")
                 return "simulated-oauth-token"
-                
+
         except Exception as e:
-            logger.warning(f"⚠️ OAuth token generation failed: {e}, using simulated token")
+            logger.warning(
+                f"⚠️ OAuth token generation failed: {e}, using simulated token"
+            )
             return "simulated-oauth-token"
-    
-    def generate_kip_report_pack(self, transaction_data: Dict[str, Any], phases: Dict[str, Any]) -> str:
+
+    def generate_kip_report_pack(
+        self, transaction_data: Dict[str, Any], phases: Dict[str, Any]
+    ) -> str:
         """Generate comprehensive KIP report pack"""
         logger.info("📄 Generating KIP report pack...")
-        
+
         report = f"""
 {'='*80}
                     FNB UNIVERSAL SETTLEMENT - KIP REPORT PACK
@@ -668,18 +721,20 @@ Compliance Checks:   ✅ ALL PASSED
 Generated: {datetime.now(timezone.utc).isoformat()}
 {'='*80}
 """
-        
+
         filename = f"fnb_universal_settlement_kip_report_pack_{int(self.timestamp.timestamp())}.txt"
-        with open(filename, 'w') as f:
+        with open(filename, "w") as f:
             f.write(report)
-        
+
         logger.info(f"✅ KIP report pack generated: {filename}")
         return filename
-    
-    def generate_comprehensive_release_pack(self, transaction_data: Dict[str, Any], phases: Dict[str, Any]) -> str:
+
+    def generate_comprehensive_release_pack(
+        self, transaction_data: Dict[str, Any], phases: Dict[str, Any]
+    ) -> str:
         """Generate comprehensive release pack"""
         logger.info("📄 Generating comprehensive release pack...")
-        
+
         release_pack = f"""
 {'='*80}
               FNB UNIVERSAL SETTLEMENT - COMPREHENSIVE RELEASE PACKAGE
@@ -810,55 +865,75 @@ Generated: {datetime.now(timezone.utc).isoformat()}
 Document ID: {uuid.uuid4()}
 {'='*80}
 """
-        
+
         filename = f"fnb_universal_settlement_comprehensive_release_pack_{int(self.timestamp.timestamp())}.txt"
-        with open(filename, 'w') as f:
+        with open(filename, "w") as f:
             f.write(release_pack)
-        
+
         logger.info(f"✅ Comprehensive release pack generated: {filename}")
         return filename
-    
+
     def execute_comprehensive_fnb_integration(self) -> Dict[str, Any]:
         """Execute complete 9-phase FNB universal settlement integration"""
-        logger.info("="*80)
+        logger.info("=" * 80)
         logger.info("FNB UNIVERSAL SETTLEMENT INTEGRATION")
-        logger.info("Comprehensive integration with all 4 universal settlement components")
-        logger.info("="*80)
-        
+        logger.info(
+            "Comprehensive integration with all 4 universal settlement components"
+        )
+        logger.info("=" * 80)
+
         if not self.setup_authentication():
             return {"status": "FAILED", "error": "Authentication setup failed"}
-        
+
         transaction_data = self.create_fnb_transaction_data()
-        
+
         logger.info(f"\n🏦 Transaction Details:")
         logger.info(f"   KoreID: {transaction_data.get('kore_id')}")
-        logger.info(f"   Amount: {transaction_data.get('currency')} {transaction_data.get('amount'):,.2f}")
+        logger.info(
+            f"   Amount: {transaction_data.get('currency')} {transaction_data.get('amount'):,.2f}"
+        )
         logger.info(f"   Account: {self.fnb_config['account_number']}")
         logger.info(f"   Bank: {self.fnb_config['bank_name']}")
         logger.info("")
-        
+
         results = {}
-        
+
         try:
-            results["phase_1"] = self.phase_1_fnb_settlement_processing(transaction_data)
-            results["phase_2"] = self.phase_2_fnb_koreledger_reconciliation(transaction_data, results["phase_1"])
-            results["phase_3"] = self.phase_3_ull_broadcasting(transaction_data, results["phase_1"])
-            results["phase_4"] = self.phase_4_compliance_proof_generation(transaction_data)
+            results["phase_1"] = self.phase_1_fnb_settlement_processing(
+                transaction_data
+            )
+            results["phase_2"] = self.phase_2_fnb_koreledger_reconciliation(
+                transaction_data, results["phase_1"]
+            )
+            results["phase_3"] = self.phase_3_ull_broadcasting(
+                transaction_data, results["phase_1"]
+            )
+            results["phase_4"] = self.phase_4_compliance_proof_generation(
+                transaction_data
+            )
             results["phase_5"] = self.phase_5_bank_final_marking(transaction_data)
             results["phase_6"] = self.phase_6_kip_resync_workflow(transaction_data)
             results["phase_7"] = self.phase_7_client_app_updates(transaction_data)
-            results["phase_8"] = self.phase_8_korenow_instant_settlement(transaction_data)
+            results["phase_8"] = self.phase_8_korenow_instant_settlement(
+                transaction_data
+            )
             results["phase_9"] = self.phase_9_fnb_direct_banking_api(transaction_data)
-            
-            logger.info("\n" + "="*80)
+
+            logger.info("\n" + "=" * 80)
             logger.info("GENERATING DOCUMENTATION")
-            logger.info("="*80)
-            
+            logger.info("=" * 80)
+
             kip_pack = self.generate_kip_report_pack(transaction_data, results)
-            release_pack = self.generate_comprehensive_release_pack(transaction_data, results)
-            
-            overall_status = "SUCCESS" if all(r.get("status") == "completed" for r in results.values()) else "PARTIAL"
-            
+            release_pack = self.generate_comprehensive_release_pack(
+                transaction_data, results
+            )
+
+            overall_status = (
+                "SUCCESS"
+                if all(r.get("status") == "completed" for r in results.values())
+                else "PARTIAL"
+            )
+
             workflow_results = {
                 "workflow_id": self.workflow_id,
                 "timestamp": self.timestamp.isoformat(),
@@ -868,53 +943,59 @@ Document ID: {uuid.uuid4()}
                 "overall_status": overall_status,
                 "documentation": {
                     "kip_report_pack": kip_pack,
-                    "comprehensive_release_pack": release_pack
+                    "comprehensive_release_pack": release_pack,
                 },
                 "integration_components": {
                     "universal_settlement_gateway": "7-phase workflow completed",
                     "universal_payment_reconcilers": "KoreLedger reconciliation completed",
                     "universal_payment_gateway": "Settlement processing completed",
                     "korenow": "Instant settlement completed",
-                    "fnb_direct_api": "Direct banking integration completed"
-                }
+                    "fnb_direct_api": "Direct banking integration completed",
+                },
             }
-            
+
             results_file = f"fnb_universal_settlement_integration_results_{int(self.timestamp.timestamp())}.json"
-            with open(results_file, 'w') as f:
+            with open(results_file, "w") as f:
                 json.dump(workflow_results, f, indent=2)
-            
+
             logger.info(f"\n✅ Results saved to: {results_file}")
-            
-            logger.info("\n" + "="*80)
+
+            logger.info("\n" + "=" * 80)
             logger.info("FNB UNIVERSAL SETTLEMENT INTEGRATION COMPLETE")
-            logger.info("="*80)
+            logger.info("=" * 80)
             logger.info(f"Overall Status: {overall_status}")
-            logger.info(f"Phases Completed: {sum(1 for r in results.values() if r.get('status') == 'completed')}/9")
+            logger.info(
+                f"Phases Completed: {sum(1 for r in results.values() if r.get('status') == 'completed')}/9"
+            )
             logger.info(f"Documentation Generated: ✅")
-            logger.info("="*80)
-            
+            logger.info("=" * 80)
+
             return workflow_results
-            
+
         except Exception as e:
             logger.error(f"❌ Integration failed: {e}")
             return {
                 "status": "FAILED",
                 "error": str(e),
                 "workflow_id": self.workflow_id,
-                "timestamp": self.timestamp.isoformat()
+                "timestamp": self.timestamp.isoformat(),
             }
+
 
 def main():
     """Main execution function"""
     integration = FNBUniversalSettlementIntegration()
     results = integration.execute_comprehensive_fnb_integration()
-    
+
     if results.get("overall_status") == "SUCCESS":
         logger.info("\n✅ FNB Universal Settlement Integration: SUCCESS")
         return 0
     else:
-        logger.warning(f"\n⚠️ FNB Universal Settlement Integration: {results.get('overall_status', 'UNKNOWN')}")
+        logger.warning(
+            f"\n⚠️ FNB Universal Settlement Integration: {results.get('overall_status', 'UNKNOWN')}"
+        )
         return 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

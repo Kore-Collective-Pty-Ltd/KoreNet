@@ -10,24 +10,27 @@ JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 JWT_EXPIRATION_MINUTES = 1440
 
+
 def generate_jwt_token():
     payload = {
-        'iss': JWT_ISSUER,
-        'aud': JWT_AUDIENCE,
-        'exp': datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=JWT_EXPIRATION_MINUTES),
-        'iat': datetime.datetime.now(datetime.UTC),
-        'sub': 'automated-transfer-system',
-        'role': 'admin'
+        "iss": JWT_ISSUER,
+        "aud": JWT_AUDIENCE,
+        "exp": datetime.datetime.now(datetime.UTC)
+        + datetime.timedelta(minutes=JWT_EXPIRATION_MINUTES),
+        "iat": datetime.datetime.now(datetime.UTC),
+        "sub": "automated-transfer-system",
+        "role": "admin",
     }
-    return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
+    return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+
 
 def execute_wise_transfer():
     print("🏦 KoreNet Wise Business Transfer - $50 USD to infiinnitepowersystemsllc")
     print("=" * 70)
-    
+
     vault_guid = str(uuid.uuid4())
     print(f"Generated Vault GUID: {vault_guid}")
-    
+
     payload_variants = [
         {
             "name": "Wrapped in request field",
@@ -40,9 +43,9 @@ def execute_wise_transfer():
                     "Signers": ["Bryan Maiden"],
                     "SwiftCode": "TRWIBEB1XXX",
                     "BeneficiaryName": "infiinnitepowersystemsllc",
-                    "WiseApiToken": "9f6cefc1-4302-4d6c-b52e-274fb2337250"
+                    "WiseApiToken": "9f6cefc1-4302-4d6c-b52e-274fb2337250",
                 }
-            }
+            },
         },
         {
             "name": "Direct payload structure",
@@ -54,8 +57,8 @@ def execute_wise_transfer():
                 "Signers": ["Bryan Maiden"],
                 "SwiftCode": "TRWIBEB1XXX",
                 "BeneficiaryName": "infiinnitepowersystemsllc",
-                "WiseApiToken": "9f6cefc1-4302-4d6c-b52e-274fb2337250"
-            }
+                "WiseApiToken": "9f6cefc1-4302-4d6c-b52e-274fb2337250",
+            },
         },
         {
             "name": "Lowercase field names",
@@ -67,33 +70,37 @@ def execute_wise_transfer():
                 "signers": ["Bryan Maiden"],
                 "swiftCode": "TRWIBEB1XXX",
                 "beneficiaryName": "infiinnitepowersystemsllc",
-                "wiseApiToken": "9f6cefc1-4302-4d6c-b52e-274fb2337250"
-            }
-        }
+                "wiseApiToken": "9f6cefc1-4302-4d6c-b52e-274fb2337250",
+            },
+        },
     ]
-    
+
     headers = {
-        'Authorization': f'Bearer {generate_jwt_token()}',
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
+        "Authorization": f"Bearer {generate_jwt_token()}",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
     }
-    
+
     url = "https://api.korenet.cloud/api/transfer/straight-bank-transfer"
-    
+
     for variant in payload_variants:
         print(f"\n🔄 Testing: {variant['name']}")
         print(f"Payload: {json.dumps(variant['payload'], indent=2)}")
-        
+
         try:
-            response = requests.post(url, json=variant['payload'], headers=headers, verify=False, timeout=30)
+            response = requests.post(
+                url, json=variant["payload"], headers=headers, verify=False, timeout=30
+            )
             print(f"Status Code: {response.status_code}")
-            
+
             if response.status_code == 200:
                 result = response.json()
                 print("✅ TRANSFER SUCCESSFUL!")
                 print(f"Transfer ID: {result.get('transferId', 'N/A')}")
                 print(f"Status: {result.get('status', 'N/A')}")
-                print(f"Amount: ${result.get('amount', 'N/A')} {result.get('currency', 'N/A')}")
+                print(
+                    f"Amount: ${result.get('amount', 'N/A')} {result.get('currency', 'N/A')}"
+                )
                 print(f"Destination: {result.get('destination', 'Wise Euro Account')}")
                 print(f"Message: {result.get('message', 'N/A')}")
                 return True
@@ -104,21 +111,21 @@ def execute_wise_transfer():
                     print(f"Error Details: {json.dumps(error_response, indent=2)}")
                 except:
                     print(f"❌ FAILED: {response.status_code} - {response.text[:200]}")
-                    
+
         except Exception as e:
             print(f"❌ REQUEST ERROR: {str(e)}")
-    
+
     print("\n❌ ALL PAYLOAD VARIANTS FAILED")
     return False
 
+
 if __name__ == "__main__":
     success = execute_wise_transfer()
-    
+
     if success:
         print("\n🎉 WISE TRANSFER COMPLETED SUCCESSFULLY!")
-        print("The $50 USD has been transferred to infiinnitepowersystemsllc via Wise Business API")
+        print(
+            "The $50 USD has been transferred to infiinnitepowersystemsllc via Wise Business API"
+        )
     else:
         print("\n⚠️ WISE TRANSFER FAILED - All payload structures rejected by API")
-||||||| merged common ancestors
-
-

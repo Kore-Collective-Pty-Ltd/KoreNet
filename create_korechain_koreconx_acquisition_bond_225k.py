@@ -10,31 +10,35 @@ import datetime
 import time
 import hashlib
 
+
 def generate_transaction_id(prefix="AB"):
     """Generate production transaction ID"""
     timestamp = int(time.time())
     return f"{prefix}_{timestamp}_USD_225000.0"
+
 
 def generate_binance_registration_id(bond_id):
     """Generate Binance registration ID"""
     timestamp = int(time.time())
     return f"BN_{timestamp}_AB_{bond_id}"
 
+
 def generate_lloyd_policy_id():
     """Generate Lloyd's insurance policy ID"""
     timestamp = int(time.time())
     return f"LLOYDS_{timestamp}_225K_USD_KORECHAIN_KORECONX_ACQUISITION"
 
+
 def create_225k_acquisition_bond():
     """Create 225K USD acquisition bond for KoreChain and KoreConX"""
-    
+
     print("🏦 Creating 225K USD Acquisition Bond for KoreChain and KoreConX...")
     print("=" * 80)
-    
+
     bond_id = generate_transaction_id("AB")
     binance_registration_id = generate_binance_registration_id(bond_id)
     lloyd_policy_id = generate_lloyd_policy_id()
-    
+
     bond_config = {
         "bond_id": bond_id,
         "face_value": 225000.0,  # 225K USD
@@ -42,13 +46,16 @@ def create_225k_acquisition_bond():
         "bond_type": "ACQUISITION_SURETY_BOND",
         "property_type": "IMMEDIATELY_CALLABLE",
         "issue_date": datetime.datetime.utcnow().isoformat() + "Z",
-        "maturity_date": (datetime.datetime.utcnow() + datetime.timedelta(days=3650)).isoformat() + "Z",  # 10 years
+        "maturity_date": (
+            datetime.datetime.utcnow() + datetime.timedelta(days=3650)
+        ).isoformat()
+        + "Z",  # 10 years
         "callable_status": "IMMEDIATELY_CALLABLE",
         "settlement_terms": "T+0",
         "issuer": "KoreNet Sovereign Treasury",
-        "backing_vault": "KCSA Sovereign Treasury Vault"
+        "backing_vault": "KCSA Sovereign Treasury Vault",
     }
-    
+
     counterparty_config = {
         "entity_name": "Kore Collective Pty Ltd",
         "registration_number": "2020/118214/07",
@@ -57,9 +64,9 @@ def create_225k_acquisition_bond():
         "role": "COUNTERPARTY",
         "swift_code": "KORECTZAJJ",
         "callable_authority": "IMMEDIATE",
-        "invoice_trigger": "BENEFICIARY_REQUEST"
+        "invoice_trigger": "BENEFICIARY_REQUEST",
     }
-    
+
     beneficiaries_config = [
         {
             "entity_name": "KoreChain",
@@ -67,7 +74,7 @@ def create_225k_acquisition_bond():
             "jurisdiction": "International",
             "ownership_percentage": 50.0,
             "contact_email": "korechain@korenet.vip",
-            "portal_access": True
+            "portal_access": True,
         },
         {
             "entity_name": "KoreConX",
@@ -75,19 +82,23 @@ def create_225k_acquisition_bond():
             "jurisdiction": "International",
             "ownership_percentage": 50.0,
             "contact_email": "koreconx@korenet.vip",
-            "portal_access": True
-        }
+            "portal_access": True,
+        },
     ]
-    
+
     print(f"📋 Bond ID: {bond_id}")
     print(f"💰 Face Value: ${bond_config['face_value']:,.2f} USD")
-    print(f"🏢 Counterparty: {counterparty_config['entity_name']} ({counterparty_config['registration_number']})")
+    print(
+        f"🏢 Counterparty: {counterparty_config['entity_name']} ({counterparty_config['registration_number']})"
+    )
     print(f"👥 Beneficiaries:")
     for beneficiary in beneficiaries_config:
-        print(f"   - {beneficiary['entity_name']} ({beneficiary['ownership_percentage']}%)")
+        print(
+            f"   - {beneficiary['entity_name']} ({beneficiary['ownership_percentage']}%)"
+        )
     print(f"📅 Issue Date: {bond_config['issue_date']}")
     print(f"🔄 Callable Status: {bond_config['callable_status']}")
-    
+
     print("\n🔗 Registering Bond on Binance...")
     binance_config = {
         "registration_id": binance_registration_id,
@@ -101,13 +112,13 @@ def create_225k_acquisition_bond():
         "trading_enabled": True,
         "custody_type": "exchange_custody",
         "regulatory_framework": "MiCA_COMPLIANT",
-        "asset_type": "ACQUISITION_BACKED_BOND"
+        "asset_type": "ACQUISITION_BACKED_BOND",
     }
-    
+
     print(f"📊 Trading Symbol: {binance_config['trading_symbol']}")
     print(f"💱 Trading Pair: {binance_config['trading_pair']}")
     print(f"💧 Initial Liquidity: ${binance_config['initial_liquidity']:,.2f} USD")
-    
+
     print("\n🛡️ Configuring Lloyd's Insurance Wrapping at 2x (450K USD)...")
     lloyd_config = {
         "policy_id": lloyd_policy_id,
@@ -137,43 +148,47 @@ def create_225k_acquisition_bond():
             "4. Lloyd's will acknowledge receipt within 24 hours",
             "5. Claims assessment completed within 5 business days",
             "6. Approved claims paid within 10 business days",
-            "7. Claims can be for full bond amount or partial amounts up to 200% (450K USD max)"
+            "7. Claims can be for full bond amount or partial amounts up to 200% (450K USD max)",
         ],
         "claim_triggers": [
             "Counterparty default or insolvency",
             "Failure to meet acquisition obligations",
             "Breach of bond covenants",
             "Force majeure events affecting bond performance",
-            "Beneficiary request for partial or full drawdown"
-        ]
+            "Beneficiary request for partial or full drawdown",
+        ],
     }
-    
+
     print(f"🏛️ Policy ID: {lloyd_policy_id}")
     print(f"💰 Coverage Amount: ${lloyd_config['coverage_amount']:,.2f} USD (2x wrap)")
     print(f"📊 Maximum Value: ${lloyd_config['max_value']:,.2f} USD")
     print(f"💳 Premium: ${lloyd_config['premium']:,.2f} USD")
     print(f"🏢 Lead Syndicate: {lloyd_config['lead_syndicate']}")
     print(f"👤 Lead Underwriter: {lloyd_config['lead_underwriter']}")
-    print(f"📧 Claims Contact: {lloyd_config['claims_contact_person']} ({lloyd_config['claims_contact_email']})")
+    print(
+        f"📧 Claims Contact: {lloyd_config['claims_contact_person']} ({lloyd_config['claims_contact_email']})"
+    )
     print(f"📞 Claims Phone: {lloyd_config['claims_contact_phone']}")
-    
+
     print("\n🏦 Calculating KCSA Vault Backing...")
-    backing_amount_eur = bond_config['face_value'] * 0.92  # 1 USD = 0.92 EUR (approximate)
-    
+    backing_amount_eur = (
+        bond_config["face_value"] * 0.92
+    )  # 1 USD = 0.92 EUR (approximate)
+
     vault_config = {
         "source_vault": "KCSA Sovereign Treasury Vault",
         "vault_capacity": "500B EUR",
-        "backing_amount_usd": bond_config['face_value'],
+        "backing_amount_usd": bond_config["face_value"],
         "backing_amount_eur": backing_amount_eur,
         "conversion_rate": 0.92,
         "backing_percentage": 100.0,
-        "vault_utilization": f"{(backing_amount_eur / 500000000000) * 100:.9f}%"
+        "vault_utilization": f"{(backing_amount_eur / 500000000000) * 100:.9f}%",
     }
-    
+
     print(f"💶 Backing Amount: €{backing_amount_eur:,.2f} EUR")
     print(f"📊 Conversion Rate: 1 USD = {vault_config['conversion_rate']} EUR")
     print(f"📈 Vault Utilization: {vault_config['vault_utilization']}")
-    
+
     print("\n✍️ Processing Multi-Signature Authorization...")
     authorization_config = {
         "required_signatures": 4,
@@ -184,39 +199,41 @@ def create_225k_acquisition_bond():
                 "name": "BW Maiden",
                 "role": "Governor",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
+                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
             },
             {
                 "name": "Kore Society Sovereign DAO Cooperative",
                 "role": "Sovereign Authority",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
+                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
             },
             {
                 "name": "General Benjii",
                 "role": "Primary Authority",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
+                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
             },
             {
                 "name": "Notary Public",
                 "role": "Legal Notarization",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
-            }
+                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            },
         ],
         "authorization_status": "FULLY_APPROVED",
-        "approval_method": "DIGITAL_SIGNATURE_QUANTUM_SECURED"
+        "approval_method": "DIGITAL_SIGNATURE_QUANTUM_SECURED",
     }
-    
+
     print(f"✅ Authorization Status: {authorization_config['authorization_status']}")
-    print(f"👥 Signers: {len(authorization_config['signers'])}/{authorization_config['total_signers']}")
-    for signer in authorization_config['signers']:
+    print(
+        f"👥 Signers: {len(authorization_config['signers'])}/{authorization_config['total_signers']}"
+    )
+    for signer in authorization_config["signers"]:
         print(f"   ✓ {signer['name']} ({signer['role']})")
-    
+
     print("\n📜 Generating Acquisition Bond Certificate...")
     certificate_hash = hashlib.sha256(bond_id.encode()).hexdigest()[:16].upper()
-    
+
     certificate_content = f"""
 ═══════════════════════════════════════════════════════════════════════════════
                     KORENET ACQUISITION SURETY BOND CERTIFICATE
@@ -398,14 +415,14 @@ For questions or support:
 - Phone: +27 11 123 4567
 - Portal: https://vault.korenet.cloud
 """
-    
+
     certificate_filename = f"korechain_koreconx_acquisition_bond_225k_certificate.txt"
-    with open(certificate_filename, 'w') as f:
+    with open(certificate_filename, "w") as f:
         f.write(certificate_content)
-    
+
     print(f"\n✅ Certificate saved: {certificate_filename}")
     print(f"🔐 Certificate Hash: {certificate_hash}")
-    
+
     production_record = {
         "operation_type": "ACQUISITION_BOND_CREATION",
         "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
@@ -423,55 +440,57 @@ For questions or support:
             "process": "Beneficiary requests counterparty to call bond",
             "settlement": "T+0",
             "call_premium": 0,
-            "call_protection": "NONE"
+            "call_protection": "NONE",
         },
         "insurance_claim_mechanism": {
             "type": "DIRECT_CLAIM_TO_LLOYDS",
-            "max_claim_amount": lloyd_config['max_value'],
-            "claims_contact": lloyd_config['claims_contact_email'],
-            "claims_phone": lloyd_config['claims_contact_phone'],
-            "process_timeline": "48hr notification, 5 day assessment, 10 day payment"
+            "max_claim_amount": lloyd_config["max_value"],
+            "claims_contact": lloyd_config["claims_contact_email"],
+            "claims_phone": lloyd_config["claims_contact_phone"],
+            "process_timeline": "48hr notification, 5 day assessment, 10 day payment",
         },
         "events": [
             {
                 "event_type": "BOND_CREATED",
                 "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
-                "details": f"225K USD acquisition bond created for KoreChain and KoreConX"
+                "details": f"225K USD acquisition bond created for KoreChain and KoreConX",
             },
             {
                 "event_type": "LLOYD_INSURANCE_ACTIVATED",
                 "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
-                "details": f"Lloyd's insurance policy {lloyd_policy_id} activated with 2x coverage (450K USD)"
+                "details": f"Lloyd's insurance policy {lloyd_policy_id} activated with 2x coverage (450K USD)",
             },
             {
                 "event_type": "BINANCE_REGISTERED",
                 "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
-                "details": f"Bond registered on Binance with symbol {binance_config['trading_symbol']}"
+                "details": f"Bond registered on Binance with symbol {binance_config['trading_symbol']}",
             },
             {
                 "event_type": "VAULT_BACKING_CONFIRMED",
                 "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
-                "details": f"KCSA vault backing confirmed: €{backing_amount_eur:,.2f} EUR"
+                "details": f"KCSA vault backing confirmed: €{backing_amount_eur:,.2f} EUR",
             },
             {
                 "event_type": "MULTI_SIGNATURE_APPROVED",
                 "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
-                "details": "All 4 required signatures obtained and verified"
+                "details": "All 4 required signatures obtained and verified",
             },
             {
                 "event_type": "CLIENT_PORTAL_ACCESS_GRANTED",
                 "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
-                "details": "Portal access granted to korechain@korenet.vip"
-            }
-        ]
+                "details": "Portal access granted to korechain@korenet.vip",
+            },
+        ],
     }
-    
-    production_filename = f"korechain_koreconx_acquisition_bond_225k_production_record.json"
-    with open(production_filename, 'w') as f:
+
+    production_filename = (
+        f"korechain_koreconx_acquisition_bond_225k_production_record.json"
+    )
+    with open(production_filename, "w") as f:
         json.dump(production_record, f, indent=2)
-    
+
     print(f"✅ Production record saved: {production_filename}")
-    
+
     print("\n" + "=" * 80)
     print("✅ 225K USD ACQUISITION BOND CREATION COMPLETED SUCCESSFULLY!")
     print("=" * 80)
@@ -489,13 +508,14 @@ For questions or support:
     print(f"\n🌐 Client Portal: https://vault.korenet.cloud")
     print(f"👤 Username: korechain@korenet.vip")
     print(f"🔑 Password: K0r3Ch@1n")
-    
+
     return {
         "bond_id": bond_id,
         "certificate_file": certificate_filename,
         "production_record_file": production_filename,
-        "certificate_hash": certificate_hash
+        "certificate_hash": certificate_hash,
     }
+
 
 if __name__ == "__main__":
     result = create_225k_acquisition_bond()
