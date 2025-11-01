@@ -30,8 +30,7 @@ def run_kubectl_command(command):
 
     """Execute kubectl command and return output"""
 
-    try:
-
+    # try:
         result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=300)
 
         return result.stdout.strip(), result.stderr.strip(), result.returncode
@@ -110,8 +109,7 @@ def generate_jwt_token_server_side(pod_name, jwt_secret, namespace="default"):
 
     
 
-    try:
-
+    # try:
         import jwt
 
         from datetime import datetime, timedelta
@@ -543,11 +541,7 @@ def main():
             # }
 
         # }
-
-    ]
-
-    
-
+    # ]
     results = []
 
     vault_ids = {}
@@ -596,8 +590,7 @@ def main():
 
             
 
-            try:
-
+            # try:
                 response_data = json.loads(stdout.split('\n')[0])
 
                 vault_id = response_data.get('vaultId') or response_data.get('id')
