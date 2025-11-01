@@ -897,7 +897,6 @@ def test_alternative_user_claims():
 def test_real_bitcoin_transfer_with_working_auth(working_token: str):
     pass
 
-#     """Test real Bitcoin transfer using working authentication"""
 
     print("\n₿ Testing Real Bitcoin Transfer with Working Auth")
 
