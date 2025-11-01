@@ -677,6 +677,7 @@ def generate_comprehensive_status_report(local_services, production_services, do
 
 
 if __name__ == "__main__":
+    pass
 
 #     print("🚀 Starting Comprehensive KoreNet Service Status Check...")
 
@@ -1265,6 +1266,7 @@ def generate_comprehensive_status_report(local_services, production_services, do
 
 
 if __name__ == "__main__":
+    pass
 
 #     print("🚀 Starting Comprehensive KoreNet Service Status Check...")
 
