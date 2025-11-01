@@ -93,31 +93,31 @@ class KoreNetRealTimeHub:
         print("🌐 KoreNet Real-Time Integration Hub Initialized")
 
         # self.integrations = {
-            "KoreNation": self.publish_korenation,
-            "KoreNow": self.publish_korenow,
-            "KorePulse": self.publish_korepulse,
-            "KoreAI": self.publish_koreai,
-            "KoreLedger": self.publish_koreledger,
-            "KoreVault": self.publish_korevault,
-            "KoreChain": self.publish_korechain,
-            "PayLockx": self.publish_paylockx,
-            "PayBlockX": self.publish_payblockx,
-            "KorePayX": self.publish_korepayx,
-            "KokrePay": self.publish_kokrepay,
-            "KoreConX": self.publish_koreconx,
-            "KoreDAO": self.publish_koredao,
-            "ISDO": self.publish_isdo,
-            "HyperledgerQuantum": self.publish_hyperledger_quantum,
-            "HyperledgerFabric": self.publish_hyperledger_fabric,
-            "gRPC": self.publish_grpc,
-            "ULL": self.publish_ull,
-            "Mainnets": self.publish_mainnets,
-            "SentinelOracleGovernance": self.publish_sentinel_oracle_governance,
-            "Compliance": self.publish_compliance,
-            "LICK": self.publish_lick,
-            "Gabruic": self.publish_gabruic,
-            "InspectorGadget": self.publish_inspector_gadget,
-        }
+        #             "KoreNation": self.publish_korenation,
+        #             "KoreNow": self.publish_korenow,
+        #             "KorePulse": self.publish_korepulse,
+        #             "KoreAI": self.publish_koreai,
+        #             "KoreLedger": self.publish_koreledger,
+        #             "KoreVault": self.publish_korevault,
+        #             "KoreChain": self.publish_korechain,
+        #             "PayLockx": self.publish_paylockx,
+        #             "PayBlockX": self.publish_payblockx,
+        #             "KorePayX": self.publish_korepayx,
+        #             "KokrePay": self.publish_kokrepay,
+        #             "KoreConX": self.publish_koreconx,
+        #             "KoreDAO": self.publish_koredao,
+        #             "ISDO": self.publish_isdo,
+        #             "HyperledgerQuantum": self.publish_hyperledger_quantum,
+        #             "HyperledgerFabric": self.publish_hyperledger_fabric,
+        #             "gRPC": self.publish_grpc,
+        #             "ULL": self.publish_ull,
+        #             "Mainnets": self.publish_mainnets,
+        #             "SentinelOracleGovernance": self.publish_sentinel_oracle_governance,
+        #             "Compliance": self.publish_compliance,
+        #             "LICK": self.publish_lick,
+        #             "Gabruic": self.publish_gabruic,
+        #             "InspectorGadget": self.publish_inspector_gadget,
+        #         }
 
         # Production integrations for all subsystems
         # self.sentinel = SentinelOracleGovernance()
@@ -127,7 +127,7 @@ class KoreNetRealTimeHub:
         # self.gabruic = GabruicModule()
         # self.inspector_gadget = InspectorGadgetUI()
         # self.mobile_hooks = MobileInterfaceHooks()
-        print("🌐 KoreNet Real-Time Integration Hub: All production integrations loaded")
+        #         print("🌐 KoreNet Real-Time Integration Hub: All production integrations loaded")
 
         # --- Cross-Integration, Swaps, and Health Logic ---
         # self.arimic_swaps = ARIMICSwaps()
