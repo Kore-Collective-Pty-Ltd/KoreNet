@@ -17,6 +17,8 @@ namespace KoreNet.API.Services
         Task<byte[]> GenerateKoreCollectiveCertificatePdfAsync(string bondId);
         Task<byte[]> GenerateLloydsWrapCertificatePdfAsync(string bondId);
         Task<byte[]> GenerateComprehensiveBondPackagePdfAsync(string bondId, string bondType);
+        Task<byte[]> GenerateBondOverviewPdfAsync(string bondId);
+        Task<byte[]> GenerateProductionRecordPdfAsync(string bondId);
     }
 
     public class PdfCertificateService : IPdfCertificateService
@@ -646,6 +648,76 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate comprehensive bond package PDF for {BondId}", bondId);
+                throw;
+            }
+        }
+
+        public async Task<byte[]> GenerateBondOverviewPdfAsync(string bondId)
+        {
+            try
+            {
+                var document = Document.Create(container =>
+                {
+                    container.Page(page =>
+                    {
+                        page.Size(PageSizes.A4);
+                        page.Margin(40);
+                        
+                        page.Header().Text("BOND OVERVIEW").FontSize(20).Bold().AlignCenter();
+                        
+                        page.Content().PaddingVertical(20).Column(col =>
+                        {
+                            col.Item().Text($"Bond ID: {bondId}").FontSize(12);
+                            col.Item().Text($"Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC").FontSize(10);
+                            col.Item().PaddingTop(20).Text("This document provides an overview of the bond details.").FontSize(10);
+                        });
+                        
+                        page.Footer().AlignCenter().Text("KoreNet Enterprise Bond Overview").FontSize(8);
+                    });
+                });
+
+                var pdfBytes = document.GeneratePdf();
+                await _auditTrail.LogAsync("bond_overview_pdf_generated", new { bondId });
+                return pdfBytes;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate bond overview PDF for {BondId}", bondId);
+                throw;
+            }
+        }
+
+        public async Task<byte[]> GenerateProductionRecordPdfAsync(string bondId)
+        {
+            try
+            {
+                var document = Document.Create(container =>
+                {
+                    container.Page(page =>
+                    {
+                        page.Size(PageSizes.A4);
+                        page.Margin(40);
+                        
+                        page.Header().Text("PRODUCTION RECORD").FontSize(20).Bold().AlignCenter();
+                        
+                        page.Content().PaddingVertical(20).Column(col =>
+                        {
+                            col.Item().Text($"Bond ID: {bondId}").FontSize(12);
+                            col.Item().Text($"Production Date: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC").FontSize(10);
+                            col.Item().PaddingTop(20).Text("This document records the production details of the bond.").FontSize(10);
+                        });
+                        
+                        page.Footer().AlignCenter().Text("KoreNet Enterprise Production Record").FontSize(8);
+                    });
+                });
+
+                var pdfBytes = document.GeneratePdf();
+                await _auditTrail.LogAsync("production_record_pdf_generated", new { bondId });
+                return pdfBytes;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate production record PDF for {BondId}", bondId);
                 throw;
             }
         }
