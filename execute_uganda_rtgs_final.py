@@ -440,7 +440,7 @@ if __name__ == "__main__":
 
 #         sys.exit(1)
 
-Execute 500K USD RTGS transfer to Uganda using existing KCSA vault
+# Execute 500K USD RTGS transfer to Uganda using existing KCSA vault
 
 Treating this as #NotOnMyF!@kingContinent (#NOMFC) vault transfer as requested by user
 

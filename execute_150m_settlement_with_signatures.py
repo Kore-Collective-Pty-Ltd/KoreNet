@@ -370,7 +370,7 @@ if __name__ == "__main__":
 
         # print("Check KoreNet API logs for detailed error information")
 
-Execute $150M USD FIToFI Customer Credit Transfer with Multi-Signature Validation
+# Execute $150M USD FIToFI Customer Credit Transfer with Multi-Signature Validation
 
 Real settlement between KORENETVXXX and CHASUS33XXX
 
