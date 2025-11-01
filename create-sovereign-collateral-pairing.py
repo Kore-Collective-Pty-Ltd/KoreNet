@@ -15,14 +15,14 @@ def get_auth_token():
     }
     
     try:
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         response = requests.post(f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False)
         if response.status_code == 200:
             result = response.json()
-            print(f"âœ… Authentication successful")
+            print(f"✅ Authentication successful")
             return result.get('token')
         else:
-            print(f"âŒ Authentication failed: {response.status_code}")
+            print(f"❌ Authentication failed: {response.status_code}")
             print(f"   Response: {response.text}")
             
             vip_login_data = {
@@ -31,20 +31,18 @@ def get_auth_token():
                 "loginType": "vip"
             }
             
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-        vip_response = requests.post(f"{BASE_URL}/api/onboarding/vip-login", json=vip_login_data, verify=False)
+            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            vip_response = requests.post(f"{BASE_URL}/api/onboarding/vip-login", json=vip_login_data, verify=False)
             if vip_response.status_code == 200:
                 vip_result = vip_response.json()
-                print(f"âœ… VIP Authentication successful")
+                print(f"✅ VIP Authentication successful")
                 return vip_result.get('token')
             else:
-                print(f"âŒ VIP Authentication also failed: {vip_response.status_code}")
+                print(f"❌ VIP Authentication also failed: {vip_response.status_code}")
                 return None
     except Exception as e:
-        print(f"âŒ Authentication error: {str(e)}")
+        print(f"❌ Authentication error: {str(e)}")
         return None
-
 def create_sovereign_collateral_vault(auth_token):
     """Create sovereign infinity global collateral vault with shared ownership"""
     headers = {"Authorization": f"Bearer {auth_token}", "Content-Type": "application/json"}

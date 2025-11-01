@@ -23,7 +23,7 @@ def generate_level_3_deep_ledger_trace(payment_data):
         "trace_level": 3,
         "trace_type": "DEEP_LEDGER_TRACE",
         "payment_reference": payment_data["payment_id"],
-        "uetr": payment_data["uetr"],
+        "uetr": payment_data['uetr'],
         "amount": payment_data["amount"],
         "vault_ledger_entries": [
             {
@@ -56,7 +56,7 @@ def generate_level_3_deep_ledger_trace(payment_data):
             "processing_node": "RTGS_HONG_KONG",
             "settlement_status": "COMPLETED",
             "settlement_timestamp": timestamp.isoformat(),
-            "settlement_hash": f"0x{hashlib.sha256(('SETTLEMENT_' + payment_data["uetr"]).encode()).hexdigest()}",
+            "settlement_hash": f"0x{hashlib.sha256(('SETTLEMENT_' + payment_data['uetr']).encode()).hexdigest()}",
             "regulatory_notification": "HKMA_SUBMITTED"
         },
         "blockchain_anchoring": {
@@ -80,7 +80,7 @@ def generate_level_4_deep_ledger_trace(payment_data):
         "trace_level": 4,
         "trace_type": "QUANTUM_DEEP_LEDGER_TRACE",
         "payment_reference": payment_data["payment_id"],
-        "uetr": payment_data["uetr"],
+        "uetr": payment_data['uetr'],
         "amount": payment_data["amount"],
         "quantum_ledger_state": {
             "quantum_state_id": f"QLS_{uuid.uuid4().hex[:16]}",
@@ -154,7 +154,7 @@ def generate_level_5_hummingbird_trace(payment_data):
         "trace_level": 5,
         "trace_type": "HUMMINGBIRD_QUANTUM_BEHAVIORAL_TRACE",
         "payment_reference": payment_data["payment_id"],
-        "uetr": payment_data["uetr"],
+        "uetr": payment_data['uetr'],
         "amount": payment_data["amount"],
         "quantum_behavioral_analysis": {
             "behavioral_pattern_id": f"HBP_{uuid.uuid4().hex[:16]}",
@@ -214,7 +214,7 @@ def generate_deep_downstream_trace(payment_data):
     downstream_trace = {
         "trace_type": "DEEP_DOWNSTREAM_SETTLEMENT_TRACE",
         "payment_reference": payment_data["payment_id"],
-        "uetr": payment_data["uetr"],
+        "uetr": payment_data['uetr'],
         "amount": payment_data["amount"],
         "settlement_path_analysis": [
             {
