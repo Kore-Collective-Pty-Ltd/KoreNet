@@ -29,7 +29,7 @@ logging.basicConfig(
         logging.FileHandler('emirates_multi_transfer_settlement.log'),
         logging.StreamHandler()
     # ]
-)
+# )
 logger = logging.getLogger(__name__)
 
 class EmiratesMultiTransferSettlement:
