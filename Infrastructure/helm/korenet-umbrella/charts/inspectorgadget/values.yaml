@@ -1,0 +1,100 @@
+enabled: true
+
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/inspectorgadget
+  pullPolicy: Always
+  tag: "7.7.7"
+
+imagePullSecrets:
+  - name: korenetsacr-secret
+
+serviceAccount:
+  create: false
+  name: "Korenet-deploy"
+
+service:
+  type: ClusterIP
+  ports:
+    http:
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+    grpc:
+      port: 50051
+      targetPort: 50051
+      protocol: TCP
+
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: gadget.korenet.cloud
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - gadget.korenet.cloud
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: CommonFabric__ServiceName
+    value: "InspectorGadget"
+  - name: CommonFabric__Version
+    value: "7.7.7"
+  - name: Azure__KeyVault__VaultUri
+    value: "https://koreconfigsa.vault.azure.net/"
+  - name: RabbitMQ__HostName
+    value: "rabbitmq.default.svc.cluster.local"
+  - name: RabbitMQ__Port
+    value: "5672"
+  - name: Redis__ConnectionString
+    value: "redis-master.default.svc.cluster.local:6379"
+  - name: PostgreSQL__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: postgresql-connection-string
+        optional: true
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
