@@ -1,6 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Services;
+using Common.Fabric.Auth;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 
 namespace KoreNet.API.Controllers
 {
@@ -11,13 +17,71 @@ namespace KoreNet.API.Controllers
     {
         private readonly ISentinelIntegrationService _sentinelService;
         private readonly ILogger<ChatController> _logger;
+        private readonly IUnifiedChatService _unifiedChatService;
+        private readonly IConfiguration _configuration;
+        private readonly JwtValidationOptions _jwtOptions;
 
         public ChatController(
             ISentinelIntegrationService sentinelService,
-            ILogger<ChatController> logger)
+            ILogger<ChatController> logger,
+            IUnifiedChatService unifiedChatService,
+            IConfiguration configuration,
+            IOptions<JwtValidationOptions> jwtOptions)
         {
             _sentinelService = sentinelService;
             _logger = logger;
+            _unifiedChatService = unifiedChatService;
+            _configuration = configuration;
+            _jwtOptions = jwtOptions.Value;
+        }
+
+        /// <summary>
+        /// </summary>
+        [HttpPost("token")]
+        public IActionResult GetChatToken([FromBody] ChatTokenRequest request)
+        {
+            try
+            {
+                var userId = User.Identity?.Name ?? "anonymous";
+                
+                _logger.LogInformation("Generating chat token for user {UserId}", userId);
+
+                var tokenHandler = new JwtSecurityTokenHandler();
+                var key = Encoding.UTF8.GetBytes(_jwtOptions.SecretKey);
+                
+                var tokenDescriptor = new SecurityTokenDescriptor
+                {
+                    Subject = new ClaimsIdentity(new[]
+                    {
+                        new Claim(ClaimTypes.Name, userId),
+                        new Claim("scope", "chat:send"),
+                        new Claim("scope", "chat:read"),
+                        new Claim("pageId", request.PageId ?? "unknown"),
+                        new Claim("vaultId", request.VaultId ?? "none")
+                    }),
+                    Expires = DateTime.UtcNow.AddHours(1),
+                    Issuer = _jwtOptions.Issuer,
+                    Audience = _jwtOptions.Audience,
+                    SigningCredentials = new SigningCredentials(
+                        new SymmetricSecurityKey(key),
+                        SecurityAlgorithms.HmacSha256Signature)
+                };
+
+                var token = tokenHandler.CreateToken(tokenDescriptor);
+                var tokenString = tokenHandler.WriteToken(token);
+
+                return Ok(new
+                {
+                    token = tokenString,
+                    expiresAt = tokenDescriptor.Expires,
+                    userId = userId
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error generating chat token");
+                return StatusCode(500, new { error = "Failed to generate chat token" });
+            }
         }
 
         [HttpPost("send")]
@@ -224,5 +288,11 @@ namespace KoreNet.API.Controllers
         public DateTime CreatedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
         public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class ChatTokenRequest
+    {
+        public string? PageId { get; set; }
+        public string? VaultId { get; set; }
     }
 }
