@@ -81,49 +81,49 @@ def generate_proper_jwt_token():
     """Generate a proper JWT token using the correct secret key and SHA256 hashing"""
 
     # try:
-        key_bytes = JWT_SECRET_KEY.encode('utf-8')
+    key_bytes = JWT_SECRET_KEY.encode('utf-8')
 
-        sha256_hash = hashlib.sha256(key_bytes).digest()
+    sha256_hash = hashlib.sha256(key_bytes).digest()
 
-        
+    
 
-        issuer = "korenet.cloud"
+    issuer = "korenet.cloud"
 
-        audience = "api.korenet.cloud"
+    audience = "api.korenet.cloud"
 
-        
+    
 
-        payload = {
+    payload = {
 
-            # "sub": "settlement.executor@korenet.vip",
+        # "sub": "settlement.executor@korenet.vip",
 
-            "iss": issuer,
+        "iss": issuer,
 
-            "aud": audience,
+        "aud": audience,
 
-            "exp": int(time.time()) + 3600,  # 1 hour expiration
+        "exp": int(time.time()) + 3600,  # 1 hour expiration
 
-            "iat": int(time.time()),
+        "iat": int(time.time()),
 
-            # "name": "settlement.executor@korenet.vip",
+        # "name": "settlement.executor@korenet.vip",
 
-            # "role": "settlement_admin",
+        # "role": "settlement_admin",
 
-            "vault_access": ["kcsa", "settlement", "swift"],
+        "vault_access": ["kcsa", "settlement", "swift"],
 
-            "permissions": ["transfer:execute", "settlement:process", "swift:send", "multisig:validate"]
+        "permissions": ["transfer:execute", "settlement:process", "swift:send", "multisig:validate"]
 
-        # }
+    # }
 
-        
+    
 
-        token = jwt.encode(payload, sha256_hash, algorithm="HS256")
+    token = jwt.encode(payload, sha256_hash, algorithm="HS256")
 
-        print(f"Generated JWT token using SHA256 hashed secret key")
+    print(f"Generated JWT token using SHA256 hashed secret key")
 
-        return token
+    return token
 
-        
+    
 
     except Exception as e:
 
@@ -138,25 +138,25 @@ def test_api_connectivity():
     """Test API connectivity and authentication"""
 
     # try:
-        print("Testing API connectivity...")
+    print("Testing API connectivity...")
 
-        response = requests.get(f"{KORENET_API_BASE}/api/test-auth", timeout=10)
+    response = requests.get(f"{KORENET_API_BASE}/api/test-auth", timeout=10)
 
-        print(f"Test endpoint response: {response.status_code}")
+    print(f"Test endpoint response: {response.status_code}")
 
-        if response.status_code == 200:
+    if response.status_code == 200:
 
-            result = response.json()
+        result = response.json()
 
-            print(f"API Response: {result}")
+        print(f"API Response: {result}")
 
-            print(f"JWT Config - Issuer: {result.get('jwtConfig', {}).get('issuer')}")
+        print(f"JWT Config - Issuer: {result.get('jwtConfig', {}).get('issuer')}")
 
-            print(f"JWT Config - Audience: {result.get('jwtConfig', {}).get('audience')}")
+        print(f"JWT Config - Audience: {result.get('jwtConfig', {}).get('audience')}")
 
-            return True
+        return True
 
-        return False
+    return False
 
     except Exception as e:
 
@@ -249,85 +249,85 @@ def execute_settlement():
     
 
     # try:
-        print("Sending settlement request with multi-signature validation...")
+    print("Sending settlement request with multi-signature validation...")
 
-        print(f"Endpoint: {SETTLEMENT_ENDPOINT}")
+    print(f"Endpoint: {SETTLEMENT_ENDPOINT}")
 
-        print(f"Vault ID: {settlement_request['vaultId']}")
+    print(f"Vault ID: {settlement_request['vaultId']}")
 
-        print(f"Signers: {settlement_request['signers']}")
+    print(f"Signers: {settlement_request['signers']}")
+
+    
+
+    response = requests.post(
+
+        SETTLEMENT_ENDPOINT,
+
+        json=settlement_request,
+
+        headers=headers,
+
+        timeout=120  # Extended timeout for high-value settlement
+
+    )
+
+    
+
+    print(f"Response Status: {response.status_code}")
+
+    print(f"Response Headers: {dict(response.headers)}")
+
+    
+
+    if response.status_code == 200:
+
+        result = response.json()
+
+        print("✅ SETTLEMENT INITIATED SUCCESSFULLY")
+
+        print(f"Transfer ID: {result.get('transferId', 'N/A')}")
+
+        print(f"Settlement Status: {result.get('success', 'N/A')}")
+
+        print(f"Blockchain TX ID: {result.get('blockchainTxId', 'N/A')}")
+
+        print(f"External Address: {result.get('externalAddress', 'N/A')}")
+
+        print(f"Message: {result.get('message', 'N/A')}")
+
+        return result
+
+    elif response.status_code == 400:
+
+        print("❌ BAD REQUEST")
+
+        print(f"Response: {response.text}")
+
+        error_data = response.json() if response.headers.get('content-type', '').startswith('application/json') else {}
+
+        if "signatures" in response.text.lower():
+
+            print("Multi-signature validation failed - checking signature requirements...")
+
+        return None
+
+    elif response.status_code == 401:
+
+        print("❌ AUTHENTICATION FAILED")
+
+        print(f"Response: {response.text}")
+
+        return None
+
+    else:
+
+        print(f"❌ SETTLEMENT FAILED - HTTP {response.status_code}")
+
+        print(f"Response: {response.text}")
+
+        return None
 
         
-
-        response = requests.post(
-
-            SETTLEMENT_ENDPOINT,
-
-            json=settlement_request,
-
-            headers=headers,
-
-            timeout=120  # Extended timeout for high-value settlement
-
-        )
-
-        
-
-        print(f"Response Status: {response.status_code}")
-
-        print(f"Response Headers: {dict(response.headers)}")
-
-        
-
-        if response.status_code == 200:
-
-            result = response.json()
-
-            print("✅ SETTLEMENT INITIATED SUCCESSFULLY")
-
-            print(f"Transfer ID: {result.get('transferId', 'N/A')}")
-
-            print(f"Settlement Status: {result.get('success', 'N/A')}")
-
-            print(f"Blockchain TX ID: {result.get('blockchainTxId', 'N/A')}")
-
-            print(f"External Address: {result.get('externalAddress', 'N/A')}")
-
-            print(f"Message: {result.get('message', 'N/A')}")
-
-            return result
-
-        elif response.status_code == 400:
-
-            print("❌ BAD REQUEST")
-
-            print(f"Response: {response.text}")
-
-            error_data = response.json() if response.headers.get('content-type', '').startswith('application/json') else {}
-
-            if "signatures" in response.text.lower():
-
-                print("Multi-signature validation failed - checking signature requirements...")
-
-            return None
-
-        elif response.status_code == 401:
-
-            print("❌ AUTHENTICATION FAILED")
-
-            print(f"Response: {response.text}")
-
-            return None
-
-        else:
-
-            print(f"❌ SETTLEMENT FAILED - HTTP {response.status_code}")
-
-            print(f"Response: {response.text}")
-
-            return None
-
-            
 
     except requests.exceptions.RequestException as e:
 
@@ -452,49 +452,49 @@ def generate_proper_jwt_token():
     """Generate a proper JWT token using the correct secret key and SHA256 hashing"""
 
     # try:
-        key_bytes = JWT_SECRET_KEY.encode('utf-8') if JWT_SECRET_KEY else b""
+    key_bytes = JWT_SECRET_KEY.encode('utf-8') if JWT_SECRET_KEY else b""
 
-        sha256_hash = hashlib.sha256(key_bytes).digest() if key_bytes else hashlib.sha256(b"").digest()
+    sha256_hash = hashlib.sha256(key_bytes).digest() if key_bytes else hashlib.sha256(b"").digest()
 
-        
+    
 
-        issuer = "korenet.cloud"
+    issuer = "korenet.cloud"
 
-        audience = "api.korenet.cloud"
+    audience = "api.korenet.cloud"
 
-        
+    
 
-        payload = {
+    payload = {
 
-            # "sub": "settlement.executor@korenet.vip",
+        # "sub": "settlement.executor@korenet.vip",
 
-            "iss": issuer,
+        "iss": issuer,
 
-            "aud": audience,
+        "aud": audience,
 
-            "exp": int(time.time()) + 3600,  # 1 hour expiration
+        "exp": int(time.time()) + 3600,  # 1 hour expiration
 
-            "iat": int(time.time()),
+        "iat": int(time.time()),
 
-            # "name": "settlement.executor@korenet.vip",
+        # "name": "settlement.executor@korenet.vip",
 
-            # "role": "settlement_admin",
+        # "role": "settlement_admin",
 
-            "vault_access": ["kcsa", "settlement", "swift"],
+        "vault_access": ["kcsa", "settlement", "swift"],
 
-            "permissions": ["transfer:execute", "settlement:process", "swift:send", "multisig:validate"]
+        "permissions": ["transfer:execute", "settlement:process", "swift:send", "multisig:validate"]
 
-        # }
+    # }
 
-        
+    
 
-        token = jwt.encode(payload, sha256_hash, algorithm="HS256")
+    token = jwt.encode(payload, sha256_hash, algorithm="HS256")
 
-        print(f"Generated JWT token using SHA256 hashed secret key")
+    print(f"Generated JWT token using SHA256 hashed secret key")
 
-        return token
+    return token
 
-        
+    
 
     except Exception as e:
 
@@ -509,25 +509,25 @@ def test_api_connectivity():
     """Test API connectivity and authentication"""
 
     # try:
-        print("Testing API connectivity...")
+    print("Testing API connectivity...")
 
-        response = requests.get(f"{KORENET_API_BASE}/test-auth", timeout=10)
+    response = requests.get(f"{KORENET_API_BASE}/test-auth", timeout=10)
 
-        print(f"Test endpoint response: {response.status_code}")
+    print(f"Test endpoint response: {response.status_code}")
 
-        if response.status_code == 200:
+    if response.status_code == 200:
 
-            result = response.json()
+        result = response.json()
 
-            print(f"API Response: {result}")
+        print(f"API Response: {result}")
 
-            print(f"JWT Config - Issuer: {result.get('jwtConfig', {}).get('issuer')}")
+        print(f"JWT Config - Issuer: {result.get('jwtConfig', {}).get('issuer')}")
 
-            print(f"JWT Config - Audience: {result.get('jwtConfig', {}).get('audience')}")
+        print(f"JWT Config - Audience: {result.get('jwtConfig', {}).get('audience')}")
 
-            return True
+        return True
 
-        return False
+    return False
 
     except Exception as e:
 
@@ -620,85 +620,85 @@ def execute_settlement():
     
 
     # try:
-        print("Sending settlement request with multi-signature validation...")
+    print("Sending settlement request with multi-signature validation...")
 
-        print(f"Endpoint: {SETTLEMENT_ENDPOINT}")
+    print(f"Endpoint: {SETTLEMENT_ENDPOINT}")
 
-        print(f"Vault ID: {settlement_request['vaultId']}")
+    print(f"Vault ID: {settlement_request['vaultId']}")
 
-        print(f"Signers: {settlement_request['signers']}")
+    print(f"Signers: {settlement_request['signers']}")
+
+    
+
+    response = requests.post(
+
+        SETTLEMENT_ENDPOINT,
+
+        json=settlement_request,
+
+        headers=headers,
+
+        timeout=120  # Extended timeout for high-value settlement
+
+    )
+
+    
+
+    print(f"Response Status: {response.status_code}")
+
+    print(f"Response Headers: {dict(response.headers)}")
+
+    
+
+    if response.status_code == 200:
+
+        result = response.json()
+
+        print("✅ SETTLEMENT INITIATED SUCCESSFULLY")
+
+        print(f"Transfer ID: {result.get('transferId', 'N/A')}")
+
+        print(f"Settlement Status: {result.get('success', 'N/A')}")
+
+        print(f"Blockchain TX ID: {result.get('blockchainTxId', 'N/A')}")
+
+        print(f"External Address: {result.get('externalAddress', 'N/A')}")
+
+        print(f"Message: {result.get('message', 'N/A')}")
+
+        return result
+
+    elif response.status_code == 400:
+
+        print("❌ BAD REQUEST")
+
+        print(f"Response: {response.text}")
+
+        error_data = response.json() if response.headers.get('content-type', '').startswith('application/json') else {}
+
+        if "signatures" in response.text.lower():
+
+            print("Multi-signature validation failed - checking signature requirements...")
+
+        return None
+
+    elif response.status_code == 401:
+
+        print("❌ AUTHENTICATION FAILED")
+
+        print(f"Response: {response.text}")
+
+        return None
+
+    else:
+
+        print(f"❌ SETTLEMENT FAILED - HTTP {response.status_code}")
+
+        print(f"Response: {response.text}")
+
+        return None
 
         
-
-        response = requests.post(
-
-            SETTLEMENT_ENDPOINT,
-
-            json=settlement_request,
-
-            headers=headers,
-
-            timeout=120  # Extended timeout for high-value settlement
-
-        )
-
-        
-
-        print(f"Response Status: {response.status_code}")
-
-        print(f"Response Headers: {dict(response.headers)}")
-
-        
-
-        if response.status_code == 200:
-
-            result = response.json()
-
-            print("✅ SETTLEMENT INITIATED SUCCESSFULLY")
-
-            print(f"Transfer ID: {result.get('transferId', 'N/A')}")
-
-            print(f"Settlement Status: {result.get('success', 'N/A')}")
-
-            print(f"Blockchain TX ID: {result.get('blockchainTxId', 'N/A')}")
-
-            print(f"External Address: {result.get('externalAddress', 'N/A')}")
-
-            print(f"Message: {result.get('message', 'N/A')}")
-
-            return result
-
-        elif response.status_code == 400:
-
-            print("❌ BAD REQUEST")
-
-            print(f"Response: {response.text}")
-
-            error_data = response.json() if response.headers.get('content-type', '').startswith('application/json') else {}
-
-            if "signatures" in response.text.lower():
-
-                print("Multi-signature validation failed - checking signature requirements...")
-
-            return None
-
-        elif response.status_code == 401:
-
-            print("❌ AUTHENTICATION FAILED")
-
-            print(f"Response: {response.text}")
-
-            return None
-
-        else:
-
-            print(f"❌ SETTLEMENT FAILED - HTTP {response.status_code}")
-
-            print(f"Response: {response.text}")
-
-            return None
-
-            
 
     except requests.exceptions.RequestException as e:
 
