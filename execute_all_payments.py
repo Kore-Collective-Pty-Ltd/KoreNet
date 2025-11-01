@@ -317,7 +317,7 @@ class MasterPaymentExecutor:
 
 # Successful Executions: {len(successful_payments)}
 
-Failed Executions: {len(failed_payments)}
+# Failed Executions: {len(failed_payments)}
 
 
 
@@ -841,7 +841,7 @@ Total Payment Scripts: {len(self.execution_results)}
 
 Successful Executions: {len(successful_payments)}
 
-Failed Executions: {len(failed_payments)}
+# Failed Executions: {len(failed_payments)}
 
 
 

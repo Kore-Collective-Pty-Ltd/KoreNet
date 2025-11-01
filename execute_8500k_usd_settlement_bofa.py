@@ -75,7 +75,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
     # "country": "US"
 
-}
+# }
 
 
 
@@ -95,7 +95,7 @@ CREDITOR_INFO = {
 
     # "accountId": "138135116634"
 
-}
+# }
 
 
 
@@ -421,7 +421,7 @@ SETTLEMENT_DATA = {
 
     # "chargeBearer": "OUR"
 
-}
+# }
 
 
 
@@ -433,7 +433,7 @@ DEBTOR_INFO = {
 
     # "country": "US"
 
-}
+# }
 
 
 
@@ -453,7 +453,7 @@ CREDITOR_INFO = {
 
     # "accountId": "138135116634"
 
-}
+# }
 
 
 
