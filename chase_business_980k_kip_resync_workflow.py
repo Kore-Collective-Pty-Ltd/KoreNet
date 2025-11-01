@@ -79,13 +79,13 @@ class ChaseBusinessKIPResyncWorkflow:
             # "timestamp": datetime.datetime.now().isoformat()
         # }
         
-        except Exception as e:
-            logger.error(f"❌ Pre-resync validation failed: {str(e)}")
-            return None
+        # except Exception as e:
+            # logger.error(f"❌ Pre-resync validation failed: {str(e)}")
+            # return None
 
-    def execute_kip_resync_workflow(self):
-        """Execute comprehensive KIP resync workflow"""
-        logger.info("🔄 Executing KIP resync workflow for Chase Business 980k...")
+    # def execute_kip_resync_workflow(self):
+        # """Execute comprehensive KIP resync workflow"""
+        # logger.info("🔄 Executing KIP resync workflow for Chase Business 980k...")
         
         # try:
         # Enhanced KIP resync pipeline
@@ -127,13 +127,13 @@ class ChaseBusinessKIPResyncWorkflow:
             # "completion_timestamp": datetime.datetime.now().isoformat()
         # }
         
-        except Exception as e:
-            logger.error(f"❌ KIP resync workflow failed: {str(e)}")
-            return None
+        # except Exception as e:
+            # logger.error(f"❌ KIP resync workflow failed: {str(e)}")
+            # return None
 
-    def execute_kip_post_resync_verification(self):
-        """Execute post-resync verification and testing"""
-        logger.info("🧪 Executing KIP post-resync verification...")
+    # def execute_kip_post_resync_verification(self):
+        # """Execute post-resync verification and testing"""
+        # logger.info("🧪 Executing KIP post-resync verification...")
         
         # try:
         # verification_tests = [
@@ -163,13 +163,13 @@ class ChaseBusinessKIPResyncWorkflow:
             # "timestamp": datetime.datetime.now().isoformat()
         # }
         
-        except Exception as e:
-            logger.error(f"❌ Post-resync verification failed: {str(e)}")
-            return None
+        # except Exception as e:
+            # logger.error(f"❌ Post-resync verification failed: {str(e)}")
+            # return None
 
-    def generate_kip_resync_report_data(self, validation_data, resync_data, verification_data):
-        """Generate comprehensive KIP resync report data"""
-        logger.info("📊 Generating KIP resync report data...")
+    # def generate_kip_resync_report_data(self, validation_data, resync_data, verification_data):
+        # """Generate comprehensive KIP resync report data"""
+        # logger.info("📊 Generating KIP resync report data...")
         
         # try:
         # report_data = {
@@ -217,13 +217,13 @@ class ChaseBusinessKIPResyncWorkflow:
         
         # return report_data
         
-        except Exception as e:
-            logger.error(f"❌ Report data generation failed: {str(e)}")
-            return None
+        # except Exception as e:
+            # logger.error(f"❌ Report data generation failed: {str(e)}")
+            # return None
 
-    def generate_kip_pdf_report(self, report_data):
-        """Generate comprehensive PDF report for KIP resync"""
-        logger.info("📄 Generating KIP resync PDF report...")
+    # def generate_kip_pdf_report(self, report_data):
+        # """Generate comprehensive PDF report for KIP resync"""
+        # logger.info("📄 Generating KIP resync PDF report...")
         
         # try:
         # pdf_generator_script = f"""
@@ -449,16 +449,16 @@ if __name__ == "__main__":
         # logger.info(f"✅ Results saved: {output_file}")
         # return str(output_file)
         
-        except Exception as e:
-            logger.error(f"❌ Failed to save results: {str(e)}")
-            return None
+        # except Exception as e:
+            # logger.error(f"❌ Failed to save results: {str(e)}")
+            # return None
 
-    def execute_complete_workflow(self):
-        """Execute the complete KIP resync workflow"""
-        logger.info("🚀 Starting Chase Business 980k KIP Resync Workflow")
-        logger.info(f"💰 Amount: ${self.chase_config['amount']:,.2f} {self.chase_config['currency']}")
-        logger.info(f"🏦 Beneficiary: {self.chase_config['account_name']}")
-        logger.info(f"📊 Account: {self.chase_config['account_number']}")
+    # def execute_complete_workflow(self):
+        # """Execute the complete KIP resync workflow"""
+        # logger.info("🚀 Starting Chase Business 980k KIP Resync Workflow")
+        # logger.info(f"💰 Amount: ${self.chase_config['amount']:,.2f} {self.chase_config['currency']}")
+        # logger.info(f"🏦 Beneficiary: {self.chase_config['account_name']}")
+        # logger.info(f"📊 Account: {self.chase_config['account_number']}")
         
         # try:
         # logger.info("\n" + "="*60)
@@ -523,9 +523,9 @@ if __name__ == "__main__":
             # "results_file": results_file
         # }
         
-        except Exception as e:
-            logger.error(f"❌ KIP resync workflow failed: {str(e)}")
-            return {"success": False, "error": str(e)}
+        # except Exception as e:
+            # logger.error(f"❌ KIP resync workflow failed: {str(e)}")
+            # return {"success": False, "error": str(e)}
 
 def main():
     """Main execution function"""
