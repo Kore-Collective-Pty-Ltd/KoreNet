@@ -69,6 +69,9 @@ namespace Common.Fabric
             services.AddScoped<INvidiaAIFoundryService, NvidiaAIFoundryService>();
             
             services.AddScoped<IOmniversalIntegrationService, OmniversalIntegrationService>();
+            
+            services.AddScoped<IPaystackService, PaystackService>();
+            services.AddHttpClient("Paystack");
 
             // services.AddScoped<LickAuthenticationService>();
 

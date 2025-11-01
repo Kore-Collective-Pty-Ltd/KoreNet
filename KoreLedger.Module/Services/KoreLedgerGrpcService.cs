@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace KoreLedger.Module.Services;
 
-public class KoreLedgerGrpcService : KoreLedgerService.KoreLedgerServiceBase
+public class KoreLedgerGrpcService : global::KoreLedger.Module.KoreLedgerService.KoreLedgerServiceBase
 {
     private readonly IKoreLedgerService _service;
 
