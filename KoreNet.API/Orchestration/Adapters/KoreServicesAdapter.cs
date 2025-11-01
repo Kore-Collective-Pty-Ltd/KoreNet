@@ -14,6 +14,16 @@ namespace KoreNet.API.Orchestration.Adapters
         Task<ServiceResponse> KorePulseAsync(KorePulseRequest request);
         Task<ServiceResponse> KoreHQAsync(KoreHQRequest request);
         Task<ServiceResponse> QuestAsync(QuestRequest request);
+        Task<ServiceResponse> ITTAsync(ITTRequest request);
+        Task<ServiceResponse> KIPAsync(KIPRequest request);
+        Task<ServiceResponse> SaharaAsync(SaharaRequest request);
+        Task<ServiceResponse> RRRAsync(RRRRequest request);
+        Task<ServiceResponse> SymbolicAsync(SymbolicRequest request);
+        Task<ServiceResponse> PassportAsync(PassportRequest request);
+        Task<ServiceResponse> SatelliteAsync(SatelliteRequest request);
+        Task<ServiceResponse> KoreNationAsync(KoreNationRequest request);
+        Task<ServiceResponse> KoreSocietyAsync(KoreSocietyRequest request);
+        Task<ServiceResponse> KoreChainAsync(KoreChainRequest request);
     }
     
     public class KoreServicesAdapter : IKoreServicesAdapter
@@ -80,6 +90,66 @@ namespace KoreNet.API.Orchestration.Adapters
             _logger.LogInformation("Processing Quest request");
             return new ServiceResponse { Success = true, Service = "Quest" };
         }
+        
+        public async Task<ServiceResponse> ITTAsync(ITTRequest request)
+        {
+            _logger.LogInformation("Processing ITT request");
+            return new ServiceResponse { Success = true, Service = "ITT" };
+        }
+        
+        public async Task<ServiceResponse> KIPAsync(KIPRequest request)
+        {
+            _logger.LogInformation("Processing KIP request");
+            return new ServiceResponse { Success = true, Service = "KIP" };
+        }
+        
+        public async Task<ServiceResponse> SaharaAsync(SaharaRequest request)
+        {
+            _logger.LogInformation("Processing Sahara request");
+            return new ServiceResponse { Success = true, Service = "Sahara" };
+        }
+        
+        public async Task<ServiceResponse> RRRAsync(RRRRequest request)
+        {
+            _logger.LogInformation("Processing RRR request");
+            return new ServiceResponse { Success = true, Service = "RRR" };
+        }
+        
+        public async Task<ServiceResponse> SymbolicAsync(SymbolicRequest request)
+        {
+            _logger.LogInformation("Processing Symbolic request");
+            return new ServiceResponse { Success = true, Service = "Symbolic" };
+        }
+        
+        public async Task<ServiceResponse> PassportAsync(PassportRequest request)
+        {
+            _logger.LogInformation("Processing Passport request");
+            return new ServiceResponse { Success = true, Service = "Passport" };
+        }
+        
+        public async Task<ServiceResponse> SatelliteAsync(SatelliteRequest request)
+        {
+            _logger.LogInformation("Processing Satellite request");
+            return new ServiceResponse { Success = true, Service = "Satellite" };
+        }
+        
+        public async Task<ServiceResponse> KoreNationAsync(KoreNationRequest request)
+        {
+            _logger.LogInformation("Processing KoreNation request: {Operation}", request.Operation);
+            return new ServiceResponse { Success = true, Service = "KoreNation", Result = new { Operation = request.Operation } };
+        }
+        
+        public async Task<ServiceResponse> KoreSocietyAsync(KoreSocietyRequest request)
+        {
+            _logger.LogInformation("Processing KoreSociety request: {Action}", request.Action);
+            return new ServiceResponse { Success = true, Service = "KoreSociety", Result = new { Action = request.Action } };
+        }
+        
+        public async Task<ServiceResponse> KoreChainAsync(KoreChainRequest request)
+        {
+            _logger.LogInformation("Processing KoreChain request: {Operation}", request.Operation);
+            return new ServiceResponse { Success = true, Service = "KoreChain", Result = new { Operation = request.Operation } };
+        }
     }
     
     public class RouterRequest { public string Route { get; set; } }
@@ -91,6 +161,16 @@ namespace KoreNet.API.Orchestration.Adapters
     public class KorePulseRequest { public string Metric { get; set; } }
     public class KoreHQRequest { public string Command { get; set; } }
     public class QuestRequest { public string Query { get; set; } }
+    public class ITTRequest { public string Transfer { get; set; } }
+    public class KIPRequest { public string Process { get; set; } }
+    public class SaharaRequest { public string Route { get; set; } }
+    public class RRRRequest { public string Execute { get; set; } }
+    public class SymbolicRequest { public string Process { get; set; } }
+    public class PassportRequest { public string Verify { get; set; } }
+    public class SatelliteRequest { public string Sync { get; set; } }
+    public class KoreNationRequest { public string Operation { get; set; } }
+    public class KoreSocietyRequest { public string Action { get; set; } }
+    public class KoreChainRequest { public string Operation { get; set; } }
     
     public class ServiceResponse
     {
