@@ -13,6 +13,9 @@ using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Services;
 using Microsoft.EntityFrameworkCore;
+job
+using KoreCardGateway.Module.Services;
+using KoreCardGateway.Module.Models;
 
 namespace Fabric.Data.Services
 {
@@ -23,18 +26,21 @@ namespace Fabric.Data.Services
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<CardOperationsGrpcService> _logger;
         private readonly IKoreIdService _koreIdService;
+        private readonly ICardGatewayCoordinator _cardGateway;
 
         public CardOperationsGrpcService(
             FabricDbContext dbContext,
             IEncryptionService encryption,
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
+            ICardGatewayCoordinator cardGateway,
             ILogger<CardOperationsGrpcService> logger = null)
         {
             _dbContext = dbContext;
             _encryption = encryption;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
+            _cardGateway = cardGateway;
             _logger = logger;
         }
 
@@ -52,11 +58,41 @@ namespace Fabric.Data.Services
             return cardNumber.Length >= 4 ? cardNumber.Substring(cardNumber.Length - 4) : cardNumber;
         }
 
+        private string DetermineCardNetwork(string cardNumber)
+        {
+            if (string.IsNullOrEmpty(cardNumber) || cardNumber.Length < 2)
+                return "Unknown";
+
+            var firstDigit = cardNumber[0];
+            var firstTwo = cardNumber.Length >= 2 ? cardNumber.Substring(0, 2) : cardNumber;
+            var firstFour = cardNumber.Length >= 4 ? cardNumber.Substring(0, 4) : cardNumber;
+
+            if (firstDigit == '4')
+                return "Visa";
+
+            if (firstTwo == "34" || firstTwo == "37")
+                return "Amex";
+
+            if (firstTwo == "60" || firstTwo == "65" || firstFour.StartsWith("6011") || firstFour.StartsWith("644") || firstFour.StartsWith("65"))
+                return "Discover";
+
+            if (firstTwo == "62" || firstTwo == "81")
+                return "UnionPay";
+
+            if (firstTwo == "51" || firstTwo == "52" || firstTwo == "53" || firstTwo == "54" || firstTwo == "55")
+                return "MasterCard";
+
+            if (int.TryParse(firstFour, out var firstFourInt) && firstFourInt >= 2221 && firstFourInt <= 2720)
+                return "MasterCard";
+
+            return "Unknown";
+        }
+
         public override async Task<PairCardWithVaultResponse> PairCardWithVault(PairCardWithVaultRequest request, ServerCallContext context)
         {
             try
             {
-                _logger?.LogInformation("PairCardWithVault: Card ****{CardLast4} with Vault {VaultId}", 
+                _logger?.LogInformation("PairCardWithVault: Card ****{CardLast4} with Vault {VaultId}",
                     GetCardLast4(request.CardNumber), request.VaultId);
 
                 var cardNumberHash = HashCardNumber(request.CardNumber);
@@ -145,7 +181,7 @@ namespace Fabric.Data.Services
         {
             try
             {
-                _logger?.LogInformation("DissolveCardVaultLink: Card ****{CardLast4} from Vault {VaultId}", 
+                _logger?.LogInformation("DissolveCardVaultLink: Card ****{CardLast4} from Vault {VaultId}",
                     GetCardLast4(request.CardNumber), request.VaultId);
 
                 var cardNumberHash = HashCardNumber(request.CardNumber);
@@ -206,7 +242,7 @@ namespace Fabric.Data.Services
         {
             try
             {
-                _logger?.LogInformation("DissolveBankAccountPairing: Vault {VaultId} from Account {AccountNumber}", 
+                _logger?.LogInformation("DissolveBankAccountPairing: Vault {VaultId} from Account {AccountNumber}",
                     request.VaultId, request.AccountNumber);
 
 
@@ -239,7 +275,7 @@ namespace Fabric.Data.Services
         {
             try
             {
-                _logger?.LogInformation("LoadCardWithSettlement: Card ****{CardLast4} with {Amount} {Currency}", 
+                _logger?.LogInformation("LoadCardWithSettlement: Card ****{CardLast4} with {Amount} {Currency}",
                     GetCardLast4(request.CardNumber), request.Amount, request.Currency);
 
                 var cardNumberHash = HashCardNumber(request.CardNumber);
@@ -278,13 +314,95 @@ namespace Fabric.Data.Services
                 if (cardRecord != null)
                 {
                     transaction.CardId = cardRecord.Id;
-                    
-                    if (!request.DryRun && request.SettlementImmediate)
+                }
+
+                string networkTransactionId = null;
+                string networkAuthCode = null;
+                string networkStatus = null;
+
+                if (!request.DryRun && request.SettlementImmediate && _cardGateway != null)
+                {
+                    try
+                    {
+                        var cardNetwork = DetermineCardNetwork(request.CardNumber);
+
+                        _logger?.LogInformation("Initiating card network push funds transaction via {Network} for {Amount} {Currency}",
+                            cardNetwork, request.Amount, request.Currency);
+
+                        var cardNetworkRequest = new KoreCardGateway.Module.Models.CardNetworkRequest
+                        {
+                            TransactionId = transactionId,
+                            CardNumber = request.CardNumber,
+                            Amount = (decimal)request.Amount,
+                            Currency = request.Currency,
+                            Type = KoreCardGateway.Module.Models.TransactionType.Authorization,
+                            MerchantId = "KORENET001",
+                            MerchantName = "KoreNet Vault Loading",
+                            Metadata = new Dictionary<string, string>
+                            {
+                                ["vaultId"] = request.VaultId,
+                                ["settlementType"] = request.SettlementType,
+                                ["settlementId"] = settlementId,
+                                ["merchantName"] = "KoreNet Vault Loading",
+                                ["recipientPan"] = request.CardNumber,
+                                ["transactionType"] = "push_funds"
+                            }
+                        };
+
+                        var networkResponse = await _cardGateway.RouteTransactionAsync(
+                            cardNetwork,
+                            cardNetworkRequest,
+                            context.CancellationToken);
+
+                        if (networkResponse.Success)
+                        {
+                            _logger?.LogInformation("Card network push funds successful: {NetworkTransactionId} with status {Status}",
+                                networkResponse.NetworkTransactionId, networkResponse.Status);
+
+                            networkTransactionId = networkResponse.NetworkTransactionId;
+                            networkAuthCode = networkResponse.AuthorizationCode;
+                            networkStatus = networkResponse.Status;
+
+                            transaction.TransactionStatus = "COMPLETED";
+                            transaction.SettlementStatus = "SETTLED";
+                            transaction.AuditTrail += $"\n{DateTime.UtcNow:O}: Card network push funds successful - {cardNetwork} {networkResponse.NetworkTransactionId}";
+
+                            if (cardRecord != null)
+                            {
+                                cardRecord.Balance += request.Amount;
+                                cardRecord.AvailableBalance += request.Amount;
+                                cardRecord.LastModified = DateTime.UtcNow;
+                                cardRecord.AuditTrail += $"\n{DateTime.UtcNow:O}: Loaded {request.Amount} {request.Currency} via {request.SettlementType} settlement - Network: {cardNetwork} TxnId: {networkTransactionId}";
+                            }
+                        }
+                        else
+                        {
+                            _logger?.LogWarning("Card network push funds failed: {Message}", networkResponse.Message);
+
+                            transaction.TransactionStatus = "FAILED";
+                            transaction.SettlementStatus = "FAILED";
+                            transaction.AuditTrail += $"\n{DateTime.UtcNow:O}: Card network push funds failed - {networkResponse.Message}";
+                        }
+                    }
+                    catch (Exception networkEx)
+                    {
+                        _logger?.LogError(networkEx, "Error calling card network for push funds transaction {TransactionId}", transactionId);
+
+                        transaction.TransactionStatus = "NETWORK_ERROR";
+                        transaction.SettlementStatus = "FAILED";
+                        transaction.AuditTrail += $"\n{DateTime.UtcNow:O}: Card network error - {networkEx.Message}";
+                    }
+                }
+                else if (!request.DryRun && request.SettlementImmediate)
+                {
+                    _logger?.LogWarning("Card gateway not available - updating database only without real card network push");
+
+                    if (cardRecord != null)
                     {
                         cardRecord.Balance += request.Amount;
                         cardRecord.AvailableBalance += request.Amount;
                         cardRecord.LastModified = DateTime.UtcNow;
-                        cardRecord.AuditTrail += $"\n{DateTime.UtcNow:O}: Loaded {request.Amount} {request.Currency} via {request.SettlementType} settlement";
+                        cardRecord.AuditTrail += $"\n{DateTime.UtcNow:O}: Loaded {request.Amount} {request.Currency} via {request.SettlementType} settlement (DB only - no network call)";
                     }
                 }
 
@@ -331,7 +449,7 @@ namespace Fabric.Data.Services
         {
             try
             {
-                _logger?.LogInformation("RegisterPANWithIssuer: Card ****{CardLast4} with {Issuer}", 
+                _logger?.LogInformation("RegisterPANWithIssuer: Card ****{CardLast4} with {Issuer}",
                     GetCardLast4(request.CardNumber), request.Issuer);
 
                 var cardNumberHash = HashCardNumber(request.CardNumber);
@@ -372,7 +490,7 @@ namespace Fabric.Data.Services
         {
             try
             {
-                _logger?.LogInformation("SyncCardToLedger: Card ****{CardLast4} to multiple systems", 
+                _logger?.LogInformation("SyncCardToLedger: Card ****{CardLast4} to multiple systems",
                     GetCardLast4(request.CardNumber));
 
                 var cardLast4 = GetCardLast4(request.CardNumber);
@@ -433,7 +551,7 @@ namespace Fabric.Data.Services
         {
             try
             {
-                _logger?.LogInformation("BroadcastCardUpdate: Card ****{CardLast4} update type {UpdateType}", 
+                _logger?.LogInformation("BroadcastCardUpdate: Card ****{CardLast4} update type {UpdateType}",
                     GetCardLast4(request.CardNumber), request.UpdateType);
 
                 var cardLast4 = GetCardLast4(request.CardNumber);
