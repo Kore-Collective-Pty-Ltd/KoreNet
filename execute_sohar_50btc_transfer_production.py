@@ -20,6 +20,7 @@ TO_ADDRESS = "bc1q6d32l7349hmznmz9kvw7nfr9js4uzwlfacpmne"
 AMOUNT_BTC = 50.0
 KORE_ID = f"KORE-SOHAR-50BTC-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
 
+
 def get_bearer_token():
     """Get production bearer token from environment"""
     token = os.getenv("KORENET_PROD_TOKEN")
@@ -27,6 +28,7 @@ def get_bearer_token():
         print("ERROR: KORENET_PROD_TOKEN environment variable not set")
         sys.exit(1)
     return token
+
 
 def make_api_request(method, endpoint, data=None, description="API request"):
     """Make authenticated API request to KoreNet"""
@@ -80,6 +82,7 @@ def make_api_request(method, endpoint, data=None, description="API request"):
         print(f"ERROR: Request failed - {str(e)}")
         return {"success": False, "error": str(e)}
 
+
 def execute_btc_transfer_with_release():
     """Execute 50 BTC transfer with T+0 settlement and release workflow"""
     print("\n" + "=" * 80)
@@ -105,6 +108,7 @@ def execute_btc_transfer_with_release():
 
     return result
 
+
 def release_vault_funds():
     """Release funds from Sohar Bank BTC vault"""
     print("\n" + "=" * 80)
@@ -128,6 +132,7 @@ def release_vault_funds():
 
     return result
 
+
 def dissolve_vault_pairing():
     """Dissolve vault pairing temporarily for release"""
     print("\n" + "=" * 80)
@@ -148,6 +153,7 @@ def dissolve_vault_pairing():
 
     return result
 
+
 def sync_with_master_vault():
     """Sync with master vault"""
     print("\n" + "=" * 80)
@@ -167,6 +173,7 @@ def sync_with_master_vault():
     )
 
     return result
+
 
 def broadcast_to_ull():
     """Broadcast transaction to Universal Ledger Layer"""
@@ -192,6 +199,7 @@ def broadcast_to_ull():
 
     return result
 
+
 def reinstate_vault_pairing():
     """Reinstate vault pairing after release"""
     print("\n" + "=" * 80)
@@ -211,6 +219,7 @@ def reinstate_vault_pairing():
     )
 
     return result
+
 
 def execute_kip_resync():
     """Execute KIP resync workflow"""
@@ -235,6 +244,7 @@ def execute_kip_resync():
 
     return result
 
+
 def save_results(results):
     """Save execution results to JSON file"""
     timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
@@ -257,6 +267,7 @@ def save_results(results):
     print(f"{'='*80}\n")
 
     return filename
+
 
 def main():
     """Main execution flow"""
@@ -316,17 +327,32 @@ def main():
     print(f"To Address: {TO_ADDRESS}")
     print(f"Amount: {AMOUNT_BTC} BTC")
     print(f"Kore ID: {KORE_ID}")
-    print(f"BTC Transfer: {'✅ Success' if transfer_result.get('success', False) else '❌ Failed'}")
-    print(f"Fund Release: {'✅ Success' if release_result.get('success', False) else '❌ Failed'}")
-    print(f"Pairing Dissolution: {'✅ Success' if dissolve_result.get('success', False) else '❌ Failed'}")
-    print(f"Master Vault Sync: {'✅ Success' if sync_result.get('success', False) else '❌ Failed'}")
-    print(f"ULL Broadcast: {'✅ Success' if broadcast_result.get('success', False) else '❌ Failed'}")
-    print(f"Pairing Reinstatement: {'✅ Success' if reinstate_result.get('success', False) else '❌ Failed'}")
-    print(f"KIP Resync: {'✅ Success' if kip_result.get('success', False) else '❌ Failed'}")
+    print(
+        f"BTC Transfer: {'✅ Success' if transfer_result.get('success', False) else '❌ Failed'}"
+    )
+    print(
+        f"Fund Release: {'✅ Success' if release_result.get('success', False) else '❌ Failed'}"
+    )
+    print(
+        f"Pairing Dissolution: {'✅ Success' if dissolve_result.get('success', False) else '❌ Failed'}"
+    )
+    print(
+        f"Master Vault Sync: {'✅ Success' if sync_result.get('success', False) else '❌ Failed'}"
+    )
+    print(
+        f"ULL Broadcast: {'✅ Success' if broadcast_result.get('success', False) else '❌ Failed'}"
+    )
+    print(
+        f"Pairing Reinstatement: {'✅ Success' if reinstate_result.get('success', False) else '❌ Failed'}"
+    )
+    print(
+        f"KIP Resync: {'✅ Success' if kip_result.get('success', False) else '❌ Failed'}"
+    )
     print(f"Results File: {output_file}")
     print("=" * 80 + "\n")
 
     return results
+
 
 if __name__ == "__main__":
     try:
@@ -337,5 +363,6 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"\n\nFATAL ERROR: {str(e)}")
         import traceback
+
         traceback.print_exc()
         sys.exit(1)
