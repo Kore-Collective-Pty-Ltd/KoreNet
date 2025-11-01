@@ -275,41 +275,41 @@ if __name__ == '__main__':
     # tag_re = re.compile(r"^(?P<prefix>\s*tag:\s*)(?P<quote>[\"']?)(?P<tag>[^\"']+)(?(quote)(?P=quote))\s*$")
 
     # while i < len(lines):
-                line = lines[i]
-                m = repo_re.match(line)
-                if m:
-                    prefix = m.group('prefix')
-                    quote = m.group('quote') or '"'
-                    svc = m.group('svc')
-                    out.append(f"{prefix}{quote}korenetsacr.azurecr.io/korenet/{svc}{quote}\n")
-                    changed = True
+    #                 line = lines[i]
+    #                 m = repo_re.match(line)
+    #                 if m:
+    #                     prefix = m.group('prefix')
+    #                     quote = m.group('quote') or '"'
+    #                     svc = m.group('svc')
+    #                     out.append(f"{prefix}{quote}korenetsacr.azurecr.io/korenet/{svc}{quote}\n")
+    #                     changed = True
 
-                    j = i + 1
-                    while j < len(lines) and lines[j].strip() == '':
-                        out.append(lines[j])
-                        j += 1
+    #                     j = i + 1
+    #                     while j < len(lines) and lines[j].strip() == '':
+    #                         out.append(lines[j])
+    #                         j += 1
 
-                    inserted = False
-                    if j < len(lines):
-                        tm = tag_re.match(lines[j])
-                        if tm:
-                            tprefix = tm.group('prefix')
-                            tquote = tm.group('quote') or '"'
-                            out.append(f"{tprefix}{tquote}7.7.7{tquote}\n")
-                            j += 1
-                            inserted = True
+    #                     inserted = False
+    #                     if j < len(lines):
+    #                         tm = tag_re.match(lines[j])
+    #                         if tm:
+    #                             tprefix = tm.group('prefix')
+    #                             tquote = tm.group('quote') or '"'
+    #                             out.append(f"{tprefix}{tquote}7.7.7{tquote}\n")
+    #                             j += 1
+    #                             inserted = True
 
-                    if not inserted:
-                        base_indent = re.match(r"^(\s*)", m.group('prefix')).group(1)
-                        out.append(f"{base_indent}tag: \"7.7.7\"\n")
+    #                     if not inserted:
+    #                         base_indent = re.match(r"^(\s*)", m.group('prefix')).group(1)
+    #                         out.append(f"{base_indent}tag: \"7.7.7\"\n")
 
-                    i = j
-                    continue
+    #                     i = j
+    #                     continue
 
-                out.append(line)
-                i += 1
+    #                 out.append(line)
+    #                 i += 1
 
-            return ''.join(out), changed
+    #             return ''.join(out), changed
 
 
         def process_file(path: Path, apply: bool):
