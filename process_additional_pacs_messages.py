@@ -1478,8 +1478,8 @@ Institutional Financial Infrastructure
     
 
     def process_all_additional_payments(self):
-
-#         """Process all additional PACS.008 payment messages"""
+        pass
+#         Process all additional PACS.008 payment messages
 
         
 
