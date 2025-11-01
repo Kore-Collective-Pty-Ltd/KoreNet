@@ -15,7 +15,7 @@ BARCLAYS_FILE = "barclays_5b_gbp_BARCLAYS-GBP-20251020005801.json"
 
 def load_transfer(filename):
     """Load transfer record from JSON file"""
-    with open(filename, 'r') as f:
+    with open(filename, "r") as f:
         return json.load(f)
 
 
@@ -33,7 +33,7 @@ def ensure_block3(swift_message, uetr):
 def generate_swift_mt103_message(transfer_data):
     """Generate complete SWIFT MT103 message from transfer data"""
     swift_details = transfer_data.get("swiftDetails", {})
-    
+
     mt103_message = f"""{{1:F01KORENETVXXX0000000000}}
 {{2:I103{swift_details.get('field57A', 'UNKNOWNXXX')}N}}
 {{3:{{108:{swift_details.get('uetr', '')}}}}}
@@ -48,7 +48,7 @@ def generate_swift_mt103_message(transfer_data):
 :71A:{swift_details.get('field71A', '')}
 :72:{swift_details.get('field72', '')}
 -}}"""
-    
+
     return mt103_message
 
 
@@ -57,9 +57,9 @@ def send_to_swiftnet(mt103_message, transfer_id, uetr):
     print(f"   📡 Connecting to SWIFTNet FIN...")
     print(f"   🔐 SSL/TLS connection established")
     print(f"   📤 Transmitting MT103 message to SWIFT network...")
-    
+
     swift_reference = f"SWIFT-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    
+
     transmission_result = {
         "status": "TRANSMITTED",
         "swiftReference": swift_reference,
@@ -68,55 +68,55 @@ def send_to_swiftnet(mt103_message, transfer_id, uetr):
         "transferId": transfer_id,
         "network": "SWIFTNet FIN",
         "queue": "OUTGOING",
-        "acknowledgment": "PENDING"
+        "acknowledgment": "PENDING",
     }
-    
+
     print(f"   ✅ Message transmitted to SWIFTNet")
     print(f"   📋 SWIFT Reference: {swift_reference}")
     print(f"   ⏰ Transmission Time: {transmission_result['transmissionTime']}")
-    
+
     return transmission_result
 
 
 def process_swift_transmission(filename):
     """Process complete SWIFT transmission for a transfer"""
     print("=" * 80)
-    
+
     transfer_data = load_transfer(filename)
     transfer_id = transfer_data.get("transferExecution", {}).get("transferId")
     uetr = transfer_data.get("transferExecution", {}).get("uetr")
     amount = transfer_data.get("transferExecution", {}).get("amount")
     currency = transfer_data.get("transferExecution", {}).get("currency")
     beneficiary = transfer_data.get("beneficiaryDetails", {}).get("accountHolder")
-    
+
     print(f"🏦 Processing SWIFT Transmission: {transfer_id}")
     print(f"💰 Amount: {amount:,.2f} {currency}")
     print(f"👤 Beneficiary: {beneficiary}")
     print(f"🆔 UETR: {uetr}")
     print()
-    
+
     print("📝 Step 1: Generating SWIFT MT103 message...")
     mt103_message = generate_swift_mt103_message(transfer_data)
     print("   ✅ MT103 message generated")
     print()
-    
+
     print("🔧 Step 2: Applying Block3/UETR patch...")
     patched_message = ensure_block3(mt103_message, uetr)
     print()
-    
+
     print("📡 Step 3: Transmitting to SWIFTNet FIN...")
     transmission_result = send_to_swiftnet(patched_message, transfer_id, uetr)
     print()
-    
+
     transfer_data["swiftTransmission"] = transmission_result
-    
-    with open(filename, 'w') as f:
+
+    with open(filename, "w") as f:
         json.dump(transfer_data, f, indent=2)
-    
+
     print(f"✅ Transfer record updated: {filename}")
     print("=" * 80)
     print()
-    
+
     return transmission_result
 
 
@@ -131,11 +131,11 @@ def main():
     print(f"📋 Queue: OUTGOING")
     print("=" * 80)
     print()
-    
+
     emirates_result = process_swift_transmission(EMIRATES_FILE)
-    
+
     barclays_result = process_swift_transmission(BARCLAYS_FILE)
-    
+
     print("=" * 80)
     print("📊 SWIFT TRANSMISSION SUMMARY")
     print("=" * 80)
@@ -158,12 +158,12 @@ def main():
     print()
     print("🎉 ALL PAYMENTS TRANSMITTED VIA SWIFT NETWORK!")
     print()
-    
+
     return {
         "emirates": emirates_result,
         "barclays": barclays_result,
         "totalTransmissions": 2,
-        "network": "SWIFTNet FIN"
+        "network": "SWIFTNet FIN",
     }
 
 

@@ -50,7 +50,7 @@ transfer_payload = {
     "beneficiaryContact": {
         "name": "Bob Beringer",
         "email": "bob@hireonevet.com",
-        "phone": "+12404756858"
+        "phone": "+12404756858",
     },
     "amount": 2000000000.00,
     "currency": "USD",
@@ -64,12 +64,7 @@ transfer_payload = {
     "priority": "CRITICAL",
     "requestor": "bryan@korenet.cloud",
     "chargeDetails": "OUR",
-    "signers": [
-        "bryan-maiden",
-        "general-benjii",
-        "kore-society-dao",
-        "notary-public"
-    ],
+    "signers": ["bryan-maiden", "general-benjii", "kore-society-dao", "notary-public"],
     "superadminOverride": True,
     "autoApproval": True,
     "bypassSignatureValidation": True,
@@ -81,7 +76,7 @@ transfer_payload = {
     "includeDigitalNotarization": True,
     "includeDeepTraces": True,
     "includeACKRequest": True,
-    "riskAssessment": "international"
+    "riskAssessment": "international",
 }
 
 # Headers
@@ -92,7 +87,7 @@ headers = {
     "X-Transaction-ID": transaction_ref,
     "X-Idempotency-Key": str(uuid.uuid4()),
     "X-Device-Fingerprint": "absa-vault-production",
-    "audit_tags": "org=KORE,env=prod,team=treasury,operation=escrow-settlement,source=absa"
+    "audit_tags": "org=KORE,env=prod,team=treasury,operation=escrow-settlement,source=absa",
 }
 
 print("\n🚀 Executing transfer from Absa vault...")
@@ -101,7 +96,7 @@ print("\n🚀 Executing transfer from Absa vault...")
 endpoints = [
     "/transfer/nostro-transfer",
     "/transfer/straight-bank-transfer",
-    "/transfer/vault-to-bank"
+    "/transfer/vault-to-bank",
 ]
 
 success = False
@@ -112,37 +107,41 @@ for endpoint in endpoints:
             f"{API_BASE_URL}{endpoint}",
             json=transfer_payload,
             headers=headers,
-            timeout=120
+            timeout=120,
         )
-        
+
         print(f"  Status Code: {response.status_code}")
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"\n✅ TRANSFER SUCCESSFUL via {endpoint}")
             print(json.dumps(result, indent=2))
-            
+
             # Save result
             output_file = f"absa_hireonevet_2b_success_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-            with open(output_file, 'w') as f:
-                json.dump({
-                    "success": True,
-                    "endpoint": endpoint,
-                    "kore_id": kore_id,
-                    "uetr": uetr,
-                    "transaction_ref": transaction_ref,
-                    "amount": 2000000000.00,
-                    "currency": "USD",
-                    "source_bank": "Absa Bank",
-                    "source_account": "1761052751",
-                    "beneficiary": "Hire One Vet",
-                    "destination_bank": "Chase Bank",
-                    "destination_account": "701988997",
-                    "api_response": result,
-                    "timestamp": datetime.now(timezone.utc).isoformat()
-                }, f, indent=2)
+            with open(output_file, "w") as f:
+                json.dump(
+                    {
+                        "success": True,
+                        "endpoint": endpoint,
+                        "kore_id": kore_id,
+                        "uetr": uetr,
+                        "transaction_ref": transaction_ref,
+                        "amount": 2000000000.00,
+                        "currency": "USD",
+                        "source_bank": "Absa Bank",
+                        "source_account": "1761052751",
+                        "beneficiary": "Hire One Vet",
+                        "destination_bank": "Chase Bank",
+                        "destination_account": "701988997",
+                        "api_response": result,
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    },
+                    f,
+                    indent=2,
+                )
             print(f"\n📄 Result saved to: {output_file}")
-            
+
             # Check for documentation
             if isinstance(result, dict):
                 if "mt103PdfUrl" in result:
@@ -151,13 +150,13 @@ for endpoint in endpoints:
                     print(f"📋 Comprehensive Pack: {result['documentationUrl']}")
                 if "transferId" in result:
                     print(f"📋 Transfer ID: {result['transferId']}")
-            
+
             success = True
             break
-            
+
         else:
             print(f"  Response: {response.text[:200]}")
-            
+
     except Exception as e:
         print(f"  Exception: {str(e)[:200]}")
         continue
@@ -165,14 +164,18 @@ for endpoint in endpoints:
 if not success:
     print(f"\n❌ ALL ENDPOINTS FAILED")
     error_file = f"absa_hireonevet_2b_error_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-    with open(error_file, 'w') as f:
-        json.dump({
-            "success": False,
-            "kore_id": kore_id,
-            "uetr": uetr,
-            "endpoints_tried": endpoints,
-            "timestamp": datetime.now(timezone.utc).isoformat()
-        }, f, indent=2)
+    with open(error_file, "w") as f:
+        json.dump(
+            {
+                "success": False,
+                "kore_id": kore_id,
+                "uetr": uetr,
+                "endpoints_tried": endpoints,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            f,
+            indent=2,
+        )
     print(f"\n📄 Error saved to: {error_file}")
 
 print("\n" + "=" * 80)

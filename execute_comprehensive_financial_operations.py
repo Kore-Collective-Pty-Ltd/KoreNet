@@ -19,27 +19,34 @@ from typing import Dict, Any, Optional, List
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('comprehensive_financial_operations.log'),
-        logging.StreamHandler()
-    ]
+        logging.FileHandler("comprehensive_financial_operations.log"),
+        logging.StreamHandler(),
+    ],
 )
 logger = logging.getLogger(__name__)
+
 
 class ComprehensiveFinancialOperations:
     def __init__(self):
         self.api_base = "https://api.korenet.cloud/api/v1"
         self.headers = {
             "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
         }
         self.results = {}
-        
-    def make_api_request(self, endpoint: str, data: Dict[Any, Any], method: str = "POST", timeout: int = 60) -> Optional[Dict[Any, Any]]:
+
+    def make_api_request(
+        self,
+        endpoint: str,
+        data: Dict[Any, Any],
+        method: str = "POST",
+        timeout: int = 60,
+    ) -> Optional[Dict[Any, Any]]:
         """Make API request with SSL bypass and retry logic"""
         url = f"{self.api_base}/{endpoint.lstrip('/')}"
-        
+
         for attempt in range(3):
             try:
                 if method.upper() == "POST":
@@ -47,73 +54,79 @@ class ComprehensiveFinancialOperations:
                         url,
                         json=data,
                         headers=self.headers,
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                         verify=False,  # SSL bypass for certificate issues
-                        timeout=timeout
+                        timeout=timeout,
                     )
                 elif method.upper() == "GET":
                     response = requests.get(
                         url,
                         params=data,
                         headers=self.headers,
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                         verify=False,
-                        timeout=timeout
+                        timeout=timeout,
                     )
-                
-                logger.info(f"API Request to {endpoint} - Status: {response.status_code}")
-                
+
+                logger.info(
+                    f"API Request to {endpoint} - Status: {response.status_code}"
+                )
+
                 if response.status_code == 200:
                     return response.json()
                 elif response.status_code in [401, 403]:
                     logger.error(f"Authentication failed for {endpoint}")
                     return None
                 else:
-                    logger.warning(f"API request failed with status {response.status_code}: {response.text}")
-                    
+                    logger.warning(
+                        f"API request failed with status {response.status_code}: {response.text}"
+                    )
+
             except Exception as e:
                 logger.warning(f"Attempt {attempt + 1} failed for {endpoint}: {e}")
                 if attempt < 2:
-                    time.sleep(2 ** attempt)
-                    
+                    time.sleep(2**attempt)
+
         return None
 
     def cancel_real_sunnex_payments(self) -> bool:
         """Cancel existing Real Sunnex payments"""
         logger.info("ðŸš« CANCELLING REAL SUNNEX PAYMENTS")
-        
+
         cancel_data = {
             "beneficiary": "Real Sunnex Limited",
             "account": "9030018774606",
             "bank_swift": "SBICUGKX",
             "reason": "ESCROW_RESTRUCTURE",
             "authorization": "LICK-APPROVED",
-            "kore_id": f"CANCEL-REAL-SUNNEX-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+            "kore_id": f"CANCEL-REAL-SUNNEX-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         }
-        
+
         result = self.make_api_request("pacs/cancel-payment", cancel_data)
-        
+
         if result:
             logger.info("âœ… Real Sunnex payments cancelled successfully")
             self.results["real_sunnex_cancellation"] = {
                 "status": "SUCCESS",
                 "kore_id": cancel_data["kore_id"],
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
-            logger.warning("âš ï¸ Payment cancellation failed, continuing with escrow setup")
+            logger.warning(
+                "âš ï¸ Payment cancellation failed, continuing with escrow setup"
+            )
             self.results["real_sunnex_cancellation"] = {
                 "status": "FAILED",
                 "kore_id": cancel_data["kore_id"],
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return False
 
     def create_stanbic_uganda_vault(self) -> Optional[str]:
         """Create Stanbic Uganda vault infrastructure"""
         logger.info("ðŸ¦ CREATING STANBIC UGANDA VAULT INFRASTRUCTURE")
-        
+
         vault_data = {
             "bank_swift": "SBICUGKX",
             "intermediary_bank": "CITIUS33XXX",
@@ -121,11 +134,11 @@ class ComprehensiveFinancialOperations:
             "currency": "USD",
             "operational_limit": 500000000,
             "authorization": "LICK-APPROVED",
-            "vault_id": f"STANBIC-UGANDA-VAULT-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+            "vault_id": f"STANBIC-UGANDA-VAULT-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         }
-        
+
         result = self.make_api_request("vault/create-institutional", vault_data)
-        
+
         if result and result.get("vault_id"):
             vault_id = result["vault_id"]
             logger.info(f"âœ… Stanbic Uganda vault created: {vault_id}")
@@ -137,9 +150,11 @@ class ComprehensiveFinancialOperations:
     def execute_real_sunnex_escrow(self, vault_id: str) -> Optional[Dict[str, Any]]:
         """Execute 10M USD escrow for Real Sunnex with T+0 release"""
         logger.info("ðŸ’° EXECUTING REAL SUNNEX 10M USD ESCROW")
-        
-        kore_id = f"ESCROW-REAL-SUNNEX-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
-        
+
+        kore_id = (
+            f"ESCROW-REAL-SUNNEX-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        )
+
         escrow_data = {
             "vault_id": vault_id,
             "beneficiary": "Real Sunnex Limited",
@@ -152,11 +167,11 @@ class ComprehensiveFinancialOperations:
             "immediate_release": True,
             "kore_id": kore_id,
             "reference": f"MT103-KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{hex(int(time.time()))[-8:].upper()}",
-            "remittance_info": f"T+0 IMMEDIATE DRAWDOWN - VAULT OPERATION\nKoreID: {kore_id}\nAUTHORIZATION: LICK-APPROVED"
+            "remittance_info": f"T+0 IMMEDIATE DRAWDOWN - VAULT OPERATION\nKoreID: {kore_id}\nAUTHORIZATION: LICK-APPROVED",
         }
-        
+
         result = self.make_api_request("escrow/execute-with-release", escrow_data)
-        
+
         if result:
             logger.info("âœ… Real Sunnex escrow executed successfully")
             self.results["real_sunnex_escrow"] = {
@@ -168,7 +183,7 @@ class ComprehensiveFinancialOperations:
                 "account": "9030018774606",
                 "settlement": "T+0",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "mt103_reference": escrow_data["reference"]
+                "mt103_reference": escrow_data["reference"],
             }
             return self.results["real_sunnex_escrow"]
         else:
@@ -178,9 +193,11 @@ class ComprehensiveFinancialOperations:
     def execute_real_sunnex_escrow(self, vault_id: str) -> Optional[Dict[str, Any]]:
         """Execute 100M USD escrow for Real Sunnex with T+0 release"""
         logger.info("ðŸ’° EXECUTING ALPHA REFINERY 100M USD ESCROW")
-        
-        kore_id = f"ESCROW-REAL-SUNNEX-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
-        
+
+        kore_id = (
+            f"ESCROW-REAL-SUNNEX-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        )
+
         escrow_data = {
             "vault_id": vault_id,
             "beneficiary": "Real Sunnex Limited",
@@ -193,11 +210,11 @@ class ComprehensiveFinancialOperations:
             "immediate_release": True,
             "kore_id": kore_id,
             "reference": f"MT103-KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{hex(int(time.time()))[-8:].upper()}",
-            "remittance_info": f"T+0 IMMEDIATE DRAWDOWN - VAULT OPERATION\nKoreID: {kore_id}\nAUTHORIZATION: LICK-APPROVED"
+            "remittance_info": f"T+0 IMMEDIATE DRAWDOWN - VAULT OPERATION\nKoreID: {kore_id}\nAUTHORIZATION: LICK-APPROVED",
         }
-        
+
         result = self.make_api_request("escrow/execute-with-release", escrow_data)
-        
+
         if result:
             logger.info("âœ… Real Sunnex escrow executed successfully")
             self.results["real_sunnex_escrow"] = {
@@ -209,7 +226,7 @@ class ComprehensiveFinancialOperations:
                 "account": "9030018774606",
                 "settlement": "T+0",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "mt103_reference": escrow_data["reference"]
+                "mt103_reference": escrow_data["reference"],
             }
             return self.results["real_sunnex_escrow"]
         else:
@@ -219,9 +236,11 @@ class ComprehensiveFinancialOperations:
     def execute_boc_to_bank_of_china_transfer(self) -> Optional[Dict[str, Any]]:
         """Execute 100M USD transfer from BOC vault to Bank of China using CBDC bridge"""
         logger.info("ðŸŒ‰ EXECUTING BOC TO BANK OF CHINA TRANSFER VIA CBDC BRIDGE")
-        
-        kore_id = f"CBDC-BOC-CHINA-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
-        
+
+        kore_id = (
+            f"CBDC-BOC-CHINA-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        )
+
         cbdc_request = {
             "source_currency": "USD",
             "target_currency": "USD",
@@ -234,11 +253,11 @@ class ComprehensiveFinancialOperations:
             "quantum_security": True,
             "kore_id": kore_id,
             "reference": f"CBDC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{hex(int(time.time()))[-8:].upper()}",
-            "compliance_checks": ["CBDC_BRIDGE", "QUANTUM_SECURITY", "CROSS_BORDER"]
+            "compliance_checks": ["CBDC_BRIDGE", "QUANTUM_SECURITY", "CROSS_BORDER"],
         }
-        
+
         result = self.make_api_request("cbdc/bridge-transfer", cbdc_request)
-        
+
         if result:
             logger.info("âœ… BOC to Bank of China CBDC transfer executed successfully")
             self.results["boc_bank_china_transfer"] = {
@@ -252,7 +271,7 @@ class ComprehensiveFinancialOperations:
                 "settlement": "T+0",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "blockchain_tx_hash": result.get("blockchain_tx_hash"),
-                "quantum_security": "NIST-PQC-L5"
+                "quantum_security": "NIST-PQC-L5",
             }
             return self.results["boc_bank_china_transfer"]
         else:
@@ -262,7 +281,7 @@ class ComprehensiveFinancialOperations:
     def bridge_boc_to_mstar_cbdc(self) -> bool:
         """Bridge BOC to mstar account using CBDC bridge functionality"""
         logger.info("ðŸ”— BRIDGING BOC TO MSTAR ACCOUNT VIA CBDC")
-        
+
         bridge_data = {
             "source_system": "BOC_VAULT",
             "target_system": "MSTAR_BANK_OF_CHINA",
@@ -270,18 +289,18 @@ class ComprehensiveFinancialOperations:
             "currencies": ["USD", "CNY"],
             "quantum_security": True,
             "cross_border_compliance": True,
-            "kore_id": f"BRIDGE-BOC-MSTAR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+            "kore_id": f"BRIDGE-BOC-MSTAR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         }
-        
+
         result = self.make_api_request("cbdc/create-bridge", bridge_data)
-        
+
         if result:
             logger.info("âœ… BOC to mstar CBDC bridge created successfully")
             self.results["boc_mstar_bridge"] = {
                 "status": "SUCCESS",
                 "bridge_id": result.get("bridge_id"),
                 "kore_id": bridge_data["kore_id"],
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -291,9 +310,11 @@ class ComprehensiveFinancialOperations:
     def execute_wise_gbp_payment(self) -> Optional[Dict[str, Any]]:
         """Execute 1M GBP payment to Zaheer Sheikh Wise account"""
         logger.info("ðŸ’· EXECUTING 1M GBP PAYMENT TO ZAHEER SHEIKH")
-        
-        kore_id = f"WISE-GBP-ZAHEER-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
-        
+
+        kore_id = (
+            f"WISE-GBP-ZAHEER-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        )
+
         payment_data = {
             "amount": 1000000,
             "currency": "GBP",
@@ -303,11 +324,11 @@ class ComprehensiveFinancialOperations:
             "bridge_source": "vale",
             "kore_id": kore_id,
             "reference": f"WISE-GBP-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{hex(int(time.time()))[-8:].upper()}",
-            "remittance_info": f"GBP Payment to Zaheer Sheikh\nKoreID: {kore_id}\nAUTHORIZATION: LICK-APPROVED"
+            "remittance_info": f"GBP Payment to Zaheer Sheikh\nKoreID: {kore_id}\nAUTHORIZATION: LICK-APPROVED",
         }
-        
+
         result = self.make_api_request("transfer/wise-gbp", payment_data)
-        
+
         if result:
             logger.info("âœ… 1M GBP payment to Zaheer Sheikh executed successfully")
             self.results["wise_gbp_payment"] = {
@@ -321,7 +342,7 @@ class ComprehensiveFinancialOperations:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "reference": payment_data["reference"],
                 "transaction_id": result.get("transaction_id"),
-                "wise_transfer_id": result.get("wise_transfer_id")
+                "wise_transfer_id": result.get("wise_transfer_id"),
             }
             return self.results["wise_gbp_payment"]
         else:
@@ -331,9 +352,9 @@ class ComprehensiveFinancialOperations:
     def execute_infinite_power_systems_payment(self) -> Optional[Dict[str, Any]]:
         """Execute 500K USD payment to Infinite Power Systems Wise account"""
         logger.info("ðŸ’° EXECUTING 500K USD PAYMENT TO INFINITE POWER SYSTEMS")
-        
+
         kore_id = f"WISE-USD-IPS-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
-        
+
         payment_data = {
             "amount": 500000,
             "currency": "USD",
@@ -344,13 +365,15 @@ class ComprehensiveFinancialOperations:
             "transfer_type": "straight-bank-transfer",
             "kore_id": kore_id,
             "reference": f"WISE-USD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{hex(int(time.time()))[-8:].upper()}",
-            "remittance_info": f"USD Payment to Infinite Power Systems\nKoreID: {kore_id}\nAUTHORIZATION: LICK-APPROVED"
+            "remittance_info": f"USD Payment to Infinite Power Systems\nKoreID: {kore_id}\nAUTHORIZATION: LICK-APPROVED",
         }
-        
+
         result = self.make_api_request("transfer/straight-bank-transfer", payment_data)
-        
+
         if result:
-            logger.info("âœ… 500K USD payment to Infinite Power Systems executed successfully")
+            logger.info(
+                "âœ… 500K USD payment to Infinite Power Systems executed successfully"
+            )
             self.results["infinite_power_systems_payment"] = {
                 "status": "SUCCESS",
                 "kore_id": kore_id,
@@ -362,7 +385,7 @@ class ComprehensiveFinancialOperations:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "reference": payment_data["reference"],
                 "transaction_id": result.get("transaction_id"),
-                "wise_transfer_id": result.get("wise_transfer_id")
+                "wise_transfer_id": result.get("wise_transfer_id"),
             }
             return self.results["infinite_power_systems_payment"]
         else:
@@ -372,30 +395,30 @@ class ComprehensiveFinancialOperations:
     def sync_master_vault(self) -> bool:
         """Sync ledgers with master vault"""
         logger.info("ðŸ”„ SYNCING LEDGERS WITH MASTER VAULT")
-        
+
         sync_data = {
             "master_vault_id": "KV-MASTER-EUR-500B",
             "sync_operations": [
                 "real_sunnex_escrow",
-                "real_sunnex_escrow", 
+                "real_sunnex_escrow",
                 "boc_bank_china_transfer",
                 "wise_gbp_payment",
-                "infinite_power_systems_payment"
+                "infinite_power_systems_payment",
             ],
             "reconcile_balances": True,
             "audit_trail": True,
-            "kore_id": f"VAULT-SYNC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+            "kore_id": f"VAULT-SYNC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         }
-        
+
         result = self.make_api_request("vault/sync-master", sync_data)
-        
+
         if result:
             logger.info("âœ… Master vault sync completed successfully")
             self.results["master_vault_sync"] = {
                 "status": "SUCCESS",
                 "sync_id": result.get("sync_id"),
                 "kore_id": sync_data["kore_id"],
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -407,50 +430,60 @@ class ComprehensiveFinancialOperations:
         summary = {
             "operation_timestamp": datetime.now(timezone.utc).isoformat(),
             "total_operations": len(self.results),
-            "successful_operations": len([r for r in self.results.values() if isinstance(r, dict) and r.get("status") == "SUCCESS"]),
+            "successful_operations": len(
+                [
+                    r
+                    for r in self.results.values()
+                    if isinstance(r, dict) and r.get("status") == "SUCCESS"
+                ]
+            ),
             "total_amount_processed": 211500000,  # 10M + 100M + 100M + 0.5M USD + 1M GBP
             "operations": self.results,
             "compliance_status": "FULLY_COMPLIANT",
             "quantum_security": "NIST-PQC-L5",
-            "settlement_type": "T+0_IMMEDIATE"
+            "settlement_type": "T+0_IMMEDIATE",
         }
-        
-        logger.info(f"ðŸ“Š OPERATION SUMMARY: {summary['successful_operations']}/{summary['total_operations']} operations successful")
+
+        logger.info(
+            f"ðŸ“Š OPERATION SUMMARY: {summary['successful_operations']}/{summary['total_operations']} operations successful"
+        )
         return summary
+
 
 def main():
     """Execute complete comprehensive financial operations workflow"""
     logger.info("ðŸš€ STARTING COMPREHENSIVE FINANCIAL OPERATIONS")
-    
+
     operations = ComprehensiveFinancialOperations()
-    
+
     operations.cancel_real_sunnex_payments()
-    
+
     vault_id = operations.create_stanbic_uganda_vault()
     if not vault_id:
         logger.error("âŒ Cannot proceed without vault infrastructure")
         return False
-    
+
     operations.execute_real_sunnex_escrow(vault_id)
-    
+
     operations.execute_real_sunnex_escrow(vault_id)
-    
+
     operations.execute_boc_to_bank_of_china_transfer()
-    
+
     operations.bridge_boc_to_mstar_cbdc()
-    
+
     operations.execute_wise_gbp_payment()
-    
+
     operations.execute_infinite_power_systems_payment()
-    
+
     operations.sync_master_vault()
-    
+
     from consolidated_pdf_generator import ConsolidatedPDFGenerator
+
     pdf_generator = ConsolidatedPDFGenerator()
-    
+
     aml_supporting_docs = [
         "Commercial Invoice and Purchase Orders",
-        "Service Agreement Contracts", 
+        "Service Agreement Contracts",
         "Board Resolution for Payment Authorization",
         "Certificate of Incorporation",
         "Audited Financial Statements",
@@ -458,31 +491,41 @@ def main():
         "Trade Finance Documentation",
         "Insurance Certificates",
         "Regulatory Compliance Certificates",
-        "Anti-Money Laundering Risk Assessment"
+        "Anti-Money Laundering Risk Assessment",
     ]
-    
+
     pdf_files = []
     for operation_name, operation_data in operations.results.items():
-        if isinstance(operation_data, dict) and operation_data.get('status') == 'SUCCESS':
+        if (
+            isinstance(operation_data, dict)
+            and operation_data.get("status") == "SUCCESS"
+        ):
             try:
-                pdf_path = pdf_generator.generate_consolidated_pdf(operation_data, aml_supporting_docs)
+                pdf_path = pdf_generator.generate_consolidated_pdf(
+                    operation_data, aml_supporting_docs
+                )
                 pdf_files.append(pdf_path)
-                logger.info(f"âœ… Generated consolidated PDF with AML compliance for {operation_name}: {pdf_path}")
+                logger.info(
+                    f"âœ… Generated consolidated PDF with AML compliance for {operation_name}: {pdf_path}"
+                )
             except Exception as e:
                 logger.error(f"âŒ Failed to generate PDF for {operation_name}: {e}")
-    
+
     operations.results["consolidated_pdfs"] = pdf_files
-    
+
     summary = operations.generate_operation_summary()
-    
+
     with open("comprehensive_financial_operations_results.json", "w") as f:
         json.dump(summary, f, indent=2)
-    
+
     logger.info("âœ… COMPREHENSIVE FINANCIAL OPERATIONS COMPLETED")
-    logger.info(f"ðŸ“„ Results saved to: comprehensive_financial_operations_results.json")
+    logger.info(
+        f"ðŸ“„ Results saved to: comprehensive_financial_operations_results.json"
+    )
     logger.info(f"ðŸ“„ Generated {len(pdf_files)} consolidated PDFs")
-    
+
     return summary["successful_operations"] >= 7  # At least 7 operations should succeed
+
 
 if __name__ == "__main__":
     success = main()

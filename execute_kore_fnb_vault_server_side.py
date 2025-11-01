@@ -12,13 +12,17 @@ import os
 import jwt
 from datetime import datetime, timedelta
 
+
 def run_kubectl_command(command):
     """Execute kubectl command and return output"""
     try:
-        result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=300)
+        result = subprocess.run(
+            command, shell=True, capture_output=True, text=True, timeout=300
+        )
         return result.stdout.strip(), result.stderr.strip(), result.returncode
     except subprocess.TimeoutExpired:
         return "", "Command timed out", 1
+
 
 def get_jwt_secret_from_pod(pod_name):
     """Get JWT secret from pod environment variables"""
@@ -27,6 +31,7 @@ def get_jwt_secret_from_pod(pod_name):
     if code == 0 and stdout:
         return stdout.strip()
     return None
+
 
 def get_korenet_api_pod():
     """Get the name of a running korenet-api or korevault-api pod"""
@@ -40,25 +45,26 @@ def get_korenet_api_pod():
         return stdout.strip()
     return None
 
+
 def generate_jwt_token_server_side(pod_name, jwt_secret):
     """Generate JWT token using server-side Python inside the pod"""
     jwt_payload = {
         "iss": "korenet.cloud",
-        "aud": "api.korenet.cloud", 
+        "aud": "api.korenet.cloud",
         "exp": int(time.time()) + 172800,  # 48 hours
         "iat": int(time.time()),
         "sub": "bryan@korenet.cloud",
         "name": "bryan@korenet.cloud",
-        "username": "bryan@korenet.cloud", 
+        "username": "bryan@korenet.cloud",
         "email": "bryan@korenet.cloud",
         "role": "superadmin",
         "roles": "transfers.read,transfers.write,korevault.write,vault.admin",
         "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access,sovereign_vault:create,card:pair,account:pair",
         "vault_access": ["*"],
-        "blockchain_mode": "PRODUCTION"
+        "blockchain_mode": "PRODUCTION",
     }
-    
-    jwt_script = f'''
+
+    jwt_script = f"""
 import jwt
 import json
 import time
@@ -67,35 +73,39 @@ payload = {json.dumps(jwt_payload)}
 secret = "{jwt_secret}"
 token = jwt.encode(payload, secret.encode('utf-8'), algorithm="HS256")
 print(token)
-'''
-    
+"""
+
     write_cmd = f"kubectl exec -n default {pod_name} -- sh -c 'cat > /tmp/gen_jwt.py << \"EOF\"\n{jwt_script}\nEOF'"
     run_kubectl_command(write_cmd)
-    
+
     exec_cmd = f"kubectl exec -n default {pod_name} -- python3 /tmp/gen_jwt.py"
     stdout, stderr, code = run_kubectl_command(exec_cmd)
-    
+
     if code == 0 and stdout:
         return stdout.strip()
     return None
 
-def execute_operation_server_side(pod_name, token, operation_data, endpoint, operation_name):
+
+def execute_operation_server_side(
+    pod_name, token, operation_data, endpoint, operation_name
+):
     """Execute vault operation directly from inside the pod"""
-    
-    curl_data = json.dumps(operation_data, separators=(',', ':'))
-    
-    curl_cmd = f'''kubectl exec -n korenet {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
+
+    curl_data = json.dumps(operation_data, separators=(",", ":"))
+
+    curl_cmd = f"""kubectl exec -n korenet {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
         -X POST "http://localhost:8080/api/{endpoint}" \\
         -H "Authorization: Bearer {token}" \\
         -H "Content-Type: application/json" \\
         -H "X-KoreNet-Client: server-side-vault-execution/v1.0" \\
         -H "X-Vault-Operation: {operation_name}" \\
-        -d '{curl_data}' '''
-    
+        -d '{curl_data}' """
+
     print(f"🚀 Executing {operation_name} server-side...")
     stdout, stderr, code = run_kubectl_command(curl_cmd)
-    
+
     return stdout, stderr, code
+
 
 def main():
     print("🏦 KORE_FNB VAULT OPERATIONS - SERVER-SIDE EXECUTION")
@@ -103,32 +113,32 @@ def main():
     print(f"⏰ Started at: {datetime.utcnow().isoformat()} UTC")
     print("🔧 Executing via kubectl exec to bypass API authentication")
     print("=" * 80)
-    
+
     print("🔍 Finding korenet-api pod...")
     pod_name = get_korenet_api_pod()
     if not pod_name:
         print("❌ No running korenet-api pod found")
         return False
     print(f"✅ Using pod: {pod_name}")
-    
+
     print("📋 Getting JWT secret from pod environment...")
     jwt_secret = get_jwt_secret_from_pod(pod_name)
     if not jwt_secret:
         print("⚠️ Pod JWT secret not found, trying environment variable...")
-        jwt_secret = os.environ.get('JWT_SECRET')
+        jwt_secret = os.environ.get("JWT_SECRET")
         if not jwt_secret:
             print("❌ Failed to get JWT secret from pod or environment")
             return False
         print("✅ Using JWT secret from environment variable")
     print(f"✅ JWT secret retrieved: {len(jwt_secret)} characters")
-    
+
     print("🔑 Generating JWT token server-side...")
     token = generate_jwt_token_server_side(pod_name, jwt_secret)
     if not token:
         print("❌ Failed to generate JWT token")
         return False
     print(f"✅ JWT token generated: {token[:50]}...")
-    
+
     operations = [
         {
             "name": "Initial 20K ZAR Transfer to Capitec",
@@ -140,7 +150,7 @@ def main():
                     "accountHolder": "BW Maiden",
                     "bankName": "Capitec Bank",
                     "branchCode": "470010",
-                    "swiftBic": "CABLZAJJ"
+                    "swiftBic": "CABLZAJJ",
                 },
                 "amount": 20000.0,
                 "currency": "ZAR",
@@ -151,8 +161,8 @@ def main():
                 "signers": ["bryan-maiden"],
                 "approvedExecution": True,
                 "dryRun": False,
-                "productionMode": True
-            }
+                "productionMode": True,
+            },
         },
         {
             "name": "Create Kore_FNB Sovereign Vault (15B ZAR)",
@@ -164,7 +174,12 @@ def main():
                 "vaultName": "Kore_FNB Perpetual Sovereign Vault",
                 "vaultType": "sovereign_perpetual_vault",
                 "multiSigThreshold": 2,
-                "authorizedSigners": ["BW Maiden", "BARE Technology", "ABD E JOUBERT", "BFJ CONSULTING"],
+                "authorizedSigners": [
+                    "BW Maiden",
+                    "BARE Technology",
+                    "ABD E JOUBERT",
+                    "BFJ CONSULTING",
+                ],
                 "jurisdiction": "SOUTH_AFRICA",
                 "weeklyLimit": 50000000000.0,
                 "regulatoryComplianceLevel": "SOVEREIGN_GRADE",
@@ -179,8 +194,8 @@ def main():
                 "enableInfinityFeatures": True,
                 "perpetualFeatures": True,
                 "generateCallableBond": True,
-                "productionMode": True
-            }
+                "productionMode": True,
+            },
         },
         {
             "name": "Pair BW Maiden FNB Account (63143136273)",
@@ -197,8 +212,8 @@ def main():
                 "jurisdiction": "SOUTH_AFRICA",
                 "enableSTP": True,
                 "enableLedgerSync": True,
-                "productionMode": True
-            }
+                "productionMode": True,
+            },
         },
         {
             "name": "Pair BARE Technology FNB Account (63156618721)",
@@ -215,8 +230,8 @@ def main():
                 "jurisdiction": "SOUTH_AFRICA",
                 "enableSTP": True,
                 "enableLedgerSync": True,
-                "productionMode": True
-            }
+                "productionMode": True,
+            },
         },
         {
             "name": "Pair ABD E JOUBERT FNB Account (62424051332)",
@@ -233,8 +248,8 @@ def main():
                 "jurisdiction": "SOUTH_AFRICA",
                 "enableSTP": True,
                 "enableLedgerSync": True,
-                "productionMode": True
-            }
+                "productionMode": True,
+            },
         },
         {
             "name": "Pair BFJ CONSULTING FNB Account (62749749795)",
@@ -251,8 +266,8 @@ def main():
                 "jurisdiction": "SOUTH_AFRICA",
                 "enableSTP": True,
                 "enableLedgerSync": True,
-                "productionMode": True
-            }
+                "productionMode": True,
+            },
         },
         {
             "name": "Pair BW Maiden Card (4007380665859972)",
@@ -268,8 +283,8 @@ def main():
                 "enableShadowBalance": True,
                 "enableLedgerSync": True,
                 "enableSTP": True,
-                "productionMode": True
-            }
+                "productionMode": True,
+            },
         },
         {
             "name": "Pair E JOUBERT Card (4707245003275186)",
@@ -285,44 +300,49 @@ def main():
                 "enableShadowBalance": True,
                 "enableLedgerSync": True,
                 "enableSTP": True,
-                "productionMode": True
-            }
-        }
+                "productionMode": True,
+            },
+        },
     ]
-    
+
     results = []
     vault_id = None
-    
+
     for operation in operations:
         print(f"\n💰 Executing: {operation['name']}")
         print("-" * 60)
-        
-        if vault_id and "vaultId" in operation['data']:
-            operation['data']['vaultId'] = vault_id
-        
+
+        if vault_id and "vaultId" in operation["data"]:
+            operation["data"]["vaultId"] = vault_id
+
         stdout, stderr, code = execute_operation_server_side(
-            pod_name, token, operation['data'], operation['endpoint'], operation['name']
+            pod_name, token, operation["data"], operation["endpoint"], operation["name"]
         )
-        
+
         result = {
-            "name": operation['name'],
-            "endpoint": operation['endpoint'],
+            "name": operation["name"],
+            "endpoint": operation["endpoint"],
             "success": code == 0,
             "response": stdout,
             "error": stderr,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.utcnow().isoformat(),
         }
-        
+
         if code == 0:
             print(f"✅ {operation['name']} - SUCCESS")
             if "HTTP_CODE:200" in stdout or "HTTP_CODE:201" in stdout:
                 print("✅ HTTP 200/201 - Operation accepted")
             print(f"📄 Response: {stdout}")
-            
-            if "Create Kore_FNB Sovereign Vault" in operation['name'] and "vault_id" in stdout:
+
+            if (
+                "Create Kore_FNB Sovereign Vault" in operation["name"]
+                and "vault_id" in stdout
+            ):
                 try:
-                    response_data = json.loads(stdout.split('{', 1)[1].rsplit('}', 1)[0] + '}')
-                    vault_id = response_data.get('vault_id', 'KORE_FNB_VAULT')
+                    response_data = json.loads(
+                        stdout.split("{", 1)[1].rsplit("}", 1)[0] + "}"
+                    )
+                    vault_id = response_data.get("vault_id", "KORE_FNB_VAULT")
                     print(f"🆔 Extracted Vault ID: {vault_id}")
                 except:
                     vault_id = "KORE_FNB_VAULT"
@@ -330,10 +350,10 @@ def main():
             print(f"❌ {operation['name']} - FAILED")
             print(f"❌ Error: {stderr}")
             print(f"📄 Response: {stdout}")
-        
+
         results.append(result)
         time.sleep(2)  # Brief pause between operations
-    
+
     if vault_id:
         card_loading_operations = [
             {
@@ -347,8 +367,8 @@ def main():
                     "transactionType": "CARD_LOAD",
                     "reference": f"KORE_FNB_LOAD_BW_{uuid.uuid4().hex[:8].upper()}",
                     "realTimeSettlement": True,
-                    "productionMode": True
-                }
+                    "productionMode": True,
+                },
             },
             {
                 "name": "Load 1M ZAR onto E JOUBERT Card",
@@ -361,38 +381,42 @@ def main():
                     "transactionType": "CARD_LOAD",
                     "reference": f"KORE_FNB_LOAD_EJ_{uuid.uuid4().hex[:8].upper()}",
                     "realTimeSettlement": True,
-                    "productionMode": True
-                }
-            }
+                    "productionMode": True,
+                },
+            },
         ]
-        
+
         for operation in card_loading_operations:
             print(f"\n💳 Executing: {operation['name']}")
             print("-" * 60)
-            
+
             stdout, stderr, code = execute_operation_server_side(
-                pod_name, token, operation['data'], operation['endpoint'], operation['name']
+                pod_name,
+                token,
+                operation["data"],
+                operation["endpoint"],
+                operation["name"],
             )
-            
+
             result = {
-                "name": operation['name'],
-                "endpoint": operation['endpoint'],
+                "name": operation["name"],
+                "endpoint": operation["endpoint"],
                 "success": code == 0,
                 "response": stdout,
                 "error": stderr,
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.utcnow().isoformat(),
             }
-            
+
             if code == 0:
                 print(f"✅ {operation['name']} - SUCCESS")
                 print(f"📄 Response: {stdout}")
             else:
                 print(f"❌ {operation['name']} - FAILED")
                 print(f"❌ Error: {stderr}")
-            
+
             results.append(result)
             time.sleep(2)
-        
+
         drawdown_operations = [
             {
                 "name": "10M ZAR T+0 Drawdown to BW Maiden (63143136273)",
@@ -404,7 +428,7 @@ def main():
                         "accountHolder": "BW Maiden",
                         "bankName": "FNB",
                         "branchCode": "250655",
-                        "swiftBic": "FIRNZAJJ"
+                        "swiftBic": "FIRNZAJJ",
                     },
                     "amount": 10000000.0,
                     "currency": "ZAR",
@@ -415,8 +439,8 @@ def main():
                     "signers": ["BW Maiden", "bryan-maiden"],
                     "approvedExecution": True,
                     "dryRun": False,
-                    "productionMode": True
-                }
+                    "productionMode": True,
+                },
             },
             {
                 "name": "10M ZAR T+0 Drawdown to BARE Technology (63156618721)",
@@ -428,7 +452,7 @@ def main():
                         "accountHolder": "BARE Technology",
                         "bankName": "FNB",
                         "branchCode": "250655",
-                        "swiftBic": "FIRNZAJJ"
+                        "swiftBic": "FIRNZAJJ",
                     },
                     "amount": 10000000.0,
                     "currency": "ZAR",
@@ -439,8 +463,8 @@ def main():
                     "signers": ["BW Maiden", "bryan-maiden"],
                     "approvedExecution": True,
                     "dryRun": False,
-                    "productionMode": True
-                }
+                    "productionMode": True,
+                },
             },
             {
                 "name": "10M ZAR T+0 Drawdown to ABD E JOUBERT (62424051332)",
@@ -452,7 +476,7 @@ def main():
                         "accountHolder": "ABD E JOUBERT",
                         "bankName": "FNB",
                         "branchCode": "250655",
-                        "swiftBic": "FIRNZAJJ"
+                        "swiftBic": "FIRNZAJJ",
                     },
                     "amount": 10000000.0,
                     "currency": "ZAR",
@@ -463,8 +487,8 @@ def main():
                     "signers": ["BW Maiden", "bryan-maiden"],
                     "approvedExecution": True,
                     "dryRun": False,
-                    "productionMode": True
-                }
+                    "productionMode": True,
+                },
             },
             {
                 "name": "10M ZAR T+0 Drawdown to BFJ CONSULTING (62749749795)",
@@ -476,7 +500,7 @@ def main():
                         "accountHolder": "BFJ CONSULTING",
                         "bankName": "FNB",
                         "branchCode": "250655",
-                        "swiftBic": "FIRNZAJJ"
+                        "swiftBic": "FIRNZAJJ",
                     },
                     "amount": 10000000.0,
                     "currency": "ZAR",
@@ -487,38 +511,42 @@ def main():
                     "signers": ["BW Maiden", "bryan-maiden"],
                     "approvedExecution": True,
                     "dryRun": False,
-                    "productionMode": True
-                }
-            }
+                    "productionMode": True,
+                },
+            },
         ]
-        
+
         for operation in drawdown_operations:
             print(f"\n💸 Executing: {operation['name']}")
             print("-" * 60)
-            
+
             stdout, stderr, code = execute_operation_server_side(
-                pod_name, token, operation['data'], operation['endpoint'], operation['name']
+                pod_name,
+                token,
+                operation["data"],
+                operation["endpoint"],
+                operation["name"],
             )
-            
+
             result = {
-                "name": operation['name'],
-                "endpoint": operation['endpoint'],
+                "name": operation["name"],
+                "endpoint": operation["endpoint"],
                 "success": code == 0,
                 "response": stdout,
                 "error": stderr,
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.utcnow().isoformat(),
             }
-            
+
             if code == 0:
                 print(f"✅ {operation['name']} - SUCCESS")
                 print(f"📄 Response: {stdout}")
             else:
                 print(f"❌ {operation['name']} - FAILED")
                 print(f"❌ Error: {stderr}")
-            
+
             results.append(result)
             time.sleep(2)
-        
+
         test_operations = [
             {
                 "name": "$5000 Test Transaction - BW Maiden Card",
@@ -532,8 +560,8 @@ def main():
                     "merchantName": "MEDIA LAW GROUP",
                     "reference": f"KORE_FNB_TEST_BW_{uuid.uuid4().hex[:8].upper()}",
                     "realTimeSettlement": True,
-                    "productionMode": True
-                }
+                    "productionMode": True,
+                },
             },
             {
                 "name": "$5000 Test Transaction - E JOUBERT Card",
@@ -547,66 +575,72 @@ def main():
                     "merchantName": "MEDIA LAW GROUP",
                     "reference": f"KORE_FNB_TEST_EJ_{uuid.uuid4().hex[:8].upper()}",
                     "realTimeSettlement": True,
-                    "productionMode": True
-                }
-            }
+                    "productionMode": True,
+                },
+            },
         ]
-        
+
         for operation in test_operations:
             print(f"\n🧪 Executing: {operation['name']}")
             print("-" * 60)
-            
+
             stdout, stderr, code = execute_operation_server_side(
-                pod_name, token, operation['data'], operation['endpoint'], operation['name']
+                pod_name,
+                token,
+                operation["data"],
+                operation["endpoint"],
+                operation["name"],
             )
-            
+
             result = {
-                "name": operation['name'],
-                "endpoint": operation['endpoint'],
+                "name": operation["name"],
+                "endpoint": operation["endpoint"],
                 "success": code == 0,
                 "response": stdout,
                 "error": stderr,
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.utcnow().isoformat(),
             }
-            
+
             if code == 0:
                 print(f"✅ {operation['name']} - SUCCESS")
                 print(f"📄 Response: {stdout}")
             else:
                 print(f"❌ {operation['name']} - FAILED")
                 print(f"❌ Error: {stderr}")
-            
+
             results.append(result)
             time.sleep(2)
-    
+
     print("\n" + "=" * 80)
     print("🎉 KORE_FNB VAULT OPERATIONS SUMMARY")
     print("=" * 80)
-    
-    successful = [r for r in results if r['success']]
-    failed = [r for r in results if not r['success']]
-    
+
+    successful = [r for r in results if r["success"]]
+    failed = [r for r in results if not r["success"]]
+
     print(f"✅ Successful operations: {len(successful)}")
     print(f"❌ Failed operations: {len(failed)}")
-    
+
     if vault_id:
         print(f"🆔 Vault ID: {vault_id}")
-    
+
     if successful:
         print("\n✅ SUCCESSFUL OPERATIONS:")
         for result in successful:
             print(f"  • {result['name']}")
-    
+
     if failed:
         print("\n❌ FAILED OPERATIONS:")
         for result in failed:
             print(f"  • {result['name']}: {result['error']}")
-    
+
     print(f"\n🕒 Execution completed at: {datetime.utcnow().isoformat()} UTC")
     print("🔧 All operations executed server-side via kubectl exec")
-    
+
     return len(successful) > len(failed)
+
 
 if __name__ == "__main__":
     import sys
+
     sys.exit(0 if main() else 1)

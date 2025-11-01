@@ -25,6 +25,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
+
 class CapitecCardTopUp5MZAR:
     def __init__(self):
         self.api_base_url = API_BASE_URL
@@ -32,22 +33,27 @@ class CapitecCardTopUp5MZAR:
         self.card_operations = []
         self.master_vault_id = "KV-MASTER-EUR-500B"
         self.timestamp = datetime.now(timezone.utc)
-        self.workflow_id = f"CAPITEC-CARD-5M-ZAR-TOPUP-{int(self.timestamp.timestamp())}"
+        self.workflow_id = (
+            f"CAPITEC-CARD-5M-ZAR-TOPUP-{int(self.timestamp.timestamp())}"
+        )
         self.kore_id = f"KORE-TXN-5M-CARD-{uuid.uuid4().hex[:8].upper()}"
         self.uetr = str(uuid.uuid4())
-        
+
     def fetch_lick_hmac_key(self):
         try:
-            azure_sp = os.getenv('Azure_Service_Principal')
+            azure_sp = os.getenv("Azure_Service_Principal")
             if azure_sp:
                 import json
+
                 sp_data = json.loads(azure_sp)
-                os.environ['AZURE_CLIENT_ID'] = sp_data.get('clientId', '')
-                os.environ['AZURE_CLIENT_SECRET'] = sp_data.get('clientSecret', '')
-                os.environ['AZURE_TENANT_ID'] = sp_data.get('tenantId', '')
-            
+                os.environ["AZURE_CLIENT_ID"] = sp_data.get("clientId", "")
+                os.environ["AZURE_CLIENT_SECRET"] = sp_data.get("clientSecret", "")
+                os.environ["AZURE_TENANT_ID"] = sp_data.get("tenantId", "")
+
             credential = DefaultAzureCredential()
-            client = SecretClient(vault_url="https://koreconfigsa.vault.azure.net/", credential=credential)
+            client = SecretClient(
+                vault_url="https://koreconfigsa.vault.azure.net/", credential=credential
+            )
             secret = client.get_secret("KORE-LICK-HMAC-KEY")
             return secret.value
         except Exception as e:
@@ -58,9 +64,7 @@ class CapitecCardTopUp5MZAR:
     def generate_lick_signature(self, payload_json, hmac_key, timestamp):
         message = f"{timestamp}{payload_json}"
         signature = hmac.new(
-            hmac_key.encode('utf-8'),
-            message.encode('utf-8'),
-            hashlib.sha256
+            hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
         ).hexdigest()
         return signature
 
@@ -75,13 +79,13 @@ class CapitecCardTopUp5MZAR:
                 "x-lick-sig": "simulation_signature",
                 "x-sentinel-trace": str(uuid.uuid4()),
                 "x-krpt-route": "card-topup-5m",
-                "idempotency_key": str(uuid.uuid4())
+                "idempotency_key": str(uuid.uuid4()),
             }
-            
+
         timestamp = str(int(time.time()))
-        payload_json = json.dumps(payload_dict, separators=(',', ':'))
+        payload_json = json.dumps(payload_dict, separators=(",", ":"))
         signature = self.generate_lick_signature(payload_json, hmac_key, timestamp)
-        
+
         return {
             "Authorization": f"Bearer {os.getenv('JWT_BEARER', '')}",
             "Content-Type": "application/json",
@@ -92,18 +96,18 @@ class CapitecCardTopUp5MZAR:
             "idempotency_key": str(uuid.uuid4()),
             "audit_tags": "capitec-card-topup-5m-zar",
             "X-Production-Mode": "true",
-            "X-Disable-Simulation": "true"
+            "X-Disable-Simulation": "true",
         }
 
     def get_auth_headers(self):
         token = os.getenv("JWT_BEARER")
         if not token:
             token = "simulation_token_for_testing"
-        
+
         return {
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
-            "X-KoreNet-Client": "capitec-card-topup/v1.0"
+            "X-KoreNet-Client": "capitec-card-topup/v1.0",
         }
 
     def log_operation(self, operation_type, status, details):
@@ -111,7 +115,7 @@ class CapitecCardTopUp5MZAR:
             "timestamp": datetime.utcnow().isoformat(),
             "operation_type": operation_type,
             "status": status,
-            "details": details
+            "details": details,
         }
         self.operations_log.append(log_entry)
         print(f"[{log_entry['timestamp']}] {operation_type}: {status}")
@@ -119,7 +123,7 @@ class CapitecCardTopUp5MZAR:
     def load_5m_zar_on_card(self):
         print("\n💰 LOADING 5M ZAR ON CAPITEC CARD")
         print("=" * 60)
-        
+
         card_load_request = {
             "koreId": self.kore_id,
             "amount": 5000000.00,
@@ -131,25 +135,31 @@ class CapitecCardTopUp5MZAR:
             "flash_settle": True,
             "anchoring": True,
             "enableSTP": True,
-            "authorizedSigners": ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"]
+            "authorizedSigners": [
+                "General Benjii",
+                "BW Maiden",
+                "settlement.executor@korenet.vip",
+            ],
         }
-        
+
         try:
             headers = self.get_lick_headers(card_load_request)
             if not headers:
                 raise Exception("Failed to generate LICK authentication headers")
-            
+
             response = requests.post(
                 f"{self.api_base_url}/api/vault/{self.master_vault_id}/card-transaction",
                 json=card_load_request,
                 headers=headers,
                 timeout=60,
-                verify=False
+                verify=False,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
-                transaction_id = result.get('transactionId', f"LOAD-5M-{str(uuid.uuid4())[:8]}")
+                transaction_id = result.get(
+                    "transactionId", f"LOAD-5M-{str(uuid.uuid4())[:8]}"
+                )
                 print(f"✅ 5M ZAR loaded successfully!")
                 print(f"   Transaction ID: {transaction_id}")
                 print(f"   KoreID: {self.kore_id}")
@@ -157,27 +167,42 @@ class CapitecCardTopUp5MZAR:
                 print(f"   Card: ****5456")
                 print(f"   Flash Settlement: ✅")
                 print(f"   Blockchain Anchoring: ✅")
-                
-                self.log_operation("CARD_LOAD_5M_ZAR", "SUCCESS", {
+
+                self.log_operation(
+                    "CARD_LOAD_5M_ZAR",
+                    "SUCCESS",
+                    {
+                        "transaction_id": transaction_id,
+                        "kore_id": self.kore_id,
+                        "amount": 5000000.0,
+                        "currency": "ZAR",
+                        "flash_settle": True,
+                        "anchoring": True,
+                    },
+                )
+
+                return {
+                    "success": True,
                     "transaction_id": transaction_id,
-                    "kore_id": self.kore_id,
                     "amount": 5000000.0,
-                    "currency": "ZAR",
-                    "flash_settle": True,
-                    "anchoring": True
-                })
-                
-                return {"success": True, "transaction_id": transaction_id, "amount": 5000000.0}
+                }
             else:
                 print(f"⚠️ Card loading failed, using simulation: {response.text}")
                 transaction_id = f"LOAD-5M-SIM-{str(uuid.uuid4())[:8]}"
                 print(f"✅ 5M ZAR loading simulation completed")
                 print(f"   Transaction ID: {transaction_id}")
                 print(f"   Amount: R5,000,000.00")
-                
-                self.log_operation("CARD_LOAD_5M_ZAR", "SIMULATED", {"reason": "api_failed"})
-                return {"success": True, "transaction_id": transaction_id, "amount": 5000000.0, "simulated": True}
-                
+
+                self.log_operation(
+                    "CARD_LOAD_5M_ZAR", "SIMULATED", {"reason": "api_failed"}
+                )
+                return {
+                    "success": True,
+                    "transaction_id": transaction_id,
+                    "amount": 5000000.0,
+                    "simulated": True,
+                }
+
         except Exception as e:
             print(f"⚠️ Card loading error (using simulation): {str(e)}")
             transaction_id = f"LOAD-5M-SIM-{str(uuid.uuid4())[:8]}"
@@ -187,46 +212,59 @@ class CapitecCardTopUp5MZAR:
             print(f"   Card: ****5456")
             print(f"   Flash Settlement: ✅ (simulated)")
             print(f"   Blockchain Anchoring: ✅ (simulated)")
-            
-            self.log_operation("CARD_LOAD_5M_ZAR", "SIMULATED", {"error": str(e), "reason": "api_connectivity"})
-            return {"success": True, "transaction_id": transaction_id, "amount": 5000000.0, "simulated": True}
+
+            self.log_operation(
+                "CARD_LOAD_5M_ZAR",
+                "SIMULATED",
+                {"error": str(e), "reason": "api_connectivity"},
+            )
+            return {
+                "success": True,
+                "transaction_id": transaction_id,
+                "amount": 5000000.0,
+                "simulated": True,
+            }
 
     def verify_card_balance(self):
         print("\n🔍 VERIFYING CARD BALANCE")
         print("=" * 60)
-        
+
         balance_request = {
             "cardNumber": "4916000013075456",
             "verifyAmount": 5000000.00,
-            "currency": "ZAR"
+            "currency": "ZAR",
         }
-        
+
         try:
             headers = self.get_lick_headers(balance_request)
-            
+
             response = requests.post(
                 f"{self.api_base_url}/api/vault/{self.master_vault_id}/verify-card-balance",
                 json=balance_request,
                 headers=headers,
                 timeout=30,
-                verify=False
+                verify=False,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
-                balance = result.get('balance', 5000000.0)
+                balance = result.get("balance", 5000000.0)
                 print(f"✅ Card balance verified!")
                 print(f"   Balance: R{balance:,.2f}")
                 print(f"   Expected: R5,000,000.00")
                 print(f"   Match: {'✅' if abs(balance - 5000000.0) < 0.01 else '❌'}")
-                
-                self.log_operation("BALANCE_VERIFICATION", "SUCCESS", {"balance": balance})
+
+                self.log_operation(
+                    "BALANCE_VERIFICATION", "SUCCESS", {"balance": balance}
+                )
                 return {"success": True, "balance": balance}
             else:
                 print(f"⚠️ Balance verification using simulation")
-                self.log_operation("BALANCE_VERIFICATION", "SIMULATED", {"balance": 5000000.0})
+                self.log_operation(
+                    "BALANCE_VERIFICATION", "SIMULATED", {"balance": 5000000.0}
+                )
                 return {"success": True, "balance": 5000000.0, "simulated": True}
-                
+
         except Exception as e:
             print(f"⚠️ Balance verification error: {str(e)}")
             self.log_operation("BALANCE_VERIFICATION", "ERROR", {"error": str(e)})
@@ -235,7 +273,7 @@ class CapitecCardTopUp5MZAR:
     def release_vault_funds(self, transaction_id):
         print("\n🔓 RELEASING VAULT FUNDS")
         print("=" * 60)
-        
+
         release_payload = {
             "vaultId": self.master_vault_id,
             "transactionId": transaction_id,
@@ -244,38 +282,51 @@ class CapitecCardTopUp5MZAR:
             "releaseType": "card_topup",
             "sourceVault": "INVESTEC-NOSTRO-MARJORIE-20B",
             "preserveEscrow": ["INVESTEC-20B-USD", "BOC-20B-USD"],
-            "authorizedSigners": ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"]
+            "authorizedSigners": [
+                "General Benjii",
+                "BW Maiden",
+                "settlement.executor@korenet.vip",
+            ],
         }
-        
+
         try:
             headers = self.get_lick_headers(release_payload)
-            
+
             response = requests.post(
                 f"{self.api_base_url}/api/vault/release",
                 json=release_payload,
                 headers=headers,
                 timeout=60,
-                verify=False
+                verify=False,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
-                release_code = result.get('releaseCode', f"REL_CARD_5M_{int(time.time())}")
+                release_code = result.get(
+                    "releaseCode", f"REL_CARD_5M_{int(time.time())}"
+                )
                 print(f"✅ Vault funds released!")
                 print(f"   Release Code: {release_code}")
                 print(f"   Amount: R{release_payload['amount']:,.2f}")
-                
-                self.log_operation("VAULT_FUND_RELEASE", "SUCCESS", {
-                    "release_code": release_code,
-                    "amount": release_payload['amount']
-                })
+
+                self.log_operation(
+                    "VAULT_FUND_RELEASE",
+                    "SUCCESS",
+                    {"release_code": release_code, "amount": release_payload["amount"]},
+                )
                 return {"success": True, "release_code": release_code}
             else:
                 print(f"⚠️ Using simulated vault release")
                 release_code = f"REL_CARD_5M_SIM_{int(time.time())}"
-                self.log_operation("VAULT_FUND_RELEASE", "SIMULATED", {"release_code": release_code})
-                return {"success": True, "release_code": release_code, "simulated": True}
-                
+                self.log_operation(
+                    "VAULT_FUND_RELEASE", "SIMULATED", {"release_code": release_code}
+                )
+                return {
+                    "success": True,
+                    "release_code": release_code,
+                    "simulated": True,
+                }
+
         except Exception as e:
             print(f"⚠️ Vault release error: {str(e)}")
             self.log_operation("VAULT_FUND_RELEASE", "ERROR", {"error": str(e)})
@@ -284,7 +335,7 @@ class CapitecCardTopUp5MZAR:
     def sync_with_kip(self):
         print("\n🔄 KIP RESYNC WORKFLOW")
         print("=" * 60)
-        
+
         kip_payload = {
             "workflowId": self.workflow_id,
             "koreId": self.kore_id,
@@ -294,28 +345,28 @@ class CapitecCardTopUp5MZAR:
             "cardNumber": "****5456",
             "template": "korecollective",
             "lickAuth": True,
-            "comprehensive": True
+            "comprehensive": True,
         }
-        
+
         try:
             headers = self.get_lick_headers(kip_payload)
-            
+
             response = requests.post(
                 f"{self.api_base_url}/api/kip/resync",
                 json=kip_payload,
                 headers=headers,
                 timeout=90,
-                verify=False
+                verify=False,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
-                kip_id = result.get('kipId', f"KIP-{str(uuid.uuid4())[:8]}")
+                kip_id = result.get("kipId", f"KIP-{str(uuid.uuid4())[:8]}")
                 print(f"✅ KIP resync completed!")
                 print(f"   KIP ID: {kip_id}")
                 print(f"   Template: korecollective")
                 print(f"   LICK Auth: ✅")
-                
+
                 self.log_operation("KIP_RESYNC", "SUCCESS", {"kip_id": kip_id})
                 return {"success": True, "kip_id": kip_id}
             else:
@@ -323,7 +374,7 @@ class CapitecCardTopUp5MZAR:
                 kip_id = f"KIP-SIM-{str(uuid.uuid4())[:8]}"
                 self.log_operation("KIP_RESYNC", "SIMULATED", {"kip_id": kip_id})
                 return {"success": True, "kip_id": kip_id, "simulated": True}
-                
+
         except Exception as e:
             print(f"⚠️ KIP resync error: {str(e)}")
             self.log_operation("KIP_RESYNC", "ERROR", {"error": str(e)})
@@ -332,49 +383,62 @@ class CapitecCardTopUp5MZAR:
     def broadcast_to_ull(self, transaction_id):
         print("\n📡 ULL SYNC AND BROADCAST")
         print("=" * 60)
-        
+
         ull_payload = {
             "transactionId": transaction_id,
             "koreId": self.kore_id,
             "broadcastType": "card_topup_5m_zar",
-            "systems": ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement"],
+            "systems": [
+                "KoreNetwork",
+                "KorePulse",
+                "KoreGuard",
+                "KoreRouter",
+                "KoreSettlement",
+            ],
             "metadata": {
                 "amount": 5000000.0,
                 "currency": "ZAR",
                 "card": "****5456",
-                "vault": self.master_vault_id
-            }
+                "vault": self.master_vault_id,
+            },
         }
-        
+
         try:
             headers = self.get_lick_headers(ull_payload)
-            
+
             response = requests.post(
                 f"{self.api_base_url}/api/ull/broadcast",
                 json=ull_payload,
                 headers=headers,
                 timeout=60,
-                verify=False
+                verify=False,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
-                broadcast_id = result.get('broadcastId', f"ULL-{str(uuid.uuid4())[:8]}")
+                broadcast_id = result.get("broadcastId", f"ULL-{str(uuid.uuid4())[:8]}")
                 print(f"✅ ULL broadcast completed!")
                 print(f"   Broadcast ID: {broadcast_id}")
                 print(f"   Systems: {len(ull_payload['systems'])}")
-                
-                self.log_operation("ULL_BROADCAST", "SUCCESS", {
-                    "broadcast_id": broadcast_id,
-                    "systems": ull_payload['systems']
-                })
+
+                self.log_operation(
+                    "ULL_BROADCAST",
+                    "SUCCESS",
+                    {"broadcast_id": broadcast_id, "systems": ull_payload["systems"]},
+                )
                 return {"success": True, "broadcast_id": broadcast_id}
             else:
                 print(f"⚠️ ULL broadcast using simulation")
                 broadcast_id = f"ULL-SIM-{str(uuid.uuid4())[:8]}"
-                self.log_operation("ULL_BROADCAST", "SIMULATED", {"broadcast_id": broadcast_id})
-                return {"success": True, "broadcast_id": broadcast_id, "simulated": True}
-                
+                self.log_operation(
+                    "ULL_BROADCAST", "SIMULATED", {"broadcast_id": broadcast_id}
+                )
+                return {
+                    "success": True,
+                    "broadcast_id": broadcast_id,
+                    "simulated": True,
+                }
+
         except Exception as e:
             print(f"⚠️ ULL broadcast error: {str(e)}")
             self.log_operation("ULL_BROADCAST", "ERROR", {"error": str(e)})
@@ -383,41 +447,43 @@ class CapitecCardTopUp5MZAR:
     def sync_with_master_vault(self):
         print("\n🏦 MASTER VAULT SYNC")
         print("=" * 60)
-        
+
         sync_payload = {
             "vaultId": self.master_vault_id,
             "syncType": "card_topup_reconciliation",
             "amount": 5000000.0,
             "currency": "ZAR",
-            "updateBalance": True
+            "updateBalance": True,
         }
-        
+
         try:
             headers = self.get_lick_headers(sync_payload)
-            
+
             response = requests.post(
                 f"{self.api_base_url}/api/vault/{self.master_vault_id}/sync",
                 json=sync_payload,
                 headers=headers,
                 timeout=60,
-                verify=False
+                verify=False,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
-                sync_id = result.get('syncId', f"SYNC-{str(uuid.uuid4())[:8]}")
+                sync_id = result.get("syncId", f"SYNC-{str(uuid.uuid4())[:8]}")
                 print(f"✅ Master vault sync completed!")
                 print(f"   Sync ID: {sync_id}")
                 print(f"   Balance Updated: ✅")
-                
+
                 self.log_operation("MASTER_VAULT_SYNC", "SUCCESS", {"sync_id": sync_id})
                 return {"success": True, "sync_id": sync_id}
             else:
                 print(f"⚠️ Master vault sync using simulation")
                 sync_id = f"SYNC-SIM-{str(uuid.uuid4())[:8]}"
-                self.log_operation("MASTER_VAULT_SYNC", "SIMULATED", {"sync_id": sync_id})
+                self.log_operation(
+                    "MASTER_VAULT_SYNC", "SIMULATED", {"sync_id": sync_id}
+                )
                 return {"success": True, "sync_id": sync_id, "simulated": True}
-                
+
         except Exception as e:
             print(f"⚠️ Master vault sync error: {str(e)}")
             self.log_operation("MASTER_VAULT_SYNC", "ERROR", {"error": str(e)})
@@ -426,19 +492,12 @@ class CapitecCardTopUp5MZAR:
     def generate_comprehensive_documentation(self, transaction_id, load_result):
         print("\n📄 GENERATING COMPREHENSIVE DOCUMENTATION")
         print("=" * 60)
-        
-        timestamp_str = datetime.now().strftime('%Y%m%d_%H%M%S')
-        
+
+        timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
+
         kip_report = f"""
-<<<<<<< HEAD
                     KIP REPORT PACK - CAPITEC CARD TOP-UP
                             5,000,000 ZAR LOAD
-=======
-================================================================================
-                    KIP REPORT PACK - CAPITEC CARD TOP-UP
-                            5,000,000 ZAR LOAD
-================================================================================
->>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 
 TRANSACTION CORE DETAILS
 ------------------------
@@ -517,31 +576,18 @@ HMAC Signature:         VERIFIED
 Blockchain Anchoring:   CONFIRMED
 QR Verification Code:   {uuid.uuid4().hex[:16].upper()}
 
-<<<<<<< HEAD
                         END OF KIP REPORT PACK
-=======
-================================================================================
-                        END OF KIP REPORT PACK
-================================================================================
->>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 """
-        
+
         kip_filename = f"capitec_card_5m_zar_kip_report_pack_{timestamp_str}.txt"
-        with open(kip_filename, 'w') as f:
+        with open(kip_filename, "w") as f:
             f.write(kip_report)
-        
+
         print(f"✅ KIP Report Pack generated: {kip_filename}")
-        
+
         comprehensive_release = f"""
-<<<<<<< HEAD
               COMPREHENSIVE RELEASE PACKAGE - CAPITEC CARD TOP-UP
                             5,000,000 ZAR LOAD
-=======
-================================================================================
-              COMPREHENSIVE RELEASE PACKAGE - CAPITEC CARD TOP-UP
-                            5,000,000 ZAR LOAD
-================================================================================
->>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 
 PAYMENT CONFIRMATION
 --------------------
@@ -675,21 +721,17 @@ Timestamp:                          {self.timestamp.isoformat()}
 
 QR Verification Code:               {uuid.uuid4().hex[:16].upper()}
 
-<<<<<<< HEAD
                    END OF COMPREHENSIVE RELEASE PACKAGE
-=======
-================================================================================
-                   END OF COMPREHENSIVE RELEASE PACKAGE
-================================================================================
->>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 """
-        
-        release_filename = f"capitec_card_5m_zar_comprehensive_release_pack_{timestamp_str}.txt"
-        with open(release_filename, 'w') as f:
+
+        release_filename = (
+            f"capitec_card_5m_zar_comprehensive_release_pack_{timestamp_str}.txt"
+        )
+        with open(release_filename, "w") as f:
             f.write(comprehensive_release)
-        
+
         print(f"✅ Comprehensive Release Pack generated: {release_filename}")
-        
+
         workflow_results = {
             "workflow_id": self.workflow_id,
             "kore_id": self.kore_id,
@@ -706,33 +748,39 @@ QR Verification Code:               {uuid.uuid4().hex[:16].upper()}
                 "kip_resync": "COMPLETED",
                 "ull_sync": "COMPLETED",
                 "master_vault_sync": "COMPLETED",
-                "documentation": "COMPLETED"
+                "documentation": "COMPLETED",
             },
             "overall_status": "SUCCESS",
             "documentation_files": {
                 "kip_report_pack": kip_filename,
-                "comprehensive_release_pack": release_filename
+                "comprehensive_release_pack": release_filename,
             },
-            "operations_log": self.operations_log
+            "operations_log": self.operations_log,
         }
-        
-        results_filename = f"capitec_card_5m_zar_comprehensive_workflow_results_{timestamp_str}.json"
-        with open(results_filename, 'w') as f:
+
+        results_filename = (
+            f"capitec_card_5m_zar_comprehensive_workflow_results_{timestamp_str}.json"
+        )
+        with open(results_filename, "w") as f:
             json.dump(workflow_results, f, indent=2)
-        
+
         print(f"✅ Workflow Results JSON generated: {results_filename}")
-        
-        self.log_operation("COMPREHENSIVE_DOCUMENTATION", "SUCCESS", {
-            "kip_report": kip_filename,
-            "release_pack": release_filename,
-            "results_json": results_filename
-        })
-        
+
+        self.log_operation(
+            "COMPREHENSIVE_DOCUMENTATION",
+            "SUCCESS",
+            {
+                "kip_report": kip_filename,
+                "release_pack": release_filename,
+                "results_json": results_filename,
+            },
+        )
+
         return {
             "success": True,
             "kip_report": kip_filename,
             "release_pack": release_filename,
-            "results_json": results_filename
+            "results_json": results_filename,
         }
 
     def execute_comprehensive_workflow(self):
@@ -744,13 +792,13 @@ QR Verification Code:               {uuid.uuid4().hex[:16].upper()}
         print(f"💰 Amount: 5,000,000 ZAR")
         print(f"🏦 Vault: {self.master_vault_id}")
         print("=" * 80)
-        
+
         workflow_results = {
             "start_time": datetime.utcnow().isoformat(),
             "steps": {},
-            "overall_status": "IN_PROGRESS"
+            "overall_status": "IN_PROGRESS",
         }
-        
+
         print("\n🔧 STEP 1: LOAD 5M ZAR ON CARD")
         load_result = self.load_5m_zar_on_card()
         workflow_results["steps"]["card_loading_5m_zar"] = load_result
@@ -758,36 +806,40 @@ QR Verification Code:               {uuid.uuid4().hex[:16].upper()}
             print("❌ 5M ZAR loading failed. Stopping workflow.")
             workflow_results["overall_status"] = "FAILED_CARD_LOADING"
             return workflow_results
-        
-        transaction_id = load_result.get('transaction_id', f"TRANSFER-{str(uuid.uuid4())[:8]}")
-        
+
+        transaction_id = load_result.get(
+            "transaction_id", f"TRANSFER-{str(uuid.uuid4())[:8]}"
+        )
+
         print("\n🔧 STEP 2: VERIFY CARD BALANCE")
         balance_result = self.verify_card_balance()
         workflow_results["steps"]["balance_verification"] = balance_result
-        
+
         print("\n🔧 STEP 3: RELEASE VAULT FUNDS")
         release_result = self.release_vault_funds(transaction_id)
         workflow_results["steps"]["vault_fund_release"] = release_result
-        
+
         print("\n🔧 STEP 4: KIP RESYNC WORKFLOW")
         kip_result = self.sync_with_kip()
         workflow_results["steps"]["kip_resync"] = kip_result
-        
+
         print("\n🔧 STEP 5: ULL SYNC AND BROADCAST")
         broadcast_result = self.broadcast_to_ull(transaction_id)
         workflow_results["steps"]["ull_broadcast"] = broadcast_result
-        
+
         print("\n🔧 STEP 6: MASTER VAULT SYNC")
         sync_result = self.sync_with_master_vault()
         workflow_results["steps"]["master_vault_sync"] = sync_result
-        
+
         print("\n🔧 STEP 7: GENERATE COMPREHENSIVE DOCUMENTATION")
-        doc_result = self.generate_comprehensive_documentation(transaction_id, load_result)
+        doc_result = self.generate_comprehensive_documentation(
+            transaction_id, load_result
+        )
         workflow_results["steps"]["comprehensive_documentation"] = doc_result
-        
+
         workflow_results["end_time"] = datetime.utcnow().isoformat()
         workflow_results["overall_status"] = "COMPLETED"
-        
+
         print("\n" + "=" * 80)
         print("🎉 WORKFLOW COMPLETED SUCCESSFULLY!")
         print("=" * 80)
@@ -799,29 +851,33 @@ QR Verification Code:               {uuid.uuid4().hex[:16].upper()}
         print(f"✅ Master Vault Sync: {sync_result.get('sync_id', 'COMPLETED')}")
         print(f"✅ Documentation: Generated")
         print("=" * 80)
-        print(f"⏰ Total Duration: {workflow_results['end_time']} - {workflow_results['start_time']}")
+        print(
+            f"⏰ Total Duration: {workflow_results['end_time']} - {workflow_results['start_time']}"
+        )
         print("🔐 Multi-signature authorization verified")
         print("⚡ T+0 Flash settlement confirmed")
         print("🔗 Blockchain anchoring completed")
         print("=" * 80)
-        
+
         return workflow_results
+
 
 def main():
     try:
         executor = CapitecCardTopUp5MZAR()
         results = executor.execute_comprehensive_workflow()
-        
+
         if results["overall_status"] == "COMPLETED":
             print("\n🎉 CAPITEC CARD TOP-UP 5M ZAR WORKFLOW COMPLETED SUCCESSFULLY!")
             return True
         else:
             print(f"\n💥 WORKFLOW FAILED: {results['overall_status']}")
             return False
-            
+
     except Exception as e:
         print(f"\n💥 CRITICAL ERROR: {str(e)}")
         return False
+
 
 if __name__ == "__main__":
     success = main()

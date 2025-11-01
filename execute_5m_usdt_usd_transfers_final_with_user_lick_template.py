@@ -19,6 +19,7 @@ import time
 VAULT_NAME = "koreconfigsa"
 SECRET_NAME = "KORE-LICK-HMAC-KEY"
 
+
 def fetch_hmac_key():
     """Fetch HMAC key from Azure Key Vault"""
     kv_url = f"https://{VAULT_NAME}.vault.azure.net"
@@ -29,6 +30,7 @@ def fetch_hmac_key():
     except Exception:
         return secret_value.encode()  # secret stored as plain string
 
+
 def generate_signature(body: str, timestamp: str, encoding: str) -> str:
     """Generate LICK signature for API authentication"""
     key = fetch_hmac_key()
@@ -38,9 +40,10 @@ def generate_signature(body: str, timestamp: str, encoding: str) -> str:
         return base64.b64encode(sig_bytes).decode()
     return sig_bytes.hex()  # default hex
 
+
 def call_api(body_dict, api_url):
     """Call API using user's LICK authentication template"""
-    body = json.dumps(body_dict, separators=(',', ':'))  # compact JSON
+    body = json.dumps(body_dict, separators=(",", ":"))  # compact JSON
     ts = str(int(datetime.utcnow().timestamp()))  # current UNIX ts
 
     sentinel_trace = str(uuid.uuid4())
@@ -52,27 +55,42 @@ def call_api(body_dict, api_url):
         sig = generate_signature(body, ts, encoding)
 
         curl_cmd = [
-            "curl", "-s", "-o", "-", "-w", "\nHTTP %{http_code}\n",
-            "-X", "POST", api_url,
-            "-H", "Content-Type: application/json",
-            "-H", f"x-lick-ts: {ts}",
-            "-H", f"x-lick-sig: {sig}",
-            "-H", f"x-sentinel-trace: {sentinel_trace}",
-            "-H", f"x-krpt-route: {krpt_route}",
-            "-H", f"idempotency-key: {idempotency_key}",
-            "-H", f"audit-tags: {audit_tags}",
-            "-d", body
+            "curl",
+            "-s",
+            "-o",
+            "-",
+            "-w",
+            "\nHTTP %{http_code}\n",
+            "-X",
+            "POST",
+            api_url,
+            "-H",
+            "Content-Type: application/json",
+            "-H",
+            f"x-lick-ts: {ts}",
+            "-H",
+            f"x-lick-sig: {sig}",
+            "-H",
+            f"x-sentinel-trace: {sentinel_trace}",
+            "-H",
+            f"x-krpt-route: {krpt_route}",
+            "-H",
+            f"idempotency-key: {idempotency_key}",
+            "-H",
+            f"audit-tags: {audit_tags}",
+            "-d",
+            body,
         ]
 
         print(f"\n=== Trying {encoding.upper()} signature on {api_url} ===")
         print("Signature:", sig[:20] + "...")
         print("Trace ID:", sentinel_trace)
         print("Timestamp:", ts)
-        
+
         result = subprocess.run(curl_cmd, capture_output=True, text=True)
         response = result.stdout.strip()
         print("Response:\n", response)
-        
+
         if "HTTP 200" in response or "HTTP 201" in response:
             print("✅ Transfer successful!")
             return True, response
@@ -82,15 +100,16 @@ def call_api(body_dict, api_url):
             print("🔍 Endpoint not found")
         else:
             print("⚠️ Other response")
-    
+
     return False, "All signature formats failed"
+
 
 def execute_spectrocoin_usdt_transfer():
     """Execute 5M USDT transfer to SpectroCoin"""
-    print("\n" + "="*100)
+    print("\n" + "=" * 100)
     print("🚀 EXECUTING 5M USDT TRANSFER TO SPECTROCOIN")
-    print("="*100)
-    
+    print("=" * 100)
+
     transfer_payload = {
         "amount": 5000000,
         "currency": "USDT",
@@ -107,17 +126,17 @@ def execute_spectrocoin_usdt_transfer():
         "dryRun": False,
         "bridgeType": "liquidity",
         "sourceVault": "vale-liquidity-pool",
-        "blockchainMode": "PRODUCTION"
+        "blockchainMode": "PRODUCTION",
     }
-    
+
     endpoints = [
         "https://api.korenet.cloud/api/transfer/crypto-transfer",
         "https://api.korenet.cloud/api/transfer/nostro-transfer",
         "https://api.korenet.cloud/api/transfer/vault-to-vault",
         "https://fabric.korenet.cloud/api/transfer/crypto-transfer",
-        "https://4.236.240.87/api/transfer/crypto-transfer"
+        "https://4.236.240.87/api/transfer/crypto-transfer",
     ]
-    
+
     for endpoint in endpoints:
         try:
             success, response = call_api(transfer_payload, endpoint)
@@ -126,15 +145,16 @@ def execute_spectrocoin_usdt_transfer():
             time.sleep(2)
         except Exception as e:
             print(f"❌ Error with endpoint {endpoint}: {e}")
-    
+
     return False, "All endpoints failed"
+
 
 def execute_spectrocoin_usd_transfer():
     """Execute 5M USD transfer to SpectroCoin"""
-    print("\n" + "="*100)
+    print("\n" + "=" * 100)
     print("🚀 EXECUTING 5M USD TRANSFER TO SPECTROCOIN")
-    print("="*100)
-    
+    print("=" * 100)
+
     transfer_payload = {
         "amount": 5000000,
         "currency": "USD",
@@ -152,17 +172,17 @@ def execute_spectrocoin_usd_transfer():
         "dryRun": False,
         "bridgeType": "liquidity",
         "sourceVault": "vale-liquidity-pool",
-        "blockchainMode": "PRODUCTION"
+        "blockchainMode": "PRODUCTION",
     }
-    
+
     endpoints = [
         "https://api.korenet.cloud/api/transfer/crypto-transfer",
         "https://api.korenet.cloud/api/transfer/nostro-transfer",
         "https://api.korenet.cloud/api/transfer/vault-to-vault",
         "https://fabric.korenet.cloud/api/transfer/crypto-transfer",
-        "https://4.236.240.87/api/transfer/crypto-transfer"
+        "https://4.236.240.87/api/transfer/crypto-transfer",
     ]
-    
+
     for endpoint in endpoints:
         try:
             success, response = call_api(transfer_payload, endpoint)
@@ -171,15 +191,16 @@ def execute_spectrocoin_usd_transfer():
             time.sleep(2)
         except Exception as e:
             print(f"❌ Error with endpoint {endpoint}: {e}")
-    
+
     return False, "All endpoints failed"
+
 
 def execute_blackstone_gbp_transfer():
     """Execute 250k GBP transfer to Blackstone"""
-    print("\n" + "="*100)
+    print("\n" + "=" * 100)
     print("🚀 EXECUTING 250K GBP TRANSFER TO BLACKSTONE")
-    print("="*100)
-    
+    print("=" * 100)
+
     transfer_payload = {
         "amount": 250000,
         "currency": "GBP",
@@ -196,17 +217,17 @@ def execute_blackstone_gbp_transfer():
         "payoutRoute": "boc->wise-gbp",
         "flashSettle": True,
         "anchoring": "GBP",
-        "sourceVault": "vale-liquidity-pool"
+        "sourceVault": "vale-liquidity-pool",
     }
-    
+
     endpoints = [
         "https://api.korenet.cloud/api/transfer/nostro-transfer",
         "https://api.korenet.cloud/api/transfer/vault-to-vault",
         "https://api.korenet.cloud/api/transfer/wise-gbp",
         "https://fabric.korenet.cloud/api/transfer/nostro-transfer",
-        "https://4.236.240.87/api/transfer/nostro-transfer"
+        "https://4.236.240.87/api/transfer/nostro-transfer",
     ]
-    
+
     for endpoint in endpoints:
         try:
             success, response = call_api(transfer_payload, endpoint)
@@ -215,8 +236,9 @@ def execute_blackstone_gbp_transfer():
             time.sleep(2)
         except Exception as e:
             print(f"❌ Error with endpoint {endpoint}: {e}")
-    
+
     return False, "All endpoints failed"
+
 
 def main():
     """Main execution function using user's LICK authentication template"""
@@ -227,7 +249,7 @@ def main():
     print("🔑 Algorithm: HMAC-SHA256")
     print("🗝️ Key Source: Azure Key Vault (KORE-LICK-HMAC-KEY)")
     print("=" * 100)
-    
+
     print("🔑 Testing Azure Key Vault HMAC key retrieval...")
     try:
         hmac_key = fetch_hmac_key()
@@ -235,9 +257,9 @@ def main():
     except Exception as e:
         print(f"❌ Failed to retrieve HMAC key: {e}")
         return False
-    
+
     results = []
-    
+
     try:
         success, response = execute_spectrocoin_usdt_transfer()
         results.append(("SpectroCoin USDT", success, response))
@@ -248,10 +270,10 @@ def main():
     except Exception as e:
         print(f"❌ SpectroCoin USDT ERROR: {e}")
         results.append(("SpectroCoin USDT", False, str(e)))
-    
+
     print("⏳ Waiting 5 seconds before next transfer...")
     time.sleep(5)
-    
+
     try:
         success, response = execute_spectrocoin_usd_transfer()
         results.append(("SpectroCoin USD", success, response))
@@ -262,10 +284,10 @@ def main():
     except Exception as e:
         print(f"❌ SpectroCoin USD ERROR: {e}")
         results.append(("SpectroCoin USD", False, str(e)))
-    
+
     print("⏳ Waiting 3 seconds before Blackstone transfer...")
     time.sleep(3)
-    
+
     try:
         success, response = execute_blackstone_gbp_transfer()
         results.append(("Blackstone GBP", success, response))
@@ -276,24 +298,24 @@ def main():
     except Exception as e:
         print(f"❌ Blackstone GBP ERROR: {e}")
         results.append(("Blackstone GBP", False, str(e)))
-    
-    print("\n" + "="*100)
+
+    print("\n" + "=" * 100)
     print("🎉 FINAL TRANSFER EXECUTION SUMMARY")
-    print("="*100)
-    
+    print("=" * 100)
+
     successful_transfers = sum(1 for _, success, _ in results if success)
     total_transfers = len(results)
-    
+
     print(f"✅ Successful transfers: {successful_transfers}")
     print(f"❌ Failed transfers: {total_transfers - successful_transfers}")
     print("🔐 Authentication Method: User's LICK Template (HMAC-SHA256)")
     print(f"📅 Execution Time: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
-    
+
     print("\n📋 DETAILED RESULTS:")
     for transfer_name, success, response in results:
         status = "✅ SUCCESSFUL" if success else "❌ FAILED"
         print(f"  {status}: {transfer_name}")
-    
+
     if successful_transfers == total_transfers:
         print("\n🎉 ALL TRANSFERS COMPLETED SUCCESSFULLY!")
         print("🔐 User's LICK authentication template successful for all transfers")
@@ -303,11 +325,14 @@ def main():
         print("❌ Check authentication or endpoint configuration")
         return False
 
+
 if __name__ == "__main__":
     try:
         success = main()
         if success:
-            print("\n🎉 ALL TRANSFERS EXECUTED SUCCESSFULLY WITH USER'S LICK AUTHENTICATION!")
+            print(
+                "\n🎉 ALL TRANSFERS EXECUTED SUCCESSFULLY WITH USER'S LICK AUTHENTICATION!"
+            )
             exit(0)
         else:
             print("\n💥 TRANSFER EXECUTION FAILED - CHECK LOGS ABOVE")

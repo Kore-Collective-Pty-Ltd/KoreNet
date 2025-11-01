@@ -25,17 +25,15 @@ email_data = {
     "cc": ["bryan@korechain.cloud"],
     "subject": "Attention: LINGLAN GROUP LIMITED LEGAL REPRESENTATIVE",
     "html_body": "",
-    "attachments": []
+    "attachments": [],
 }
 
 # Generate LICK signature
 timestamp = int(time.time() * 1000)
-body_str = json.dumps(email_data, separators=(',', ':'), sort_keys=True)
+body_str = json.dumps(email_data, separators=(",", ":"), sort_keys=True)
 canonical = f"{body_str}\n{timestamp}"
 lick_signature = hmac.new(
-    LICK_HMAC_KEY.encode(),
-    canonical.encode(),
-    hashlib.sha256
+    LICK_HMAC_KEY.encode(), canonical.encode(), hashlib.sha256
 ).hexdigest()
 
 print(f"\n🔐 LICK Production Authentication:")
@@ -44,7 +42,9 @@ print(f"   Signature: {lick_signature}")
 print(f"   Key Source: Azure Key Vault (koreconfigsa)")
 
 # Create HTML body with LICK footer
-email_data["html_body"] = f"""<html><body>
+email_data[
+    "html_body"
+] = f"""<html><body>
 <p>Dear HSBC Hong Kong Corporate Banking,</p>
 <p>Please Immediately Release Our 4 Transfer funds to Our Beneficiary <strong>LINGLAN GROUP LIMITED</strong>.</p>
 <p>Please find attached the complete documentation pack for the fund release.</p>
@@ -67,7 +67,7 @@ Verification: HMAC-SHA256 | Azure Key Vault Secured
 # Add LICK headers
 email_data["headers"] = {
     "message_id": f"<LICK-{lick_signature[:16]}@investec.com>",
-    "date": None
+    "date": None,
 }
 
 # Add attachments
@@ -84,7 +84,7 @@ attachment_patterns = [
     "~/attachments/*/10.+Investec_remittance_advice_20253009.pdf",
     "~/attachments/*/11.+AOP_Form23_15B.pdf",
     "~/attachments/*/12.+MASTER_CONSOLIDATED_PACK_ALL_PAYMENTS_20251001.pdf",
-    "~/attachments/*/13.+DOA-TT-HSBC-50B2025-300925.pdf"
+    "~/attachments/*/13.+DOA-TT-HSBC-50B2025-300925.pdf",
 ]
 
 print(f"\n📎 Encoding attachments...")
@@ -92,12 +92,14 @@ for pattern in attachment_patterns:
     files = glob.glob(os.path.expanduser(pattern))
     for filepath in files:
         filename = os.path.basename(filepath)
-        with open(filepath, 'rb') as f:
-            email_data["attachments"].append({
-                "filename": filename,
-                "content": base64.b64encode(f.read()).decode('utf-8'),
-                "encoding": "base64"
-            })
+        with open(filepath, "rb") as f:
+            email_data["attachments"].append(
+                {
+                    "filename": filename,
+                    "content": base64.b64encode(f.read()).decode("utf-8"),
+                    "encoding": "base64",
+                }
+            )
         print(f"   ✓ {filename}")
 
 print(f"\n📧 Sending LICK-authenticated email via KoreNet Email Service...")
@@ -110,32 +112,40 @@ try:
         "Content-Type": "application/json",
         "X-LICK-Timestamp": str(timestamp),
         "X-LICK-Signature": lick_signature,
-        "X-LICK-Auth": "Investec-Superadmin-Access"
+        "X-LICK-Auth": "Investec-Superadmin-Access",
     }
-    
+
     # Port forward and send
     import subprocess
+
     pf_proc = subprocess.Popen(
-        ["kubectl", "port-forward", "-n", "korenet-prod", "svc/email-service", "8892:80"],
+        [
+            "kubectl",
+            "port-forward",
+            "-n",
+            "korenet-prod",
+            "svc/email-service",
+            "8892:80",
+        ],
         stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL
+        stderr=subprocess.DEVNULL,
     )
-    
+
     time.sleep(3)
-    
+
     response = requests.post(
         "http://localhost:8892/api/v1/email/send",
         json=email_data,
         headers=headers,
-        timeout=180
+        timeout=180,
     )
-    
+
     pf_proc.terminate()
     pf_proc.wait()
-    
+
     result = response.json()
     print(f"\nHTTP Status: {response.status_code}")
-    
+
     if response.status_code == 200:
         if "simulated" in result.get("message", "").lower():
             print("\n⚠️  Email sent in simulation mode")
@@ -154,10 +164,11 @@ try:
     else:
         print(f"\n⚠️  HTTP {response.status_code}")
         print(f"Response: {json.dumps(result, indent=2)}")
-        
+
 except Exception as e:
     print(f"\n❌ ERROR: {e}")
     import traceback
+
     traceback.print_exc()
 
 print("\n" + "=" * 80)

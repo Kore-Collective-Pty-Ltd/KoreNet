@@ -43,19 +43,17 @@ statement_request = {
     "format": "JSON",
     "requestor": "bryan@korenet.cloud",
     "requestId": str(uuid.uuid4()),
-    "timestamp": datetime.now(timezone.utc).isoformat()
+    "timestamp": datetime.now(timezone.utc).isoformat(),
 }
 
 # Generate LICK signature
-payload_json = json.dumps(statement_request, separators=(',', ':'))
+payload_json = json.dumps(statement_request, separators=(",", ":"))
 timestamp = str(int(time.time() * 1000))
-canonical_string = payload_json + '\n' + timestamp
+canonical_string = payload_json + "\n" + timestamp
 
 # HMAC-SHA256 signature
 signature = hmac.new(
-    LICK_HMAC_KEY.encode('utf-8'),
-    canonical_string.encode('utf-8'),
-    hashlib.sha256
+    LICK_HMAC_KEY.encode("utf-8"), canonical_string.encode("utf-8"), hashlib.sha256
 ).hexdigest()
 
 print(f"\n🔐 LICK Authentication:")
@@ -73,7 +71,7 @@ headers = {
     "x-sentinel-trace": str(uuid.uuid4()),
     "x-krpt-route": "universal-settlement",
     "idempotency_key": str(uuid.uuid4()),
-    "audit_tags": "org=KORE,env=prod,team=treasury,operation=statement-request,bank=absa"
+    "audit_tags": "org=KORE,env=prod,team=treasury,operation=statement-request,bank=absa",
 }
 
 # Try multiple endpoints for statement request
@@ -82,7 +80,7 @@ endpoints = [
     "/settlement/statement",
     "/universal-settlement/statement",
     "/banking/statement",
-    "/accounts/statement"
+    "/accounts/statement",
 ]
 
 print(f"\n🚀 Requesting Absa statement...")
@@ -95,46 +93,54 @@ for endpoint in endpoints:
             f"{API_BASE_URL}{endpoint}",
             json=statement_request,
             headers=headers,
-            timeout=60
+            timeout=60,
         )
-        
+
         print(f"  Status Code: {response.status_code}")
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"\n✅ STATEMENT REQUEST SUCCESSFUL via {endpoint}")
             print(json.dumps(result, indent=2))
-            
+
             # Save result
             output_file = f"absa_statement_1761052751_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-            with open(output_file, 'w') as f:
-                json.dump({
-                    "success": True,
-                    "endpoint": endpoint,
-                    "account_number": "1761052751",
-                    "bank": "Absa Bank",
-                    "swift": "ABSAZAJJ",
-                    "request_id": statement_request["requestId"],
-                    "statement_data": result,
-                    "timestamp": datetime.now(timezone.utc).isoformat()
-                }, f, indent=2)
+            with open(output_file, "w") as f:
+                json.dump(
+                    {
+                        "success": True,
+                        "endpoint": endpoint,
+                        "account_number": "1761052751",
+                        "bank": "Absa Bank",
+                        "swift": "ABSAZAJJ",
+                        "request_id": statement_request["requestId"],
+                        "statement_data": result,
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    },
+                    f,
+                    indent=2,
+                )
             print(f"\n📄 Statement saved to: {output_file}")
-            
+
             # Display key information
             if isinstance(result, dict):
                 if "balance" in result:
-                    print(f"\n💰 Account Balance: {result.get('balance', {}).get('amount', 'N/A')} {result.get('balance', {}).get('currency', 'ZAR')}")
+                    print(
+                        f"\n💰 Account Balance: {result.get('balance', {}).get('amount', 'N/A')} {result.get('balance', {}).get('currency', 'ZAR')}"
+                    )
                 if "transactions" in result:
-                    print(f"📊 Transactions: {len(result.get('transactions', []))} found")
+                    print(
+                        f"📊 Transactions: {len(result.get('transactions', []))} found"
+                    )
                 if "statementUrl" in result:
                     print(f"📋 Statement URL: {result['statementUrl']}")
-            
+
             success = True
             break
-            
+
         else:
             print(f"  Response: {response.text[:200]}")
-            
+
     except Exception as e:
         print(f"  Exception: {str(e)[:200]}")
         continue
@@ -142,13 +148,17 @@ for endpoint in endpoints:
 if not success:
     print(f"\n❌ ALL ENDPOINTS FAILED")
     error_file = f"absa_statement_error_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-    with open(error_file, 'w') as f:
-        json.dump({
-            "success": False,
-            "account_number": "1761052751",
-            "endpoints_tried": endpoints,
-            "timestamp": datetime.now(timezone.utc).isoformat()
-        }, f, indent=2)
+    with open(error_file, "w") as f:
+        json.dump(
+            {
+                "success": False,
+                "account_number": "1761052751",
+                "endpoints_tried": endpoints,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            f,
+            indent=2,
+        )
     print(f"\n📄 Error saved to: {error_file}")
 
 print("\n" + "=" * 80)

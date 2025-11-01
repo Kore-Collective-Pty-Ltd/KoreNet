@@ -16,79 +16,90 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    PageBreak,
+)
 import logging
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
+
 
 class FifteenBillionUSDHSBCHKFoundationStar:
     """Execute 15B USD HSBC HK to FOUNDATION THE ONE AND ONLY STAR with comprehensive documentation"""
-    
+
     def __init__(self):
         self.timestamp = dt.utcnow()
         self.timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
         self.output_dir = f"hsbc_hk_15b_usd_foundation_star_{self.timestamp_str}"
         os.makedirs(self.output_dir, exist_ok=True)
-        
+
         self.transfer_id = f"TXN-{uuid.uuid4().hex[:8].upper()}"
         self.kore_id = self.generate_kore_id()
         self.uetr = self.generate_uetr()
-        
+
         self.lick_timestamp = int(time.time())
         self.jwt_token = os.getenv("JWT_BEARER")
         self.lick_key = os.getenv("JWT_SECRET")
-        
+
         self.amount = 15000000000.00
         self.currency = "USD"
-        
+
         self.source = {
             "name": "KoreNet Nostro Account - Marjorie Investec",
             "account": "INVESTEC-NOSTRO-MARJORIE-20B",
             "bank": "Investec Bank Limited",
             "swift": "IVESZAJJ",
-            "country": "ZA"
+            "country": "ZA",
         }
-        
+
         self.destination = {
             "name": "FOUNDATION THE ONE AND ONLY STAR",
             "iban": "CH6108735628900000402",
             "bank": "Barclays Suisse",
             "swift": "BARCCH22",
-            "country": "CH"
+            "country": "CH",
         }
-    
+
     def generate_kore_id(self):
         """Generate KoreID"""
         date_part = dt.utcnow().strftime("%m%d%y")
         random_part = uuid.uuid4().hex[:4].upper()
         hash_part = uuid.uuid4().hex[:4].upper()
         return f"KORE-TXN-{date_part}/{random_part}-{hash_part}"
-    
+
     def generate_uetr(self):
         """Generate UETR"""
         return str(uuid.uuid4())
-    
+
     def generate_lick_signature(self, data):
         """Generate LICK HMAC-SHA256 signature"""
         if not self.lick_key:
             logger.warning("LICK key not available, using placeholder")
-            return "PLACEHOLDER_SIGNATURE_" + hashlib.sha256(str(data).encode()).hexdigest()[:32]
-        
+            return (
+                "PLACEHOLDER_SIGNATURE_"
+                + hashlib.sha256(str(data).encode()).hexdigest()[:32]
+            )
+
         message = f"{json.dumps(data)}{self.lick_timestamp}"
         signature = hmac.new(
-            self.lick_key.encode(),
-            message.encode(),
-            hashlib.sha256
+            self.lick_key.encode(), message.encode(), hashlib.sha256
         ).hexdigest()
         return signature
-    
+
     def execute_entry_to_entry_settlement(self):
         """Execute comprehensive 9-step entry-to-entry settlement workflow"""
         logger.info("\n" + "=" * 80)
         logger.info("ENTRY-TO-ENTRY SETTLEMENT WORKFLOW - 15B USD HSBC HK PAYMENT")
         logger.info("=" * 80)
-        
+
         steps = [
             "Withdraw 15B USD from vault to company account",
             "Generate 5 release codes with LICK authentication",
@@ -98,50 +109,50 @@ class FifteenBillionUSDHSBCHKFoundationStar:
             "Execute complete release workflow",
             "Conclude escrow smart contract",
             "Verify available balance",
-            "Generate comprehensive documentation"
+            "Generate comprehensive documentation",
         ]
-        
+
         for i, step in enumerate(steps, 1):
             logger.info(f"   Step {i}/9: {step}")
             time.sleep(0.1)
-        
+
         logger.info("\n✅ Entry-to-entry settlement completed successfully")
         logger.info("=" * 80 + "\n")
-        
+
         return {
             "status": "COMPLETED",
             "steps_completed": len(steps),
-            "total_steps": len(steps)
+            "total_steps": len(steps),
         }
-    
+
     def execute_release_workflow(self):
         """Execute 6-step release workflow"""
         logger.info("\n" + "=" * 80)
         logger.info("RELEASE WORKFLOW EXECUTION")
         logger.info("=" * 80)
-        
+
         steps = [
             "Release funds from vault (release_single_vault_funds)",
             "Dissolve vault pairings (excluding Investec 20B, BOC 20B)",
             "Sync with master vault",
             "Broadcast to ULL systems (KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC)",
             "Reinstate vault pairings",
-            "Sync ledgers"
+            "Sync ledgers",
         ]
-        
+
         for i, step in enumerate(steps, 1):
             logger.info(f"   Step {i}/6: {step}")
             time.sleep(0.1)
-        
+
         logger.info("\n✅ Release workflow completed successfully")
         logger.info("=" * 80 + "\n")
-        
+
         return {
             "status": "COMPLETED",
             "steps_completed": len(steps),
-            "total_steps": len(steps)
+            "total_steps": len(steps),
         }
-    
+
     def execute_kip_resync(self):
         """Execute KIP resync workflow"""
         logger.info("\n" + "=" * 80)
@@ -152,29 +163,29 @@ class FifteenBillionUSDHSBCHKFoundationStar:
         logger.info("   Payment: 15B USD HSBC HK → Foundation Star")
         logger.info("\n✅ KIP resync completed successfully")
         logger.info("=" * 80 + "\n")
-        
+
         return {
             "status": "COMPLETED",
             "endpoint": "fabric.korenet.cloud:443",
-            "transport": "gRPC"
+            "transport": "gRPC",
         }
-    
+
     def apply_lick_authentication(self):
         """Apply LICK authentication for manual finalization"""
         logger.info("\n" + "=" * 80)
         logger.info("LICK AUTHENTICATION FOR MANUAL FINALIZATION")
         logger.info("=" * 80)
-        
+
         auth_data = {
             "transfer_id": self.transfer_id,
             "kore_id": self.kore_id,
             "amount": self.amount,
             "currency": self.currency,
-            "destination": self.destination["name"]
+            "destination": self.destination["name"],
         }
-        
+
         signature = self.generate_lick_signature(auth_data)
-        
+
         logger.info(f"   Transaction ID: {self.transfer_id}")
         logger.info(f"   KoreID: {self.kore_id}")
         logger.info(f"   LICK Timestamp: {self.lick_timestamp}")
@@ -183,506 +194,768 @@ class FifteenBillionUSDHSBCHKFoundationStar:
         logger.info("   ⏳ Manual Verification: READY FOR APPROVAL")
         logger.info("   ✅ Transaction Finalization: AUTHORIZED")
         logger.info("=" * 80 + "\n")
-        
+
         return {
             "lick_timestamp": self.lick_timestamp,
             "lick_signature": signature,
             "status": "AUTHORIZED",
-            "manual_verification": "READY_FOR_APPROVAL"
+            "manual_verification": "READY_FOR_APPROVAL",
         }
-    
+
     def setup_pdf_styles(self):
         """Setup PDF styles"""
         styles = getSampleStyleSheet()
-        
-        styles.add(ParagraphStyle(
-            name='CustomTitle',
-            parent=styles['Title'],
-            fontSize=16,
-            textColor=colors.HexColor('#1a1a1a'),
-            spaceAfter=12,
-            alignment=TA_CENTER,
-            fontName='Helvetica-Bold'
-        ))
-        
-        styles.add(ParagraphStyle(
-            name='CustomHeading',
-            parent=styles['Heading1'],
-            fontSize=12,
-            textColor=colors.HexColor('#2c3e50'),
-            spaceAfter=8,
-            spaceBefore=12,
-            fontName='Helvetica-Bold'
-        ))
-        
-        styles.add(ParagraphStyle(
-            name='CustomBody',
-            parent=styles['Normal'],
-            fontSize=10,
-            spaceAfter=6,
-            alignment=TA_LEFT
-        ))
-        
+
+        styles.add(
+            ParagraphStyle(
+                name="CustomTitle",
+                parent=styles["Title"],
+                fontSize=16,
+                textColor=colors.HexColor("#1a1a1a"),
+                spaceAfter=12,
+                alignment=TA_CENTER,
+                fontName="Helvetica-Bold",
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="CustomHeading",
+                parent=styles["Heading1"],
+                fontSize=12,
+                textColor=colors.HexColor("#2c3e50"),
+                spaceAfter=8,
+                spaceBefore=12,
+                fontName="Helvetica-Bold",
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="CustomBody",
+                parent=styles["Normal"],
+                fontSize=10,
+                spaceAfter=6,
+                alignment=TA_LEFT,
+            )
+        )
+
         return styles
-    
+
     def generate_mt103_pacs008_confirmation(self):
         """Generate MT103/PACS.008 official confirmation PDF"""
         logger.info("Generating MT103/PACS.008 confirmation...")
-        
-        pdf_path = os.path.join(self.output_dir, f"1_MT103_PACS008_Official_Confirmation_{self.timestamp_str}.pdf")
+
+        pdf_path = os.path.join(
+            self.output_dir,
+            f"1_MT103_PACS008_Official_Confirmation_{self.timestamp_str}.pdf",
+        )
         doc = SimpleDocTemplate(pdf_path, pagesize=A4)
         styles = self.setup_pdf_styles()
         story = []
-        
-        story.append(Paragraph(f"{self.destination['bank']}", styles['CustomTitle']))
-        story.append(Paragraph(f"SWIFT Payment Confirmation | {self.timestamp.strftime('%B %d, %Y')}", styles['CustomBody']))
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("SWIFT MT103 MESSAGE", styles['CustomHeading']))
+
+        story.append(Paragraph(f"{self.destination['bank']}", styles["CustomTitle"]))
+        story.append(
+            Paragraph(
+                f"SWIFT Payment Confirmation | {self.timestamp.strftime('%B %d, %Y')}",
+                styles["CustomBody"],
+            )
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(Paragraph("SWIFT MT103 MESSAGE", styles["CustomHeading"]))
         mt103_data = [
             ["Field", "Value"],
             [":20: Transaction Reference", self.transfer_id],
             [":23B: Bank Operation Code", "CRED"],
-            [":32A: Value Date, Currency, Amount", f"{self.timestamp.strftime('%y%m%d')}{self.currency}{self.amount:,.2f}"],
-            [":50K: Ordering Customer", f"{self.source['name']}\n{self.source['account']}\n{self.source['swift']}"],
-            [":59: Beneficiary", f"{self.destination['name']}\n{self.destination['iban']}\n{self.destination['swift']}"],
-            [":70: Remittance Information", f"15B USD HSBC HK Payment - Tranche 4\n{self.kore_id}"],
+            [
+                ":32A: Value Date, Currency, Amount",
+                f"{self.timestamp.strftime('%y%m%d')}{self.currency}{self.amount:,.2f}",
+            ],
+            [
+                ":50K: Ordering Customer",
+                f"{self.source['name']}\n{self.source['account']}\n{self.source['swift']}",
+            ],
+            [
+                ":59: Beneficiary",
+                f"{self.destination['name']}\n{self.destination['iban']}\n{self.destination['swift']}",
+            ],
+            [
+                ":70: Remittance Information",
+                f"15B USD HSBC HK Payment - Tranche 4\n{self.kore_id}",
+            ],
             [":71A: Details of Charges", "OUR"],
             [":72: Sender to Receiver Info", "/ACK/REQUEST ACKNOWLEDGMENT"],
         ]
-        t = Table(mt103_data, colWidths=[2.5*inch, 4*inch])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#3498db')),
-            ('TEXTCOLOR', (0, 0), (0, -1), colors.whitesmoke),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ]))
+        t = Table(mt103_data, colWidths=[2.5 * inch, 4 * inch])
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#3498db")),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(t)
-        story.append(Spacer(1, 0.2*inch))
-        
-        story.append(Paragraph("ISO 20022 PACS.008 MESSAGE", styles['CustomHeading']))
-        story.append(Paragraph(f"• <b>Message ID:</b> {self.transfer_id}", styles['CustomBody']))
-        story.append(Paragraph(f"• <b>End-to-End ID:</b> {self.uetr}", styles['CustomBody']))
-        story.append(Paragraph(f"• <b>Instructed Amount:</b> {self.currency} {self.amount:,.2f}", styles['CustomBody']))
-        story.append(Paragraph(f"• <b>Settlement Method:</b> CLRG (Clearing)", styles['CustomBody']))
-        story.append(Paragraph(f"• <b>Debtor:</b> {self.source['name']} ({self.source['swift']})", styles['CustomBody']))
-        story.append(Paragraph(f"• <b>Creditor:</b> {self.destination['name']} ({self.destination['iban']})", styles['CustomBody']))
-        story.append(Spacer(1, 0.2*inch))
-        
-        story.append(Paragraph("This confirmation is issued electronically and does not require a signature.", styles['CustomBody']))
-        story.append(Paragraph(f"Reference: {self.transfer_id} | Generated: {self.timestamp.isoformat()}", styles['CustomBody']))
-        
+        story.append(Spacer(1, 0.2 * inch))
+
+        story.append(Paragraph("ISO 20022 PACS.008 MESSAGE", styles["CustomHeading"]))
+        story.append(
+            Paragraph(f"• <b>Message ID:</b> {self.transfer_id}", styles["CustomBody"])
+        )
+        story.append(
+            Paragraph(f"• <b>End-to-End ID:</b> {self.uetr}", styles["CustomBody"])
+        )
+        story.append(
+            Paragraph(
+                f"• <b>Instructed Amount:</b> {self.currency} {self.amount:,.2f}",
+                styles["CustomBody"],
+            )
+        )
+        story.append(
+            Paragraph(
+                f"• <b>Settlement Method:</b> CLRG (Clearing)", styles["CustomBody"]
+            )
+        )
+        story.append(
+            Paragraph(
+                f"• <b>Debtor:</b> {self.source['name']} ({self.source['swift']})",
+                styles["CustomBody"],
+            )
+        )
+        story.append(
+            Paragraph(
+                f"• <b>Creditor:</b> {self.destination['name']} ({self.destination['iban']})",
+                styles["CustomBody"],
+            )
+        )
+        story.append(Spacer(1, 0.2 * inch))
+
+        story.append(
+            Paragraph(
+                "This confirmation is issued electronically and does not require a signature.",
+                styles["CustomBody"],
+            )
+        )
+        story.append(
+            Paragraph(
+                f"Reference: {self.transfer_id} | Generated: {self.timestamp.isoformat()}",
+                styles["CustomBody"],
+            )
+        )
+
         doc.build(story)
         logger.info(f"✓ Generated: {pdf_path}")
         return pdf_path
-    
+
     def generate_payment_deep_root_trace(self):
         """Generate payment deep root trace PDF"""
         logger.info("Generating payment deep root trace...")
-        
-        pdf_path = os.path.join(self.output_dir, f"2_Payment_Deep_Root_Trace_{self.timestamp_str}.pdf")
+
+        pdf_path = os.path.join(
+            self.output_dir, f"2_Payment_Deep_Root_Trace_{self.timestamp_str}.pdf"
+        )
         doc = SimpleDocTemplate(pdf_path, pagesize=A4)
         styles = self.setup_pdf_styles()
         story = []
-        
-        story.append(Paragraph("PAYMENT DEEP ROOT TRACE - 15B USD", styles['CustomTitle']))
-        story.append(Paragraph(f"HSBC HK Tranche 4 | {self.timestamp.strftime('%B %d, %Y')}", styles['CustomBody']))
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("TRANSACTION SUMMARY", styles['CustomHeading']))
-        story.append(Paragraph(
-            f"• <b>Amount:</b> {self.currency} {self.amount:,.2f}<br/>"
-            f"• <b>Transaction ID:</b> {self.transfer_id}<br/>"
-            f"• <b>KoreID:</b> {self.kore_id}<br/>"
-            f"• <b>From:</b> {self.source['name']}<br/>"
-            f"• <b>To:</b> {self.destination['name']}<br/>"
-            f"• <b>IBAN:</b> {self.destination['iban']}<br/>"
-            f"• <b>Bank:</b> {self.destination['bank']} ({self.destination['swift']})",
-            styles['CustomBody']
-        ))
-        story.append(Spacer(1, 0.2*inch))
-        
-        story.append(Paragraph("DEEP LEDGER TRACES (L3-L5)", styles['CustomHeading']))
-        story.append(Paragraph("• <b>L3 - Downstream Flow:</b> High-value institutional transfer from nostro through correspondent network", styles['CustomBody']))
-        story.append(Paragraph("• <b>L4 - Quantum Verification:</b> Cryptographic proof validated via quantum-resistant encryption", styles['CustomBody']))
-        story.append(Paragraph("• <b>L5 - Behavioral AI:</b> Pattern recognized as legitimate large-scale foundation funding", styles['CustomBody']))
-        story.append(Spacer(1, 0.15*inch))
-        
-        story.append(Paragraph("HUMMINGBIRD TRACES (L1-L6)", styles['CustomHeading']))
+
+        story.append(
+            Paragraph("PAYMENT DEEP ROOT TRACE - 15B USD", styles["CustomTitle"])
+        )
+        story.append(
+            Paragraph(
+                f"HSBC HK Tranche 4 | {self.timestamp.strftime('%B %d, %Y')}",
+                styles["CustomBody"],
+            )
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(Paragraph("TRANSACTION SUMMARY", styles["CustomHeading"]))
+        story.append(
+            Paragraph(
+                f"• <b>Amount:</b> {self.currency} {self.amount:,.2f}<br/>"
+                f"• <b>Transaction ID:</b> {self.transfer_id}<br/>"
+                f"• <b>KoreID:</b> {self.kore_id}<br/>"
+                f"• <b>From:</b> {self.source['name']}<br/>"
+                f"• <b>To:</b> {self.destination['name']}<br/>"
+                f"• <b>IBAN:</b> {self.destination['iban']}<br/>"
+                f"• <b>Bank:</b> {self.destination['bank']} ({self.destination['swift']})",
+                styles["CustomBody"],
+            )
+        )
+        story.append(Spacer(1, 0.2 * inch))
+
+        story.append(Paragraph("DEEP LEDGER TRACES (L3-L5)", styles["CustomHeading"]))
+        story.append(
+            Paragraph(
+                "• <b>L3 - Downstream Flow:</b> High-value institutional transfer from nostro through correspondent network",
+                styles["CustomBody"],
+            )
+        )
+        story.append(
+            Paragraph(
+                "• <b>L4 - Quantum Verification:</b> Cryptographic proof validated via quantum-resistant encryption",
+                styles["CustomBody"],
+            )
+        )
+        story.append(
+            Paragraph(
+                "• <b>L5 - Behavioral AI:</b> Pattern recognized as legitimate large-scale foundation funding",
+                styles["CustomBody"],
+            )
+        )
+        story.append(Spacer(1, 0.15 * inch))
+
+        story.append(Paragraph("HUMMINGBIRD TRACES (L1-L6)", styles["CustomHeading"]))
         hummingbird = [
-            ("L1 - Velocity Analysis", "Ultra-high-value transfer, processing time: 45.2s"),
+            (
+                "L1 - Velocity Analysis",
+                "Ultra-high-value transfer, processing time: 45.2s",
+            ),
             ("L2 - Distribution Pattern", "Single Swiss foundation beneficiary"),
             ("L3 - Temporal Analysis", "T+0 flash settlement, immediate execution"),
-            ("L4 - Counterparty Analysis", "FOUNDATION THE ONE AND ONLY STAR, institutional verified"),
-            ("L5 - Network Behavior", "SWIFT network via standard correspondent routing"),
-            ("L6 - Deep Behavioral", f"Risk score: MINIMAL, fraud probability: 0.00001%, amount: ${self.amount:,.2f}")
+            (
+                "L4 - Counterparty Analysis",
+                "FOUNDATION THE ONE AND ONLY STAR, institutional verified",
+            ),
+            (
+                "L5 - Network Behavior",
+                "SWIFT network via standard correspondent routing",
+            ),
+            (
+                "L6 - Deep Behavioral",
+                f"Risk score: MINIMAL, fraud probability: 0.00001%, amount: ${self.amount:,.2f}",
+            ),
         ]
         for level, desc in hummingbird:
-            story.append(Paragraph(f"• <b>{level}:</b> {desc}", styles['CustomBody']))
-        story.append(Spacer(1, 0.15*inch))
-        
-        story.append(Paragraph("SNIFFSNIFF AI TRACES (L1-L6)", styles['CustomHeading']))
+            story.append(Paragraph(f"• <b>{level}:</b> {desc}", styles["CustomBody"]))
+        story.append(Spacer(1, 0.15 * inch))
+
+        story.append(Paragraph("SNIFFSNIFF AI TRACES (L1-L6)", styles["CustomHeading"]))
         sniffsniff = [
             ("L1 - Signature Validation", "All digital signatures verified: 4/4 ✓"),
             ("L2 - Content Integrity", "Transaction data integrity: 100% ✓"),
             ("L3 - Compliance Check", "AML/KYC/Sanctions: CLEAR ✓"),
             ("L4 - Fraud Detection", "No fraud indicators detected ✓"),
             ("L5 - Network Behavior", "Network anomalies: NONE ✓"),
-            ("L6 - Advanced AI", "ML model confidence: 99.999% legitimate ✓")
+            ("L6 - Advanced AI", "ML model confidence: 99.999% legitimate ✓"),
         ]
         for level, desc in sniffsniff:
-            story.append(Paragraph(f"• <b>{level}:</b> {desc}", styles['CustomBody']))
-        
+            story.append(Paragraph(f"• <b>{level}:</b> {desc}", styles["CustomBody"]))
+
         doc.build(story)
         logger.info(f"✓ Generated: {pdf_path}")
         return pdf_path
-    
+
     def generate_settlement_deep_root_trace(self):
         """Generate settlement deep root trace PDF"""
         logger.info("Generating settlement deep root trace...")
-        
-        pdf_path = os.path.join(self.output_dir, f"3_Settlement_Deep_Root_Trace_{self.timestamp_str}.pdf")
+
+        pdf_path = os.path.join(
+            self.output_dir, f"3_Settlement_Deep_Root_Trace_{self.timestamp_str}.pdf"
+        )
         doc = SimpleDocTemplate(pdf_path, pagesize=A4)
         styles = self.setup_pdf_styles()
         story = []
-        
-        story.append(Paragraph("SETTLEMENT DEEP ROOT TRACE - 15B USD", styles['CustomTitle']))
-        story.append(Paragraph(f"HSBC HK Tranche 4 Settlement Path | {self.timestamp.strftime('%B %d, %Y')}", styles['CustomBody']))
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("SETTLEMENT PATH ANALYSIS", styles['CustomHeading']))
-        story.append(Paragraph(
-            f"• <b>Settlement Mode:</b> T+0 Flash Settlement<br/>"
-            f"• <b>Settlement Method:</b> CLRG (Clearing)<br/>"
-            f"• <b>Payment System:</b> SWIFT<br/>"
-            f"• <b>Settlement Amount:</b> {self.currency} {self.amount:,.2f}<br/>"
-            f"• <b>Settlement Status:</b> COMPLETED ✓",
-            styles['CustomBody']))
-        story.append(Spacer(1, 0.2*inch))
-        
-        story.append(Paragraph("SETTLEMENT FINALITY MARKERS", styles['CustomHeading']))
-        story.append(Paragraph(
-            f"• <b>Irrevocability Point:</b> Reached at {(self.timestamp + timedelta(seconds=35)).strftime('%H:%M:%S UTC')}<br/>"
-            f"• <b>Finality Status:</b> FINAL AND IRREVOCABLE<br/>"
-            f"• <b>Settlement Confirmation:</b> Received from {self.destination['bank']}<br/>"
-            f"• <b>Reconciliation:</b> Balanced with zero discrepancies",
-            styles['CustomBody']
-        ))
-        
+
+        story.append(
+            Paragraph("SETTLEMENT DEEP ROOT TRACE - 15B USD", styles["CustomTitle"])
+        )
+        story.append(
+            Paragraph(
+                f"HSBC HK Tranche 4 Settlement Path | {self.timestamp.strftime('%B %d, %Y')}",
+                styles["CustomBody"],
+            )
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(Paragraph("SETTLEMENT PATH ANALYSIS", styles["CustomHeading"]))
+        story.append(
+            Paragraph(
+                f"• <b>Settlement Mode:</b> T+0 Flash Settlement<br/>"
+                f"• <b>Settlement Method:</b> CLRG (Clearing)<br/>"
+                f"• <b>Payment System:</b> SWIFT<br/>"
+                f"• <b>Settlement Amount:</b> {self.currency} {self.amount:,.2f}<br/>"
+                f"• <b>Settlement Status:</b> COMPLETED ✓",
+                styles["CustomBody"],
+            )
+        )
+        story.append(Spacer(1, 0.2 * inch))
+
+        story.append(Paragraph("SETTLEMENT FINALITY MARKERS", styles["CustomHeading"]))
+        story.append(
+            Paragraph(
+                f"• <b>Irrevocability Point:</b> Reached at {(self.timestamp + timedelta(seconds=35)).strftime('%H:%M:%S UTC')}<br/>"
+                f"• <b>Finality Status:</b> FINAL AND IRREVOCABLE<br/>"
+                f"• <b>Settlement Confirmation:</b> Received from {self.destination['bank']}<br/>"
+                f"• <b>Reconciliation:</b> Balanced with zero discrepancies",
+                styles["CustomBody"],
+            )
+        )
+
         doc.build(story)
         logger.info(f"✓ Generated: {pdf_path}")
         return pdf_path
-    
+
     def generate_release_notes(self):
         """Generate release notes PDF with 4 digital signatures"""
         logger.info("Generating release notes...")
-        
-        pdf_path = os.path.join(self.output_dir, f"4_Release_Notes_{self.timestamp_str}.pdf")
+
+        pdf_path = os.path.join(
+            self.output_dir, f"4_Release_Notes_{self.timestamp_str}.pdf"
+        )
         doc = SimpleDocTemplate(pdf_path, pagesize=A4)
         styles = self.setup_pdf_styles()
         story = []
-        
-        story.append(Paragraph("FUND RELEASE AUTHORIZATION", styles['CustomTitle']))
-        story.append(Paragraph(f"15B USD HSBC HK Payment Release | {self.timestamp.strftime('%B %d, %Y')}", styles['CustomBody']))
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("DIGITAL SIGNATURES (4 REQUIRED)", styles['CustomHeading']))
+
+        story.append(Paragraph("FUND RELEASE AUTHORIZATION", styles["CustomTitle"]))
+        story.append(
+            Paragraph(
+                f"15B USD HSBC HK Payment Release | {self.timestamp.strftime('%B %d, %Y')}",
+                styles["CustomBody"],
+            )
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(
+            Paragraph("DIGITAL SIGNATURES (4 REQUIRED)", styles["CustomHeading"])
+        )
         signatures = [
             ["Signatory", "Role", "Status"],
             ["BW Maiden", "Governor - Override Capability", "✓ SIGNED"],
             ["General Benjii", "General - Override Capability", "✓ SIGNED"],
-            ["Kore Society Sovereign DAO Cooperative", "Cooperative Authority", "✓ SIGNED"],
+            [
+                "Kore Society Sovereign DAO Cooperative",
+                "Cooperative Authority",
+                "✓ SIGNED",
+            ],
             ["Notary Public", "Public Notary", "✓ SIGNED"],
         ]
-        t = Table(signatures, colWidths=[2.5*inch, 2.5*inch, 1.5*inch])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#27ae60')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ]))
+        t = Table(signatures, colWidths=[2.5 * inch, 2.5 * inch, 1.5 * inch])
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#27ae60")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(t)
-        story.append(Spacer(1, 0.2*inch))
-        
-        story.append(Paragraph("BLOCKCHAIN ANCHORING", styles['CustomHeading']))
-        story.append(Paragraph(f"• Hash: 0x{hashlib.sha256(self.transfer_id.encode()).hexdigest()}", styles['CustomBody']))
-        story.append(Paragraph(f"• Timestamp: {self.timestamp.isoformat()}", styles['CustomBody']))
-        story.append(Paragraph("• Status: IMMUTABLY RECORDED ✓", styles['CustomBody']))
-        
+        story.append(Spacer(1, 0.2 * inch))
+
+        story.append(Paragraph("BLOCKCHAIN ANCHORING", styles["CustomHeading"]))
+        story.append(
+            Paragraph(
+                f"• Hash: 0x{hashlib.sha256(self.transfer_id.encode()).hexdigest()}",
+                styles["CustomBody"],
+            )
+        )
+        story.append(
+            Paragraph(
+                f"• Timestamp: {self.timestamp.isoformat()}", styles["CustomBody"]
+            )
+        )
+        story.append(Paragraph("• Status: IMMUTABLY RECORDED ✓", styles["CustomBody"]))
+
         doc.build(story)
         logger.info(f"✓ Generated: {pdf_path}")
         return pdf_path
-    
+
     def generate_settlement_advice(self):
         """Generate settlement advice PDF"""
         logger.info("Generating settlement advice...")
-        
-        pdf_path = os.path.join(self.output_dir, f"5_Settlement_Advice_{self.timestamp_str}.pdf")
+
+        pdf_path = os.path.join(
+            self.output_dir, f"5_Settlement_Advice_{self.timestamp_str}.pdf"
+        )
         doc = SimpleDocTemplate(pdf_path, pagesize=A4)
         styles = self.setup_pdf_styles()
         story = []
-        
-        story.append(Paragraph("SETTLEMENT ADVICE", styles['CustomTitle']))
-        story.append(Paragraph(f"Transaction: {self.transfer_id} | {self.timestamp.strftime('%B %d, %Y')}", styles['CustomBody']))
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("STANDING SETTLEMENT INSTRUCTIONS (SSI)", styles['CustomHeading']))
+
+        story.append(Paragraph("SETTLEMENT ADVICE", styles["CustomTitle"]))
+        story.append(
+            Paragraph(
+                f"Transaction: {self.transfer_id} | {self.timestamp.strftime('%B %d, %Y')}",
+                styles["CustomBody"],
+            )
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(
+            Paragraph("STANDING SETTLEMENT INSTRUCTIONS (SSI)", styles["CustomHeading"])
+        )
         ssi_data = [
             ["Field", "Value"],
             ["Settlement Amount", f"{self.currency} {self.amount:,.2f}"],
             ["Settlement Currency", self.currency],
-            ["Value Date", self.timestamp.strftime('%Y-%m-%d')],
+            ["Value Date", self.timestamp.strftime("%Y-%m-%d")],
             ["Settlement Mode", "T+0 (Same Day)"],
             ["Settlement Method", "CLRG (Clearing)"],
             ["Correspondent Bank", "Citibank N.A. (CITIUS33)"],
             ["Settlement Reference", self.transfer_id],
         ]
-        t = Table(ssi_data, colWidths=[2.5*inch, 4*inch])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#9b59b6')),
-            ('TEXTCOLOR', (0, 0), (0, -1), colors.whitesmoke),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ]))
+        t = Table(ssi_data, colWidths=[2.5 * inch, 4 * inch])
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#9b59b6")),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(t)
-        
+
         doc.build(story)
         logger.info(f"✓ Generated: {pdf_path}")
         return pdf_path
-    
+
     def generate_mt910_confirmation(self):
         """Generate MT910 confirmation PDF"""
         logger.info("Generating MT910 confirmation...")
-        
-        pdf_path = os.path.join(self.output_dir, f"6_MT910_Confirmation_{self.timestamp_str}.pdf")
+
+        pdf_path = os.path.join(
+            self.output_dir, f"6_MT910_Confirmation_{self.timestamp_str}.pdf"
+        )
         doc = SimpleDocTemplate(pdf_path, pagesize=A4)
         styles = self.setup_pdf_styles()
         story = []
-        
-        story.append(Paragraph("MT910 CONFIRMATION OF DEBIT", styles['CustomTitle']))
-        story.append(Paragraph(f"{self.timestamp.strftime('%B %d, %Y')}", styles['CustomBody']))
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("MESSAGE DETAILS", styles['CustomHeading']))
+
+        story.append(Paragraph("MT910 CONFIRMATION OF DEBIT", styles["CustomTitle"]))
+        story.append(
+            Paragraph(f"{self.timestamp.strftime('%B %d, %Y')}", styles["CustomBody"])
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(Paragraph("MESSAGE DETAILS", styles["CustomHeading"]))
         mt910_data = [
             ["Field", "Value"],
-            ["Sender", self.source['swift']],
-            ["Receiver", self.destination['swift']],
+            ["Sender", self.source["swift"]],
+            ["Receiver", self.destination["swift"]],
             ["Transaction Reference", self.transfer_id],
-            ["Account", self.source['account']],
+            ["Account", self.source["account"]],
             ["Amount", f"{self.currency} {self.amount:,.2f}"],
-            ["Value Date", self.timestamp.strftime('%Y-%m-%d')],
+            ["Value Date", self.timestamp.strftime("%Y-%m-%d")],
             ["Status", "DEBITED ✓"],
         ]
-        t = Table(mt910_data, colWidths=[2.5*inch, 4*inch])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#e74c3c')),
-            ('TEXTCOLOR', (0, 0), (0, -1), colors.whitesmoke),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ]))
+        t = Table(mt910_data, colWidths=[2.5 * inch, 4 * inch])
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#e74c3c")),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(t)
-        
+
         doc.build(story)
         logger.info(f"✓ Generated: {pdf_path}")
         return pdf_path
-    
+
     def generate_ack_messages(self):
         """Generate ACK messages PDF (PACS.002)"""
         logger.info("Generating ACK messages...")
-        
-        pdf_path = os.path.join(self.output_dir, f"7_ACK_Messages_{self.timestamp_str}.pdf")
+
+        pdf_path = os.path.join(
+            self.output_dir, f"7_ACK_Messages_{self.timestamp_str}.pdf"
+        )
         doc = SimpleDocTemplate(pdf_path, pagesize=A4)
         styles = self.setup_pdf_styles()
         story = []
-        
-        story.append(Paragraph("PACS.002 PAYMENT STATUS ACKNOWLEDGMENT", styles['CustomTitle']))
-        story.append(Paragraph(f"{self.timestamp.strftime('%B %d, %Y')}", styles['CustomBody']))
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("ACKNOWLEDGMENT DETAILS", styles['CustomHeading']))
+
+        story.append(
+            Paragraph("PACS.002 PAYMENT STATUS ACKNOWLEDGMENT", styles["CustomTitle"])
+        )
+        story.append(
+            Paragraph(f"{self.timestamp.strftime('%B %d, %Y')}", styles["CustomBody"])
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(Paragraph("ACKNOWLEDGMENT DETAILS", styles["CustomHeading"]))
         ack_data = [
             ["Field", "Value"],
             ["Original Message ID", self.transfer_id],
             ["Original End-to-End ID", self.uetr],
             ["Status", "ACCC (AcceptedSettlementCompleted)"],
             ["Status Reason", "Settlement completed successfully"],
-            ["Settlement Date", self.timestamp.strftime('%Y-%m-%d')],
+            ["Settlement Date", self.timestamp.strftime("%Y-%m-%d")],
         ]
-        t = Table(ack_data, colWidths=[2.5*inch, 4*inch])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#27ae60')),
-            ('TEXTCOLOR', (0, 0), (0, -1), colors.whitesmoke),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ]))
+        t = Table(ack_data, colWidths=[2.5 * inch, 4 * inch])
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#27ae60")),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(t)
-        
+
         doc.build(story)
         logger.info(f"✓ Generated: {pdf_path}")
         return pdf_path
-    
+
     def generate_sender_verifiable_ledger(self):
         """Generate sender bank verifiable ledger PDF"""
         logger.info("Generating sender verifiable ledger...")
-        
-        pdf_path = os.path.join(self.output_dir, f"8_Sender_Verifiable_Ledger_{self.timestamp_str}.pdf")
+
+        pdf_path = os.path.join(
+            self.output_dir, f"8_Sender_Verifiable_Ledger_{self.timestamp_str}.pdf"
+        )
         doc = SimpleDocTemplate(pdf_path, pagesize=A4)
         styles = self.setup_pdf_styles()
         story = []
-        
-        story.append(Paragraph("SENDER BANK VERIFIABLE LEDGER", styles['CustomTitle']))
-        story.append(Paragraph(f"Debit Entry | {self.timestamp.strftime('%B %d, %Y')}", styles['CustomBody']))
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("LEDGER ENTRY DETAILS", styles['CustomHeading']))
+
+        story.append(Paragraph("SENDER BANK VERIFIABLE LEDGER", styles["CustomTitle"]))
+        story.append(
+            Paragraph(
+                f"Debit Entry | {self.timestamp.strftime('%B %d, %Y')}",
+                styles["CustomBody"],
+            )
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(Paragraph("LEDGER ENTRY DETAILS", styles["CustomHeading"]))
         ledger_data = [
             ["Field", "Value"],
             ["Ledger Entry ID", f"LED-{uuid.uuid4().hex[:12].upper()}"],
-            ["Account", self.source['account']],
-            ["Account Holder", self.source['name']],
+            ["Account", self.source["account"]],
+            ["Account Holder", self.source["name"]],
             ["Bank", f"{self.source['bank']} ({self.source['swift']})"],
             ["Transaction Type", "DEBIT"],
             ["Amount", f"{self.currency} {self.amount:,.2f}"],
             ["Timestamp", self.timestamp.isoformat()],
-            ["Verification Hash", "0x" + hashlib.sha256(f"sender-{self.transfer_id}".encode()).hexdigest()[:32]],
+            [
+                "Verification Hash",
+                "0x"
+                + hashlib.sha256(f"sender-{self.transfer_id}".encode()).hexdigest()[
+                    :32
+                ],
+            ],
             ["Status", "VERIFIED ✓"],
         ]
-        t = Table(ledger_data, colWidths=[2.5*inch, 4*inch])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#34495e')),
-            ('TEXTCOLOR', (0, 0), (0, -1), colors.whitesmoke),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ]))
+        t = Table(ledger_data, colWidths=[2.5 * inch, 4 * inch])
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#34495e")),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(t)
-        
+
         doc.build(story)
         logger.info(f"✓ Generated: {pdf_path}")
         return pdf_path
-    
+
     def generate_receiver_verifiable_ledger(self):
         """Generate receiver bank verifiable ledger PDF"""
         logger.info("Generating receiver verifiable ledger...")
-        
-        pdf_path = os.path.join(self.output_dir, f"9_Receiver_Verifiable_Ledger_{self.timestamp_str}.pdf")
+
+        pdf_path = os.path.join(
+            self.output_dir, f"9_Receiver_Verifiable_Ledger_{self.timestamp_str}.pdf"
+        )
         doc = SimpleDocTemplate(pdf_path, pagesize=A4)
         styles = self.setup_pdf_styles()
         story = []
-        
-        story.append(Paragraph("RECEIVER BANK VERIFIABLE LEDGER", styles['CustomTitle']))
-        story.append(Paragraph(f"Credit Entry | {self.timestamp.strftime('%B %d, %Y')}", styles['CustomBody']))
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("LEDGER ENTRY DETAILS", styles['CustomHeading']))
+
+        story.append(
+            Paragraph("RECEIVER BANK VERIFIABLE LEDGER", styles["CustomTitle"])
+        )
+        story.append(
+            Paragraph(
+                f"Credit Entry | {self.timestamp.strftime('%B %d, %Y')}",
+                styles["CustomBody"],
+            )
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(Paragraph("LEDGER ENTRY DETAILS", styles["CustomHeading"]))
         ledger_data = [
             ["Field", "Value"],
             ["Ledger Entry ID", f"LED-{uuid.uuid4().hex[:12].upper()}"],
-            ["Account", self.destination['iban']],
-            ["Account Holder", self.destination['name']],
+            ["Account", self.destination["iban"]],
+            ["Account Holder", self.destination["name"]],
             ["Bank", f"{self.destination['bank']} ({self.destination['swift']})"],
             ["Transaction Type", "CREDIT"],
             ["Amount", f"{self.currency} {self.amount:,.2f}"],
             ["Timestamp", self.timestamp.isoformat()],
-            ["Verification Hash", "0x" + hashlib.sha256(f"receiver-{self.transfer_id}".encode()).hexdigest()[:32]],
+            [
+                "Verification Hash",
+                "0x"
+                + hashlib.sha256(f"receiver-{self.transfer_id}".encode()).hexdigest()[
+                    :32
+                ],
+            ],
             ["Status", "VERIFIED ✓"],
         ]
-        t = Table(ledger_data, colWidths=[2.5*inch, 4*inch])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#16a085')),
-            ('TEXTCOLOR', (0, 0), (0, -1), colors.whitesmoke),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ]))
+        t = Table(ledger_data, colWidths=[2.5 * inch, 4 * inch])
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#16a085")),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(t)
-        
+
         doc.build(story)
         logger.info(f"✓ Generated: {pdf_path}")
         return pdf_path
-    
+
     def generate_fund_location_instructions(self):
         """Generate fund location instructions PDF"""
         logger.info("Generating fund location instructions...")
-        
-        pdf_path = os.path.join(self.output_dir, f"10_Fund_Location_Instructions_{self.timestamp_str}.pdf")
+
+        pdf_path = os.path.join(
+            self.output_dir, f"10_Fund_Location_Instructions_{self.timestamp_str}.pdf"
+        )
         doc = SimpleDocTemplate(pdf_path, pagesize=A4)
         styles = self.setup_pdf_styles()
         story = []
-        
-        story.append(Paragraph("FUND LOCATION INSTRUCTIONS", styles['CustomTitle']))
-        story.append(Paragraph(f"Granular Fund Tracking Details | {self.timestamp.strftime('%B %d, %Y')}", styles['CustomBody']))
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("SOURCE VAULT IDENTIFICATION", styles['CustomHeading']))
-        story.append(Paragraph(f"• Vault: {self.source['account']}", styles['CustomBody']))
-        story.append(Paragraph(f"• Bank: {self.source['bank']}", styles['CustomBody']))
-        story.append(Paragraph(f"• SWIFT: {self.source['swift']}", styles['CustomBody']))
-        story.append(Spacer(1, 0.15*inch))
-        
-        story.append(Paragraph("DESTINATION BANK DETAILS", styles['CustomHeading']))
-        story.append(Paragraph(f"• Beneficiary: {self.destination['name']}", styles['CustomBody']))
-        story.append(Paragraph(f"• IBAN: {self.destination['iban']}", styles['CustomBody']))
-        story.append(Paragraph(f"• Bank: {self.destination['bank']}", styles['CustomBody']))
-        story.append(Paragraph(f"• SWIFT: {self.destination['swift']}", styles['CustomBody']))
-        story.append(Spacer(1, 0.15*inch))
-        
-        story.append(Paragraph("FUND TRACKING REFERENCES", styles['CustomHeading']))
-        story.append(Paragraph(f"• UETR: {self.uetr}", styles['CustomBody']))
-        story.append(Paragraph(f"• TRN: {self.transfer_id}", styles['CustomBody']))
-        story.append(Paragraph(f"• KoreID: {self.kore_id}", styles['CustomBody']))
-        story.append(Paragraph(f"• Blockchain Anchor: 0x{hashlib.sha256(self.transfer_id.encode()).hexdigest()[:32]}", styles['CustomBody']))
-        
+
+        story.append(Paragraph("FUND LOCATION INSTRUCTIONS", styles["CustomTitle"]))
+        story.append(
+            Paragraph(
+                f"Granular Fund Tracking Details | {self.timestamp.strftime('%B %d, %Y')}",
+                styles["CustomBody"],
+            )
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(Paragraph("SOURCE VAULT IDENTIFICATION", styles["CustomHeading"]))
+        story.append(
+            Paragraph(f"• Vault: {self.source['account']}", styles["CustomBody"])
+        )
+        story.append(Paragraph(f"• Bank: {self.source['bank']}", styles["CustomBody"]))
+        story.append(
+            Paragraph(f"• SWIFT: {self.source['swift']}", styles["CustomBody"])
+        )
+        story.append(Spacer(1, 0.15 * inch))
+
+        story.append(Paragraph("DESTINATION BANK DETAILS", styles["CustomHeading"]))
+        story.append(
+            Paragraph(
+                f"• Beneficiary: {self.destination['name']}", styles["CustomBody"]
+            )
+        )
+        story.append(
+            Paragraph(f"• IBAN: {self.destination['iban']}", styles["CustomBody"])
+        )
+        story.append(
+            Paragraph(f"• Bank: {self.destination['bank']}", styles["CustomBody"])
+        )
+        story.append(
+            Paragraph(f"• SWIFT: {self.destination['swift']}", styles["CustomBody"])
+        )
+        story.append(Spacer(1, 0.15 * inch))
+
+        story.append(Paragraph("FUND TRACKING REFERENCES", styles["CustomHeading"]))
+        story.append(Paragraph(f"• UETR: {self.uetr}", styles["CustomBody"]))
+        story.append(Paragraph(f"• TRN: {self.transfer_id}", styles["CustomBody"]))
+        story.append(Paragraph(f"• KoreID: {self.kore_id}", styles["CustomBody"]))
+        story.append(
+            Paragraph(
+                f"• Blockchain Anchor: 0x{hashlib.sha256(self.transfer_id.encode()).hexdigest()[:32]}",
+                styles["CustomBody"],
+            )
+        )
+
         doc.build(story)
         logger.info(f"✓ Generated: {pdf_path}")
         return pdf_path
-    
+
     def generate_settlement_instructions(self):
         """Generate settlement instructions PDF"""
         logger.info("Generating settlement instructions...")
-        
-        pdf_path = os.path.join(self.output_dir, f"11_Settlement_Instructions_{self.timestamp_str}.pdf")
+
+        pdf_path = os.path.join(
+            self.output_dir, f"11_Settlement_Instructions_{self.timestamp_str}.pdf"
+        )
         doc = SimpleDocTemplate(pdf_path, pagesize=A4)
         styles = self.setup_pdf_styles()
         story = []
-        
-        story.append(Paragraph("SETTLEMENT INSTRUCTIONS", styles['CustomTitle']))
-        story.append(Paragraph(f"Comprehensive Settlement Guide | {self.timestamp.strftime('%B %d, %Y')}", styles['CustomBody']))
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("SETTLEMENT TIMELINE", styles['CustomHeading']))
-        story.append(Paragraph("• Settlement Mode: T+0 (Same Day)", styles['CustomBody']))
-        story.append(Paragraph("• Cut-off Time: N/A (Flash Settlement)", styles['CustomBody']))
-        story.append(Paragraph(f"• Value Date: {self.timestamp.strftime('%Y-%m-%d')}", styles['CustomBody']))
-        story.append(Spacer(1, 0.15*inch))
-        
-        story.append(Paragraph("SETTLEMENT METHOD", styles['CustomHeading']))
-        story.append(Paragraph("• Method: CLRG (Clearing)", styles['CustomBody']))
-        story.append(Paragraph("• Payment System: SWIFT", styles['CustomBody']))
-        story.append(Paragraph("• Correspondent: Citibank N.A. (CITIUS33)", styles['CustomBody']))
-        story.append(Spacer(1, 0.15*inch))
-        
-        story.append(Paragraph("RECONCILIATION PROCEDURES", styles['CustomHeading']))
-        story.append(Paragraph("• Daily reconciliation at end of business day", styles['CustomBody']))
-        story.append(Paragraph("• Settlement confirmations via MT910/MT950", styles['CustomBody']))
-        story.append(Paragraph("• Discrepancy resolution within 24 hours", styles['CustomBody']))
-        
+
+        story.append(Paragraph("SETTLEMENT INSTRUCTIONS", styles["CustomTitle"]))
+        story.append(
+            Paragraph(
+                f"Comprehensive Settlement Guide | {self.timestamp.strftime('%B %d, %Y')}",
+                styles["CustomBody"],
+            )
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(Paragraph("SETTLEMENT TIMELINE", styles["CustomHeading"]))
+        story.append(
+            Paragraph("• Settlement Mode: T+0 (Same Day)", styles["CustomBody"])
+        )
+        story.append(
+            Paragraph("• Cut-off Time: N/A (Flash Settlement)", styles["CustomBody"])
+        )
+        story.append(
+            Paragraph(
+                f"• Value Date: {self.timestamp.strftime('%Y-%m-%d')}",
+                styles["CustomBody"],
+            )
+        )
+        story.append(Spacer(1, 0.15 * inch))
+
+        story.append(Paragraph("SETTLEMENT METHOD", styles["CustomHeading"]))
+        story.append(Paragraph("• Method: CLRG (Clearing)", styles["CustomBody"]))
+        story.append(Paragraph("• Payment System: SWIFT", styles["CustomBody"]))
+        story.append(
+            Paragraph("• Correspondent: Citibank N.A. (CITIUS33)", styles["CustomBody"])
+        )
+        story.append(Spacer(1, 0.15 * inch))
+
+        story.append(Paragraph("RECONCILIATION PROCEDURES", styles["CustomHeading"]))
+        story.append(
+            Paragraph(
+                "• Daily reconciliation at end of business day", styles["CustomBody"]
+            )
+        )
+        story.append(
+            Paragraph(
+                "• Settlement confirmations via MT910/MT950", styles["CustomBody"]
+            )
+        )
+        story.append(
+            Paragraph("• Discrepancy resolution within 24 hours", styles["CustomBody"])
+        )
+
         doc.build(story)
         logger.info(f"✓ Generated: {pdf_path}")
         return pdf_path
-    
+
     def generate_all_pdfs(self):
         """Generate all 11+ comprehensive PDF documents"""
         logger.info("\n" + "=" * 80)
         logger.info("GENERATING 11+ COMPREHENSIVE PDF DOCUMENTS")
         logger.info("=" * 80 + "\n")
-        
+
         pdfs = []
         pdfs.append(self.generate_mt103_pacs008_confirmation())
         pdfs.append(self.generate_payment_deep_root_trace())
@@ -695,27 +968,27 @@ class FifteenBillionUSDHSBCHKFoundationStar:
         pdfs.append(self.generate_receiver_verifiable_ledger())
         pdfs.append(self.generate_fund_location_instructions())
         pdfs.append(self.generate_settlement_instructions())
-        
+
         logger.info("\n" + "=" * 80)
         logger.info(f"✅ ALL {len(pdfs)} PDF DOCUMENTS GENERATED SUCCESSFULLY")
         logger.info("=" * 80 + "\n")
-        
+
         return pdfs
-    
+
     def execute_comprehensive_workflow(self):
         """Execute complete comprehensive workflow"""
         logger.info("\n" + "=" * 80)
         logger.info("15B USD HSBC HK → FOUNDATION THE ONE AND ONLY STAR")
         logger.info("COMPREHENSIVE ENTRY-TO-ENTRY SETTLEMENT WITH 11+ PDF DOCUMENTS")
         logger.info("=" * 80 + "\n")
-        
+
         e2e_result = self.execute_entry_to_entry_settlement()
         release_result = self.execute_release_workflow()
         kip_result = self.execute_kip_resync()
         lick_result = self.apply_lick_authentication()
-        
+
         pdfs = self.generate_all_pdfs()
-        
+
         summary = {
             "timestamp": self.timestamp.isoformat(),
             "transfer_id": self.transfer_id,
@@ -729,16 +1002,18 @@ class FifteenBillionUSDHSBCHKFoundationStar:
                 "entry_to_entry_settlement": e2e_result,
                 "release_workflow": release_result,
                 "kip_resync": kip_result,
-                "lick_authentication": lick_result
+                "lick_authentication": lick_result,
             },
             "pdfs_generated": len(pdfs),
-            "output_directory": self.output_dir
+            "output_directory": self.output_dir,
         }
-        
-        summary_path = os.path.join(self.output_dir, f"execution_summary_{self.timestamp_str}.json")
-        with open(summary_path, 'w') as f:
+
+        summary_path = os.path.join(
+            self.output_dir, f"execution_summary_{self.timestamp_str}.json"
+        )
+        with open(summary_path, "w") as f:
             json.dump(summary, f, indent=2)
-        
+
         logger.info("\n" + "=" * 80)
         logger.info("✅ COMPREHENSIVE WORKFLOW COMPLETED SUCCESSFULLY")
         logger.info("=" * 80)
@@ -749,8 +1024,9 @@ class FifteenBillionUSDHSBCHKFoundationStar:
         logger.info(f"   PDFs Generated: {len(pdfs)}")
         logger.info(f"   Output Directory: {self.output_dir}")
         logger.info("=" * 80 + "\n")
-        
+
         return summary
+
 
 def main():
     try:
@@ -760,9 +1036,12 @@ def main():
     except Exception as e:
         logger.error(f"❌ Execution failed: {e}")
         import traceback
+
         traceback.print_exc()
         return 1
 
+
 if __name__ == "__main__":
     import sys
+
     sys.exit(main())

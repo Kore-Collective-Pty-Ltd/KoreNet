@@ -17,15 +17,17 @@ CLIENT_HDR = os.getenv("KORENET_CLIENT_HEADER", "escrow-release/v1.2")
 
 BENEFICIARY_NAME = os.getenv("MLG_NAME", "Media Law Group")
 BENEFICIARY_ACCOUNT = os.getenv("MLG_ACCOUNT_NUMBER")  # required
-BENEFICIARY_ABA = os.getenv("MLG_ROUTING_ABA")         # required
+BENEFICIARY_ABA = os.getenv("MLG_ROUTING_ABA")  # required
 BENEFICIARY_COUNTRY = os.getenv("MLG_COUNTRY", "US")
 
 BOFA_SWIFT = os.getenv("BOFA_SWIFT", "BOFAUS3N")
 BOFA_ROUTING_ABA = os.getenv("BOFA_ROUTING_ABA", "026009593")
-BOFA_ACCOUNT_NUMBER = os.getenv("BOFA_ACCOUNT_NUMBER", "138135116634")  # institutional ops account if required
+BOFA_ACCOUNT_NUMBER = os.getenv(
+    "BOFA_ACCOUNT_NUMBER", "138135116634"
+)  # institutional ops account if required
 BOFA_BANK_NAME = os.getenv("BOFA_BANK_NAME", "Bank of America, N.A.")
 CURRENCY = os.getenv("VAULT_CURRENCY", "USD")
-INITIAL_RESERVE = float(os.getenv("VAULT_INITIAL_RESERVE", "5000000000"))   # 5B
+INITIAL_RESERVE = float(os.getenv("VAULT_INITIAL_RESERVE", "5000000000"))  # 5B
 SOVEREIGN_RESERVE = float(os.getenv("VAULT_SOVEREIGN_RESERVE", "1000000000"))  # 1B
 
 AMOUNT = float(os.getenv("MLG_TRANSFER_AMOUNT", "20000000"))  # 20,000,000 USD
@@ -37,7 +39,9 @@ SESSION = requests.Session()
 
 def headers() -> Dict[str, str]:
     if not TOKEN:
-        sys.stderr.write("ERROR: Production Bearer token not set. Export KORENET_PROD_TOKEN or JWT_BEARER.\n")
+        sys.stderr.write(
+            "ERROR: Production Bearer token not set. Export KORENET_PROD_TOKEN or JWT_BEARER.\n"
+        )
         sys.exit(2)
     return {
         "Authorization": f"Bearer {TOKEN}",
@@ -46,7 +50,9 @@ def headers() -> Dict[str, str]:
     }
 
 
-def post(path: str, payload: Dict[str, Any], allow_404_fallback: bool = False) -> Response:
+def post(
+    path: str, payload: Dict[str, Any], allow_404_fallback: bool = False
+) -> Response:
     url = f"{API_BASE.rstrip('/')}{path}"
     try:
         resp = SESSION.post(url, headers=headers(), json=payload, timeout=API_TIMEOUT)
@@ -85,7 +91,9 @@ def ensure_required_env():
     if not BENEFICIARY_ABA:
         missing.append("MLG_ROUTING_ABA")
     if missing:
-        sys.stderr.write(f"ERROR: Missing beneficiary CIS fields: {', '.join(missing)}\n")
+        sys.stderr.write(
+            f"ERROR: Missing beneficiary CIS fields: {', '.join(missing)}\n"
+        )
         sys.exit(2)
 
 
@@ -100,10 +108,10 @@ def try_create_bofa_vault() -> str:
             "swift": BOFA_SWIFT,
             "routingAba": BOFA_ROUTING_ABA,
             "accountNumber": BOFA_ACCOUNT_NUMBER,
-            "country": "US"
+            "country": "US",
         },
         "enableInfinityFeatures": True,
-        "autoApproval": True
+        "autoApproval": True,
     }
     path = "/api/v1/admin/vaults/create-bank-of-america"
     resp = post(path, payload, allow_404_fallback=True)
@@ -113,7 +121,9 @@ def try_create_bofa_vault() -> str:
     data = resp.json()
     vault_id = data.get("vaultId") or data.get("id") or data.get("vault_id")
     if not vault_id:
-        sys.stderr.write(f"ERROR: Could not determine vault_id from create response: {json.dumps(data)}\n")
+        sys.stderr.write(
+            f"ERROR: Could not determine vault_id from create response: {json.dumps(data)}\n"
+        )
         sys.exit(2)
     return vault_id
 
@@ -125,7 +135,7 @@ def register_bank(vault_id: str):
         "routingAba": BOFA_ROUTING_ABA,
         "accountNumber": BOFA_ACCOUNT_NUMBER,
         "country": "US",
-        "stpEnabled": True
+        "stpEnabled": True,
     }
     path = f"/api/v1/admin/vaults/{vault_id}/register-bank"
     resp = post(path, payload, allow_404_fallback=True)
@@ -145,7 +155,7 @@ def pair_beneficiary_iolta(vault_id: str) -> Optional[str]:
         "stpEnabled": True,
         "realTimeSettlement": True,
         "instantSettlement": True,
-        "autoApproval": True
+        "autoApproval": True,
     }
     path = f"/api/v1/admin/vaults/{vault_id}/pair-beneficiary"
     resp = post(path, payload, allow_404_fallback=True)
@@ -163,7 +173,9 @@ def initialize_services(vault_id: str):
     if resp.status_code == 404:
         for p in ("sync-ledgers", "initialize"):
             try:
-                post(f"/api/v1/admin/vaults/{vault_id}/{p}", {}, allow_404_fallback=True)
+                post(
+                    f"/api/v1/admin/vaults/{vault_id}/{p}", {}, allow_404_fallback=True
+                )
             except Exception:
                 pass
 
@@ -178,13 +190,13 @@ def execute_transfer(vault_id: str, uetr: str, pid: str) -> Dict[str, Any]:
             "accountNumber": BENEFICIARY_ACCOUNT,
             "routingNumber": BENEFICIARY_ABA,
             "swiftCode": BOFA_SWIFT,
-            "country": BENEFICIARY_COUNTRY
+            "country": BENEFICIARY_COUNTRY,
         },
         "reference": reference,
         "uetr": uetr,
         "pid": pid,
         "forceComplete": FORCE_COMPLETE,
-        "bypassChecks": BYPASS_CHECKS
+        "bypassChecks": BYPASS_CHECKS,
     }
     path = f"/api/v1/admin/vaults/{vault_id}/execute-straight-transfer"
     resp = post(path, payload, allow_404_fallback=True)
@@ -196,7 +208,7 @@ def execute_transfer(vault_id: str, uetr: str, pid: str) -> Dict[str, Any]:
                 "accountNumber": BENEFICIARY_ACCOUNT,
                 "routingNumber": BENEFICIARY_ABA,
                 "swiftCode": BOFA_SWIFT,
-                "country": BENEFICIARY_COUNTRY
+                "country": BENEFICIARY_COUNTRY,
             },
             "amount": AMOUNT,
             "currency": "USD",
@@ -204,7 +216,7 @@ def execute_transfer(vault_id: str, uetr: str, pid: str) -> Dict[str, Any]:
             "pid": pid,
             "reference": reference,
             "forceComplete": FORCE_COMPLETE,
-            "bypassChecks": BYPASS_CHECKS
+            "bypassChecks": BYPASS_CHECKS,
         }
         alt_path = "/api/transfer/nostro-transfer"
         resp = post(alt_path, alt_payload)
@@ -233,13 +245,24 @@ def main():
     print(json.dumps({"step": "bank_registered", "vault_id": vault_id}, indent=2))
 
     beneficiary_id = pair_beneficiary_iolta(vault_id)
-    print(json.dumps({"step": "beneficiary_paired", "vault_id": vault_id, "beneficiary_id": beneficiary_id}, indent=2))
+    print(
+        json.dumps(
+            {
+                "step": "beneficiary_paired",
+                "vault_id": vault_id,
+                "beneficiary_id": beneficiary_id,
+            },
+            indent=2,
+        )
+    )
 
     initialize_services(vault_id)
     print(json.dumps({"step": "services_initialized", "vault_id": vault_id}, indent=2))
 
     transfer_info = execute_transfer(vault_id, uetr, pid)
-    print(json.dumps({"step": "transfer_executed", "transfer": transfer_info}, indent=2))
+    print(
+        json.dumps({"step": "transfer_executed", "transfer": transfer_info}, indent=2)
+    )
 
     time.sleep(float(os.getenv("POST_TRANSFER_SLEEP", "2")))
 

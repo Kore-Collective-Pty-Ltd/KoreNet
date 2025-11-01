@@ -9,20 +9,27 @@ import json
 import os
 from datetime import datetime
 import urllib3
+
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 BASE_URL = "https://api.korenet.cloud"
+
 
 def get_auth_token():
     """Get production authentication token"""
     login_data = {
         "username": os.getenv("KORENET_USERNAME", "bryan@korenet.cloud"),
-        "password": os.getenv("KORENET_PASSWORD", "")
+        "password": os.getenv("KORENET_PASSWORD", ""),
     }
-    
+
     try:
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        response = requests.post(f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False, timeout=30)
+        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+        response = requests.post(
+            f"{BASE_URL}/api/onboarding/login",
+            json=login_data,
+            verify=False,
+            timeout=30,
+        )
         if response.status_code == 200:
             return response.json().get("token")
         else:
@@ -32,6 +39,7 @@ def get_auth_token():
         print(f"âŒ Authentication error: {e}")
         return None
 
+
 def repair_validator_service(auth_token):
     """Repair and enable validator service"""
     repair_data = {
@@ -39,16 +47,24 @@ def repair_validator_service(auth_token):
         "validatorCount": 104,
         "networks": ["bitcoin", "ethereum", "tron", "bsc", "polygon", "avalanche"],
         "enableKoreChainIntegration": True,
-        "productionMode": True
+        "productionMode": True,
     }
-    
-    headers = {"Authorization": f"Bearer {auth_token}", "Content-Type": "application/json"}
-    
+
+    headers = {
+        "Authorization": f"Bearer {auth_token}",
+        "Content-Type": "application/json",
+    }
+
     try:
-        response = requests.post(f"{BASE_URL}/api/validator/configure", 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                               json=repair_data, headers=headers, verify=False, timeout=60)
-        
+        response = requests.post(
+            f"{BASE_URL}/api/validator/configure",
+            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            json=repair_data,
+            headers=headers,
+            verify=False,
+            timeout=60,
+        )
+
         if response.status_code in [200, 201]:
             result = response.json()
             print(f"âœ… Validator service repaired and enabled")
@@ -56,10 +72,11 @@ def repair_validator_service(auth_token):
         else:
             print(f"âš ï¸ Validator repair response: {response.text}")
             return {"success": False, "error": response.text}
-            
+
     except Exception as e:
         print(f"âŒ Validator repair error: {e}")
         return {"success": False, "error": str(e)}
+
 
 def repair_bitcoin_core_service(auth_token):
     """Repair Bitcoin Core service"""
@@ -69,16 +86,24 @@ def repair_bitcoin_core_service(auth_token):
         "enableRPC": True,
         "enableWallet": True,
         "walletName": "kcsa-vault",
-        "productionMode": True
+        "productionMode": True,
     }
-    
-    headers = {"Authorization": f"Bearer {auth_token}", "Content-Type": "application/json"}
-    
+
+    headers = {
+        "Authorization": f"Bearer {auth_token}",
+        "Content-Type": "application/json",
+    }
+
     try:
-        response = requests.post(f"{BASE_URL}/api/bitcoin/configure", 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                               json=repair_data, headers=headers, verify=False, timeout=60)
-        
+        response = requests.post(
+            f"{BASE_URL}/api/bitcoin/configure",
+            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            json=repair_data,
+            headers=headers,
+            verify=False,
+            timeout=60,
+        )
+
         if response.status_code in [200, 201]:
             result = response.json()
             print(f"âœ… Bitcoin Core service repaired")
@@ -86,10 +111,11 @@ def repair_bitcoin_core_service(auth_token):
         else:
             print(f"âš ï¸ Bitcoin Core repair response: {response.text}")
             return {"success": False, "error": response.text}
-            
+
     except Exception as e:
         print(f"âŒ Bitcoin Core repair error: {e}")
         return {"success": False, "error": str(e)}
+
 
 def repair_bridge_services(auth_token):
     """Repair bridge services"""
@@ -97,16 +123,24 @@ def repair_bridge_services(auth_token):
         "action": "enable_bridges",
         "bridges": ["ethereum-bitcoin", "tron-ethereum", "bsc-polygon"],
         "enableCrossChain": True,
-        "productionMode": True
+        "productionMode": True,
     }
-    
-    headers = {"Authorization": f"Bearer {auth_token}", "Content-Type": "application/json"}
-    
+
+    headers = {
+        "Authorization": f"Bearer {auth_token}",
+        "Content-Type": "application/json",
+    }
+
     try:
-        response = requests.post(f"{BASE_URL}/api/bridge/configure", 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                               json=repair_data, headers=headers, verify=False, timeout=60)
-        
+        response = requests.post(
+            f"{BASE_URL}/api/bridge/configure",
+            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            json=repair_data,
+            headers=headers,
+            verify=False,
+            timeout=60,
+        )
+
         if response.status_code in [200, 201]:
             result = response.json()
             print(f"âœ… Bridge services repaired")
@@ -114,10 +148,11 @@ def repair_bridge_services(auth_token):
         else:
             print(f"âš ï¸ Bridge repair response: {response.text}")
             return {"success": False, "error": response.text}
-            
+
     except Exception as e:
         print(f"âŒ Bridge repair error: {e}")
         return {"success": False, "error": str(e)}
+
 
 def repair_oracle_services(auth_token):
     """Repair oracle services"""
@@ -125,16 +160,24 @@ def repair_oracle_services(auth_token):
         "action": "enable_oracles",
         "oracles": ["price-feeds", "blockchain-data", "external-apis"],
         "enableDataFeeds": True,
-        "productionMode": True
+        "productionMode": True,
     }
-    
-    headers = {"Authorization": f"Bearer {auth_token}", "Content-Type": "application/json"}
-    
+
+    headers = {
+        "Authorization": f"Bearer {auth_token}",
+        "Content-Type": "application/json",
+    }
+
     try:
-        response = requests.post(f"{BASE_URL}/api/oracle/configure", 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                               json=repair_data, headers=headers, verify=False, timeout=60)
-        
+        response = requests.post(
+            f"{BASE_URL}/api/oracle/configure",
+            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            json=repair_data,
+            headers=headers,
+            verify=False,
+            timeout=60,
+        )
+
         if response.status_code in [200, 201]:
             result = response.json()
             print(f"âœ… Oracle services repaired")
@@ -142,10 +185,11 @@ def repair_oracle_services(auth_token):
         else:
             print(f"âš ï¸ Oracle repair response: {response.text}")
             return {"success": False, "error": response.text}
-            
+
     except Exception as e:
         print(f"âŒ Oracle repair error: {e}")
         return {"success": False, "error": str(e)}
+
 
 def repair_explorer_service(auth_token):
     """Repair blockchain explorer service"""
@@ -154,16 +198,24 @@ def repair_explorer_service(auth_token):
         "networks": ["bitcoin", "ethereum", "tron"],
         "enableTransactionSearch": True,
         "enableAddressLookup": True,
-        "productionMode": True
+        "productionMode": True,
     }
-    
-    headers = {"Authorization": f"Bearer {auth_token}", "Content-Type": "application/json"}
-    
+
+    headers = {
+        "Authorization": f"Bearer {auth_token}",
+        "Content-Type": "application/json",
+    }
+
     try:
-        response = requests.post(f"{BASE_URL}/api/explorer/configure", 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                               json=repair_data, headers=headers, verify=False, timeout=60)
-        
+        response = requests.post(
+            f"{BASE_URL}/api/explorer/configure",
+            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            json=repair_data,
+            headers=headers,
+            verify=False,
+            timeout=60,
+        )
+
         if response.status_code in [200, 201]:
             result = response.json()
             print(f"âœ… Explorer service repaired")
@@ -171,10 +223,11 @@ def repair_explorer_service(auth_token):
         else:
             print(f"âš ï¸ Explorer repair response: {response.text}")
             return {"success": False, "error": response.text}
-            
+
     except Exception as e:
         print(f"âŒ Explorer repair error: {e}")
         return {"success": False, "error": str(e)}
+
 
 def main():
     print("ðŸ”§ Repairing All Blockchain Service Modules")
@@ -187,38 +240,41 @@ def main():
     print("  - Oracle Services")
     print("  - Explorer Service")
     print("=" * 80)
-    
+
     auth_token = get_auth_token()
     if not auth_token:
         print("âŒ Authentication failed - cannot proceed")
         return False
-    
+
     print("âœ… Authentication successful")
-    
+
     services_repaired = 0
-    
+
     print("\nðŸ”§ Repairing Validator Service...")
     if repair_validator_service(auth_token).get("success", True):
         services_repaired += 1
-    
+
     print("\nðŸ”§ Repairing Bitcoin Core Service...")
     if repair_bitcoin_core_service(auth_token).get("success", True):
         services_repaired += 1
-    
+
     print("\nðŸ”§ Repairing Bridge Services...")
     if repair_bridge_services(auth_token).get("success", True):
         services_repaired += 1
-    
+
     print("\nðŸ”§ Repairing Oracle Services...")
     if repair_oracle_services(auth_token).get("success", True):
         services_repaired += 1
-    
+
     print("\nðŸ”§ Repairing Explorer Service...")
     if repair_explorer_service(auth_token).get("success", True):
         services_repaired += 1
-    
-    print(f"\nâœ… Blockchain module repair completed: {services_repaired}/5 services repaired")
+
+    print(
+        f"\nâœ… Blockchain module repair completed: {services_repaired}/5 services repaired"
+    )
     return services_repaired >= 3
+
 
 if __name__ == "__main__":
     success = main()

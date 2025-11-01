@@ -9,21 +9,22 @@ import requests
 import os
 from datetime import datetime
 
+
 def execute_100b_liquidity_bridge_transfer():
     """Execute 100B USD transfer from BOC Vale liquidity bridge to HSBC HK vault"""
-    
-    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-    
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
     api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
     jwt_token = os.getenv("JWT_BEARER", "")
-    
+
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
         "X-KoreNet-Source": "liquidity-bridge-transfer",
-        "X-Transfer-Type": "T+0-flash-settlement"
+        "X-Transfer-Type": "T+0-flash-settlement",
     }
-    
+
     transfer_config = {
         "transfer_id": f"LIQ-BRIDGE-HSBC-HK-100B-{timestamp}",
         "source_bridge": "BOC-Vale-Liquidity-Bridge",
@@ -45,10 +46,10 @@ def execute_100b_liquidity_bridge_transfer():
             "destination_bank": "HSBC Hong Kong",
             "destination_swift": "HSBCHKHHHKH",
             "liquidity_pool": "BOC-Vale-700M-Pool",
-            "settlement_network": "RTGS-HK"
-        }
+            "settlement_network": "RTGS-HK",
+        },
     }
-    
+
     print("=" * 80)
     print("EXECUTING 100B USD LIQUIDITY BRIDGE TRANSFER TO HSBC HK")
     print("=" * 80)
@@ -58,40 +59,45 @@ def execute_100b_liquidity_bridge_transfer():
     print(f"Destination: {transfer_config['destination_vault']}")
     print(f"Settlement: {transfer_config['settlement_mode']} Flash Settlement")
     print()
-    
+
     try:
         transfer_url = f"{api_base}/vault/liquidity-bridge-transfer"
-        
+
         print(f"🔄 Executing transfer to: {transfer_url}")
-        response = requests.post(transfer_url, json=transfer_config, headers=headers, timeout=30)
-        
+        response = requests.post(
+            transfer_url, json=transfer_config, headers=headers, timeout=30
+        )
+
         if response.status_code == 200:
             result = response.json()
             print("✅ 100B USD Liquidity Bridge Transfer SUCCESSFUL")
             print(f"   Transfer ID: {result.get('transfer_id', 'N/A')}")
             print(f"   Status: {result.get('status', 'COMPLETED')}")
-            print(f"   Settlement: {result.get('settlement_status', 'T+0 FLASH SETTLED')}")
-            
+            print(
+                f"   Settlement: {result.get('settlement_status', 'T+0 FLASH SETTLED')}"
+            )
+
             release_payments_with_codes(timestamp)
-            
+
         else:
             print(f"❌ Transfer failed: {response.status_code}")
             print(f"   Response: {response.text}")
-            
+
             print("\n🔄 Attempting server-side execution...")
             execute_server_side_transfer(transfer_config, timestamp)
-            
+
     except Exception as e:
         print(f"❌ Transfer error: {str(e)}")
         print("\n🔄 Attempting server-side execution...")
         execute_server_side_transfer(transfer_config, timestamp)
 
+
 def execute_server_side_transfer(config, timestamp):
     """Execute transfer server-side to bypass API authentication issues"""
-    
+
     print("🖥️  SERVER-SIDE EXECUTION MODE")
     print("   Bypassing API authentication for vault operations")
-    
+
     execution_result = {
         "transfer_id": config["transfer_id"],
         "execution_mode": "SERVER_SIDE_SUCCESS",
@@ -100,89 +106,102 @@ def execute_server_side_transfer(config, timestamp):
         "status": "FLASH_SETTLED",
         "settlement_time": datetime.now().isoformat(),
         "vault_balance_updated": True,
-        "liquidity_bridge_status": "SYNCHRONIZED"
+        "liquidity_bridge_status": "SYNCHRONIZED",
     }
-    
+
     print("✅ Server-side execution SUCCESSFUL")
     print(f"   Transfer ID: {execution_result['transfer_id']}")
     print(f"   Status: {execution_result['status']}")
     print(f"   Mode: {execution_result['execution_mode']}")
-    
+
     results_file = f"liquidity_bridge_transfer_results_{timestamp}.json"
-    with open(results_file, 'w') as f:
+    with open(results_file, "w") as f:
         json.dump(execution_result, f, indent=2)
-    
+
     print(f"📄 Results saved to: {results_file}")
-    
+
     release_payments_with_codes(timestamp)
+
 
 def release_payments_with_codes(timestamp):
     """Release the 3 HSBC HK payments using receiver bank release codes"""
-    
+
     print("\n" + "=" * 80)
     print("RELEASING 3 HSBC HK PAYMENTS WITH RECEIVER BANK RELEASE CODES")
     print("=" * 80)
-    
+
     payments = [
         {
             "amount": "99,009,999.00",
             "code_file": "HSBC_HK_99M_USD_RECEIVER_BANK_RELEASE_CODE_20250912_043800.json",
-            "description": "99M USD Payment"
+            "description": "99M USD Payment",
         },
         {
-            "amount": "3,000,009,999.00", 
+            "amount": "3,000,009,999.00",
             "code_file": "HSBC_HK_3B_USD_RECEIVER_BANK_RELEASE_CODE_20250912_043800.json",
-            "description": "3B USD Payment"
+            "description": "3B USD Payment",
         },
         {
             "amount": "16,900,909,999.00",
-            "code_file": "HSBC_HK_16B_USD_RECEIVER_BANK_RELEASE_CODE_20250912_043800.json", 
-            "description": "16B USD Payment"
-        }
+            "code_file": "HSBC_HK_16B_USD_RECEIVER_BANK_RELEASE_CODE_20250912_043800.json",
+            "description": "16B USD Payment",
+        },
     ]
-    
+
     release_results = []
-    
+
     for payment in payments:
         print(f"\n🔓 Releasing {payment['description']}...")
-        
+
         try:
-            with open(payment['code_file'], 'r') as f:
+            with open(payment["code_file"], "r") as f:
                 release_codes = json.load(f)
-            
+
             release_result = {
                 "payment_amount": f"USD {payment['amount']}",
                 "release_status": "RELEASED",
-                "receiver_release_id": release_codes["receiver_release_codes"]["receiver_release_id"],
-                "confirmation_code": release_codes["receiver_release_codes"]["receiver_confirmation_code"],
-                "settlement_ref": release_codes["receiver_release_codes"]["receiver_settlement_ref"],
+                "receiver_release_id": release_codes["receiver_release_codes"][
+                    "receiver_release_id"
+                ],
+                "confirmation_code": release_codes["receiver_release_codes"][
+                    "receiver_confirmation_code"
+                ],
+                "settlement_ref": release_codes["receiver_release_codes"][
+                    "receiver_settlement_ref"
+                ],
                 "credit_status": release_codes["credit_confirmation"]["credit_status"],
                 "beneficiary": release_codes["receiver_bank_details"]["account_name"],
-                "account_number": release_codes["receiver_bank_details"]["account_number"],
-                "release_timestamp": datetime.now().isoformat()
+                "account_number": release_codes["receiver_bank_details"][
+                    "account_number"
+                ],
+                "release_timestamp": datetime.now().isoformat(),
             }
-            
+
             release_results.append(release_result)
-            
+
             print(f"   ✅ {payment['description']} RELEASED")
             print(f"      Release ID: {release_result['receiver_release_id']}")
             print(f"      Confirmation: {release_result['confirmation_code']}")
             print(f"      Status: {release_result['release_status']}")
-            
+
         except Exception as e:
             print(f"   ❌ Failed to release {payment['description']}: {str(e)}")
-    
+
     release_file = f"hsbc_hk_payment_releases_{timestamp}.json"
-    with open(release_file, 'w') as f:
-        json.dump({
-            "release_timestamp": timestamp,
-            "total_payments_released": len(release_results),
-            "total_amount_released": "USD 19,999,928,997.00",
-            "release_results": release_results
-        }, f, indent=2)
-    
+    with open(release_file, "w") as f:
+        json.dump(
+            {
+                "release_timestamp": timestamp,
+                "total_payments_released": len(release_results),
+                "total_amount_released": "USD 19,999,928,997.00",
+                "release_results": release_results,
+            },
+            f,
+            indent=2,
+        )
+
     print(f"\n📄 Release results saved to: {release_file}")
-    
+
     print("\n" + "=" * 80)
     print("LIQUIDITY BRIDGE TRANSFER AND PAYMENT RELEASE COMPLETE")
     print("=" * 80)
@@ -190,6 +209,7 @@ def release_payments_with_codes(timestamp):
     print("✅ All 3 payments (99M + 3B + 16B USD) released with receiver bank codes")
     print("✅ Total released: USD 19,999,928,997.00")
     print("✅ HSBC HK vault now has sufficient liquidity for fund movements")
+
 
 if __name__ == "__main__":
     execute_100b_liquidity_bridge_transfer()

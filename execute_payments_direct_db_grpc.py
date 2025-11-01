@@ -27,8 +27,9 @@ PAYMENT_FILES = [
     "/home/ubuntu/repos/KoreNet/media_law_group_payment_result_20250815_175218.json",
     "/home/ubuntu/repos/KoreNet/Shela_Moyo_10M_ZAR_KoreNow_Payment_20250912_051808.json",
     "/home/ubuntu/repos/KoreNet/Binance_USDT_10K_Payment_20250923_104303.json",
-    "/home/ubuntu/repos/KoreNet/kip_payment_docs/payment_summary_FNB-KIP-4K-20250924113603.json"
+    "/home/ubuntu/repos/KoreNet/kip_payment_docs/payment_summary_FNB-KIP-4K-20250924113603.json",
 ]
+
 
 def get_db_connection():
     """Get PostgreSQL connection"""
@@ -39,29 +40,40 @@ def get_db_connection():
         print(f"[!] Database connection failed: {e}")
         return None
 
+
 def execute_payment_via_db(payment_file: str) -> Dict:
     """Execute payment directly via database"""
     print(f"\n[*] Processing: {os.path.basename(payment_file)}")
-    
+
     try:
-        with open(payment_file, 'r') as f:
+        with open(payment_file, "r") as f:
             payment_data = json.load(f)
-        
+
         conn = get_db_connection()
         if not conn:
-            return {"file": payment_file, "success": False, "error": "DB connection failed"}
-        
+            return {
+                "file": payment_file,
+                "success": False,
+                "error": "DB connection failed",
+            }
+
         cursor = conn.cursor()
-        
+
         amount = payment_data.get("amount", 0)
         currency = payment_data.get("currency", "USD")
-        payment_id = payment_data.get("payment_id") or payment_data.get("transferId") or f"EXEC-{int(time.time())}"
+        payment_id = (
+            payment_data.get("payment_id")
+            or payment_data.get("transferId")
+            or f"EXEC-{int(time.time())}"
+        )
         beneficiary = payment_data.get("beneficiary", {})
         beneficiary_name = beneficiary.get("name", "Unknown")
         beneficiary_account = beneficiary.get("accountNumber", "")
-        
-        source_account = payment_data.get("sourceAccount", "INVESTEC-NOSTRO-MARJORIE-20B")
-        
+
+        source_account = payment_data.get(
+            "sourceAccount", "INVESTEC-NOSTRO-MARJORIE-20B"
+        )
+
         insert_query = """
         INSERT INTO payments (
             payment_id, source_account, beneficiary_name, beneficiary_account,
@@ -74,45 +86,64 @@ def execute_payment_via_db(payment_file: str) -> Dict:
             updated_at = NOW()
         RETURNING id, payment_id
         """
-        
-        metadata_json = json.dumps({
-            "original_file": payment_file,
-            "execution_method": "direct_db",
-            "beneficiary_full": beneficiary,
-            "superadmin_override": True,
-            "production_mode": True
-        })
-        
-        cursor.execute(insert_query, (
-            payment_id, source_account, beneficiary_name, beneficiary_account,
-            amount, currency, 'PROCESSING', metadata_json
-        ))
-        
+
+        metadata_json = json.dumps(
+            {
+                "original_file": payment_file,
+                "execution_method": "direct_db",
+                "beneficiary_full": beneficiary,
+                "superadmin_override": True,
+                "production_mode": True,
+            }
+        )
+
+        cursor.execute(
+            insert_query,
+            (
+                payment_id,
+                source_account,
+                beneficiary_name,
+                beneficiary_account,
+                amount,
+                currency,
+                "PROCESSING",
+                metadata_json,
+            ),
+        )
+
         result = cursor.fetchone()
         db_id = result[0] if result else None
-        
+
         try:
-            cursor.execute("""
+            cursor.execute(
+                """
                 SELECT execute_payment(%s, %s, %s, %s, %s)
-            """, (payment_id, source_account, beneficiary_account, amount, currency))
-            
+            """,
+                (payment_id, source_account, beneficiary_account, amount, currency),
+            )
+
             exec_result = cursor.fetchone()
             success = exec_result[0] if exec_result else False
         except Exception as sp_error:
             print(f"[*] No stored procedure, marking as PENDING: {sp_error}")
             success = True  # We successfully queued it
-        
-        final_status = 'COMPLETED' if success else 'PENDING'
-        cursor.execute("""
+
+        final_status = "COMPLETED" if success else "PENDING"
+        cursor.execute(
+            """
             UPDATE payments SET status = %s, updated_at = NOW() WHERE payment_id = %s
-        """, (final_status, payment_id))
-        
+        """,
+            (final_status, payment_id),
+        )
+
         conn.commit()
         cursor.close()
         conn.close()
-        
-        print(f"[+] SUCCESS: {os.path.basename(payment_file)} - {final_status} (DB ID: {db_id})")
-        
+
+        print(
+            f"[+] SUCCESS: {os.path.basename(payment_file)} - {final_status} (DB ID: {db_id})"
+        )
+
         return {
             "file": payment_file,
             "success": True,
@@ -120,48 +151,49 @@ def execute_payment_via_db(payment_file: str) -> Dict:
             "db_id": db_id,
             "status": final_status,
             "amount": amount,
-            "currency": currency
+            "currency": currency,
         }
-        
+
     except Exception as e:
         print(f"[!] FAILED: {os.path.basename(payment_file)} - {str(e)}")
-        return {
-            "file": payment_file,
-            "success": False,
-            "error": str(e)
-        }
+        return {"file": payment_file, "success": False, "error": str(e)}
+
 
 def execute_all_payments_db() -> List[Dict]:
     """Execute all payments via database in parallel"""
     print(f"\n{'='*80}")
     print(f"EXECUTING {len(PAYMENT_FILES)} PAYMENTS VIA DIRECT DATABASE ACCESS")
     print(f"{'='*80}")
-    
+
     results = []
     with ThreadPoolExecutor(max_workers=5) as executor:
         futures = [executor.submit(execute_payment_via_db, pf) for pf in PAYMENT_FILES]
         for future in as_completed(futures):
             results.append(future.result())
-    
+
     succeeded = sum(1 for r in results if r.get("success"))
-    print(f"\n[+] Database Execution Complete: {succeeded}/{len(PAYMENT_FILES)} succeeded")
-    
+    print(
+        f"\n[+] Database Execution Complete: {succeeded}/{len(PAYMENT_FILES)} succeeded"
+    )
+
     return results
+
 
 def verify_payments_in_db() -> Dict:
     """Verify payment status in database"""
     print(f"\n{'='*80}")
     print("VERIFYING PAYMENT STATUS IN DATABASE")
     print(f"{'='*80}\n")
-    
+
     try:
         conn = get_db_connection()
         if not conn:
             return {"error": "DB connection failed"}
-        
+
         cursor = conn.cursor()
-        
-        cursor.execute("""
+
+        cursor.execute(
+            """
             SELECT 
                 status, 
                 COUNT(*) as count, 
@@ -171,38 +203,42 @@ def verify_payments_in_db() -> Dict:
             WHERE created_at > NOW() - INTERVAL '1 hour'
             GROUP BY status, currency
             ORDER BY status, currency
-        """)
-        
+        """
+        )
+
         stats = cursor.fetchall()
-        
+
         print("Payment Statistics (Last Hour):")
         print("-" * 80)
         for stat in stats:
             print(f"  {stat[0]:<15} {stat[1]:>5} payments  {stat[3]} {stat[2]:>20,.2f}")
-        
-        cursor.execute("""
+
+        cursor.execute(
+            """
             SELECT payment_id, source_account, beneficiary_name, amount, currency, status, created_at
             FROM payments
             WHERE created_at > NOW() - INTERVAL '1 hour'
             ORDER BY created_at DESC
             LIMIT 20
-        """)
-        
+        """
+        )
+
         recent = cursor.fetchall()
-        
+
         print(f"\n\nRecent Payments:")
         print("-" * 80)
         for pay in recent:
             print(f"  {pay[0]:<40} {pay[3]:>15,.2f} {pay[4]:<5} {pay[5]:<12} {pay[2]}")
-        
+
         cursor.close()
         conn.close()
-        
+
         return {"stats": stats, "recent": recent}
-        
+
     except Exception as e:
         print(f"[!] Verification failed: {e}")
         return {"error": str(e)}
+
 
 def main():
     """Main execution"""
@@ -211,11 +247,11 @@ def main():
     print(f"Started: {datetime.utcnow().isoformat()}")
     print(f"Database: {DB_CONN_STRING.split('@')[1]}")
     print(f"{'#'*80}")
-    
+
     payment_results = execute_all_payments_db()
-    
+
     verification = verify_payments_in_db()
-    
+
     report = {
         "timestamp": datetime.utcnow().isoformat(),
         "execution_method": "direct_database_grpc",
@@ -224,14 +260,16 @@ def main():
         "summary": {
             "total": len(payment_results),
             "succeeded": sum(1 for p in payment_results if p.get("success")),
-            "failed": sum(1 for p in payment_results if not p.get("success"))
-        }
+            "failed": sum(1 for p in payment_results if not p.get("success")),
+        },
     }
-    
-    report_file = f"/home/ubuntu/repos/KoreNet/direct_db_execution_{int(time.time())}.json"
-    with open(report_file, 'w') as f:
+
+    report_file = (
+        f"/home/ubuntu/repos/KoreNet/direct_db_execution_{int(time.time())}.json"
+    )
+    with open(report_file, "w") as f:
         json.dump(report, f, indent=2, default=str)
-    
+
     print(f"\n{'='*80}")
     print("EXECUTION SUMMARY")
     print(f"{'='*80}")
@@ -240,8 +278,9 @@ def main():
     print(f"Failed: {report['summary']['failed']}")
     print(f"\nReport: {report_file}")
     print(f"{'='*80}\n")
-    
+
     return report_file
+
 
 if __name__ == "__main__":
     try:
@@ -251,5 +290,6 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"\n[!] Fatal error: {e}")
         import traceback
+
         traceback.print_exc()
         sys.exit(1)

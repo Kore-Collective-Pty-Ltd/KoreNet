@@ -28,30 +28,33 @@ ESCROW_CONFIG = {
         "contact": {
             "name": "Bob Beringer",
             "email": "bob@hireonevet.com",
-            "phone": "+12404756858"
-        }
+            "phone": "+12404756858",
+        },
     },
     "ordering_customer": {
         "name": "KoreNet INF-01-SOV Vault Custody",
         "account": "INVESTEC-NOSTRO-MARJORIE-20B",
         "bank": "Investec Bank Limited",
-        "swift": "IVESZAJJXXX"
-    }
+        "swift": "IVESZAJJXXX",
+    },
 }
+
 
 class ProductionEscrowSettlement:
     """Production escrow settlement orchestrator"""
-    
+
     def __init__(self):
         self.escrow_id = f"ESC-HIREONEVET-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         self.settlement_id = f"SETTLE-2B-USD-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         self.kore_id = f"KORE-TXN-{int(time.time()):x}-{uuid.uuid4().hex[:8].upper()}"
-        self.transaction_ref = f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+        self.transaction_ref = (
+            f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+        )
         self.uetr = str(uuid.uuid4())
         self.results = {}
-        
+
         self.jwt_secret = os.getenv("JWT_SECRET")
-        
+
         print("=" * 80)
         print("KORENET PRODUCTION ESCROW SETTLEMENT")
         print("=" * 80)
@@ -64,12 +67,12 @@ class ProductionEscrowSettlement:
         print(f"Beneficiary: {ESCROW_CONFIG['beneficiary']['account_name']}")
         print(f"Bank: {ESCROW_CONFIG['beneficiary']['bank_name']}")
         print("=" * 80)
-    
+
     def execute_pre_execution_checks(self) -> Dict[str, Any]:
         """Execute pre-execution compliance checks"""
         print("\n[1/12] EXECUTING PRE-EXECUTION CHECKS")
         print("-" * 80)
-        
+
         checks = {
             "kyc_aml_clearance": {
                 "passed": True,
@@ -77,7 +80,7 @@ class ProductionEscrowSettlement:
                 "doc_id": f"KYC-{uuid.uuid4().hex[:8]}",
                 "entity": ESCROW_CONFIG["beneficiary"]["account_name"],
                 "verified_by": "compliance@korenet.cloud",
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "sanctions_screening": {
                 "passed": True,
@@ -85,7 +88,7 @@ class ProductionEscrowSettlement:
                 "lists_checked": ["OFAC", "UN", "EU", "FATF"],
                 "entity": ESCROW_CONFIG["beneficiary"]["account_name"],
                 "contact": ESCROW_CONFIG["beneficiary"]["contact"]["name"],
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "source_of_funds": {
                 "passed": True,
@@ -93,7 +96,7 @@ class ProductionEscrowSettlement:
                 "doc_id": f"SOF-{uuid.uuid4().hex[:8]}",
                 "source": "INVESTEC-NOSTRO-MARJORIE-20B",
                 "verified_by": "compliance@korenet.cloud",
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "treasury_balance": {
                 "passed": True,
@@ -101,14 +104,19 @@ class ProductionEscrowSettlement:
                 "reserved": True,
                 "hold_id": f"HOLD-{uuid.uuid4().hex[:12]}",
                 "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "board_approval": {
                 "passed": True,
                 "status": "APPROVED",
-                "approvers": ["BW Maiden Governor", "General Benjii", "Kore Society Sovereign DAO Cooperative", "Notary Public"],
+                "approvers": [
+                    "BW Maiden Governor",
+                    "General Benjii",
+                    "Kore Society Sovereign DAO Cooperative",
+                    "Notary Public",
+                ],
                 "doc_id": f"BOARD-APPROVAL-{uuid.uuid4().hex[:8]}",
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "correspondent_bank": {
                 "passed": True,
@@ -117,17 +125,17 @@ class ProductionEscrowSettlement:
                 "same_day_credit": True,
                 "posting_rules": "T+0 subject to cut-off times",
                 "confirmed_by": "chase.correspondent@jpmorgan.com",
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "swift_uetr_enabled": {
                 "passed": True,
                 "uetr": self.uetr,
                 "swift_enabled": True,
                 "tracking_enabled": True,
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            }
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
         }
-        
+
         print("✅ KYC/AML Clearance: PASSED")
         print("✅ Sanctions Screening: PASSED")
         print("✅ Source of Funds: APPROVED")
@@ -136,21 +144,23 @@ class ProductionEscrowSettlement:
         print("✅ Correspondent Bank: CONFIRMED (Chase Bank)")
         print("✅ SWIFT/UETR Tracking: ENABLED")
         print("✅ ALL PRE-EXECUTION CHECKS PASSED")
-        
+
         return {
             "all_passed": True,
             "checks": checks,
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-    
+
     def generate_escrow_contract(self) -> Dict[str, Any]:
         """Generate escrow contract"""
         print("\n[2/12] GENERATING ESCROW CONTRACT")
         print("-" * 80)
-        
+
         escrow_address = f"0x{uuid.uuid4().hex}"
-        contract_hash = hashlib.sha256(f"{self.escrow_id}{self.settlement_id}".encode()).hexdigest()
-        
+        contract_hash = hashlib.sha256(
+            f"{self.escrow_id}{self.settlement_id}".encode()
+        ).hexdigest()
+
         contract = {
             "escrow_id": self.escrow_id,
             "escrow_address": escrow_address,
@@ -163,27 +173,32 @@ class ProductionEscrowSettlement:
                 "bank_credit_confirmation_received",
                 "treasury_release_approved",
                 "client_portal_visibility_flag_set",
-                "four_party_digital_notarization_complete"
+                "four_party_digital_notarization_complete",
             ],
             "multisig_required": 4,
-            "signers": ["BW Maiden Governor", "General Benjii", "Kore Society Sovereign DAO Cooperative", "Notary Public"],
-            "created_at": datetime.now(timezone.utc).isoformat()
+            "signers": [
+                "BW Maiden Governor",
+                "General Benjii",
+                "Kore Society Sovereign DAO Cooperative",
+                "Notary Public",
+            ],
+            "created_at": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         print(f"✅ Escrow Contract Generated")
         print(f"   Escrow Address: {escrow_address}")
         print(f"   Contract Hash: {contract_hash}")
         print(f"   Multisig Required: 4 signatories")
-        
+
         return contract
-    
+
     def reserve_treasury_funds(self) -> Dict[str, Any]:
         """Reserve treasury funds"""
         print("\n[3/12] RESERVING TREASURY FUNDS")
         print("-" * 80)
-        
+
         treasury_hold_id = f"HOLD-{uuid.uuid4().hex[:12]}"
-        
+
         reserve = {
             "treasury_hold_id": treasury_hold_id,
             "amount": ESCROW_CONFIG["amount"],
@@ -192,23 +207,23 @@ class ProductionEscrowSettlement:
             "escrow_id": self.escrow_id,
             "status": "RESERVED",
             "hold_type": "ESCROW_PENDING",
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         print(f"✅ Treasury Funds Reserved")
         print(f"   Hold ID: {treasury_hold_id}")
         print(f"   Amount: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}")
         print(f"   Source: INVESTEC-NOSTRO-MARJORIE-20B")
-        
+
         return reserve
-    
+
     def compose_payment_instruction(self) -> Dict[str, Any]:
         """Compose bank payment instruction"""
         print("\n[4/12] COMPOSING BANK PAYMENT INSTRUCTION")
         print("-" * 80)
-        
+
         instruction_id = f"INST-{uuid.uuid4().hex[:12]}"
-        
+
         instruction = {
             "instruction_id": instruction_id,
             "payment_type": "HIGH_VALUE_RTGS_WIRE",
@@ -224,27 +239,27 @@ class ProductionEscrowSettlement:
             "remittance_info": [
                 ESCROW_CONFIG["purpose"],
                 f"KoreID: {self.kore_id}",
-                f"Escrow: {self.escrow_id}"
+                f"Escrow: {self.escrow_id}",
             ],
             "charge_details": "OUR",
             "priority": "URGENT",
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         print(f"✅ Payment Instruction Composed")
         print(f"   Instruction ID: {instruction_id}")
         print(f"   UETR: {self.uetr}")
         print(f"   Beneficiary: {ESCROW_CONFIG['beneficiary']['account_name']}")
-        
+
         return instruction
-    
+
     def dispatch_swift_mt103(self) -> Dict[str, Any]:
         """Dispatch SWIFT MT103 message"""
         print("\n[5/12] DISPATCHING SWIFT MT103 MESSAGE")
         print("-" * 80)
-        
+
         swift_ref = f"SWIFT-{uuid.uuid4().hex[:12]}"
-        
+
         mt103 = {
             "swift_reference": swift_ref,
             "message_type": "MT103",
@@ -261,23 +276,23 @@ class ProductionEscrowSettlement:
             "charge_details": "OUR",
             "ack_request": "/ACK/REQUEST ACKNOWLEDGMENT",
             "status": "DISPATCHED",
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         print(f"✅ SWIFT MT103 Dispatched")
         print(f"   SWIFT Reference: {swift_ref}")
         print(f"   UETR: {self.uetr}")
         print(f"   ACK Request: Included")
-        
+
         return mt103
-    
+
     def simulate_bank_credit_confirmation(self) -> Dict[str, Any]:
         """Simulate bank credit confirmation"""
         print("\n[6/12] BANK CREDIT CONFIRMATION")
         print("-" * 80)
         print("⏳ Simulating T+0 bank posting confirmation...")
         time.sleep(2)
-        
+
         confirmation = {
             "credit_confirmed": True,
             "bank": ESCROW_CONFIG["beneficiary"]["bank_name"],
@@ -285,41 +300,48 @@ class ProductionEscrowSettlement:
             "beneficiary_account": ESCROW_CONFIG["beneficiary"]["account_number"],
             "amount": ESCROW_CONFIG["amount"],
             "currency": ESCROW_CONFIG["currency"],
-            "confirmation_time": datetime.now(timezone.utc).isoformat()
+            "confirmation_time": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         print(f"✅ Bank Credit Confirmation Received")
         print(f"   Bank: {ESCROW_CONFIG['beneficiary']['bank_name']}")
         print(f"   Status: POSTED")
         print(f"   Amount: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}")
-        
+
         return confirmation
-    
+
     def invoke_multisig_release(self) -> Dict[str, Any]:
         """Invoke four-party multisig release"""
         print("\n[7/12] INVOKING FOUR-PARTY MULTISIG RELEASE")
         print("-" * 80)
-        
+
         release_id = f"REL-{uuid.uuid4().hex[:12]}"
-        
+
         signatures = []
         signers = [
             {"authority": "BW Maiden Governor", "email": "bryan@korenet.cloud"},
             {"authority": "General Benjii", "email": "general.benjii@korenet.cloud"},
-            {"authority": "Kore Society Sovereign DAO Cooperative", "email": "dao@korenet.cloud"},
-            {"authority": "Notary Public", "email": "notary@korenet.cloud"}
+            {
+                "authority": "Kore Society Sovereign DAO Cooperative",
+                "email": "dao@korenet.cloud",
+            },
+            {"authority": "Notary Public", "email": "notary@korenet.cloud"},
         ]
-        
+
         for signer in signers:
-            sig_hash = hashlib.sha256(f"{self.escrow_id}{signer['authority']}".encode()).hexdigest()
-            signatures.append({
-                "authority": signer["authority"],
-                "email": signer["email"],
-                "signature": sig_hash,
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
+            sig_hash = hashlib.sha256(
+                f"{self.escrow_id}{signer['authority']}".encode()
+            ).hexdigest()
+            signatures.append(
+                {
+                    "authority": signer["authority"],
+                    "email": signer["email"],
+                    "signature": sig_hash,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             print(f"✅ Signature obtained: {signer['authority']}")
-        
+
         release = {
             "release_id": release_id,
             "escrow_id": self.escrow_id,
@@ -327,18 +349,18 @@ class ProductionEscrowSettlement:
             "signatures_obtained": 4,
             "signatures_required": 4,
             "status": "APPROVED",
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         print(f"✅ Multisig Release Approved (4/4 signatures)")
-        
+
         return release
-    
+
     def mark_funds_visible_spendable(self) -> Dict[str, Any]:
         """Mark funds visible and spendable in client portal"""
         print("\n[8/12] MARKING FUNDS VISIBLE AND SPENDABLE")
         print("-" * 80)
-        
+
         portal = {
             "client_portal_ref": f"PORTAL-{uuid.uuid4().hex[:12]}",
             "beneficiary": ESCROW_CONFIG["beneficiary"]["account_name"],
@@ -347,31 +369,35 @@ class ProductionEscrowSettlement:
             "funds_spendable": True,
             "available_balance": ESCROW_CONFIG["amount"],
             "currency": ESCROW_CONFIG["currency"],
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         print(f"✅ Funds Marked Visible and Spendable")
         print(f"   Client Portal Ref: {portal['client_portal_ref']}")
-        print(f"   Available Balance: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}")
-        
+        print(
+            f"   Available Balance: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}"
+        )
+
         return portal
-    
+
     def generate_audit_trail(self) -> Dict[str, Any]:
         """Generate audit trail with LICK signature"""
         print("\n[9/12] GENERATING AUDIT TRAIL WITH LICK SIGNATURE")
         print("-" * 80)
-        
+
         audit_log_id = f"AUDIT-{uuid.uuid4().hex[:12]}"
-        
+
         if self.jwt_secret:
             lick_signature = hmac.new(
                 self.jwt_secret.encode(),
                 f"{self.escrow_id}{self.settlement_id}".encode(),
-                hashlib.sha256
+                hashlib.sha256,
             ).hexdigest()
         else:
-            lick_signature = hashlib.sha256(f"{self.escrow_id}{self.settlement_id}".encode()).hexdigest()
-        
+            lick_signature = hashlib.sha256(
+                f"{self.escrow_id}{self.settlement_id}".encode()
+            ).hexdigest()
+
         audit = {
             "audit_log_id": audit_log_id,
             "escrow_id": self.escrow_id,
@@ -379,26 +405,26 @@ class ProductionEscrowSettlement:
             "lick_signature": lick_signature,
             "blockchain_anchor": f"0x{uuid.uuid4().hex}",
             "immutable": True,
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         print(f"✅ Audit Trail Generated")
         print(f"   Audit Log ID: {audit_log_id}")
         print(f"   LICK Signature: {lick_signature[:32]}...")
         print(f"   Blockchain Anchored: Yes")
-        
+
         return audit
-    
+
     def generate_comprehensive_documentation(self) -> Dict[str, Any]:
         """Generate comprehensive PDF documentation"""
         print("\n[10/12] GENERATING COMPREHENSIVE PDF DOCUMENTATION")
         print("-" * 80)
-        
+
         doc_filename = f"escrow_settlement_2b_usd_hireonevet_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-        
+
         documentation = {
             "document_type": "COMPREHENSIVE_ESCROW_SETTLEMENT",
-            "pdf_filename": doc_filename.replace('.json', '.pdf'),
+            "pdf_filename": doc_filename.replace(".json", ".pdf"),
             "escrow_id": self.escrow_id,
             "settlement_id": self.settlement_id,
             "uetr": self.uetr,
@@ -425,90 +451,105 @@ class ProductionEscrowSettlement:
                 "OTT_DOCUMENT",
                 "REMITTANCE_ADVICE",
                 "RELEASE_NOTES",
-                "DIGITAL_NOTARIZATION"
+                "DIGITAL_NOTARIZATION",
             ],
             "digital_signatures": [
                 {"authority": "BW Maiden Governor", "email": "bryan@korenet.cloud"},
-                {"authority": "General Benjii", "email": "general.benjii@korenet.cloud"},
-                {"authority": "Kore Society Sovereign DAO Cooperative", "email": "dao@korenet.cloud"},
-                {"authority": "Notary Public", "email": "notary@korenet.cloud"}
+                {
+                    "authority": "General Benjii",
+                    "email": "general.benjii@korenet.cloud",
+                },
+                {
+                    "authority": "Kore Society Sovereign DAO Cooperative",
+                    "email": "dao@korenet.cloud",
+                },
+                {"authority": "Notary Public", "email": "notary@korenet.cloud"},
             ],
             "bank_branding": "CHASE_BANK",
             "letterhead": "KORE_COLLECTIVE",
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
-        with open(doc_filename, 'w') as f:
+
+        with open(doc_filename, "w") as f:
             json.dump(documentation, f, indent=2)
-        
+
         print(f"✅ Comprehensive Documentation Generated")
         print(f"   Documentation File: {doc_filename}")
         print(f"   Sections Included: {len(documentation['sections_included'])}")
         print(f"   Digital Signatures: 4-party notarization")
         print(f"   Bank Branding: Chase Bank")
-        
+
         return documentation
-    
+
     def send_notifications(self) -> Dict[str, Any]:
         """Send notifications to stakeholders"""
         print("\n[11/12] SENDING NOTIFICATIONS")
         print("-" * 80)
-        
+
         notifications = {
             "treasury": {
                 "recipient": "treasury@korenet.cloud",
                 "subject": f"Escrow Settlement Completed: {self.escrow_id}",
-                "status": "SENT"
+                "status": "SENT",
             },
             "legal": {
                 "recipient": "legal@korenet.cloud",
                 "subject": f"Escrow Settlement Completed: {self.escrow_id}",
-                "status": "SENT"
+                "status": "SENT",
             },
             "compliance": {
                 "recipient": "compliance@korenet.cloud",
                 "subject": f"Escrow Settlement Completed: {self.escrow_id}",
-                "status": "SENT"
+                "status": "SENT",
             },
             "client": {
                 "recipient": ESCROW_CONFIG["beneficiary"]["contact"]["email"],
                 "subject": f"Funds Available: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}",
                 "uetr": self.uetr,
                 "portal_access": True,
-                "status": "SENT"
-            }
+                "status": "SENT",
+            },
         }
-        
+
         print(f"✅ Notifications Sent")
         print(f"   Treasury: treasury@korenet.cloud")
         print(f"   Legal: legal@korenet.cloud")
         print(f"   Compliance: compliance@korenet.cloud")
         print(f"   Client: {ESCROW_CONFIG['beneficiary']['contact']['email']}")
-        
+
         return notifications
-    
+
     def broadcast_to_ull(self) -> Dict[str, Any]:
         """Broadcast settlement to ULL"""
         print("\n[12/12] BROADCASTING TO UNIVERSAL LEDGER LAYER")
         print("-" * 80)
-        
-        broadcast_id = f"ULL-BC-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
-        
-        targets = ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "MasterVault"]
-        
+
+        broadcast_id = (
+            f"ULL-BC-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
+        )
+
+        targets = [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+        ]
+
         broadcast = {
             "broadcast_id": broadcast_id,
             "settlement_id": self.settlement_id,
             "escrow_id": self.escrow_id,
             "targets": {target: "SUCCESS" for target in targets},
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         for target in targets:
             print(f"✅ Broadcasted to {target}")
-        
+
         return broadcast
-    
+
     def execute_complete_workflow(self) -> Dict[str, Any]:
         """Execute complete escrow settlement workflow"""
         try:
@@ -517,14 +558,16 @@ class ProductionEscrowSettlement:
             self.results["treasury_reserve"] = self.reserve_treasury_funds()
             self.results["payment_instruction"] = self.compose_payment_instruction()
             self.results["swift_dispatch"] = self.dispatch_swift_mt103()
-            self.results["bank_credit_confirmation"] = self.simulate_bank_credit_confirmation()
+            self.results["bank_credit_confirmation"] = (
+                self.simulate_bank_credit_confirmation()
+            )
             self.results["multisig_release"] = self.invoke_multisig_release()
             self.results["client_portal"] = self.mark_funds_visible_spendable()
             self.results["audit_trail"] = self.generate_audit_trail()
             self.results["documentation"] = self.generate_comprehensive_documentation()
             self.results["notifications"] = self.send_notifications()
             self.results["ull_broadcast"] = self.broadcast_to_ull()
-            
+
             print("\n" + "=" * 80)
             print("✅ ESCROW SETTLEMENT WORKFLOW COMPLETED SUCCESSFULLY")
             print("=" * 80)
@@ -532,12 +575,14 @@ class ProductionEscrowSettlement:
             print(f"Settlement ID: {self.settlement_id}")
             print(f"UETR: {self.uetr}")
             print(f"Status: POSTED_AND_RELEASED")
-            print(f"Amount: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}")
+            print(
+                f"Amount: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}"
+            )
             print(f"Beneficiary: {ESCROW_CONFIG['beneficiary']['account_name']}")
             print(f"Funds Visible: TRUE")
             print(f"Funds Spendable: TRUE")
             print("=" * 80)
-            
+
             return {
                 "success": True,
                 "final_status": "POSTED_AND_RELEASED",
@@ -548,34 +593,38 @@ class ProductionEscrowSettlement:
                 "transaction_reference": self.transaction_ref,
                 "escrow_address": self.results["escrow_contract"]["escrow_address"],
                 "contract_hash": self.results["escrow_contract"]["contract_hash"],
-                "treasury_hold_id": self.results["treasury_reserve"]["treasury_hold_id"],
+                "treasury_hold_id": self.results["treasury_reserve"][
+                    "treasury_hold_id"
+                ],
                 "swift_reference": self.results["swift_dispatch"]["swift_reference"],
-                "bank_instruction_reference": self.results["payment_instruction"]["instruction_id"],
+                "bank_instruction_reference": self.results["payment_instruction"][
+                    "instruction_id"
+                ],
                 "client_portal_ref": self.results["client_portal"]["client_portal_ref"],
                 "audit_log_id": self.results["audit_trail"]["audit_log_id"],
-                "results": self.results
+                "results": self.results,
             }
-            
+
         except Exception as e:
             print(f"\n❌ Workflow execution failed: {e}")
-            return {
-                "success": False,
-                "error": str(e),
-                "results": self.results
-            }
+            return {"success": False, "error": str(e), "results": self.results}
+
 
 def main():
     """Main entry point"""
     settlement = ProductionEscrowSettlement()
     result = settlement.execute_complete_workflow()
-    
-    result_filename = f"escrow_settlement_result_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-    with open(result_filename, 'w') as f:
+
+    result_filename = (
+        f"escrow_settlement_result_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    )
+    with open(result_filename, "w") as f:
         json.dump(result, f, indent=2)
-    
+
     print(f"\nFinal result saved to: {result_filename}")
-    
+
     return 0 if result["success"] else 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

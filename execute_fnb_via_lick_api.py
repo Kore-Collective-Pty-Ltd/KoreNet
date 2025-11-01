@@ -30,40 +30,44 @@ transfer_payload = {
     "emergencyOverride": True,
     "flashSettle": True,
     "anchoring": True,
-    "approvedExecution": True
+    "approvedExecution": True,
 }
+
 
 def generate_lick_signature(body_json, timestamp):
     """Generate LICK HMAC-SHA256 signature"""
     canonical_string = body_json + str(timestamp)
-    
-    key_bytes = LICK_HMAC_KEY.encode('utf-8')
-    message_bytes = canonical_string.encode('utf-8')
+
+    key_bytes = LICK_HMAC_KEY.encode("utf-8")
+    message_bytes = canonical_string.encode("utf-8")
     signature = hmac.new(key_bytes, message_bytes, hashlib.sha256).hexdigest()
-    
+
     return signature
+
 
 def execute_transfer():
     """Execute FNB transfer with LICK authentication"""
-    
+
     print("=" * 80)
     print("🚨 EXECUTING R500,000 EMERGENCY FNB TRANSFER")
     print("=" * 80)
     print(f"Beneficiary: {transfer_payload['accountHolder']}")
     print(f"Bank: {transfer_payload['bankName']}")
-    print(f"Account: {transfer_payload['accountNumber']} (Branch: {transfer_payload['branchCode']})")
+    print(
+        f"Account: {transfer_payload['accountNumber']} (Branch: {transfer_payload['branchCode']})"
+    )
     print(f"Amount: {transfer_payload['currency']} {transfer_payload['amount']:,.2f}")
     print(f"Source: {transfer_payload['vaultId']}")
     print(f"Reference: {transfer_payload['reference']}")
     print("=" * 80)
     print()
-    
+
     timestamp = int(time.time())
-    body_json = json.dumps(transfer_payload, separators=(',', ':'))
+    body_json = json.dumps(transfer_payload, separators=(",", ":"))
     lick_signature = generate_lick_signature(body_json, timestamp)
     sentinel_trace = str(uuid.uuid4())
     idempotency_key = str(uuid.uuid4())
-    
+
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {JWT_TOKEN}",
@@ -72,9 +76,9 @@ def execute_transfer():
         "x-sentinel-trace": sentinel_trace,
         "x-krpt-route": "fnb-emergency",
         "idempotency_key": idempotency_key,
-        "audit_tags": "org=KORE,env=prod,team=payments,emergency=true"
+        "audit_tags": "org=KORE,env=prod,team=payments,emergency=true",
     }
-    
+
     print(f"🔐 LICK Signature: {lick_signature[:20]}...")
     print(f"🆔 Idempotency Key: {idempotency_key}")
     print(f"🔍 Sentinel Trace: {sentinel_trace}")
@@ -82,18 +86,15 @@ def execute_transfer():
     print()
     print(f"📡 Sending request to: {API_ENDPOINT}")
     print()
-    
+
     try:
         response = requests.post(
-            API_ENDPOINT,
-            headers=headers,
-            json=transfer_payload,
-            timeout=120
+            API_ENDPOINT, headers=headers, json=transfer_payload, timeout=120
         )
-        
+
         print(f"✅ Status Code: {response.status_code}")
         print()
-        
+
         if response.text:
             try:
                 result = response.json()
@@ -101,10 +102,10 @@ def execute_transfer():
                 print(json.dumps(result, indent=2))
             except:
                 print(f"📄 Response: {response.text}")
-        
+
         print()
         print("=" * 80)
-        
+
         if response.status_code in [200, 201]:
             print("✅ TRANSFER SUCCESSFUL")
             return {
@@ -114,9 +115,9 @@ def execute_transfer():
                 "metadata": {
                     "idempotency_key": idempotency_key,
                     "sentinel_trace": sentinel_trace,
-                    "timestamp": timestamp
+                    "timestamp": timestamp,
                 },
-                "transfer_details": transfer_payload
+                "transfer_details": transfer_payload,
             }
         else:
             print(f"⚠️ Transfer returned status {response.status_code}")
@@ -127,27 +128,30 @@ def execute_transfer():
                 "metadata": {
                     "idempotency_key": idempotency_key,
                     "sentinel_trace": sentinel_trace,
-                    "timestamp": timestamp
-                }
+                    "timestamp": timestamp,
+                },
             }
-        
+
     except Exception as e:
         print(f"❌ Error: {e}")
         import traceback
+
         traceback.print_exc()
         return {"success": False, "error": str(e)}
 
+
 if __name__ == "__main__":
     result = execute_transfer()
-    
-    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     result_file = f"FNB_500K_LICK_TRANSFER_{timestamp}.json"
-    with open(result_file, 'w') as f:
+    with open(result_file, "w") as f:
         json.dump(result, f, indent=2)
-    
+
     print()
     print(f"📄 Result saved to: {result_file}")
     print("=" * 80)
-    
+
     import sys
+
     sys.exit(0 if result.get("success") else 1)

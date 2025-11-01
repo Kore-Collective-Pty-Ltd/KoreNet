@@ -14,11 +14,12 @@ import hashlib
 import os
 from datetime import datetime
 
-sys.path.insert(0, '/home/ubuntu/repos/KoreNet/Fabric.Data/Protos')
+sys.path.insert(0, "/home/ubuntu/repos/KoreNet/Fabric.Data/Protos")
 
 try:
     import omniversal_integration_pb2 as omniversal_pb2
     import omniversal_integration_pb2_grpc as omniversal_grpc
+
     PROTO_AVAILABLE = True
 except ImportError as e:
     print(f"⚠️ Proto import failed: {e}")
@@ -26,8 +27,10 @@ except ImportError as e:
 
 FABRIC_GRPC_ENDPOINT = "fabric.korenet.com:443"
 
-JWT_TOKEN = os.getenv('KORENET_PROD_TOKEN', os.getenv('JWT_BEARER', ''))
-LICK_HMAC_SECRET = os.getenv('KORE_LICK_HMAC_KEY', 'jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=')
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+LICK_HMAC_SECRET = os.getenv(
+    "KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+)
 
 MAHKOTA_VAULT_ID = "MAHKOTA-VAULT-20251018225553"
 INVESTEC_NOSTRO = "INVESTEC-NOSTRO-MARJORIE-20B"  # Per user notes
@@ -37,35 +40,39 @@ UBS_BENEFICIARY = {
     "iban": "CH93 0076 2011 6238 5295 7",
     "swift_bic": "UBSWCHZH80A",
     "bank_name": "UBS Switzerland",
-    "bank_address": "Europaallee 23, 8004 Zürich, Switzerland"
+    "bank_address": "Europaallee 23, 8004 Zürich, Switzerland",
 }
 
 AMOUNT_PER_PAYMENT = 1700000000000.00  # 1.7 Trillion EUR
 CURRENCY = "EUR"
 NUM_PAYMENTS = 4
 
+
 def generate_lick_signature(body_dict, timestamp_millis):
     """Generate LICK HMAC-SHA256 signature for gRPC"""
-    body_str = json.dumps(body_dict, separators=(',', ':'), ensure_ascii=False, sort_keys=True)
-    
+    body_str = json.dumps(
+        body_dict, separators=(",", ":"), ensure_ascii=False, sort_keys=True
+    )
+
     canonical = f"{body_str}\n{timestamp_millis}"
-    
-    key = LICK_HMAC_SECRET.encode('utf-8')
-    signature = hmac.new(key, canonical.encode('utf-8'), hashlib.sha256).hexdigest()
-    
+
+    key = LICK_HMAC_SECRET.encode("utf-8")
+    signature = hmac.new(key, canonical.encode("utf-8"), hashlib.sha256).hexdigest()
+
     return signature
+
 
 def execute_e2e_payment_grpc(payment_num, kore_id, uetr):
     """Execute E2E payment via OmniversalOrchestrator gRPC"""
-    
+
     print(f"\n{'='*80}")
     print(f"🚀 EXECUTING PAYMENT {payment_num}/{NUM_PAYMENTS} VIA gRPC")
     print(f"{'='*80}")
-    
+
     if not PROTO_AVAILABLE:
         print("❌ Proto stubs not available")
         return {"success": False, "error": "Proto stubs not available"}
-    
+
     request = omniversal_pb2.E2EPaymentRequest(
         kore_id=kore_id,
         uetr=uetr,
@@ -83,9 +90,9 @@ def execute_e2e_payment_grpc(payment_num, kore_id, uetr):
         require_aml_check=True,
         require_sanctions_screening=True,
         use_escrow=False,
-        flash_settlement=True
+        flash_settlement=True,
     )
-    
+
     request.metadata["source_vault"] = MAHKOTA_VAULT_ID
     request.metadata["nostro_account"] = INVESTEC_NOSTRO
     request.metadata["transfer_type"] = "S2S_IBAN"
@@ -94,7 +101,7 @@ def execute_e2e_payment_grpc(payment_num, kore_id, uetr):
     request.metadata["beneficiary_bank"] = UBS_BENEFICIARY["bank_name"]
     request.metadata["beneficiary_address"] = UBS_BENEFICIARY["bank_address"]
     request.metadata["iban"] = UBS_BENEFICIARY["iban"]
-    
+
     timestamp_millis = int(time.time() * 1000)
     request_dict = {
         "kore_id": kore_id,
@@ -102,10 +109,10 @@ def execute_e2e_payment_grpc(payment_num, kore_id, uetr):
         "amount": AMOUNT_PER_PAYMENT,
         "currency": CURRENCY,
         "originator_account": INVESTEC_NOSTRO,
-        "beneficiary_account": UBS_BENEFICIARY["account"]
+        "beneficiary_account": UBS_BENEFICIARY["account"],
     }
     lick_sig = generate_lick_signature(request_dict, timestamp_millis)
-    
+
     print(f"🔐 LICK Signature Generated:")
     print(f"   Timestamp (millis): {timestamp_millis}")
     print(f"   Signature: {lick_sig[:32]}...")
@@ -113,47 +120,47 @@ def execute_e2e_payment_grpc(payment_num, kore_id, uetr):
     print(f"   KoreID: {kore_id}")
     print(f"   Amount: {CURRENCY} {AMOUNT_PER_PAYMENT:,.2f}")
     print(f"   Nostro Account: {INVESTEC_NOSTRO}")
-    
+
     metadata = [
-        ('authorization', f'Bearer {JWT_TOKEN}'),
-        ('x-lick-ts', str(timestamp_millis)),
-        ('x-lick-sig', lick_sig),
-        ('x-sentinel-trace', str(uuid.uuid4())),
-        ('x-krpt-route', 'mahkota->ubs-switzerland'),
-        ('idempotency_key', str(uuid.uuid4())),
-        ('audit_tags', 'org=KORE,env=prod,team=payments,operation=s2siban')
+        ("authorization", f"Bearer {JWT_TOKEN}"),
+        ("x-lick-ts", str(timestamp_millis)),
+        ("x-lick-sig", lick_sig),
+        ("x-sentinel-trace", str(uuid.uuid4())),
+        ("x-krpt-route", "mahkota->ubs-switzerland"),
+        ("idempotency_key", str(uuid.uuid4())),
+        ("audit_tags", "org=KORE,env=prod,team=payments,operation=s2siban"),
     ]
-    
+
     try:
         print(f"📡 Connecting to: {FABRIC_GRPC_ENDPOINT}")
         credentials = grpc.ssl_channel_credentials()
         channel = grpc.secure_channel(FABRIC_GRPC_ENDPOINT, credentials)
-        
+
         stub = omniversal_grpc.OmniversalOrchestratorStub(channel)
-        
+
         print(f"🔄 Calling OmniversalOrchestrator.ExecuteE2EPayment...")
         response = stub.ExecuteE2EPayment(request, metadata=metadata, timeout=180)
-        
+
         print(f"✅ Payment {payment_num} Response:")
         print(f"   Status: {response.status}")
         print(f"   Current Stage: {response.current_stage}")
         print(f"   TRN: {response.trn}")
         print(f"   Correlation ID: {response.correlation_id}")
-        
+
         if response.errors:
             print(f"⚠️ Errors: {', '.join(response.errors)}")
         if response.warnings:
             print(f"⚠️ Warnings: {', '.join(response.warnings)}")
-        
+
         if response.mt103_message:
             print(f"   ✅ MT103 Message Generated")
         if response.mt199_message:
             print(f"   ✅ MT199 Message Generated")
         if response.pacs008_message:
             print(f"   ✅ PACS.008 Message Generated")
-        
+
         channel.close()
-        
+
         return {
             "success": response.status in ["SETTLED", "SETTLING"],
             "kore_id": kore_id,
@@ -167,9 +174,9 @@ def execute_e2e_payment_grpc(payment_num, kore_id, uetr):
             "mt199": response.mt199_message,
             "pacs008": response.pacs008_message,
             "errors": list(response.errors),
-            "warnings": list(response.warnings)
+            "warnings": list(response.warnings),
         }
-        
+
     except grpc.RpcError as e:
         print(f"❌ gRPC Error:")
         print(f"   Code: {e.code()}")
@@ -179,7 +186,7 @@ def execute_e2e_payment_grpc(payment_num, kore_id, uetr):
             "error": f"gRPC Error: {e.code()} - {e.details()}",
             "kore_id": kore_id,
             "uetr": uetr,
-            "payment_num": payment_num
+            "payment_num": payment_num,
         }
     except Exception as e:
         print(f"❌ Execution failed: {e}")
@@ -188,57 +195,62 @@ def execute_e2e_payment_grpc(payment_num, kore_id, uetr):
             "error": str(e),
             "kore_id": kore_id,
             "uetr": uetr,
-            "payment_num": payment_num
+            "payment_num": payment_num,
         }
+
 
 def main():
     """Execute all 4 payments"""
-    
-    print("="*80)
+
+    print("=" * 80)
     print("MAHKOTA VAULT → UBS SWITZERLAND S2S IBAN TRANSFERS")
     print("4 x 1.7 Trillion EUR Payments - gRPC OmniversalOrchestrator")
     print("🔴 PRODUCTION MODE - REAL TRANSFERS WITH COMPREHENSIVE DOCS 🔴")
-    print("="*80)
+    print("=" * 80)
     print(f"Nostro Account: {INVESTEC_NOSTRO}")
     print(f"Source Vault: {MAHKOTA_VAULT_ID}")
     print(f"Beneficiary: {UBS_BENEFICIARY['name']}")
     print(f"Bank: {UBS_BENEFICIARY['bank_name']}")
     print(f"IBAN: {UBS_BENEFICIARY['iban']}")
     print(f"SWIFT BIC: {UBS_BENEFICIARY['swift_bic']}")
-    print("="*80)
-    
+    print("=" * 80)
+
     if not JWT_TOKEN:
-        print("❌ ERROR: JWT_TOKEN not set. Please set KORENET_PROD_TOKEN or JWT_BEARER environment variable.")
+        print(
+            "❌ ERROR: JWT_TOKEN not set. Please set KORENET_PROD_TOKEN or JWT_BEARER environment variable."
+        )
         return 1
-    
+
     results = []
-    
+
     for i in range(1, NUM_PAYMENTS + 1):
         kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}"
         uetr = str(uuid.uuid4())
-        
+
         result = execute_e2e_payment_grpc(i, kore_id, uetr)
         results.append(result)
-        
+
         if i < NUM_PAYMENTS:
             time.sleep(2)
-    
+
     print(f"\n{'='*80}")
     print("EXECUTION SUMMARY")
     print(f"{'='*80}")
-    
-    successful = sum(1 for r in results if r.get('success', False))
+
+    successful = sum(1 for r in results if r.get("success", False))
     failed = NUM_PAYMENTS - successful
-    
+
     print(f"✅ Successful: {successful}/{NUM_PAYMENTS}")
     print(f"❌ Failed: {failed}/{NUM_PAYMENTS}")
-    
+
     if failed > 0:
         print(f"\nFailed Payments:")
         for r in results:
-            if not r.get('success', False):
-                print(f"  Payment {r['payment_num']}: {r.get('error', 'Unknown error')}")
-    
+            if not r.get("success", False):
+                print(
+                    f"  Payment {r['payment_num']}: {r.get('error', 'Unknown error')}"
+                )
+
     report = {
         "execution_timestamp": datetime.utcnow().isoformat(),
         "total_payments": NUM_PAYMENTS,
@@ -247,16 +259,17 @@ def main():
         "nostro_account": INVESTEC_NOSTRO,
         "source_vault": MAHKOTA_VAULT_ID,
         "beneficiary": UBS_BENEFICIARY,
-        "results": results
+        "results": results,
     }
-    
+
     report_file = "grpc_omniversal_final_execution_report.json"
-    with open(report_file, 'w') as f:
+    with open(report_file, "w") as f:
         json.dump(report, f, indent=2)
-    
+
     print(f"\n✅ Execution complete. Report saved to {report_file}")
-    
+
     return 0 if failed == 0 else 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

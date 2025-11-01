@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-ROOT_DIR=$(pwd)
+# ROOT_DIR=$(pwd)
 SRC_DIR="$ROOT_DIR/src"
 APP_DIR="$SRC_DIR/Sentinel.KoreNet.Web"
 
@@ -65,14 +65,14 @@ public class TriggerService
     {
         _http = http;
         _config = config;
-    }
+    # }
 
     private string SignPayload(string payload, string key)
     {
         using var hmac = new HMACSHA512(Encoding.UTF8.GetBytes(key));
         var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
         return Convert.ToBase64String(hash);
-    }
+    # }
 
     public async Task<HttpResponseMessage> RaiseTriggerAsync(object payload)
     {
@@ -96,7 +96,7 @@ public class TriggerService
                     new { signer = "B.W. Maiden", alg = "HMACSHA512", sig = sigBwm },
                     new { signer = "General Benjii", alg = "HMACSHA512", sig = sigBenjii }
                 }
-            }
+            # }
         };
 
         var req = new HttpRequestMessage(HttpMethod.Post, $"{opsUrl}/api/krpt/triggers")
@@ -105,7 +105,7 @@ public class TriggerService
         };
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         return await _http.SendAsync(req);
-    }
+    # }
 }
 CSHARP
 

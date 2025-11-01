@@ -28,9 +28,15 @@ def confirm_block_sync(data):
     now = datetime.datetime.utcnow().isoformat() + "Z"
     anchor = data.get("escrowContract", {}).get("blockchainAnchor", {})
     if not anchor:
-        anchor = data.get("transferExecution", {}).get("escrowContract", {}).get("blockchainAnchor", {})
+        anchor = (
+            data.get("transferExecution", {})
+            .get("escrowContract", {})
+            .get("blockchainAnchor", {})
+        )
 
-    block_number = anchor.get("blockNumber", int(datetime.datetime.utcnow().timestamp()))
+    block_number = anchor.get(
+        "blockNumber", int(datetime.datetime.utcnow().timestamp())
+    )
     tx_hash = anchor.get("transactionHash") or "0x" + uuid.uuid4().hex * 2
 
     data["blockSync"] = {
@@ -39,7 +45,7 @@ def confirm_block_sync(data):
         "confirmations": 24,
         "blockNumber": block_number,
         "anchorTx": tx_hash,
-        "syncedAt": now
+        "syncedAt": now,
     }
 
 
@@ -58,16 +64,12 @@ def post_itt_entries(data):
         "postingId": posting_id,
         "postedAt": now,
         "journal": {
-            "debit": {
-                "gl": "Settlement Clearing",
-                "amount": amt,
-                "currency": ccy
-            },
+            "debit": {"gl": "Settlement Clearing", "amount": amt, "currency": ccy},
             "credit": {
                 "gl": "Beneficiary Pending Credit",
                 "amount": amt,
-                "currency": ccy
-            }
+                "currency": ccy,
+            },
         },
         "references": {
             "uetr": uetr,
@@ -75,9 +77,9 @@ def post_itt_entries(data):
             "beneficiary": {
                 "name": ben.get("accountHolder"),
                 "accountNumber": ben.get("accountNumber"),
-                "swift": ben.get("swift")
-            }
-        }
+                "swift": ben.get("swift"),
+            },
+        },
     }
 
 

@@ -27,17 +27,22 @@ SARAH_KORESAFE_ADDRESS = "bc1qmftcg9svzhrrewc4zhfva244hxyvn0q0ggryav"
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 
-UNIVERSAL_LICK_SECRET = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="  # From Azure Key Vault koreconfigsa
+UNIVERSAL_LICK_SECRET = (
+    "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="  # From Azure Key Vault koreconfigsa
+)
 
 BTC_SERVICE_BASE = f"{KORENET_API_BASE}/btc"
 VAULT_API_BASE = f"{KORENET_API_BASE}/vault"
 
 OPERATOR = "bryan@korechain.cloud"
-IDEMPOTENCY_KEY = f"KORE-BTC-OVEX-PROD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+IDEMPOTENCY_KEY = (
+    f"KORE-BTC-OVEX-PROD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+)
 
 
 def canonicalize_json(body: dict) -> str:
     """Canonicalize JSON with camelCase property names to match .NET format"""
+
     def camel_case_keys(obj):
         if isinstance(obj, dict):
             return {
@@ -47,9 +52,9 @@ def canonicalize_json(body: dict) -> str:
         elif isinstance(obj, list):
             return [camel_case_keys(item) for item in obj]
         return obj
-    
+
     camel_cased = camel_case_keys(body)
-    return json.dumps(camel_cased, separators=(',', ':'), ensure_ascii=False)
+    return json.dumps(camel_cased, separators=(",", ":"), ensure_ascii=False)
 
 
 def generate_universal_lick_signature(body: dict, timestamp: int) -> str:
@@ -57,14 +62,14 @@ def generate_universal_lick_signature(body: dict, timestamp: int) -> str:
     try:
         secret_bytes = base64.b64decode(UNIVERSAL_LICK_SECRET)
     except:
-        secret_bytes = UNIVERSAL_LICK_SECRET.encode('utf-8')
-    
+        secret_bytes = UNIVERSAL_LICK_SECRET.encode("utf-8")
+
     canonical_json = canonicalize_json(body)
-    message = f"{canonical_json}\n{timestamp}".encode('utf-8')
-    
+    message = f"{canonical_json}\n{timestamp}".encode("utf-8")
+
     signature_bytes = hmac.new(secret_bytes, message, hashlib.sha256).digest()
     signature_hex = signature_bytes.hex().lower()
-    
+
     return signature_hex
 
 
@@ -72,7 +77,7 @@ def get_universal_lick_headers(body: dict) -> dict:
     """Generate Universal LICK authentication headers"""
     timestamp = int(datetime.now(timezone.utc).timestamp())
     signature = generate_universal_lick_signature(body, timestamp)
-    
+
     return {
         "Authorization": f"Bearer {KORENET_PROD_TOKEN}",
         "Content-Type": "application/json",
@@ -81,7 +86,7 @@ def get_universal_lick_headers(body: dict) -> dict:
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "universal",
         "idempotency_key": str(uuid.uuid4()),
-        "audit_tags": "bitcoin,ovex,production"
+        "audit_tags": "bitcoin,ovex,production",
     }
 
 
@@ -98,36 +103,34 @@ def check_btc_node_status() -> Dict[str, Any]:
         url = f"{BTC_SERVICE_BASE}/node/status"
         body = {}
         headers = get_universal_lick_headers(body)
-        
+
         response = requests.get(url, headers=headers, timeout=30)
-        
+
         if response.status_code == 200:
             data = response.json()
             return {
                 "success": True,
                 "status": data.get("status"),
                 "blockHeight": data.get("blockHeight"),
-                "synced": data.get("synced", False)
+                "synced": data.get("synced", False),
             }
         else:
             return {
                 "success": False,
                 "error": f"Failed to check node status: {response.status_code}",
-                "fallback": "Will use external API"
+                "fallback": "Will use external API",
             }
     except Exception as e:
-        return {
-            "success": False,
-            "error": str(e),
-            "fallback": "Will use external API"
-        }
+        return {"success": False, "error": str(e), "fallback": "Will use external API"}
 
 
-def release_vault_funds(vault_name: str, amount_btc: float, destination_address: str) -> Dict[str, Any]:
+def release_vault_funds(
+    vault_name: str, amount_btc: float, destination_address: str
+) -> Dict[str, Any]:
     """Release BTC from vault to destination address"""
     try:
         url = f"{VAULT_API_BASE}/release"
-        
+
         payload = {
             "vaultName": vault_name,
             "assetType": "BTC",
@@ -136,40 +139,42 @@ def release_vault_funds(vault_name: str, amount_btc: float, destination_address:
             "purpose": "OVEX Deposit - AI Crypto Funding",
             "idempotencyKey": f"{IDEMPOTENCY_KEY}-{vault_name}",
             "signers": ["bryan-maiden"],
-            "operator": OPERATOR
+            "operator": OPERATOR,
         }
-        
+
         headers = get_universal_lick_headers(payload)
         response = requests.post(url, json=payload, headers=headers, timeout=60)
-        
+
         if response.status_code in [200, 201]:
             return {"success": True, "data": response.json()}
         else:
             return {
                 "success": False,
                 "error": f"Vault release failed: {response.status_code}",
-                "response": response.text
+                "response": response.text,
             }
     except Exception as e:
         return {"success": False, "error": str(e)}
 
 
-def send_btc_transaction(from_account: str, to_address: str, amount_btc: float, priority: str = "high") -> Dict[str, Any]:
+def send_btc_transaction(
+    from_account: str, to_address: str, amount_btc: float, priority: str = "high"
+) -> Dict[str, Any]:
     """Send BTC transaction via KoreNet BTC Service"""
     try:
         url = f"{BTC_SERVICE_BASE}/send"
-        
+
         payload = {
             "fromAccount": from_account,
             "toAddress": to_address,
             "amountBTC": amount_btc,
             "priority": priority,
-            "idempotencyKey": f"{IDEMPOTENCY_KEY}-{from_account}"
+            "idempotencyKey": f"{IDEMPOTENCY_KEY}-{from_account}",
         }
-        
+
         headers = get_universal_lick_headers(payload)
         response = requests.post(url, json=payload, headers=headers, timeout=120)
-        
+
         if response.status_code in [200, 201]:
             data = response.json()
             return {
@@ -177,13 +182,13 @@ def send_btc_transaction(from_account: str, to_address: str, amount_btc: float, 
                 "txid": data.get("txid"),
                 "status": data.get("status"),
                 "mode": data.get("mode", "unknown"),
-                "data": data
+                "data": data,
             }
         else:
             return {
                 "success": False,
                 "error": f"Transaction failed: {response.status_code}",
-                "response": response.text
+                "response": response.text,
             }
     except Exception as e:
         return {"success": False, "error": str(e)}
@@ -191,10 +196,10 @@ def send_btc_transaction(from_account: str, to_address: str, amount_btc: float, 
 
 def generate_comprehensive_documentation(tx_details: Dict) -> str:
     """Generate comprehensive production transfer documentation"""
-    
+
     timestamp = datetime.now(timezone.utc)
     doc_id = str(uuid.uuid4())
-    
+
     doc = f"""
 ================================================================================
 BITCOIN TRANSFER CONFIRMATION - PRODUCTION
@@ -299,15 +304,15 @@ Execution: PRODUCTION - Live Bitcoin Network
 
 ================================================================================
 """
-    
+
     return doc
 
 
 def execute_production_transfer():
     """Main production transfer execution"""
-    
+
     log_section("50 BTC TRANSFER TO OVEX - PRODUCTION EXECUTION")
-    
+
     print(f"🎯 Destination: OVEX Exchange")
     print(f"📫 Address: {OVEX_BTC_ADDRESS}")
     print(f"💰 Total Amount: {BTC_AMOUNT} BTC")
@@ -316,9 +321,9 @@ def execute_production_transfer():
     print(f"👤 Operator: {OPERATOR}")
     print(f"🔑 Idempotency Key: {IDEMPOTENCY_KEY}")
     print(f"⚡ Mode: PRODUCTION (Live Blockchain)")
-    
+
     log_section("STEP 1: Check Bitcoin Node Status")
-    
+
     node_status = check_btc_node_status()
     if node_status.get("success"):
         print(f"✅ Node Status: {node_status.get('status')}")
@@ -327,83 +332,99 @@ def execute_production_transfer():
     else:
         print(f"⚠️  Node check failed: {node_status.get('error')}")
         print(f"🔄 Fallback: {node_status.get('fallback')}")
-    
+
     log_section("STEP 2: Release Funds from Sohar Bank Vault")
-    
+
     print("🏦 Releasing 25 BTC to Bryan's KoreSafe wallet...")
-    bryan_vault_release = release_vault_funds("Sohar Bank Vault", BRYAN_CONTRIBUTION, BRYAN_KORESAFE_ADDRESS)
-    
+    bryan_vault_release = release_vault_funds(
+        "Sohar Bank Vault", BRYAN_CONTRIBUTION, BRYAN_KORESAFE_ADDRESS
+    )
+
     if bryan_vault_release.get("success"):
         print(f"✅ Bryan's vault release successful")
-        print(f"   Release ID: {bryan_vault_release.get('data', {}).get('releaseId', 'N/A')}")
+        print(
+            f"   Release ID: {bryan_vault_release.get('data', {}).get('releaseId', 'N/A')}"
+        )
     else:
         print(f"❌ Bryan's vault release failed: {bryan_vault_release.get('error')}")
-    
+
     print("\n🏦 Releasing 25 BTC to Sarah's KoreSafe wallet...")
-    sarah_vault_release = release_vault_funds("Sohar Bank Vault", SARAH_CONTRIBUTION, SARAH_KORESAFE_ADDRESS)
-    
+    sarah_vault_release = release_vault_funds(
+        "Sohar Bank Vault", SARAH_CONTRIBUTION, SARAH_KORESAFE_ADDRESS
+    )
+
     if sarah_vault_release.get("success"):
         print(f"✅ Sarah's vault release successful")
-        print(f"   Release ID: {sarah_vault_release.get('data', {}).get('releaseId', 'N/A')}")
+        print(
+            f"   Release ID: {sarah_vault_release.get('data', {}).get('releaseId', 'N/A')}"
+        )
     else:
         print(f"❌ Sarah's vault release failed: {sarah_vault_release.get('error')}")
-    
+
     log_section("STEP 3: Execute Bitcoin Transfer to OVEX")
-    
+
     transactions = []
-    
+
     print(f"📤 Sending {BRYAN_CONTRIBUTION} BTC from Bryan's wallet to OVEX...")
-    bryan_tx = send_btc_transaction("bryan-koresafe", OVEX_BTC_ADDRESS, BRYAN_CONTRIBUTION, "high")
-    
+    bryan_tx = send_btc_transaction(
+        "bryan-koresafe", OVEX_BTC_ADDRESS, BRYAN_CONTRIBUTION, "high"
+    )
+
     if bryan_tx.get("success"):
         print(f"✅ Bryan's transaction broadcast successful!")
         print(f"   TX ID: {bryan_tx.get('txid')}")
         print(f"   Status: {bryan_tx.get('status')}")
         print(f"   Mode: {bryan_tx.get('mode')}")
-        transactions.append({
-            "account": "bryan-koresafe",
-            "amount": BRYAN_CONTRIBUTION,
-            "txid": bryan_tx.get('txid'),
-            "status": bryan_tx.get('status')
-        })
+        transactions.append(
+            {
+                "account": "bryan-koresafe",
+                "amount": BRYAN_CONTRIBUTION,
+                "txid": bryan_tx.get("txid"),
+                "status": bryan_tx.get("status"),
+            }
+        )
     else:
         print(f"❌ Bryan's transaction failed: {bryan_tx.get('error')}")
-    
+
     print(f"\n📤 Sending {SARAH_CONTRIBUTION} BTC from Sarah's wallet to OVEX...")
-    sarah_tx = send_btc_transaction("sarah-koresafe", OVEX_BTC_ADDRESS, SARAH_CONTRIBUTION, "high")
-    
+    sarah_tx = send_btc_transaction(
+        "sarah-koresafe", OVEX_BTC_ADDRESS, SARAH_CONTRIBUTION, "high"
+    )
+
     if sarah_tx.get("success"):
         print(f"✅ Sarah's transaction broadcast successful!")
         print(f"   TX ID: {sarah_tx.get('txid')}")
         print(f"   Status: {sarah_tx.get('status')}")
         print(f"   Mode: {sarah_tx.get('mode')}")
-        transactions.append({
-            "account": "sarah-koresafe",
-            "amount": SARAH_CONTRIBUTION,
-            "txid": sarah_tx.get('txid'),
-            "status": sarah_tx.get('status')
-        })
+        transactions.append(
+            {
+                "account": "sarah-koresafe",
+                "amount": SARAH_CONTRIBUTION,
+                "txid": sarah_tx.get("txid"),
+                "status": sarah_tx.get("status"),
+            }
+        )
     else:
         print(f"❌ Sarah's transaction failed: {sarah_tx.get('error')}")
-    
+
     log_section("STEP 4: Generate Transfer Documentation")
-    
+
     tx_details = {
         "transactions": transactions,
         "status": "BROADCAST" if transactions else "FAILED",
         "mode": "PRODUCTION",
-        "total_amount": BTC_AMOUNT
+        "total_amount": BTC_AMOUNT,
     }
-    
+
     documentation = generate_comprehensive_documentation(tx_details)
-    
+
     doc_filename = f"50btc_ovex_production_transfer_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.txt"
     with open(doc_filename, "w") as f:
         f.write(documentation)
-    
+
     print(documentation)
     print(f"💾 Documentation saved to: {doc_filename}")
-    
+
     json_record = {
         "idempotency_key": IDEMPOTENCY_KEY,
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -411,35 +432,43 @@ def execute_production_transfer():
         "source": {
             "vault": "Sohar Bank Vault",
             "bryan_wallet": BRYAN_KORESAFE_ADDRESS,
-            "sarah_wallet": SARAH_KORESAFE_ADDRESS
+            "sarah_wallet": SARAH_KORESAFE_ADDRESS,
         },
         "destination": {
             "exchange": "OVEX",
             "address": OVEX_BTC_ADDRESS,
-            "email": "bryan@korecollective.co.za"
+            "email": "bryan@korecollective.co.za",
         },
         "allocation": {
             "bryan_contribution": BRYAN_CONTRIBUTION,
             "sarah_contribution": SARAH_CONTRIBUTION,
-            "total": BTC_AMOUNT
+            "total": BTC_AMOUNT,
         },
         "transactions": transactions,
         "vault_releases": {
-            "bryan": bryan_vault_release.get("data") if bryan_vault_release.get("success") else {"error": bryan_vault_release.get("error")},
-            "sarah": sarah_vault_release.get("data") if sarah_vault_release.get("success") else {"error": sarah_vault_release.get("error")}
+            "bryan": (
+                bryan_vault_release.get("data")
+                if bryan_vault_release.get("success")
+                else {"error": bryan_vault_release.get("error")}
+            ),
+            "sarah": (
+                sarah_vault_release.get("data")
+                if sarah_vault_release.get("success")
+                else {"error": sarah_vault_release.get("error")}
+            ),
         },
         "status": tx_details["status"],
-        "operator": OPERATOR
+        "operator": OPERATOR,
     }
-    
+
     json_filename = f"50btc_ovex_production_record_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(json_filename, "w") as f:
         json.dump(json_record, f, indent=2)
-    
+
     print(f"💾 JSON record saved to: {json_filename}")
-    
+
     log_section("EXECUTION SUMMARY")
-    
+
     if transactions:
         print("✅ PRODUCTION TRANSFER EXECUTED SUCCESSFULLY!")
         print()
@@ -467,25 +496,25 @@ def execute_production_transfer():
         print("   - Check KORENET_PROD_TOKEN is set correctly")
         print("   - Verify vault has sufficient BTC balance")
         print("   - Check API connectivity to api.korenet.cloud")
-    
+
     return {
         "success": len(transactions) > 0,
         "transactions": transactions,
         "documentation": doc_filename,
-        "record": json_filename
+        "record": json_filename,
     }
 
 
 if __name__ == "__main__":
     print()
-    
+
     if not KORENET_PROD_TOKEN:
         print("❌ ERROR: KORENET_PROD_TOKEN not set!")
         print("   Please set the KORENET_PROD_TOKEN environment variable")
         sys.exit(1)
-    
+
     result = execute_production_transfer()
-    
+
     if result["success"]:
         print("\n✅ Production execution completed successfully!")
         sys.exit(0)
