@@ -2,7 +2,11 @@ import os
 import tempfile
 from OpenSSL import crypto
 import base64
-from scripts.mt199_sender import extract_pfx_to_pems_from_bytes, extract_pfx_to_pems_from_file, send_mt199
+from scripts.mt199_sender import (
+    extract_pfx_to_pems_from_bytes,
+    extract_pfx_to_pems_from_file,
+    send_mt199,
+)
 import requests
 from unittest.mock import patch
 
@@ -20,9 +24,11 @@ def create_temp_pfx(password: bytes = b"pass") -> bytes:
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 
     # build a self-signed certificate
-    subject = issuer = x509.Name([
-        x509.NameAttribute(NameOID.COMMON_NAME, u"test.local"),
-    ])
+    subject = issuer = x509.Name(
+        [
+            x509.NameAttribute(NameOID.COMMON_NAME, "test.local"),
+        ]
+    )
     cert = (
         x509.CertificateBuilder()
         .subject_name(subject)
@@ -51,10 +57,10 @@ def test_extract_pfx_to_pems_roundtrip(tmp_path):
     try:
         assert os.path.exists(cert_path)
         assert os.path.exists(key_path)
-        with open(cert_path, 'rb') as f:
+        with open(cert_path, "rb") as f:
             data = f.read()
             assert b"BEGIN CERTIFICATE" in data
-        with open(key_path, 'rb') as f:
+        with open(key_path, "rb") as f:
             data = f.read()
             assert b"BEGIN PRIVATE KEY" in data or b"BEGIN RSA PRIVATE KEY" in data
     finally:
@@ -72,12 +78,12 @@ def test_send_mt199_uses_client_cert(monkeypatch):
         status_code = 200
         text = "ok"
 
-    with patch('requests.post') as mock_post:
+    with patch("requests.post") as mock_post:
         mock_post.return_value = FakeResp()
         success, body = send_mt199(mt, txid, client_cert=fake_cert, verify=False)
         assert success is True
         mock_post.assert_called()
         # last call kwargs
         _, kwargs = mock_post.call_args
-        assert kwargs.get('cert') == fake_cert
-        assert kwargs.get('verify') is False
+        assert kwargs.get("cert") == fake_cert
+        assert kwargs.get("verify") is False

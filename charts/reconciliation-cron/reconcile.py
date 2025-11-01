@@ -12,14 +12,18 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(title="Reconciliation Service")
 
+
 def reconciliation_worker():
     """Background worker for reconciliation"""
     interval = int(os.getenv("INTERVAL", "5"))
     max_retries = int(os.getenv("MAX_RETRIES", "3"))
-    
+
     while True:
-        logger.info(f"Running reconciliation cycle (interval: {interval}min, max_retries: {max_retries})")
+        logger.info(
+            f"Running reconciliation cycle (interval: {interval}min, max_retries: {max_retries})"
+        )
         time.sleep(interval * 60)
+
 
 @app.on_event("startup")
 async def startup_event():
@@ -28,6 +32,7 @@ async def startup_event():
     worker.start()
     logger.info("Reconciliation worker started")
 
+
 @app.get("/health")
 async def health_check():
     return {
@@ -35,12 +40,14 @@ async def health_check():
         "service": "reconciliation-cron",
         "version": "7.7.7",
         "interval": os.getenv("INTERVAL", "5"),
-        "max_retries": os.getenv("MAX_RETRIES", "3")
+        "max_retries": os.getenv("MAX_RETRIES", "3"),
     }
+
 
 @app.get("/")
 async def root():
     return {"message": "Reconciliation Service", "version": "7.7.7"}
+
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "80"))

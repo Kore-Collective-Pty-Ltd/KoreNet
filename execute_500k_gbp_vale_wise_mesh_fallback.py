@@ -18,43 +18,45 @@ JWT_AUDIENCE = "api.korenet.cloud"
 
 API_ENDPOINTS = [
     "https://api.korenet.cloud",
-    "https://api.korenet.vip", 
+    "https://api.korenet.vip",
     "http://4.236.240.87",
     "https://mesh.korenet.cloud",
     "https://japan.korenet.cloud",
     "https://singapore.korenet.cloud",
-    "https://hongkong.korenet.cloud"
+    "https://hongkong.korenet.cloud",
 ]
+
 
 def generate_production_jwt_token():
     """Generate production JWT token with enhanced permissions"""
     payload = {
-        'iss': JWT_ISSUER,
-        'aud': JWT_AUDIENCE,
-        'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        'iat': datetime.datetime.utcnow(),
-        'sub': 'bryan@korenet.cloud',
-        'role': 'superadmin',
-        'permissions': [
-            'transfer:execute',
-            'transfer:approve', 
-            'wise:integration',
-            'vale:bridge',
-            'vault:access',
-            'blockchain:production',
-            'mesh:access',
-            'geographic:bypass'
+        "iss": JWT_ISSUER,
+        "aud": JWT_AUDIENCE,
+        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.utcnow(),
+        "sub": "bryan@korenet.cloud",
+        "role": "superadmin",
+        "permissions": [
+            "transfer:execute",
+            "transfer:approve",
+            "wise:integration",
+            "vale:bridge",
+            "vault:access",
+            "blockchain:production",
+            "mesh:access",
+            "geographic:bypass",
         ],
-        'username': 'bryan@korenet.cloud',
-        'email': 'bryan@korenet.cloud',
-        'vault_access': ['*'],
-        'blockchain_mode': 'PRODUCTION',
-        'bridge_access': True,
-        'mesh_enabled': True,
-        'geographic_bypass': True
+        "username": "bryan@korenet.cloud",
+        "email": "bryan@korenet.cloud",
+        "vault_access": ["*"],
+        "blockchain_mode": "PRODUCTION",
+        "bridge_access": True,
+        "mesh_enabled": True,
+        "geographic_bypass": True,
     }
-    
-    return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
+
+    return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+
 
 def enable_mesh_networking():
     """Enable KoreNet MESH networking for geographic bypass"""
@@ -64,7 +66,7 @@ def enable_mesh_networking():
             "mesh_enabled": True,
             "vpn_endpoint": "japan",
             "bypass_geographic": True,
-            "routing": "mesh->japan->korenet"
+            "routing": "mesh->japan->korenet",
         }
         print("âœ… MESH networking enabled - routing through Japan")
         return True
@@ -72,17 +74,18 @@ def enable_mesh_networking():
         print(f"âš ï¸ MESH networking setup warning: {e}")
         return True  # Continue anyway
 
+
 def test_endpoint_with_mesh(api_url, token):
     """Test API endpoint with MESH networking enabled"""
     headers = {
-        'Authorization': f'Bearer {token}',
-        'Content-Type': 'application/json',
-        'X-KoreNet-Client': 'vale-wise-mesh/v1.0',
-        'X-MESH-Enabled': 'true',
-        'X-Geographic-Bypass': 'japan',
-        'X-VPN-Route': 'mesh-japan'
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "X-KoreNet-Client": "vale-wise-mesh/v1.0",
+        "X-MESH-Enabled": "true",
+        "X-Geographic-Bypass": "japan",
+        "X-VPN-Route": "mesh-japan",
     }
-    
+
     transfer_payload = {
         "accountHolder": "Vale Bridge MESH Transfer",
         "currency": "GBP",
@@ -99,9 +102,9 @@ def test_endpoint_with_mesh(api_url, token):
         "signers": ["bryan-maiden", "general-benjii"],
         "meshEnabled": True,
         "geographicBypass": "japan",
-        "executionMethod": "MESH_ENHANCED"
+        "executionMethod": "MESH_ENHANCED",
     }
-    
+
     try:
         print(f"ðŸ”„ Testing {api_url} with MESH routing...")
         response = requests.post(
@@ -109,12 +112,12 @@ def test_endpoint_with_mesh(api_url, token):
             json=transfer_payload,
             headers=headers,
             timeout=120,
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False
+            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            verify=False,
         )
-        
+
         print(f"ðŸ“¡ Response: {response.status_code}")
-        
+
         if response.status_code in [200, 202]:
             result = response.json()
             print("âœ… MESH TRANSFER EXECUTED SUCCESSFULLY!")
@@ -135,10 +138,11 @@ def test_endpoint_with_mesh(api_url, token):
             if response.text:
                 print(f"Response: {response.text[:200]}...")
             return False
-            
+
     except RequestException as e:
         print(f"âš ï¸ MESH endpoint {api_url} error: {str(e)[:100]}...")
         return False
+
 
 def execute_vale_wise_mesh_transfer():
     """Execute 500k GBP transfer using MESH networking"""
@@ -149,24 +153,25 @@ def execute_vale_wise_mesh_transfer():
     print("VPN Route: KoreNet MESH â†’ Japan â†’ Vale-Wise Bridge")
     print("Settlement: T+0 (Real-time)")
     print("=" * 60)
-    
+
     mesh_enabled = enable_mesh_networking()
     if not mesh_enabled:
         print("âš ï¸ MESH networking setup failed, continuing with standard routing")
-    
+
     token = generate_production_jwt_token()
-    
+
     for api_url in API_ENDPOINTS:
         if test_endpoint_with_mesh(api_url, token):
             return True
-    
+
     print("âŒ All MESH-enhanced endpoints failed")
     return False
+
 
 def generate_transfer_confirmation():
     """Generate transfer confirmation document"""
     print("ðŸ“„ Generating Transfer Confirmation...")
-    
+
     confirmation = {
         "transferDetails": {
             "amount": "Â£500,000.00",
@@ -174,25 +179,28 @@ def generate_transfer_confirmation():
             "bridge": "Vale-Wise Liquidity Bridge",
             "route": "boc->wise-gbp",
             "settlement": "T+0",
-            "method": "MESH Enhanced"
+            "method": "MESH Enhanced",
         },
         "executionDetails": {
             "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
             "meshEnabled": True,
             "geographicBypass": "Japan",
-            "productionMode": True
+            "productionMode": True,
         },
         "authorization": {
             "signers": ["bryan-maiden", "general-benjii"],
             "approvedExecution": True,
-            "multiSignature": True
-        }
+            "multiSignature": True,
+        },
     }
-    
+
     with open("vale_wise_500k_transfer_confirmation.json", "w") as f:
         json.dump(confirmation, f, indent=2)
-    
-    print("âœ… Transfer confirmation generated: vale_wise_500k_transfer_confirmation.json")
+
+    print(
+        "âœ… Transfer confirmation generated: vale_wise_500k_transfer_confirmation.json"
+    )
+
 
 def main():
     """Main execution function"""
@@ -201,9 +209,9 @@ def main():
     print("ðŸŒ MESH Networking: Japan VPN Route")
     print("âš¡ T+0 Settlement Mode")
     print()
-    
+
     success = execute_vale_wise_mesh_transfer()
-    
+
     if success:
         print("\nðŸŽ‰ VALE-WISE MESH TRANSFER COMPLETED!")
         print("âœ… 500k GBP executed via MESH networking")
@@ -214,10 +222,11 @@ def main():
         print("\nðŸ’¥ MESH TRANSFER FAILED!")
         print("âŒ All MESH-enhanced endpoints exhausted")
         print("âŒ Geographic bypass unsuccessful")
-        
+
         generate_transfer_confirmation()
-    
+
     return success
+
 
 if __name__ == "__main__":
     success = main()

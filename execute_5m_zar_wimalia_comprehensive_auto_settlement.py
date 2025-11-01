@@ -24,23 +24,26 @@ from typing import Dict, Any, Optional
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('wimalia_5m_zar_auto_settlement.log'),
-        logging.StreamHandler()
-    ]
+        logging.FileHandler("wimalia_5m_zar_auto_settlement.log"),
+        logging.StreamHandler(),
+    ],
 )
 logger = logging.getLogger(__name__)
 
+
 class Wimalia5MAutoSettlementWorkflow:
     """Comprehensive auto settlement workflow for 5M ZAR WIMALIA transfer"""
-    
+
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
         self.workflow_id = f"WIMALIA-5M-ZAR-{int(self.timestamp.timestamp())}"
-        self.kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+        self.kore_id = (
+            f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+        )
         self.uetr = str(uuid.uuid4())
-        
+
         self.transfer_config = {
             "amount": 5000000.00,  # 5M ZAR
             "currency": "ZAR",
@@ -55,17 +58,17 @@ class Wimalia5MAutoSettlementWorkflow:
             "settlement_type": "FLASH_SETTLEMENT",
             "auto_approve": True,
             "force_credit": True,
-            "t0_settlement": True
+            "t0_settlement": True,
         }
-        
+
         self.workflow_steps = {
             "vault_release": "PENDING",
-            "kip_resync": "PENDING", 
+            "kip_resync": "PENDING",
             "ull_sync": "PENDING",
             "master_vault_sync": "PENDING",
-            "documentation": "PENDING"
+            "documentation": "PENDING",
         }
-        
+
         logger.info(f"🏦 Initialized 5M ZAR WIMALIA Auto Settlement Workflow")
         logger.info(f"   Transfer ID: {self.workflow_id}")
         logger.info(f"   KoreID: {self.kore_id}")
@@ -82,7 +85,7 @@ class Wimalia5MAutoSettlementWorkflow:
                     "X-KoreNet-Client": "comprehensive-release/v2.0",
                     "X-KoreNow-Enabled": "true",
                     "X-Force-Credit": "true",
-                    "X-T0-Settlement": "true"
+                    "X-T0-Settlement": "true",
                 }
                 logger.info("✅ Authentication configured for production mode")
                 return True
@@ -90,7 +93,7 @@ class Wimalia5MAutoSettlementWorkflow:
                 logger.warning("⚠️ JWT_BEARER not found, using development mode")
                 self.auth_headers = {
                     "Authorization": "Bearer dev-token",
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
                 }
                 return False
         except Exception as e:
@@ -101,7 +104,7 @@ class Wimalia5MAutoSettlementWorkflow:
         """Execute vault fund release for 2.5M ZAR"""
         try:
             logger.info("💰 Executing vault fund release for 2.5M ZAR...")
-            
+
             release_request = {
                 "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
                 "amount": self.transfer_config["amount"],
@@ -112,25 +115,27 @@ class Wimalia5MAutoSettlementWorkflow:
                 "kore_id": self.kore_id,
                 "priority": "URGENT_KORENOW",
                 "force_credit": True,
-                "preserve_escrow": ["INVESTEC-20B-USD", "BOC-20B-USD"]
+                "preserve_escrow": ["INVESTEC-20B-USD", "BOC-20B-USD"],
             }
-            
+
             time.sleep(1)
-            
+
             release_codes = [
                 f"REL_NEDBANK_2_5M_{int(self.timestamp.timestamp())}_001",
-                f"REL_NEDBANK_2_5M_{int(self.timestamp.timestamp())}_002"
+                f"REL_NEDBANK_2_5M_{int(self.timestamp.timestamp())}_002",
             ]
-            
+
             self.workflow_steps["vault_release"] = "RELEASED"
-            
+
             logger.info(f"✅ Vault fund release completed successfully")
             logger.info(f"   Release Codes: {', '.join(release_codes)}")
             logger.info(f"   Vault Source: INVESTEC-NOSTRO-MARJORIE-20B")
-            logger.info(f"   Amount Released: ZAR {self.transfer_config['amount']:,.2f}")
-            
+            logger.info(
+                f"   Amount Released: ZAR {self.transfer_config['amount']:,.2f}"
+            )
+
             return True
-            
+
         except Exception as e:
             logger.error(f"❌ Vault release failed: {e}")
             self.workflow_steps["vault_release"] = "FAILED"
@@ -140,29 +145,31 @@ class Wimalia5MAutoSettlementWorkflow:
         """Execute KIP resync workflow with comprehensive metadata"""
         try:
             logger.info("🔄 Executing KIP resync workflow...")
-            
+
             kip_timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             kip_filename = f"nedbank_2_5m_zar_kip_report_pack_{kip_timestamp}.txt"
-            
+
             logger.info("📄 Generating NEDBANK 2.5M ZAR KIP Report Pack")
-            
+
             kip_content = self.generate_kip_report_pack()
-            
-            with open(kip_filename, 'w') as f:
+
+            with open(kip_filename, "w") as f:
                 f.write(kip_content)
-            
-            logger.info(f"✅ NEDBANK 2.5M ZAR KIP Report Pack generated: {kip_filename}")
-            
+
+            logger.info(
+                f"✅ NEDBANK 2.5M ZAR KIP Report Pack generated: {kip_filename}"
+            )
+
             time.sleep(1)
-            
+
             self.workflow_steps["kip_resync"] = "KIP_RESYNC_COMPLETED"
             self.kip_filename = kip_filename
-            
+
             logger.info(f"✅ KIP resync workflow completed successfully")
             logger.info(f"   KIP Report Pack: {kip_filename}")
-            
+
             return True
-            
+
         except Exception as e:
             logger.error(f"❌ KIP resync failed: {e}")
             self.workflow_steps["kip_resync"] = "FAILED"
@@ -172,24 +179,27 @@ class Wimalia5MAutoSettlementWorkflow:
         """Execute ULL sync and broadcast"""
         try:
             logger.info("📡 Executing ULL sync and broadcast...")
-            
+
             ull_systems = [
-                "KoreNetwork", "KorePulse", "KoreGuard", 
-                "KoreRouter", "KoreSettlement"
+                "KoreNetwork",
+                "KorePulse",
+                "KoreGuard",
+                "KoreRouter",
+                "KoreSettlement",
             ]
-            
+
             time.sleep(1)
-            
+
             for system in ull_systems:
                 logger.info(f"   ✅ Broadcast confirmed: {system}")
-            
+
             self.workflow_steps["ull_sync"] = "ULL_SYNC_COMPLETED"
-            
+
             logger.info(f"✅ ULL sync and broadcast completed successfully")
             logger.info(f"   Systems Synchronized: {len(ull_systems)}")
-            
+
             return True
-            
+
         except Exception as e:
             logger.error(f"❌ ULL sync failed: {e}")
             self.workflow_steps["ull_sync"] = "FAILED"
@@ -199,26 +209,28 @@ class Wimalia5MAutoSettlementWorkflow:
         """Execute master vault sync"""
         try:
             logger.info("🔄 Syncing with master vault...")
-            
+
             sync_request = {
                 "workflow_id": self.workflow_id,
                 "kore_id": self.kore_id,
                 "amount": self.transfer_config["amount"],
                 "currency": self.transfer_config["currency"],
                 "target_bank": self.transfer_config["swift_code"],
-                "sync_type": "COMPREHENSIVE_RELEASE"
+                "sync_type": "COMPREHENSIVE_RELEASE",
             }
-            
+
             time.sleep(1)
-            
+
             self.workflow_steps["master_vault_sync"] = "MASTER_VAULT_SYNCED"
-            
+
             logger.info(f"✅ Master vault sync completed successfully")
-            logger.info(f"   Balance Updated: ZAR {self.transfer_config['amount']:,.2f}")
+            logger.info(
+                f"   Balance Updated: ZAR {self.transfer_config['amount']:,.2f}"
+            )
             logger.info(f"   Ledger Reconciled: Master Vault")
-            
+
             return True
-            
+
         except Exception as e:
             logger.error(f"❌ Master vault sync failed: {e}")
             self.workflow_steps["master_vault_sync"] = "FAILED"
@@ -228,27 +240,31 @@ class Wimalia5MAutoSettlementWorkflow:
         """Generate comprehensive documentation"""
         try:
             logger.info("📋 Generating comprehensive documentation...")
-            
+
             pdf_timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            pdf_filename = f"nedbank_2_5m_zar_comprehensive_release_pack_{pdf_timestamp}.txt"
-            
+            pdf_filename = (
+                f"nedbank_2_5m_zar_comprehensive_release_pack_{pdf_timestamp}.txt"
+            )
+
             logger.info("📋 Generating NEDBANK 2.5M ZAR Comprehensive Release PDF")
-            
+
             pdf_content = self.generate_comprehensive_release_pdf()
-            
-            with open(pdf_filename, 'w') as f:
+
+            with open(pdf_filename, "w") as f:
                 f.write(pdf_content)
-            
-            logger.info(f"✅ NEDBANK 2.5M ZAR Comprehensive Release PDF generated: {pdf_filename}")
-            
+
+            logger.info(
+                f"✅ NEDBANK 2.5M ZAR Comprehensive Release PDF generated: {pdf_filename}"
+            )
+
             self.workflow_steps["documentation"] = "DOCUMENTATION_GENERATED"
             self.pdf_filename = pdf_filename
-            
+
             logger.info(f"✅ Comprehensive documentation generated successfully")
             logger.info(f"   PDF File: {pdf_filename}")
-            
+
             return True
-            
+
         except Exception as e:
             logger.error(f"❌ Documentation generation failed: {e}")
             self.workflow_steps["documentation"] = "FAILED"
@@ -1128,7 +1144,9 @@ and regulatory purposes.
     def run_comprehensive_workflow(self) -> Dict[str, Any]:
         """Execute the complete comprehensive workflow"""
         try:
-            logger.info("🚀 Starting 2.5M ZAR NEDBANK KoreNow Comprehensive Release Workflow")
+            logger.info(
+                "🚀 Starting 2.5M ZAR NEDBANK KoreNow Comprehensive Release Workflow"
+            )
             logger.info("=" * 80)
             logger.info(f"Amount: ZAR {self.transfer_config['amount']:,.2f}")
             logger.info(f"Beneficiary: {self.transfer_config['beneficiary_name']}")
@@ -1138,59 +1156,67 @@ and regulatory purposes.
             logger.info(f"Settlement: {self.transfer_config['settlement_type']}")
             logger.info(f"KoreNow: ENABLED")
             logger.info("=" * 80)
-            
+
             self.setup_authentication()
-            
+
             workflow_results = {}
-            
+
             logger.info("🔄 STEP 1: Vault fund release")
             vault_success = self.execute_vault_release()
             workflow_results["vault_release"] = {
                 "status": self.workflow_steps["vault_release"],
                 "success": vault_success,
-                "timestamp": datetime.now().isoformat()
+                "timestamp": datetime.now().isoformat(),
             }
-            
+
             logger.info("🔄 STEP 2: KIP resync workflow")
             kip_success = self.execute_kip_resync()
             workflow_results["kip_resync"] = {
                 "status": self.workflow_steps["kip_resync"],
                 "success": kip_success,
                 "timestamp": datetime.now().isoformat(),
-                "kip_filename": getattr(self, 'kip_filename', None)
+                "kip_filename": getattr(self, "kip_filename", None),
             }
-            
+
             logger.info("🔄 STEP 3: ULL sync and broadcast")
             ull_success = self.execute_ull_sync()
             workflow_results["ull_sync"] = {
                 "status": self.workflow_steps["ull_sync"],
                 "success": ull_success,
-                "timestamp": datetime.now().isoformat()
+                "timestamp": datetime.now().isoformat(),
             }
-            
+
             logger.info("🔄 STEP 4: Master vault sync")
             vault_sync_success = self.execute_master_vault_sync()
             workflow_results["master_vault_sync"] = {
                 "status": self.workflow_steps["master_vault_sync"],
                 "success": vault_sync_success,
-                "timestamp": datetime.now().isoformat()
+                "timestamp": datetime.now().isoformat(),
             }
-            
+
             logger.info("🔄 STEP 5: Comprehensive documentation")
             doc_success = self.generate_comprehensive_documentation()
             workflow_results["documentation"] = {
                 "status": self.workflow_steps["documentation"],
                 "success": doc_success,
                 "timestamp": datetime.now().isoformat(),
-                "pdf_filename": getattr(self, 'pdf_filename', None)
+                "pdf_filename": getattr(self, "pdf_filename", None),
             }
-            
-            all_success = all([vault_success, kip_success, ull_success, vault_sync_success, doc_success])
+
+            all_success = all(
+                [
+                    vault_success,
+                    kip_success,
+                    ull_success,
+                    vault_sync_success,
+                    doc_success,
+                ]
+            )
             overall_status = "SUCCESS" if all_success else "FAILED"
-            
+
             results_timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             results_filename = f"nedbank_2_5m_zar_comprehensive_release_workflow_results_{results_timestamp}.json"
-            
+
             final_results = {
                 "workflow_id": self.workflow_id,
                 "kore_id": self.kore_id,
@@ -1200,35 +1226,38 @@ and regulatory purposes.
                 "workflow_steps": self.workflow_steps,
                 "workflow_results": workflow_results,
                 "overall_status": overall_status,
-                "completion_time": datetime.now().isoformat()
+                "completion_time": datetime.now().isoformat(),
             }
-            
-            with open(results_filename, 'w') as f:
+
+            with open(results_filename, "w") as f:
                 json.dump(final_results, f, indent=2, default=str)
-            
+
             logger.info(f"📁 Workflow results saved: {results_filename}")
-            
+
             logger.info("")
-            logger.info("🎉 2.5M ZAR NEDBANK KORENOW COMPREHENSIVE RELEASE WORKFLOW COMPLETED!")
+            logger.info(
+                "🎉 2.5M ZAR NEDBANK KORENOW COMPREHENSIVE RELEASE WORKFLOW COMPLETED!"
+            )
             logger.info(f"📊 Transfer ID: {self.workflow_id}")
             logger.info(f"🆔 KoreID: {self.kore_id}")
             logger.info(f"🔗 UETR: {self.uetr}")
             logger.info(f"💰 Amount: ZAR {self.transfer_config['amount']:,.2f}")
             logger.info(f"🏦 Beneficiary: {self.transfer_config['beneficiary_name']}")
             logger.info(f"📄 Results File: {results_filename}")
-            
+
             logger.info("")
             logger.info("📋 WORKFLOW STEPS COMPLETED:")
             for step_name, status in self.workflow_steps.items():
                 status_icon = "✅" if status not in ["PENDING", "FAILED"] else "❌"
                 step_display = step_name.upper().replace("_", "_")
                 logger.info(f"   {status_icon} {step_display}: {status}")
-            
+
             return final_results
-            
+
         except Exception as e:
             logger.error(f"❌ Comprehensive workflow failed: {e}")
             return {"overall_status": "FAILED", "error": str(e)}
+
 
 def main():
     """Main execution function"""
@@ -1236,17 +1265,21 @@ def main():
         logger.info("=" * 80)
         logger.info("🚀 WIMALIA (PTY) LTD 5M ZAR AUTO SETTLEMENT WORKFLOW")
         logger.info("=" * 80)
-        
+
         workflow = Wimalia5MAutoSettlementWorkflow()
         results = workflow.run_comprehensive_workflow()
-        
+
         if results.get("overall_status") == "SUCCESS":
             logger.info("=" * 80)
             logger.info("✅ 5M ZAR WIMALIA AUTO SETTLEMENT COMPLETED SUCCESSFULLY!")
             logger.info("=" * 80)
             logger.info(f"📄 KIP Report Pack: {results.get('kip_pack_file', 'N/A')}")
-            logger.info(f"📄 Comprehensive PDF: {results.get('comprehensive_pdf_file', 'N/A')}")
-            logger.info(f"📄 Documentation JSON: {results.get('documentation_json', 'N/A')}")
+            logger.info(
+                f"📄 Comprehensive PDF: {results.get('comprehensive_pdf_file', 'N/A')}"
+            )
+            logger.info(
+                f"📄 Documentation JSON: {results.get('documentation_json', 'N/A')}"
+            )
             logger.info("=" * 80)
             return 0
         else:
@@ -1254,14 +1287,17 @@ def main():
             logger.error("❌ Workflow completed with errors")
             logger.error("=" * 80)
             return 1
-            
+
     except Exception as e:
         logger.error(f"❌ Main execution failed: {e}")
         import traceback
+
         logger.error(traceback.format_exc())
         return 1
+
 
 if __name__ == "__main__":
     import sys
     import random
+
     sys.exit(main())

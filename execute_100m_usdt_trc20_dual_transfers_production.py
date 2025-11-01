@@ -14,11 +14,13 @@ from requests.exceptions import RequestException
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
         logging.StreamHandler(sys.stdout),
-        logging.FileHandler(f'usdt_trc20_dual_transfers_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log')
-    ]
+        logging.FileHandler(
+            f'usdt_trc20_dual_transfers_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log'
+        ),
+    ],
 )
 logger = logging.getLogger(__name__)
 
@@ -29,6 +31,7 @@ TRC20_CONTRACT = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
 FABRIC_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 VALE_VAULT_ID = "VALE-LIQUIDITY-BRIDGE"
 
+
 def get_auth_token():
     """Get production authentication token"""
     token = os.getenv("KORENET_PROD_TOKEN")
@@ -37,22 +40,24 @@ def get_auth_token():
         sys.exit(1)
     return token
 
+
 def get_session():
     """Create requests session with production configuration"""
     session = requests.Session()
     session.verify = False
     return session
 
+
 def transfer_usdt_from_fabric_vault(amount):
     """Transfer USDT TRC20 from Fabric (KCSA) vault"""
     logger.info(f"💰 TRANSFERRING {amount:,.0f} USDT TRC20 FROM FABRIC VAULT")
-    
+
     headers = {
         "Authorization": f"Bearer {get_auth_token()}",
         "Content-Type": "application/json",
-        "X-KoreNet-Client": "usdt-transfer-production/v1.0"
+        "X-KoreNet-Client": "usdt-transfer-production/v1.0",
     }
-    
+
     transfer_request = {
         "vaultId": FABRIC_VAULT_ID,
         "amount": amount,
@@ -70,11 +75,11 @@ def transfer_usdt_from_fabric_vault(amount):
         "feeLimit": 50000000,
         "productionMode": True,
         "enableRealTransfer": True,
-        "disableSimulation": True
+        "disableSimulation": True,
     }
-    
+
     session = get_session()
-    
+
     try:
         logger.info(f"📤 Initiating Fabric vault transfer:")
         logger.info(f"   Vault ID: {FABRIC_VAULT_ID}")
@@ -83,42 +88,47 @@ def transfer_usdt_from_fabric_vault(amount):
         logger.info(f"   Contract: {TRC20_CONTRACT}")
         logger.info(f"   To Address: {DESTINATION_ADDRESS}")
         logger.info(f"   Production Mode: ✅ ENABLED")
-        
+
         response = session.post(
             f"{API_BASE_URL}/api/v1/transfer/crypto-transfer",
             json=transfer_request,
             headers=headers,
-            timeout=120
+            timeout=120,
         )
-        
+
         if response.status_code == 200:
             result = response.json()
             logger.info("✅ Fabric vault USDT TRC20 transfer executed successfully!")
             logger.info(f"   Transfer ID: {result.get('transferId', 'N/A')}")
-            logger.info(f"   Transaction Hash: {result.get('transactionHash', result.get('blockchainTxId', 'N/A'))}")
+            logger.info(
+                f"   Transaction Hash: {result.get('transactionHash', result.get('blockchainTxId', 'N/A'))}"
+            )
             logger.info(f"   Status: {result.get('status', 'N/A')}")
             return result
         else:
-            logger.error(f"❌ Failed to transfer from Fabric vault: {response.status_code}")
+            logger.error(
+                f"❌ Failed to transfer from Fabric vault: {response.status_code}"
+            )
             logger.error(f"   Response: {response.text}")
             return None
-            
+
     except RequestException as e:
         logger.error(f"❌ Fabric vault transfer request failed: {str(e)}")
-        if hasattr(e, 'response') and e.response:
+        if hasattr(e, "response") and e.response:
             logger.error(f"   Response body: {e.response.text}")
         return None
+
 
 def transfer_usdt_from_vale_vault(amount):
     """Transfer USDT TRC20 from Vale liquidity bridge"""
     logger.info(f"💰 TRANSFERRING {amount:,.0f} USDT TRC20 FROM VALE VAULT")
-    
+
     headers = {
         "Authorization": f"Bearer {get_auth_token()}",
         "Content-Type": "application/json",
-        "X-KoreNet-Client": "usdt-transfer-production/v1.0"
+        "X-KoreNet-Client": "usdt-transfer-production/v1.0",
     }
-    
+
     transfer_request = {
         "sourceType": "liquidity_bridge",
         "sourceVaultId": VALE_VAULT_ID,
@@ -134,11 +144,11 @@ def transfer_usdt_from_vale_vault(amount):
         "priority": "HIGH",
         "productionMode": True,
         "enableRealTransfer": True,
-        "disableSimulation": True
+        "disableSimulation": True,
     }
-    
+
     session = get_session()
-    
+
     try:
         logger.info(f"📤 Initiating Vale vault transfer:")
         logger.info(f"   Vault ID: {VALE_VAULT_ID}")
@@ -147,14 +157,14 @@ def transfer_usdt_from_vale_vault(amount):
         logger.info(f"   Contract: {TRC20_CONTRACT}")
         logger.info(f"   To Address: {DESTINATION_ADDRESS}")
         logger.info(f"   Production Mode: ✅ ENABLED")
-        
+
         response = session.post(
             f"{API_BASE_URL}/api/liquidity/transfer-crypto",
             json=transfer_request,
             headers=headers,
-            timeout=120
+            timeout=120,
         )
-        
+
         if response.status_code == 200:
             result = response.json()
             logger.info("✅ Vale vault USDT TRC20 transfer executed successfully!")
@@ -163,22 +173,25 @@ def transfer_usdt_from_vale_vault(amount):
             logger.info(f"   Status: {result.get('status', 'N/A')}")
             return result
         else:
-            logger.error(f"❌ Failed to transfer from Vale vault: {response.status_code}")
+            logger.error(
+                f"❌ Failed to transfer from Vale vault: {response.status_code}"
+            )
             logger.error(f"   Response: {response.text}")
             return None
-            
+
     except RequestException as e:
         logger.error(f"❌ Vale vault transfer request failed: {str(e)}")
-        if hasattr(e, 'response') and e.response:
+        if hasattr(e, "response") and e.response:
             logger.error(f"   Response body: {e.response.text}")
         return None
+
 
 def generate_transfer_documentation(fabric_result, vale_result):
     """Generate comprehensive transfer documentation"""
     logger.info("📄 GENERATING TRANSFER DOCUMENTATION")
-    
+
     timestamp = datetime.now(timezone.utc)
-    
+
     documentation = {
         "document_id": f"USDT-TRC20-DUAL-TRANSFER-DOC-{timestamp.strftime('%Y%m%d%H%M%S')}",
         "document_type": "DUAL_USDT_TRC20_TRANSFER_DOCUMENTATION",
@@ -190,7 +203,7 @@ def generate_transfer_documentation(fabric_result, vale_result):
             "network": "TRON",
             "token_standard": "TRC20",
             "destination_wallet": DESTINATION_ADDRESS,
-            "production_mode": True
+            "production_mode": True,
         },
         "transfers": {
             "fabric_vault_transfer": {
@@ -198,38 +211,39 @@ def generate_transfer_documentation(fabric_result, vale_result):
                 "vault_name": "KCSA Sovereign Authority Vault",
                 "amount": 100000000.0,
                 "result": fabric_result,
-                "status": "SUCCESS" if fabric_result else "FAILED"
+                "status": "SUCCESS" if fabric_result else "FAILED",
             },
             "vale_vault_transfer": {
                 "vault_id": VALE_VAULT_ID,
                 "vault_name": "Vale Liquidity Bridge",
                 "amount": 100000000.0,
                 "result": vale_result,
-                "status": "SUCCESS" if vale_result else "FAILED"
-            }
+                "status": "SUCCESS" if vale_result else "FAILED",
+            },
         },
         "blockchain_details": {
             "network": "TRON",
             "contract_address": TRC20_CONTRACT,
             "token": "USDT (Tether USD)",
             "production_mode": True,
-            "simulation_disabled": True
+            "simulation_disabled": True,
         },
         "compliance": {
             "authorized_signers": ["General Benjii", "BW Maiden"],
             "multi_signature_threshold": 2,
             "production_execution": True,
             "real_blockchain_transactions": True,
-            "aml_kyc_status": "COMPLIANT"
-        }
+            "aml_kyc_status": "COMPLIANT",
+        },
     }
-    
+
     doc_filename = f"usdt_trc20_dual_transfers_production_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
-    with open(doc_filename, 'w') as f:
+    with open(doc_filename, "w") as f:
         json.dump(documentation, f, indent=2)
-    
+
     logger.info(f"📄 Documentation saved to: {doc_filename}")
     return documentation, doc_filename
+
 
 def main():
     """Main execution function for dual USDT transfers"""
@@ -238,58 +252,70 @@ def main():
     logger.info("=" * 80)
     logger.info("")
     logger.info("📋 Transfer Configuration:")
-    logger.info(f"   Transfer 1: 100,000,000 USDT from Fabric Vault ({FABRIC_VAULT_ID})")
+    logger.info(
+        f"   Transfer 1: 100,000,000 USDT from Fabric Vault ({FABRIC_VAULT_ID})"
+    )
     logger.info(f"   Transfer 2: 100,000,000 USDT from Vale Vault ({VALE_VAULT_ID})")
     logger.info(f"   Destination: {DESTINATION_ADDRESS}")
     logger.info(f"   Network: TRON (TRC20)")
     logger.info(f"   Total Amount: 200,000,000 USDT")
     logger.info("")
-    
+
     try:
         logger.info("\n" + "=" * 80)
         logger.info("💰 TRANSFER 1: 100M USDT TRC20 FROM FABRIC VAULT")
         logger.info("=" * 80)
         fabric_result = transfer_usdt_from_fabric_vault(100000000.0)
-        
+
         logger.info("\n" + "=" * 80)
         logger.info("💰 TRANSFER 2: 100M USDT TRC20 FROM VALE VAULT")
         logger.info("=" * 80)
         vale_result = transfer_usdt_from_vale_vault(100000000.0)
-        
+
         logger.info("\n" + "=" * 80)
         logger.info("📄 GENERATING COMPREHENSIVE DOCUMENTATION")
         logger.info("=" * 80)
-        documentation, doc_filename = generate_transfer_documentation(fabric_result, vale_result)
-        
+        documentation, doc_filename = generate_transfer_documentation(
+            fabric_result, vale_result
+        )
+
         logger.info("\n" + "=" * 80)
         logger.info("🎉 DUAL USDT TRC20 TRANSFERS COMPLETED!")
         logger.info("=" * 80)
         logger.info("📊 TRANSFER SUMMARY:")
         logger.info(f"   Destination: {DESTINATION_ADDRESS}")
-        logger.info(f"   Transfer 1 (Fabric): 100,000,000 USDT - {'✅ SUCCESS' if fabric_result else '❌ FAILED'}")
-        logger.info(f"   Transfer 2 (Vale): 100,000,000 USDT - {'✅ SUCCESS' if vale_result else '❌ FAILED'}")
+        logger.info(
+            f"   Transfer 1 (Fabric): 100,000,000 USDT - {'✅ SUCCESS' if fabric_result else '❌ FAILED'}"
+        )
+        logger.info(
+            f"   Transfer 2 (Vale): 100,000,000 USDT - {'✅ SUCCESS' if vale_result else '❌ FAILED'}"
+        )
         logger.info(f"   Total Amount: 200,000,000 USDT")
         logger.info(f"   Network: TRON (TRC20)")
         logger.info(f"   Production Mode: ✅ ENABLED")
         logger.info(f"   Documentation: {doc_filename}")
-        
+
         if fabric_result and vale_result:
             logger.info("\n🚀 Both transfers completed successfully!")
             logger.info("\n🔗 Transaction Hashes:")
-            logger.info(f"   Fabric: {fabric_result.get('transactionHash', fabric_result.get('blockchainTxId', 'N/A'))}")
+            logger.info(
+                f"   Fabric: {fabric_result.get('transactionHash', fabric_result.get('blockchainTxId', 'N/A'))}"
+            )
             logger.info(f"   Vale: {vale_result.get('transactionHash', 'N/A')}")
         elif fabric_result or vale_result:
             logger.warning("\n⚠️  One transfer succeeded, one failed")
         else:
             logger.error("\n❌ Both transfers failed")
-        
+
         return documentation
-        
+
     except Exception as e:
         logger.error(f"❌ Fatal error during USDT transfers: {str(e)}")
         import traceback
+
         traceback.print_exc()
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

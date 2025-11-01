@@ -21,7 +21,14 @@ import threading
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
 try:
-    from prometheus_client import Counter, Histogram, Gauge, start_http_server, generate_latest
+    from prometheus_client import (
+        Counter,
+        Histogram,
+        Gauge,
+        start_http_server,
+        generate_latest,
+    )
+
     PROMETHEUS_AVAILABLE = True
 except ImportError:
     PROMETHEUS_AVAILABLE = False
@@ -29,6 +36,7 @@ except ImportError:
 
 try:
     import pika
+
     RABBITMQ_AVAILABLE = True
 except ImportError:
     RABBITMQ_AVAILABLE = False
@@ -36,6 +44,7 @@ except ImportError:
 
 try:
     import redis
+
     REDIS_AVAILABLE = True
 except ImportError:
     REDIS_AVAILABLE = False
@@ -43,6 +52,7 @@ except ImportError:
 
 try:
     import requests
+
     SLACK_AVAILABLE = True
 except ImportError:
     SLACK_AVAILABLE = False
@@ -63,30 +73,40 @@ ENABLE_ROLLBACK = os.getenv("ENABLE_ROLLBACK", "true").lower() == "true"
 DRY_RUN = os.getenv("DRY_RUN", "false").lower() == "true"
 
 if PROMETHEUS_AVAILABLE:
-    migration_counter = Counter('migration_scripts_total', 'Total migration scripts processed', ['status'])
-    migration_duration = Histogram('migration_duration_seconds', 'Migration script execution duration', ['script_type'])
-    migration_errors = Counter('migration_errors_total', 'Total migration errors', ['error_type'])
-    active_migrations = Gauge('active_migrations', 'Number of active migrations')
-    last_migration_timestamp = Gauge('last_migration_timestamp', 'Timestamp of last migration')
+    migration_counter = Counter(
+        "migration_scripts_total", "Total migration scripts processed", ["status"]
+    )
+    migration_duration = Histogram(
+        "migration_duration_seconds",
+        "Migration script execution duration",
+        ["script_type"],
+    )
+    migration_errors = Counter(
+        "migration_errors_total", "Total migration errors", ["error_type"]
+    )
+    active_migrations = Gauge("active_migrations", "Number of active migrations")
+    last_migration_timestamp = Gauge(
+        "last_migration_timestamp", "Timestamp of last migration"
+    )
 
 
 def parse_connection_string(conn_str: str) -> Dict[str, str]:
     """Parse PostgreSQL connection string into components"""
     parts = {}
-    for part in conn_str.split(';'):
-        if '=' in part:
-            key, value = part.split('=', 1)
+    for part in conn_str.split(";"):
+        if "=" in part:
+            key, value = part.split("=", 1)
             parts[key.strip().lower()] = value.strip()
     return parts
 
 
 class MigrationValidator:
     """Pre and post migration validation"""
-    
+
     def __init__(self, conn_parts: Dict[str, str]):
         self.conn_parts = conn_parts
         self.logger = logging.getLogger("MigrationValidator")
-    
+
     def pre_migration_checks(self, script_path: str) -> Dict[str, Any]:
         """Run pre-migration validation checks"""
         checks = {
@@ -95,76 +115,85 @@ class MigrationValidator:
             "syntax_valid": self._check_syntax(script_path),
             "dependencies_met": self._check_dependencies(script_path),
             "schema_compatible": self._check_schema_compatibility(script_path),
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
-        checks["passed"] = all([
-            checks["file_exists"],
-            checks["file_readable"],
-            checks["syntax_valid"],
-            checks["dependencies_met"],
-            checks["schema_compatible"]
-        ])
-        
+
+        checks["passed"] = all(
+            [
+                checks["file_exists"],
+                checks["file_readable"],
+                checks["syntax_valid"],
+                checks["dependencies_met"],
+                checks["schema_compatible"],
+            ]
+        )
+
         return checks
-    
-    def post_migration_checks(self, script_path: str, execution_result: Dict) -> Dict[str, Any]:
+
+    def post_migration_checks(
+        self, script_path: str, execution_result: Dict
+    ) -> Dict[str, Any]:
         """Run post-migration validation checks"""
         checks = {
             "execution_successful": execution_result.get("Success", False),
             "schema_intact": self._verify_schema_integrity(),
             "data_consistent": self._verify_data_consistency(),
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         checks["passed"] = all(v for k, v in checks.items() if isinstance(v, bool))
-        
+
         return checks
-    
+
     def _check_syntax(self, script_path: str) -> bool:
         """Check script syntax"""
-        if script_path.endswith('.sql'):
+        if script_path.endswith(".sql"):
             try:
-                with open(script_path, 'r') as f:
+                with open(script_path, "r") as f:
                     content = f.read()
-                    return content.count('(') == content.count(')')
+                    return content.count("(") == content.count(")")
             except Exception:
                 return False
         return True
-    
+
     def _check_dependencies(self, script_path: str) -> bool:
         """Check if migration dependencies are met"""
         return True
-    
+
     def _check_schema_compatibility(self, script_path: str) -> bool:
         """Check schema compatibility"""
         return True
-    
+
     def _verify_schema_integrity(self) -> bool:
         """Verify database schema integrity after migration"""
         try:
             env = os.environ.copy()
-            env['PGPASSWORD'] = self.conn_parts.get('password', '')
-            
+            env["PGPASSWORD"] = self.conn_parts.get("password", "")
+
             result = subprocess.run(
                 [
-                    'psql',
-                    '-h', self.conn_parts.get('host', 'localhost'),
-                    '-p', self.conn_parts.get('port', '5432'),
-                    '-U', self.conn_parts.get('username', 'korenetuser'),
-                    '-d', self.conn_parts.get('database', 'korenet'),
-                    '-c', "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public'"
+                    "psql",
+                    "-h",
+                    self.conn_parts.get("host", "localhost"),
+                    "-p",
+                    self.conn_parts.get("port", "5432"),
+                    "-U",
+                    self.conn_parts.get("username", "korenetuser"),
+                    "-d",
+                    self.conn_parts.get("database", "korenet"),
+                    "-c",
+                    "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public'",
                 ],
                 env=env,
                 capture_output=True,
                 text=True,
-                timeout=10
+                timeout=10,
             )
             return result.returncode == 0
         except Exception as e:
             self.logger.error(f"Schema integrity check failed: {e}")
             return False
-    
+
     def _verify_data_consistency(self) -> bool:
         """Verify data consistency after migration"""
         return True
@@ -172,90 +201,90 @@ class MigrationValidator:
 
 class MonitoringService:
     """Monitoring and observability service"""
-    
+
     def __init__(self):
         self.logger = logging.getLogger("MonitoringService")
         self.start_time = time.time()
         self.is_ready = False
         self.is_alive = True
-        
+
     def start_metrics_server(self):
         """Start Prometheus metrics HTTP server"""
         if not PROMETHEUS_AVAILABLE:
             self.logger.warning("Prometheus client not available, metrics disabled")
             return
-        
+
         try:
             start_http_server(METRICS_PORT)
             self.logger.info(f"Metrics server started on port {METRICS_PORT}")
         except Exception as e:
             self.logger.error(f"Failed to start metrics server: {e}")
-    
+
     def start_health_server(self):
         """Start health check HTTP server"""
         monitoring_service = self
-        
+
         class HealthHandler(BaseHTTPRequestHandler):
             def do_GET(self):
-                if self.path == '/health':
+                if self.path == "/health":
                     self.send_health_response()
-                elif self.path == '/ready':
+                elif self.path == "/ready":
                     self.send_ready_response()
-                elif self.path == '/live':
+                elif self.path == "/live":
                     self.send_live_response()
-                elif self.path == '/metrics':
+                elif self.path == "/metrics":
                     self.send_metrics_response()
                 else:
                     self.send_response(404)
                     self.end_headers()
-            
+
             def send_health_response(self):
                 health = {
                     "status": "healthy" if monitoring_service.is_alive else "unhealthy",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                     "uptime": time.time() - monitoring_service.start_time,
-                    "version": "7.7.7"
+                    "version": "7.7.7",
                 }
                 self.send_json_response(health)
-            
+
             def send_ready_response(self):
                 ready = {
                     "ready": monitoring_service.is_ready,
-                    "timestamp": datetime.now(timezone.utc).isoformat()
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
                 self.send_json_response(ready)
-            
+
             def send_live_response(self):
                 live = {
                     "alive": monitoring_service.is_alive,
-                    "timestamp": datetime.now(timezone.utc).isoformat()
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
                 self.send_json_response(live)
-            
+
             def send_metrics_response(self):
                 if PROMETHEUS_AVAILABLE:
                     metrics = generate_latest()
                     self.send_response(200)
-                    self.send_header('Content-Type', 'text/plain; charset=utf-8')
+                    self.send_header("Content-Type", "text/plain; charset=utf-8")
                     self.end_headers()
                     self.wfile.write(metrics)
                 else:
                     self.send_json_response({"error": "Prometheus not available"})
-            
+
             def send_json_response(self, data):
                 self.send_response(200)
-                self.send_header('Content-Type', 'application/json')
+                self.send_header("Content-Type", "application/json")
                 self.end_headers()
                 self.wfile.write(json.dumps(data).encode())
-            
+
             def log_message(self, format, *args):
                 pass
-        
-        server = HTTPServer(('0.0.0.0', HEALTH_PORT), HealthHandler)
+
+        server = HTTPServer(("0.0.0.0", HEALTH_PORT), HealthHandler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         self.logger.info(f"Health server started on port {HEALTH_PORT}")
-    
+
     def mark_ready(self):
         """Mark service as ready"""
         self.is_ready = True
@@ -264,14 +293,14 @@ class MonitoringService:
 
 class MessageBusIntegration:
     """RabbitMQ and Redis integration for cross-module communication"""
-    
+
     def __init__(self):
         self.logger = logging.getLogger("MessageBus")
         self.rabbitmq_conn = None
         self.rabbitmq_channel = None
         self.redis_client = None
         self._connect()
-    
+
     def _connect(self):
         """Connect to RabbitMQ and Redis"""
         if RABBITMQ_AVAILABLE and RABBITMQ_PASSWORD:
@@ -282,15 +311,19 @@ class MessageBusIntegration:
                     port=RABBITMQ_PORT,
                     credentials=credentials,
                     heartbeat=600,
-                    blocked_connection_timeout=300
+                    blocked_connection_timeout=300,
                 )
                 self.rabbitmq_conn = pika.BlockingConnection(parameters)
                 self.rabbitmq_channel = self.rabbitmq_conn.channel()
-                self.rabbitmq_channel.exchange_declare(exchange='korenet.migrations', exchange_type='topic', durable=True)
-                self.logger.info(f"Connected to RabbitMQ at {RABBITMQ_HOST}:{RABBITMQ_PORT}")
+                self.rabbitmq_channel.exchange_declare(
+                    exchange="korenet.migrations", exchange_type="topic", durable=True
+                )
+                self.logger.info(
+                    f"Connected to RabbitMQ at {RABBITMQ_HOST}:{RABBITMQ_PORT}"
+                )
             except Exception as e:
                 self.logger.warning(f"RabbitMQ connection failed: {e}")
-        
+
         if REDIS_AVAILABLE:
             try:
                 self.redis_client = redis.Redis(
@@ -298,56 +331,55 @@ class MessageBusIntegration:
                     port=REDIS_PORT,
                     decode_responses=True,
                     socket_connect_timeout=5,
-                    socket_timeout=5
+                    socket_timeout=5,
                 )
                 self.redis_client.ping()
                 self.logger.info(f"Connected to Redis at {REDIS_HOST}:{REDIS_PORT}")
             except Exception as e:
                 self.logger.warning(f"Redis connection failed: {e}")
                 self.redis_client = None
-    
+
     def publish_migration_event(self, event_type: str, migration_data: Dict):
         """Publish migration event to RabbitMQ"""
         if not self.rabbitmq_channel:
             return
-        
+
         try:
             message = {
                 "event_type": event_type,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "data": migration_data
+                "data": migration_data,
             }
-            
+
             self.rabbitmq_channel.basic_publish(
-                exchange='korenet.migrations',
-                routing_key=f'migration.{event_type}',
+                exchange="korenet.migrations",
+                routing_key=f"migration.{event_type}",
                 body=json.dumps(message),
                 properties=pika.BasicProperties(
-                    delivery_mode=2,
-                    content_type='application/json'
-                )
+                    delivery_mode=2, content_type="application/json"
+                ),
             )
             self.logger.info(f"Published {event_type} event to RabbitMQ")
         except Exception as e:
             self.logger.error(f"Failed to publish event: {e}")
-    
+
     def cache_migration_state(self, migration_id: str, state: Dict):
         """Cache migration state in Redis"""
         if not self.redis_client:
             return
-        
+
         try:
             key = f"migration:state:{migration_id}"
             self.redis_client.setex(key, 86400, json.dumps(state))
             self.logger.info(f"Cached state for migration {migration_id}")
         except Exception as e:
             self.logger.error(f"Failed to cache state: {e}")
-    
+
     def get_migration_state(self, migration_id: str) -> Optional[Dict]:
         """Get migration state from Redis cache"""
         if not self.redis_client:
             return None
-        
+
         try:
             key = f"migration:state:{migration_id}"
             state = self.redis_client.get(key)
@@ -355,7 +387,7 @@ class MessageBusIntegration:
         except Exception as e:
             self.logger.error(f"Failed to get cached state: {e}")
             return None
-    
+
     def close(self):
         """Close connections"""
         if self.rabbitmq_conn and not self.rabbitmq_conn.is_closed:
@@ -366,34 +398,36 @@ class MessageBusIntegration:
 
 class SlackNotifier:
     """Slack notification service"""
-    
+
     def __init__(self, webhook_url: str):
         self.webhook_url = webhook_url
         self.logger = logging.getLogger("SlackNotifier")
         self.enabled = bool(webhook_url and SLACK_AVAILABLE)
-    
+
     def send_notification(self, title: str, message: str, status: str = "info"):
         """Send Slack notification"""
         if not self.enabled:
             return
-        
+
         color = {
             "success": "#36a64f",
             "error": "#ff0000",
             "warning": "#ff9900",
-            "info": "#0099ff"
+            "info": "#0099ff",
         }.get(status, "#808080")
-        
+
         payload = {
-            "attachments": [{
-                "color": color,
-                "title": title,
-                "text": message,
-                "footer": "KoreNet Migration Runner v7.7.7",
-                "ts": int(time.time())
-            }]
+            "attachments": [
+                {
+                    "color": color,
+                    "title": title,
+                    "text": message,
+                    "footer": "KoreNet Migration Runner v7.7.7",
+                    "ts": int(time.time()),
+                }
+            ]
         }
-        
+
         try:
             response = requests.post(self.webhook_url, json=payload, timeout=10)
             response.raise_for_status()
@@ -402,297 +436,314 @@ class SlackNotifier:
             self.logger.error(f"Failed to send Slack notification: {e}")
 
 
-def execute_sql_script(sql_file: str, conn_parts: Dict[str, str], dry_run: bool = False) -> Dict[str, Any]:
+def execute_sql_script(
+    sql_file: str, conn_parts: Dict[str, str], dry_run: bool = False
+) -> Dict[str, Any]:
     """Execute SQL script using psql command-line tool"""
-    result = {
-        "Success": False,
-        "Execution": "",
-        "Errors": None
-    }
-    
+    result = {"Success": False, "Execution": "", "Errors": None}
+
     try:
         if dry_run:
             result["Success"] = True
             result["Execution"] = f"DRY RUN: Would execute SQL script"
             return result
-        
+
         env = os.environ.copy()
-        env['PGPASSWORD'] = conn_parts.get('password', '')
-        
+        env["PGPASSWORD"] = conn_parts.get("password", "")
+
         cmd_result = subprocess.run(
             [
-                'psql',
-                '-h', conn_parts.get('host', 'localhost'),
-                '-p', conn_parts.get('port', '5432'),
-                '-U', conn_parts.get('username', 'korenetuser'),
-                '-d', conn_parts.get('database', 'korenet'),
-                '-f', sql_file
+                "psql",
+                "-h",
+                conn_parts.get("host", "localhost"),
+                "-p",
+                conn_parts.get("port", "5432"),
+                "-U",
+                conn_parts.get("username", "korenetuser"),
+                "-d",
+                conn_parts.get("database", "korenet"),
+                "-f",
+                sql_file,
             ],
             env=env,
             capture_output=True,
             text=True,
-            timeout=600
+            timeout=600,
         )
-        
+
         if cmd_result.returncode == 0:
             result["Success"] = True
             result["Execution"] = "SQL executed successfully"
         else:
             result["Errors"] = f"SQL ERROR: {cmd_result.stderr}"
-    
+
     except subprocess.TimeoutExpired:
         result["Errors"] = "SQL execution timed out (600s)"
     except Exception as e:
         result["Errors"] = f"SQL ERROR: {str(e)}"
-    
+
     return result
 
 
 def execute_python_script(py_file: str, dry_run: bool = False) -> Dict[str, Any]:
     """Execute Python migration script"""
-    result = {
-        "Success": False,
-        "Execution": "",
-        "Errors": None
-    }
-    
+    result = {"Success": False, "Execution": "", "Errors": None}
+
     try:
         if dry_run:
             result["Success"] = True
             result["Execution"] = f"DRY RUN: Would execute Python script"
             return result
-        
+
         process = subprocess.run(
-            ["python3", py_file],
-            capture_output=True,
-            text=True,
-            timeout=600
+            ["python3", py_file], capture_output=True, text=True, timeout=600
         )
-        
+
         result["Execution"] = process.stdout + process.stderr
         result["Success"] = process.returncode == 0
-        
+
         if process.returncode != 0:
             result["Errors"] = f"Python script exited with code {process.returncode}"
-    
+
     except subprocess.TimeoutExpired:
         result["Errors"] = "Python script execution timed out (600s)"
     except Exception as e:
         result["Errors"] = f"Python script ERROR: {str(e)}"
-    
+
     return result
 
 
 def find_migration_scripts() -> List[str]:
     """Find all migration scripts in the baked-in repository"""
     scripts = []
-    
+
     search_dirs = [
         os.path.join(SCRIPTS_DIR, "ops/scripts"),
         os.path.join(SCRIPTS_DIR, "db/migrations"),
         os.path.join(SCRIPTS_DIR, "symbolic/migrations"),
         os.path.join(SCRIPTS_DIR, "Fabric.Data/Migrations"),
     ]
-    
+
     standalone_files = [
         os.path.join(SCRIPTS_DIR, "deploy_ull_schema.sql"),
     ]
-    
+
     for directory in search_dirs:
         if os.path.isdir(directory):
             for root, dirs, files in os.walk(directory):
                 for file in files:
-                    if file.endswith('.sql') or file.endswith('.py'):
+                    if file.endswith(".sql") or file.endswith(".py"):
                         scripts.append(os.path.join(root, file))
-    
+
     for standalone in standalone_files:
         if os.path.isfile(standalone):
             scripts.append(standalone)
-    
+
     return sorted(scripts)
 
 
 def main():
     """Main migration runner with orchestration enhancements"""
-    
+
     logging.basicConfig(
         level=logging.INFO,
-        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     )
     logger = logging.getLogger("MigrationRunner")
-    
+
     print("=" * 80)
     print("Enhanced PostgreSQL Migration Runner v7.7.7")
     print("Features: Monitoring, Validation, Cross-Module Integration, Rollback")
     print("=" * 80)
     print()
-    
+
     monitoring = MonitoringService()
     monitoring.start_metrics_server()
     monitoring.start_health_server()
-    
+
     message_bus = MessageBusIntegration()
     slack = SlackNotifier(SLACK_WEBHOOK_URL)
-    
+
     conn_parts = parse_connection_string(POSTGRES_CONNECTION_STRING)
-    
-    logger.info(f"Database: {conn_parts.get('host', 'localhost')}:{conn_parts.get('port', '5432')}/{conn_parts.get('database', 'korenet')}")
+
+    logger.info(
+        f"Database: {conn_parts.get('host', 'localhost')}:{conn_parts.get('port', '5432')}/{conn_parts.get('database', 'korenet')}"
+    )
     monitoring.mark_ready()
-    
+
     validator = MigrationValidator(conn_parts)
-    
+
     scripts = find_migration_scripts()
     total_scripts = len(scripts)
-    
+
     logger.info(f"Found {total_scripts} migration scripts")
-    
+
     if total_scripts == 0:
         logger.warning("No migration scripts found")
         slack.send_notification(
             "Migration Runner - No Scripts Found",
             f"No migration scripts found in {SCRIPTS_DIR}",
-            "warning"
+            "warning",
         )
         monitoring.is_alive = False
         return
-    
-    message_bus.publish_migration_event('batch_started', {
-        'total_scripts': total_scripts,
-        'dry_run': DRY_RUN,
-        'rollback_enabled': ENABLE_ROLLBACK
-    })
-    
+
+    message_bus.publish_migration_event(
+        "batch_started",
+        {
+            "total_scripts": total_scripts,
+            "dry_run": DRY_RUN,
+            "rollback_enabled": ENABLE_ROLLBACK,
+        },
+    )
+
     slack.send_notification(
         "Migration Runner - Batch Started",
         f"Starting migration of {total_scripts} scripts (dry_run={DRY_RUN})",
-        "info"
+        "info",
     )
-    
+
     migration_log = {
         "StartTime": datetime.now(timezone.utc).isoformat(),
         "TotalScripts": total_scripts,
         "DryRun": DRY_RUN,
         "RollbackEnabled": ENABLE_ROLLBACK,
-        "Scripts": []
+        "Scripts": [],
     }
-    
+
     successful = 0
     failed = 0
-    
+
     for script_path in scripts:
         if PROMETHEUS_AVAILABLE:
             active_migrations.inc()
-        
+
         script_name = os.path.basename(script_path)
         script_type = os.path.splitext(script_path)[1]
         migration_id = hashlib.sha256(script_path.encode()).hexdigest()[:16]
-        
+
         logger.info(f"Processing: {script_name}")
-        
+
         script_log = {
             "ScriptName": script_path,
             "MigrationID": migration_id,
             "Type": script_type,
-            "Timestamp": datetime.now(timezone.utc).isoformat()
+            "Timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         pre_checks = validator.pre_migration_checks(script_path)
         script_log["PreValidation"] = pre_checks
-        
+
         if not pre_checks["passed"]:
             logger.error(f"Pre-validation failed for {script_name}")
             script_log["Success"] = False
             script_log["Errors"] = "Pre-validation checks failed"
             if PROMETHEUS_AVAILABLE:
-                migration_counter.labels(status='validation_failed').inc()
-                migration_errors.labels(error_type='validation').inc()
+                migration_counter.labels(status="validation_failed").inc()
+                migration_errors.labels(error_type="validation").inc()
             failed += 1
             migration_log["Scripts"].append(script_log)
             if PROMETHEUS_AVAILABLE:
                 active_migrations.dec()
             continue
-        
+
         start_time = time.time()
-        
+
         try:
             if script_type == ".sql":
                 result = execute_sql_script(script_path, conn_parts, DRY_RUN)
             elif script_type == ".py":
                 result = execute_python_script(script_path, DRY_RUN)
             else:
-                result = {"Success": False, "Execution": f"Unsupported script type: {script_type}"}
-            
+                result = {
+                    "Success": False,
+                    "Execution": f"Unsupported script type: {script_type}",
+                }
+
             duration = time.time() - start_time
             if PROMETHEUS_AVAILABLE:
                 migration_duration.labels(script_type=script_type).observe(duration)
-            
+
             script_log.update(result)
-            
+
             if result.get("Success"):
                 post_checks = validator.post_migration_checks(script_path, result)
                 script_log["PostValidation"] = post_checks
-                
+
                 if post_checks["passed"]:
                     successful += 1
                     if PROMETHEUS_AVAILABLE:
-                        migration_counter.labels(status='success').inc()
-                    
-                    message_bus.publish_migration_event('migration_completed', {
-                        'migration_id': migration_id,
-                        'script_name': script_name,
-                        'duration': duration
-                    })
-                    
-                    message_bus.cache_migration_state(migration_id, {
-                        'status': 'completed',
-                        'timestamp': datetime.now(timezone.utc).isoformat(),
-                        'duration': duration
-                    })
+                        migration_counter.labels(status="success").inc()
+
+                    message_bus.publish_migration_event(
+                        "migration_completed",
+                        {
+                            "migration_id": migration_id,
+                            "script_name": script_name,
+                            "duration": duration,
+                        },
+                    )
+
+                    message_bus.cache_migration_state(
+                        migration_id,
+                        {
+                            "status": "completed",
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
+                            "duration": duration,
+                        },
+                    )
                     logger.info(f"✓ {script_name} completed successfully")
                 else:
                     logger.error(f"Post-validation failed for {script_name}")
                     failed += 1
                     if PROMETHEUS_AVAILABLE:
-                        migration_counter.labels(status='post_validation_failed').inc()
-                        migration_errors.labels(error_type='post_validation').inc()
+                        migration_counter.labels(status="post_validation_failed").inc()
+                        migration_errors.labels(error_type="post_validation").inc()
             else:
                 failed += 1
                 if PROMETHEUS_AVAILABLE:
-                    migration_counter.labels(status='failed').inc()
-                    migration_errors.labels(error_type='execution').inc()
-                
-                message_bus.publish_migration_event('migration_failed', {
-                    'migration_id': migration_id,
-                    'script_name': script_name,
-                    'error': result.get("Errors", "Unknown error")
-                })
-                logger.error(f"✗ {script_name} failed: {result.get('Errors', 'Unknown error')}")
-        
+                    migration_counter.labels(status="failed").inc()
+                    migration_errors.labels(error_type="execution").inc()
+
+                message_bus.publish_migration_event(
+                    "migration_failed",
+                    {
+                        "migration_id": migration_id,
+                        "script_name": script_name,
+                        "error": result.get("Errors", "Unknown error"),
+                    },
+                )
+                logger.error(
+                    f"✗ {script_name} failed: {result.get('Errors', 'Unknown error')}"
+                )
+
         except Exception as e:
             logger.error(f"Exception processing {script_name}: {e}")
             script_log["Success"] = False
             script_log["Errors"] = str(e)
             failed += 1
             if PROMETHEUS_AVAILABLE:
-                migration_counter.labels(status='exception').inc()
-                migration_errors.labels(error_type='exception').inc()
-        
+                migration_counter.labels(status="exception").inc()
+                migration_errors.labels(error_type="exception").inc()
+
         migration_log["Scripts"].append(script_log)
         if PROMETHEUS_AVAILABLE:
             active_migrations.dec()
             last_migration_timestamp.set(time.time())
-    
+
     migration_log["EndTime"] = datetime.now(timezone.utc).isoformat()
     migration_log["Successful"] = successful
     migration_log["Failed"] = failed
-    migration_log["SuccessRate"] = (successful / total_scripts * 100) if total_scripts > 0 else 0
-    
+    migration_log["SuccessRate"] = (
+        (successful / total_scripts * 100) if total_scripts > 0 else 0
+    )
+
     log_file = f"/tmp/migration_log_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-    with open(log_file, 'w') as f:
+    with open(log_file, "w") as f:
         json.dump(migration_log, f, indent=2)
-    
+
     logger.info(f"Migration log saved to {log_file}")
-    
+
     print()
     print("=" * 80)
     print(f"Migration Summary:")
@@ -701,26 +752,29 @@ def main():
     print(f"  Failed:             {failed}")
     print(f"  Success rate:       {migration_log['SuccessRate']:.1f}%")
     print("=" * 80)
-    
+
     status = "success" if failed == 0 else "warning" if successful > 0 else "error"
-    
-    message_bus.publish_migration_event('batch_completed', {
-        'total': total_scripts,
-        'successful': successful,
-        'failed': failed,
-        'success_rate': migration_log["SuccessRate"]
-    })
-    
+
+    message_bus.publish_migration_event(
+        "batch_completed",
+        {
+            "total": total_scripts,
+            "successful": successful,
+            "failed": failed,
+            "success_rate": migration_log["SuccessRate"],
+        },
+    )
+
     slack.send_notification(
         f"Migration Runner - Batch Completed",
         f"Completed {total_scripts} migrations:\n✅ Success: {successful}\n❌ Failed: {failed}\n📊 Success Rate: {migration_log['SuccessRate']:.1f}%",
-        status
+        status,
     )
-    
+
     message_bus.close()
-    
+
     logger.info("Migration runner completed")
-    
+
     if failed == 0:
         logger.info("All migrations successful, exiting with code 0")
         sys.exit(0)

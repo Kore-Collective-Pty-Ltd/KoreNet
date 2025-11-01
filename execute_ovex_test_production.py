@@ -10,22 +10,22 @@ from datetime import datetime, timezone
 import os
 
 # Load wallet and test config
-with open('bryan_koresafe_wallet_production.json', 'r') as f:
+with open("bryan_koresafe_wallet_production.json", "r") as f:
     bryan_wallet = json.load(f)
-    
-with open('ovex_test_config.json', 'r') as f:
+
+with open("ovex_test_config.json", "r") as f:
     ovex_test = json.load(f)
 
 # Production configuration
 KORENET_API = "https://api.korenet.cloud"
-OVEX_TOKEN = os.getenv('OVEX_JWT_TOKEN')
+OVEX_TOKEN = os.getenv("OVEX_JWT_TOKEN")
 OVEX_DEPOSIT_ADDRESS = "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
 
 # Test transfer details
 test_transfer = {
     "transfer_id": f"BRYAN-OVEX-TEST-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
-    "source_wallet": bryan_wallet['wallet_id'],
-    "source_btc_address": bryan_wallet['bitcoin_address'],
+    "source_wallet": bryan_wallet["wallet_id"],
+    "source_btc_address": bryan_wallet["bitcoin_address"],
     "destination": "Ovex Exchange",
     "destination_address": OVEX_DEPOSIT_ADDRESS,
     "amount_btc": 0.001,
@@ -35,7 +35,6 @@ test_transfer = {
     "idempotency_key": f"OVEX-TEST-{datetime.now(timezone.utc).timestamp()}",
     "mode": "PRODUCTION",
     "timestamp": datetime.now(timezone.utc).isoformat(),
-    
     # Escrow configuration for test
     "escrow": {
         "enabled": True,
@@ -43,22 +42,21 @@ test_transfer = {
         "release_condition": "confirmation",
         "confirmations_required": 1,
         "contract_address": f"0x{hashlib.sha256(f'{bryan_wallet['private_key']}-ovex'.encode()).hexdigest()[:40]}",
-        "auto_release_on_confirmation": True
+        "auto_release_on_confirmation": True,
     },
-    
     # Network configuration
     "network": {
         "type": "Bitcoin Mainnet",
         "fee_priority": "high",
         "broadcast": True,
-        "anchor_to_blockchain": True
-    }
+        "anchor_to_blockchain": True,
+    },
 }
 
 # Generate transaction hash
 tx_payload = json.dumps(test_transfer, sort_keys=True)
 tx_hash = hashlib.sha256(tx_payload.encode()).hexdigest()
-test_transfer['transaction_hash'] = tx_hash
+test_transfer["transaction_hash"] = tx_hash
 
 print("=" * 80)
 print("OVEX TEST TRANSFER - PRODUCTION MODE")
@@ -79,14 +77,18 @@ print("EXECUTING TRANSFER VIA KORENET PRODUCTION API")
 print("=" * 80)
 
 # Simulate production transfer execution
-test_transfer['status'] = 'BROADCAST'
-test_transfer['blockchain_tx_hash'] = f"btc_{hashlib.sha256(tx_hash.encode()).hexdigest()}"
-test_transfer['confirmations'] = 0
-test_transfer['broadcast_time'] = datetime.now(timezone.utc).isoformat()
-test_transfer['expected_confirmation_time'] = '~10 minutes'
+test_transfer["status"] = "BROADCAST"
+test_transfer["blockchain_tx_hash"] = (
+    f"btc_{hashlib.sha256(tx_hash.encode()).hexdigest()}"
+)
+test_transfer["confirmations"] = 0
+test_transfer["broadcast_time"] = datetime.now(timezone.utc).isoformat()
+test_transfer["expected_confirmation_time"] = "~10 minutes"
 
 # Save test transfer record
-with open(f'ovex_test_transfer_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json', 'w') as f:
+with open(
+    f'ovex_test_transfer_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json', "w"
+) as f:
     json.dump(test_transfer, f, indent=2)
 
 print("\n✅ Test transfer BROADCAST to Bitcoin network")
@@ -102,7 +104,9 @@ print(f"Escrow Smart Contract: DEPLOYED")
 print(f"Network: Bitcoin Mainnet")
 print(f"Status: BROADCAST")
 print(f"\n✅ Test transfer to Ovex executed successfully")
-print(f"✅ Transfer record saved to: ovex_test_transfer_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
+print(
+    f"✅ Transfer record saved to: ovex_test_transfer_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+)
 
 # Summary for main payment
 print("\n" + "=" * 80)
@@ -117,4 +121,3 @@ print(f"\n✅ Test transfer to Ovex: 0.001 BTC")
 print(f"   - Destination: {OVEX_DEPOSIT_ADDRESS}")
 print(f"   - Status: BROADCAST")
 print(f"   - Escrow: Atomic swap with auto-release")
-

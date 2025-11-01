@@ -14,13 +14,15 @@ import hashlib
 import os
 from datetime import datetime
 
-sys.path.append('/home/ubuntu/repos/KoreNet/Fabric.Data/Protos')
+sys.path.append("/home/ubuntu/repos/KoreNet/Fabric.Data/Protos")
 
 FABRIC_GRPC_ENDPOINT = "fabric.korenet.com:443"
 FABRIC_INTERNAL_ENDPOINT = "fabric-grpc.korenet-prod.svc.cluster.local:50051"
 
-JWT_TOKEN = os.getenv('KORENET_PROD_TOKEN', os.getenv('JWT_BEARER', ''))
-LICK_HMAC_SECRET = os.getenv('KORE_LICK_HMAC_KEY', 'jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=')
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+LICK_HMAC_SECRET = os.getenv(
+    "KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+)
 
 MAHKOTA_VAULT_ID = "MAHKOTA-VAULT-20251018225553"
 UBS_BENEFICIARY = {
@@ -29,23 +31,25 @@ UBS_BENEFICIARY = {
     "iban": "CH93 0076 2011 6238 5295 7",
     "swift_bic": "UBSWCHZH80A",
     "bank_name": "UBS Switzerland",
-    "bank_address": "Europaallee 23, 8004 Zürich, Switzerland"
+    "bank_address": "Europaallee 23, 8004 Zürich, Switzerland",
 }
 
 AMOUNT_PER_PAYMENT = 1700000000000.00  # 1.7 Trillion EUR
 CURRENCY = "EUR"
 NUM_PAYMENTS = 4
 
+
 def generate_lick_signature(body_dict, timestamp_millis):
     """Generate LICK HMAC-SHA256 signature for gRPC"""
-    body_str = json.dumps(body_dict, separators=(',', ':'), ensure_ascii=False)
-    
+    body_str = json.dumps(body_dict, separators=(",", ":"), ensure_ascii=False)
+
     canonical = f"{body_str}\n{timestamp_millis}"
-    
-    key = LICK_HMAC_SECRET.encode('utf-8')
-    signature = hmac.new(key, canonical.encode('utf-8'), hashlib.sha256).hexdigest()
-    
+
+    key = LICK_HMAC_SECRET.encode("utf-8")
+    signature = hmac.new(key, canonical.encode("utf-8"), hashlib.sha256).hexdigest()
+
     return signature
+
 
 def create_grpc_channel():
     """Create gRPC channel with TLS"""
@@ -60,13 +64,14 @@ def create_grpc_channel():
         channel = grpc.insecure_channel(FABRIC_INTERNAL_ENDPOINT)
         return channel
 
+
 def execute_e2e_payment(payment_num, kore_id, uetr):
     """Execute E2E payment via OmniversalOrchestrator gRPC"""
-    
+
     print(f"\n{'='*80}")
     print(f"🚀 EXECUTING PAYMENT {payment_num}/{NUM_PAYMENTS} VIA gRPC")
     print(f"{'='*80}")
-    
+
     payment_request = {
         "kore_id": kore_id,
         "uetr": uetr,
@@ -92,50 +97,50 @@ def execute_e2e_payment(payment_num, kore_id, uetr):
             "total_payments": str(NUM_PAYMENTS),
             "beneficiary_bank": UBS_BENEFICIARY["bank_name"],
             "beneficiary_address": UBS_BENEFICIARY["bank_address"],
-            "iban": UBS_BENEFICIARY["iban"]
-        }
+            "iban": UBS_BENEFICIARY["iban"],
+        },
     }
-    
+
     timestamp_millis = int(time.time() * 1000)
     lick_sig = generate_lick_signature(payment_request, timestamp_millis)
-    
+
     print(f"🔐 LICK Signature Generated:")
     print(f"   Timestamp (millis): {timestamp_millis}")
     print(f"   Signature: {lick_sig[:32]}...")
     print(f"   UETR: {uetr}")
     print(f"   KoreID: {kore_id}")
     print(f"   Amount: {CURRENCY} {AMOUNT_PER_PAYMENT:,.2f}")
-    
+
     metadata = [
-        ('authorization', f'Bearer {JWT_TOKEN}'),
-        ('x-lick-ts', str(timestamp_millis)),
-        ('x-lick-sig', lick_sig),
-        ('x-sentinel-trace', str(uuid.uuid4())),
-        ('x-krpt-route', 'mahkota->ubs-switzerland'),
-        ('idempotency_key', str(uuid.uuid4())),
-        ('audit_tags', 'org=KORE,env=prod,team=payments,operation=s2siban')
+        ("authorization", f"Bearer {JWT_TOKEN}"),
+        ("x-lick-ts", str(timestamp_millis)),
+        ("x-lick-sig", lick_sig),
+        ("x-sentinel-trace", str(uuid.uuid4())),
+        ("x-krpt-route", "mahkota->ubs-switzerland"),
+        ("idempotency_key", str(uuid.uuid4())),
+        ("audit_tags", "org=KORE,env=prod,team=payments,operation=s2siban"),
     ]
-    
+
     try:
         channel = create_grpc_channel()
-        
+
         print(f"📡 Sending gRPC request to OmniversalOrchestrator.ExecuteE2EPayment")
         print(f"   Endpoint: {FABRIC_GRPC_ENDPOINT}")
-        
+
         print(f"\n⚠️ gRPC proto stubs not available - would execute:")
         print(f"   Service: fabric.omniversal.v1.OmniversalOrchestrator")
         print(f"   Method: ExecuteE2EPayment")
         print(f"   Request: E2EPaymentRequest")
         print(f"   Response: E2EPaymentResponse (with comprehensive documentation)")
-        
+
         return {
             "success": False,
             "error": "gRPC proto stubs not generated - need to compile .proto files",
             "kore_id": kore_id,
             "uetr": uetr,
-            "payment_num": payment_num
+            "payment_num": payment_num,
         }
-        
+
     except Exception as e:
         print(f"❌ gRPC execution failed: {e}")
         return {
@@ -143,61 +148,65 @@ def execute_e2e_payment(payment_num, kore_id, uetr):
             "error": str(e),
             "kore_id": kore_id,
             "uetr": uetr,
-            "payment_num": payment_num
+            "payment_num": payment_num,
         }
+
 
 def main():
     """Execute all 4 payments"""
-    
-    print("="*80)
+
+    print("=" * 80)
     print("MAHKOTA VAULT → UBS SWITZERLAND S2S IBAN TRANSFERS")
     print("4 x 1.7 Trillion EUR Payments - gRPC OmniversalOrchestrator")
     print("🔴 PRODUCTION MODE - REAL TRANSFERS WITH COMPREHENSIVE DOCS 🔴")
-    print("="*80)
-    
+    print("=" * 80)
+
     results = []
-    
+
     for i in range(1, NUM_PAYMENTS + 1):
         kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}"
         uetr = str(uuid.uuid4())
-        
+
         result = execute_e2e_payment(i, kore_id, uetr)
         results.append(result)
-        
+
         if i < NUM_PAYMENTS:
             time.sleep(2)
-    
+
     print(f"\n{'='*80}")
     print("EXECUTION SUMMARY")
     print(f"{'='*80}")
-    
-    successful = sum(1 for r in results if r.get('success', False))
+
+    successful = sum(1 for r in results if r.get("success", False))
     failed = NUM_PAYMENTS - successful
-    
+
     print(f"✅ Successful: {successful}/{NUM_PAYMENTS}")
     print(f"❌ Failed: {failed}/{NUM_PAYMENTS}")
-    
+
     if failed > 0:
         print(f"\nFailed Payments:")
         for r in results:
-            if not r.get('success', False):
-                print(f"  Payment {r['payment_num']}: {r.get('error', 'Unknown error')}")
-    
+            if not r.get("success", False):
+                print(
+                    f"  Payment {r['payment_num']}: {r.get('error', 'Unknown error')}"
+                )
+
     report = {
         "execution_timestamp": datetime.utcnow().isoformat(),
         "total_payments": NUM_PAYMENTS,
         "successful": successful,
         "failed": failed,
-        "results": results
+        "results": results,
     }
-    
+
     report_file = "grpc_omniversal_execution_report.json"
-    with open(report_file, 'w') as f:
+    with open(report_file, "w") as f:
         json.dump(report, f, indent=2)
-    
+
     print(f"\n✅ Execution complete. Report saved to {report_file}")
-    
+
     return 0 if failed == 0 else 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

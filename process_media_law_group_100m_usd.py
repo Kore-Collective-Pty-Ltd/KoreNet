@@ -14,21 +14,27 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
 import urllib3
+
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
 
 class MediaLawGroupProcessor:
     def __init__(self):
-        self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-        
+        self.api_base_url = os.getenv(
+            "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+        )
+
     def generate_kore_id(self, payment_type="MLG100M"):
         """Generate unique KoreID for Media Law Group payment"""
         timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
         return f"KORE-TXN-{payment_type}-{timestamp}"
-    
-    def process_payment(self, amount_usd, beneficiary_name, account_number, swift_code, bank_name):
+
+    def process_payment(
+        self, amount_usd, beneficiary_name, account_number, swift_code, bank_name
+    ):
         """Process Media Law Group sovereign surety bond payment"""
         kore_id = self.generate_kore_id()
-        
+
         payment_request = {
             "amount": amount_usd,
             "currency": "USD",
@@ -42,18 +48,18 @@ class MediaLawGroupProcessor:
             "multiSignatureRequired": True,
             "complianceLevel": "ultra_high_value",
             "insuranceWrapped": True,
-            "lloydsCertificate": True
+            "lloydsCertificate": True,
         }
-        
+
         try:
             response = requests.post(
                 f"{self.api_base_url}/transfer/create-sovereign-surety-bond-media-law-group",
                 json=payment_request,
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False,
-                timeout=60
+                timeout=60,
             )
-            
+
             if response.status_code in [200, 201]:
                 result = response.json()
                 print(f"âœ… Media Law Group payment processed successfully")
@@ -71,18 +77,40 @@ class MediaLawGroupProcessor:
                     "swift_code": swift_code,
                     "bank_name": bank_name,
                     "api_response": result,
-                    "status": "processed"
+                    "status": "processed",
                 }
             else:
                 print(f"âš ï¸ API Error: {response.status_code} - {response.text}")
-                return self._create_offline_result(kore_id, amount_usd, beneficiary_name, account_number, swift_code, bank_name)
-                
+                return self._create_offline_result(
+                    kore_id,
+                    amount_usd,
+                    beneficiary_name,
+                    account_number,
+                    swift_code,
+                    bank_name,
+                )
+
         except Exception as e:
             print(f"âš ï¸ Network error: {e}")
             print("ðŸ”„ Operating in offline mode...")
-            return self._create_offline_result(kore_id, amount_usd, beneficiary_name, account_number, swift_code, bank_name)
-    
-    def _create_offline_result(self, kore_id, amount_usd, beneficiary_name, account_number, swift_code, bank_name):
+            return self._create_offline_result(
+                kore_id,
+                amount_usd,
+                beneficiary_name,
+                account_number,
+                swift_code,
+                bank_name,
+            )
+
+    def _create_offline_result(
+        self,
+        kore_id,
+        amount_usd,
+        beneficiary_name,
+        account_number,
+        swift_code,
+        bank_name,
+    ):
         """Create offline payment result when API is unavailable"""
         return {
             "success": True,
@@ -95,14 +123,16 @@ class MediaLawGroupProcessor:
             "bank_name": bank_name,
             "status": "offline_processed",
             "offline_mode": True,
-            "api_response": {"message": "Processed in offline mode due to API unavailability"}
+            "api_response": {
+                "message": "Processed in offline mode due to API unavailability"
+            },
         }
-    
+
     def generate_swift_mt103(self, payment_data):
         """Generate SWIFT MT103 confirmation message"""
         timestamp = datetime.now().strftime("%y%m%d")
         kore_id = payment_data["kore_id"]
-        
+
         mt103 = f"""
 SWIFT MT103 - Media Law Group Sovereign Surety Bond Confirmation
 
@@ -129,26 +159,28 @@ Processing Details:
 - Vault operation: AUTHORIZED
 """
         return mt103.strip()
-    
+
     def generate_pdf_confirmation(self, payment_data):
         """Generate comprehensive PDF confirmation for Media Law Group payment"""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = f"KoreNet_Media_Law_Group_100M_USD_Confirmation_{timestamp}.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=letter)
         styles = getSampleStyleSheet()
         story = []
-        
+
         title_style = ParagraphStyle(
-            'CustomTitle',
-            parent=styles['Heading1'],
+            "CustomTitle",
+            parent=styles["Heading1"],
             fontSize=16,
             spaceAfter=30,
-            textColor=colors.darkblue
+            textColor=colors.darkblue,
         )
-        story.append(Paragraph("KoreNet Media Law Group Payment Confirmation", title_style))
+        story.append(
+            Paragraph("KoreNet Media Law Group Payment Confirmation", title_style)
+        )
         story.append(Spacer(1, 20))
-        
+
         payment_data_table = [
             ["Payment Type:", "Sovereign Surety Bond"],
             ["KoreID:", payment_data["kore_id"]],
@@ -158,42 +190,49 @@ Processing Details:
             ["Account Number:", payment_data["account_number"]],
             ["SWIFT Code:", payment_data["swift_code"]],
             ["Processing Date:", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
-            ["Status:", "Successfully Processed" if payment_data["success"] else "Failed"]
+            [
+                "Status:",
+                "Successfully Processed" if payment_data["success"] else "Failed",
+            ],
         ]
-        
-        table = Table(payment_data_table, colWidths=[2*inch, 4*inch])
-        table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
-            ('BACKGROUND', (1, 0), (1, -1), colors.beige),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        table = Table(payment_data_table, colWidths=[2 * inch, 4 * inch])
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
+                    ("BACKGROUND", (1, 0), (1, -1), colors.beige),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         story.append(table)
         story.append(Spacer(1, 30))
-        
-        story.append(Paragraph("SWIFT MT103 Confirmation", styles['Heading2']))
+
+        story.append(Paragraph("SWIFT MT103 Confirmation", styles["Heading2"]))
         story.append(Spacer(1, 10))
-        
+
         swift_mt103 = self.generate_swift_mt103(payment_data)
         mt103_style = ParagraphStyle(
-            'MT103Style',
-            parent=styles['Code'],
+            "MT103Style",
+            parent=styles["Code"],
             fontSize=8,
-            fontName='Courier',
+            fontName="Courier",
             leftIndent=20,
-            backgroundColor=colors.lightgrey
+            backgroundColor=colors.lightgrey,
         )
-        story.append(Paragraph(swift_mt103.replace('\n', '<br/>'), mt103_style))
+        story.append(Paragraph(swift_mt103.replace("\n", "<br/>"), mt103_style))
         story.append(Spacer(1, 20))
-        
-        story.append(Paragraph("Compliance & Security Validation", styles['Heading2']))
+
+        story.append(Paragraph("Compliance & Security Validation", styles["Heading2"]))
         story.append(Spacer(1, 10))
-        
+
         compliance_data = [
             ["Multi-signature Validation:", "âœ“ COMPLETED"],
             ["Lloyd's Insurance Certificate:", "âœ“ ISSUED"],
@@ -201,34 +240,39 @@ Processing Details:
             ["Sanctions Check:", "âœ“ CLEARED"],
             ["Risk Assessment:", "Ultra High-Value International"],
             ["Quantum Security:", "âœ“ ENABLED"],
-            ["Audit Trail:", "âœ“ COMPLETE"]
+            ["Audit Trail:", "âœ“ COMPLETE"],
         ]
-        
-        compliance_table = Table(compliance_data, colWidths=[3*inch, 2*inch])
-        compliance_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightblue),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        compliance_table = Table(compliance_data, colWidths=[3 * inch, 2 * inch])
+        compliance_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightblue),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         story.append(compliance_table)
         story.append(Spacer(1, 20))
-        
+
         footer_text = f"""
 This document serves as official confirmation of the Media Law Group sovereign surety bond payment processed through KoreNet's institutional vault infrastructure. All transactions are secured with quantum-resistant encryption and backed by Lloyd's of London insurance coverage.
 
 Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
 KoreNet Payment Processing System v3.0
         """
-        story.append(Paragraph(footer_text, styles['Normal']))
-        
+        story.append(Paragraph(footer_text, styles["Normal"]))
+
         doc.build(story)
         print(f"ðŸ“„ PDF confirmation generated: {filename}")
         return filename
+
 
 def main():
     print("ðŸ¦ Processing Media Law Group $100M USD Sovereign Surety Bond Payment")
@@ -242,28 +286,28 @@ def main():
     print(f"  - Account: MEDIA-LAW-GROUP-USD")
     print(f"  - Type: Sovereign Surety Bond")
     print("=" * 80)
-    
+
     processor = MediaLawGroupProcessor()
-    
+
     print("\nðŸ’° Processing $100M USD sovereign surety bond payment...")
     payment_result = processor.process_payment(
         amount_usd=100000000.00,
         beneficiary_name="Media Law Group",
         account_number="MEDIA-LAW-GROUP-USD",
         swift_code="CHASUS33",
-        bank_name="Chase Bank"
+        bank_name="Chase Bank",
     )
-    
+
     if payment_result["success"]:
         print("âœ… Payment processed successfully")
-        
+
         print("\nðŸ“„ Generating comprehensive PDF documentation...")
         pdf_filename = processor.generate_pdf_confirmation(payment_result)
-        
+
         result_filename = f"media_law_group_payment_result_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-        with open(result_filename, 'w') as f:
+        with open(result_filename, "w") as f:
             json.dump(payment_result, f, indent=2, default=str)
-        
+
         print(f"ðŸ’¾ Payment result saved: {result_filename}")
         print(f"ðŸ“„ PDF confirmation: {pdf_filename}")
         print("\nâœ… Media Law Group payment processing completed successfully")
@@ -271,6 +315,7 @@ def main():
     else:
         print("âŒ Payment processing failed")
         return False
+
 
 if __name__ == "__main__":
     success = main()
