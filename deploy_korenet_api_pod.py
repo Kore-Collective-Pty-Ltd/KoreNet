@@ -21,13 +21,13 @@ def run_kubectl_command(command):
     """Execute kubectl command and return output"""
 
     # try:
-        result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=300)
+#         result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=300)
 
-        return result.stdout.strip(), result.stderr.strip(), result.returncode
+#         return result.stdout.strip(), result.stderr.strip(), result.returncode
 
     except subprocess.TimeoutExpired:
 
-        return "", "Command timed out", 1
+#         return "", "Command timed out", 1
 
 
 
@@ -37,19 +37,19 @@ def check_existing_pods():
 
     cmd = "kubectl get pods -n default | grep korenet-api"
 
-    stdout, status_code = run_kubectl_command(cmd)
+#     stdout, status_code = run_kubectl_command(cmd)
 
     
 
-    if code == 0 and stdout:
+#     if code == 0 and stdout:
 
-        print("📋 Existing korenet-api pods:")
+#         print("📋 Existing korenet-api pods:")
 
-        print(stdout)
+#         print(stdout)
 
-        return True
+#         return True
 
-    return False
+#     return False
 
 
 
@@ -61,7 +61,7 @@ def deploy_korenet_api():
 
     
 
-    deployment_yaml = """
+#     deployment_yaml = """
 
 apiVersion: apps/v1
 
@@ -75,9 +75,9 @@ metadata:
 
   labels:
 
-    app: korenet-api
+#     app: korenet-api
 
-    version: "4.5.2"
+#     version: "4.5.2"
 
 spec:
 
@@ -85,147 +85,147 @@ spec:
 
   selector:
 
-    matchLabels:
+#     matchLabels:
 
-      app: korenet-api
+#       app: korenet-api
 
   template:
 
-    metadata:
+#     metadata:
 
-      labels:
+#       labels:
 
-        app: korenet-api
+#         app: korenet-api
 
-        version: "4.5.2"
+#         version: "4.5.2"
 
-    spec:
+#     spec:
 
-      containers:
+#       containers:
 
-      - name: korenet-api
+#       - name: korenet-api
 
-        image: korenetsacr.azurecr.io/korenet/api:7.7.7
+#         image: korenetsacr.azurecr.io/korenet/api:7.7.7
 
-        ports:
+#         ports:
 
-        - containerPort: 8080
+#         - containerPort: 8080
 
-        env:
+#         env:
 
-        - name: ASPNETCORE_ENVIRONMENT
+#         - name: ASPNETCORE_ENVIRONMENT
 
-          value: "Production"
+#           value: "Production"
 
-        - name: ASPNETCORE_URLS
+#         - name: ASPNETCORE_URLS
 
-          value: "http://+:8080"
+#           value: "http://+:8080"
 
-        - name: JWT__SecretKey
+#         - name: JWT__SecretKey
 
-          value: "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+#           value: "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
 
-        - name: JWT__Issuer
+#         - name: JWT__Issuer
 
-          value: "korenet.cloud"
+#           value: "korenet.cloud"
 
-        - name: JWT__Audience
+#         - name: JWT__Audience
 
-          value: "api.korenet.cloud"
+#           value: "api.korenet.cloud"
 
-        resources:
+#         resources:
 
-          requests:
+#           requests:
 
-            memory: "512Mi"
+#             memory: "512Mi"
 
-            cpu: "250m"
+#             cpu: "250m"
 
-          limits:
+#           limits:
 
-            memory: "1Gi"
+#             memory: "1Gi"
 
-            cpu: "500m"
+#             cpu: "500m"
 
-        readinessProbe:
+#         readinessProbe:
 
-          httpGet:
+#           httpGet:
 
-            path: /health
+#             path: /health
 
-            port: 8080
+#             port: 8080
 
-          initialDelaySeconds: 30
+#           initialDelaySeconds: 30
 
-          periodSeconds: 10
+#           periodSeconds: 10
 
-        livenessProbe:
+#         livenessProbe:
 
-          httpGet:
+#           httpGet:
 
-            path: /health
+#             path: /health
 
-            port: 8080
+#             port: 8080
 
-          initialDelaySeconds: 60
+#           initialDelaySeconds: 60
 
-          periodSeconds: 30
+#           periodSeconds: 30
 
 """
 
     
 
-    with open('/tmp/korenet-api-deployment.yaml', 'w') as f:
+#     with open('/tmp/korenet-api-deployment.yaml', 'w') as f:
 
-        f.write(deployment_yaml)
-
-    
-
-    cmd = "kubectl apply -f /tmp/korenet-api-deployment.yaml"
-
-    stdout, stderr, code = run_kubectl_command(cmd)
+#         f.write(deployment_yaml)
 
     
 
-    if code == 0:
+#     cmd = "kubectl apply -f /tmp/korenet-api-deployment.yaml"
 
-        print("✅ Deployment created successfully")
+#     stdout, stderr, code = run_kubectl_command(cmd)
 
-        print("⏳ Waiting for pod to be ready...")
+    
 
-        
+#     if code == 0:
 
-        for i in range(12):
+#         print("✅ Deployment created successfully")
 
-            time.sleep(10)
+#         print("⏳ Waiting for pod to be ready...")
 
-            cmd = "kubectl get pods -n default | grep korenet-api-server-side | grep Running"
+#         
 
-            stdout, stderr, code = run_kubectl_command(cmd)
+#         for i in range(12):
 
-            
+#             time.sleep(10)
 
-            if code == 0 and stdout:
+#             cmd = "kubectl get pods -n default | grep korenet-api-server-side | grep Running"
 
-                print("✅ Pod is running!")
+#             stdout, stderr, code = run_kubectl_command(cmd)
 
-                return True
+#             
 
-            
+#             if code == 0 and stdout:
 
-            print(f"⏳ Still waiting... ({i+1}/12)")
+#                 print("✅ Pod is running!")
 
-        
+#                 return True
 
-        print("❌ Pod failed to start within timeout")
+#             
 
-        return False
+#             print(f"⏳ Still waiting... ({i+1}/12)")
 
-    else:
+#         
 
-        print(f"❌ Deployment failed: {stderr}")
+#         print("❌ Pod failed to start within timeout")
 
-        return False
+#         return False
+
+#     else:
+
+#         print(f"❌ Deployment failed: {stderr}")
+
+#         return False
 
 
 
@@ -233,39 +233,39 @@ def main():
 
     print("🔧 KoreNet API Pod Deployment")
 
-    print("=" * 50)
+#     print("=" * 50)
 
     
 
-    if check_existing_pods():
+#     if check_existing_pods():
 
-        print("✅ Found existing korenet-api pods")
+#         print("✅ Found existing korenet-api pods")
 
-        return True
-
-    
-
-    print("⚠️ No running korenet-api pods found")
+#         return True
 
     
 
-    if deploy_korenet_api():
+#     print("⚠️ No running korenet-api pods found")
 
-        print("✅ KoreNet API pod deployed successfully")
+    
 
-        return True
+#     if deploy_korenet_api():
 
-    else:
+#         print("✅ KoreNet API pod deployed successfully")
 
-        print("❌ Failed to deploy KoreNet API pod")
+#         return True
 
-        return False
+#     else:
+
+#         print("❌ Failed to deploy KoreNet API pod")
+
+#         return False
 
 
 
 if __name__ == "__main__":
 
-    success = main()
+#     success = main()
 
-    sys.exit(0 if success else 1)
+#     sys.exit(0 if success else 1)
 
