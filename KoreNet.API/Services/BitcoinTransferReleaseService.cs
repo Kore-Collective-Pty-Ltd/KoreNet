@@ -9,6 +9,7 @@ using KoreNet.API.Services;
 using Newtonsoft.Json;
 using System.Text;
 using System.Net.Http;
+using KoreChain.Validators.Services;
 
 namespace KoreNet.API.Services
 {
@@ -22,7 +23,7 @@ namespace KoreNet.API.Services
 
     public class BitcoinTransferReleaseService : IBitcoinTransferReleaseService
     {
-        private readonly IBitcoinValidatorService _bitcoinValidator;
+        private readonly KoreChain.Validators.Services.IBitcoinValidatorService _bitcoinValidator;
         private readonly IProductionBlockchainService _blockchainService;
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
@@ -31,7 +32,7 @@ namespace KoreNet.API.Services
         private readonly HttpClient _httpClient;
 
         public BitcoinTransferReleaseService(
-            IBitcoinValidatorService bitcoinValidator,
+            KoreChain.Validators.Services.IBitcoinValidatorService bitcoinValidator,
             IProductionBlockchainService blockchainService,
             IAuditTrail auditTrail,
             IEncryptionService encryption,
@@ -348,7 +349,7 @@ namespace KoreNet.API.Services
             var checklist = new
             {
                 TransferId = result.TransferId,
-                ComplianceChecks = new[]
+                ComplianceChecks = new object[]
                 {
                     new { Check = "AML_SCREENING", Status = "PASSED", Timestamp = DateTime.UtcNow },
                     new { Check = "KYC_VERIFICATION", Status = "PASSED", Timestamp = DateTime.UtcNow },
