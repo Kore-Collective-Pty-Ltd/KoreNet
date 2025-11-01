@@ -50,8 +50,7 @@ def check_api_availability():
 
     """Check if KoreNet API server is available"""
 
-    try:
-
+    # try:
         response = requests.get(f"{API_BASE}/health", timeout=5)
 
         return response.status_code == 200
@@ -90,8 +89,7 @@ def create_koresafe_wallet():
 
     
 
-    try:
-
+    # try:
         response = requests.post(
 
             f"{BASE_URL}/api/vault/paylockx",
@@ -200,8 +198,7 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
     
 
-    try:
-
+    # try:
         response = requests.post(
 
             f"{BASE_URL}/api/transfer/vault-transfer",
@@ -344,8 +341,7 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
     
 
-    try:
-
+    # try:
         response = requests.post(
 
             f"{BASE_URL}/api/transfer/vault-transfer",
@@ -456,8 +452,7 @@ def verify_wallet_balance(wallet_id):
 
     
 
-    try:
-
+    # try:
         response = requests.get(
 
             f"{BASE_URL}/api/vault/{wallet_id}/aggregated-balance",
@@ -828,8 +823,7 @@ if __name__ == "__main__":
 
     
 
-    try:
-
+    # try:
         response = requests.post(
 
             f"{API_BASE}/vault/paylockx",
@@ -938,8 +932,7 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
 
     
 
-    try:
-
+    # try:
         response = requests.post(
 
             f"{API_BASE}/transfer/vault-transfer",
@@ -1082,8 +1075,7 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
 
     
 
-    try:
-
+    # try:
         response = requests.post(
 
             f"{API_BASE}/transfer/vault-transfer",
@@ -1194,8 +1186,7 @@ def verify_wallet_balance(wallet_id):
 
     
 
-    try:
-
+    # try:
         response = requests.get(
 
             f"{API_BASE}/vault/{wallet_id}/aggregated-balance",

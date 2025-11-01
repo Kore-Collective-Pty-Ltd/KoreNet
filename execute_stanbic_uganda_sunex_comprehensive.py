@@ -17,7 +17,7 @@ from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 
-try:
+# try:
     from azure.identity import DefaultAzureCredential, ClientSecretCredential
     from azure.keyvault.secrets import SecretClient
     AZURE_AVAILABLE = True
@@ -57,13 +57,13 @@ except ImportError:
         """Fetch JWT and LICK HMAC key from Azure Key Vault"""
         logger.info("🔐 Setting up authentication credentials...")
         
-        try:
+        # try:
             if AZURE_AVAILABLE:
                 credential = None
                 azure_sp = os.getenv("Azure_Service_Principal")
                 
                 if azure_sp:
-                    try:
+                    # try:
                         sp_data = json.loads(azure_sp)
                         credential = ClientSecretCredential(
                             tenant_id=sp_data.get("tenantId") or sp_data.get("tenant_id"),
@@ -79,7 +79,7 @@ except ImportError:
                 
                 client = SecretClient(vault_url="https://koreconfigsa.vault.azure.net/", credential=credential)
                 
-                try:
+                # try:
                     jwt_secret = client.get_secret("JWT-API-KEY")
                     # self.jwt_token = jwt_secret.value
                     logger.info("✅ JWT token retrieved from Azure Key Vault")
@@ -87,7 +87,7 @@ except ImportError:
                     logger.warning(f"⚠️ Failed to fetch JWT from Key Vault: {jwt_error}")
                     # self.jwt_token = os.getenv("JWT_BEARER")
                 
-                try:
+                # try:
                     lick_secret = client.get_secret("KORE-LICK-HMAC-KEY")
                     # self.lick_key = lick_secret.value
                     logger.info("✅ LICK HMAC key retrieved from Azure Key Vault")
@@ -327,7 +327,7 @@ def main():
             futures.append(future)
         
         for future in as_completed(futures):
-            try:
+            # try:
                 future.result()
             except Exception as e:
                 logger.error(f"❌ Transfer failed: {e}")

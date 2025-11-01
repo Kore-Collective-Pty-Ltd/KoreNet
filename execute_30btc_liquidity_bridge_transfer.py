@@ -45,9 +45,7 @@ API_ENDPOINTS = [
     "http://4.156.27.147",
 
     "https://api.korenet.vip"
-
-]
-
+    # ]
 DESTINATION_ADDRESS = "bc1qch4fs6mf7gex3cu7p4yd57mgc923e86t9d20f7"
 
 TRANSFER_AMOUNT = 30.0
@@ -156,8 +154,7 @@ def bridge_address_to_liquidity_bridge():
 
     
 
-    try:
-
+    # try:
         response = requests.post(
 
             f"{WORKING_API_URL}/api/bridge/sync-address",
@@ -280,8 +277,7 @@ def execute_liquidity_bridge_bitcoin_transfer():
 
     
 
-    try:
-
+    # try:
         response = requests.post(
 
             f"{WORKING_API_URL}/api/Transfer/liquidity-bridge-crypto-transfer",
@@ -428,8 +424,7 @@ def check_api_health(api_url):
 
     """Check if the KoreNet API is available at the given URL"""
 
-    try:
-
+    # try:
         response = requests.get(f"{api_url}/health", timeout=5)
 
         if response.status_code == 200:
@@ -591,9 +586,7 @@ JWT_AUDIENCE = "api.korenet.cloud"
 API_ENDPOINTS = [
 
     os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api").rstrip("/api"),
-
-]
-
+    # ]
 DESTINATION_ADDRESS = "bc1q2s8yyhd0mqquu3kaszmpwzdxv7jz5k900zs5y3"
 
 TRANSFER_AMOUNT = 100.0
@@ -702,8 +695,7 @@ def bridge_address_to_liquidity_bridge():
 
     
 
-    try:
-
+    # try:
         response = requests.post(
 
             f"{WORKING_API_URL.rstrip('/')}/api/bridge/sync-address",
@@ -842,8 +834,7 @@ def execute_liquidity_bridge_bitcoin_transfer():
 
     
 
-    try:
-
+    # try:
         response = requests.post(
 
             f"{WORKING_API_URL.rstrip('/')}/api/transfer/crypto-transfer",
@@ -990,8 +981,7 @@ def check_api_health(api_url):
 
     """Check if the KoreNet API is available at the given URL"""
 
-    try:
-
+    # try:
         response = requests.get(f"{api_url.rstrip('/')}/health", timeout=5)
 
         if response.status_code == 200:

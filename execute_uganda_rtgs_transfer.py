@@ -172,8 +172,7 @@ def execute_uganda_rtgs_transfer():
 
     
 
-    try:
-
+    # try:
         response = requests.post(
 
             f"{API_BASE_URL}/api/transfer/vault-to-bank",
@@ -230,8 +229,7 @@ def execute_uganda_rtgs_transfer():
 
             print(f"âŒ Transfer failed with status {response.status_code}")
 
-            try:
-
+            # try:
                 error_data = response.json()
 
                 print(f"Error: {error_data.get('error', 'Unknown error')}")
@@ -266,8 +264,7 @@ def check_vault_balance():
 
     
 
-    try:
-
+    # try:
         response = requests.get(
 
             f"{API_BASE_URL}/api/vault/{KCSA_VAULT_ID}/balance",
@@ -648,8 +645,7 @@ def execute_uganda_rtgs_transfer():
 
     
 
-    try:
-
+    # try:
         response = requests.post(
 
             f"{API_BASE_URL}/api/transfer/vault-to-bank",
@@ -706,8 +702,7 @@ def execute_uganda_rtgs_transfer():
 
             print(f"âŒ Transfer failed with status {response.status_code}")
 
-            try:
-
+            # try:
                 error_data = response.json()
 
                 print(f"Error: {error_data.get('error', 'Unknown error')}")
@@ -742,8 +737,7 @@ def check_vault_balance():
 
     
 
-    try:
-
+    # try:
         response = requests.get(
 
             f"{API_BASE_URL}/api/vault/{KCSA_VAULT_ID}/balance",
