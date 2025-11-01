@@ -13,6 +13,7 @@ using Common.Fabric.Security;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using System;
 using System.Net;
+using KoreCardGateway.Module;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +27,8 @@ builder.Services.AddDbContext<FabricDbContext>(options =>
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddSingleton<LickSigner>();
+
+builder.Services.AddKoreCardGateway(builder.Configuration);
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
 {

@@ -12,7 +12,7 @@ public class VisaNetworkService : ICardNetworkService
 {
     private readonly HttpClient _httpClient;
     private readonly ILogger<VisaNetworkService> _logger;
-    private readonly CardNetworkOptions _options;
+    private readonly NetworkConfig _options;
 
     public string NetworkName => "Visa";
 
