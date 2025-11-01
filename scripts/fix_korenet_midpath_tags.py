@@ -73,9 +73,9 @@ def process_file(path: Path, apply: bool):
         text = data.decode('utf-8')
     except Exception:
         try:
-    text = data.decode('latin-1')
+            text = data.decode('latin-1')
         except Exception:
-    return False, "<decode-skip>"
+            return False, "<decode-skip>"
 
     new_text, changed = fix_text(text)
     if not changed:
@@ -208,9 +208,9 @@ def process_file(path: Path, apply: bool):
         text = data.decode('utf-8')
     except Exception:
         try:
-    text = data.decode('latin-1')
+            text = data.decode('latin-1')
         except Exception:
-    return False, "<decode-skip>"
+            return False, "<decode-skip>"
 
     new_text, changed = fix_text(text)
     if not changed:

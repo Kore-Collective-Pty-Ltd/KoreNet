@@ -270,14 +270,14 @@ class KoreNetRealTimeHub:
                 }
                 
                 await websocket.send(json.dumps(response))
-                message_id=str(uuid.uuid4()),
-                message_type=message_type,
-                timestamp=datetime.now(),
-                data=data.get('data', {}),
-                source=f"client_{websocket.client_id}",
-                target=data.get('target'),
-                priority=data.get('priority', 2)
-            )
+                # message_id=str(uuid.uuid4()),
+                # message_type=message_type,
+                # timestamp=datetime.now(),
+                # data=data.get('data', {}),
+                # source=f"client_{websocket.client_id}",
+                # target=data.get('target'),
+                # priority=data.get('priority', 2)
+            # )
             
             # Broadcast to subscribed clients
             await self.broadcast_message(message, exclude_client=websocket)
@@ -480,7 +480,7 @@ if self.host != "localhost":
     # TODO: Load cert/key files for production
 
     # self.server = await websockets.serve(
-        self.register_client,
+        # self.register_client,
         self.host,
         self.port,
         ping_interval=20,
