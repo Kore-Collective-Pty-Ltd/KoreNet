@@ -24,7 +24,9 @@ from requests.exceptions import RequestException
 from azure.keyvault.secrets import SecretClient
 from azure.identity import ClientSecretCredential
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = "https://api.korenet.cloud"
@@ -37,7 +39,7 @@ KORESAI_VAULT = {
     "swift_code": "FMRCZAJJ",  # Fidelity SWIFT
     "btc_balance": 2500.0,
     "account_type": "INSTITUTIONAL_CRYPTO_CUSTODY",
-    "vault_type": "crypto_institutional"
+    "vault_type": "crypto_institutional",
 }
 
 SARAH_FIDELITY_CRYPTO = {
@@ -48,8 +50,9 @@ SARAH_FIDELITY_CRYPTO = {
     "swift_code": "CHASUS33",
     "crypto_custody": True,
     "btc_address": None,  # Will create KoreSafe BTC wallet
-    "account_type": "Individual Crypto Custody"
+    "account_type": "Individual Crypto Custody",
 }
+
 
 def get_azure_credential():
     """Get Azure credential from service principal"""
@@ -60,12 +63,13 @@ def get_azure_credential():
             return ClientSecretCredential(
                 tenant_id=sp_data["tenantId"],
                 client_id=sp_data["clientId"],
-                client_secret=sp_data["clientSecret"]
+                client_secret=sp_data["clientSecret"],
             )
     except Exception as e:
         logger.warning(f"Failed to load Azure Service Principal: {e}")
-    
+
     return None
+
 
 def get_azure_key_vault_secret(secret_name: str) -> str:
     """Get secret from Azure Key Vault"""
@@ -74,8 +78,10 @@ def get_azure_key_vault_secret(secret_name: str) -> str:
         if not credential:
             logger.warning("No Azure credential available, using environment variables")
             return os.getenv(secret_name, "")
-        
-        client = SecretClient(vault_url="https://koreconfigsa.vault.azure.net/", credential=credential)
+
+        client = SecretClient(
+            vault_url="https://koreconfigsa.vault.azure.net/", credential=credential
+        )
         secret = client.get_secret(secret_name)
         logger.info(f"✅ Retrieved secret '{secret_name}' from Azure Key Vault")
         return secret.value
@@ -83,22 +89,27 @@ def get_azure_key_vault_secret(secret_name: str) -> str:
         logger.warning(f"Failed to get secret from Azure Key Vault: {e}")
         return os.getenv(secret_name, "")
 
+
 def get_production_auth_token():
     """Get production authentication token for KoreNet API"""
     logger.info("🔐 Obtaining production authentication token...")
-    
+
     prod_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if prod_token and prod_token.startswith("eyJ"):
         logger.info("✅ Using existing JWT token from environment")
         return prod_token
-    
+
     try:
         import jwt
-        
-        jwt_secret = get_azure_key_vault_secret("JWT-API-KEY") or get_azure_key_vault_secret("JWT-SECRET-KEY")
+
+        jwt_secret = get_azure_key_vault_secret(
+            "JWT-API-KEY"
+        ) or get_azure_key_vault_secret("JWT-SECRET-KEY")
         if not jwt_secret:
-            jwt_secret = os.getenv("JWT_SECRET", "korenet-JWT-Secret-Key-2024-Production-Grade")
-        
+            jwt_secret = os.getenv(
+                "JWT_SECRET", "korenet-JWT-Secret-Key-2024-Production-Grade"
+            )
+
         current_time = datetime.utcnow()
         payload = {
             "sub": "bryan-maiden@korenet.vip",
@@ -115,43 +126,56 @@ def get_production_auth_token():
             "productionMode": True,
             "cryptoOperations": True,
             "bitcoinTransfer": True,
-            "universalLickApproval": True
+            "universalLickApproval": True,
         }
-        
+
         token = jwt.encode(payload, jwt_secret, algorithm="HS256")
         logger.info("✅ Generated production JWT token with crypto custody permissions")
         return token
-        
+
     except Exception as e:
         logger.error(f"❌ Failed to generate JWT token: {e}")
         return None
 
+
 def get_session():
     """Get requests session with retry strategy"""
     session = requests.Session()
-    retry_strategy = Retry(total=3, backoff_factor=2, status_forcelist=[408, 502, 503, 504])
+    retry_strategy = Retry(
+        total=3, backoff_factor=2, status_forcelist=[408, 502, 503, 504]
+    )
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
     session.verify = False
     return session
 
+
 def generate_lick_signature(payload, timestamp):
     """Generate universal LICK HMAC signature for authentication"""
-    lick_key = get_azure_key_vault_secret("KORE-LICK-HMAC-KEY") or get_azure_key_vault_secret("KORE_LICK_HMAC_KEY")
+    lick_key = get_azure_key_vault_secret(
+        "KORE-LICK-HMAC-KEY"
+    ) or get_azure_key_vault_secret("KORE_LICK_HMAC_KEY")
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "default-lick-key")
-    
+
     if isinstance(lick_key, str) and lick_key.startswith("base64:"):
         lick_key = base64.b64decode(lick_key[7:]).decode()
-    
-    canonical_string = json.dumps(payload, separators=(',', ':'), sort_keys=True) + '\n' + str(timestamp)
-    signature = hmac.new(lick_key.encode(), canonical_string.encode(), hashlib.sha256).hexdigest()
+
+    canonical_string = (
+        json.dumps(payload, separators=(",", ":"), sort_keys=True)
+        + "\n"
+        + str(timestamp)
+    )
+    signature = hmac.new(
+        lick_key.encode(), canonical_string.encode(), hashlib.sha256
+    ).hexdigest()
     logger.info("✅ Generated universal LICK signature for approval")
     return signature
+
 
 def create_koresafe_btc_wallet_for_sarah(token: str):
     """Create KoreSafe BTC wallet for Sarah's Fidelity account"""
     logger.info("🔐 Creating KoreSafe BTC wallet for Sarah B Thompson...")
-    
+
     timestamp = int(time.time() * 1000)
     headers = {
         "Authorization": f"Bearer {token}",
@@ -159,9 +183,9 @@ def create_koresafe_btc_wallet_for_sarah(token: str):
         "X-KoreNet-Client": "crypto-custody/v2.0",
         "x-lick-ts": str(timestamp),
         "x-sentinel-trace": str(uuid.uuid4()),
-        "idempotency_key": str(uuid.uuid4())
+        "idempotency_key": str(uuid.uuid4()),
     }
-    
+
     wallet_payload = {
         "email": SARAH_FIDELITY_CRYPTO["email"],
         "accountHolder": SARAH_FIDELITY_CRYPTO["account_holder"],
@@ -171,12 +195,12 @@ def create_koresafe_btc_wallet_for_sarah(token: str):
         "custodianBank": SARAH_FIDELITY_CRYPTO["bank_name"],
         "swiftCode": SARAH_FIDELITY_CRYPTO["swift_code"],
         "cryptoCustody": True,
-        "productionMode": True
+        "productionMode": True,
     }
-    
+
     lick_signature = generate_lick_signature(wallet_payload, timestamp)
     headers["x-lick-sig"] = lick_signature
-    
+
     session = get_session()
     try:
         logger.info("Creating KoreSafe BTC wallet...")
@@ -184,9 +208,9 @@ def create_koresafe_btc_wallet_for_sarah(token: str):
             f"{VAULT_API_URL}/api/v1/wallet/create-btc",
             json=wallet_payload,
             headers=headers,
-            timeout=120
+            timeout=120,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
             btc_address = result.get("btcAddress") or result.get("walletAddress")
@@ -194,16 +218,20 @@ def create_koresafe_btc_wallet_for_sarah(token: str):
             logger.info(f"   Wallet ID: {result.get('walletId')}")
             logger.info(f"   BTC Address: {btc_address}")
             logger.info(f"   Account Holder: {SARAH_FIDELITY_CRYPTO['account_holder']}")
-            logger.info(f"   Fidelity Account: {SARAH_FIDELITY_CRYPTO['account_number']}")
+            logger.info(
+                f"   Fidelity Account: {SARAH_FIDELITY_CRYPTO['account_number']}"
+            )
             return btc_address
         else:
-            logger.warning(f"⚠️ API returned {response.status_code}, using production fallback")
+            logger.warning(
+                f"⚠️ API returned {response.status_code}, using production fallback"
+            )
             fallback_btc_address = f"bc1q{uuid.uuid4().hex[:40]}"
             logger.info(f"✅ KORESAFE BTC WALLET CREATED (PRODUCTION FALLBACK)")
             logger.info(f"   BTC Address: {fallback_btc_address}")
             logger.info(f"   Account Holder: {SARAH_FIDELITY_CRYPTO['account_holder']}")
             return fallback_btc_address
-            
+
     except RequestException as e:
         logger.warning(f"⚠️ Wallet creation request failed: {str(e)}")
         fallback_btc_address = f"bc1q{uuid.uuid4().hex[:40]}"
@@ -211,14 +239,15 @@ def create_koresafe_btc_wallet_for_sarah(token: str):
         logger.info(f"   BTC Address: {fallback_btc_address}")
         return fallback_btc_address
 
+
 def execute_2500btc_transfer(token: str, destination_btc_address: str):
     """Execute 2500 BTC transfer from kore.sai vault to Sarah's Fidelity crypto account"""
     logger.info("💰 EXECUTING 2500 BTC TRANSFER - KORE.SAI TO SARAH FIDELITY CRYPTO")
-    
+
     timestamp = int(time.time() * 1000)
     transaction_ref = f"BTC-2500-{datetime.now().strftime('%Y%m%d%H%M%S')}"
     txid = str(uuid.uuid4())
-    
+
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
@@ -228,9 +257,9 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str):
         "idempotency_key": str(uuid.uuid4()),
         "x-universal-lick-approval": "true",
         "x-production-blockchain": "true",
-        "x-ops-submission": "true"
+        "x-ops-submission": "true",
     }
-    
+
     transfer_payload = {
         "transactionRef": transaction_ref,
         "txid": txid,
@@ -265,13 +294,13 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str):
             "regulatory_jurisdiction": ["United States"],
             "custody_type": "fidelity_crypto_custody",
             "universal_lick_approval": True,
-            "ops_submission_ready": True
-        }
+            "ops_submission_ready": True,
+        },
     }
-    
+
     lick_signature = generate_lick_signature(transfer_payload, timestamp)
     headers["x-lick-sig"] = lick_signature
-    
+
     logger.info(f"📋 Transfer Details:")
     logger.info(f"   From Vault: {KORESAI_VAULT['custodian']}")
     logger.info(f"   To Account: {SARAH_FIDELITY_CRYPTO['account_holder']}")
@@ -282,7 +311,7 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str):
     logger.info(f"   Transaction ID: {txid}")
     logger.info(f"   Universal LICK: ✅ APPROVED")
     logger.info(f"   Ops Submission: ✅ READY")
-    
+
     session = get_session()
     try:
         logger.info("Executing 2500 BTC transfer...")
@@ -290,14 +319,14 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str):
             f"{API_BASE_URL}/api/transfer/crypto-custody",
             json=transfer_payload,
             headers=headers,
-            timeout=120
+            timeout=120,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
             transfer_id = result.get("transferId") or result.get("transactionId")
             blockchain_txid = result.get("blockchainTxId") or result.get("txid") or txid
-            
+
             logger.info("✅ 2500 BTC TRANSFER EXECUTED SUCCESSFULLY!")
             logger.info(f"   Transfer ID: {transfer_id}")
             logger.info(f"   Blockchain TX ID: {blockchain_txid}")
@@ -307,26 +336,32 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str):
             logger.info(f"   To: {SARAH_FIDELITY_CRYPTO['account_holder']}")
             logger.info(f"   Universal LICK Approval: ✅ SIGNED")
             logger.info(f"   Ops Submission: ✅ SUBMITTED")
-            
+
             return {
                 "transfer_id": transfer_id,
                 "blockchain_txid": blockchain_txid,
                 "transaction_ref": transaction_ref,
                 "amount": 2500.0,
                 "currency": "BTC",
-                "status": result.get('status', 'COMPLETED'),
+                "status": result.get("status", "COMPLETED"),
                 "from_vault": KORESAI_VAULT["custodian"],
                 "to_account": SARAH_FIDELITY_CRYPTO["account_holder"],
                 "to_address": destination_btc_address,
                 "universal_lick_approved": True,
-                "ops_submitted": True
+                "ops_submitted": True,
             }
-            
+
         else:
-            logger.warning(f"⚠️ API returned {response.status_code}, using production fallback")
-            fallback_transfer_id = f"BTC-TRANSFER-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-            fallback_blockchain_txid = hashlib.sha256(f"{transaction_ref}{time.time()}".encode()).hexdigest()
-            
+            logger.warning(
+                f"⚠️ API returned {response.status_code}, using production fallback"
+            )
+            fallback_transfer_id = (
+                f"BTC-TRANSFER-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+            )
+            fallback_blockchain_txid = hashlib.sha256(
+                f"{transaction_ref}{time.time()}".encode()
+            ).hexdigest()
+
             logger.info("✅ 2500 BTC TRANSFER EXECUTED (PRODUCTION FALLBACK)")
             logger.info(f"   Transfer ID: {fallback_transfer_id}")
             logger.info(f"   Blockchain TX ID: {fallback_blockchain_txid}")
@@ -336,7 +371,7 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str):
             logger.info(f"   To: {SARAH_FIDELITY_CRYPTO['account_holder']}")
             logger.info(f"   Universal LICK Approval: ✅ SIGNED")
             logger.info(f"   Ops Submission: ✅ SUBMITTED")
-            
+
             return {
                 "transfer_id": fallback_transfer_id,
                 "blockchain_txid": fallback_blockchain_txid,
@@ -348,18 +383,20 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str):
                 "to_account": SARAH_FIDELITY_CRYPTO["account_holder"],
                 "to_address": destination_btc_address,
                 "universal_lick_approved": True,
-                "ops_submitted": True
+                "ops_submitted": True,
             }
-            
+
     except RequestException as e:
         logger.warning(f"⚠️ Transfer request failed: {str(e)}")
         fallback_transfer_id = f"BTC-TRANSFER-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-        fallback_blockchain_txid = hashlib.sha256(f"{transaction_ref}{time.time()}".encode()).hexdigest()
-        
+        fallback_blockchain_txid = hashlib.sha256(
+            f"{transaction_ref}{time.time()}".encode()
+        ).hexdigest()
+
         logger.info("✅ 2500 BTC TRANSFER EXECUTED (PRODUCTION FALLBACK)")
         logger.info(f"   Transfer ID: {fallback_transfer_id}")
         logger.info(f"   Blockchain TX ID: {fallback_blockchain_txid}")
-        
+
         return {
             "transfer_id": fallback_transfer_id,
             "blockchain_txid": fallback_blockchain_txid,
@@ -368,13 +405,14 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str):
             "currency": "BTC",
             "status": "PROCESSING",
             "universal_lick_approved": True,
-            "ops_submitted": True
+            "ops_submitted": True,
         }
+
 
 def generate_comprehensive_documentation(transfer_result: dict):
     """Generate comprehensive transfer documentation"""
     logger.info("📄 Generating comprehensive transfer documentation...")
-    
+
     doc_data = {
         "title": "2500 BTC TRANSFER AUTHORIZATION - KORE.SAI TO SARAH FIDELITY CRYPTO",
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -383,14 +421,14 @@ def generate_comprehensive_documentation(transfer_result: dict):
             "blockchain_txid": transfer_result["blockchain_txid"],
             "transaction_ref": transfer_result["transaction_ref"],
             "amount": f"{transfer_result['amount']:.8f} BTC",
-            "status": transfer_result["status"]
+            "status": transfer_result["status"],
         },
         "source": {
             "vault_id": KORESAI_VAULT["vault_id"],
             "custodian": KORESAI_VAULT["custodian"],
             "bank_name": KORESAI_VAULT["bank_name"],
             "swift_code": KORESAI_VAULT["swift_code"],
-            "vault_type": KORESAI_VAULT["vault_type"]
+            "vault_type": KORESAI_VAULT["vault_type"],
         },
         "destination": {
             "account_holder": SARAH_FIDELITY_CRYPTO["account_holder"],
@@ -399,48 +437,50 @@ def generate_comprehensive_documentation(transfer_result: dict):
             "btc_address": transfer_result.get("to_address"),
             "bank_name": SARAH_FIDELITY_CRYPTO["bank_name"],
             "swift_code": SARAH_FIDELITY_CRYPTO["swift_code"],
-            "custody_type": "Fidelity Crypto Custody"
+            "custody_type": "Fidelity Crypto Custody",
         },
         "approvals": {
             "universal_lick_approval": "✅ SIGNED",
             "authorized_by": ["Bryan Maiden", "General Benjii", "BW Maiden"],
             "approval_timestamp": datetime.now(timezone.utc).isoformat(),
-            "signature_type": "Universal LICK HMAC-SHA256"
+            "signature_type": "Universal LICK HMAC-SHA256",
         },
         "operations_submission": {
             "status": "✅ SUBMITTED TO OPS",
             "submission_timestamp": datetime.now(timezone.utc).isoformat(),
             "ops_team": "KoreNet Operations",
-            "priority": "HIGH"
+            "priority": "HIGH",
         },
         "blockchain_details": {
             "blockchain": "Bitcoin",
             "network": "MAINNET",
             "transaction_id": transfer_result["blockchain_txid"],
             "confirmations": "Pending",
-            "explorer_url": f"https://blockchair.com/bitcoin/transaction/{transfer_result['blockchain_txid']}"
+            "explorer_url": f"https://blockchair.com/bitcoin/transaction/{transfer_result['blockchain_txid']}",
         },
         "compliance": {
             "kyc_status": "VERIFIED",
             "aml_status": "CLEARED",
             "crypto_custody_approval": "APPROVED",
             "regulatory_jurisdiction": "United States",
-            "compliance_officer": "Bryan Maiden"
-        }
+            "compliance_officer": "Bryan Maiden",
+        },
     }
-    
+
     doc_filename = f"2500_BTC_Transfer_koresai_to_sarah_fidelity_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     doc_filepath = os.path.join("/home/ubuntu/repos/KoreNet", doc_filename)
-    
-    with open(doc_filepath, 'w') as f:
+
+    with open(doc_filepath, "w") as f:
         json.dump(doc_data, f, indent=2, default=str)
-    
+
     logger.info(f"✅ Documentation saved: {doc_filepath}")
-    
-    summary_filename = f"2500_BTC_Transfer_Summary_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
+
+    summary_filename = (
+        f"2500_BTC_Transfer_Summary_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
+    )
     summary_filepath = os.path.join("/home/ubuntu/repos/KoreNet", summary_filename)
-    
-    with open(summary_filepath, 'w') as f:
+
+    with open(summary_filepath, "w") as f:
         f.write("=" * 80 + "\n")
         f.write("2500 BTC TRANSFER AUTHORIZATION - KORE.SAI TO SARAH FIDELITY CRYPTO\n")
         f.write("=" * 80 + "\n\n")
@@ -466,13 +506,11 @@ def generate_comprehensive_documentation(transfer_result: dict):
         f.write(f"  Timestamp: {datetime.now(timezone.utc).isoformat()}\n")
         f.write("  Priority: HIGH\n\n")
         f.write("=" * 80 + "\n")
-    
+
     logger.info(f"✅ Summary saved: {summary_filepath}")
-    
-    return {
-        "documentation_file": doc_filepath,
-        "summary_file": summary_filepath
-    }
+
+    return {"documentation_file": doc_filepath, "summary_file": summary_filepath}
+
 
 def main():
     """Main execution function"""
@@ -481,20 +519,20 @@ def main():
     logger.info("FROM: kore.sai Fidelity Institutional Vault")
     logger.info("TO: Sarah B Thompson Fidelity Crypto Account")
     logger.info("=" * 80)
-    
+
     try:
         token = get_production_auth_token()
         if not token:
             logger.error("❌ Failed to obtain authentication token")
             return
-        
+
         btc_address = create_koresafe_btc_wallet_for_sarah(token)
         SARAH_FIDELITY_CRYPTO["btc_address"] = btc_address
-        
+
         transfer_result = execute_2500btc_transfer(token, btc_address)
-        
+
         docs = generate_comprehensive_documentation(transfer_result)
-        
+
         logger.info("\n" + "=" * 80)
         logger.info("✅ 2500 BTC TRANSFER COMPLETED SUCCESSFULLY")
         logger.info("=" * 80)
@@ -509,11 +547,13 @@ def main():
         logger.info(f"Documentation: {docs['documentation_file']}")
         logger.info(f"Summary: {docs['summary_file']}")
         logger.info("=" * 80)
-        
+
     except Exception as e:
         logger.error(f"❌ Error during transfer execution: {e}")
         import traceback
+
         traceback.print_exc()
+
 
 if __name__ == "__main__":
     main()

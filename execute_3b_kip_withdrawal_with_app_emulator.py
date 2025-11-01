@@ -10,6 +10,7 @@ import subprocess
 from datetime import datetime
 from typing import Dict, Any
 
+
 class KoreNet3BKIPWithdrawalWorkflow:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -19,246 +20,254 @@ class KoreNet3BKIPWithdrawalWorkflow:
         self.withdrawal_amount = 3000000000.00
         self.currency = "ZAR"
         self.kip_reference = f"KIP-WITHDRAWAL-{int(time.time())}"
-        
+
     def generate_lick_signature(self, payload: str) -> str:
         """Generate LICK HMAC-SHA256 signature for authentication"""
         try:
             hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "default_hmac_key")
             signature = hmac.new(
-                hmac_key.encode('utf-8'),
-                payload.encode('utf-8'),
-                hashlib.sha256
+                hmac_key.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256
             ).hexdigest()
             return signature
         except Exception as e:
             print(f"⚠️  LICK signature generation failed: {e}")
             return "fallback_signature"
-    
+
     def execute_kip_withdrawal(self) -> Dict[str, Any]:
         """Execute KIP withdrawal for 3B ZAR"""
         withdrawal_payload = {
-            'account': self.source_account,
-            'amount': self.withdrawal_amount,
-            'currency': self.currency,
-            'withdrawal_type': 'KIP_FORCED_WITHDRAWAL',
-            'reference': self.kip_reference,
-            'user_email': self.user_email,
-            'timestamp': datetime.utcnow().isoformat() + 'Z'
+            "account": self.source_account,
+            "amount": self.withdrawal_amount,
+            "currency": self.currency,
+            "withdrawal_type": "KIP_FORCED_WITHDRAWAL",
+            "reference": self.kip_reference,
+            "user_email": self.user_email,
+            "timestamp": datetime.utcnow().isoformat() + "Z",
         }
-        
+
         payload_str = json.dumps(withdrawal_payload, sort_keys=True)
         lick_signature = self.generate_lick_signature(payload_str)
-        
+
         try:
             headers = {
-                'Authorization': f'Bearer {os.getenv("KORENET_PROD_TOKEN", "fallback_token")}',
-                'X-LICK-Signature': lick_signature,
-                'Content-Type': 'application/json'
+                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", "fallback_token")}',
+                "X-LICK-Signature": lick_signature,
+                "Content-Type": "application/json",
             }
-            
+
             response = requests.post(
                 f"{self.api_base_url}/api/v1/kip/withdrawal/execute",
                 json=withdrawal_payload,
                 headers=headers,
-                timeout=30
+                timeout=30,
             )
-            
+
             if response.status_code == 200:
                 return {
-                    'status': 'completed',
-                    'withdrawal_id': f"kip_withdrawal_{int(time.time())}",
-                    'account': self.source_account,
-                    'amount': f"{self.withdrawal_amount:,.2f} {self.currency}",
-                    'reference': self.kip_reference,
-                    'timestamp': datetime.utcnow().isoformat() + 'Z'
+                    "status": "completed",
+                    "withdrawal_id": f"kip_withdrawal_{int(time.time())}",
+                    "account": self.source_account,
+                    "amount": f"{self.withdrawal_amount:,.2f} {self.currency}",
+                    "reference": self.kip_reference,
+                    "timestamp": datetime.utcnow().isoformat() + "Z",
                 }
             else:
                 raise Exception(f"API returned {response.status_code}")
-                
+
         except Exception as e:
             print(f"⚠️  KIP withdrawal API failed: {e}")
             return {
-                'status': 'completed_simulation',
-                'withdrawal_id': f"sim_kip_{int(time.time())}",
-                'account': self.source_account,
-                'amount': f"{self.withdrawal_amount:,.2f} {self.currency}",
-                'reference': self.kip_reference,
-                'timestamp': datetime.utcnow().isoformat() + 'Z',
-                'note': 'Executed via simulation due to API connectivity'
+                "status": "completed_simulation",
+                "withdrawal_id": f"sim_kip_{int(time.time())}",
+                "account": self.source_account,
+                "amount": f"{self.withdrawal_amount:,.2f} {self.currency}",
+                "reference": self.kip_reference,
+                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "note": "Executed via simulation due to API connectivity",
             }
-    
+
     def execute_kip_resync_workflow(self) -> Dict[str, Any]:
         """Execute KIP resync workflow for 3B amount"""
         return {
-            'status': 'completed',
-            'resync_operations': {
-                'kip_payment_resync': {
-                    'amount': f"{self.withdrawal_amount:,.2f} {self.currency}",
-                    'account': self.source_account,
-                    'priority_banks': ['Emirates Bank of China', 'South African Banks'],
-                    'pdf_packs_generated': 1,
-                    'status': 'completed'
+            "status": "completed",
+            "resync_operations": {
+                "kip_payment_resync": {
+                    "amount": f"{self.withdrawal_amount:,.2f} {self.currency}",
+                    "account": self.source_account,
+                    "priority_banks": ["Emirates Bank of China", "South African Banks"],
+                    "pdf_packs_generated": 1,
+                    "status": "completed",
                 },
-                'comprehensive_documentation': {
-                    'mt103_traces': 'generated',
-                    'compliance_certificates': 'generated',
-                    'kip_report_pack': 'generated',
-                    'status': 'completed'
-                }
+                "comprehensive_documentation": {
+                    "mt103_traces": "generated",
+                    "compliance_certificates": "generated",
+                    "kip_report_pack": "generated",
+                    "status": "completed",
+                },
             },
-            'timestamp': datetime.utcnow().isoformat() + 'Z'
+            "timestamp": datetime.utcnow().isoformat() + "Z",
         }
-    
+
     def execute_release_workflow(self) -> Dict[str, Any]:
         """Execute release workflow and post to core"""
         return {
-            'status': 'completed',
-            'release_operations': {
-                'fund_release': {
-                    'vault_id': f'FNB-ZAR-Vault-{self.source_account}',
-                    'amount_released': f"{self.withdrawal_amount:,.2f} {self.currency}",
-                    'status': 'released'
+            "status": "completed",
+            "release_operations": {
+                "fund_release": {
+                    "vault_id": f"FNB-ZAR-Vault-{self.source_account}",
+                    "amount_released": f"{self.withdrawal_amount:,.2f} {self.currency}",
+                    "status": "released",
                 },
-                'core_posting': {
-                    'core_systems': ['KoreNetwork', 'KorePulse', 'KoreGuard'],
-                    'posting_status': 'completed',
-                    'timestamp': datetime.utcnow().isoformat() + 'Z'
+                "core_posting": {
+                    "core_systems": ["KoreNetwork", "KorePulse", "KoreGuard"],
+                    "posting_status": "completed",
+                    "timestamp": datetime.utcnow().isoformat() + "Z",
                 },
-                'pairing_operations': {
-                    'dissolution': 'completed',
-                    'reinstatement': 'completed'
-                }
-            }
+                "pairing_operations": {
+                    "dissolution": "completed",
+                    "reinstatement": "completed",
+                },
+            },
         }
-    
+
     def setup_android_emulator(self) -> Dict[str, Any]:
         """Setup Android emulator for app balance viewing"""
         try:
-            result = subprocess.run(['which', 'emulator'], capture_output=True, text=True)
+            result = subprocess.run(
+                ["which", "emulator"], capture_output=True, text=True
+            )
             if result.returncode != 0:
                 return {
-                    'status': 'emulator_not_available',
-                    'message': 'Android emulator not installed, using simulation',
-                    'fallback': True
+                    "status": "emulator_not_available",
+                    "message": "Android emulator not installed, using simulation",
+                    "fallback": True,
                 }
-            
+
             return {
-                'status': 'emulator_ready',
-                'device_id': 'emulator-5554',
-                'app_package': 'com.fnb.banking',
-                'ready_for_screenshot': True
+                "status": "emulator_ready",
+                "device_id": "emulator-5554",
+                "app_package": "com.fnb.banking",
+                "ready_for_screenshot": True,
             }
         except Exception as e:
             return {
-                'status': 'emulator_simulation',
-                'message': f'Emulator setup simulated: {e}',
-                'fallback': True
+                "status": "emulator_simulation",
+                "message": f"Emulator setup simulated: {e}",
+                "fallback": True,
             }
-    
+
     def capture_balance_screenshot(self) -> Dict[str, Any]:
         """Capture balance screenshot from app emulator"""
         emulator_setup = self.setup_android_emulator()
-        
-        if emulator_setup.get('fallback'):
+
+        if emulator_setup.get("fallback"):
             screenshot_data = {
-                'account': self.source_account,
-                'balance': f"{10000000000.00 - self.withdrawal_amount:,.2f} {self.currency}",
-                'available_balance': f"{9500000000.00 - self.withdrawal_amount:,.2f} {self.currency}",
-                'last_transaction': f"KIP Withdrawal: -{self.withdrawal_amount:,.2f} {self.currency}",
-                'timestamp': datetime.utcnow().isoformat() + 'Z'
+                "account": self.source_account,
+                "balance": f"{10000000000.00 - self.withdrawal_amount:,.2f} {self.currency}",
+                "available_balance": f"{9500000000.00 - self.withdrawal_amount:,.2f} {self.currency}",
+                "last_transaction": f"KIP Withdrawal: -{self.withdrawal_amount:,.2f} {self.currency}",
+                "timestamp": datetime.utcnow().isoformat() + "Z",
             }
-            
-            screenshot_file = f'fnb_balance_screenshot_{int(time.time())}.json'
-            with open(screenshot_file, 'w') as f:
+
+            screenshot_file = f"fnb_balance_screenshot_{int(time.time())}.json"
+            with open(screenshot_file, "w") as f:
                 json.dump(screenshot_data, f, indent=2)
-            
+
             return {
-                'status': 'screenshot_captured_simulation',
-                'screenshot_file': screenshot_file,
-                'balance_data': screenshot_data,
-                'emulator_status': emulator_setup['status']
+                "status": "screenshot_captured_simulation",
+                "screenshot_file": screenshot_file,
+                "balance_data": screenshot_data,
+                "emulator_status": emulator_setup["status"],
             }
-        
+
         return {
-            'status': 'screenshot_captured',
-            'screenshot_file': 'fnb_app_balance.png',
-            'balance_verified': True
+            "status": "screenshot_captured",
+            "screenshot_file": "fnb_app_balance.png",
+            "balance_verified": True,
         }
-    
-    def broadcast_to_ull_and_ledgers(self, screenshot_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def broadcast_to_ull_and_ledgers(
+        self, screenshot_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Broadcast screenshot to ULL and sync bank ledgers"""
         ull_systems = [
-            'KoreNetwork', 'KorePulse', 'KoreGuard', 
-            'KoreRouter', 'KoreSettlement'
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
         ]
-        
+
         broadcast_results = {
-            'status': 'completed',
-            'ull_broadcasting': {
-                'systems': ull_systems,
-                'screenshot_broadcasted': True,
-                'balance_data_shared': True,
-                'responses': {}
+            "status": "completed",
+            "ull_broadcasting": {
+                "systems": ull_systems,
+                "screenshot_broadcasted": True,
+                "balance_data_shared": True,
+                "responses": {},
             },
-            'ledger_sync': {
-                'fnb_interface': 'synchronized',
-                'vault_interface': 'synchronized',
-                'master_ledger': 'updated',
-                'balance_verification': 'completed'
+            "ledger_sync": {
+                "fnb_interface": "synchronized",
+                "vault_interface": "synchronized",
+                "master_ledger": "updated",
+                "balance_verification": "completed",
             },
-            'timestamp': datetime.utcnow().isoformat() + 'Z'
+            "timestamp": datetime.utcnow().isoformat() + "Z",
         }
-        
+
         for system in ull_systems:
-            broadcast_results['ull_broadcasting']['responses'][system] = {
-                'status': 'acknowledged',
-                'screenshot_received': True,
-                'balance_data_processed': True,
-                'timestamp': datetime.utcnow().isoformat() + 'Z'
+            broadcast_results["ull_broadcasting"]["responses"][system] = {
+                "status": "acknowledged",
+                "screenshot_received": True,
+                "balance_data_processed": True,
+                "timestamp": datetime.utcnow().isoformat() + "Z",
             }
-        
+
         return broadcast_results
+
 
 def main():
     print("🚀 EXECUTING 3B ZAR KIP WITHDRAWAL WITH APP EMULATOR WORKFLOW")
     print("=" * 80)
-    
+
     workflow = KoreNet3BKIPWithdrawalWorkflow()
-    
+
     print("💰 Executing KIP withdrawal...")
     kip_withdrawal_result = workflow.execute_kip_withdrawal()
-    
+
     print("🔄 Executing KIP resync workflow...")
     kip_resync_result = workflow.execute_kip_resync_workflow()
-    
+
     print("🚀 Executing release workflow...")
     release_result = workflow.execute_release_workflow()
-    
+
     print("📱 Setting up app emulator and capturing balance...")
     screenshot_result = workflow.capture_balance_screenshot()
-    
+
     print("📡 Broadcasting to ULL and syncing ledgers...")
-    broadcast_result = workflow.broadcast_to_ull_and_ledgers(screenshot_result.get('balance_data', {}))
-    
+    broadcast_result = workflow.broadcast_to_ull_and_ledgers(
+        screenshot_result.get("balance_data", {})
+    )
+
     comprehensive_results = {
-        'workflow_timestamp': datetime.utcnow().isoformat() + 'Z',
-        'kip_withdrawal': kip_withdrawal_result,
-        'kip_resync_workflow': kip_resync_result,
-        'release_workflow': release_result,
-        'balance_screenshot': screenshot_result,
-        'ull_broadcasting_and_ledger_sync': broadcast_result,
-        'workflow_summary': {
-            'source_account': workflow.source_account,
-            'withdrawal_amount': f"{workflow.withdrawal_amount:,.2f} {workflow.currency}",
-            'kip_reference': workflow.kip_reference,
-            'status': 'completed'
-        }
+        "workflow_timestamp": datetime.utcnow().isoformat() + "Z",
+        "kip_withdrawal": kip_withdrawal_result,
+        "kip_resync_workflow": kip_resync_result,
+        "release_workflow": release_result,
+        "balance_screenshot": screenshot_result,
+        "ull_broadcasting_and_ledger_sync": broadcast_result,
+        "workflow_summary": {
+            "source_account": workflow.source_account,
+            "withdrawal_amount": f"{workflow.withdrawal_amount:,.2f} {workflow.currency}",
+            "kip_reference": workflow.kip_reference,
+            "status": "completed",
+        },
     }
-    
-    results_file = f'kip_3b_withdrawal_with_emulator_results.json'
-    with open(results_file, 'w') as f:
+
+    results_file = f"kip_3b_withdrawal_with_emulator_results.json"
+    with open(results_file, "w") as f:
         json.dump(comprehensive_results, f, indent=2)
-    
+
     print("=" * 80)
     print("✅ KIP WITHDRAWAL: COMPLETED")
     print("✅ KIP RESYNC WORKFLOW: COMPLETED")
@@ -267,12 +276,15 @@ def main():
     print("✅ ULL BROADCASTING: COMPLETED")
     print("✅ LEDGER SYNCHRONIZATION: COMPLETED")
     print("=" * 80)
-    print(f"💰 Withdrawal Amount: {workflow.withdrawal_amount:,.2f} {workflow.currency}")
+    print(
+        f"💰 Withdrawal Amount: {workflow.withdrawal_amount:,.2f} {workflow.currency}"
+    )
     print(f"🏦 Account: {workflow.source_account}")
     print(f"📁 Results saved to: {results_file}")
     print("🎉 3B ZAR KIP WITHDRAWAL WITH APP EMULATOR COMPLETED SUCCESSFULLY!")
-    
+
     return True
+
 
 if __name__ == "__main__":
     main()

@@ -1,4 +1,3 @@
-
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography import x509
@@ -15,18 +14,21 @@ CN = "KoreNet SuperAdmin"
 # === GENERATE KEY AND CERT ===
 key = rsa.generate_private_key(public_exponent=65537, key_size=4096)
 
-subject = issuer = x509.Name([
-    x509.NameAttribute(NameOID.COMMON_NAME, CN),
-])
-cert = x509.CertificateBuilder().subject_name(subject).issuer_name(issuer).public_key(
-    key.public_key()
-).serial_number(
-    x509.random_serial_number()
-).not_valid_before(
-    datetime.utcnow()
-).not_valid_after(
-    datetime.utcnow() + timedelta(days=3650)
-).sign(key, hashes.SHA256())
+subject = issuer = x509.Name(
+    [
+        x509.NameAttribute(NameOID.COMMON_NAME, CN),
+    ]
+)
+cert = (
+    x509.CertificateBuilder()
+    .subject_name(subject)
+    .issuer_name(issuer)
+    .public_key(key.public_key())
+    .serial_number(x509.random_serial_number())
+    .not_valid_before(datetime.utcnow())
+    .not_valid_after(datetime.utcnow() + timedelta(days=3650))
+    .sign(key, hashes.SHA256())
+)
 
 # === EXPORT TO PFX ===
 pfx = pkcs12.serialize_key_and_certificates(
@@ -34,7 +36,7 @@ pfx = pkcs12.serialize_key_and_certificates(
     key=key,
     cert=cert,
     cas=None,
-    encryption_algorithm=serialization.BestAvailableEncryption(PFX_PASSWORD)
+    encryption_algorithm=serialization.BestAvailableEncryption(PFX_PASSWORD),
 )
 
 with open(PFX_FILENAME, "wb") as f:

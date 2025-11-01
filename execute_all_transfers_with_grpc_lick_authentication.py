@@ -22,9 +22,13 @@ from azure.keyvault.secrets import SecretClient
 VAULT_NAME = "koreconfigsa"
 LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 
-SPECTROCOIN_API_KEY = "080dcb335426fe26c886818bcce3d9017865b322d9d861508895062d393be9d3f4b01ddbfa482c77"
+SPECTROCOIN_API_KEY = (
+    "080dcb335426fe26c886818bcce3d9017865b322d9d861508895062d393be9d3f4b01ddbfa482c77"
+)
 SPECTROCOIN_CLIENT_ID = "korenet"
-SPECTROCOIN_CLIENT_SECRET = "Ybe19TZLPhdJhaepvCivEeRkl707WcacczzbJwxafrnYnOi4G76rRaNIdqGSBg92"
+SPECTROCOIN_CLIENT_SECRET = (
+    "Ybe19TZLPhdJhaepvCivEeRkl707WcacczzbJwxafrnYnOi4G76rRaNIdqGSBg92"
+)
 SPECTROCOIN_DESTINATION_ADDRESS = "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87"
 SPECTROCOIN_BTC_ADDRESS = "bc1qqaf334wjnmg2lug4ppyzvr9dlzqryvd46m7fya"
 
@@ -37,6 +41,7 @@ FQDN = "fabric.korenet.cloud"
 DIRECT_IP = "4.236.240.87"
 GRPC_PORT = "443"
 
+
 def fetch_azure_lick_hmac_key():
     """Fetch LICK HMAC key from Azure Key Vault"""
     try:
@@ -44,51 +49,61 @@ def fetch_azure_lick_hmac_key():
         kv_url = f"https://{VAULT_NAME}.vault.azure.net"
         client = SecretClient(vault_url=kv_url, credential=DefaultAzureCredential())
         secret_value = client.get_secret(LICK_SECRET_NAME).value
-        
+
         try:
             hmac_key_bytes = base64.b64decode(secret_value)
-            print(f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, base64 decoded)")
+            print(
+                f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, base64 decoded)"
+            )
             return hmac_key_bytes
         except Exception:
-            hmac_key_bytes = secret_value.encode('utf-8')
-            print(f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, UTF-8 encoded)")
+            hmac_key_bytes = secret_value.encode("utf-8")
+            print(
+                f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, UTF-8 encoded)"
+            )
             return hmac_key_bytes
-            
+
     except Exception as e:
         print(f"❌ Failed to fetch LICK HMAC key: {e}")
         return None
+
 
 def generate_lick_signature(body, timestamp, hmac_key_bytes):
     """Generate LICK HMAC-SHA256 signature"""
     message = f"{body}{timestamp}"
     signature = hmac.new(
-        hmac_key_bytes,
-        message.encode('utf-8'),
-        hashlib.sha256
+        hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
     ).digest()
-    return base64.b64encode(signature).decode('utf-8')
+    return base64.b64encode(signature).decode("utf-8")
+
 
 def get_korenet_prod_token():
     """Get KoreNet production token"""
-    return os.getenv('KORENET_PROD_TOKEN', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJleHAiOjE3NTY5NzQwNzQsImlhdCI6MTc1NjgwMTI3NCwic3ViIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwidXNlcm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJyb2xlcyI6InRyYW5zZmVycy5yZWFkLHRyYW5zZmVycy53cml0ZSxrb3JldmF1bHQud3JpdGUiLCJwZXJtaXNzaW9ucyI6InZhdWx0OmNyZWF0ZSx2YXVsdDpyZWFkLHZhdWx0OnVwZGF0ZSx2YXVsdDpkZWxldGUsdHJhbnNmZXI6ZXhlY3V0ZSx0cmFuc2ZlcjpyZWFkLHRyYW5zZmVyOmFwcHJvdmUsYmxvY2tjaGFpbjphY2Nlc3MsYmxvY2tjaGFpbjptYWlubmV0LGJsb2NrY2hhaW46cHJvZHVjdGlvbixhZG1pbjphY2Nlc3MsdmF1bHRfYWRtaW46YWNjZXNzIiwidmF1bHRfYWNjZXNzIjpbIioiXSwiYmxvY2tjaGFpbl9tb2RlIjoiUFJPRFVDVElPTiJ9.M1PS-1Qb4K9GbW4aHwb4XbiklLuDYS3gGajdY8ciLYg')
+    return os.getenv(
+        "KORENET_PROD_TOKEN",
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJleHAiOjE3NTY5NzQwNzQsImlhdCI6MTc1NjgwMTI3NCwic3ViIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwidXNlcm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJyb2xlcyI6InRyYW5zZmVycy5yZWFkLHRyYW5zZmVycy53cml0ZSxrb3JldmF1bHQud3JpdGUiLCJwZXJtaXNzaW9ucyI6InZhdWx0OmNyZWF0ZSx2YXVsdDpyZWFkLHZhdWx0OnVwZGF0ZSx2YXVsdDpkZWxldGUsdHJhbnNmZXI6ZXhlY3V0ZSx0cmFuc2ZlcjpyZWFkLHRyYW5zZmVyOmFwcHJvdmUsYmxvY2tjaGFpbjphY2Nlc3MsYmxvY2tjaGFpbjptYWlubmV0LGJsb2NrY2hhaW46cHJvZHVjdGlvbixhZG1pbjphY2Nlc3MsdmF1bHRfYWRtaW46YWNjZXNzIiwidmF1bHRfYWNjZXNzIjpbIioiXSwiYmxvY2tjaGFpbl9tb2RlIjoiUFJPRFVDVElPTiJ9.M1PS-1Qb4K9GbW4aHwb4XbiklLuDYS3gGajdY8ciLYg",
+    )
+
 
 def ensure_grpcurl_installed():
     """Ensure grpcurl is installed"""
-    grpcurl_check = subprocess.run(['which', 'grpcurl'], capture_output=True, text=True)
+    grpcurl_check = subprocess.run(["which", "grpcurl"], capture_output=True, text=True)
     if grpcurl_check.returncode != 0:
         print("⚠️  grpcurl not found. Installing grpcurl...")
         install_cmd = [
-            'bash', '-c',
-            'curl -sSL https://github.com/fullstorydev/grpcurl/releases/download/v1.8.9/grpcurl_1.8.9_linux_x86_64.tar.gz | tar -xz -C /tmp && sudo mv /tmp/grpcurl /usr/local/bin/'
+            "bash",
+            "-c",
+            "curl -sSL https://github.com/fullstorydev/grpcurl/releases/download/v1.8.9/grpcurl_1.8.9_linux_x86_64.tar.gz | tar -xz -C /tmp && sudo mv /tmp/grpcurl /usr/local/bin/",
         ]
         subprocess.run(install_cmd, check=True)
         print("✅ grpcurl installed successfully")
 
+
 def execute_spectrocoin_usdt_transfer(hmac_key_bytes):
     """Execute 5M USDT transfer to SpectroCoin via gRPC"""
-    
+
     reference_id = f"SPEC-USDT-{int(time.time())}-{str(uuid.uuid4())[:8].upper()}"
-    
+
     transfer_payload = {
         "amount": 5000000,
         "currency": "USDT",
@@ -104,21 +119,22 @@ def execute_spectrocoin_usdt_transfer(hmac_key_bytes):
         "dry_run": False,
         "idempotency_key": reference_id,
         "audit_tags": ["spectrocoin", "usdt", "vale", "liquidity-bridge"],
-        "description": "5M USDT transfer to SpectroCoin via Vale liquidity bridge"
+        "description": "5M USDT transfer to SpectroCoin via Vale liquidity bridge",
     }
-    
+
     return execute_grpc_transfer(
-        transfer_payload, 
+        transfer_payload,
         "ExecuteSpectroCoinUsdtTransfer",
         "5M USDT TRANSFER TO SPECTROCOIN",
-        hmac_key_bytes
+        hmac_key_bytes,
     )
+
 
 def execute_spectrocoin_usd_transfer(hmac_key_bytes):
     """Execute 5M USD transfer to SpectroCoin (converted to USDT) via gRPC"""
-    
+
     reference_id = f"SPEC-USD-{int(time.time())}-{str(uuid.uuid4())[:8].upper()}"
-    
+
     transfer_payload = {
         "amount": 5000000,
         "currency": "USD",
@@ -136,21 +152,22 @@ def execute_spectrocoin_usd_transfer(hmac_key_bytes):
         "idempotency_key": reference_id,
         "audit_tags": ["spectrocoin", "usd", "usdt", "vale", "liquidity-bridge"],
         "description": "5M USD transfer to SpectroCoin (converted to USDT) via Vale liquidity bridge",
-        "conversion_required": True
+        "conversion_required": True,
     }
-    
+
     return execute_grpc_transfer(
-        transfer_payload, 
+        transfer_payload,
         "ExecuteSpectroCoinUsdTransfer",
         "5M USD TRANSFER TO SPECTROCOIN",
-        hmac_key_bytes
+        hmac_key_bytes,
     )
+
 
 def execute_blackstone_gbp_transfer(hmac_key_bytes):
     """Execute 250k GBP transfer to Blackstone via gRPC"""
-    
+
     reference_id = f"BLCK-GBP-{int(time.time())}-{str(uuid.uuid4())[:8].upper()}"
-    
+
     transfer_payload = {
         "account_holder": BLACKSTONE_NAME,
         "iban": BLACKSTONE_IBAN,
@@ -166,23 +183,28 @@ def execute_blackstone_gbp_transfer(hmac_key_bytes):
         "anchoring": True,
         "source_bridge": "vale",
         "payout_route": "boc->wise-gbp",
-        "signers": ["bryan-maiden", "general-benjii", "settlement.executor@korenet.vip"],
+        "signers": [
+            "bryan-maiden",
+            "general-benjii",
+            "settlement.executor@korenet.vip",
+        ],
         "approved_execution": True,
         "dry_run": False,
         "idempotency_key": reference_id,
-        "audit_tags": ["blackstone", "gbp", "wise", "fps"]
+        "audit_tags": ["blackstone", "gbp", "wise", "fps"],
     }
-    
+
     return execute_grpc_transfer(
-        transfer_payload, 
+        transfer_payload,
         "ExecuteWiseGbpTransfer",
         "250K GBP TRANSFER TO BLACKSTONE",
-        hmac_key_bytes
+        hmac_key_bytes,
     )
+
 
 def execute_grpc_transfer(transfer_payload, method_name, description, hmac_key_bytes):
     """Execute gRPC transfer with LICK authentication"""
-    
+
     print(f"\n🚀 EXECUTING {description}")
     print("=" * 80)
     print(f"💰 Amount: {transfer_payload.get('amount', 'N/A'):,}")
@@ -190,102 +212,118 @@ def execute_grpc_transfer(transfer_payload, method_name, description, hmac_key_b
     print(f"🎯 Method: {method_name}")
     print(f"📋 Idempotency Key: {transfer_payload.get('idempotency_key', 'N/A')}")
     print("=" * 80)
-    
+
     try:
         payload_file = f"/tmp/{transfer_payload['idempotency_key']}_payload.json"
-        with open(payload_file, 'w') as f:
+        with open(payload_file, "w") as f:
             json.dump(transfer_payload, f, indent=2)
-        
+
         print(f"📄 Created payload file: {payload_file}")
-        
+
         timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        body_compact = json.dumps(transfer_payload, separators=(',', ':'))
+        body_compact = json.dumps(transfer_payload, separators=(",", ":"))
         signature = generate_lick_signature(body_compact, timestamp, hmac_key_bytes)
-        
+
         print(f"🔐 Generated LICK signature for timestamp: {timestamp}")
-        
+
         jwt_token = get_korenet_prod_token()
-        
+
         service = "fabric.payments.v1.Payments"
         grpc_port_insecure = "80"  # Use HTTP port for insecure connection
         grpc_command = [
-            'grpcurl', '-vv',
-            '-plaintext',  # Use insecure connection to bypass TLS certificate issues
-            '-d', f'@{payload_file}',
-            '-H', f'Authorization: Bearer {jwt_token}',
-            '-H', f'x-lick-ts: {timestamp}',
-            '-H', f'x-lick-sig: {signature}',
-            '-H', f'idempotency-key: {transfer_payload["idempotency_key"]}',
-            '-H', 'x-sentinel-trace: hummingbird:3,ledger:deep',
-            '-H', 'x-krpt-route: fabric_payments_v1',
-            f'{DIRECT_IP}:{grpc_port_insecure}',
-            f'{service}.{method_name}'
+            "grpcurl",
+            "-vv",
+            "-plaintext",  # Use insecure connection to bypass TLS certificate issues
+            "-d",
+            f"@{payload_file}",
+            "-H",
+            f"Authorization: Bearer {jwt_token}",
+            "-H",
+            f"x-lick-ts: {timestamp}",
+            "-H",
+            f"x-lick-sig: {signature}",
+            "-H",
+            f'idempotency-key: {transfer_payload["idempotency_key"]}',
+            "-H",
+            "x-sentinel-trace: hummingbird:3,ledger:deep",
+            "-H",
+            "x-krpt-route: fabric_payments_v1",
+            f"{DIRECT_IP}:{grpc_port_insecure}",
+            f"{service}.{method_name}",
         ]
-        
+
         print("🚀 Executing gRPC transfer request...")
         print(f"📡 Endpoint: {DIRECT_IP}:{grpc_port_insecure} (plaintext)")
         print(f"🔧 Service: {service}.{method_name}")
         print(f"🔐 LICK Authentication: Enabled")
         print(f"🌐 Using insecure connection to bypass TLS certificate issues")
-        
-        result = subprocess.run(grpc_command, capture_output=True, text=True, timeout=60)
-        
+
+        result = subprocess.run(
+            grpc_command, capture_output=True, text=True, timeout=60
+        )
+
         print("\n📤 TRANSFER EXECUTION RESULT")
         print("=" * 60)
         print(f"Return Code: {result.returncode}")
-        
+
         if result.stdout:
             print("✅ STDOUT:")
             print(result.stdout)
-        
+
         if result.stderr:
             print("⚠️  STDERR:")
             print(result.stderr)
-        
+
         success = result.returncode == 0
         transaction_data = None
-        
+
         if success:
             print(f"\n🎉 {description} EXECUTED SUCCESSFULLY!")
             print("✅ Transfer initiated via Fabric gRPC payments service")
             print("🔍 Check audit logs for transaction confirmation")
-            
+
             try:
-                if result.stdout and '{' in result.stdout:
-                    response_data = json.loads(result.stdout.split('{', 1)[1].rsplit('}', 1)[0] + '}')
+                if result.stdout and "{" in result.stdout:
+                    response_data = json.loads(
+                        result.stdout.split("{", 1)[1].rsplit("}", 1)[0] + "}"
+                    )
                     transaction_data = response_data
-                    if 'transfer_id' in response_data:
+                    if "transfer_id" in response_data:
                         print(f"🆔 Transfer ID: {response_data['transfer_id']}")
-                    if 'status' in response_data:
+                    if "status" in response_data:
                         print(f"📊 Status: {response_data['status']}")
-                    if 'kore_id' in response_data:
+                    if "kore_id" in response_data:
                         print(f"🔗 Kore ID: {response_data['kore_id']}")
             except Exception as e:
                 print(f"⚠️  Could not parse response JSON: {e}")
         else:
             print(f"\n❌ {description} EXECUTION FAILED")
             print("🔍 Check error details above for troubleshooting")
-            
+
             if "connection refused" in result.stderr.lower():
                 print("🌐 Network connectivity issue - check Fabric service status")
-            elif "authentication" in result.stderr.lower() or "unauthorized" in result.stderr.lower():
+            elif (
+                "authentication" in result.stderr.lower()
+                or "unauthorized" in result.stderr.lower()
+            ):
                 print("🔐 Authentication issue - verify JWT token and LICK signature")
             elif "not found" in result.stderr.lower():
                 print("🔍 Service/method not found - verify gRPC service definition")
             elif "no such host" in result.stderr.lower():
                 print("🌐 DNS resolution failed - using direct IP address")
-        
+
         if os.path.exists(payload_file):
             os.remove(payload_file)
-        
+
         return success, transaction_data
-        
+
     except subprocess.TimeoutExpired:
         print("⏰ Transfer request timed out after 60 seconds")
         return False, None
     except Exception as e:
         print(f"💥 Unexpected error during transfer execution: {e}")
         return False, None
+
 
 def main():
     """Main execution function"""
@@ -295,51 +333,51 @@ def main():
     print(f"🔐 Authentication: Azure Key Vault LICK HMAC ({VAULT_NAME})")
     print(f"🌐 gRPC Endpoint: {DIRECT_IP}:{GRPC_PORT} (SNI: {FQDN})")
     print("=" * 100)
-    
+
     hmac_key_bytes = fetch_azure_lick_hmac_key()
     if not hmac_key_bytes:
         print("❌ Failed to fetch LICK HMAC key. Cannot proceed with transfers.")
         return False
-    
+
     ensure_grpcurl_installed()
-    
+
     transfers = [
         ("SpectroCoin USDT", execute_spectrocoin_usdt_transfer),
         ("SpectroCoin USD", execute_spectrocoin_usd_transfer),
-        ("Blackstone GBP", execute_blackstone_gbp_transfer)
+        ("Blackstone GBP", execute_blackstone_gbp_transfer),
     ]
-    
+
     successful_transfers = 0
     failed_transfers = 0
     transaction_results = []
-    
+
     for transfer_name, transfer_func in transfers:
         print(f"\n{'='*100}")
-        
+
         success, transaction_data = transfer_func(hmac_key_bytes)
-        
+
         if success:
             successful_transfers += 1
-            transaction_results.append({
-                "transfer": transfer_name,
-                "status": "SUCCESS",
-                "data": transaction_data
-            })
+            transaction_results.append(
+                {
+                    "transfer": transfer_name,
+                    "status": "SUCCESS",
+                    "data": transaction_data,
+                }
+            )
         else:
             failed_transfers += 1
-            transaction_results.append({
-                "transfer": transfer_name,
-                "status": "FAILED",
-                "data": None
-            })
-        
+            transaction_results.append(
+                {"transfer": transfer_name, "status": "FAILED", "data": None}
+            )
+
         if transfer_name == "SpectroCoin USDT":
             print("⏳ Waiting 5 seconds before next transfer...")
             time.sleep(5)
         elif transfer_name == "SpectroCoin USD":
             print("⏳ Waiting 3 seconds before Blackstone transfer...")
             time.sleep(3)
-    
+
     print("\n" + "=" * 100)
     print("🎉 FINAL TRANSFER EXECUTION SUMMARY")
     print("=" * 100)
@@ -348,17 +386,19 @@ def main():
     print(f"🔐 Authentication Method: gRPC LICK with Azure Key Vault HMAC")
     print(f"🎯 SpectroCoin Destination: {SPECTROCOIN_DESTINATION_ADDRESS}")
     print(f"🏦 Blackstone IBAN: {BLACKSTONE_IBAN}")
-    print(f"📅 Execution Time: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
-    
+    print(
+        f"📅 Execution Time: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}"
+    )
+
     print(f"\n📋 DETAILED RESULTS:")
     for i, result in enumerate(transaction_results, 1):
         print(f"  {i}. {result['transfer']}: {result['status']}")
-        if result['data']:
+        if result["data"]:
             print(f"     Transfer ID: {result['data'].get('transfer_id', 'N/A')}")
             print(f"     Status: {result['data'].get('status', 'N/A')}")
-            if 'kore_id' in result['data']:
+            if "kore_id" in result["data"]:
                 print(f"     Kore ID: {result['data'].get('kore_id', 'N/A')}")
-    
+
     if successful_transfers == 3:
         print("\n🎉 ALL TRANSFERS COMPLETED SUCCESSFULLY!")
         print("🔗 SpectroCoin transfers processed via Vale liquidity bridge")
@@ -371,10 +411,11 @@ def main():
         print("\n💥 ALL TRANSFERS FAILED")
         print("🔍 Check gRPC connectivity and LICK authentication")
         print("🔧 Verify Azure Key Vault access and HMAC key validity")
-    
+
     print("=" * 100)
-    
+
     return successful_transfers == 3
+
 
 if __name__ == "__main__":
     success = main()

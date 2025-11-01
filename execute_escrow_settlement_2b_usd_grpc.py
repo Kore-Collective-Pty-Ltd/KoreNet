@@ -34,47 +34,48 @@ CURRENCY = "USD"
 DIRECT_IP = "4.236.240.87"
 GRPC_PORT_INSECURE = "80"
 
+
 def fetch_azure_secret(secret_name):
     """Fetch secret from Azure Key Vault"""
     try:
         print(f"🔐 Fetching {secret_name} from Azure Key Vault {VAULT_NAME}...")
-        
-        azure_sp_json = os.getenv('Azure_Service_Principal')
+
+        azure_sp_json = os.getenv("Azure_Service_Principal")
         if azure_sp_json:
             sp_creds = json.loads(azure_sp_json)
             credential = ClientSecretCredential(
-                tenant_id=sp_creds['tenantId'],
-                client_id=sp_creds['clientId'],
-                client_secret=sp_creds['clientSecret']
+                tenant_id=sp_creds["tenantId"],
+                client_id=sp_creds["clientId"],
+                client_secret=sp_creds["clientSecret"],
             )
         else:
             credential = DefaultAzureCredential()
-        
+
         kv_url = f"https://{VAULT_NAME}.vault.azure.net"
         client = SecretClient(vault_url=kv_url, credential=credential)
         secret_value = client.get_secret(secret_name).value
-        
+
         print(f"✅ Successfully retrieved {secret_name}")
         return secret_value
-            
+
     except Exception as e:
         print(f"❌ Failed to fetch {secret_name}: {e}")
         return None
+
 
 def generate_lick_signature(body, timestamp, hmac_key_bytes):
     """Generate LICK HMAC-SHA256 signature"""
     message = f"{body}{timestamp}"
     signature = hmac.new(
-        hmac_key_bytes,
-        message.encode('utf-8'),
-        hashlib.sha256
+        hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
     ).digest()
-    return base64.b64encode(signature).decode('utf-8')
+    return base64.b64encode(signature).decode("utf-8")
+
 
 def generate_superadmin_jwt(jwt_secret):
     """Generate superadmin JWT token"""
     import jwt as pyjwt
-    
+
     payload = {
         "sub": "superadmin@korenet.cloud",
         "email": "superadmin@korenet.cloud",
@@ -82,38 +83,51 @@ def generate_superadmin_jwt(jwt_secret):
         "role": "superadmin",
         "roles": "korevault.write,transfers.read,transfers.write,blockchain:production,vault:create,transfer:execute,vault_admin:access,escrow:manage,swift:dispatch",
         "permissions": [
-            "vault:create", "vault:read", "vault:write", "vault:delete",
-            "transfer:execute", "transfer:read", "transfer:write",
-            "blockchain:production", "settlement:execute", "compliance:override",
-            "treasury:manage", "escrow:manage", "escrow:create", "escrow:release",
-            "swift:dispatch"
+            "vault:create",
+            "vault:read",
+            "vault:write",
+            "vault:delete",
+            "transfer:execute",
+            "transfer:read",
+            "transfer:write",
+            "blockchain:production",
+            "settlement:execute",
+            "compliance:override",
+            "treasury:manage",
+            "escrow:manage",
+            "escrow:create",
+            "escrow:release",
+            "swift:dispatch",
         ],
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
         "iat": int(time.time()),
         "exp": int(time.time()) + (48 * 3600),
         "superadminOverride": True,
-        "bypassApproval": True
+        "bypassApproval": True,
     }
-    
-    token = pyjwt.encode(payload, jwt_secret, algorithm='HS256')
+
+    token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
     return token
+
 
 def ensure_grpcurl_installed():
     """Ensure grpcurl is installed"""
-    grpcurl_check = subprocess.run(['which', 'grpcurl'], capture_output=True, text=True)
+    grpcurl_check = subprocess.run(["which", "grpcurl"], capture_output=True, text=True)
     if grpcurl_check.returncode != 0:
         print("⚠️  grpcurl not found. Installing grpcurl...")
         install_cmd = [
-            'bash', '-c',
-            'curl -sSL https://github.com/fullstorydev/grpcurl/releases/download/v1.8.9/grpcurl_1.8.9_linux_x86_64.tar.gz | tar -xz -C /tmp && sudo mv /tmp/grpcurl /usr/local/bin/'
+            "bash",
+            "-c",
+            "curl -sSL https://github.com/fullstorydev/grpcurl/releases/download/v1.8.9/grpcurl_1.8.9_linux_x86_64.tar.gz | tar -xz -C /tmp && sudo mv /tmp/grpcurl /usr/local/bin/",
         ]
         subprocess.run(install_cmd, check=True)
         print("✅ grpcurl installed successfully")
 
+
 def execute_escrow_settlement_grpc(jwt_token, hmac_key_bytes):
     """Execute $2B USD escrow settlement via gRPC Fabric"""
-    
+
     print(f"\n🚀 EXECUTING $2B USD ESCROW SETTLEMENT VIA gRPC FABRIC")
     print("=" * 80)
     print(f"💰 Amount: ${AMOUNT:,.2f} {CURRENCY}")
@@ -123,9 +137,11 @@ def execute_escrow_settlement_grpc(jwt_token, hmac_key_bytes):
     print(f"🔢 Routing: {ROUTING_NUMBER}")
     print(f"🌐 SWIFT: {SWIFT_CODE}")
     print("=" * 80)
-    
-    reference_id = f"ESCROW-HIRE-ONE-VET-{int(time.time())}-{str(uuid.uuid4())[:8].upper()}"
-    
+
+    reference_id = (
+        f"ESCROW-HIRE-ONE-VET-{int(time.time())}-{str(uuid.uuid4())[:8].upper()}"
+    )
+
     escrow_payload = {
         "amount": AMOUNT,
         "currency": CURRENCY,
@@ -136,11 +152,7 @@ def execute_escrow_settlement_grpc(jwt_token, hmac_key_bytes):
             "routingNumber": ROUTING_NUMBER,
             "bankName": BANK_NAME,
             "swiftCode": SWIFT_CODE,
-            "contact": {
-                "name": "Bob",
-                "email": "Beringer",
-                "phone": "+12404756858"
-            }
+            "contact": {"name": "Bob", "email": "Beringer", "phone": "+12404756858"},
         },
         "escrowContract": {
             "platform": "KoreNet Escrow Framework",
@@ -148,12 +160,12 @@ def execute_escrow_settlement_grpc(jwt_token, hmac_key_bytes):
             "contractType": "Multisig Escrow (on-chain anchor + off-chain bank settlement)",
             "settlementPolicy": {
                 "requestedSettlement": "T+0",
-                "finality": "subject to beneficiary bank credit and treasury confirmation"
+                "finality": "subject to beneficiary bank credit and treasury confirmation",
             },
             "multisig": {
                 "requiredSigners": 2,
-                "signerRoles": ["Treasury_Signer", "Legal_Signer"]
-            }
+                "signerRoles": ["Treasury_Signer", "Legal_Signer"],
+            },
         },
         "signers": ["bryan-maiden", "general-benjii"],
         "approved_execution": True,
@@ -166,125 +178,153 @@ def execute_escrow_settlement_grpc(jwt_token, hmac_key_bytes):
         "source_bridge": "treasury",
         "payout_route": "treasury->chase-bank-usd",
         "idempotency_key": reference_id,
-        "audit_tags": ["escrow", "hire-one-vet", "chase-bank", "2b-usd", "production", "critical"],
-        "description": "$2B USD Escrow Settlement to Hire One Vet via Chase Bank"
+        "audit_tags": [
+            "escrow",
+            "hire-one-vet",
+            "chase-bank",
+            "2b-usd",
+            "production",
+            "critical",
+        ],
+        "description": "$2B USD Escrow Settlement to Hire One Vet via Chase Bank",
     }
-    
+
     try:
         payload_file = f"/tmp/{reference_id}_payload.json"
-        with open(payload_file, 'w') as f:
+        with open(payload_file, "w") as f:
             json.dump(escrow_payload, f, indent=2)
-        
+
         print(f"📄 Created payload file: {payload_file}")
-        
+
         timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        body_compact = json.dumps(escrow_payload, separators=(',', ':'))
+        body_compact = json.dumps(escrow_payload, separators=(",", ":"))
         signature = generate_lick_signature(body_compact, timestamp, hmac_key_bytes)
-        
+
         print(f"🔐 Generated LICK signature for timestamp: {timestamp}")
-        
+
         methods_to_try = [
             "ExecuteEscrowSettlement",
             "ExecuteWireTransfer",
             "ExecuteUsdTransfer",
-            "ExecuteBankTransfer"
+            "ExecuteBankTransfer",
         ]
-        
+
         service = "fabric.payments.v1.Payments"
-        
+
         for method_name in methods_to_try:
             print(f"\n🔧 Trying method: {service}.{method_name}")
-            
+
             grpc_command = [
-                'grpcurl', '-vv',
-                '-plaintext',
-                '-d', f'@{payload_file}',
-                '-H', f'Authorization: Bearer {jwt_token}',
-                '-H', f'x-lick-ts: {timestamp}',
-                '-H', f'x-lick-sig: {signature}',
-                '-H', f'idempotency-key: {reference_id}',
-                '-H', 'x-sentinel-trace: escrow:settlement,treasury:critical',
-                '-H', 'x-krpt-route: fabric_payments_escrow',
-                '-H', 'x-superadmin-override: true',
-                '-H', 'x-auto-approve: true',
-                f'{DIRECT_IP}:{GRPC_PORT_INSECURE}',
-                f'{service}.{method_name}'
+                "grpcurl",
+                "-vv",
+                "-plaintext",
+                "-d",
+                f"@{payload_file}",
+                "-H",
+                f"Authorization: Bearer {jwt_token}",
+                "-H",
+                f"x-lick-ts: {timestamp}",
+                "-H",
+                f"x-lick-sig: {signature}",
+                "-H",
+                f"idempotency-key: {reference_id}",
+                "-H",
+                "x-sentinel-trace: escrow:settlement,treasury:critical",
+                "-H",
+                "x-krpt-route: fabric_payments_escrow",
+                "-H",
+                "x-superadmin-override: true",
+                "-H",
+                "x-auto-approve: true",
+                f"{DIRECT_IP}:{GRPC_PORT_INSECURE}",
+                f"{service}.{method_name}",
             ]
-            
+
             print(f"🚀 Executing gRPC escrow settlement request...")
             print(f"📡 Endpoint: {DIRECT_IP}:{GRPC_PORT_INSECURE} (plaintext)")
             print(f"🔧 Service: {service}.{method_name}")
             print(f"🔐 LICK Authentication: Enabled")
             print(f"🔐 Superadmin Override: Enabled")
-            
-            result = subprocess.run(grpc_command, capture_output=True, text=True, timeout=60)
-            
+
+            result = subprocess.run(
+                grpc_command, capture_output=True, text=True, timeout=60
+            )
+
             print(f"\n📤 EXECUTION RESULT FOR {method_name}")
             print("=" * 60)
             print(f"Return Code: {result.returncode}")
-            
+
             if result.stdout:
                 print("✅ STDOUT:")
                 print(result.stdout)
-            
+
             if result.stderr:
                 print("⚠️  STDERR:")
                 print(result.stderr)
-            
-            if "not found" in result.stderr.lower() or "unimplemented" in result.stderr.lower():
+
+            if (
+                "not found" in result.stderr.lower()
+                or "unimplemented" in result.stderr.lower()
+            ):
                 print(f"⚠️  Method {method_name} not found, trying next method...")
                 continue
-            
+
             success = result.returncode == 0
-            
+
             if success:
                 print(f"\n🎉 $2B USD ESCROW SETTLEMENT EXECUTED SUCCESSFULLY!")
                 print("✅ Transfer initiated via Fabric gRPC payments service")
                 print(f"🆔 Reference ID: {reference_id}")
                 print("🔍 Check audit logs for transaction confirmation")
-                
+
                 try:
-                    if result.stdout and '{' in result.stdout:
-                        response_data = json.loads(result.stdout.split('{', 1)[1].rsplit('}', 1)[0] + '}')
-                        if 'escrow_id' in response_data:
+                    if result.stdout and "{" in result.stdout:
+                        response_data = json.loads(
+                            result.stdout.split("{", 1)[1].rsplit("}", 1)[0] + "}"
+                        )
+                        if "escrow_id" in response_data:
                             print(f"🆔 Escrow ID: {response_data['escrow_id']}")
-                        if 'uetr' in response_data:
+                        if "uetr" in response_data:
                             print(f"🔗 UETR: {response_data['uetr']}")
-                        if 'status' in response_data:
+                        if "status" in response_data:
                             print(f"📊 Status: {response_data['status']}")
-                        
+
                         # Save result
-                        result_file = f"/tmp/escrow_settlement_result_{reference_id}.json"
-                        with open(result_file, 'w') as f:
+                        result_file = (
+                            f"/tmp/escrow_settlement_result_{reference_id}.json"
+                        )
+                        with open(result_file, "w") as f:
                             json.dump(response_data, f, indent=2)
                         print(f"💾 Result saved to: {result_file}")
-                        
+
                 except Exception as e:
                     print(f"⚠️  Could not parse response JSON: {e}")
-                
+
                 if os.path.exists(payload_file):
                     os.remove(payload_file)
-                
+
                 return True
             else:
                 print(f"\n❌ Method {method_name} failed, trying next method...")
-        
+
         print(f"\n❌ ALL METHODS FAILED - ESCROW SETTLEMENT NOT EXECUTED")
         print("🔍 Check error details above for troubleshooting")
-        
+
         if os.path.exists(payload_file):
             os.remove(payload_file)
-        
+
         return False
-        
+
     except subprocess.TimeoutExpired:
         print("⏰ Escrow settlement request timed out after 60 seconds")
         return False
     except Exception as e:
         print(f"💥 Unexpected error during escrow settlement execution: {e}")
         import traceback
+
         traceback.print_exc()
         return False
+
 
 def main():
     """Main execution function"""
@@ -294,31 +334,31 @@ def main():
     print(f"🔐 Authentication: Azure Key Vault LICK HMAC ({VAULT_NAME})")
     print(f"🌐 gRPC Endpoint: {DIRECT_IP}:{GRPC_PORT_INSECURE} (plaintext)")
     print("=" * 100)
-    
+
     jwt_secret = fetch_azure_secret(JWT_SECRET_NAME)
     if not jwt_secret:
         print("❌ Failed to fetch JWT secret. Cannot proceed.")
         return False
-    
+
     jwt_token = generate_superadmin_jwt(jwt_secret)
     print(f"✅ Generated superadmin JWT token: {jwt_token[:50]}...")
-    
+
     lick_secret_b64 = fetch_azure_secret(LICK_SECRET_NAME)
     if not lick_secret_b64:
         print("❌ Failed to fetch LICK HMAC key. Cannot proceed.")
         return False
-    
+
     try:
         hmac_key_bytes = base64.b64decode(lick_secret_b64)
         print(f"✅ LICK HMAC key decoded ({len(hmac_key_bytes)} bytes)")
     except Exception:
-        hmac_key_bytes = lick_secret_b64.encode('utf-8')
+        hmac_key_bytes = lick_secret_b64.encode("utf-8")
         print(f"✅ LICK HMAC key loaded ({len(hmac_key_bytes)} bytes)")
-    
+
     ensure_grpcurl_installed()
-    
+
     success = execute_escrow_settlement_grpc(jwt_token, hmac_key_bytes)
-    
+
     print("\n" + "=" * 100)
     if success:
         print("🎉 ESCROW SETTLEMENT EXECUTION COMPLETE")
@@ -334,6 +374,7 @@ def main():
         print("⚠️  gRPC Fabric service may be unavailable")
         print("⚠️  Check infrastructure status and retry")
         return 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

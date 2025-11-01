@@ -17,9 +17,11 @@ import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
 @dataclass
 class ClientTransactionView:
     """Client-friendly view of transaction with ETA information"""
+
     transaction_id: str
     amount: str
     currency: str
@@ -38,35 +40,42 @@ class ClientTransactionView:
     client_actions: List[str]
     status_indicators: Dict[str, Any]
 
+
 class ClientDashboard:
     """Client dashboard for ETA visibility"""
-    
+
     def __init__(self, client_id: str):
         self.client_id = client_id
         self.dashboard_id = f"DASHBOARD-{client_id}-{uuid.uuid4().hex[:8].upper()}"
         self.transactions = {}  # transaction_id -> ClientTransactionView
         self.last_updated = datetime.now(timezone.utc)
-        
+
         # Load existing ETA service if available
         try:
             from client_eta_service import ClientETAService
+
             self.eta_service = ClientETAService()
         except ImportError:
             logger.warning("ETA service not available, using fallback")
             self.eta_service = None
-    
+
     def add_transaction(self, transaction_data: Dict[str, Any]) -> bool:
         """Add a transaction to the dashboard"""
         try:
-            transaction_id = transaction_data.get("transaction_id", f"TXN-{uuid.uuid4().hex[:8].upper()}")
-            
+            transaction_id = transaction_data.get(
+                "transaction_id", f"TXN-{uuid.uuid4().hex[:8].upper()}"
+            )
+
             # Get ETA information
             eta_info = self._get_eta_information(transaction_data)
-            
+
             # Create client view
             client_view = ClientTransactionView(
                 transaction_id=transaction_id,
-                amount=self._format_amount(transaction_data.get("amount", 0), transaction_data.get("currency", "USD")),
+                amount=self._format_amount(
+                    transaction_data.get("amount", 0),
+                    transaction_data.get("currency", "USD"),
+                ),
                 currency=transaction_data.get("currency", "USD"),
                 beneficiary=transaction_data.get("beneficiary_name", "Unknown"),
                 bank_name=transaction_data.get("beneficiary_bank", "Unknown Bank"),
@@ -78,56 +87,79 @@ class ClientDashboard:
                 current_stage="Initiating Settlement",
                 next_stage="Real-time Processing",
                 confidence_level=eta_info.get("confidence_level", 0.85),
-                initiated_time=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+                initiated_time=datetime.now(timezone.utc).strftime(
+                    "%Y-%m-%d %H:%M:%S UTC"
+                ),
                 estimated_completion=eta_info.get("eta_timestamp", ""),
                 client_actions=["Monitor progress", "Contact support if needed"],
                 status_indicators={
                     "processing": True,
                     "compliance_cleared": False,
                     "funds_confirmed": False,
-                    "settlement_complete": False
-                }
+                    "settlement_complete": False,
+                },
             )
-            
+
             self.transactions[transaction_id] = client_view
             self.last_updated = datetime.now(timezone.utc)
-            
-            logger.info(f"Added transaction {transaction_id} to dashboard for client {self.client_id}")
+
+            logger.info(
+                f"Added transaction {transaction_id} to dashboard for client {self.client_id}"
+            )
             return True
-            
+
         except Exception as e:
             logger.error(f"Failed to add transaction to dashboard: {str(e)}")
             return False
-    
-    def update_transaction_progress(self, transaction_id: str, progress_data: Dict[str, Any]) -> bool:
+
+    def update_transaction_progress(
+        self, transaction_id: str, progress_data: Dict[str, Any]
+    ) -> bool:
         """Update transaction progress"""
         try:
             if transaction_id not in self.transactions:
                 logger.warning(f"Transaction {transaction_id} not found in dashboard")
                 return False
-            
+
             client_view = self.transactions[transaction_id]
-            
+
             # Update progress information
-            client_view.progress_percentage = progress_data.get("progress_percentage", client_view.progress_percentage)
-            client_view.current_stage = progress_data.get("current_stage", client_view.current_stage)
-            client_view.next_stage = progress_data.get("next_stage", client_view.next_stage)
-            client_view.current_eta = progress_data.get("eta_human_readable", client_view.current_eta)
-            client_view.eta_human_readable = progress_data.get("eta_human_readable", client_view.eta_human_readable)
-            client_view.confidence_level = progress_data.get("confidence_level", client_view.confidence_level)
-            client_view.estimated_completion = progress_data.get("eta_timestamp", client_view.estimated_completion)
-            
+            client_view.progress_percentage = progress_data.get(
+                "progress_percentage", client_view.progress_percentage
+            )
+            client_view.current_stage = progress_data.get(
+                "current_stage", client_view.current_stage
+            )
+            client_view.next_stage = progress_data.get(
+                "next_stage", client_view.next_stage
+            )
+            client_view.current_eta = progress_data.get(
+                "eta_human_readable", client_view.current_eta
+            )
+            client_view.eta_human_readable = progress_data.get(
+                "eta_human_readable", client_view.eta_human_readable
+            )
+            client_view.confidence_level = progress_data.get(
+                "confidence_level", client_view.confidence_level
+            )
+            client_view.estimated_completion = progress_data.get(
+                "eta_timestamp", client_view.estimated_completion
+            )
+
             # Update status based on progress
             if client_view.progress_percentage >= 100:
                 client_view.status = "COMPLETED"
                 client_view.current_stage = "Settlement Complete"
                 client_view.next_stage = "Transaction Finalized"
-                client_view.client_actions = ["View confirmation receipt", "Download settlement proof"]
+                client_view.client_actions = [
+                    "View confirmation receipt",
+                    "Download settlement proof",
+                ]
                 client_view.status_indicators = {
                     "processing": False,
                     "compliance_cleared": True,
                     "funds_confirmed": True,
-                    "settlement_complete": True
+                    "settlement_complete": True,
                 }
             elif client_view.progress_percentage >= 60:
                 client_view.status = "FINALIZING"
@@ -136,28 +168,43 @@ class ClientDashboard:
             elif client_view.progress_percentage >= 30:
                 client_view.status = "PROCESSING"
                 client_view.status_indicators["compliance_cleared"] = True
-            
+
             self.last_updated = datetime.now(timezone.utc)
-            
-            logger.info(f"Updated progress for {transaction_id}: {client_view.progress_percentage:.1f}%")
+
+            logger.info(
+                f"Updated progress for {transaction_id}: {client_view.progress_percentage:.1f}%"
+            )
             return True
-            
+
         except Exception as e:
             logger.error(f"Failed to update transaction progress: {str(e)}")
             return False
-    
+
     def get_dashboard_data(self) -> Dict[str, Any]:
         """Get complete dashboard data for client"""
         try:
             # Count transactions by status
-            status_counts = {"PROCESSING": 0, "FINALIZING": 0, "COMPLETED": 0, "FAILED": 0}
+            status_counts = {
+                "PROCESSING": 0,
+                "FINALIZING": 0,
+                "COMPLETED": 0,
+                "FAILED": 0,
+            }
             for txn in self.transactions.values():
                 status_counts[txn.status] = status_counts.get(txn.status, 0) + 1
-            
+
             # Calculate total amounts
-            total_processing = sum(self._parse_amount(txn.amount) for txn in self.transactions.values() if txn.status in ["PROCESSING", "FINALIZING"])
-            total_completed = sum(self._parse_amount(txn.amount) for txn in self.transactions.values() if txn.status == "COMPLETED")
-            
+            total_processing = sum(
+                self._parse_amount(txn.amount)
+                for txn in self.transactions.values()
+                if txn.status in ["PROCESSING", "FINALIZING"]
+            )
+            total_completed = sum(
+                self._parse_amount(txn.amount)
+                for txn in self.transactions.values()
+                if txn.status == "COMPLETED"
+            )
+
             return {
                 "dashboard_id": self.dashboard_id,
                 "client_id": self.client_id,
@@ -165,21 +212,25 @@ class ClientDashboard:
                 "summary": {
                     "total_transactions": len(self.transactions),
                     "status_counts": status_counts,
-                    "total_processing_value": f"${total_processing:,.2f}" if total_processing > 0 else "$0.00",
-                    "total_completed_value": f"${total_completed:,.2f}" if total_completed > 0 else "$0.00"
+                    "total_processing_value": (
+                        f"${total_processing:,.2f}" if total_processing > 0 else "$0.00"
+                    ),
+                    "total_completed_value": (
+                        f"${total_completed:,.2f}" if total_completed > 0 else "$0.00"
+                    ),
                 },
                 "transactions": [asdict(txn) for txn in self.transactions.values()],
-                "eta_disclaimer": "ETAs are estimates based on current network conditions and may vary."
+                "eta_disclaimer": "ETAs are estimates based on current network conditions and may vary.",
             }
-            
+
         except Exception as e:
             logger.error(f"Failed to get dashboard data: {str(e)}")
             return {"error": str(e)}
-    
+
     def get_client_html_dashboard(self) -> str:
         """Generate HTML dashboard for client"""
         dashboard_data = self.get_dashboard_data()
-        
+
         html_content = f"""
 <!DOCTYPE html>
 <html lang="en">
@@ -351,12 +402,20 @@ class ClientDashboard:
             <button class="refresh-button" onclick="location.reload()">🔄 Refresh Dashboard</button>
             <h2>Recent Transactions</h2>
         """
-        
+
         # Add transaction cards
-        for txn in dashboard_data.get('transactions', []):
-            confidence_class = "confidence-high" if txn['confidence_level'] > 0.8 else "confidence-medium" if txn['confidence_level'] > 0.6 else "confidence-low"
+        for txn in dashboard_data.get("transactions", []):
+            confidence_class = (
+                "confidence-high"
+                if txn["confidence_level"] > 0.8
+                else (
+                    "confidence-medium"
+                    if txn["confidence_level"] > 0.6
+                    else "confidence-low"
+                )
+            )
             status_class = f"status-{txn['status'].lower()}"
-            
+
             html_content += f"""
             <div class="transaction-card">
                 <div class="transaction-header">
@@ -397,7 +456,7 @@ class ClientDashboard:
                 </div>
             </div>
             """
-        
+
         html_content += f"""
         </div>
         
@@ -416,28 +475,28 @@ class ClientDashboard:
 </body>
 </html>
         """
-        
+
         return html_content
-    
+
     def save_dashboard_html(self, filename: Optional[str] = None) -> str:
         """Save HTML dashboard to file"""
         try:
             if not filename:
                 timestamp = int(time.time())
                 filename = f"client_dashboard_{self.client_id}_{timestamp}.html"
-            
+
             html_content = self.get_client_html_dashboard()
-            
-            with open(filename, 'w', encoding='utf-8') as f:
+
+            with open(filename, "w", encoding="utf-8") as f:
                 f.write(html_content)
-            
+
             logger.info(f"Saved HTML dashboard: {filename}")
             return filename
-            
+
         except Exception as e:
             logger.error(f"Failed to save HTML dashboard: {str(e)}")
             return ""
-    
+
     def _get_eta_information(self, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
         """Get ETA information for transaction"""
         try:
@@ -451,20 +510,22 @@ class ClientDashboard:
                     base_minutes = 15
                 elif amount > 10000000:  # > 10M
                     base_minutes = 10
-                
+
                 eta_time = datetime.now(timezone.utc) + timedelta(minutes=base_minutes)
                 return {
                     "eta_human_readable": f"~{base_minutes} minutes",
                     "eta_timestamp": eta_time.strftime("%Y-%m-%d %H:%M:%S UTC"),
-                    "confidence_level": 0.8
+                    "confidence_level": 0.8,
                 }
         except Exception:
             return {
                 "eta_human_readable": "~5 minutes",
-                "eta_timestamp": (datetime.now(timezone.utc) + timedelta(minutes=5)).strftime("%Y-%m-%d %H:%M:%S UTC"),
-                "confidence_level": 0.75
+                "eta_timestamp": (
+                    datetime.now(timezone.utc) + timedelta(minutes=5)
+                ).strftime("%Y-%m-%d %H:%M:%S UTC"),
+                "confidence_level": 0.75,
             }
-    
+
     def _format_amount(self, amount: float, currency: str) -> str:
         """Format amount for display"""
         try:
@@ -478,21 +539,21 @@ class ClientDashboard:
                 return f"{amount:,.2f}"
         except:
             return str(amount)
-    
+
     def _parse_amount(self, amount_str: str) -> float:
         """Parse formatted amount back to float"""
         try:
-            if 'B' in amount_str:
-                return float(amount_str.replace('B', '')) * 1000000000
-            elif 'M' in amount_str:
-                return float(amount_str.replace('M', '')) * 1000000
-            elif 'K' in amount_str:
-                return float(amount_str.replace('K', '')) * 1000
+            if "B" in amount_str:
+                return float(amount_str.replace("B", "")) * 1000000000
+            elif "M" in amount_str:
+                return float(amount_str.replace("M", "")) * 1000000
+            elif "K" in amount_str:
+                return float(amount_str.replace("K", "")) * 1000
             else:
-                return float(amount_str.replace(',', ''))
+                return float(amount_str.replace(",", ""))
         except:
             return 0.0
-    
+
     def _get_transaction_type(self, transaction_data: Dict[str, Any]) -> str:
         """Determine transaction type"""
         settlement_rail = transaction_data.get("settlement_rail", "")
@@ -507,14 +568,15 @@ class ClientDashboard:
         else:
             return "Bank Transfer"
 
+
 def main():
     """Demo the client dashboard"""
     print("📊 KoreNet Client Dashboard Demo")
     print("=" * 40)
-    
+
     # Create demo dashboard
     dashboard = ClientDashboard("DEMO-CLIENT-001")
-    
+
     # Add demo transactions
     demo_transactions = [
         {
@@ -523,7 +585,7 @@ def main():
             "currency": "USD",
             "beneficiary_name": "Global Investments Ltd",
             "beneficiary_bank": "Wells Fargo Bank",
-            "settlement_rail": "SWIFT"
+            "settlement_rail": "SWIFT",
         },
         {
             "transaction_id": "KN-TXN-002",
@@ -531,7 +593,7 @@ def main():
             "currency": "EUR",
             "beneficiary_name": "European Holdings",
             "beneficiary_bank": "Deutsche Bank",
-            "settlement_rail": "SEPA"
+            "settlement_rail": "SEPA",
         },
         {
             "transaction_id": "KN-TXN-003",
@@ -539,52 +601,59 @@ def main():
             "currency": "USD",
             "beneficiary_name": "Tech Ventures Inc",
             "beneficiary_bank": "JP Morgan Chase",
-            "settlement_rail": "FEDWIRE"
-        }
+            "settlement_rail": "FEDWIRE",
+        },
     ]
-    
+
     for txn in demo_transactions:
         dashboard.add_transaction(txn)
         print(f"Added transaction: {txn['transaction_id']}")
-    
+
     # Simulate progress updates
     print("\n🔄 Simulating progress updates...")
-    dashboard.update_transaction_progress("KN-TXN-001", {
-        "progress_percentage": 45.0,
-        "current_stage": "Compliance Verification",
-        "next_stage": "Final Settlement",
-        "eta_human_readable": "~3 minutes",
-        "confidence_level": 0.87
-    })
-    
-    dashboard.update_transaction_progress("KN-TXN-002", {
-        "progress_percentage": 100.0,
-        "current_stage": "Settlement Complete",
-        "next_stage": "Transaction Finalized",
-        "eta_human_readable": "Completed",
-        "confidence_level": 1.0
-    })
-    
+    dashboard.update_transaction_progress(
+        "KN-TXN-001",
+        {
+            "progress_percentage": 45.0,
+            "current_stage": "Compliance Verification",
+            "next_stage": "Final Settlement",
+            "eta_human_readable": "~3 minutes",
+            "confidence_level": 0.87,
+        },
+    )
+
+    dashboard.update_transaction_progress(
+        "KN-TXN-002",
+        {
+            "progress_percentage": 100.0,
+            "current_stage": "Settlement Complete",
+            "next_stage": "Transaction Finalized",
+            "eta_human_readable": "Completed",
+            "confidence_level": 1.0,
+        },
+    )
+
     # Generate HTML dashboard
     html_file = dashboard.save_dashboard_html()
     print(f"\n📄 HTML Dashboard saved: {html_file}")
-    
+
     # Display dashboard data
     dashboard_data = dashboard.get_dashboard_data()
     print(f"\n📊 Dashboard Summary:")
     print(f"   Total Transactions: {dashboard_data['summary']['total_transactions']}")
     print(f"   Processing Value: {dashboard_data['summary']['total_processing_value']}")
     print(f"   Completed Value: {dashboard_data['summary']['total_completed_value']}")
-    
+
     # Save dashboard data as JSON
     json_file = f"client_dashboard_data_{int(time.time())}.json"
-    with open(json_file, 'w') as f:
+    with open(json_file, "w") as f:
         json.dump(dashboard_data, f, indent=2)
-    
+
     print(f"📋 Dashboard data saved: {json_file}")
     print(f"\n✅ Demo completed successfully!")
     print(f"   Dashboard ID: {dashboard.dashboard_id}")
     print(f"   Client ID: {dashboard.client_id}")
+
 
 if __name__ == "__main__":
     main()

@@ -19,13 +19,27 @@ def extract_release_code(release_json_path):
             rel = json.load(rf)
         for item in rel.get("timeline", []):
             res = item.get("result", {})
-            for key in ("releaseCode", "release_id", "ReleaseCode", "code", "finalCode", "final_code"):
+            for key in (
+                "releaseCode",
+                "release_id",
+                "ReleaseCode",
+                "code",
+                "finalCode",
+                "final_code",
+            ):
                 val = res.get(key)
                 if isinstance(val, str) and val.strip():
                     return val.strip()
                 if isinstance(val, (int, float)):
                     return str(val)
-        for key in ("releaseCode", "release_id", "ReleaseCode", "code", "finalCode", "final_code"):
+        for key in (
+            "releaseCode",
+            "release_id",
+            "ReleaseCode",
+            "code",
+            "finalCode",
+            "final_code",
+        ):
             val = rel.get(key)
             if isinstance(val, str) and val.strip():
                 return val.strip()

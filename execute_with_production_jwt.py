@@ -17,6 +17,7 @@ LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
 # Internal API endpoint
 API_ENDPOINT = "http://10.224.1.179:80/api/transfer/vault-to-vault"
 
+
 def generate_production_jwt() -> str:
     """Generate production JWT with correct secret"""
     payload = {
@@ -29,22 +30,26 @@ def generate_production_jwt() -> str:
         "iat": datetime.now(timezone.utc),
         "exp": datetime.now(timezone.utc) + timedelta(hours=24),
         "nbf": datetime.now(timezone.utc),
-        "jti": f"prod-{int(time.time())}"
+        "jti": f"prod-{int(time.time())}",
     }
-    
+
     token = jwt.encode(payload, JWT_SECRET, algorithm="HS256")
     return token
 
+
 def generate_lick_signature(payload_json: str, timestamp_ms: int) -> str:
     """Generate LICK signature with UTF-8 key"""
-    key = LICK_HMAC_KEY.encode('utf-8')
+    key = LICK_HMAC_KEY.encode("utf-8")
     canonical = f"{payload_json}\n{timestamp_ms}"
-    signature = hmac.new(key, canonical.encode('utf-8'), hashlib.sha256).hexdigest().lower()
+    signature = (
+        hmac.new(key, canonical.encode("utf-8"), hashlib.sha256).hexdigest().lower()
+    )
     return signature
+
 
 def create_curl_command(transfer_data: dict, jwt_token: str) -> str:
     """Create curl command for vault-to-vault transfer"""
-    
+
     payload = {
         "fromVaultId": "INF-01-SOV",  # KoreNet Primary Vault
         "toVaultId": transfer_data["beneficiary"]["accountNumber"],
@@ -56,15 +61,15 @@ def create_curl_command(transfer_data: dict, jwt_token: str) -> str:
         "settlementMode": "T+0",
         "paymentRail": "SWIFT",
         "messageType": "MT103",
-        "superadminOverride": True
+        "superadminOverride": True,
     }
-    
+
     timestamp_ms = int(time.time() * 1000)
-    payload_json = json.dumps(payload, separators=(',', ':'))
+    payload_json = json.dumps(payload, separators=(",", ":"))
     lick_signature = generate_lick_signature(payload_json, timestamp_ms)
-    
-    payload_escaped = payload_json.replace('"', '\\"').replace('$', '\\$')
-    
+
+    payload_escaped = payload_json.replace('"', '\\"').replace("$", "\\$")
+
     curl_cmd = f"""curl -v -X POST {API_ENDPOINT} \\
   -H 'Authorization: Bearer {jwt_token}' \\
   -H 'Content-Type: application/json' \\
@@ -76,88 +81,97 @@ def create_curl_command(transfer_data: dict, jwt_token: str) -> str:
   -d '{payload_escaped}' \\
   --connect-timeout 30 \\
   --max-time 60"""
-    
+
     return curl_cmd
 
+
 def main():
-    print("\n" + "="*80)
+    print("\n" + "=" * 80)
     print("🚀 EXECUTING WITH PRODUCTION JWT SECRET")
-    print("="*80)
-    
+    print("=" * 80)
+
     jwt_token = generate_production_jwt()
     print(f"✅ Generated production JWT token")
-    
+
     transfers = []
-    
+
     # Load transfers
     try:
-        with open('BARCLAYS-BANK-(SUISSE)-SA-GBP-20251020020429.json', 'r') as f:
+        with open("BARCLAYS-BANK-(SUISSE)-SA-GBP-20251020020429.json", "r") as f:
             barclays_data = json.load(f)
-            transfers.append({
-                "name": "Barclays-5B-GBP",
-                "data": {
-                    "amount": barclays_data["transferExecution"]["amount"],
-                    "currency": barclays_data["transferExecution"]["currency"],
-                    "beneficiary": barclays_data["beneficiaryDetails"],
-                    "reference": "FOUNDATION THE ONE AND ONLY STAR - 5B GBP T+0",
-                    "uetr": barclays_data["transferExecution"]["uetr"]
+            transfers.append(
+                {
+                    "name": "Barclays-5B-GBP",
+                    "data": {
+                        "amount": barclays_data["transferExecution"]["amount"],
+                        "currency": barclays_data["transferExecution"]["currency"],
+                        "beneficiary": barclays_data["beneficiaryDetails"],
+                        "reference": "FOUNDATION THE ONE AND ONLY STAR - 5B GBP T+0",
+                        "uetr": barclays_data["transferExecution"]["uetr"],
+                    },
                 }
-            })
+            )
     except Exception as e:
         print(f"⚠️  Barclays: {e}")
-    
+
     try:
-        with open('emirates_50m_usd_EMIRATES-USD-20251020005801.json', 'r') as f:
+        with open("emirates_50m_usd_EMIRATES-USD-20251020005801.json", "r") as f:
             emirates_50m = json.load(f)
-            transfers.append({
-                "name": "Emirates-50M-USD",
-                "data": {
-                    "amount": emirates_50m["transferExecution"]["amount"],
-                    "currency": emirates_50m["transferExecution"]["currency"],
-                    "beneficiary": emirates_50m["beneficiaryDetails"],
-                    "reference": "Emirates Islamic 50M USD T+0",
-                    "uetr": emirates_50m["transferExecution"]["uetr"]
+            transfers.append(
+                {
+                    "name": "Emirates-50M-USD",
+                    "data": {
+                        "amount": emirates_50m["transferExecution"]["amount"],
+                        "currency": emirates_50m["transferExecution"]["currency"],
+                        "beneficiary": emirates_50m["beneficiaryDetails"],
+                        "reference": "Emirates Islamic 50M USD T+0",
+                        "uetr": emirates_50m["transferExecution"]["uetr"],
+                    },
                 }
-            })
+            )
     except Exception as e:
         print(f"⚠️  Emirates 50M: {e}")
-    
+
     try:
-        with open('EMIRATES-ISLAMIC-BANK-USD-20251020012722.json', 'r') as f:
+        with open("EMIRATES-ISLAMIC-BANK-USD-20251020012722.json", "r") as f:
             emirates_25m = json.load(f)
-            transfers.append({
-                "name": "Emirates-25M-USD",
-                "data": {
-                    "amount": emirates_25m["transferExecution"]["amount"],
-                    "currency": emirates_25m["transferExecution"]["currency"],
-                    "beneficiary": emirates_25m["beneficiaryDetails"],
-                    "reference": "Emirates Islamic 25M USD ITT",
-                    "uetr": emirates_25m["transferExecution"]["uetr"]
+            transfers.append(
+                {
+                    "name": "Emirates-25M-USD",
+                    "data": {
+                        "amount": emirates_25m["transferExecution"]["amount"],
+                        "currency": emirates_25m["transferExecution"]["currency"],
+                        "beneficiary": emirates_25m["beneficiaryDetails"],
+                        "reference": "Emirates Islamic 25M USD ITT",
+                        "uetr": emirates_25m["transferExecution"]["uetr"],
+                    },
                 }
-            })
+            )
     except Exception as e:
         print(f"⚠️  Emirates 25M: {e}")
-    
+
     for i, transfer in enumerate(transfers, 1):
         print(f"\n{'='*80}")
         print(f"Transfer {i}/{len(transfers)}: {transfer['name']}")
         print(f"{'='*80}")
-        
+
         curl_cmd = create_curl_command(transfer["data"], jwt_token)
-        
+
         filename = f"execute_{transfer['name']}_PROD_JWT.sh"
-        with open(filename, 'w') as f:
+        with open(filename, "w") as f:
             f.write("#!/bin/sh\n")
             f.write(curl_cmd)
-        
+
         print(f"✅ Saved: {filename}")
-        print(f"Amount: {transfer['data']['amount']:,.2f} {transfer['data']['currency']}")
+        print(
+            f"Amount: {transfer['data']['amount']:,.2f} {transfer['data']['currency']}"
+        )
         print(f"UETR: {transfer['data']['uetr']}")
-    
+
     print(f"\n{'='*80}")
     print("✅ PRODUCTION JWT COMMANDS GENERATED")
-    print("="*80)
+    print("=" * 80)
+
 
 if __name__ == "__main__":
     main()
-

@@ -10,18 +10,21 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(title="KoreChain API Service")
 
+
 @app.get("/health")
 async def health_check():
     return {
         "status": "healthy",
         "service": "korechain-api",
         "version": "7.7.7",
-        "realtime": os.getenv("REALTIME", "true")
+        "realtime": os.getenv("REALTIME", "true"),
     }
+
 
 @app.get("/")
 async def root():
     return {"message": "KoreChain API Service", "version": "7.7.7"}
+
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "8080"))

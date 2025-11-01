@@ -7,16 +7,36 @@ Generates Bitcoin validator services for different Bitcoin network implementatio
 import os
 
 bitcoin_validators = [
-    {"name": "BitcoinCore", "description": "Bitcoin Core full node validator", "port": "8332"},
+    {
+        "name": "BitcoinCore",
+        "description": "Bitcoin Core full node validator",
+        "port": "8332",
+    },
     {"name": "BitcoinCash", "description": "Bitcoin Cash validator", "port": "8333"},
     {"name": "BitcoinSV", "description": "Bitcoin SV validator", "port": "8334"},
     {"name": "BitcoinGold", "description": "Bitcoin Gold validator", "port": "8335"},
-    {"name": "BitcoinDiamond", "description": "Bitcoin Diamond validator", "port": "8336"},
-    {"name": "BitcoinPrivate", "description": "Bitcoin Private validator", "port": "8337"},
+    {
+        "name": "BitcoinDiamond",
+        "description": "Bitcoin Diamond validator",
+        "port": "8336",
+    },
+    {
+        "name": "BitcoinPrivate",
+        "description": "Bitcoin Private validator",
+        "port": "8337",
+    },
     {"name": "BitcoinZ", "description": "BitcoinZ validator", "port": "8338"},
     {"name": "BitcoinAtom", "description": "Bitcoin Atom validator", "port": "8339"},
-    {"name": "BitcoinRhodium", "description": "Bitcoin Rhodium validator", "port": "8340"},
-    {"name": "BitcoinInterest", "description": "Bitcoin Interest validator", "port": "8341"},
+    {
+        "name": "BitcoinRhodium",
+        "description": "Bitcoin Rhodium validator",
+        "port": "8340",
+    },
+    {
+        "name": "BitcoinInterest",
+        "description": "Bitcoin Interest validator",
+        "port": "8341",
+    },
     {"name": "BitcoinHD", "description": "Bitcoin HD validator", "port": "8342"},
     {"name": "BitcoinX", "description": "Bitcoin X validator", "port": "8343"},
     {"name": "BitcoinPlus", "description": "Bitcoin Plus validator", "port": "8344"},
@@ -26,17 +46,26 @@ bitcoin_validators = [
     {"name": "BitcoinRed", "description": "Bitcoin Red validator", "port": "8348"},
     {"name": "BitcoinWhite", "description": "Bitcoin White validator", "port": "8349"},
     {"name": "BitcoinBlue", "description": "Bitcoin Blue validator", "port": "8350"},
-    {"name": "BitcoinLightning", "description": "Bitcoin Lightning Network validator", "port": "8351"},
-    {"name": "BitcoinSegwit", "description": "Bitcoin Segwit validator", "port": "8352"}
+    {
+        "name": "BitcoinLightning",
+        "description": "Bitcoin Lightning Network validator",
+        "port": "8351",
+    },
+    {
+        "name": "BitcoinSegwit",
+        "description": "Bitcoin Segwit validator",
+        "port": "8352",
+    },
 ]
+
 
 def create_bitcoin_validator_service(validator_info):
     """Create a Bitcoin validator service file"""
     name = validator_info["name"]
     description = validator_info["description"]
     port = validator_info["port"]
-    
-    content = f'''using System;
+
+    content = f"""using System;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
@@ -128,36 +157,38 @@ namespace KoreChain.Validators.Services
         }}
     }}
 }}
-'''
-    
+"""
+
     filename = f"KoreChain.Validators/Services/{name}ValidatorService.cs"
     os.makedirs(os.path.dirname(filename), exist_ok=True)
-    
-    with open(filename, 'w') as f:
+
+    with open(filename, "w") as f:
         f.write(content)
-    
+
     print(f"✅ Created {name}ValidatorService.cs")
     return filename
+
 
 def main():
     print("🚀 Creating 21 Bitcoin Validators for KoreChain")
     print("=" * 60)
-    
+
     created_files = []
-    
+
     for validator_info in bitcoin_validators:
         filename = create_bitcoin_validator_service(validator_info)
         created_files.append(filename)
-    
+
     print(f"\n✅ Successfully created {len(created_files)} Bitcoin validator services!")
     print("\nCreated files:")
     for filename in created_files:
         print(f"  - {filename}")
-    
+
     print(f"\n📊 Total Bitcoin validators: {len(created_files)}")
     print("🔗 Ready for integration with ValidatorCoordinatorService")
-    
+
     return created_files
+
 
 if __name__ == "__main__":
     created_files = main()

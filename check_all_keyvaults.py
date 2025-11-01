@@ -29,7 +29,7 @@ def get_azure_access_token():
             'client_id': client_id,
             'client_secret': client_secret,
             'scope': 'https://vault.azure.net/.default'
-        }
+        # }
         
         response = requests.post(token_url, data=token_data, timeout=30)
         if response.status_code == 200:
@@ -45,7 +45,7 @@ def list_all_secrets_in_vault(access_token, vault_url):
         headers = {
             'Authorization': f'Bearer {access_token}',
             'Content-Type': 'application/json'
-        }
+        # }
         
         secrets_url = f"{vault_url}/secrets?api-version=7.4"
         response = requests.get(secrets_url, headers=headers, timeout=30)
@@ -67,7 +67,7 @@ def get_secret_value(access_token, vault_url, secret_name):
         headers = {
             'Authorization': f'Bearer {access_token}',
             'Content-Type': 'application/json'
-        }
+        # }
         
         secret_url = f"{vault_url}/secrets/{secret_name}?api-version=7.4"
         response = requests.get(secret_url, headers=headers, timeout=30)
@@ -141,7 +141,7 @@ def test_jwt_candidates(jwt_candidates):
         headers = {
             'Authorization': f'Bearer {candidate["full_value"]}',
             'Content-Type': 'application/json'
-        }
+        # }
         
         try:
         # WARNING: calling production API for auth testing. Prefer dev/staging or
@@ -179,7 +179,7 @@ if __name__ == "__main__":
                 'currency': 'BTC',
                 'signers': ['Bryan Wayne Maiden', 'General Benjii'],
                 'purpose': 'Production Bitcoin Transfer'
-            }
+            # }
             
             try:
                 # WARNING: this will attempt a production crypto transfer. Use caution.

@@ -44,7 +44,7 @@ nostro_payload = {
     "beneficiaryContact": {
         "name": "Bob Beringer",
         "email": "bob@hireonevet.com",
-        "phone": "+12404756858"
+        "phone": "+12404756858",
     },
     "amount": 2000000000.00,
     "currency": "USD",
@@ -56,15 +56,10 @@ nostro_payload = {
     "valueDate": "T+0",
     "priority": "CRITICAL",
     "requestor": "bryan@korenet.cloud",
-    "signers": [
-        "bryan-maiden",
-        "general-benjii",
-        "kore-society-dao",
-        "notary-public"
-    ],
+    "signers": ["bryan-maiden", "general-benjii", "kore-society-dao", "notary-public"],
     "superadminOverride": True,
     "generateMT103": True,
-    "generatePDF": True
+    "generatePDF": True,
 }
 
 # Execute nostro transfer
@@ -73,7 +68,7 @@ headers = {
     "Content-Type": "application/json",
     "X-KoreNet-Client": "escrow-settlement/v2.0",
     "X-Transaction-ID": transaction_ref,
-    "X-Idempotency-Key": str(uuid.uuid4())
+    "X-Idempotency-Key": str(uuid.uuid4()),
 }
 
 print("\n🚀 Executing nostro transfer...")
@@ -82,62 +77,74 @@ try:
         f"{API_BASE_URL}/transfer/nostro-transfer",
         json=nostro_payload,
         headers=headers,
-        timeout=120
+        timeout=120,
     )
-    
+
     print(f"Status Code: {response.status_code}")
-    
+
     if response.status_code in [200, 201, 202]:
         result = response.json()
         print("\n✅ NOSTRO TRANSFER SUCCESSFUL")
         print(json.dumps(result, indent=2))
-        
+
         # Save result
         output_file = f"nostro_settlement_result_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-        with open(output_file, 'w') as f:
-            json.dump({
-                "success": True,
-                "kore_id": kore_id,
-                "uetr": uetr,
-                "transaction_ref": transaction_ref,
-                "amount": 2000000000.00,
-                "currency": "USD",
-                "beneficiary": "Hire One Vet",
-                "bank": "Chase Bank",
-                "account": "701988997",
-                "api_response": result,
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            }, f, indent=2)
+        with open(output_file, "w") as f:
+            json.dump(
+                {
+                    "success": True,
+                    "kore_id": kore_id,
+                    "uetr": uetr,
+                    "transaction_ref": transaction_ref,
+                    "amount": 2000000000.00,
+                    "currency": "USD",
+                    "beneficiary": "Hire One Vet",
+                    "bank": "Chase Bank",
+                    "account": "701988997",
+                    "api_response": result,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                },
+                f,
+                indent=2,
+            )
         print(f"\n📄 Result saved to: {output_file}")
-        
+
     else:
         print(f"\n❌ NOSTRO TRANSFER FAILED")
         print(f"Response: {response.text}")
-        
+
         # Save error
         error_file = f"nostro_settlement_error_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-        with open(error_file, 'w') as f:
-            json.dump({
-                "success": False,
-                "status_code": response.status_code,
-                "error": response.text,
-                "kore_id": kore_id,
-                "uetr": uetr,
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            }, f, indent=2)
+        with open(error_file, "w") as f:
+            json.dump(
+                {
+                    "success": False,
+                    "status_code": response.status_code,
+                    "error": response.text,
+                    "kore_id": kore_id,
+                    "uetr": uetr,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                },
+                f,
+                indent=2,
+            )
         print(f"\n📄 Error saved to: {error_file}")
-        
+
 except Exception as e:
     print(f"\n❌ EXCEPTION: {e}")
     error_file = f"nostro_settlement_exception_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-    with open(error_file, 'w') as f:
-        json.dump({
-            "success": False,
-            "exception": str(e),
-            "kore_id": kore_id,
-            "uetr": uetr,
-            "timestamp": datetime.now(timezone.utc).isoformat()
-        }, f, indent=2)
+    with open(error_file, "w") as f:
+        json.dump(
+            {
+                "success": False,
+                "exception": str(e),
+                "kore_id": kore_id,
+                "uetr": uetr,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            f,
+            indent=2,
+        )
     print(f"\n📄 Exception saved to: {error_file}")
 
 print("\n" + "=" * 80)

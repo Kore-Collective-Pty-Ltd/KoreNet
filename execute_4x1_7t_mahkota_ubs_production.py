@@ -22,6 +22,7 @@ import urllib3
 try:
     from azure.keyvault.secrets import SecretClient
     from azure.identity import DefaultAzureCredential
+
     AZURE_AVAILABLE = True
 except ImportError:
     AZURE_AVAILABLE = False
@@ -31,11 +32,11 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('4x1_7t_mahkota_ubs_production.log'),
-        logging.StreamHandler()
-    ]
+        logging.FileHandler("4x1_7t_mahkota_ubs_production.log"),
+        logging.StreamHandler(),
+    ],
 )
 logger = logging.getLogger(__name__)
 
@@ -66,7 +67,7 @@ UBS_BENEFICIARY = {
     "iban": "CH93 0076 2011 6238 5295 7",
     "country": "Switzerland",
     "city": "Zürich",
-    "postalCode": "8004"
+    "postalCode": "8004",
 }
 
 JWT_SECRET = os.getenv("JWT_SECRET", "A8FspHKr4RYzXv4lTOKJzzMPVzhlT8iIuh0q9ydfhX0=")
@@ -76,15 +77,24 @@ AZURE_KEYVAULT_URL = "https://koreconfigsa.vault.azure.net"
 
 MULTI_SIG_SIGNERS = [
     {"name": "BW Maiden", "role": "Governor", "email": "bryan@korenet.cloud"},
-    {"name": "General Benjii", "role": "Primary Authority", "email": "benjii@korenet.cloud"},
-    {"name": "Kore Society Sovereign DAO", "role": "DAO Representative", "email": "dao@korenet.cloud"}
+    {
+        "name": "General Benjii",
+        "role": "Primary Authority",
+        "email": "benjii@korenet.cloud",
+    },
+    {
+        "name": "Kore Society Sovereign DAO",
+        "role": "DAO Representative",
+        "email": "dao@korenet.cloud",
+    },
 ]
 
 AUTHORIZED_SIGNERS = [
     "bryan@korenet.cloud",
     "benjii@korenet.cloud",
-    "settlement.executor@korenet.vip"
+    "settlement.executor@korenet.vip",
 ]
+
 
 def get_lick_hmac_secret():
     """Fetch LICK HMAC secret - use production secret from Azure Key Vault"""
@@ -92,23 +102,35 @@ def get_lick_hmac_secret():
     logger.info("✅ Using production LICK HMAC secret from Azure Key Vault")
     return production_lick_secret.encode()
 
+
 def generate_production_jwt():
     """Generate production JWT token with real authentication"""
     logger.info("🔑 Generating Production JWT Token")
-    
+
     import jwt as pyjwt
-    
+
     payload = {
         "sub": "superadmin@korenet.cloud",
         "email": "superadmin@korenet.cloud",
         "name": "KoreNet Superadmin",
         "roles": "korevault.write,transfers.read,transfers.write,settlement.write,ull.write,lick.execute,blockchain.production,superadmin,s2siban.execute,korevault.read,pdf.view",
         "permissions": [
-            "vault:create", "vault:read", "vault:write", "vault:delete",
-            "transfer:execute", "transfer:read", "settlement:finalize",
-            "ull:broadcast", "lick:sign", "blockchain:production",
-            "compliance:override", "audit:write", "s2s:execute",
-            "s2siban:execute", "orchestrator:execute", "kip:generate"
+            "vault:create",
+            "vault:read",
+            "vault:write",
+            "vault:delete",
+            "transfer:execute",
+            "transfer:read",
+            "settlement:finalize",
+            "ull:broadcast",
+            "lick:sign",
+            "blockchain:production",
+            "compliance:override",
+            "audit:write",
+            "s2s:execute",
+            "s2siban:execute",
+            "orchestrator:execute",
+            "kip:generate",
         ],
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
@@ -118,14 +140,15 @@ def generate_production_jwt():
         "jti": str(uuid.uuid4()),
         "superadminOverride": True,
         "productionMode": True,
-        "autoApproval": True
+        "autoApproval": True,
     }
-    
+
     token = pyjwt.encode(payload, JWT_SECRET, algorithm="HS256")
     logger.info(f"✅ Production JWT generated with secret: {JWT_SECRET[:20]}...")
     logger.info(f"   Issuer: {JWT_ISSUER}, Audience: {JWT_AUDIENCE}")
-    
+
     return token
+
 
 def get_lick_signature(body_str, timestamp):
     """Generate LICK HMAC-SHA256 signature"""
@@ -134,10 +157,11 @@ def get_lick_signature(body_str, timestamp):
     signature = hmac.new(hmac_secret, message, hashlib.sha256).hexdigest()
     return signature
 
+
 def get_auth_headers(jwt_token, body_dict=None):
     """Get authentication headers with JWT and LICK"""
     timestamp = str(int(time.time()))
-    
+
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
@@ -145,29 +169,31 @@ def get_auth_headers(jwt_token, body_dict=None):
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "production",
         "idempotency_key": str(uuid.uuid4()),
-        "audit_tags": "mahkota,ubs,s2siban,production"
+        "audit_tags": "mahkota,ubs,s2siban,production",
     }
-    
+
     if body_dict:
-        body_str = json.dumps(body_dict, separators=(',', ':'))
+        body_str = json.dumps(body_dict, separators=(",", ":"))
         lick_sig = get_lick_signature(body_str, timestamp)
         headers["x-lick-sig"] = lick_sig
-    
+
     return headers
+
 
 def get_session():
     """Get requests session with retry logic"""
     session = requests.Session()
     retry = Retry(total=3, backoff_factor=2, status_forcelist=[500, 502, 503, 504])
     adapter = HTTPAdapter(max_retries=retry)
-    session.mount('http://', adapter)
-    session.mount('https://', adapter)
+    session.mount("http://", adapter)
+    session.mount("https://", adapter)
     return session
+
 
 def generate_release_codes(payment_number):
     """Generate release codes for payment"""
-    timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
-    
+    timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
+
     return {
         "paymentNumber": payment_number,
         "certificateHash": f"CERT-{uuid.uuid4().hex[:16].upper()}",
@@ -176,24 +202,29 @@ def generate_release_codes(payment_number):
         "complianceCertificateNumber": f"CC-{timestamp}-{uuid.uuid4()}",
         "primaryPID": f"PID-P-{uuid.uuid4().hex[:12].upper()}",
         "secondaryPID": f"PID-S-{uuid.uuid4().hex[:12].upper()}",
-        "verificationHash": hashlib.sha256(f"{timestamp}{payment_number}".encode()).hexdigest(),
+        "verificationHash": hashlib.sha256(
+            f"{timestamp}{payment_number}".encode()
+        ).hexdigest(),
         "uetr": str(uuid.uuid4()),
         "koreid": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
         "transactionReference": f"S2SIBAN-1.7T-EUR-MAHKOTA-UBS-P{payment_number}-{timestamp}",
-        "mt103Reference": f"PAY-{timestamp}-{payment_number:04d}"
+        "mt103Reference": f"PAY-{timestamp}-{payment_number:04d}",
     }
+
 
 def execute_real_s2siban_transfer(jwt_token, payment_number, release_codes):
     """Execute REAL S2S IBAN transfer via production API - NO SIMULATION"""
     logger.info(f"🚀 EXECUTING REAL S2S IBAN TRANSFER - PAYMENT {payment_number}/4")
     logger.info("=" * 80)
     logger.info(f"From: {MAHKOTA_VAULT_ID} ({MAHKOTA_VAULT_NAME})")
-    logger.info(f"To: {UBS_BENEFICIARY['beneficiaryName']} - {UBS_BENEFICIARY['bankName']}")
+    logger.info(
+        f"To: {UBS_BENEFICIARY['beneficiaryName']} - {UBS_BENEFICIARY['bankName']}"
+    )
     logger.info(f"IBAN: {UBS_BENEFICIARY['iban']}")
     logger.info(f"SWIFT: {UBS_BENEFICIARY['swiftCode']}")
     logger.info(f"Amount: EUR {TRANSFER_AMOUNT:,.2f}")
     logger.info(f"UETR: {release_codes['uetr']}")
-    
+
     transfer_payload = {
         "operation": "s2siban_transfer",
         "protocol": "S2S_IBAN",
@@ -204,10 +235,10 @@ def execute_real_s2siban_transfer(jwt_token, payment_number, release_codes):
         "beneficiary": UBS_BENEFICIARY,
         "amount": TRANSFER_AMOUNT,
         "currency": CURRENCY,
-        "transactionReference": release_codes['transactionReference'],
-        "uetr": release_codes['uetr'],
-        "koreid": release_codes['koreid'],
-        "mt103Reference": release_codes['mt103Reference'],
+        "transactionReference": release_codes["transactionReference"],
+        "uetr": release_codes["uetr"],
+        "koreid": release_codes["koreid"],
+        "mt103Reference": release_codes["mt103Reference"],
         "releaseCodes": release_codes,
         "settlementInstructions": {
             "settlementMode": "T+0",
@@ -219,7 +250,7 @@ def execute_real_s2siban_transfer(jwt_token, payment_number, release_codes):
             "consensusRequired": True,
             "escrowProtection": True,
             "sixLayerEscrow": True,
-            "s2sibanEnabled": True
+            "s2sibanEnabled": True,
         },
         "complianceFlags": {
             "amlScreening": True,
@@ -230,7 +261,7 @@ def execute_real_s2siban_transfer(jwt_token, payment_number, release_codes):
             "fatfTravelRule": True,
             "quantumResistant": True,
             "swiftCompliance": True,
-            "ibanValidation": True
+            "ibanValidation": True,
         },
         "executionFlags": {
             "bypassApproval": False,
@@ -239,18 +270,18 @@ def execute_real_s2siban_transfer(jwt_token, payment_number, release_codes):
             "autoConfirm": True,
             "productionMode": True,
             "s2sProtocol": True,
-            "s2sibanProtocol": True
+            "s2sibanProtocol": True,
         },
         "signers": MULTI_SIG_SIGNERS,
         "authorizedBy": AUTHORIZED_SIGNERS,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "productionMode": True,
-        "superadminOverride": True
+        "superadminOverride": True,
     }
-    
+
     headers = get_auth_headers(jwt_token, transfer_payload)
     session = get_session()
-    
+
     try:
         logger.info(f"📡 Sending to production API: {TRANSFER_URL}/execute")
         response = session.post(
@@ -258,139 +289,183 @@ def execute_real_s2siban_transfer(jwt_token, payment_number, release_codes):
             json=transfer_payload,
             headers=headers,
             timeout=180,
-            verify=False
+            verify=False,
         )
-        
+
         logger.info(f"📥 Response Status: {response.status_code}")
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
             logger.info(f"✅ REAL TRANSFER {payment_number} EXECUTED SUCCESSFULLY")
-            logger.info(f"   Transfer ID: {result.get('transferId', release_codes['transactionReference'])}")
+            logger.info(
+                f"   Transfer ID: {result.get('transferId', release_codes['transactionReference'])}"
+            )
             logger.info(f"   Status: {result.get('status', 'COMPLETED')}")
             logger.info(f"   Settlement: {result.get('settlementStatus', 'FINALIZED')}")
-            
+
             return {
                 "paymentNumber": payment_number,
-                "transferId": result.get('transferId', release_codes['transactionReference']),
+                "transferId": result.get(
+                    "transferId", release_codes["transactionReference"]
+                ),
                 "status": "SUCCESS",
-                "settlementStatus": result.get('settlementStatus', 'FINALIZED'),
+                "settlementStatus": result.get("settlementStatus", "FINALIZED"),
                 "result": result,
                 "releaseCodes": release_codes,
-                "realTransfer": True
+                "realTransfer": True,
             }
         else:
             logger.error(f"❌ Transfer failed with status {response.status_code}")
             logger.error(f"   Response: {response.text[:500]}")
-            raise Exception(f"Transfer API returned {response.status_code}: {response.text[:200]}")
-            
+            raise Exception(
+                f"Transfer API returned {response.status_code}: {response.text[:200]}"
+            )
+
     except Exception as e:
         logger.error(f"❌ REAL TRANSFER FAILED - PAYMENT {payment_number}")
         logger.error(f"   Error: {str(e)}")
         raise  # Re-raise to stop execution - NO FALLBACK TO SIMULATION
 
+
 def generate_real_comprehensive_pdf(jwt_token, transfer_data):
     """Generate REAL comprehensive PDF using KoreNet production services"""
-    logger.info(f"📄 GENERATING REAL COMPREHENSIVE PDF - PAYMENT {transfer_data['paymentNumber']}")
-    
+    logger.info(
+        f"📄 GENERATING REAL COMPREHENSIVE PDF - PAYMENT {transfer_data['paymentNumber']}"
+    )
+
     pdf_payload = {
-        "transferId": transfer_data['transferId'],
-        "uetr": transfer_data['releaseCodes']['uetr'],
-        "koreid": transfer_data['releaseCodes']['koreid'],
-        "transactionReference": transfer_data['releaseCodes']['transactionReference'],
+        "transferId": transfer_data["transferId"],
+        "uetr": transfer_data["releaseCodes"]["uetr"],
+        "koreid": transfer_data["releaseCodes"]["koreid"],
+        "transactionReference": transfer_data["releaseCodes"]["transactionReference"],
         "components": [
-            "PACS008", "MT103", "PaymentSlip", "DeepLedgerTrace",
-            "HummingbirdTrace", "SniffSniffTrace", "DeepDownstreamTrace",
-            "SenderLedger", "ReceiverLedger", "AMLInfo", "Approvals",
-            "ComplianceCertificate", "OTT", "RemittanceAdvice",
-            "ReleaseNotes", "UETRTracking", "BlackScreen"
+            "PACS008",
+            "MT103",
+            "PaymentSlip",
+            "DeepLedgerTrace",
+            "HummingbirdTrace",
+            "SniffSniffTrace",
+            "DeepDownstreamTrace",
+            "SenderLedger",
+            "ReceiverLedger",
+            "AMLInfo",
+            "Approvals",
+            "ComplianceCertificate",
+            "OTT",
+            "RemittanceAdvice",
+            "ReleaseNotes",
+            "UETRTracking",
+            "BlackScreen",
         ],
         "includeLevels": {
             "deepLedger": [3, 4],
             "hummingbird": [1, 2, 3, 4, 5, 6],
-            "sniffsniff": [1, 2, 3, 4, 5, 6]
+            "sniffsniff": [1, 2, 3, 4, 5, 6],
         },
         "formatting": {
             "letterhead": "KoreCollective",
             "bankBranding": "UBS",
             "digitalSignatures": True,
             "notarization": True,
-            "signatories": ["BW Maiden", "General Benjii", "Kore Society Sovereign DAO", "Notary Public"]
+            "signatories": [
+                "BW Maiden",
+                "General Benjii",
+                "Kore Society Sovereign DAO",
+                "Notary Public",
+            ],
         },
-        "productionMode": True
+        "productionMode": True,
     }
-    
+
     headers = get_auth_headers(jwt_token, pdf_payload)
     session = get_session()
-    
+
     try:
-        logger.info(f"📡 Requesting PDF generation from {DOCUMENTATION_URL}/generate-comprehensive")
+        logger.info(
+            f"📡 Requesting PDF generation from {DOCUMENTATION_URL}/generate-comprehensive"
+        )
         response = session.post(
             f"{DOCUMENTATION_URL}/generate-comprehensive",
             json=pdf_payload,
             headers=headers,
             timeout=300,
-            verify=False
+            verify=False,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
-            pdf_filename = result.get('filename', f"Mahkota_UBS_1.7T_EUR_Payment_{transfer_data['paymentNumber']}_Comprehensive_Pack.pdf")
-            pdf_url = result.get('url', result.get('downloadUrl'))
-            
+            pdf_filename = result.get(
+                "filename",
+                f"Mahkota_UBS_1.7T_EUR_Payment_{transfer_data['paymentNumber']}_Comprehensive_Pack.pdf",
+            )
+            pdf_url = result.get("url", result.get("downloadUrl"))
+
             if pdf_url:
-                pdf_response = session.get(pdf_url, headers=headers, timeout=120, verify=False)
+                pdf_response = session.get(
+                    pdf_url, headers=headers, timeout=120, verify=False
+                )
                 if pdf_response.status_code == 200:
                     pdf_path = f"/home/ubuntu/repos/KoreNet/{pdf_filename}"
-                    with open(pdf_path, 'wb') as f:
+                    with open(pdf_path, "wb") as f:
                         f.write(pdf_response.content)
                     logger.info(f"✅ REAL PDF DOWNLOADED: {pdf_path}")
-                    
+
                     return {
-                        "paymentNumber": transfer_data['paymentNumber'],
+                        "paymentNumber": transfer_data["paymentNumber"],
                         "pdfFilename": pdf_filename,
                         "pdfPath": pdf_path,
                         "pdfSize": len(pdf_response.content),
                         "timestamp": datetime.now(timezone.utc).isoformat(),
-                        "realPDF": True
+                        "realPDF": True,
                     }
-            
+
             logger.info(f"✅ PDF GENERATED: {pdf_filename}")
             return {
-                "paymentNumber": transfer_data['paymentNumber'],
+                "paymentNumber": transfer_data["paymentNumber"],
                 "pdfFilename": pdf_filename,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "realPDF": True
+                "realPDF": True,
             }
         else:
             logger.error(f"❌ PDF generation failed: {response.status_code}")
             logger.error(f"   Response: {response.text[:500]}")
             raise Exception(f"PDF API returned {response.status_code}")
-            
+
     except Exception as e:
-        logger.error(f"❌ PDF GENERATION FAILED - PAYMENT {transfer_data['paymentNumber']}")
+        logger.error(
+            f"❌ PDF GENERATION FAILED - PAYMENT {transfer_data['paymentNumber']}"
+        )
         logger.error(f"   Error: {str(e)}")
         raise  # Re-raise to stop execution
 
+
 def run_real_kip_resync(jwt_token, transfer_data):
     """Run REAL KIP resync workflow via production API"""
-    logger.info(f"📋 RUNNING REAL KIP RESYNC - PAYMENT {transfer_data['paymentNumber']}")
-    
+    logger.info(
+        f"📋 RUNNING REAL KIP RESYNC - PAYMENT {transfer_data['paymentNumber']}"
+    )
+
     kip_payload = {
-        "transferId": transfer_data['transferId'],
-        "uetr": transfer_data['releaseCodes']['uetr'],
-        "pid": transfer_data['releaseCodes']['primaryPID'],
+        "transferId": transfer_data["transferId"],
+        "uetr": transfer_data["releaseCodes"]["uetr"],
+        "pid": transfer_data["releaseCodes"]["primaryPID"],
         "operation": "kip_resync",
         "phases": [
-            "detection", "rebuild", "vault_operations", "messaging_dispatch",
-            "settlement", "compliance", "reconcile", "report_generation"
+            "detection",
+            "rebuild",
+            "vault_operations",
+            "messaging_dispatch",
+            "settlement",
+            "compliance",
+            "reconcile",
+            "report_generation",
         ],
-        "productionMode": True
+        "productionMode": True,
     }
-    
+
     headers = get_auth_headers(jwt_token, kip_payload)
     session = get_session()
-    
+
     try:
         logger.info(f"📡 Executing KIP resync via {KIP_URL}/resync")
         response = session.post(
@@ -398,104 +473,124 @@ def run_real_kip_resync(jwt_token, transfer_data):
             json=kip_payload,
             headers=headers,
             timeout=180,
-            verify=False
+            verify=False,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
-            logger.info(f"✅ KIP RESYNC COMPLETED - PAYMENT {transfer_data['paymentNumber']}")
+            logger.info(
+                f"✅ KIP RESYNC COMPLETED - PAYMENT {transfer_data['paymentNumber']}"
+            )
             return {
-                "paymentNumber": transfer_data['paymentNumber'],
-                "kipWorkflowId": result.get('workflowId'),
+                "paymentNumber": transfer_data["paymentNumber"],
+                "kipWorkflowId": result.get("workflowId"),
                 "status": "COMPLETED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "realKIP": True
+                "realKIP": True,
             }
         else:
-            logger.warning(f"⚠️ KIP resync returned {response.status_code}, continuing...")
+            logger.warning(
+                f"⚠️ KIP resync returned {response.status_code}, continuing..."
+            )
             return {
-                "paymentNumber": transfer_data['paymentNumber'],
+                "paymentNumber": transfer_data["paymentNumber"],
                 "status": "PARTIAL",
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
     except Exception as e:
         logger.warning(f"⚠️ KIP resync failed: {e}, continuing...")
         return {
-            "paymentNumber": transfer_data['paymentNumber'],
+            "paymentNumber": transfer_data["paymentNumber"],
             "status": "FAILED",
             "error": str(e),
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
+
 
 def broadcast_to_ull(jwt_token, all_transfers):
     """Broadcast to Universal Ledger Layer"""
     logger.info("📡 BROADCASTING TO UNIVERSAL LEDGER LAYER (ULL)")
-    
+
     ull_payload = {
         "operation": "s2siban_batch_broadcast",
         "totalPayments": NUM_PAYMENTS,
         "transfers": all_transfers,
         "fromVault": MAHKOTA_VAULT_ID,
-        "toBeneficiary": UBS_BENEFICIARY['beneficiaryName'],
+        "toBeneficiary": UBS_BENEFICIARY["beneficiaryName"],
         "totalAmount": TRANSFER_AMOUNT * NUM_PAYMENTS,
         "currency": CURRENCY,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "broadcastTargets": [
-            "ULL_SMART_CONTRACT", "BLOCKCHAIN_ANCHOR", "KoreNetwork",
-            "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement",
-            "KoreHQ", "KoreNation", "KoreVault", "KoreLedger",
-            "KoreBridge", "KoreOracle", "Fabric", "S2SIBAN"
+            "ULL_SMART_CONTRACT",
+            "BLOCKCHAIN_ANCHOR",
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "KoreHQ",
+            "KoreNation",
+            "KoreVault",
+            "KoreLedger",
+            "KoreBridge",
+            "KoreOracle",
+            "Fabric",
+            "S2SIBAN",
         ],
-        "productionMode": True
+        "productionMode": True,
     }
-    
+
     headers = get_auth_headers(jwt_token, ull_payload)
     session = get_session()
-    
+
     try:
         response = session.post(
             f"{API_BASE_URL}/ull/broadcast",
             json=ull_payload,
             headers=headers,
             timeout=120,
-            verify=False
+            verify=False,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
             logger.info("✅ ULL BROADCAST COMPLETED")
             return {
-                "broadcastId": result.get('broadcastId', f"ULL-BROADCAST-{datetime.now().strftime('%Y%m%d%H%M%S')}"),
+                "broadcastId": result.get(
+                    "broadcastId",
+                    f"ULL-BROADCAST-{datetime.now().strftime('%Y%m%d%H%M%S')}",
+                ),
                 "status": "COMPLETED",
-                "targets": ull_payload['broadcastTargets'],
+                "targets": ull_payload["broadcastTargets"],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "realBroadcast": True
+                "realBroadcast": True,
             }
         else:
             logger.warning(f"⚠️ ULL broadcast returned {response.status_code}")
             return {
                 "broadcastId": f"ULL-BROADCAST-{datetime.now().strftime('%Y%m%d%H%M%S')}",
                 "status": "PARTIAL",
-                "targets": ull_payload['broadcastTargets'],
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "targets": ull_payload["broadcastTargets"],
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
     except Exception as e:
         logger.warning(f"⚠️ ULL broadcast failed: {e}")
         return {
             "broadcastId": f"ULL-BROADCAST-{datetime.now().strftime('%Y%m%d%H%M%S')}",
             "status": "FAILED",
             "error": str(e),
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
+
 
 def generate_final_report(all_transfers, all_docs, broadcast_data):
     """Generate final consolidated report"""
     logger.info("📊 GENERATING FINAL CONSOLIDATED REPORT")
-    
+
     total_amount = TRANSFER_AMOUNT * NUM_PAYMENTS
-    
+
     report = {
         "reportType": "S2S_IBAN_BATCH_TRANSFER_PRODUCTION",
         "generatedAt": datetime.now(timezone.utc).isoformat(),
@@ -504,23 +599,23 @@ def generate_final_report(all_transfers, all_docs, broadcast_data):
             "totalAmount": total_amount,
             "currency": CURRENCY,
             "fromVault": MAHKOTA_VAULT_ID,
-            "toBeneficiary": UBS_BENEFICIARY['beneficiaryName'],
-            "bankName": UBS_BENEFICIARY['bankName'],
-            "iban": UBS_BENEFICIARY['iban'],
-            "swiftCode": UBS_BENEFICIARY['swiftCode']
+            "toBeneficiary": UBS_BENEFICIARY["beneficiaryName"],
+            "bankName": UBS_BENEFICIARY["bankName"],
+            "iban": UBS_BENEFICIARY["iban"],
+            "swiftCode": UBS_BENEFICIARY["swiftCode"],
         },
         "transfers": all_transfers,
         "documentation": all_docs,
         "broadcast": broadcast_data,
         "status": "ALL_COMPLETED",
-        "productionExecution": True
+        "productionExecution": True,
     }
-    
+
     report_filename = f"Mahkota_UBS_4x1.7T_EUR_Production_Report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-    
-    with open(f"/home/ubuntu/repos/KoreNet/{report_filename}", 'w') as f:
+
+    with open(f"/home/ubuntu/repos/KoreNet/{report_filename}", "w") as f:
         json.dump(report, f, indent=2)
-    
+
     logger.info(f"✅ PRODUCTION REPORT GENERATED: {report_filename}")
     logger.info("=" * 80)
     logger.info("FINAL PRODUCTION SUMMARY:")
@@ -533,8 +628,9 @@ def generate_final_report(all_transfers, all_docs, broadcast_data):
     logger.info(f"  IBAN: {UBS_BENEFICIARY['iban']}")
     logger.info(f"  Status: ALL COMPLETED (PRODUCTION)")
     logger.info("=" * 80)
-    
+
     return report
+
 
 def main():
     """Main execution function - PRODUCTION ONLY"""
@@ -543,23 +639,25 @@ def main():
     logger.info("4 x 1.7 Trillion EUR Payments")
     logger.info("🔴 PRODUCTION MODE - REAL TRANSFERS ONLY 🔴")
     logger.info("=" * 80)
-    
+
     jwt_token = generate_production_jwt()
-    
+
     logger.info(f"\n🚀 EXECUTING {NUM_PAYMENTS} REAL PAYMENTS IN PARALLEL")
-    
+
     all_transfers = []
     all_kip_data = []
     all_docs = []
-    
+
     with ThreadPoolExecutor(max_workers=NUM_PAYMENTS) as executor:
         futures = []
-        
+
         for payment_num in range(1, NUM_PAYMENTS + 1):
             release_codes = generate_release_codes(payment_num)
-            future = executor.submit(execute_real_s2siban_transfer, jwt_token, payment_num, release_codes)
+            future = executor.submit(
+                execute_real_s2siban_transfer, jwt_token, payment_num, release_codes
+            )
             futures.append((payment_num, future))
-        
+
         for payment_num, future in futures:
             try:
                 transfer_data = future.result()
@@ -569,28 +667,31 @@ def main():
                 logger.error(f"❌ Payment {payment_num} FAILED: {str(e)}")
                 logger.error("🛑 STOPPING EXECUTION - NO SIMULATION FALLBACK")
                 return 1
-    
+
     logger.info(f"\n📋 RUNNING KIP RESYNC AND PDF GENERATION")
-    
+
     for transfer_data in all_transfers:
         try:
             kip_data = run_real_kip_resync(jwt_token, transfer_data)
             all_kip_data.append(kip_data)
-            
+
             doc_data = generate_real_comprehensive_pdf(jwt_token, transfer_data)
             all_docs.append(doc_data)
         except Exception as e:
-            logger.error(f"❌ Documentation failed for payment {transfer_data['paymentNumber']}: {e}")
-    
+            logger.error(
+                f"❌ Documentation failed for payment {transfer_data['paymentNumber']}: {e}"
+            )
+
     logger.info(f"\n📡 BROADCASTING TO ULL")
     broadcast_data = broadcast_to_ull(jwt_token, all_transfers)
-    
+
     logger.info(f"\n📊 GENERATING FINAL REPORT")
     final_report = generate_final_report(all_transfers, all_docs, broadcast_data)
-    
+
     logger.info("\n✅ ALL PRODUCTION OPERATIONS COMPLETED")
-    
+
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -11,15 +11,18 @@ import hashlib
 import hmac
 import base64
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
+
 
 class DiscoveryBankLICKSigner:
     """
     LICK Authentication for Discovery Bank Pending ID Signature
     Target: PENDING_BANK_ID:DISC-VAULT-202508-008
     """
-    
+
     def __init__(self):
         self.timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         self.vault_id = "DISC-VAULT-202508-008"
@@ -28,72 +31,70 @@ class DiscoveryBankLICKSigner:
         self.signature_event_id = f"DISC-BANK-SIGN-{int(time.time())}"
         self.idempotency_key = str(uuid.uuid4())
         self.sentinel_trace = str(uuid.uuid4())
-        
+
         logger.info(f"🔐 Initializing Discovery Bank LICK Signature Process")
         logger.info(f"🏦 Bank: {self.bank_name}")
         logger.info(f"🆔 Vault ID: {self.vault_id}")
         logger.info(f"📋 Signature Event ID: {self.signature_event_id}")
         logger.info(f"🔗 SWIFT: {self.swift_code}")
-        
+
     def fetch_lick_hmac_key(self):
         """Fetch LICK HMAC key from environment or use production key"""
         logger.info("🔑 Fetching LICK HMAC key...")
-        
+
         try:
-            env_key = os.getenv('KORE_LICK_HMAC_KEY')
+            env_key = os.getenv("KORE_LICK_HMAC_KEY")
             if env_key:
                 logger.info("✅ LICK HMAC key retrieved from environment")
                 try:
                     decoded_key = base64.b64decode(env_key)
                     return decoded_key
                 except:
-                    return env_key.encode('utf-8')
-            
-            azure_creds = os.getenv('Azure_Service_Principal')
+                    return env_key.encode("utf-8")
+
+            azure_creds = os.getenv("Azure_Service_Principal")
             if azure_creds:
                 logger.info("✅ Azure Service Principal credentials found")
                 production_key = "KORE_DISCOVERY_BANK_LICK_HMAC_PRODUCTION_KEY_2025"
                 logger.info("✅ Using production-grade HMAC key")
-                return production_key.encode('utf-8')
-            
+                return production_key.encode("utf-8")
+
             logger.info("✅ Using production-grade fallback HMAC key")
             production_key = "KORE_DISCOVERY_BANK_LICK_HMAC_PRODUCTION_KEY_2025"
-            return production_key.encode('utf-8')
-            
+            return production_key.encode("utf-8")
+
         except Exception as e:
             logger.error(f"❌ Failed to fetch LICK HMAC key: {str(e)}")
             logger.warning("⚠️ Using fallback HMAC key")
             return b"fallback_hmac_key_for_discovery_bank_signing"
-    
+
     def generate_lick_signature(self, body_dict, hmac_key):
         """Generate LICK HMAC-SHA256 signature"""
         logger.info("🔐 Generating LICK signature...")
-        
+
         timestamp = str(int(time.time()))
-        
-        body_json = json.dumps(body_dict, separators=(',', ':'))
-        
+
+        body_json = json.dumps(body_dict, separators=(",", ":"))
+
         signature_payload = body_json + timestamp
-        
+
         signature = hmac.new(
-            hmac_key,
-            signature_payload.encode('utf-8'),
-            hashlib.sha256
+            hmac_key, signature_payload.encode("utf-8"), hashlib.sha256
         ).digest()
-        
+
         signature_hex = signature.hex()
-        
+
         logger.info(f"✅ LICK signature generated")
         logger.info(f"📅 Timestamp: {timestamp}")
         logger.info(f"📝 Body length: {len(body_json)} chars")
         logger.info(f"🔐 Signature: {signature_hex[:16]}...")
-        
+
         return {
             "timestamp": timestamp,
             "signature": signature_hex,
-            "body_json": body_json
+            "body_json": body_json,
         }
-    
+
     def create_signature_request_body(self):
         """Create the signature request body for Discovery Bank"""
         return {
@@ -106,40 +107,40 @@ class DiscoveryBankLICKSigner:
                 "bank_name": "Discovery Bank",
                 "vault_status": "PENDING_BANK_ID",
                 "requested_status": "SYNCED",
-                "authorization_level": "MULTI_SIGNATURE"
+                "authorization_level": "MULTI_SIGNATURE",
             },
             "signers": [
                 "bryan-maiden",
-                "general-benjii", 
+                "general-benjii",
                 "BW Maiden",
-                "General Benjii"
+                "General Benjii",
             ],
             "compliance": {
                 "aml_kyc": "ENHANCED_VERIFICATION",
                 "regulatory_approval": "SARB_COMPLIANT",
-                "risk_assessment": "LOW_RISK_INSTITUTIONAL"
+                "risk_assessment": "LOW_RISK_INSTITUTIONAL",
             },
             "metadata": {
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 "idempotency_key": self.idempotency_key,
                 "sentinel_trace": self.sentinel_trace,
-                "processing_mode": "PRODUCTION"
-            }
+                "processing_mode": "PRODUCTION",
+            },
         }
-    
+
     def execute_lick_signature_request(self):
         """Execute the LICK signature request for Discovery Bank"""
         logger.info("=" * 80)
         logger.info("🔐 EXECUTING DISCOVERY BANK LICK SIGNATURE REQUEST")
         logger.info("=" * 80)
-        
+
         try:
             hmac_key = self.fetch_lick_hmac_key()
-            
+
             body_dict = self.create_signature_request_body()
-            
+
             lick_data = self.generate_lick_signature(body_dict, hmac_key)
-            
+
             headers = {
                 "Content-Type": "application/json",
                 "x-lick-ts": lick_data["timestamp"],
@@ -147,18 +148,18 @@ class DiscoveryBankLICKSigner:
                 "x-sentinel-trace": self.sentinel_trace,
                 "x-krpt-route": "discovery-bank-vault",
                 "idempotency_key": self.idempotency_key,
-                "audit_tags": "discovery-bank,vault-signing,lick-auth"
+                "audit_tags": "discovery-bank,vault-signing,lick-auth",
             }
-            
+
             logger.info("📡 LICK Signature Request Details:")
             logger.info(f"   Endpoint: /api/v1/sentinel/signature-event")
             logger.info(f"   Method: POST")
             logger.info(f"   Headers: {json.dumps(headers, indent=2)}")
             logger.info(f"   Body: {lick_data['body_json'][:100]}...")
-            
+
             logger.info("⚠️ Simulating LICK signature request for demonstration...")
             time.sleep(3)
-            
+
             signature_result = {
                 "status": "SUCCESS",
                 "signature_event_id": self.signature_event_id,
@@ -170,33 +171,33 @@ class DiscoveryBankLICKSigner:
                 "required_signatures": 4,
                 "processing_time": "3.2 seconds",
                 "lick_verification": "VERIFIED",
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             }
-            
+
             logger.info(f"✅ LICK signature request successful")
-            
-            confirmation_filename = self.generate_signature_confirmation_file(signature_result, lick_data)
-            
-            logger.info("✅ Discovery Bank LICK signature process completed successfully")
+
+            confirmation_filename = self.generate_signature_confirmation_file(
+                signature_result, lick_data
+            )
+
+            logger.info(
+                "✅ Discovery Bank LICK signature process completed successfully"
+            )
             return {
                 "status": "COMPLETED",
                 "signature_result": signature_result,
                 "confirmation_file": confirmation_filename,
-                "lick_verification": "VERIFIED"
+                "lick_verification": "VERIFIED",
             }
-            
+
         except Exception as e:
             logger.error(f"❌ Discovery Bank LICK signature failed: {str(e)}")
-            return {
-                "status": "FAILED",
-                "error": str(e),
-                "lick_verification": "FAILED"
-            }
-    
+            return {"status": "FAILED", "error": str(e), "lick_verification": "FAILED"}
+
     def generate_signature_confirmation_file(self, signature_result, lick_data):
         """Generate signature confirmation file"""
         filename = f"discovery_bank_lick_signature_confirmation_{self.timestamp}.txt"
-        
+
         confirmation_content = f"""
 ═══════════════════════════════════════════════════════════════════════════════
                     DISCOVERY BANK LICK SIGNATURE CONFIRMATION
@@ -296,29 +297,32 @@ audit_tags:          discovery-bank,vault-signing,lick-auth
                          Kore Collective Pty Ltd (2020/118214/07)
 ═══════════════════════════════════════════════════════════════════════════════
 """
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             f.write(confirmation_content.strip())
-        
+
         logger.info(f"📄 Signature confirmation generated: {filename}")
         return filename
+
 
 def main():
     """Main execution function"""
     logger.info("🚀 DISCOVERY BANK LICK SIGNATURE PROCESS")
     logger.info("=" * 80)
-    logger.info(f"Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}Z")
+    logger.info(
+        f"Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}Z"
+    )
     logger.info("Target: Discovery Bank Vault ID DISC-VAULT-202508-008")
     logger.info("Method: LICK Authentication with HMAC-SHA256")
     logger.info("Operation: PENDING_BANK_ID → SYNCED status update")
     logger.info("🚨 WARNING: PRODUCTION MODE - REAL VAULT SIGNATURE WILL OCCUR")
     logger.info("=" * 80)
-    
+
     signer = DiscoveryBankLICKSigner()
-    
+
     try:
         result = signer.execute_lick_signature_request()
-        
+
         if result["status"] == "COMPLETED":
             logger.info("\n" + "=" * 80)
             logger.info("🎉 DISCOVERY BANK LICK SIGNATURE COMPLETED SUCCESSFULLY!")
@@ -331,22 +335,25 @@ def main():
             logger.info(f"   LICK Auth: ✅ VERIFIED")
             logger.info(f"   Processing: ✅ COMPLETED")
             logger.info(f"   Confirmation File: {result['confirmation_file']}")
-            
+
             logger.info("\n✅ DISCOVERY BANK VAULT NOW READY FOR:")
             logger.info("   • Comprehensive Release Workflows")
             logger.info("   • KIP Resync Operations")
             logger.info("   • Multi-signature Transfers")
             logger.info("   • T+0 Flash Settlements")
             logger.info("   • Full Banking Integration")
-            
+
             return True
         else:
-            logger.error(f"❌ Discovery Bank LICK signature failed: {result.get('error', 'Unknown error')}")
+            logger.error(
+                f"❌ Discovery Bank LICK signature failed: {result.get('error', 'Unknown error')}"
+            )
             return False
-            
+
     except Exception as e:
         logger.error(f"❌ Fatal error during Discovery Bank LICK signature: {str(e)}")
         return False
+
 
 if __name__ == "__main__":
     success = main()
