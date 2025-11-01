@@ -1,3 +1,7 @@
+#!/usr/bin/env python3
+"""Bash script for deploying Sentinel.KoreNet.Web"""
+
+BASH_SCRIPT = """
 #!/bin/bash
 set -e
 
@@ -5,16 +9,16 @@ set -e
 SRC_DIR="$ROOT_DIR/src"
 APP_DIR="$SRC_DIR/Sentinel.KoreNet.Web"
 
-echo "🚀 Bootstrapping Sentinel.KoreNet.Web"
+# echo "🚀 Bootstrapping Sentinel.KoreNet.Web"
 
 # 1. Scaffold Blazor Server project if not exists
 mkdir -p "$SRC_DIR"
-cd "$SRC_DIR"
+# cd "$SRC_DIR"
 if [ ! -d "$APP_DIR" ]; then
-  dotnet new blazorserver -n Sentinel.KoreNet.Web --framework net9.0
+#   dotnet new blazorserver -n Sentinel.KoreNet.Web --framework net9.0
 fi
 
-cd "$APP_DIR"
+# cd "$APP_DIR"
 
 # 2. Program.cs (Key Vault + LICK dual signature support)
 cat > Program.cs <<'CSHARP'
@@ -145,7 +149,13 @@ cat > Pages/Monitor.razor <<'RAZOR'
 RAZOR
 
 # 4. Create ZIP
-cd "$ROOT_DIR"
+# cd "$ROOT_DIR"
 zip -r Sentinel.KoreNet.Web.zip src/Sentinel.KoreNet.Web
 
-echo "✅ Sentinel.KoreNet.Web.zip created at $ROOT_DIR"
+# echo "✅ Sentinel.KoreNet.Web.zip created at $ROOT_DIR"
+"""
+
+if __name__ == "__main__":
+    import subprocess
+
+    subprocess.run(BASH_SCRIPT, shell=True)
