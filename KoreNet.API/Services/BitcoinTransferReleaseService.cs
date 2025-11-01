@@ -9,6 +9,7 @@ using KoreNet.API.Services;
 using Newtonsoft.Json;
 using System.Text;
 using System.Net.Http;
+using KoreChain.Validators.Services;
 
 namespace KoreNet.API.Services
 {
