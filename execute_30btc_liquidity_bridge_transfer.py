@@ -58,9 +58,9 @@ WORKING_API_URL = None
 
 def generate_production_jwt_token():
 
-    """Generate production JWT token for liquidity bridge Bitcoin transfer"""
+    # """Generate production JWT token for liquidity bridge Bitcoin transfer"""
 
-    payload = {
+    # payload = {
 
 #         'iss': JWT_ISSUER,
 
@@ -108,9 +108,9 @@ def generate_production_jwt_token():
 
 def bridge_address_to_liquidity_bridge():
 
-    """Bridge the destination address to liquidity bridge for sync"""
+    # """Bridge the destination address to liquidity bridge for sync"""
 
-    print("🌉 Bridging Address to Liquidity Bridge")
+    # print("🌉 Bridging Address to Liquidity Bridge")
 
 #     print("=" * 50)
 
@@ -207,9 +207,9 @@ def bridge_address_to_liquidity_bridge():
 
 def execute_liquidity_bridge_bitcoin_transfer():
 
-    """Execute 30 BTC transfer from liquidity bridge to destination address"""
+    # """Execute 30 BTC transfer from liquidity bridge to destination address"""
 
-    print("₿ Executing 30 BTC Liquidity Bridge Transfer")
+    # print("₿ Executing 30 BTC Liquidity Bridge Transfer")
 
 #     print("=" * 50)
 
@@ -390,9 +390,9 @@ def execute_liquidity_bridge_bitcoin_transfer():
 
 def verify_bitcoin_transfer(tx_id):
 
-    """Verify the Bitcoin transfer on blockchain"""
+    # """Verify the Bitcoin transfer on blockchain"""
 
-    if not tx_id or tx_id == 'PENDING':
+    # if not tx_id or tx_id == 'PENDING':
 
 #         print("⏳ Transaction is pending blockchain confirmation...")
 
@@ -422,7 +422,7 @@ def verify_bitcoin_transfer(tx_id):
 
 def check_api_health(api_url):
 
-    """Check if the KoreNet API is available at the given URL"""
+    # """Check if the KoreNet API is available at the given URL"""
 
     # try:
 #         response = requests.get(f"{api_url}/health", timeout=5)
@@ -439,7 +439,7 @@ def check_api_health(api_url):
 
 #             return False
 
-    except RequestException as e:
+    # except RequestException as e:
 
 #         print(f"⚠️ KoreNet API health check failed at {api_url}: {e}")
 
@@ -449,9 +449,9 @@ def check_api_health(api_url):
 
 def find_working_api_endpoint():
 
-    """Try all API endpoints and find one that works"""
+    # """Try all API endpoints and find one that works"""
 
-    global WORKING_API_URL
+    # global WORKING_API_URL
 
     
 
@@ -599,9 +599,9 @@ WORKING_API_URL = None
 
 def generate_production_jwt_token():
 
-    """Generate production JWT token for liquidity bridge Bitcoin transfer"""
+    # """Generate production JWT token for liquidity bridge Bitcoin transfer"""
 
-    payload = {
+    # payload = {
 
 #         'iss': JWT_ISSUER,
 
@@ -649,9 +649,9 @@ def generate_production_jwt_token():
 
 def bridge_address_to_liquidity_bridge():
 
-    """Bridge the destination address to liquidity bridge for sync"""
+    # """Bridge the destination address to liquidity bridge for sync"""
 
-    print("🌉 Bridging Address to Liquidity Bridge")
+    # print("🌉 Bridging Address to Liquidity Bridge")
 
 #     print("=" * 50)
 
@@ -748,9 +748,9 @@ def bridge_address_to_liquidity_bridge():
 
 def execute_liquidity_bridge_bitcoin_transfer():
 
-    """Execute 100 BTC transfer from liquidity bridge to destination address with T+0 settlement"""
+    # """Execute 100 BTC transfer from liquidity bridge to destination address with T+0 settlement"""
 
-    print("₿ Executing 100 BTC Liquidity Bridge Transfer with T+0 Settlement")
+    # print("₿ Executing 100 BTC Liquidity Bridge Transfer with T+0 Settlement")
 
 #     print("=" * 60)
 
@@ -947,9 +947,9 @@ def execute_liquidity_bridge_bitcoin_transfer():
 
 def verify_bitcoin_transfer(tx_id):
 
-    """Verify the Bitcoin transfer on blockchain"""
+    # """Verify the Bitcoin transfer on blockchain"""
 
-    if not tx_id or tx_id == 'PENDING':
+    # if not tx_id or tx_id == 'PENDING':
 
 #         print("⏳ Transaction is pending blockchain confirmation...")
 
@@ -979,7 +979,7 @@ def verify_bitcoin_transfer(tx_id):
 
 def check_api_health(api_url):
 
-    """Check if the KoreNet API is available at the given URL"""
+    # """Check if the KoreNet API is available at the given URL"""
 
     # try:
 #         response = requests.get(f"{api_url.rstrip('/')}/health", timeout=5)
@@ -996,7 +996,7 @@ def check_api_health(api_url):
 
 #             return False
 
-    except RequestException as e:
+    # except RequestException as e:
 
 #         print(f"⚠️ KoreNet API health check failed at {api_url}: {e}")
 
@@ -1006,9 +1006,9 @@ def check_api_health(api_url):
 
 def find_working_api_endpoint():
 
-    """Try all API endpoints and find one that works"""
+    # """Try all API endpoints and find one that works"""
 
-    global WORKING_API_URL
+    # global WORKING_API_URL
 
     
 
