@@ -284,10 +284,10 @@ class EmiratesMultiTransferSettlement:
         # filename = f"{self.output_dir}/kip_report_pack_{data['transferId']}_{timestamp_str}.txt"
         
         # content = f"""
-═══════════════════════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════════
                            KORE COLLECTIVE PTY LTD
                     Comprehensive KIP Transaction Report Pack
-═══════════════════════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════════
 
 Generated: {datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}
 Document ID: {data['koreId']}

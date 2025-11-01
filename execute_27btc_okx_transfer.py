@@ -323,11 +323,11 @@ if __name__ == "__main__":
 
 
 
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
+# JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
 
-JWT_ISSUER = "korenet.cloud"
+# JWT_ISSUER = "korenet.cloud"
 
-JWT_AUDIENCE = "api.korenet.cloud"
+# JWT_AUDIENCE = "api.korenet.cloud"
 
 
 
