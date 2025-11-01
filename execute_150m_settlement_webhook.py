@@ -36,7 +36,7 @@ PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
 
 
-SETTLEMENT_DATA = {
+# SETTLEMENT_DATA = {
 
     # "messageId": "KORENET-SETTLEMENT-20250812",
 
@@ -67,11 +67,7 @@ REQUIRED_SIGNERS = [
     "BW Maiden", 
 
     "settlement.executor@korenet.vip"
-
-]
-
-
-
+    # ]
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
@@ -80,8 +76,7 @@ def test_api_connectivity():
 
     """Test API connectivity"""
 
-    try:
-
+    # try:
         print("Testing API connectivity...")
 
         response = requests.get(f"{KORENET_API_BASE}/health", timeout=10)
@@ -176,8 +171,7 @@ def try_webhook_settlement():
 
     
 
-    try:
-
+    # try:
         print(f"Attempting webhook settlement at: {WEBHOOK_SETTLEMENT_ENDPOINT}")
 
         
@@ -248,8 +242,7 @@ def try_pacs_webhook(settlement_request):
 
     """Try settlement via PACS webhook endpoint"""
 
-    try:
-
+    # try:
         print(f"Attempting PACS webhook settlement at: {PACS_WEBHOOK_ENDPOINT}")
 
         
@@ -374,7 +367,7 @@ PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
 
 
-SETTLEMENT_DATA = {
+# SETTLEMENT_DATA = {
 
     # "messageId": "KORENET-SETTLEMENT-20250812",
 
@@ -405,11 +398,7 @@ REQUIRED_SIGNERS = [
     "BW Maiden", 
 
     "settlement.executor@korenet.vip"
-
-]
-
-
-
+    # ]
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
@@ -418,8 +407,7 @@ def test_api_connectivity():
 
     """Test API connectivity"""
 
-    try:
-
+    # try:
         print("Testing API connectivity...")
 
         response = requests.get(f"{KORENET_API_BASE}/health", timeout=10)
@@ -514,8 +502,7 @@ def try_webhook_settlement():
 
     
 
-    try:
-
+    # try:
         print(f"Attempting webhook settlement at: {WEBHOOK_SETTLEMENT_ENDPOINT}")
 
         
@@ -586,8 +573,7 @@ def try_pacs_webhook(settlement_request):
 
     """Try settlement via PACS webhook endpoint"""
 
-    try:
-
+    # try:
         print(f"Attempting PACS webhook settlement at: {PACS_WEBHOOK_ENDPOINT}")
 
         

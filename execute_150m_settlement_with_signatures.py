@@ -38,7 +38,7 @@ JWT_SECRET_KEY = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-L
 
 
 
-SETTLEMENT_DATA = {
+# SETTLEMENT_DATA = {
 
     # "messageId": "KORENET-SETTLEMENT-20250812",
 
@@ -69,11 +69,7 @@ REQUIRED_SIGNERS = [
     "BW Maiden", 
 
     "settlement.executor@korenet.vip"
-
-]
-
-
-
+    # ]
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
@@ -82,8 +78,7 @@ def generate_proper_jwt_token():
 
     """Generate a proper JWT token using the correct secret key and SHA256 hashing"""
 
-    try:
-
+    # try:
         key_bytes = JWT_SECRET_KEY.encode('utf-8')
 
         sha256_hash = hashlib.sha256(key_bytes).digest()
@@ -140,8 +135,7 @@ def test_api_connectivity():
 
     """Test API connectivity and authentication"""
 
-    try:
-
+    # try:
         print("Testing API connectivity...")
 
         response = requests.get(f"{KORENET_API_BASE}/api/test-auth", timeout=10)
@@ -252,8 +246,7 @@ def execute_settlement():
 
     
 
-    try:
-
+    # try:
         print("Sending settlement request with multi-signature validation...")
 
         print(f"Endpoint: {SETTLEMENT_ENDPOINT}")
@@ -414,7 +407,7 @@ JWT_SECRET_KEY = os.getenv("KORENET_JWT_SECRET", "")
 
 
 
-SETTLEMENT_DATA = {
+# SETTLEMENT_DATA = {
 
     # "messageId": "KORENET-SETTLEMENT-20250812",
 
@@ -445,11 +438,7 @@ REQUIRED_SIGNERS = [
     "BW Maiden", 
 
     "settlement.executor@korenet.vip"
-
-]
-
-
-
+    # ]
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
@@ -458,8 +447,7 @@ def generate_proper_jwt_token():
 
     """Generate a proper JWT token using the correct secret key and SHA256 hashing"""
 
-    try:
-
+    # try:
         key_bytes = JWT_SECRET_KEY.encode('utf-8') if JWT_SECRET_KEY else b""
 
         sha256_hash = hashlib.sha256(key_bytes).digest() if key_bytes else hashlib.sha256(b"").digest()
@@ -516,8 +504,7 @@ def test_api_connectivity():
 
     """Test API connectivity and authentication"""
 
-    try:
-
+    # try:
         print("Testing API connectivity...")
 
         response = requests.get(f"{KORENET_API_BASE}/test-auth", timeout=10)
@@ -628,8 +615,7 @@ def execute_settlement():
 
     
 
-    try:
-
+    # try:
         print("Sending settlement request with multi-signature validation...")
 
         print(f"Endpoint: {SETTLEMENT_ENDPOINT}")
