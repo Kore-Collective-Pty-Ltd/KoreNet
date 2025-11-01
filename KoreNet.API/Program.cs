@@ -378,6 +378,7 @@ builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.ILickIntegrationAd
 builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IBlockchainEscrowAdapter, KoreNet.API.Orchestration.Adapters.BlockchainEscrowAdapter>();
 builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IMLDataIntegrationAdapter, KoreNet.API.Orchestration.Adapters.MLDataIntegrationAdapter>();
 builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.ISwiftIntegrationAdapter, KoreNet.API.Orchestration.Adapters.SwiftIntegrationAdapter>();
+builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IDashboardReportingAdapter, KoreNet.API.Orchestration.Adapters.DashboardReportingAdapter>();
 builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.BenjiiAdapter>();
 builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.SentinelPersonaAdapter>();
 builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.NvidiaFoundryAdapter>();
