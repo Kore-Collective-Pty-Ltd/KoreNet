@@ -45,21 +45,28 @@ def get_korenet_prod_token():
 
 
 def generate_lick_signature(body_dict, timestamp):
-    """Generate LICK HMAC-SHA256 signature"""
+    """Generate LICK HMAC-SHA256 signature with proper base64 key decoding"""
     KORE_LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
     if not KORE_LICK_HMAC_KEY:
         raise ValueError("KORE_LICK_HMAC_KEY environment variable must be set")
     
-    body_compact = json.dumps(body_dict, separators=(",", ":"))
+    try:
+        key_bytes = base64.b64decode(KORE_LICK_HMAC_KEY, validate=True)
+    except Exception:
+        key_bytes = KORE_LICK_HMAC_KEY.encode("utf-8")
+    
+    body_compact = json.dumps(body_dict, separators=(",", ":"), ensure_ascii=False)
     canonical_string = body_compact + "\n" + str(timestamp)
     
-    signature = hmac.new(
-        KORE_LICK_HMAC_KEY.encode("utf-8"),
+    # Generate HMAC signature
+    sig_bytes = hmac.new(
+        key_bytes,
         canonical_string.encode("utf-8"),
         hashlib.sha256
-    ).hexdigest()
+    ).digest()
     
-    return signature
+    # Return base64-encoded signature
+    return base64.b64encode(sig_bytes).decode("ascii")
 
 
 def generate_kore_id():
