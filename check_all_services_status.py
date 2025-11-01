@@ -154,7 +154,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 def check_port_availability(port):
 
-    """Check if a port is open and listening"""
+    # """Check if a port is open and listening"""
 
     # try:
 #         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -170,17 +170,17 @@ def check_port_availability(port):
     # except Exception:
 
 #         return False
-    pass
+    # pass
 
 
 
 def check_service_health(service_name, service_config):
 
-    """Check health of a specific service"""
+    # """Check health of a specific service"""
 
     
 
-    print(f"\n🔍 Checking {service_name}...")
+    # print(f"\n🔍 Checking {service_name}...")
 
     
 
@@ -310,11 +310,11 @@ def check_service_health(service_name, service_config):
 
 def check_production_services():
 
-    """Check production service endpoints"""
+    # """Check production service endpoints"""
 
     
 
-    print(f"\n🌐 CHECKING PRODUCTION SERVICES")
+    # print(f"\n🌐 CHECKING PRODUCTION SERVICES")
 
 #     print("=" * 60)
 
@@ -401,11 +401,11 @@ def check_production_services():
 
 def check_dotnet_processes():
 
-    """Check for running .NET processes"""
+    # """Check for running .NET processes"""
 
     
 
-    print(f"\n🔧 CHECKING .NET PROCESSES")
+    # print(f"\n🔧 CHECKING .NET PROCESSES")
 
 #     print("=" * 40)
 
@@ -456,11 +456,11 @@ def check_dotnet_processes():
 
 def check_docker_containers():
 
-    """Check for running Docker containers"""
+    # """Check for running Docker containers"""
 
     
 
-    print(f"\n🐳 CHECKING DOCKER CONTAINERS")
+    # print(f"\n🐳 CHECKING DOCKER CONTAINERS")
 
 #     print("=" * 40)
 
@@ -521,11 +521,11 @@ def check_docker_containers():
 
 def check_kubernetes_pods():
 
-    """Check for Kubernetes pods"""
+    # """Check for Kubernetes pods"""
 
     
 
-    print(f"\n☸️  CHECKING KUBERNETES PODS")
+    # print(f"\n☸️  CHECKING KUBERNETES PODS")
 
 #     print("=" * 40)
 
@@ -586,11 +586,11 @@ def check_kubernetes_pods():
 
 def generate_comprehensive_status_report(local_services, production_services, dotnet_processes, docker_containers, k8s_pods):
 
-    """Generate comprehensive status report"""
+    # """Generate comprehensive status report"""
 
     
 
-    report = {
+    # report = {
 
 #         "korenet_comprehensive_status_report": {
 
@@ -900,11 +900,11 @@ if __name__ == "__main__":
 
 def check_production_services():
 
-    """Check production service endpoints"""
+    # """Check production service endpoints"""
 
     
 
-    print(f"\n🌐 CHECKING PRODUCTION SERVICES")
+    # print(f"\n🌐 CHECKING PRODUCTION SERVICES")
 
 #     print("=" * 60)
 
@@ -991,11 +991,11 @@ def check_production_services():
 
 def check_dotnet_processes():
 
-    """Check for running .NET processes"""
+    # """Check for running .NET processes"""
 
     
 
-    print(f"\n🔧 CHECKING .NET PROCESSES")
+    # print(f"\n🔧 CHECKING .NET PROCESSES")
 
 #     print("=" * 40)
 
@@ -1046,11 +1046,11 @@ def check_dotnet_processes():
 
 def check_docker_containers():
 
-    """Check for running Docker containers"""
+    # """Check for running Docker containers"""
 
     
 
-    print(f"\n🐳 CHECKING DOCKER CONTAINERS")
+    # print(f"\n🐳 CHECKING DOCKER CONTAINERS")
 
 #     print("=" * 40)
 
@@ -1111,11 +1111,11 @@ def check_docker_containers():
 
 def check_kubernetes_pods():
 
-    """Check for Kubernetes pods"""
+    # """Check for Kubernetes pods"""
 
     
 
-    print(f"\n☸️  CHECKING KUBERNETES PODS")
+    # print(f"\n☸️  CHECKING KUBERNETES PODS")
 
 #     print("=" * 40)
 
@@ -1176,11 +1176,11 @@ def check_kubernetes_pods():
 
 def generate_comprehensive_status_report(local_services, production_services, dotnet_processes, docker_containers, k8s_pods):
 
-    """Generate comprehensive status report"""
+    # """Generate comprehensive status report"""
 
     
 
-    report = {
+    # report = {
 
 #         "korenet_comprehensive_status_report": {
 

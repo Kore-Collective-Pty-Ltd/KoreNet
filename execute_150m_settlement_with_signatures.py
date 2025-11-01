@@ -66,11 +66,11 @@ JWT_SECRET_KEY = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-L
 
 REQUIRED_SIGNERS = [
 
-    "General Benjii",
+    # "General Benjii",
 
-    "BW Maiden", 
+    # "BW Maiden", 
 
-    "settlement.executor@korenet.vip"
+    # "settlement.executor@korenet.vip"
 ]
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
@@ -78,7 +78,7 @@ KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 def generate_proper_jwt_token():
 
-    """Generate a proper JWT token using the correct secret key and SHA256 hashing"""
+    # """Generate a proper JWT token using the correct secret key and SHA256 hashing"""
 
     # try:
     # key_bytes = JWT_SECRET_KEY.encode('utf-8')
@@ -135,7 +135,7 @@ def generate_proper_jwt_token():
 
 def test_api_connectivity():
 
-    """Test API connectivity and authentication"""
+    # """Test API connectivity and authentication"""
 
     # try:
     # print("Testing API connectivity...")
@@ -168,61 +168,61 @@ def test_api_connectivity():
 
 def execute_settlement():
 
-    """Execute the real $150M USD settlement with multi-signature validation"""
+    # """Execute the real $150M USD settlement with multi-signature validation"""
 
-    print("🚨 EXECUTING REAL $150M USD SETTLEMENT WITH MULTI-SIGNATURE VALIDATION 🚨")
+    # print("🚨 EXECUTING REAL $150M USD SETTLEMENT WITH MULTI-SIGNATURE VALIDATION 🚨")
 
-    print(f"From: {SETTLEMENT_DATA['debtorBIC']}")
+    # print(f"From: {SETTLEMENT_DATA['debtorBIC']}")
 
-    print(f"To: {SETTLEMENT_DATA['creditorBIC']}")
+    # print(f"To: {SETTLEMENT_DATA['creditorBIC']}")
 
-    print(f"Amount: ${SETTLEMENT_DATA['amount']:,.2f} {SETTLEMENT_DATA['currency']}")
+    # print(f"Amount: ${SETTLEMENT_DATA['amount']:,.2f} {SETTLEMENT_DATA['currency']}")
 
-    print(f"Message ID: {SETTLEMENT_DATA['messageId']}")
+    # print(f"Message ID: {SETTLEMENT_DATA['messageId']}")
 
-    print(f"Instruction ID: {SETTLEMENT_DATA['instructionId']}")
+    # print(f"Instruction ID: {SETTLEMENT_DATA['instructionId']}")
 
-    print(f"Required Signers: {', '.join(REQUIRED_SIGNERS)}")
+    # print(f"Required Signers: {', '.join(REQUIRED_SIGNERS)}")
 
-    print(f"Vault ID: {KCSA_VAULT_ID}")
+    # print(f"Vault ID: {KCSA_VAULT_ID}")
 
-    print("-" * 80)
-
-    
-
-    if not test_api_connectivity():
-
-        print("❌ API connectivity test failed")
-
-        return None
+    # print("-" * 80)
 
     
 
-    jwt_token = generate_proper_jwt_token()
+    # if not test_api_connectivity():
 
-    if not jwt_token:
+        # print("❌ API connectivity test failed")
 
-        print("❌ Failed to generate JWT token")
-
-        return None
+        # return None
 
     
 
-    settlement_request = {
+    # jwt_token = generate_proper_jwt_token()
 
-        "vaultId": KCSA_VAULT_ID,
+    # if not jwt_token:
+
+        # print("❌ Failed to generate JWT token")
+
+        # return None
+
+    
+
+    # settlement_request = {
+
+        # "vaultId": KCSA_VAULT_ID,
 
         # "bankAccountId": "INSTITUTIONAL-SETTLEMENT-USD",
 
-        "amount": SETTLEMENT_DATA["amount"],
+        # "amount": SETTLEMENT_DATA["amount"],
 
-        "currency": SETTLEMENT_DATA["currency"],
+        # "currency": SETTLEMENT_DATA["currency"],
 
-        "reference": SETTLEMENT_DATA["instructionId"],
+        # "reference": SETTLEMENT_DATA["instructionId"],
 
-        "signers": REQUIRED_SIGNERS,
+        # "signers": REQUIRED_SIGNERS,
 
-        "swiftCode": SETTLEMENT_DATA["creditorBIC"],
+        # "swiftCode": SETTLEMENT_DATA["creditorBIC"],
 
         # "beneficiaryName": "Chase Bank USA - Institutional Settlement"
 
@@ -230,11 +230,11 @@ def execute_settlement():
 
     
 
-    headers = {
+    # headers = {
 
         # "Content-Type": "application/json",
 
-        "Authorization": f"Bearer {jwt_token}",
+        # "Authorization": f"Bearer {jwt_token}",
 
         # "X-KoreNet-Client": "settlement-executor/v1.0",
 
@@ -345,27 +345,27 @@ def execute_settlement():
 
 if __name__ == "__main__":
 
-    result = execute_settlement()
+    # result = execute_settlement()
 
-    if result:
+    # if result:
 
-        print("\n🎯 REAL $150M USD SETTLEMENT EXECUTION COMPLETE")
+        # print("\n🎯 REAL $150M USD SETTLEMENT EXECUTION COMPLETE")
 
-        print("Settlement processing through SWIFT network...")
+        # print("Settlement processing through SWIFT network...")
 
-        print("Monitor settlement status through KoreNet dashboard")
+        # print("Monitor settlement status through KoreNet dashboard")
 
-        print(f"SWIFT Message: {SETTLEMENT_DATA['messageId']}")
+        # print(f"SWIFT Message: {SETTLEMENT_DATA['messageId']}")
 
-        print(f"MT103 Reference: {SETTLEMENT_DATA['instructionId']}")
+        # print(f"MT103 Reference: {SETTLEMENT_DATA['instructionId']}")
 
-    else:
+    # else:
 
-        print("\n💥 SETTLEMENT EXECUTION FAILED")
+        # print("\n💥 SETTLEMENT EXECUTION FAILED")
 
-        print("Multi-signature validation or API configuration issue")
+        # print("Multi-signature validation or API configuration issue")
 
-        print("Check KoreNet API logs for detailed error information")
+        # print("Check KoreNet API logs for detailed error information")
 
 Execute $150M USD FIToFI Customer Credit Transfer with Multi-Signature Validation
 
@@ -399,7 +399,7 @@ KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 if os.getenv("ENVIRONMENT") == "development":
 
-    KORENET_API_BASE = "http://localhost:8081/api"
+    # KORENET_API_BASE = "http://localhost:8081/api"
 
 SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/transfer/vault-to-bank"
 
@@ -437,11 +437,11 @@ JWT_SECRET_KEY = os.getenv("KORENET_JWT_SECRET", "")
 
 REQUIRED_SIGNERS = [
 
-    "General Benjii",
+    # "General Benjii",
 
-    "BW Maiden", 
+    # "BW Maiden", 
 
-    "settlement.executor@korenet.vip"
+    # "settlement.executor@korenet.vip"
 ]
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
@@ -449,7 +449,7 @@ KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 def generate_proper_jwt_token():
 
-    """Generate a proper JWT token using the correct secret key and SHA256 hashing"""
+    # """Generate a proper JWT token using the correct secret key and SHA256 hashing"""
 
     # try:
     # key_bytes = JWT_SECRET_KEY.encode('utf-8') if JWT_SECRET_KEY else b""
@@ -506,7 +506,7 @@ def generate_proper_jwt_token():
 
 def test_api_connectivity():
 
-    """Test API connectivity and authentication"""
+    # """Test API connectivity and authentication"""
 
     # try:
     # print("Testing API connectivity...")
@@ -539,61 +539,61 @@ def test_api_connectivity():
 
 def execute_settlement():
 
-    """Execute the real $150M USD settlement with multi-signature validation"""
+    # """Execute the real $150M USD settlement with multi-signature validation"""
 
-    print("🚨 EXECUTING REAL $150M USD SETTLEMENT WITH MULTI-SIGNATURE VALIDATION 🚨")
+    # print("🚨 EXECUTING REAL $150M USD SETTLEMENT WITH MULTI-SIGNATURE VALIDATION 🚨")
 
-    print(f"From: {SETTLEMENT_DATA['debtorBIC']}")
+    # print(f"From: {SETTLEMENT_DATA['debtorBIC']}")
 
-    print(f"To: {SETTLEMENT_DATA['creditorBIC']}")
+    # print(f"To: {SETTLEMENT_DATA['creditorBIC']}")
 
-    print(f"Amount: ${SETTLEMENT_DATA['amount']:,.2f} {SETTLEMENT_DATA['currency']}")
+    # print(f"Amount: ${SETTLEMENT_DATA['amount']:,.2f} {SETTLEMENT_DATA['currency']}")
 
-    print(f"Message ID: {SETTLEMENT_DATA['messageId']}")
+    # print(f"Message ID: {SETTLEMENT_DATA['messageId']}")
 
-    print(f"Instruction ID: {SETTLEMENT_DATA['instructionId']}")
+    # print(f"Instruction ID: {SETTLEMENT_DATA['instructionId']}")
 
-    print(f"Required Signers: {', '.join(REQUIRED_SIGNERS)}")
+    # print(f"Required Signers: {', '.join(REQUIRED_SIGNERS)}")
 
-    print(f"Vault ID: {KCSA_VAULT_ID}")
+    # print(f"Vault ID: {KCSA_VAULT_ID}")
 
-    print("-" * 80)
-
-    
-
-    if not test_api_connectivity():
-
-        print("❌ API connectivity test failed")
-
-        return None
+    # print("-" * 80)
 
     
 
-    jwt_token = generate_proper_jwt_token()
+    # if not test_api_connectivity():
 
-    if not jwt_token:
+        # print("❌ API connectivity test failed")
 
-        print("❌ Failed to generate JWT token")
-
-        return None
+        # return None
 
     
 
-    settlement_request = {
+    # jwt_token = generate_proper_jwt_token()
 
-        "vaultId": KCSA_VAULT_ID,
+    # if not jwt_token:
+
+        # print("❌ Failed to generate JWT token")
+
+        # return None
+
+    
+
+    # settlement_request = {
+
+        # "vaultId": KCSA_VAULT_ID,
 
         # "bankAccountId": "INSTITUTIONAL-SETTLEMENT-USD",
 
-        "amount": SETTLEMENT_DATA["amount"],
+        # "amount": SETTLEMENT_DATA["amount"],
 
-        "currency": SETTLEMENT_DATA["currency"],
+        # "currency": SETTLEMENT_DATA["currency"],
 
-        "reference": SETTLEMENT_DATA["instructionId"],
+        # "reference": SETTLEMENT_DATA["instructionId"],
 
-        "signers": REQUIRED_SIGNERS,
+        # "signers": REQUIRED_SIGNERS,
 
-        "swiftCode": SETTLEMENT_DATA["creditorBIC"],
+        # "swiftCode": SETTLEMENT_DATA["creditorBIC"],
 
         # "beneficiaryName": "Chase Bank USA - Institutional Settlement"
 
@@ -601,11 +601,11 @@ def execute_settlement():
 
     
 
-    headers = {
+    # headers = {
 
         # "Content-Type": "application/json",
 
-        "Authorization": f"Bearer {jwt_token}",
+        # "Authorization": f"Bearer {jwt_token}",
 
         # "X-KoreNet-Client": "settlement-executor/v1.0",
 
@@ -716,25 +716,25 @@ def execute_settlement():
 
 if __name__ == "__main__":
 
-    result = execute_settlement()
+    # result = execute_settlement()
 
-    if result:
+    # if result:
 
-        print("\n🎯 REAL $150M USD SETTLEMENT EXECUTION COMPLETE")
+        # print("\n🎯 REAL $150M USD SETTLEMENT EXECUTION COMPLETE")
 
-        print("Settlement processing through SWIFT network...")
+        # print("Settlement processing through SWIFT network...")
 
-        print("Monitor settlement status through KoreNet dashboard")
+        # print("Monitor settlement status through KoreNet dashboard")
 
-        print(f"SWIFT Message: {SETTLEMENT_DATA['messageId']}")
+        # print(f"SWIFT Message: {SETTLEMENT_DATA['messageId']}")
 
-        print(f"MT103 Reference: {SETTLEMENT_DATA['instructionId']}")
+        # print(f"MT103 Reference: {SETTLEMENT_DATA['instructionId']}")
 
-    else:
+    # else:
 
-        print("\n💥 SETTLEMENT EXECUTION FAILED")
+        # print("\n💥 SETTLEMENT EXECUTION FAILED")
 
-        print("Multi-signature validation or API configuration issue")
+        # print("Multi-signature validation or API configuration issue")
 
-        print("Check KoreNet API logs for detailed error information")
+        # print("Check KoreNet API logs for detailed error information")
 
