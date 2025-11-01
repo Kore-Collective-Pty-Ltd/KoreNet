@@ -184,3 +184,7 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/kores2siban"
     condition: kores2siban.enabled
+  - name: inspectorgadget
+    version: 7.7.7
+    repository: "file://./charts/inspectorgadget"
+    condition: inspectorgadget.enabled
