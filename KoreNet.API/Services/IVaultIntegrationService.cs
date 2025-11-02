@@ -107,7 +107,8 @@ public enum SecurityLevel
     Master = 4,
     Enterprise = 5,
     WorldExpert = 6,
-    Military = 7
+    Military = 7,
+    MilitaryGrade = 7
 }
 
 public class VaultIntegrationResult
@@ -124,6 +125,8 @@ public class VaultOperationResult
     public bool Success { get; set; }
     public string Message { get; set; } = string.Empty;
     public string OperationId { get; set; } = string.Empty;
+    public string VaultId { get; set; } = string.Empty;
+    public string TransactionId { get; set; } = string.Empty;
     public Dictionary<string, object> Results { get; set; } = new();
 }
 
