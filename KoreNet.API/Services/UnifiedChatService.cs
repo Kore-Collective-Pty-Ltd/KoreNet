@@ -3,8 +3,6 @@ using KoreNet.API.Orchestration.Adapters;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
-using BenjiiAdapterRequest = KoreNet.API.Orchestration.Adapters.BenjiiRequest;
-using NvidiaAdapterRequest = KoreNet.API.Orchestration.Adapters.NvidiaRequest;
 
 namespace KoreNet.API.Services;
 
@@ -150,7 +148,7 @@ public class UnifiedChatService : IUnifiedChatService
     {
         try
         {
-            var benjiiRequest = new BenjiiAdapterRequest
+            var benjiiRequest = new Orchestration.Adapters.BenjiiRequest
             {
                 Query = request.Message,
                 Context = request.Context ?? new Dictionary<string, object>()
@@ -161,12 +159,12 @@ public class UnifiedChatService : IUnifiedChatService
             return new ChatServiceResponse
             {
                 Success = result.Success,
-                Response = result.Message ?? result.Result?.ToString() ?? "Benjii processed your request.",
+                Response = result.Message,
                 Metadata = new Dictionary<string, object>
                 {
                     ["persona"] = "Benjii",
                     ["timestamp"] = DateTime.UtcNow,
-                    ["orchestrationId"] = result.OrchestrationId
+                    ["result"] = result.Result
                 }
             };
         }
@@ -181,9 +179,9 @@ public class UnifiedChatService : IUnifiedChatService
     {
         try
         {
-            var foundryRequest = new NvidiaAdapterRequest
+            var foundryRequest = new Orchestration.Adapters.NvidiaRequest
             {
-                ModelName = "nvidia-foundry-default",
+                ModelName = "llama-3.1-70b-instruct",
                 Input = request.Message,
                 Parameters = request.Context ?? new Dictionary<string, object>()
             };
@@ -193,12 +191,12 @@ public class UnifiedChatService : IUnifiedChatService
             return new ChatServiceResponse
             {
                 Success = result.Success,
-                Response = result.Message ?? result.Result?.ToString() ?? "Nvidia Foundry processed your request.",
+                Response = result.Message,
                 Metadata = new Dictionary<string, object>
                 {
                     ["persona"] = "NvidiaFoundry",
                     ["timestamp"] = DateTime.UtcNow,
-                    ["orchestrationId"] = result.OrchestrationId
+                    ["result"] = result.Result
                 }
             };
         }
@@ -445,6 +443,7 @@ public class UnifiedChatService : IUnifiedChatService
     public async Task<bool> EndSessionAsync(string sessionId)
     {
         ChatSession? session = null;
+        
         lock (_sessionsLock)
         {
             if (_sessions.TryGetValue(sessionId, out session))
@@ -484,30 +483,4 @@ public class QuestResponse
 public class KoreHQResponse
 {
     public string Response { get; set; } = string.Empty;
-}
-
-public class BenjiiRequest
-{
-    public string Query { get; set; } = string.Empty;
-    public Dictionary<string, object> Context { get; set; } = new();
-}
-
-public class BenjiiResponse
-{
-    public bool Success { get; set; }
-    public string Response { get; set; } = string.Empty;
-    public double Confidence { get; set; }
-}
-
-public class NvidiaFoundryRequest
-{
-    public string Prompt { get; set; } = string.Empty;
-    public Dictionary<string, object> Context { get; set; } = new();
-}
-
-public class NvidiaFoundryResponse
-{
-    public bool Success { get; set; }
-    public string Response { get; set; } = string.Empty;
-    public string Model { get; set; } = string.Empty;
 }
