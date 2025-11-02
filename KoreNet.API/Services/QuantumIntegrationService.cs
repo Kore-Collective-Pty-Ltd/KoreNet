@@ -318,26 +318,6 @@ public class QuantumIntegrationConfig
     public bool EnableQuantumAuditTrail { get; set; } = true;
 }
 
-public class QuantumIntegrationResult
-{
-    public string IntegrationId { get; set; } = string.Empty;
-    public string ModuleId { get; set; } = string.Empty;
-    public bool Success { get; set; }
-    public string? ErrorMessage { get; set; }
-    public DateTime Timestamp { get; set; }
-    public List<QuantumLayerResult> Layers { get; set; } = new();
-    public bool AllLayersIntegrated { get; set; }
-}
-
-public class QuantumLayerResult
-{
-    public string LayerName { get; set; } = string.Empty;
-    public int LayerLevel { get; set; }
-    public bool Success { get; set; }
-    public string? ErrorMessage { get; set; }
-    public Dictionary<string, object> Details { get; set; } = new();
-}
-
 public class QuantumHealthStatus
 {
     public bool Healthy { get; set; }

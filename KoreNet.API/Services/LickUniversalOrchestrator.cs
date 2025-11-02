@@ -1086,15 +1086,6 @@ namespace KoreNet.API.Services
         public int MaxHops { get; set; } = 5;
     }
 
-    public enum SecurityLevel
-    {
-        Basic,
-        Standard,
-        Enhanced,
-        MilitaryGrade,
-        QuantumResistant
-    }
-
     public enum IntegrationLevel
     {
         Application,
