@@ -161,12 +161,12 @@ public class UnifiedChatService : IUnifiedChatService
             return new ChatServiceResponse
             {
                 Success = result.Success,
-                Response = result.Response,
+                Response = result.Message ?? result.Result?.ToString() ?? "Benjii processed your request.",
                 Metadata = new Dictionary<string, object>
                 {
                     ["persona"] = "Benjii",
                     ["timestamp"] = DateTime.UtcNow,
-                    ["confidence"] = result.Confidence
+                    ["orchestrationId"] = result.OrchestrationId
                 }
             };
         }
@@ -183,8 +183,9 @@ public class UnifiedChatService : IUnifiedChatService
         {
             var foundryRequest = new NvidiaAdapterRequest
             {
-                Prompt = request.Message,
-                Context = request.Context ?? new Dictionary<string, object>()
+                ModelName = "nvidia-foundry-default",
+                Input = request.Message,
+                Parameters = request.Context ?? new Dictionary<string, object>()
             };
 
             var result = await _nvidiaAdapter.ProcessAsync(foundryRequest);
@@ -192,12 +193,12 @@ public class UnifiedChatService : IUnifiedChatService
             return new ChatServiceResponse
             {
                 Success = result.Success,
-                Response = result.Response,
+                Response = result.Message ?? result.Result?.ToString() ?? "Nvidia Foundry processed your request.",
                 Metadata = new Dictionary<string, object>
                 {
                     ["persona"] = "NvidiaFoundry",
                     ["timestamp"] = DateTime.UtcNow,
-                    ["model"] = result.Model
+                    ["orchestrationId"] = result.OrchestrationId
                 }
             };
         }
