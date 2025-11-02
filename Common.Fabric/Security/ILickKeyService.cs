@@ -12,5 +12,7 @@ namespace Common.Fabric.Security
         Task<string> GetCurrentKeyIdAsync(string keyName, CancellationToken ct = default);
         Task StoreLickKeyAsync(string keyId, string key, CancellationToken ct = default);
         Task SetActiveKeyAsync(string keyName, string keyId, CancellationToken ct = default);
+        Task<string> GenerateKeyAsync(int keySize = 256, CancellationToken ct = default);
+        Task<string> SignAsync(string data, string signerId, CancellationToken ct = default);
     }
 }
