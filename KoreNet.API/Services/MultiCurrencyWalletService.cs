@@ -76,9 +76,8 @@ namespace KoreNet.API.Services
 
                     var vaultResult = await _vaultService.CreateProductionVaultForUserAsync(
                         userId,
-                        vaultType,
-                        initialBalance,
-                        ct);
+                        $"{currency}_{vaultType}",
+                        currency);
 
                     if (vaultResult.Success)
                     {

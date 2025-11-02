@@ -441,22 +441,26 @@ public class UnifiedChatService : IUnifiedChatService
 
     public async Task<bool> EndSessionAsync(string sessionId)
     {
+        ChatSession? session = null;
         lock (_sessionsLock)
         {
-            if (_sessions.TryGetValue(sessionId, out var session))
+            if (_sessions.TryGetValue(sessionId, out session))
             {
                 session.EndedAt = DateTime.UtcNow;
-                
-                await _auditTrail.LogAsync("ChatSessionEnded", new
-                {
-                    SessionId = sessionId,
-                    MessageCount = session.Messages.Count,
-                    Duration = (session.EndedAt.Value - session.CreatedAt).TotalMinutes,
-                    Timestamp = DateTime.UtcNow
-                });
-
-                return true;
             }
+        }
+
+        if (session != null)
+        {
+            await _auditTrail.LogAsync("ChatSessionEnded", new
+            {
+                SessionId = sessionId,
+                MessageCount = session.Messages.Count,
+                Duration = (session.EndedAt!.Value - session.CreatedAt).TotalMinutes,
+                Timestamp = DateTime.UtcNow
+            });
+
+            return true;
         }
 
         return false;

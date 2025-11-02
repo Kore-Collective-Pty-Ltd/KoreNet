@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using KoreNet.API.Services;
 
 namespace KoreNet.API.Orchestration.Interfaces
 {
@@ -37,16 +38,5 @@ namespace KoreNet.API.Orchestration.Interfaces
         public string Status { get; set; }
         public Dictionary<string, object> Details { get; set; }
         public string CorrelationId { get; set; }
-    }
-    
-    public enum SecurityLevel
-    {
-        Basic,
-        Advanced,
-        Expert,
-        Master,
-        Enterprise,
-        WorldExpert,
-        Military
     }
 }
