@@ -33,7 +33,7 @@ namespace Fabric.Data.Services
             IEncryptionService encryption,
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
-            ICardGatewayCoordinator cardGateway,
+            ICardGatewayCoordinator cardGateway = null,
             ILogger<CardOperationsGrpcService> logger = null)
         {
             _dbContext = dbContext;
