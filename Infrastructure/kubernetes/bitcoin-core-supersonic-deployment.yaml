@@ -109,11 +109,11 @@ spec:
           protocol: TCP
         resources:
           requests:
-            memory: "32Gi"
-            cpu: "8000m"
+            memory: "16Gi"
+            cpu: "4000m"
           limits:
-            memory: "128Gi"
-            cpu: "32000m"
+            memory: "64Gi"
+            cpu: "16000m"
         volumeMounts:
         - name: bitcoin-config
           mountPath: /config
@@ -160,7 +160,7 @@ spec:
   storageClassName: managed-premium
   resources:
     requests:
-      storage: 16Ti
+      storage: 2Ti
 ---
 apiVersion: v1
 kind: Service
