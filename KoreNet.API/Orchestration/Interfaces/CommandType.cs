@@ -110,7 +110,20 @@ namespace KoreNet.API.Orchestration.Interfaces
         GenerateTransactionDashboard,
         GenerateKIPReportPack,
         GeneratePaymentTraceReport,
-        GenerateSystemHealthDashboard
+        GenerateSystemHealthDashboard,
+        
+        PaymentValidate,
+        PaymentAssign,
+        PaymentCommit,
+        PaymentGenerateConsolidatedPDF,
+        
+        LedgerWatchStart,
+        LedgerWatchStop,
+        LedgerEventProcess,
+        
+        CreditSettlementValidate,
+        CreditSettlementExecute,
+        CreditSettlementAutoApprove
     }
     
     public static class CommandTypeExtensions
