@@ -148,7 +148,7 @@ public class UnifiedChatService : IUnifiedChatService
     {
         try
         {
-            var benjiiRequest = new BenjiiRequest
+            var benjiiRequest = new Orchestration.Adapters.BenjiiRequest
             {
                 Query = request.Message,
                 Context = request.Context ?? new Dictionary<string, object>()
@@ -159,12 +159,12 @@ public class UnifiedChatService : IUnifiedChatService
             return new ChatServiceResponse
             {
                 Success = result.Success,
-                Response = result.Response,
+                Response = result.Message,
                 Metadata = new Dictionary<string, object>
                 {
                     ["persona"] = "Benjii",
                     ["timestamp"] = DateTime.UtcNow,
-                    ["confidence"] = result.Confidence
+                    ["result"] = result.Result
                 }
             };
         }
@@ -179,10 +179,11 @@ public class UnifiedChatService : IUnifiedChatService
     {
         try
         {
-            var foundryRequest = new NvidiaFoundryRequest
+            var foundryRequest = new Orchestration.Adapters.NvidiaRequest
             {
-                Prompt = request.Message,
-                Context = request.Context ?? new Dictionary<string, object>()
+                ModelName = "llama-3.1-70b-instruct",
+                Input = request.Message,
+                Parameters = request.Context ?? new Dictionary<string, object>()
             };
 
             var result = await _nvidiaAdapter.ProcessAsync(foundryRequest);
@@ -190,12 +191,12 @@ public class UnifiedChatService : IUnifiedChatService
             return new ChatServiceResponse
             {
                 Success = result.Success,
-                Response = result.Response,
+                Response = result.Message,
                 Metadata = new Dictionary<string, object>
                 {
                     ["persona"] = "NvidiaFoundry",
                     ["timestamp"] = DateTime.UtcNow,
-                    ["model"] = result.Model
+                    ["result"] = result.Result
                 }
             };
         }
@@ -441,22 +442,27 @@ public class UnifiedChatService : IUnifiedChatService
 
     public async Task<bool> EndSessionAsync(string sessionId)
     {
+        ChatSession? session = null;
+        
         lock (_sessionsLock)
         {
-            if (_sessions.TryGetValue(sessionId, out var session))
+            if (_sessions.TryGetValue(sessionId, out session))
             {
                 session.EndedAt = DateTime.UtcNow;
-                
-                await _auditTrail.LogAsync("ChatSessionEnded", new
-                {
-                    SessionId = sessionId,
-                    MessageCount = session.Messages.Count,
-                    Duration = (session.EndedAt.Value - session.CreatedAt).TotalMinutes,
-                    Timestamp = DateTime.UtcNow
-                });
-
-                return true;
             }
+        }
+
+        if (session != null)
+        {
+            await _auditTrail.LogAsync("ChatSessionEnded", new
+            {
+                SessionId = sessionId,
+                MessageCount = session.Messages.Count,
+                Duration = (session.EndedAt!.Value - session.CreatedAt).TotalMinutes,
+                Timestamp = DateTime.UtcNow
+            });
+
+            return true;
         }
 
         return false;
@@ -477,30 +483,4 @@ public class QuestResponse
 public class KoreHQResponse
 {
     public string Response { get; set; } = string.Empty;
-}
-
-public class BenjiiRequest
-{
-    public string Query { get; set; } = string.Empty;
-    public Dictionary<string, object> Context { get; set; } = new();
-}
-
-public class BenjiiResponse
-{
-    public bool Success { get; set; }
-    public string Response { get; set; } = string.Empty;
-    public double Confidence { get; set; }
-}
-
-public class NvidiaFoundryRequest
-{
-    public string Prompt { get; set; } = string.Empty;
-    public Dictionary<string, object> Context { get; set; } = new();
-}
-
-public class NvidiaFoundryResponse
-{
-    public bool Success { get; set; }
-    public string Response { get; set; } = string.Empty;
-    public string Model { get; set; } = string.Empty;
 }
