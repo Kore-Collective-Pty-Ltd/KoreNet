@@ -13,7 +13,6 @@ using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Services;
 using Microsoft.EntityFrameworkCore;
-job
 using KoreCardGateway.Module.Services;
 using KoreCardGateway.Module.Models;
 
