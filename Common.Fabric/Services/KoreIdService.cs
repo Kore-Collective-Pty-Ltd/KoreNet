@@ -64,6 +64,8 @@ namespace Common.Fabric.Services
                 KoreIdType.QuantumSatellite => GenerateTypedKoreId("SAT"),
                 KoreIdType.AssetRegistry => GenerateTypedKoreId("ASR"),
                 KoreIdType.ClearingChannel => GenerateTypedKoreId("CLR"),
+                KoreIdType.ChatSession => GenerateTypedKoreId("CHS"),
+                KoreIdType.ChatMessage => GenerateTypedKoreId("CHM"),
                 _ => GenerateStandardKoreId()
             };
         }
@@ -327,6 +329,8 @@ namespace Common.Fabric.Services
         AssetRegistry,
         ClearingChannel,
         OracleData,
-        CrossChainBridge
+        CrossChainBridge,
+        ChatSession,
+        ChatMessage
     }
 }

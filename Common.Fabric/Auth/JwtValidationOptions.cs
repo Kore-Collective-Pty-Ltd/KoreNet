@@ -11,6 +11,7 @@ namespace Common.Fabric.Auth
         public string Audience { get; set; } = "https://api.korenet.cloud";
         public string JwksUri { get; set; } = "https://api.korenet.cloud/.well-known/jwks.json";
         public bool RequireHttpsMetadata { get; set; } = true;
+        public string SecretKey { get; set; } = string.Empty;
 
         public static TokenValidationParameters CreateTokenValidationParameters(JwtValidationOptions options)
         {
