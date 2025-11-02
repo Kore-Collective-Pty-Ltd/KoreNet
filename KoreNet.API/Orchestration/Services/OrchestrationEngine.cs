@@ -5,6 +5,10 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Orchestration.Interfaces;
 using KoreNet.API.Orchestration.Adapters;
+using KoreNet.API.Services;
+using BenjiiAdapterRequest = KoreNet.API.Orchestration.Adapters.BenjiiRequest;
+using SettlementAdapterRequest = KoreNet.API.Orchestration.Adapters.SettlementRequest;
+using NvidiaAdapterRequest = KoreNet.API.Orchestration.Adapters.NvidiaRequest;
 
 namespace KoreNet.API.Orchestration.Services
 {
@@ -28,6 +32,9 @@ namespace KoreNet.API.Orchestration.Services
         private readonly IMLDataIntegrationAdapter _mlAdapter;
         private readonly ISwiftIntegrationAdapter _swiftAdapter;
         private readonly IDashboardReportingAdapter _dashboardAdapter;
+        private readonly IPaymentProcessorAdapter _paymentAdapter;
+        private readonly ILedgerWatcherAdapter _ledgerWatcherAdapter;
+        private readonly ICreditSettlementAdapter _creditSettlementAdapter;
         
         public OrchestrationEngine(
             ILogger<OrchestrationEngine> logger,
@@ -39,7 +46,10 @@ namespace KoreNet.API.Orchestration.Services
             IBlockchainEscrowAdapter blockchainAdapter,
             IMLDataIntegrationAdapter mlAdapter,
             ISwiftIntegrationAdapter swiftAdapter,
-            IDashboardReportingAdapter dashboardAdapter)
+            IDashboardReportingAdapter dashboardAdapter,
+            IPaymentProcessorAdapter paymentAdapter,
+            ILedgerWatcherAdapter ledgerWatcherAdapter,
+            ICreditSettlementAdapter creditSettlementAdapter)
         {
             _logger = logger;
             _benjiiAdapter = benjiiAdapter;
@@ -51,6 +61,9 @@ namespace KoreNet.API.Orchestration.Services
             _mlAdapter = mlAdapter;
             _swiftAdapter = swiftAdapter;
             _dashboardAdapter = dashboardAdapter;
+            _paymentAdapter = paymentAdapter;
+            _ledgerWatcherAdapter = ledgerWatcherAdapter;
+            _creditSettlementAdapter = creditSettlementAdapter;
         }
         
         public async Task<OrchestrationResult> ExecuteAsync(OrchestrationCommand command)
@@ -122,7 +135,7 @@ namespace KoreNet.API.Orchestration.Services
             {
                 // AI Commands
                 CommandType.BenjiiProcess or CommandType.BenjiiAnalyze => 
-                    await _benjiiAdapter.ProcessAsync(new BenjiiRequest 
+                    await _benjiiAdapter.ProcessAsync(new BenjiiAdapterRequest 
                     { 
                         Query = command.Payload?.ToString(), 
                         Context = command.Metadata.ToDictionary(k => k.Key, k => (object)k.Value)
@@ -297,7 +310,7 @@ namespace KoreNet.API.Orchestration.Services
                     { Workflow = command.Payload?.ToString() }),
                 
                 CommandType.SettlementExecute or CommandType.SettlementValidate =>
-                    await _koreServicesAdapter.SettlementAsync(new SettlementRequest
+                    await _koreServicesAdapter.SettlementAsync(new SettlementAdapterRequest
                     { Operation = command.Payload?.ToString() }),
                 
                 CommandType.ReleaseWorkflow or CommandType.ReleaseExecute =>
@@ -367,6 +380,53 @@ namespace KoreNet.API.Orchestration.Services
                 CommandType.GenerateSystemHealthDashboard =>
                     await _dashboardAdapter.GenerateSystemHealthDashboardAsync(
                         System.Text.Json.JsonSerializer.Deserialize<SystemHealthDashboardRequest>(command.Payload?.ToString() ?? "{}")),
+                
+                CommandType.PaymentValidate =>
+                    await _paymentAdapter.ValidateAsync(
+                        System.Text.Json.JsonSerializer.Deserialize<PaymentValidationRequest>(
+                            System.Text.Json.JsonSerializer.Serialize(command.Payload))),
+                
+                CommandType.PaymentAssign =>
+                    await _paymentAdapter.AssignAsync(
+                        System.Text.Json.JsonSerializer.Deserialize<PaymentAssignmentRequest>(
+                            System.Text.Json.JsonSerializer.Serialize(command.Payload))),
+                
+                CommandType.PaymentCommit =>
+                    await _paymentAdapter.CommitAsync(
+                        System.Text.Json.JsonSerializer.Deserialize<PaymentCommitRequest>(
+                            System.Text.Json.JsonSerializer.Serialize(command.Payload))),
+                
+                CommandType.PaymentGenerateConsolidatedPDF =>
+                    await _paymentAdapter.GenerateConsolidatedPDFAsync(
+                        command.Metadata.GetValueOrDefault("PaymentId", "")),
+                
+                CommandType.LedgerWatchStart =>
+                    await _ledgerWatcherAdapter.StartWatchAsync(
+                        System.Text.Json.JsonSerializer.Deserialize<LedgerWatchRequest>(
+                            System.Text.Json.JsonSerializer.Serialize(command.Payload))),
+                
+                CommandType.LedgerWatchStop =>
+                    await _ledgerWatcherAdapter.StopWatchAsync(
+                        command.Metadata.GetValueOrDefault("WatchId", "")),
+                
+                CommandType.LedgerEventProcess =>
+                    await _ledgerWatcherAdapter.ProcessEventAsync(
+                        System.Text.Json.JsonSerializer.Deserialize<LedgerEventRequest>(
+                            System.Text.Json.JsonSerializer.Serialize(command.Payload))),
+                
+                CommandType.CreditSettlementValidate =>
+                    await _creditSettlementAdapter.ValidateAsync(
+                        System.Text.Json.JsonSerializer.Deserialize<CreditSettlementValidationRequest>(
+                            System.Text.Json.JsonSerializer.Serialize(command.Payload))),
+                
+                CommandType.CreditSettlementExecute =>
+                    await _creditSettlementAdapter.ExecuteAsync(
+                        System.Text.Json.JsonSerializer.Deserialize<CreditSettlementExecutionRequest>(
+                            System.Text.Json.JsonSerializer.Serialize(command.Payload))),
+                
+                CommandType.CreditSettlementAutoApprove =>
+                    await _creditSettlementAdapter.AutoApproveAsync(
+                        command.Metadata.GetValueOrDefault("SettlementId", "")),
                 
                 _ => new OrchestrationResult
                 {
@@ -574,11 +634,8 @@ namespace KoreNet.API.Orchestration.Services
                     ApplyWorldExpertPolicies();
                     break;
                 case SecurityLevel.Enterprise:
-                    _logger.LogInformation("Enterprise security enabled: compliance (AML/KYC/sanctions), governance, idempotency, audit logging, data encryption, access control");
+                    _logger.LogInformation("Enterprise/Master security enabled: compliance (AML/KYC/sanctions), governance, idempotency, audit logging, data encryption, access control, advanced policies, enhanced validation");
                     ApplyEnterprisePolicies();
-                    break;
-                case SecurityLevel.Master:
-                    _logger.LogInformation("Master security enabled: advanced policies, enhanced validation, integrity checks, secure communication");
                     ApplyMasterPolicies();
                     break;
                 case SecurityLevel.Expert:

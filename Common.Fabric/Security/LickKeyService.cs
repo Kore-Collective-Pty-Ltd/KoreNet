@@ -107,5 +107,24 @@ namespace Common.Fabric.Security
         {
             await Task.CompletedTask;
         }
+
+        public async Task<string> GenerateKeyAsync(int keySize = 256, CancellationToken ct = default)
+        {
+            var keyBytes = new byte[keySize / 8];
+            using var rng = System.Security.Cryptography.RandomNumberGenerator.Create();
+            rng.GetBytes(keyBytes);
+            return await Task.FromResult(Convert.ToBase64String(keyBytes));
+        }
+
+        public async Task<string> SignAsync(string data, string signerId, CancellationToken ct = default)
+        {
+            var key = await GetLickKeyAsync(signerId, ct);
+            var keyBytes = Convert.FromBase64String(key);
+            var dataBytes = System.Text.Encoding.UTF8.GetBytes(data);
+            
+            using var hmac = new System.Security.Cryptography.HMACSHA256(keyBytes);
+            var signatureBytes = hmac.ComputeHash(dataBytes);
+            return Convert.ToBase64String(signatureBytes);
+        }
     }
 }
