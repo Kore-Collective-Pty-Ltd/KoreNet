@@ -327,6 +327,8 @@ namespace Common.Fabric.Services
         AssetRegistry,
         ClearingChannel,
         OracleData,
-        CrossChainBridge
+        CrossChainBridge,
+        ChatSession,
+        ChatMessage
     }
 }

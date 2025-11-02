@@ -131,7 +131,9 @@ public class QuantumIntegrationService : IQuantumIntegrationService
     {
         try
         {
-            var encryptionResult = await _militarySecurity.EncryptAsync("test-data", moduleId);
+            var testData = System.Text.Encoding.UTF8.GetBytes("test-data");
+            var key = System.Text.Encoding.UTF8.GetBytes(moduleId.PadRight(32).Substring(0, 32));
+            var encryptionResult = await _militarySecurity.EncryptAES256Async(testData, key);
             
             return new QuantumLayerResult
             {
@@ -164,7 +166,7 @@ public class QuantumIntegrationService : IQuantumIntegrationService
     {
         try
         {
-            var signature = await _lickKeyService.SignAsync("test-payload");
+            var signature = await _lickKeyService.SignAsync("test-payload", moduleId);
             
             return new QuantumLayerResult
             {
@@ -316,26 +318,6 @@ public class QuantumIntegrationConfig
     public bool EnableQuantumSignatures { get; set; } = true;
     public bool EnableQuantumEntanglement { get; set; } = true;
     public bool EnableQuantumAuditTrail { get; set; } = true;
-}
-
-public class QuantumIntegrationResult
-{
-    public string IntegrationId { get; set; } = string.Empty;
-    public string ModuleId { get; set; } = string.Empty;
-    public bool Success { get; set; }
-    public string? ErrorMessage { get; set; }
-    public DateTime Timestamp { get; set; }
-    public List<QuantumLayerResult> Layers { get; set; } = new();
-    public bool AllLayersIntegrated { get; set; }
-}
-
-public class QuantumLayerResult
-{
-    public string LayerName { get; set; } = string.Empty;
-    public int LayerLevel { get; set; }
-    public bool Success { get; set; }
-    public string? ErrorMessage { get; set; }
-    public Dictionary<string, object> Details { get; set; } = new();
 }
 
 public class QuantumHealthStatus
