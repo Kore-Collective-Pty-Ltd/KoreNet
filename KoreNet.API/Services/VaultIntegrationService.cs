@@ -30,20 +30,20 @@ namespace KoreNet.API.Services
 
         public async Task<VaultCreationResult> CreateProductionVaultForUserAsync(
             string userId, 
-            string vaultType, 
-            decimal initialBalance, 
-            CancellationToken ct = default)
+            string vaultName, 
+            string currency)
         {
-            _logger.LogInformation("Creating production vault for user {UserId}, type {VaultType}", userId, vaultType);
+            _logger.LogInformation("Creating production vault for user {UserId}, name {VaultName}, currency {Currency}", userId, vaultName, currency);
 
             try
             {
                 var vaultKoreId = _koreIdService.GenerateVaultKoreId();
+                decimal initialBalance = 0m;
 
                 var result = await _vaultHandler.CreateInstitutionalVaultAsync(
                     userId,
                     (double)initialBalance,
-                    vaultType,
+                    vaultName,
                     "Global",
                     (double)(initialBalance * 0.1m),
                     new[] { userId },
@@ -55,7 +55,8 @@ namespace KoreNet.API.Services
                 {
                     userId,
                     vaultId = result.VaultId,
-                    vaultType,
+                    vaultName,
+                    currency,
                     initialBalance,
                     koreId = vaultKoreId,
                     timestamp = DateTime.UtcNow
@@ -67,7 +68,7 @@ namespace KoreNet.API.Services
                     VaultId = result.VaultId,
                     KoreId = vaultKoreId,
                     InitialBalance = initialBalance,
-                    Currency = "EUR",
+                    Currency = currency,
                     CreatedAt = DateTime.UtcNow
                 };
             }
@@ -78,8 +79,8 @@ namespace KoreNet.API.Services
                 await _auditTrail.LogSecurityEventAsync("VAULT_CREATION_FAILED", userId, new
                 {
                     error = ex.Message,
-                    vaultType,
-                    initialBalance
+                    vaultName,
+                    currency
                 });
 
                 return new VaultCreationResult

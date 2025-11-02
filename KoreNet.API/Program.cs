@@ -379,10 +379,16 @@ builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IBlockchainEscrowA
 builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IMLDataIntegrationAdapter, KoreNet.API.Orchestration.Adapters.MLDataIntegrationAdapter>();
 builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.ISwiftIntegrationAdapter, KoreNet.API.Orchestration.Adapters.SwiftIntegrationAdapter>();
 builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IDashboardReportingAdapter, KoreNet.API.Orchestration.Adapters.DashboardReportingAdapter>();
+builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IPaymentProcessorAdapter, KoreNet.API.Orchestration.Adapters.PaymentProcessorAdapter>();
+builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.ILedgerWatcherAdapter, KoreNet.API.Orchestration.Adapters.LedgerWatcherAdapter>();
+builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.ICreditSettlementAdapter, KoreNet.API.Orchestration.Adapters.CreditSettlementAdapter>();
 builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.BenjiiAdapter>();
 builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.SentinelPersonaAdapter>();
 builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.NvidiaFoundryAdapter>();
 builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.MLDataIntegrationAdapter>();
+builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.PaymentProcessorAdapter>();
+builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.LedgerWatcherAdapter>();
+builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.CreditSettlementAdapter>();
 builder.Services.AddScoped<KoreNet.API.Controllers.AutoApprovalController>();
 builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
 builder.Services.AddScoped<Stablecoin.Module.Services.StablecoinService>();
