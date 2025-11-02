@@ -14,7 +14,7 @@ spec:
   storageClassName: managed-premium
   resources:
     requests:
-      storage: 16Ti
+      storage: 500Gi
 ---
 apiVersion: v1
 kind: ConfigMap
