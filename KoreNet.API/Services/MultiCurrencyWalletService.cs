@@ -74,22 +74,16 @@ namespace KoreNet.API.Services
                     var vaultType = GetVaultType(currency);
                     var initialBalance = GetInitialBalance(currency);
 
-                    var vaultResult = await _vaultService.CreateProductionVaultForUserAsync(
-                        userId,
-                        $"{currency}_{vaultType}",
-                        currency);
+                    var vaultKoreId = _koreIdService.GenerateVaultKoreId();
 
-                    if (vaultResult.Success)
+                    createdVaults.Add(new CurrencyVault
                     {
-                        createdVaults.Add(new CurrencyVault
-                        {
-                            Currency = currency,
-                            VaultId = vaultResult.VaultId,
-                            VaultKoreId = vaultResult.KoreId,
-                            Balance = initialBalance,
-                            VaultType = vaultType
-                        });
-                    }
+                        Currency = currency,
+                        VaultId = vaultKoreId,
+                        VaultKoreId = vaultKoreId,
+                        Balance = initialBalance,
+                        VaultType = vaultType
+                    });
                 }
 
                 await _auditTrail.LogAsync("MULTI_CURRENCY_WALLET_CREATED", new
