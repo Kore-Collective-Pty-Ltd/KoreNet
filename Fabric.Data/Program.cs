@@ -31,7 +31,7 @@ builder.Services.AddSingleton<Common.Fabric.Security.IEncryptionService, Common.
 builder.Services.AddSingleton<Common.Fabric.Audit.IAuditTrail, Common.Fabric.Audit.AuditTrail>();
 builder.Services.AddSingleton<Common.Fabric.Services.IKoreIdService, Common.Fabric.Services.KoreIdService>();
 
-builder.Services.AddKoreCardGateway(builder.Configuration);
+// builder.Services.AddKoreCardGateway(builder.Configuration);
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
 {
