@@ -10,6 +10,7 @@ using Newtonsoft.Json;
 using System.Text;
 using System.Net.Http;
 using KoreChain.Validators.Services;
+using Npgsql;
 
 namespace KoreNet.API.Services
 {
@@ -124,9 +125,8 @@ namespace KoreNet.API.Services
 
             result.PreReleaseChecks.ComplianceStatus = await ExecuteComplianceChecksAsync(result);
 
-            var balanceCheck = await _bitcoinValidator.GetWalletBalanceAsync();
-            result.PreReleaseChecks.SufficientBalance = balanceCheck.Success && 
-                balanceCheck.ConfirmedBalance >= result.AmountBTC;
+            var vaultBalance = await GetVaultBalanceFromDatabaseAsync(result.FromVaultId);
+            result.PreReleaseChecks.SufficientBalance = vaultBalance >= result.AmountBTC;
 
             await _auditTrail.LogAsync("BitcoinPreReleaseChecksCompleted", new
             {
@@ -135,6 +135,8 @@ namespace KoreNet.API.Services
                 addressValid = result.PreReleaseChecks.AddressValidation,
                 complianceStatus = result.PreReleaseChecks.ComplianceStatus,
                 sufficientBalance = result.PreReleaseChecks.SufficientBalance,
+                vaultBalance,
+                requiredAmount = result.AmountBTC,
                 timestamp = DateTime.UtcNow
             });
 
@@ -496,6 +498,47 @@ namespace KoreNet.API.Services
         private async Task SyncWithMasterVaultAsync(BitcoinTransferReleaseResult result)
         {
             await Task.Delay(100);
+        }
+
+        private async Task<double> GetVaultBalanceFromDatabaseAsync(string vaultId)
+        {
+            var connectionString = _configuration.GetConnectionString("FabricDb") 
+                ?? _configuration["ConnectionStrings:FabricDb"]
+                ?? _configuration["POSTGRES_CONNECTION_STRING"]
+                ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING");
+
+            if (string.IsNullOrEmpty(connectionString))
+            {
+                _logger.LogError("PostgreSQL connection string not configured for vault balance check");
+                return 0.0;
+            }
+
+            try
+            {
+                using var connection = new Npgsql.NpgsqlConnection(connectionString);
+                await connection.OpenAsync();
+
+                var query = "SELECT balance_btc FROM vaults WHERE vault_id = @vaultId AND status = 'ACTIVE'";
+                using var command = new Npgsql.NpgsqlCommand(query, connection);
+                command.Parameters.AddWithValue("@vaultId", vaultId);
+
+                var result = await command.ExecuteScalarAsync();
+                
+                if (result != null && result != DBNull.Value)
+                {
+                    var balance = Convert.ToDouble(result);
+                    _logger.LogInformation("Retrieved vault balance from database: {VaultId} = {Balance} BTC", vaultId, balance);
+                    return balance;
+                }
+                
+                _logger.LogWarning("Vault not found in database: {VaultId}", vaultId);
+                return 0.0;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to retrieve vault balance from database for {VaultId}", vaultId);
+                return 0.0;
+            }
         }
     }
 
