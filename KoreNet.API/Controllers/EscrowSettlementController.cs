@@ -26,6 +26,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// </summary>
         [HttpPost("settlement/initiate")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(EscrowSettlementResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
