@@ -81,6 +81,10 @@ public interface IVaultIntegrationService
     /// <summary>
     /// </summary>
     Task<ComprehensiveIntegrationResult> ExecuteComprehensiveIntegrationAsync(string vaultId);
+    
+    /// <summary>
+    /// </summary>
+    Task<VaultCreationResult> CreateProductionVaultForUserAsync(string userId, string vaultName, string currency);
 }
 
 public class VaultIntegrationConfig
@@ -99,17 +103,6 @@ public class VaultOperation
     public SecurityLevel RequiredSecurityLevel { get; set; }
 }
 
-public enum SecurityLevel
-{
-    Basic = 1,
-    Advanced = 2,
-    Expert = 3,
-    Master = 4,
-    Enterprise = 5,
-    WorldExpert = 6,
-    Military = 7
-}
-
 public class VaultIntegrationResult
 {
     public bool Success { get; set; }
@@ -117,14 +110,6 @@ public class VaultIntegrationResult
     public string VaultId { get; set; } = string.Empty;
     public List<string> IntegratedSystems { get; set; } = new();
     public Dictionary<string, object> IntegrationDetails { get; set; } = new();
-}
-
-public class VaultOperationResult
-{
-    public bool Success { get; set; }
-    public string Message { get; set; } = string.Empty;
-    public string OperationId { get; set; } = string.Empty;
-    public Dictionary<string, object> Results { get; set; } = new();
 }
 
 public class VaultMonitoringResult
@@ -175,13 +160,6 @@ public class EscrowIntegrationResult
     public bool Success { get; set; }
     public string EscrowContractId { get; set; } = string.Empty;
     public string BlockchainTxHash { get; set; } = string.Empty;
-}
-
-public class QuantumIntegrationResult
-{
-    public bool Success { get; set; }
-    public string QuantumSecurityLevel { get; set; } = string.Empty;
-    public string EncryptionAlgorithm { get; set; } = string.Empty;
 }
 
 public class SymbolicIntegrationResult
