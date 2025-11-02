@@ -80,8 +80,6 @@ spec:
       labels:
         app: bitcoin-core
     spec:
-      nodeSelector:
-        workload: supersonic
       containers:
       - name: bitcoin-core
         image: ruimarinho/bitcoin-core:26.0
