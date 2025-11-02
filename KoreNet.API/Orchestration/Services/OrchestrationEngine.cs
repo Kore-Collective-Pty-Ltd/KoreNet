@@ -5,6 +5,11 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Orchestration.Interfaces;
 using KoreNet.API.Orchestration.Adapters;
+using KoreNet.API.Services;
+using BenjiiAdapterRequest = KoreNet.API.Orchestration.Adapters.BenjiiRequest;
+using SettlementAdapterRequest = KoreNet.API.Orchestration.Adapters.SettlementRequest;
+using BenjiiAdapterRequest = KoreNet.API.Orchestration.Adapters.BenjiiRequest;
+using SettlementAdapterRequest = KoreNet.API.Orchestration.Adapters.SettlementRequest;
 
 namespace KoreNet.API.Orchestration.Services
 {
@@ -574,11 +579,9 @@ namespace KoreNet.API.Orchestration.Services
                     ApplyWorldExpertPolicies();
                     break;
                 case SecurityLevel.Enterprise:
-                    _logger.LogInformation("Enterprise security enabled: compliance (AML/KYC/sanctions), governance, idempotency, audit logging, data encryption, access control");
-                    ApplyEnterprisePolicies();
-                    break;
                 case SecurityLevel.Master:
-                    _logger.LogInformation("Master security enabled: advanced policies, enhanced validation, integrity checks, secure communication");
+                    _logger.LogInformation("Enterprise/Master security enabled: compliance (AML/KYC/sanctions), governance, idempotency, audit logging, data encryption, access control, advanced policies, enhanced validation");
+                    ApplyEnterprisePolicies();
                     ApplyMasterPolicies();
                     break;
                 case SecurityLevel.Expert:
