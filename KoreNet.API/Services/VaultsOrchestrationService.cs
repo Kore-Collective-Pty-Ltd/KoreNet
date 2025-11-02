@@ -165,11 +165,4 @@ namespace KoreNet.API.Services
         }
     }
 
-    public class VaultOperationResult
-    {
-        public bool Success { get; set; }
-        public string VaultId { get; set; }
-        public string TransactionId { get; set; }
-        public string Message { get; set; }
-    }
 }
