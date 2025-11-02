@@ -9,7 +9,7 @@ namespace KoreNet.API.Services;
 /// </summary>
 public interface IQuantumIntegrationService
 {
-    Task<QuantumIntegrationResult> IntegrateModuleAsync(string moduleId, QuantumIntegrationConfig config);
+    Task<QuantumModuleIntegrationResult> IntegrateModuleAsync(string moduleId, QuantumIntegrationConfig config);
     Task<QuantumHealthStatus> GetQuantumHealthAsync();
     Task<bool> ValidateQuantumSecurityAsync(string moduleId);
 }
@@ -39,7 +39,7 @@ public class QuantumIntegrationService : IQuantumIntegrationService
         _encryptionService = encryptionService;
     }
 
-    public async Task<QuantumIntegrationResult> IntegrateModuleAsync(string moduleId, QuantumIntegrationConfig config)
+    public async Task<QuantumModuleIntegrationResult> IntegrateModuleAsync(string moduleId, QuantumIntegrationConfig config)
     {
         var integrationId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
         
@@ -48,7 +48,7 @@ public class QuantumIntegrationService : IQuantumIntegrationService
 
         try
         {
-            var result = new QuantumIntegrationResult
+            var result = new QuantumModuleIntegrationResult
             {
                 IntegrationId = integrationId,
                 ModuleId = moduleId,
@@ -83,7 +83,7 @@ public class QuantumIntegrationService : IQuantumIntegrationService
         {
             _logger.LogError(ex, "Error integrating quantum layers for module {ModuleId}", moduleId);
             
-            return new QuantumIntegrationResult
+            return new QuantumModuleIntegrationResult
             {
                 IntegrationId = integrationId,
                 ModuleId = moduleId,
@@ -318,7 +318,7 @@ public class QuantumIntegrationConfig
     public bool EnableQuantumAuditTrail { get; set; } = true;
 }
 
-public class QuantumIntegrationResult
+public class QuantumModuleIntegrationResult
 {
     public string IntegrationId { get; set; } = string.Empty;
     public string ModuleId { get; set; } = string.Empty;
