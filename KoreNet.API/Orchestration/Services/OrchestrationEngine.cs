@@ -578,7 +578,6 @@ namespace KoreNet.API.Orchestration.Services
                     ApplyWorldExpertPolicies();
                     break;
                 case SecurityLevel.Enterprise:
-                case SecurityLevel.Master:
                     _logger.LogInformation("Enterprise/Master security enabled: compliance (AML/KYC/sanctions), governance, idempotency, audit logging, data encryption, access control, advanced policies, enhanced validation");
                     ApplyEnterprisePolicies();
                     ApplyMasterPolicies();
