@@ -3,6 +3,8 @@ using KoreNet.API.Orchestration.Adapters;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
+using BenjiiAdapterRequest = KoreNet.API.Orchestration.Adapters.BenjiiRequest;
+using NvidiaAdapterRequest = KoreNet.API.Orchestration.Adapters.NvidiaRequest;
 
 namespace KoreNet.API.Services;
 
@@ -148,7 +150,7 @@ public class UnifiedChatService : IUnifiedChatService
     {
         try
         {
-            var benjiiRequest = new BenjiiRequest
+            var benjiiRequest = new BenjiiAdapterRequest
             {
                 Query = request.Message,
                 Context = request.Context ?? new Dictionary<string, object>()
@@ -179,7 +181,7 @@ public class UnifiedChatService : IUnifiedChatService
     {
         try
         {
-            var foundryRequest = new NvidiaFoundryRequest
+            var foundryRequest = new NvidiaAdapterRequest
             {
                 Prompt = request.Message,
                 Context = request.Context ?? new Dictionary<string, object>()
