@@ -8,8 +8,7 @@ using KoreNet.API.Orchestration.Adapters;
 using KoreNet.API.Services;
 using BenjiiAdapterRequest = KoreNet.API.Orchestration.Adapters.BenjiiRequest;
 using SettlementAdapterRequest = KoreNet.API.Orchestration.Adapters.SettlementRequest;
-using BenjiiAdapterRequest = KoreNet.API.Orchestration.Adapters.BenjiiRequest;
-using SettlementAdapterRequest = KoreNet.API.Orchestration.Adapters.SettlementRequest;
+using NvidiaAdapterRequest = KoreNet.API.Orchestration.Adapters.NvidiaRequest;
 
 namespace KoreNet.API.Orchestration.Services
 {
@@ -127,7 +126,7 @@ namespace KoreNet.API.Orchestration.Services
             {
                 // AI Commands
                 CommandType.BenjiiProcess or CommandType.BenjiiAnalyze => 
-                    await _benjiiAdapter.ProcessAsync(new BenjiiRequest 
+                    await _benjiiAdapter.ProcessAsync(new BenjiiAdapterRequest 
                     { 
                         Query = command.Payload?.ToString(), 
                         Context = command.Metadata.ToDictionary(k => k.Key, k => (object)k.Value)
@@ -302,7 +301,7 @@ namespace KoreNet.API.Orchestration.Services
                     { Workflow = command.Payload?.ToString() }),
                 
                 CommandType.SettlementExecute or CommandType.SettlementValidate =>
-                    await _koreServicesAdapter.SettlementAsync(new SettlementRequest
+                    await _koreServicesAdapter.SettlementAsync(new SettlementAdapterRequest
                     { Operation = command.Payload?.ToString() }),
                 
                 CommandType.ReleaseWorkflow or CommandType.ReleaseExecute =>
