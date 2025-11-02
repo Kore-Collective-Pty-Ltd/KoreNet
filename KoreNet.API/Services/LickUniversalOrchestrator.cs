@@ -1086,8 +1086,6 @@ namespace KoreNet.API.Services
         public int MaxHops { get; set; } = 5;
     }
 
-    // SecurityLevel moved to SharedOperationTypes.cs
-
     public enum IntegrationLevel
     {
         Application,
