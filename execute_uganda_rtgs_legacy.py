@@ -745,6 +745,7 @@ def generate_transfer_confirmation(result, request):
 
 
 if __name__ == "__main__":
+    pass
 
 #     print("🚀 Starting Uganda RTGS Transfer Process (LEGACY ENDPOINT)...")
 
