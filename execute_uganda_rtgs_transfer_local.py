@@ -300,23 +300,23 @@ def generate_jwt_token():
 
             # print(f"❌ Transfer failed with status {response.status_code}")
 
-            try:
+            # try:
 
-                error_data = response.json()
+                # error_data = response.json()
 
                 # print(f"Error: {error_data.get('error', 'Unknown error')}")
 
-            except:
+            # except:
 
-                print(f"Raw response: {response.text}")
+                # print(f"Raw response: {response.text}")
 
-            return False
+            # return False
 
             
 
-    except requests.exceptions.RequestException as e:
+    # except requests.exceptions.RequestException as e:
 
-        print(f"❌ Network error: {e}")
+        # print(f"❌ Network error: {e}")
 
         return False
 
