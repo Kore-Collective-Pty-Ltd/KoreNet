@@ -1,0 +1,152 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using Serilog;
+using KoreCard.Module.Services;
+using KoreCard.Module.Webhooks;
+using Fabric.Data.Data;
+using Common.Fabric.Services;
+using Common.Fabric.Audit;
+using Common.Fabric.Security;
+using Common.Fabric.Compliance;
+using KoreGuard.Module.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+
+Log.Logger = new LoggerConfiguration()
+    .ReadFrom.Configuration(builder.Configuration)
+    .Enrich.FromLogContext()
+    .WriteTo.Console()
+    .WriteTo.File("logs/korecard-.log", rollingInterval: RollingInterval.Day)
+    .CreateLogger();
+
+builder.Host.UseSerilog();
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = "KoreCard API",
+        Version = "v1",
+        Description = "Complete KoreNet Card Issuance and Processing Platform - PCI-DSS Level 1 Compliant"
+    });
+});
+
+var connectionString = builder.Configuration.GetConnectionString("FabricDb") 
+    ?? "Host=postgres-service.default.svc.cluster.local;Port=5432;Database=fabricdb;Username=postgres;Password=postgres";
+
+builder.Services.AddDbContext<FabricDbContext>(options =>
+    options.UseNpgsql(connectionString));
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        var jwtKey = builder.Configuration["Jwt:Key"] ?? "KoreNet-Super-Secret-Key-For-JWT-Authentication-2024";
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "korenet.cloud",
+            ValidAudience = builder.Configuration["Jwt:Audience"] ?? "korenet.cloud",
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+        };
+    });
+
+builder.Services.AddAuthorization();
+
+builder.Services.AddHttpClient("WebhookClient");
+
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = builder.Configuration["Redis:ConnectionString"] 
+        ?? "redis-service.default.svc.cluster.local:6379";
+});
+
+builder.Services.AddScoped<IKoreIdService, KoreIdService>();
+builder.Services.AddScoped<IAuditTrail, AuditTrailService>();
+builder.Services.AddScoped<IEncryptionService, EncryptionService>();
+builder.Services.AddScoped<IRegulatoryComplianceEngine, RegulatoryComplianceEngine>();
+builder.Services.AddScoped<IAiFraudDetectionService, AiFraudDetectionService>();
+
+builder.Services.AddScoped<ICardIssuanceService, CardIssuanceService>();
+builder.Services.AddScoped<ICardLifecycleService, CardLifecycleService>();
+builder.Services.AddScoped<ICardSecurityService, CardSecurityService>();
+builder.Services.AddScoped<ICardTokenizationService, CardTokenizationService>();
+builder.Services.AddScoped<ICardAuthorizationService, CardAuthorizationService>();
+builder.Services.AddScoped<ICardTransactionService, CardTransactionService>();
+builder.Services.AddScoped<ICardBalanceService, CardBalanceService>();
+builder.Services.AddScoped<ICardSettlementService, CardSettlementService>();
+builder.Services.AddScoped<ICardComplianceService, CardComplianceService>();
+builder.Services.AddScoped<ICardholderControlService, CardholderControlService>();
+builder.Services.AddScoped<ICardReportingService, CardReportingService>();
+builder.Services.AddScoped<ICardNetworkIntegrationService, CardNetworkIntegrationService>();
+
+builder.Services.AddScoped<IWebhookService, WebhookService>();
+
+builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader()
+              .WithExposedHeaders("Grpc-Status", "Grpc-Message", "Grpc-Encoding", "Grpc-Accept-Encoding");
+    });
+});
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreCard API v1");
+    });
+}
+
+app.UseCors("AllowAll");
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.MapGet("/health", () => new
+{
+    status = "healthy",
+    service = "KoreCard.Module",
+    version = "7.7.77.7.7",
+    timestamp = DateTime.UtcNow
+});
+
+app.MapGet("/", () => new
+{
+    service = "KoreCard API",
+    version = "7.7.77.7.7",
+    description = "Complete KoreNet Card Issuance and Processing Platform",
+    compliance = new[] { "PCI-DSS Level 1", "PSD2/SCA", "GDPR/CCPA", "ISO-8583" },
+    endpoints = new
+    {
+        swagger = "/swagger",
+        health = "/health",
+        api = "/v1/cards"
+    }
+});
+
+Log.Information("KoreCard API starting on port 8080");
+Log.Information("Swagger UI available at /swagger");
+Log.Information("Health check available at /health");
+
+app.Run();
