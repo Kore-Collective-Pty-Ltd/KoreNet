@@ -130,9 +130,9 @@ class VaultToOvex1000USDTPurchase:
 
     
 
+    
 
-
-    async def check_vault_balance(self, vault_id: Optional[str] = None) -> Dict[str, Any]:
+    # async def check_vault_balance(self, vault_id: Optional[str] = None) -> Dict[str, Any]:
 
         """Check vault balance to ensure sufficient funds for 1000 USDT purchase"""
 
@@ -876,9 +876,9 @@ class VaultToOvex1000USDTPurchase:
 
     
 
+    
 
-
-    async def check_vault_balance(self, vault_id: Optional[str] = None) -> Dict[str, Any]:
+    # async def check_vault_balance(self, vault_id: Optional[str] = None) -> Dict[str, Any]:
 
         """Check vault balance to ensure sufficient funds for 1000 USDT purchase"""
 
