@@ -113,9 +113,9 @@ namespace KoreCard.Module.Services
 
                 if (request.VelocityLimits != null)
                 {
-                    cardRecord.DailyLimit = request.VelocityLimits.DailySpend;
-                    cardRecord.PerTransactionLimit = request.VelocityLimits.TransactionSpend;
-                    cardRecord.AtmDailyLimit = request.VelocityLimits.AtmWithdrawal;
+                    cardRecord.DailyLimit = request.VelocityLimits.DailySpend.HasValue ? (double?)request.VelocityLimits.DailySpend.Value : null;
+                    cardRecord.PerTransactionLimit = request.VelocityLimits.TransactionSpend.HasValue ? (double?)request.VelocityLimits.TransactionSpend.Value : null;
+                    cardRecord.AtmDailyLimit = request.VelocityLimits.AtmWithdrawal.HasValue ? (double?)request.VelocityLimits.AtmWithdrawal.Value : null;
                 }
 
                 cardRecord.LastModified = DateTime.UtcNow;
