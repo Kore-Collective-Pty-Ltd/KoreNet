@@ -113,16 +113,16 @@ namespace KoreCard.Module.Services
                 _logger.LogInformation("Setting spend limits for card {CardKoreId}", cardKoreId);
 
                 if (request.DailyLimit.HasValue)
-                    cardRecord.DailyLimit = request.DailyLimit;
+                    cardRecord.DailyLimit = (double?)request.DailyLimit.Value;
 
                 if (request.WeeklyLimit.HasValue)
-                    cardRecord.WeeklyLimit = request.WeeklyLimit;
+                    cardRecord.WeeklyLimit = (double?)request.WeeklyLimit.Value;
 
                 if (request.MonthlyLimit.HasValue)
-                    cardRecord.MonthlyLimit = request.MonthlyLimit;
+                    cardRecord.MonthlyLimit = (double?)request.MonthlyLimit.Value;
 
                 if (request.PerTransactionLimit.HasValue)
-                    cardRecord.PerTransactionLimit = request.PerTransactionLimit;
+                    cardRecord.PerTransactionLimit = (double?)request.PerTransactionLimit.Value;
 
                 cardRecord.LastModified = DateTime.UtcNow;
                 cardRecord.AuditTrail += $"\n{DateTime.UtcNow:O}: Spend limits updated by cardholder";
@@ -214,7 +214,7 @@ namespace KoreCard.Module.Services
                     PendingBalance = 0,
                     IsActive = true,
                     IsLocked = false,
-                    PerTransactionLimit = request.Amount,
+                    PerTransactionLimit = (double?)request.Amount,
                     ThreeDSecureEnabled = true,
                     ContactlessEnabled = false,
                     OnlineTransactionsEnabled = true,
@@ -255,7 +255,7 @@ namespace KoreCard.Module.Services
                     Balance = request.Amount,
                     Currency = request.Currency,
                     CreatedAt = DateTime.UtcNow,
-                    Metadata = request.Metadata
+                    Metadata = new Dictionary<string, object>(request.Metadata.Select(kvp => new KeyValuePair<string, object>(kvp.Key, kvp.Value)))
                 };
             }
             catch (Exception ex)
