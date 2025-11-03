@@ -472,13 +472,13 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+# urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+# API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
-if os.getenv("ENVIRONMENT") == "development":
+# if os.getenv("ENVIRONMENT") == "development":
 
 #     API_BASE_URL = "http://localhost:8081/api/v1"
 
