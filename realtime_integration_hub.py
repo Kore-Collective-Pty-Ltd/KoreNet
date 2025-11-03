@@ -536,7 +536,7 @@ class KoreNetRealTimeHub:
         # --- Input validation and rate limiting stub ---
         import random
             # Input validation
-            data = json.loads(message)
+            # data = json.loads(message)
             self.messages_received += 1
             if not isinstance(data, dict):
                 self.logger.warning("❌ Invalid message format (not dict)")
