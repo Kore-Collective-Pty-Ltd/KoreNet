@@ -243,8 +243,8 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-def generate_transfer_confirmation(result, request, vault_id):
-    pass
+# def generate_transfer_confirmation(result, request, vault_id):
+    # pass
 
     # """Generate transfer confirmation document for NOMFC Uganda transfer"""
 
@@ -681,8 +681,8 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-def generate_transfer_confirmation(result, request, vault_id):
-    pass
+# def generate_transfer_confirmation(result, request, vault_id):
+    # pass
 
     # """Generate transfer confirmation document for NOMFC Uganda transfer"""
 
