@@ -160,11 +160,11 @@ class VaultToOvex1000USDTPurchase:
 
         
 
-        try:
+        # try:
 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+# # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
 
-            response = requests.get(balance_url, headers=headers, timeout=30, verify=False)
+            # response = requests.get(balance_url, headers=headers, timeout=30, verify=False)
 
             
 
@@ -906,11 +906,11 @@ class VaultToOvex1000USDTPurchase:
 
         
 
-        try:
+        # try:
 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+# # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
 
-            response = requests.get(balance_url, headers=headers, timeout=30, verify=False)
+            # response = requests.get(balance_url, headers=headers, timeout=30, verify=False)
 
             
 
