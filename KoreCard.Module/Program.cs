@@ -74,6 +74,8 @@ builder.Services.AddScoped<IKoreIdService, KoreIdService>();
 builder.Services.AddScoped<IAuditTrail, Common.Fabric.Audit.AuditTrail>();
 builder.Services.AddScoped<IEncryptionService, EncryptionService>();
 builder.Services.AddScoped<IBaselCalculationService, BaselCalculationService>();
+builder.Services.AddScoped<IFatfValidationService, FatfValidationService>();
+builder.Services.AddScoped<IOfacScreeningService, OfacScreeningService>();
 builder.Services.AddScoped<IRegulatoryComplianceEngine, RegulatoryComplianceEngine>();
 
 builder.Services.AddScoped<ICardIssuanceService, CardIssuanceService>();
