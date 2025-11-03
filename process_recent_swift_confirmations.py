@@ -486,7 +486,7 @@ class RecentSwiftConfirmationProcessor:
 
     
 
-    def process_recent_confirmations(self):
+    # def process_recent_confirmations(self):
 
         """Process and generate PDFs for recent SWIFT confirmations"""
 
