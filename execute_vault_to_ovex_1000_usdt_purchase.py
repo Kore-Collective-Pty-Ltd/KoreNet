@@ -174,37 +174,37 @@ class VaultToOvex1000USDTPurchase:
 
                 
 
-                vault_balance = balance_data.get('balance', 0)
+                # vault_balance = balance_data.get('balance', 0)
 
-                currency = balance_data.get('currency', 'USD')
+                # currency = balance_data.get('currency', 'USD')
 
-                required_amount = 1000  # 1000 USDT
-
-                
-
-                print(f"ðŸ“Š Liquidity Bridge Balance:")
-
-                print(f"   Available Balance: {vault_balance:,.2f} {currency}")
-
-                print(f"   Required: ${required_amount:,.2f} USDT")
-
-                print(f"   Sufficient Funds: {'âœ… YES' if vault_balance >= required_amount else 'âŒ NO'}")
+                # required_amount = 1000  # 1000 USDT
 
                 
 
-                return {
+                # print(f"ðŸ“Š Liquidity Bridge Balance:")
 
-                    'success': True,
+                # print(f"   Available Balance: {vault_balance:,.2f} {currency}")
 
-                    'total_available': vault_balance,
+                # print(f"   Required: ${required_amount:,.2f} USDT")
 
-                    'required_amount': required_amount,
+                # print(f"   Sufficient Funds: {'âœ… YES' if vault_balance >= required_amount else 'âŒ NO'}")
 
-                    'sufficient_funds': vault_balance >= required_amount,
+                
 
-                    'vault_id': vault_id,
+                # return {
 
-                    'currency': currency
+                    # 'success': True,
+
+                    # 'total_available': vault_balance,
+
+                    # 'required_amount': required_amount,
+
+                    # 'sufficient_funds': vault_balance >= required_amount,
+
+                    # 'vault_id': vault_id,
+
+                    # 'currency': currency
 
                 # }
 
