@@ -797,9 +797,9 @@ logging.basicConfig(
         # }
 
 # def main():
-    settlement = EmiratesMultiTransferSettlement()
-    result = settlement.execute_all_transfers()
-    return result
+    # settlement = EmiratesMultiTransferSettlement()
+    # result = settlement.execute_all_transfers()
+    # return result
 
 # if __name__ == "__main__":
     # try:
