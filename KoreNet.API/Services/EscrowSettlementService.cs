@@ -759,5 +759,62 @@ namespace KoreNet.API.Services
                 timestamp = step.Timestamp
             });
         }
+
+        public async Task<SignOffResult> ExecuteSignOffAsync(SignOffRequest request, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Executing sign-off for escrow {EscrowId} by {SignerName} ({SignerRole})",
+                request.EscrowId, request.SignerName, request.SignerRole);
+
+            var result = new SignOffResult
+            {
+                Success = true,
+                EscrowId = request.EscrowId,
+                SignerName = request.SignerName,
+                SignerRole = request.SignerRole,
+                SignedAt = DateTime.UtcNow,
+                AutoApproved = request.AutoApprove
+            };
+
+            if (request.AutoApprove)
+            {
+                result.Signature = $"AUTO-APPROVED-{Guid.NewGuid():N}";
+                _logger.LogInformation("Auto-approved sign-off for {SignerName} on escrow {EscrowId}",
+                    request.SignerName, request.EscrowId);
+            }
+            else
+            {
+                var timestamp = string.IsNullOrEmpty(request.Timestamp) 
+                    ? DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString() 
+                    : request.Timestamp;
+                
+                var message = $"{request.EscrowId}\n{request.SignerRole}\n{timestamp}";
+                var signature = await _lickKeyService.GenerateSignatureAsync(message, ct);
+                result.Signature = signature;
+            }
+
+            await _auditTrail.RecordAsync(
+                "EscrowSignOff",
+                $"Sign-off executed for escrow {request.EscrowId}",
+                new Dictionary<string, object>
+                {
+                    ["escrowId"] = request.EscrowId,
+                    ["signerName"] = request.SignerName,
+                    ["signerRole"] = request.SignerRole,
+                    ["signerEmail"] = request.SignerEmail,
+                    ["signature"] = result.Signature,
+                    ["autoApproved"] = request.AutoApprove,
+                    ["signedAt"] = result.SignedAt
+                },
+                ct);
+
+            return result;
+        }
+
+        public async Task<EscrowSettlementResult?> GetSettlementStatusAsync(string escrowId, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Getting settlement status for escrow {EscrowId}", escrowId);
+            
+            return null;
+        }
     }
 }
