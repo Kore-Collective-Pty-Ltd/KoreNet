@@ -325,7 +325,7 @@ logging.basicConfig(
 # - Field 59: {data['beneficiaryName']}
 # - Field 70: {data['reference']}//KORE-TXN-{data['koreId']}/{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}
 
-PACS.008 Message:
+# PACS.008 Message:
 # - Message ID: {data['transferId']}
 # - Instruction ID: INSTR-{uuid.uuid4().hex[:8].upper()}
 # - End-to-End ID: E2E-{uuid.uuid4().hex[:8].upper()}
@@ -346,7 +346,7 @@ MT910 Confirmation:
 # - Reference: {data['transferId']}
 
 # ═══════════════════════════════════════════════════════════════════════════════
-SECTION 3: VAULT EVIDENCE
+# SECTION 3: VAULT EVIDENCE
 # ═══════════════════════════════════════════════════════════════════════════════
 
 Vault Certificates:
@@ -357,7 +357,7 @@ Vault Certificates:
 # - Balance Verified: TRUE
 
 # ═══════════════════════════════════════════════════════════════════════════════
-SECTION 4: COMPLIANCE & APPROVALS
+# SECTION 4: COMPLIANCE & APPROVALS
 # ═══════════════════════════════════════════════════════════════════════════════
 
 AML/KYC Results:
@@ -380,25 +380,25 @@ Approvals Log:
 # - Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}
 
 # ═══════════════════════════════════════════════════════════════════════════════
-SECTION 5: LEDGER & NOTIFICATIONS
+# SECTION 5: LEDGER & NOTIFICATIONS
 # ═══════════════════════════════════════════════════════════════════════════════
 
-Originator General Ledger:
+# Originator General Ledger:
 # - Debit Entry: {data['currency']} {data['amount']:,.2f}
 # - Account: KORE-TREASURY-001
 # - Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}
 # - Status: POSTED
 
-Receiver General Ledger:
+# Receiver General Ledger:
 # - Credit Entry: {data['currency']} {data['amount']:,.2f}
 # - Account: {data['accountNumber']}
 # - Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}
 # - Status: POSTED
 
-System Notifications:
+# System Notifications:
 # - Push Notification: SENT
 # - Email Notification: SENT
-- SMS Notification: SENT
+# - SMS Notification: SENT
 
 Release Codes:
 """
@@ -408,7 +408,7 @@ Release Codes:
         
         # content += f"""
 # ═══════════════════════════════════════════════════════════════════════════════
-SECTION 6: TRACES
+# SECTION 6: TRACES
 # ═══════════════════════════════════════════════════════════════════════════════
 
 Hummingbird Traces (L1-L6):
@@ -422,15 +422,15 @@ Hummingbird Traces (L1-L6):
 SniffSniff Traces (L1-L6):
 - Level 1: Network Entry Point - api.korenet.cloud
 - Level 2: Authentication Verified - LICK HMAC-SHA256
-- Level 3: Ledger Posting - Debit/Credit recorded
-- Level 4: Blockchain Anchor - Hash: {hashlib.sha256(json.dumps(data).encode()).hexdigest()}
+# - Level 3: Ledger Posting - Debit/Credit recorded
+# - Level 4: Blockchain Anchor - Hash: {hashlib.sha256(json.dumps(data).encode()).hexdigest()}
 - Level 5: Downstream Propagation - All nodes synchronized
 - Level 6: Terminal Confirmation - Transaction finalized
 
-Deep Ledger Traces (L3-L5):
+# Deep Ledger Traces (L3-L5):
 - Level 3: GL Reconciliation - Variance: 0.00
 - Level 4: Vault Balance Update - New balance confirmed
-- Level 5: Master Ledger Sync - Universal ledger updated
+# - Level 5: Master Ledger Sync - Universal ledger updated
 
 Deep Downstream Trace (Verbose):
 - Route: KoreNet API -> Settlement Service -> SWIFT Network -> {data['bankName']}
@@ -439,7 +439,7 @@ Deep Downstream Trace (Verbose):
 - Status: DELIVERED
 
 # ═══════════════════════════════════════════════════════════════════════════════
-SECTION 7: CONFIRMATIONS
+# SECTION 7: CONFIRMATIONS
 # ═══════════════════════════════════════════════════════════════════════════════
 
 Deposit Slip:
