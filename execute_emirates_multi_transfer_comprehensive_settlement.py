@@ -412,85 +412,85 @@ logging.basicConfig(
 # ═══════════════════════════════════════════════════════════════════════════════
 
 # Hummingbird Traces (L1-L6):
-- Level 1: Transaction Initiated - {data['transferId']}
-- Level 2: Compliance Check Passed - AML/KYC/OFAC
-- Level 3: Vault Authorization - Multi-signature approved
-- Level 4: Settlement Processing - SWIFT/PACS dispatched
-- Level 5: ULL Synchronization - All systems confirmed
-- Level 6: Final Confirmation - Settlement complete
+# - Level 1: Transaction Initiated - {data['transferId']}
+# - Level 2: Compliance Check Passed - AML/KYC/OFAC
+# - Level 3: Vault Authorization - Multi-signature approved
+# - Level 4: Settlement Processing - SWIFT/PACS dispatched
+# - Level 5: ULL Synchronization - All systems confirmed
+# - Level 6: Final Confirmation - Settlement complete
 
 # SniffSniff Traces (L1-L6):
-- Level 1: Network Entry Point - api.korenet.cloud
-- Level 2: Authentication Verified - LICK HMAC-SHA256
+# - Level 1: Network Entry Point - api.korenet.cloud
+# - Level 2: Authentication Verified - LICK HMAC-SHA256
 # - Level 3: Ledger Posting - Debit/Credit recorded
 # - Level 4: Blockchain Anchor - Hash: {hashlib.sha256(json.dumps(data).encode()).hexdigest()}
-- Level 5: Downstream Propagation - All nodes synchronized
-- Level 6: Terminal Confirmation - Transaction finalized
+# - Level 5: Downstream Propagation - All nodes synchronized
+# - Level 6: Terminal Confirmation - Transaction finalized
 
 # Deep Ledger Traces (L3-L5):
-- Level 3: GL Reconciliation - Variance: 0.00
-- Level 4: Vault Balance Update - New balance confirmed
+# - Level 3: GL Reconciliation - Variance: 0.00
+# - Level 4: Vault Balance Update - New balance confirmed
 # - Level 5: Master Ledger Sync - Universal ledger updated
 
 # Deep Downstream Trace (Verbose):
-- Route: KoreNet API -> Settlement Service -> SWIFT Network -> {data['bankName']}
-- Hops: 4
-- Latency: <2s (T+0 requirement met)
-- Status: DELIVERED
+# - Route: KoreNet API -> Settlement Service -> SWIFT Network -> {data['bankName']}
+# - Hops: 4
+# - Latency: <2s (T+0 requirement met)
+# - Status: DELIVERED
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # SECTION 7: CONFIRMATIONS
 # ═══════════════════════════════════════════════════════════════════════════════
 
 # Deposit Slip:
-- Generated: YES
-- File: deposit_slip_{data['transferId']}_{timestamp_str}.pdf
-- Verification: SIGNED
+# - Generated: YES
+# - File: deposit_slip_{data['transferId']}_{timestamp_str}.pdf
+# - Verification: SIGNED
 
 # Payment Slip:
-- Generated: YES
-- File: payment_confirmation_{data['transferId']}_{timestamp_str}.pdf
-- Verification: SIGNED
+# - Generated: YES
+# - File: payment_confirmation_{data['transferId']}_{timestamp_str}.pdf
+# - Verification: SIGNED
 
 # Branded Confirmation:
-- Bank: {data['bankName']}
-- Template: Emirates Islamic Bank Standard
-- Letterhead: Kore Collective Crest
+# - Bank: {data['bankName']}
+# - Template: Emirates Islamic Bank Standard
+# - Letterhead: Kore Collective Crest
 
 # ═══════════════════════════════════════════════════════════════════════════════
 SECTION 8: ASSURANCE & ANCHORS
 # ═══════════════════════════════════════════════════════════════════════════════
 
 # LICK + Benjii Notarization:
-- LICK Signature: {hashlib.sha256(data['transferId'].encode()).hexdigest()}
-- Benjii Anchor: NOTARIZED
-- Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}
-- Signatories: BW Maiden Governor, General Benjii, Kore Society Sovereign DAO Cooperative, Notary Public
+# - LICK Signature: {hashlib.sha256(data['transferId'].encode()).hexdigest()}
+# - Benjii Anchor: NOTARIZED
+# - Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}
+# - Signatories: BW Maiden Governor, General Benjii, Kore Society Sovereign DAO Cooperative, Notary Public
 
 # Lloyd's Wrap Reference:
-- Reference: LLOYDS-{uuid.uuid4().hex[:8].upper()}
-- Status: REGISTERED
+# - Reference: LLOYDS-{uuid.uuid4().hex[:8].upper()}
+# - Status: REGISTERED
 
 # Blockchain/ULL Anchor:
-- Blockchain Hash: 0x{uuid.uuid4().hex}
-- ULL Broadcast ID: ULL-BC-{uuid.uuid4().hex[:8].upper()}
-- Systems: KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
-- Status: ANCHORED
+# - Blockchain Hash: 0x{uuid.uuid4().hex}
+# - ULL Broadcast ID: ULL-BC-{uuid.uuid4().hex[:8].upper()}
+# - Systems: KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+# - Status: ANCHORED
 
 # QR Verification:
-- QR Code: GENERATED
-- Verification URL: https://verify.korenet.cloud/txn/{data['koreId']}
-- Status: ACTIVE
+# - QR Code: GENERATED
+# - Verification URL: https://verify.korenet.cloud/txn/{data['koreId']}
+# - Status: ACTIVE
 
 # ═══════════════════════════════════════════════════════════════════════════════
                         END OF KIP TRANSACTION REPORT PACK
 # ═══════════════════════════════════════════════════════════════════════════════
 
 # Digital Signature Block:
-- BW Maiden Governor: SIGNED
-- General Benjii: SIGNED
-- Kore Society Sovereign DAO Cooperative: SIGNED
-- Notary Public: SIGNED
+# - BW Maiden Governor: SIGNED
+# - General Benjii: SIGNED
+# - Kore Society Sovereign DAO Cooperative: SIGNED
+# - Notary Public: SIGNED
 
 Document Hash: {hashlib.sha256(content.encode()).hexdigest()}
 Generated by: KoreNet Comprehensive Settlement System v1.0
