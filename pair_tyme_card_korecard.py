@@ -12,7 +12,7 @@ from datetime import datetime
 from typing import Dict, Any
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://korecard.korenet.cloud")
-KORECARD_BASE_URL = f"{API_BASE_URL}/v1"
+KORECARD_BASE_URL = f"{API_BASE_URL}/v1/cards"
 JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 
 CARD_NUMBER = os.getenv("TYME_CARD_NUMBER")
