@@ -156,15 +156,15 @@ def generate_jwt_token():
 
     # print(f"Amount: 500,000.00 USD")
 
-    print(f"Destination: NCBA Bank Uganda Limited")
+    # print(f"Destination: NCBA Bank Uganda Limited")
 
-    print(f"SWIFT Code: CBAFUGKA")
+    # print(f"SWIFT Code: CBAFUGKA")
 
-    print(f"Beneficiary: Moses Ediomu")
+    # print(f"Beneficiary: Moses Ediomu")
 
-    print(f"Account: 206408200023")
+    # print(f"Account: 206408200023")
 
-    print(f"Branch: Village Mall Bugolobi")
+    # print(f"Branch: Village Mall Bugolobi")
 
     print(f"Transfer Method: RTGS via SWIFT MT103")
 
