@@ -50,7 +50,7 @@ class CitibankT0Settlement:
     """Execute 100M USD Citibank T+0 Settlement with Comprehensive KIP Workflow"""
 
     def __init__(self):
-        self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/v1")
+        self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
         self.fabric_endpoint = "fabric.korenet.com:443"
         self.jwt_token = None
         self.lick_secret = None
@@ -213,32 +213,22 @@ class CitibankT0Settlement:
         
         transfer_payload = {
             "sourceVaultId": self.source_vault,
-            "destinationBank": self.beneficiary["bank_name"],
-            "destinationSwift": self.beneficiary["swift_code"],
-            "destinationAccount": self.beneficiary["account_number"],
-            "destinationRoutingAba": self.beneficiary["routing_aba"],
-            "amount": self.amount,
+            "destinationVaultId": f"CITIBANK-{self.beneficiary['account_number']}-USD",
+            "amount": int(self.amount),
             "currency": self.currency,
+            "transferType": "nostro_to_bank",
+            "priority": "IMMEDIATE",
+            "settlementMode": "T0_REAL_TIME",
             "reference": self.trn,
-            "purposeCode": self.purpose_code,
-            "koreId": self.kore_id,
-            "uetr": self.uetr,
-            "settlementType": "T+0",
-            "priority": "HIGH",
-            "escrowEnabled": True,
-            "forceCredit": True,
-            "ackRequest": True,
-            "signers": ["bryan-maiden", "general-benjii"],
-            "metadata": {
-                "beneficiary": self.beneficiary,
-                "riskClassification": self.risk_classification,
-                "productionMode": True,
-                "flashSettlement": True,
-            }
+            "authorizedSigners": ["bryan-maiden", "general-benjii"],
+            "generateSwiftMT103": True,
+            "enableAuditTrail": True,
+            "complianceLevel": "ENHANCED",
+            "beneficiaryCountry": "UNITED STATES"
         }
         
         body_json = json.dumps(transfer_payload, separators=(',', ':'))
-        lick_timestamp = int(time.time() * 1000)
+        lick_timestamp = int(time.time())  # Unix seconds, not milliseconds
         lick_signature = self.generate_lick_signature(body_json, lick_timestamp)
         
         headers = {
@@ -254,6 +244,7 @@ class CitibankT0Settlement:
         
         try:
             endpoint = f"{self.api_base_url}/transfer/nostro-transfer"
+            logger.info(f"📋 Payload: {json.dumps(transfer_payload, indent=2)}")
             logger.info(f"📡 Executing transfer to: {endpoint}")
             logger.info(f"📝 Signed body length: {len(body_json)} bytes")
             logger.info(f"🔐 LICK timestamp: {lick_timestamp}")
