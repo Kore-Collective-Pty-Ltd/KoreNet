@@ -64,15 +64,15 @@ JWT_SECRET_KEY = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-L
 
 
 
-REQUIRED_SIGNERS = [
+# REQUIRED_SIGNERS = [
 
     # "General Benjii",
 
     # "BW Maiden", 
 
     # "settlement.executor@korenet.vip"
-]
-KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
+# ]
+# KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
 
@@ -438,15 +438,15 @@ if __name__ == "__main__":
 
 
 
-REQUIRED_SIGNERS = [
+# REQUIRED_SIGNERS = [
 
     # "General Benjii",
 
     # "BW Maiden", 
 
     # "settlement.executor@korenet.vip"
-]
-KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
+# ]
+# KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
 
