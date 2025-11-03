@@ -108,7 +108,7 @@ class RecentSwiftConfirmationProcessor:
 
             },
 
-            {
+            # {
 
                 # "transfer_id": "KORE-INF01-500KUSD",
 
@@ -977,4 +977,3 @@ class RecentSwiftConfirmationProcessor:
     # main()
 
     # }
-}
