@@ -411,7 +411,7 @@ class MasterPaymentExecutor:
 
 
 
-SETTLEMENT DETAILS:
+# SETTLEMENT DETAILS:
 
 - Domestic ZAR Transfers: Same-day settlement
 
