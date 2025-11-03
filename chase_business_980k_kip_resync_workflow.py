@@ -539,7 +539,7 @@ class ChaseBusinessKIPResyncWorkflow:
         # print(f"\n❌ KIP Resync workflow failed: {result['error']}")
         # return False
 
-if __name__ == "__main__":
-    success = main()
-    if not success:
-        exit(1)
+# if __name__ == "__main__":
+    # success = main()
+    # if not success:
+        # exit(1)
