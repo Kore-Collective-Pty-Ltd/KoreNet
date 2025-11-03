@@ -408,7 +408,7 @@ if __name__ == "__main__":
 
 
 
-JWT_SECRET_KEY = os.getenv("KORENET_JWT_SECRET", "")
+# JWT_SECRET_KEY = os.getenv("KORENET_JWT_SECRET", "")
 
 
 
