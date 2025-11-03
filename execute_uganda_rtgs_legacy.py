@@ -30,7 +30,7 @@ Execute 500K USD RTGS transfer from KCSA vault to NCBA Bank Uganda Limited
 
 
 
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+# urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 
 
@@ -414,7 +414,7 @@ if __name__ == "__main__":
 
 
 
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+# urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 
 
