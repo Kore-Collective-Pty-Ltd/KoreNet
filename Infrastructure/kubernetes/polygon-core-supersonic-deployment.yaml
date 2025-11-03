@@ -94,7 +94,6 @@ spec:
         image: maticnetwork/bor:v0.2.17
         command: ["bor"]
         args:
-        - "server"
         - "--config=/config/polygon.toml"
         - "--datadir=/data"
         - "--cache=32768"
