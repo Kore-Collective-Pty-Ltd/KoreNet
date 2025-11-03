@@ -230,7 +230,7 @@ def generate_jwt_token():
 
     
 
-    try:
+    # try:
 
         response = requests.post(
 
