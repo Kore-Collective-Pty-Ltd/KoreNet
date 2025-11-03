@@ -93,6 +93,10 @@ spec:
                   values:
                   - bsc-core-supersonic
               topologyKey: kubernetes.io/hostname
+      securityContext:
+        fsGroup: 1000
+        runAsUser: 1000
+        runAsNonRoot: true
       containers:
       - name: geth
         image: korenetsacr.azurecr.io/bsc:v1.4.15
