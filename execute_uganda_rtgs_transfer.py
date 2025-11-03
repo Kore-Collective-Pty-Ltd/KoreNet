@@ -75,11 +75,11 @@ def generate_jwt_token():
 
         'blockchain_mode': 'PRODUCTION'
 
-    # }
+    }
 
     
 
-    #     return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
+    return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
 
 
 
