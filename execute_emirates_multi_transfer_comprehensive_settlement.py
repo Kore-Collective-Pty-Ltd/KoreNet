@@ -483,7 +483,7 @@ logging.basicConfig(
 # - Status: ACTIVE
 
 # ═══════════════════════════════════════════════════════════════════════════════
-                        END OF KIP TRANSACTION REPORT PACK
+#                         END OF KIP TRANSACTION REPORT PACK
 # ═══════════════════════════════════════════════════════════════════════════════
 
 # Digital Signature Block:
