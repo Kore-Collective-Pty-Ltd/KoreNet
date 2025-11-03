@@ -104,8 +104,8 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-def try_webhook_settlement():
-    pass
+# def try_webhook_settlement():
+    # pass
 
     # """Try settlement via webhook endpoint that bypasses authentication"""
 
@@ -437,8 +437,8 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-def try_webhook_settlement():
-    pass
+# def try_webhook_settlement():
+    # pass
 
     # """Try settlement via webhook endpoint that bypasses authentication"""
 
