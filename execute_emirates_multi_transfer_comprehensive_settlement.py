@@ -290,8 +290,8 @@ logging.basicConfig(
                     # Comprehensive KIP Transaction Report Pack
 # ═══════════════════════════════════════════════════════════════════════════════
 
-Generated: {datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}
-Document ID: {data['koreId']}
+# Generated: {datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}
+# Document ID: {data['koreId']}
 Transfer ID: {data['transferId']}
 
 # ═══════════════════════════════════════════════════════════════════════════════
