@@ -391,8 +391,8 @@ API_ENDPOINTS = [
 
 
 
-def verify_bitcoin_transfer(tx_id):
-    pass
+# def verify_bitcoin_transfer(tx_id):
+    # pass
 
     # """Verify the Bitcoin transfer on blockchain"""
 
@@ -452,8 +452,8 @@ def check_api_health(api_url):
 
 
 
-def find_working_api_endpoint():
-    pass
+# def find_working_api_endpoint():
+    # pass
 
     # """Try all API endpoints and find one that works"""
 
@@ -952,8 +952,8 @@ def bridge_address_to_liquidity_bridge():
 
 
 
-def verify_bitcoin_transfer(tx_id):
-    pass
+# def verify_bitcoin_transfer(tx_id):
+    # pass
 
     # """Verify the Bitcoin transfer on blockchain"""
 
@@ -1013,8 +1013,8 @@ def check_api_health(api_url):
 
 
 
-def find_working_api_endpoint():
-    pass
+# def find_working_api_endpoint():
+    # pass
 
     # """Try all API endpoints and find one that works"""
 
