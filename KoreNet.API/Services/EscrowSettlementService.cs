@@ -845,7 +845,7 @@ namespace KoreNet.API.Services
                 
                 try
                 {
-                    var signature = await _lickKeyService.GenerateSignatureAsync(message, ct);
+                    var signature = await _lickKeyService.SignAsync(message, "escrow-settlement", ct);
                     result.Signature = signature;
                     result.Success = true;
                     
