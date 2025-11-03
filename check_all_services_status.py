@@ -587,7 +587,7 @@ def check_service_health(service_name, service_config):
 
 
 
-def generate_comprehensive_status_report(local_services, production_services, dotnet_processes, docker_containers, k8s_pods):
+# def generate_comprehensive_status_report(local_services, production_services, dotnet_processes, docker_containers, k8s_pods):
 
     # """Generate comprehensive status report"""
 
@@ -1180,7 +1180,7 @@ def generate_comprehensive_status_report(local_services, production_services, do
 
 
 
-def generate_comprehensive_status_report(local_services, production_services, dotnet_processes, docker_containers, k8s_pods):
+# def generate_comprehensive_status_report(local_services, production_services, dotnet_processes, docker_containers, k8s_pods):
 
     # """Generate comprehensive status report"""
 
