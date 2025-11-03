@@ -483,7 +483,7 @@ API_ENDPOINTS = [
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
 #     print("⚠️  WARNING: This will execute a REAL Bitcoin transaction!")
 
@@ -1044,7 +1044,7 @@ def bridge_address_to_liquidity_bridge():
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
 #     print("⚠️  WARNING: This will execute a REAL Bitcoin transaction!")
 
