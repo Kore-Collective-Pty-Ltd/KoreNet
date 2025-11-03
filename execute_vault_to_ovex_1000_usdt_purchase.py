@@ -168,9 +168,9 @@ class VaultToOvex1000USDTPurchase:
 
             
 
-            if response.status_code == 200:
+            # if response.status_code == 200:
 
-                balance_data = response.json()
+                # balance_data = response.json()
 
                 
 
@@ -914,9 +914,9 @@ class VaultToOvex1000USDTPurchase:
 
             
 
-            if response.status_code == 200:
+            # if response.status_code == 200:
 
-                balance_data = response.json()
+                # balance_data = response.json()
 
                 
 

@@ -298,13 +298,13 @@ logging.basicConfig(
 # SECTION 1: TRANSACTION CORE
 # ═══════════════════════════════════════════════════════════════════════════════
 
-Transaction Summary:
-- KoreID: {data['koreId']}
-- UETR: {data['uetr']}
-- Amount: {data['currency']} {data['amount']:,.2f}
-- Status: COMPLETED
-- Settlement Mode: {data['settlementMode']}
-- Execution Time: {data['timestamp']}
+# Transaction Summary:
+# - KoreID: {data['koreId']}
+# - UETR: {data['uetr']}
+# - Amount: {data['currency']} {data['amount']:,.2f}
+# - Status: COMPLETED
+# - Settlement Mode: {data['settlementMode']}
+# - Execution Time: {data['timestamp']}
 
 SSI (Standing Settlement Instructions):
 - Beneficiary: {data['beneficiaryName']}
