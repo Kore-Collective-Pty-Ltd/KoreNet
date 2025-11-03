@@ -166,11 +166,11 @@ def generate_jwt_token():
 
     # print(f"Branch: Village Mall Bugolobi")
 
-    print(f"Transfer Method: RTGS via SWIFT MT103")
+    # print(f"Transfer Method: RTGS via SWIFT MT103")
 
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    # print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
 
-    print("=" * 70)
+    # print("=" * 70)
 
     
 
