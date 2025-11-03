@@ -307,97 +307,97 @@ logging.basicConfig(
 # - Execution Time: {data['timestamp']}
 
 # SSI (Standing Settlement Instructions):
-- Beneficiary: {data['beneficiaryName']}
-- Account: {data['accountNumber']}
-- IBAN: {data['iban']}
-- Bank: {data['bankName']}
-- SWIFT Code: {data['swiftCode']}
-- Country: {data['country']}
+# - Beneficiary: {data['beneficiaryName']}
+# - Account: {data['accountNumber']}
+# - IBAN: {data['iban']}
+# - Bank: {data['bankName']}
+# - SWIFT Code: {data['swiftCode']}
+# - Country: {data['country']}
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # SECTION 2: MESSAGING EVIDENCE
 # ═══════════════════════════════════════════════════════════════════════════════
 
 # MT103 Message:
-- Field 20: {data['transferId']}
-- Field 32A: {datetime.datetime.now().strftime('%y%m%d')}{data['currency']}{data['amount']:,.2f}
-- Field 50K: KORE COLLECTIVE PTY LTD
-- Field 59: {data['beneficiaryName']}
-- Field 70: {data['reference']}//KORE-TXN-{data['koreId']}/{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}
+# - Field 20: {data['transferId']}
+# - Field 32A: {datetime.datetime.now().strftime('%y%m%d')}{data['currency']}{data['amount']:,.2f}
+# - Field 50K: KORE COLLECTIVE PTY LTD
+# - Field 59: {data['beneficiaryName']}
+# - Field 70: {data['reference']}//KORE-TXN-{data['koreId']}/{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}
 
 PACS.008 Message:
-- Message ID: {data['transferId']}
-- Instruction ID: INSTR-{uuid.uuid4().hex[:8].upper()}
-- End-to-End ID: E2E-{uuid.uuid4().hex[:8].upper()}
-- Transaction ID: {data['uetr']}
-- Instructed Amount: {data['currency']} {data['amount']:,.2f}
-- Settlement Method: T+0 Flash Settlement
+# - Message ID: {data['transferId']}
+# - Instruction ID: INSTR-{uuid.uuid4().hex[:8].upper()}
+# - End-to-End ID: E2E-{uuid.uuid4().hex[:8].upper()}
+# - Transaction ID: {data['uetr']}
+# - Instructed Amount: {data['currency']} {data['amount']:,.2f}
+# - Settlement Method: T+0 Flash Settlement
 
 PACS.002 Acknowledgment:
-- Original Message ID: {data['transferId']}
-- Status: ACCP (Accepted)
-- Status Reason: Settlement Completed Successfully
-- Transaction Status: COMPLETED
+# - Original Message ID: {data['transferId']}
+# - Status: ACCP (Accepted)
+# - Status Reason: Settlement Completed Successfully
+# - Transaction Status: COMPLETED
 
 MT910 Confirmation:
-- Account: {data['accountNumber']}
-- Value Date: {datetime.datetime.now().strftime('%y%m%d')}
-- Currency/Amount: {data['currency']} {data['amount']:,.2f}
-- Reference: {data['transferId']}
+# - Account: {data['accountNumber']}
+# - Value Date: {datetime.datetime.now().strftime('%y%m%d')}
+# - Currency/Amount: {data['currency']} {data['amount']:,.2f}
+# - Reference: {data['transferId']}
 
 # ═══════════════════════════════════════════════════════════════════════════════
 SECTION 3: VAULT EVIDENCE
 # ═══════════════════════════════════════════════════════════════════════════════
 
 Vault Certificates:
-- Vault ID: EMIRATES-USD-VAULT-{uuid.uuid4().hex[:8].upper()}
-- Local Bank ID: {data['accountNumber']}
-- Certificate Hash: {hashlib.sha256(data['transferId'].encode()).hexdigest()[:16]}
-- Vault Status: ACTIVE
-- Balance Verified: TRUE
+# - Vault ID: EMIRATES-USD-VAULT-{uuid.uuid4().hex[:8].upper()}
+# - Local Bank ID: {data['accountNumber']}
+# - Certificate Hash: {hashlib.sha256(data['transferId'].encode()).hexdigest()[:16]}
+# - Vault Status: ACTIVE
+# - Balance Verified: TRUE
 
 # ═══════════════════════════════════════════════════════════════════════════════
 SECTION 4: COMPLIANCE & APPROVALS
 # ═══════════════════════════════════════════════════════════════════════════════
 
 AML/KYC Results:
-- AML Screening: PASSED
-- KYC Verification: VERIFIED
-- OFAC Check: CLEARED
-- Sanctions Screening: PASSED
-- Risk Rating: LOW
+# - AML Screening: PASSED
+# - KYC Verification: VERIFIED
+# - OFAC Check: CLEARED
+# - Sanctions Screening: PASSED
+# - Risk Rating: LOW
 
 Compliance Certificates:
-- Certificate Number: CC-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4()}
-- Compliance Status: APPROVED
-- Regulatory Framework: UAE CBUAE, FATF, Basel III
-- Issued By: KoreNet Compliance Department
+# - Certificate Number: CC-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4()}
+# - Compliance Status: APPROVED
+# - Regulatory Framework: UAE CBUAE, FATF, Basel III
+# - Issued By: KoreNet Compliance Department
 
 Approvals Log:
-- Primary Authority: General Benjii
-- Secondary Authority: BW Maiden Governor
-- System Authority: settlement.executor@korenet.vip
-- Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}
+# - Primary Authority: General Benjii
+# - Secondary Authority: BW Maiden Governor
+# - System Authority: settlement.executor@korenet.vip
+# - Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}
 
 # ═══════════════════════════════════════════════════════════════════════════════
 SECTION 5: LEDGER & NOTIFICATIONS
 # ═══════════════════════════════════════════════════════════════════════════════
 
 Originator General Ledger:
-- Debit Entry: {data['currency']} {data['amount']:,.2f}
-- Account: KORE-TREASURY-001
-- Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}
-- Status: POSTED
+# - Debit Entry: {data['currency']} {data['amount']:,.2f}
+# - Account: KORE-TREASURY-001
+# - Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}
+# - Status: POSTED
 
 Receiver General Ledger:
-- Credit Entry: {data['currency']} {data['amount']:,.2f}
-- Account: {data['accountNumber']}
-- Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}
-- Status: POSTED
+# - Credit Entry: {data['currency']} {data['amount']:,.2f}
+# - Account: {data['accountNumber']}
+# - Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}
+# - Status: POSTED
 
 System Notifications:
-- Push Notification: SENT
-- Email Notification: SENT
+# - Push Notification: SENT
+# - Email Notification: SENT
 - SMS Notification: SENT
 
 Release Codes:
