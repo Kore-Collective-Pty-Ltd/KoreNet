@@ -393,7 +393,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-SETTLEMENT_DATA = {
+# SETTLEMENT_DATA = {
 
     # "messageId": "KORENET-INF01-USD8500K-20250813",
 
