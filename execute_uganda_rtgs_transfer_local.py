@@ -318,13 +318,13 @@ def generate_jwt_token():
 
         # print(f"❌ Network error: {e}")
 
-        return False
+        # return False
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"❌ Unexpected error: {e}")
+        # print(f"❌ Unexpected error: {e}")
 
-        return False
+        # return False
 
 
 

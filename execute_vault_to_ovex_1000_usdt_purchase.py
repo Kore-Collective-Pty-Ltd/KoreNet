@@ -308,45 +308,45 @@ class VaultToOvex1000USDTPurchase:
 
 
 
-    async def execute_vault_to_ovex_usdt_transfer(self, vault_balance: Dict[str, Any], usdt_price: Dict[str, Any]) -> Dict[str, Any]:
+    # async def execute_vault_to_ovex_usdt_transfer(self, vault_balance: Dict[str, Any], usdt_price: Dict[str, Any]) -> Dict[str, Any]:
 
-        """Execute vault-funded 1000 USDT purchase on OVEX"""
-
-        
-
-        if not vault_balance.get('sufficient_funds'):
-
-            return {'success': False, 'error': 'Insufficient vault funds for 1000 USDT purchase'}
+        # """Execute vault-funded 1000 USDT purchase on OVEX"""
 
         
 
-        total_cost = usdt_price.get('total_cost_1000_usdt', 1000)
+        # if not vault_balance.get('sufficient_funds'):
+
+            # return {'success': False, 'error': 'Insufficient vault funds for 1000 USDT purchase'}
 
         
 
-        transfer_request = {
+        # total_cost = usdt_price.get('total_cost_1000_usdt', 1000)
 
-            "amount": 1000.0,
+        
+
+        # transfer_request = {
+
+            # "amount": 1000.0,
 
             # "currency": "USDT",
 
             # "operation_type": "VAULT_TO_OVEX_USDT_PURCHASE",
 
-            "vault_id": vault_balance.get('vault_id'),
+            # "vault_id": vault_balance.get('vault_id'),
 
-            "payment_amount_usd": total_cost,
+            # "payment_amount_usd": total_cost,
 
             # "ovex_order_side": "buy",
 
             # "blockchain_mode": "PRODUCTION",
 
-            "operation_id": self.operation_id,
+            # "operation_id": self.operation_id,
 
-            "authorization": {
+            # "authorization": {
 
                 # "authorized_by": "bryan@korechain.cloud",
 
-                "multi_sig_required": False,  # 1000 USDT doesn't require multi-sig
+                # "multi_sig_required": False,  # 1000 USDT doesn't require multi-sig
 
                 "compliance_check": True,
 
