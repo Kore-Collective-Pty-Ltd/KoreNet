@@ -152,9 +152,9 @@ def generate_jwt_token():
 
     # print(f"Local API Endpoint: {LOCAL_API_URL}")
 
-    print(f"Source Vault: KCSA ({KCSA_VAULT_ID})")
+    # print(f"Source Vault: KCSA ({KCSA_VAULT_ID})")
 
-    print(f"Amount: 500,000.00 USD")
+    # print(f"Amount: 500,000.00 USD")
 
     print(f"Destination: NCBA Bank Uganda Limited")
 
