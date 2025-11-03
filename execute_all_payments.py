@@ -383,17 +383,17 @@ class MasterPaymentExecutor:
 
 # - KoreNet API: https://api.korenet.cloud/api/v1
 
-- Multi-Signature Validation: Applied to all high-value transfers
+# - Multi-Signature Validation: Applied to all high-value transfers
 
-- Vault Balance Validation: Enforced for all transfers
+# - Vault Balance Validation: Enforced for all transfers
 
-- SWIFT MT103 Generation: Includes KoreID compliance
+# - SWIFT MT103 Generation: Includes KoreID compliance
 
-- Quantum Security: Maximum encryption for ultra high-value transfers
+# - Quantum Security: Maximum encryption for ultra high-value transfers
 
-- Lloyd's Insurance: Backing for all processed transfers
+# - Lloyd's Insurance: Backing for all processed transfers
 
-- Audit Trail: Complete immutable logging
+# - Audit Trail: Complete immutable logging
 
 
 
