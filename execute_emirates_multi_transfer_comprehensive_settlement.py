@@ -306,7 +306,7 @@ logging.basicConfig(
 # - Settlement Mode: {data['settlementMode']}
 # - Execution Time: {data['timestamp']}
 
-SSI (Standing Settlement Instructions):
+# SSI (Standing Settlement Instructions):
 - Beneficiary: {data['beneficiaryName']}
 - Account: {data['accountNumber']}
 - IBAN: {data['iban']}
@@ -315,10 +315,10 @@ SSI (Standing Settlement Instructions):
 - Country: {data['country']}
 
 # ═══════════════════════════════════════════════════════════════════════════════
-SECTION 2: MESSAGING EVIDENCE
+# SECTION 2: MESSAGING EVIDENCE
 # ═══════════════════════════════════════════════════════════════════════════════
 
-MT103 Message:
+# MT103 Message:
 - Field 20: {data['transferId']}
 - Field 32A: {datetime.datetime.now().strftime('%y%m%d')}{data['currency']}{data['amount']:,.2f}
 - Field 50K: KORE COLLECTIVE PTY LTD

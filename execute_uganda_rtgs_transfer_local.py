@@ -174,13 +174,13 @@ def generate_jwt_token():
 
     
 
-    print("\n1️⃣ Checking KCSA vault balance...")
+    # print("\n1️⃣ Checking KCSA vault balance...")
 
-    balance_response = check_vault_balance()
+    # balance_response = check_vault_balance()
 
     if not balance_response:
 
-        print("❌ Failed to check vault balance")
+    # print("❌ Failed to check vault balance")
 
         return False
 
