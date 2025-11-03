@@ -79,7 +79,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-CREDITOR_INFO = {
+# CREDITOR_INFO = {
 
     # "name": "Bank of America Beneficiary",
 
@@ -437,7 +437,7 @@ DEBTOR_INFO = {
 
 
 
-CREDITOR_INFO = {
+# CREDITOR_INFO = {
 
     # "name": "Bank of America Beneficiary",
 

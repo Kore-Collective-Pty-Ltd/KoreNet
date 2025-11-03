@@ -135,7 +135,7 @@ def generate_jwt_token():
 
     
 
-    return jwt.encode(payload, key_bytes, algorithm='HS256')
+    # return jwt.encode(payload, key_bytes, algorithm='HS256')
 
 
 
@@ -685,7 +685,7 @@ def generate_jwt_token():
 
     
 
-    return jwt.encode(payload, key_bytes, algorithm='HS256')
+    # return jwt.encode(payload, key_bytes, algorithm='HS256')
 
 
 

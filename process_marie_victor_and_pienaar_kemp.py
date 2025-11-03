@@ -130,9 +130,9 @@ class MarieVictorPienaarKempProcessor:
 
     # ]
 
-    pass
+    # pass
 
-    def generate_kore_id(self, payment_ref: str) -> str:
+    # def generate_kore_id(self, payment_ref: str) -> str:
 
         """Generate unique KoreID for transaction tracking"""
 
@@ -899,9 +899,9 @@ class MarieVictorPienaarKempProcessor:
 
     # ]
 
-    pass
+    # pass
 
-    def generate_kore_id(self, payment_ref: str) -> str:
+    # def generate_kore_id(self, payment_ref: str) -> str:
 
         """Generate unique KoreID for transaction tracking"""
 

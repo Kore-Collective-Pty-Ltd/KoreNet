@@ -136,7 +136,7 @@ class RecentSwiftConfirmationProcessor:
 
     # ]
 
-    pass
+    # pass
 
     # def generate_swift_confirmation_pdf(self, transfer_data: Dict[str, Any]) -> str:
 

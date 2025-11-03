@@ -116,10 +116,10 @@ def process_jwt_secret_exactly_like_program_cs(jwt_secret: str) -> bytes:
 
 
 
-def generate_production_jwt_token():
-    pass
+# def generate_production_jwt_token():
+    # pass
 
-    """Generate JWT token using exact Program.cs logic"""
+    # """Generate JWT token using exact Program.cs logic"""
 
     secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 
