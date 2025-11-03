@@ -331,7 +331,7 @@ class MasterPaymentExecutor:
 
             # summary += f"""
 
-\u2705 {result[\'description\']}
+# \u2705 {result[\'description\']}
 
    # Amount: {result['amount']}
 
@@ -855,7 +855,7 @@ Successful Executions: {len(successful_payments)}
 
             # summary += f"""
 
-\u2705 {result[\'description\']}
+# \u2705 {result[\'description\']}
 
    # Amount: {result['amount']}
 
