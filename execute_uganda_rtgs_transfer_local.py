@@ -226,7 +226,7 @@ def generate_jwt_token():
 
     
 
-    jwt_token = generate_jwt_token()
+    # jwt_token = generate_jwt_token()
 
     
 
