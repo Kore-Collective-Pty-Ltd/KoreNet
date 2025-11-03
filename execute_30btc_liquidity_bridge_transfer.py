@@ -207,8 +207,8 @@ API_ENDPOINTS = [
 
 
 
-def execute_liquidity_bridge_bitcoin_transfer():
-    pass
+# def execute_liquidity_bridge_bitcoin_transfer():
+    # pass
 
     # """Execute 30 BTC transfer from liquidity bridge to destination address"""
 
@@ -752,8 +752,8 @@ def bridge_address_to_liquidity_bridge():
 
 
 
-def execute_liquidity_bridge_bitcoin_transfer():
-    pass
+# def execute_liquidity_bridge_bitcoin_transfer():
+    # pass
 
     # """Execute 100 BTC transfer from liquidity bridge to destination address with T+0 settlement"""
 
