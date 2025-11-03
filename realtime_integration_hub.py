@@ -626,56 +626,56 @@ class KoreNetRealTimeHub:
         # }
 
     # async def stop_server(self):
-        """Stop the WebSocket server"""
+        # """Stop the WebSocket server"""
         
-        if self.server:
-            self.server.close()
-            await self.server.wait_closed()
+        # if self.server:
+            # self.server.close()
+            # await self.server.wait_closed()
             
-        if self.redis_client:
-            await self.redis_client.close()
+        # if self.redis_client:
+            # await self.redis_client.close()
             
-        self.logger.info("🛑 Real-Time Hub stopped")
+        # self.logger.info("🛑 Real-Time Hub stopped")
 
     # --- Production Integration Methods ---
-    def process_event(self, message: WebSocketMessage):
+    # def process_event(self, message: WebSocketMessage):
         # Sentinel Oracle Governance enforcement
-        self.sentinel.enforce_governance(message)
+        # self.sentinel.enforce_governance(message)
         # Compliance validation
-        self.compliance.validate(message)
+        # self.compliance.validate(message)
         # KoreLedger transaction logging
-        self.koreledger.log_transaction(message)
+        # self.koreledger.log_transaction(message)
         # LICK engine processing
-        self.lick.process(message)
+        # self.lick.process(message)
         # Gabruic module enhancement
-        self.gabruic.enhance(message)
+        # self.gabruic.enhance(message)
         # Inspector Gadget UI hooks
-        self.inspector_gadget.inspect(message)
+        # self.inspector_gadget.inspect(message)
         # Mobile interface hooks (APK/iOS)
-        self.mobile_hooks.route(message)
+        # self.mobile_hooks.route(message)
         # Continue with normal broadcast
-        asyncio.create_task(self.broadcast_message(message))
+        # asyncio.create_task(self.broadcast_message(message))
 
     # --- Cross-Integration, Swaps, and Health Logic ---
-    def cross_integrate_and_validate(self, message: WebSocketMessage):
+    # def cross_integrate_and_validate(self, message: WebSocketMessage):
         # Cross-integrate all modules
-        self.sentinel.enforce_governance(message)
-        self.compliance.validate(message)
-        self.koreledger.log_transaction(message)
-        self.lick.process(message)
-        self.gabruic.enhance(message)
-        self.inspector_gadget.inspect(message)
-        self.mobile_hooks.route(message)
+        # self.sentinel.enforce_governance(message)
+        # self.compliance.validate(message)
+        # self.koreledger.log_transaction(message)
+        # self.lick.process(message)
+        # self.gabruic.enhance(message)
+        # self.inspector_gadget.inspect(message)
+        # self.mobile_hooks.route(message)
         # ARIMIC swaps integration
-        self.arimic_swaps.process_swap(message)
+        # self.arimic_swaps.process_swap(message)
         # Network/bridge/validator health check
-        health = self.network_health.check_all()
-        if not health['healthy']:
-            self.logger.error(f"Network/bridge/validator health issue: {health['details']}")
-        else:
-            self.logger.info("All networks, bridges, and validators healthy and integrated.")
+        # health = self.network_health.check_all()
+        # if not health['healthy']:
+            # self.logger.error(f"Network/bridge/validator health issue: {health['details']}")
+        # else:
+            # self.logger.info("All networks, bridges, and validators healthy and integrated.")
         # Continue with normal broadcast
-        asyncio.create_task(self.broadcast_message(message))
+        # asyncio.create_task(self.broadcast_message(message))
 
     async def handle_client_publish(self, websocket: websockets.WebSocketServerProtocol, data: Dict[str, Any]):
         """Handle message publication from client (production logic only)"""
