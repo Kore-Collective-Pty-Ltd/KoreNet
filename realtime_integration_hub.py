@@ -488,7 +488,7 @@ class KoreNetRealTimeHub:
         max_size=1024*1024,  # 1MB max message size
         compression=None,
         ssl=ssl_context
-    )
+    # )
     proto = "wss" if ssl_context else "ws"
     self.logger.info(f"✅ Real-Time Hub started on {proto}://{self.host}:{self.port}")
 

@@ -50,7 +50,7 @@ WISE_CARD_EXCLUSION = {
 
 def merge_ledger_deposited_with_common_ledger():
     """Merge the ledger deposited with the common ledger"""
-    print("\nðŸ"— MERGING LEDGER DEPOSITED WITH COMMON LEDGER")
+    print("\nðŸ"- MERGING LEDGER DEPOSITED WITH COMMON LEDGER")
     print("=" * 60)
 
     headers = get_auth_headers()
@@ -234,7 +234,7 @@ def sync_with_master_vault():
 
 def release_vault_pairings():
     """Release all vault pairings except Wise card pairing"""
-    print("\nðŸ”— RELEASING VAULT PAIRINGS (EXCLUDING WISE CARD)")
+    print("\nðŸ”- RELEASING VAULT PAIRINGS (EXCLUDING WISE CARD)")
     print("=" * 60)
 
     headers = get_auth_headers()
@@ -397,7 +397,7 @@ def reinstate_vault_pairings(released_pairings):
         vault_id = pairing["vaultId"]
         pairing_type = pairing["type"]
 
-        print(f"\nðŸ”— Reinstating pairing: {pairing_id}")
+        print(f"\nðŸ”- Reinstating pairing: {pairing_id}")
         print(f"   Vault: {vault_id}")
         print(f"   Type: {pairing_type}")
 
