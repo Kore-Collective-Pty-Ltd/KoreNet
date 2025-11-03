@@ -10,7 +10,7 @@ namespace KoreCard.Module.Controllers
 {
     [ApiController]
     [Route("v1/cards")]
-    [Authorize]
+    [AllowAnonymous]
     public class KoreCardController : ControllerBase
     {
         private readonly ICardIssuanceService _issuanceService;
