@@ -1,0 +1,475 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+
+namespace KoreCard.Module.Models
+{
+    public enum CardNetwork
+    {
+        Visa,
+        Mastercard,
+        UnionPay,
+        Amex,
+        Discover
+    }
+
+    public enum CardType
+    {
+        Virtual,
+        Physical,
+        Both
+    }
+
+    public enum CardStatus
+    {
+        Active,
+        Suspended,
+        BlockedPermanent,
+        Hotlisted,
+        Pending,
+        Expired
+    }
+
+    public enum TransactionStatus
+    {
+        Pending,
+        Approved,
+        Declined,
+        Reversed,
+        Settled,
+        Failed
+    }
+
+    public class CreateCardProductRequest
+    {
+        [Required]
+        public string BinRange { get; set; } = string.Empty;
+
+        [Required]
+        public CardNetwork Network { get; set; }
+
+        [Required]
+        public CardType Type { get; set; }
+
+        [Required]
+        public string Currency { get; set; } = "USD";
+
+        public bool MultiCurrencyEnabled { get; set; }
+
+        public string ProductName { get; set; } = string.Empty;
+
+        public Dictionary<string, object> ProductConfig { get; set; } = new();
+    }
+
+    public class IssueVirtualCardRequest
+    {
+        [Required]
+        public string ProductId { get; set; } = string.Empty;
+
+        [Required]
+        public string HolderKoreId { get; set; } = string.Empty;
+
+        public string InitialFundingSource { get; set; } = "wallet";
+
+        public decimal? SpendingLimit { get; set; }
+
+        public string Currency { get; set; } = "USD";
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class IssuePhysicalCardRequest
+    {
+        [Required]
+        public string ProductId { get; set; } = string.Empty;
+
+        [Required]
+        public string HolderKoreId { get; set; } = string.Empty;
+
+        [Required]
+        public ShippingAddress ShippingAddress { get; set; } = new();
+
+        public string Currency { get; set; } = "USD";
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class ShippingAddress
+    {
+        [Required]
+        public string Line1 { get; set; } = string.Empty;
+
+        public string? Line2 { get; set; }
+
+        [Required]
+        public string City { get; set; } = string.Empty;
+
+        [Required]
+        public string State { get; set; } = string.Empty;
+
+        [Required]
+        public string PostalCode { get; set; } = string.Empty;
+
+        [Required]
+        public string Country { get; set; } = string.Empty;
+    }
+
+    public class ActivateCardRequest
+    {
+        [Required]
+        public string CardKoreId { get; set; } = string.Empty;
+
+        public string? ActivationCode { get; set; }
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class UpdateCardStatusRequest
+    {
+        [Required]
+        public CardStatus Status { get; set; }
+
+        public string? Reason { get; set; }
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class ReplaceCardRequest
+    {
+        [Required]
+        public string CardKoreId { get; set; } = string.Empty;
+
+        [Required]
+        public string Reason { get; set; } = string.Empty;
+
+        public ShippingAddress? NewShippingAddress { get; set; }
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class SetPinRequest
+    {
+        [Required]
+        public string Action { get; set; } = "set";
+
+        [Required]
+        public string EncryptedPinBlock { get; set; } = string.Empty;
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class CardControlsRequest
+    {
+        public VelocityLimits? VelocityLimits { get; set; }
+
+        public GeoBlocking? GeoBlocking { get; set; }
+
+        public MerchantCategoryBlocking? MerchantCategoryBlocking { get; set; }
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class VelocityLimits
+    {
+        public decimal? DailySpend { get; set; }
+
+        public decimal? TransactionSpend { get; set; }
+
+        public decimal? AtmWithdrawal { get; set; }
+
+        public int? DailyTransactionCount { get; set; }
+
+        public int? MonthlyTransactionCount { get; set; }
+    }
+
+    public class GeoBlocking
+    {
+        public List<string> AllowedCountries { get; set; } = new();
+
+        public List<string> BlockedCountries { get; set; } = new();
+    }
+
+    public class MerchantCategoryBlocking
+    {
+        public List<string> BlockedMccs { get; set; } = new();
+
+        public List<string> AllowedMccs { get; set; } = new();
+    }
+
+    public class ProvisionTokenRequest
+    {
+        [Required]
+        public string CardKoreId { get; set; } = string.Empty;
+
+        [Required]
+        public string DeviceType { get; set; } = "apple_pay";
+
+        public string? CertificateFingerprint { get; set; }
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class AuthorizationRequest
+    {
+        [Required]
+        public string Pan { get; set; } = string.Empty;
+
+        [Required]
+        public decimal Amount { get; set; }
+
+        [Required]
+        public string Currency { get; set; } = "USD";
+
+        public string? MerchantId { get; set; }
+
+        public string? MerchantCategoryCode { get; set; }
+
+        public string? PosEntryMode { get; set; }
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class AuthorizationResponse
+    {
+        public bool Success { get; set; }
+
+        public string TransactionKoreId { get; set; } = string.Empty;
+
+        public string ApprovalCode { get; set; } = string.Empty;
+
+        public string ResponseCode { get; set; } = string.Empty;
+
+        public decimal RemainingBalance { get; set; }
+
+        public string Message { get; set; } = string.Empty;
+
+        public Dictionary<string, object> Metadata { get; set; } = new();
+    }
+
+    public class CaptureAuthorizationRequest
+    {
+        [Required]
+        public decimal FinalAmount { get; set; }
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class RefundRequest
+    {
+        [Required]
+        public decimal Amount { get; set; }
+
+        public string? Reason { get; set; }
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class DisputeRequest
+    {
+        [Required]
+        public string TransactionKoreId { get; set; } = string.Empty;
+
+        [Required]
+        public string ReasonCode { get; set; } = string.Empty;
+
+        public List<string> Documentation { get; set; } = new();
+
+        public string? Description { get; set; }
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class LoadAccountRequest
+    {
+        [Required]
+        public string AccountKoreId { get; set; } = string.Empty;
+
+        [Required]
+        public decimal Amount { get; set; }
+
+        [Required]
+        public string Currency { get; set; } = "USD";
+
+        [Required]
+        public string FundingSource { get; set; } = "bank_account";
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class UnloadAccountRequest
+    {
+        [Required]
+        public string AccountKoreId { get; set; } = string.Empty;
+
+        [Required]
+        public decimal Amount { get; set; }
+
+        [Required]
+        public string Currency { get; set; } = "USD";
+
+        [Required]
+        public string DestinationAccount { get; set; } = string.Empty;
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class KycCheckRequest
+    {
+        [Required]
+        public Dictionary<string, object> CustomerData { get; set; } = new();
+
+        public List<KycDocument> Documents { get; set; } = new();
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class KycDocument
+    {
+        [Required]
+        public string Type { get; set; } = string.Empty;
+
+        [Required]
+        public string DocumentUrl { get; set; } = string.Empty;
+
+        public string? DocumentNumber { get; set; }
+
+        public DateTime? ExpiryDate { get; set; }
+    }
+
+    public class AmlScreeningRequest
+    {
+        [Required]
+        public string CustomerKoreId { get; set; } = string.Empty;
+
+        [Required]
+        public Dictionary<string, object> CustomerData { get; set; } = new();
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class FreezeCardRequest
+    {
+        public string? Reason { get; set; }
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class SpendLimitsRequest
+    {
+        public decimal? DailyLimit { get; set; }
+
+        public decimal? WeeklyLimit { get; set; }
+
+        public decimal? MonthlyLimit { get; set; }
+
+        public decimal? PerTransactionLimit { get; set; }
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class ChannelControlsRequest
+    {
+        public bool Ecommerce { get; set; } = true;
+
+        public bool Atm { get; set; } = true;
+
+        public bool Pos { get; set; } = true;
+
+        public bool Contactless { get; set; } = true;
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class CreateOneTimeCardRequest
+    {
+        [Required]
+        public string HolderKoreId { get; set; } = string.Empty;
+
+        [Required]
+        public decimal Amount { get; set; }
+
+        [Required]
+        public string Currency { get; set; } = "USD";
+
+        public string? MerchantRestriction { get; set; }
+
+        public int ExpiryHours { get; set; } = 24;
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class CardProduct
+    {
+        public string ProductKoreId { get; set; } = string.Empty;
+
+        public string BinRange { get; set; } = string.Empty;
+
+        public CardNetwork Network { get; set; }
+
+        public CardType Type { get; set; }
+
+        public string Currency { get; set; } = "USD";
+
+        public bool MultiCurrencyEnabled { get; set; }
+
+        public string ProductName { get; set; } = string.Empty;
+
+        public DateTime CreatedAt { get; set; }
+
+        public Dictionary<string, object> ProductConfig { get; set; } = new();
+    }
+
+    public class Card
+    {
+        public string CardKoreId { get; set; } = string.Empty;
+
+        public string ProductKoreId { get; set; } = string.Empty;
+
+        public string HolderKoreId { get; set; } = string.Empty;
+
+        public CardType Type { get; set; }
+
+        public CardNetwork Network { get; set; }
+
+        public CardStatus Status { get; set; }
+
+        public string Last4 { get; set; } = string.Empty;
+
+        public string ExpiryMonth { get; set; } = string.Empty;
+
+        public string ExpiryYear { get; set; } = string.Empty;
+
+        public decimal Balance { get; set; }
+
+        public string Currency { get; set; } = "USD";
+
+        public DateTime CreatedAt { get; set; }
+
+        public DateTime? ActivatedAt { get; set; }
+
+        public Dictionary<string, object> Metadata { get; set; } = new();
+    }
+
+    public class CardTransaction
+    {
+        public string TransactionKoreId { get; set; } = string.Empty;
+
+        public string CardKoreId { get; set; } = string.Empty;
+
+        public decimal Amount { get; set; }
+
+        public string Currency { get; set; } = "USD";
+
+        public TransactionStatus Status { get; set; }
+
+        public string? MerchantName { get; set; }
+
+        public string? MerchantCategoryCode { get; set; }
+
+        public DateTime CreatedAt { get; set; }
+
+        public DateTime? SettledAt { get; set; }
+
+        public Dictionary<string, object> Metadata { get; set; } = new();
+    }
+}
