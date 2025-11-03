@@ -397,7 +397,7 @@ class MasterPaymentExecutor:
 
 
 
-REGULATORY COMPLIANCE:
+# REGULATORY COMPLIANCE:
 
 - KYC/AML Verification: Completed for all beneficiaries
 
