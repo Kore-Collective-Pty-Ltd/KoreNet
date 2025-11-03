@@ -467,8 +467,8 @@ if __name__ == "__main__":
 
 
 
-def test_api_connectivity():
-    pass
+# def test_api_connectivity():
+    # pass
 
     # """Test API connectivity and authentication"""
 
