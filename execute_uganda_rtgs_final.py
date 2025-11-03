@@ -446,11 +446,11 @@ if os.getenv("ENVIRONMENT") == "development":
 
 # Beneficiary: Moses Ediomu
 
-Account: 206408200023
+# Account: 206408200023
 
-SWIFT: CBAFUGKA
+# SWIFT: CBAFUGKA
 
-Branch: Village Mall Bugolobi
+# Branch: Village Mall Bugolobi
 
 """
 
