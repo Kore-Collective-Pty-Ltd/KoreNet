@@ -494,81 +494,81 @@ class RecentSwiftConfirmationProcessor:
 
         # print("=" * 80)
 
-        print("KORENET RECENT SWIFT CONFIRMATIONS PROCESSOR")
+        # print("KORENET RECENT SWIFT CONFIRMATIONS PROCESSOR")
 
-        print("=" * 80)
+        # print("=" * 80)
 
-        print()
+        # print()
 
-        print("Processing recent SWIFT MT103 confirmations that weren't delivered...")
+        # print("Processing recent SWIFT MT103 confirmations that weren't delivered...")
 
-        print(f"Total Confirmations: {len(self.recent_transfers)}")
+        # print(f"Total Confirmations: {len(self.recent_transfers)}")
 
-        print()
-
-        
-
-        generated_pdfs = []
+        # print()
 
         
 
-        for i, transfer in enumerate(self.recent_transfers, 1):
+        # generated_pdfs = []
 
-            print(f"Processing {i}/{len(self.recent_transfers)}: {transfer['transfer_id']}")
+        
 
-            print(f"   Amount: {transfer['currency']} {transfer['amount']:,.2f}")
+        # for i, transfer in enumerate(self.recent_transfers, 1):
 
-            print(f"   Beneficiary: {transfer['beneficiary_name']}")
+            # print(f"Processing {i}/{len(self.recent_transfers)}: {transfer['transfer_id']}")
 
-            print(f"   Country: {transfer['country']}")
+            # print(f"   Amount: {transfer['currency']} {transfer['amount']:,.2f}")
+
+            # print(f"   Beneficiary: {transfer['beneficiary_name']}")
+
+            # print(f"   Country: {transfer['country']}")
 
             
 
-            try:
+            # try:
 
-                pdf_filename = self.generate_swift_confirmation_pdf(transfer)
+                # pdf_filename = self.generate_swift_confirmation_pdf(transfer)
 
-                generated_pdfs.append(pdf_filename)
+                # generated_pdfs.append(pdf_filename)
 
-                print(f"✅ Generated PDF: {pdf_filename}")
+                # print(f"✅ Generated PDF: {pdf_filename}")
 
                 
 
-            except Exception as e:
+            # except Exception as e:
 
-                print(f"❌ Failed to generate PDF: {str(e)}")
+                # print(f"❌ Failed to generate PDF: {str(e)}")
 
             
 
-            print()
+            # print()
 
         
 
-        print("=" * 80)
+        # print("=" * 80)
 
-        print("PROCESSING COMPLETE")
+        # print("PROCESSING COMPLETE")
 
-        print("=" * 80)
+        # print("=" * 80)
 
-        print()
+        # print()
 
-        print(f"Generated PDFs: {len(generated_pdfs)}")
+        # print(f"Generated PDFs: {len(generated_pdfs)}")
 
-        for pdf in generated_pdfs:
+        # for pdf in generated_pdfs:
 
-            print(f"📄 {pdf}")
-
-        
-
-        print()
-
-        print("All recent SWIFT MT103 confirmations have been processed and are ready for delivery.")
-
-        print("=" * 80)
+            # print(f"📄 {pdf}")
 
         
 
-        return generated_pdfs
+        # print()
+
+        # print("All recent SWIFT MT103 confirmations have been processed and are ready for delivery.")
+
+        # print("=" * 80)
+
+        
+
+        # return generated_pdfs
 
 
 
