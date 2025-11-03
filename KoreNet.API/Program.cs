@@ -5,6 +5,7 @@ using LICK.Module.Services;
 using KoreNet.API.Handlers;
 using Common.Fabric.ULL;
 using Common.Fabric;
+using Microsoft.EntityFrameworkCore;
 
 using KoreNet.API.Handlers;
 using Common.Fabric.Configuration;
@@ -114,6 +115,15 @@ builder.Services.AddScoped<KoreNet.API.Services.LickFundDissolutionService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILickUniversalOrchestrator, KoreNet.API.Services.LickUniversalOrchestrator>();
 
 builder.Services.AddFabricData(builder.Configuration);
+
+var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb") ?? builder.Configuration.GetConnectionString("FabricDb");
+if (string.IsNullOrWhiteSpace(koreNetDbCs))
+{
+    throw new InvalidOperationException("FAILED: KoreNetDb or FabricDb connection string is required for production escrow settlement. Database persistence cannot be disabled.");
+}
+builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
+    options.UseNpgsql(koreNetDbCs));
+
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLAggregationOperators, LICK.Module.Services.ULLAggregationOperators>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IGyroRebalancer, LICK.Module.Services.GyroRebalancer>();
@@ -294,8 +304,6 @@ builder.Services.AddSwaggerGen(c =>
             return new[] { "User Onboarding" };
         if (api.ActionDescriptor.RouteValues["controller"] == "Identity")
             return new[] { "Identity Management" };
-        if (api.ActionDescriptor.RouteValues["controller"] == "Morrison")
-            return new[] { "Morrison Card Issuance" };
         if (api.ActionDescriptor.RouteValues["controller"] == "KoreNow")
             return new[] { "KoreNow Global Patch 7777" };
         if (api.ActionDescriptor.RouteValues["controller"] == "KoreTradexQFS")
@@ -354,7 +362,6 @@ builder.Services.AddScoped<IDisasterResilienceOrchestrationService, DisasterResi
 
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
-builder.Services.AddScoped<IMorrisonHandler, MorrisonHandler>();
 builder.Services.AddScoped<ITransferHandler, TransferHandler>();
 builder.Services.AddScoped<ICallableBondCertificateService, CallableBondCertificateService>();
 builder.Services.AddScoped<IPromissoryBondCertificateService, PromissoryBondCertificateService>();
