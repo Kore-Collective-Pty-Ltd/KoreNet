@@ -140,9 +140,9 @@ class VaultToOvex1000USDTPurchase:
 
         # headers = {
 
-            'Authorization': f'Bearer {self.korenet_token}',
+            # 'Authorization': f'Bearer {self.korenet_token}',
 
-            'Content-Type': 'application/json',
+            # 'Content-Type': 'application/json',
 
             'X-KoreNet-Client': 'vault-ovex-usdt-purchase/v1.0'
 
@@ -886,9 +886,9 @@ class VaultToOvex1000USDTPurchase:
 
         # headers = {
 
-            'Authorization': f'Bearer {self.korenet_token}',
+            # 'Authorization': f'Bearer {self.korenet_token}',
 
-            'Content-Type': 'application/json',
+            # 'Content-Type': 'application/json',
 
             'X-KoreNet-Client': 'vault-ovex-usdt-purchase/v1.0'
 
