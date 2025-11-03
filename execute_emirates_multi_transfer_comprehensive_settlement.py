@@ -515,42 +515,42 @@ logging.basicConfig(
         # content = f"""
 # # ═══════════════════════════════════════════════════════════════════════════════
                            # KORE COLLECTIVE PTY LTD
-                              DEPOSIT SLIP
+                              # DEPOSIT SLIP
 # ═══════════════════════════════════════════════════════════════════════════════
 
-Date: {datetime.datetime.now().strftime('%Y-%m-%d')}
-Time: {datetime.datetime.now().strftime('%H:%M:%S UTC')}
-Reference: {data['transferId']}
+# Date: {datetime.datetime.now().strftime('%Y-%m-%d')}
+# Time: {datetime.datetime.now().strftime('%H:%M:%S UTC')}
+# Reference: {data['transferId']}
 
-ACCOUNT DETAILS
-===============
-Account Holder: {data['beneficiaryName']}
-Account Number: {data['accountNumber']}
-IBAN: {data['iban']}
-Bank: {data['bankName']}
-SWIFT Code: {data['swiftCode']}
+# ACCOUNT DETAILS
+# ===============
+# Account Holder: {data['beneficiaryName']}
+# Account Number: {data['accountNumber']}
+# IBAN: {data['iban']}
+# Bank: {data['bankName']}
+# SWIFT Code: {data['swiftCode']}
 
-DEPOSIT INFORMATION
-Amount: {data['currency']} {data['amount']:,.2f}
-Currency: {data['currency']}
-Settlement Mode: {data['settlementMode']}
-Value Date: {datetime.datetime.now().strftime('%Y-%m-%d')}
+# DEPOSIT INFORMATION
+# Amount: {data['currency']} {data['amount']:,.2f}
+# Currency: {data['currency']}
+# Settlement Mode: {data['settlementMode']}
+# Value Date: {datetime.datetime.now().strftime('%Y-%m-%d')}
 
-TRANSACTION TRACKING
-====================
-KoreID: {data['koreId']}
-UETR: {data['uetr']}
-Transfer ID: {data['transferId']}
+# TRANSACTION TRACKING
+# ====================
+# KoreID: {data['koreId']}
+# UETR: {data['uetr']}
+# Transfer ID: {data['transferId']}
 
-AUTHORIZATION
-Authorized By: General Benjii, BW Maiden Governor
-Status: APPROVED
-Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}
+# AUTHORIZATION
+# Authorized By: General Benjii, BW Maiden Governor
+# Status: APPROVED
+# Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}
 
 # ═══════════════════════════════════════════════════════════════════════════════
-                    This is an official KoreNet deposit slip
+                    # This is an official KoreNet deposit slip
 # ═══════════════════════════════════════════════════════════════════════════════
-"""
+# """
         
         # with open(filename, 'w') as f:
             # f.write(content)
@@ -569,35 +569,35 @@ Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}
         # content = f"""
 # # ═══════════════════════════════════════════════════════════════════════════════
                            # KORE COLLECTIVE PTY LTD
-                           PAYMENT CONFIRMATION
+                           # PAYMENT CONFIRMATION
 # ═══════════════════════════════════════════════════════════════════════════════
 
-PAYMENT REFERENCE: {data['transferId']}
-CONFIRMATION DATE: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
+# PAYMENT REFERENCE: {data['transferId']}
+# CONFIRMATION DATE: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
 
-PAYMENT DETAILS
-===============
-Amount: {data['currency']} {data['amount']:,.2f}
-Currency: {data['currency']}
-Purpose: {data['purpose']}
-Reference: {data['reference']}
+# PAYMENT DETAILS
+# ===============
+# Amount: {data['currency']} {data['amount']:,.2f}
+# Currency: {data['currency']}
+# Purpose: {data['purpose']}
+# Reference: {data['reference']}
 
-ORIGINATOR INFORMATION
-Name: KORE COLLECTIVE PTY LTD
-Account: KORE-TREASURY-001
-Registration: 2020/118214/07
+# ORIGINATOR INFORMATION
+# Name: KORE COLLECTIVE PTY LTD
+# Account: KORE-TREASURY-001
+# Registration: 2020/118214/07
 
-BENEFICIARY INFORMATION
-=======================
-Name: {data['beneficiaryName']}
-Account: {data['accountNumber']}
-IBAN: {data['iban']}
-Bank: {data['bankName']}
-SWIFT Code: {data['swiftCode']}
-Country: {data['country']}
+# BENEFICIARY INFORMATION
+# =======================
+# Name: {data['beneficiaryName']}
+# Account: {data['accountNumber']}
+# IBAN: {data['iban']}
+# Bank: {data['bankName']}
+# SWIFT Code: {data['swiftCode']}
+# Country: {data['country']}
 
-SETTLEMENT INFORMATION
-Settlement Mode: {data['settlementMode']}
+# SETTLEMENT INFORMATION
+# Settlement Mode: {data['settlementMode']}
 Settlement Status: COMPLETED
 Value Date: {datetime.datetime.now().strftime('%Y-%m-%d')}
 UETR: {data['uetr']}
