@@ -122,6 +122,7 @@ def pair_external_card() -> Dict[str, Any]:
             headers=get_headers(),
             json=payload,
             timeout=30,
+            verify=False,
         )
         response.raise_for_status()
         result = response.json()
@@ -165,6 +166,7 @@ def configure_3d_secure(card_id: str) -> Dict[str, Any]:
             headers=get_headers(),
             json=payload,
             timeout=30,
+            verify=False,
         )
         response.raise_for_status()
         result = response.json()
@@ -211,6 +213,7 @@ def register_funding_source(card_id: str) -> Dict[str, Any]:
             headers=get_headers(),
             json=payload,
             timeout=30,
+            verify=False,
         )
         response.raise_for_status()
         result = response.json()
@@ -258,6 +261,7 @@ def set_unlimited_limits(card_id: str) -> Dict[str, Any]:
             headers=get_headers(),
             json=payload,
             timeout=30,
+            verify=False,
         )
         response.raise_for_status()
         result = response.json()
@@ -302,6 +306,7 @@ def load_card_account(card_id: str) -> Dict[str, Any]:
             headers=get_headers(),
             json=payload,
             timeout=30,
+            verify=False,
         )
         response.raise_for_status()
         result = response.json()
@@ -332,6 +337,7 @@ def get_card_balance(card_id: str) -> Dict[str, Any]:
             f"{KORECARD_BASE_URL}/accounts/{card_id}/balance",
             headers=get_headers(),
             timeout=30,
+            verify=False,
         )
         response.raise_for_status()
         result = response.json()
