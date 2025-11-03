@@ -13,7 +13,7 @@ using Common.Fabric.Services;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Compliance;
-using KoreGuard.Module.Services;
+// using KoreGuard.Module.Services; // Temporarily disabled for card pairing deployment
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -71,10 +71,9 @@ builder.Services.AddStackExchangeRedisCache(options =>
 });
 
 builder.Services.AddScoped<IKoreIdService, KoreIdService>();
-builder.Services.AddScoped<IAuditTrail, AuditTrailService>();
+builder.Services.AddScoped<IAuditTrail, Common.Fabric.Audit.AuditTrail>();
 builder.Services.AddScoped<IEncryptionService, EncryptionService>();
 builder.Services.AddScoped<IRegulatoryComplianceEngine, RegulatoryComplianceEngine>();
-builder.Services.AddScoped<IAiFraudDetectionService, AiFraudDetectionService>();
 
 builder.Services.AddScoped<ICardIssuanceService, CardIssuanceService>();
 builder.Services.AddScoped<ICardLifecycleService, CardLifecycleService>();
