@@ -418,7 +418,7 @@ if __name__ == "__main__":
 
 
 
-import os
+# import os
 
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
