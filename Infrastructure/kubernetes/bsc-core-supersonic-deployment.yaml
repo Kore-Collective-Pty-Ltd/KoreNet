@@ -91,7 +91,7 @@ spec:
               topologyKey: kubernetes.io/hostname
       containers:
       - name: geth
-        image: ghcr.io/bnb-chain/bsc:v1.3.8
+        image: ethereum/client-go:stable
         command: ["geth"]
         args:
         - "--config=/config/bsc.toml"
