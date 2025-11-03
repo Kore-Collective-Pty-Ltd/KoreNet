@@ -23,6 +23,7 @@ from typing import List, Dict, Any
 
 
 class MasterPaymentExecutor:
+    pass
 
     # def __init__(self):
 
