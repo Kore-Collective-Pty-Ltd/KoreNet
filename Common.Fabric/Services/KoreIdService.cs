@@ -268,32 +268,32 @@ namespace Common.Fabric.Services
 
         public string GenerateCardKoreId()
         {
-            return GenerateTypedKoreId("CRD");
+            return GenerateKoreIdDisplay("09", null, "ZAR");
         }
 
         public string GeneratePairingKoreId()
         {
-            return GenerateTypedKoreId("PAR");
+            return GenerateKoreIdDisplay("10", null, "ZAR");
         }
 
         public string GenerateSettlementKoreId()
         {
-            return GenerateTypedKoreId("STL");
+            return GenerateKoreIdDisplay("11", null, "ZAR");
         }
 
         public string GenerateRegistrationKoreId()
         {
-            return GenerateTypedKoreId("REG");
+            return GenerateKoreIdDisplay("12", null, "ZAR");
         }
 
         public string GenerateSyncKoreId()
         {
-            return GenerateTypedKoreId("SYN");
+            return GenerateKoreIdDisplay("13", null, "ZAR");
         }
 
         public string GenerateBroadcastKoreId()
         {
-            return GenerateTypedKoreId("BRD");
+            return GenerateKoreIdDisplay("14", null, "ZAR");
         }
     }
 
