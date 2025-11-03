@@ -64,8 +64,8 @@ JWT_AUDIENCE = "api.korenet.cloud"
 
 
 
-def execute_27btc_okx_transfer():
-    pass
+# def execute_27btc_okx_transfer():
+    # pass
 
     # """Execute the actual 27 BTC transfer to OKX exchange account"""
 
@@ -365,8 +365,8 @@ if __name__ == "__main__":
 
 
 
-def execute_27btc_okx_transfer():
-    pass
+# def execute_27btc_okx_transfer():
+    # pass
 
     # """Execute the actual 27 BTC transfer to OKX exchange account"""
 
