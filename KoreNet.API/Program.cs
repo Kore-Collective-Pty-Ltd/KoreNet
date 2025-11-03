@@ -5,6 +5,7 @@ using LICK.Module.Services;
 using KoreNet.API.Handlers;
 using Common.Fabric.ULL;
 using Common.Fabric;
+using Microsoft.EntityFrameworkCore;
 
 using KoreNet.API.Handlers;
 using Common.Fabric.Configuration;
@@ -116,16 +117,12 @@ builder.Services.AddScoped<KoreNet.API.Services.ILickUniversalOrchestrator, Kore
 builder.Services.AddFabricData(builder.Configuration);
 
 var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb") ?? builder.Configuration.GetConnectionString("FabricDb");
-if (!string.IsNullOrWhiteSpace(koreNetDbCs))
+if (string.IsNullOrWhiteSpace(koreNetDbCs))
 {
-    builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
-        options.UseNpgsql(koreNetDbCs));
+    throw new InvalidOperationException("FAILED: KoreNetDb or FabricDb connection string is required for production escrow settlement. Database persistence cannot be disabled.");
 }
-else
-{
-    builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
-        options.UseInMemoryDatabase("KoreNetInMemory"));
-}
+builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
+    options.UseNpgsql(koreNetDbCs));
 
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLAggregationOperators, LICK.Module.Services.ULLAggregationOperators>();
