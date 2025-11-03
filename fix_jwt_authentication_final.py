@@ -681,7 +681,7 @@ def test_all_configuration_sources():
 
         # }
 
-    ]
+    # ]
 
     
 
