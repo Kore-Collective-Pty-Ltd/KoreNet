@@ -579,25 +579,25 @@ API_ENDPOINTS = [
 
 
 
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
+# JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
 
-JWT_ISSUER = "korenet.cloud"
+# JWT_ISSUER = "korenet.cloud"
 
-JWT_AUDIENCE = "api.korenet.cloud"
+# JWT_AUDIENCE = "api.korenet.cloud"
 
 
 
-API_ENDPOINTS = [
+# API_ENDPOINTS = [
 
 #     os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api").rstrip("/api"),
     # ]
-DESTINATION_ADDRESS = "bc1q2s8yyhd0mqquu3kaszmpwzdxv7jz5k900zs5y3"
+# DESTINATION_ADDRESS = "bc1q2s8yyhd0mqquu3kaszmpwzdxv7jz5k900zs5y3"
 
-TRANSFER_AMOUNT = 100.0
+# TRANSFER_AMOUNT = 100.0
 
 
 
-WORKING_API_URL = None
+# WORKING_API_URL = None
 
 
 
