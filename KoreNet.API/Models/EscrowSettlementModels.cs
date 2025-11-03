@@ -175,4 +175,26 @@ namespace KoreNet.API.Models
         public List<string> NotificationsSent { get; set; } = new();
         public string ErrorMessage { get; set; } = string.Empty;
     }
+
+    public class SignOffRequest
+    {
+        public string EscrowId { get; set; } = string.Empty;
+        public string SignerName { get; set; } = string.Empty;
+        public string SignerRole { get; set; } = string.Empty;
+        public string SignerEmail { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+        public bool AutoApprove { get; set; } = true;
+    }
+
+    public class SignOffResult
+    {
+        public bool Success { get; set; }
+        public string EscrowId { get; set; } = string.Empty;
+        public string SignerName { get; set; } = string.Empty;
+        public string SignerRole { get; set; } = string.Empty;
+        public string Signature { get; set; } = string.Empty;
+        public DateTime SignedAt { get; set; }
+        public bool AutoApproved { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
 }
