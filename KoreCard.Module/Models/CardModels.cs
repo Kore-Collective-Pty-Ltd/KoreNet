@@ -398,6 +398,67 @@ namespace KoreCard.Module.Models
         public Dictionary<string, string> Metadata { get; set; } = new();
     }
 
+    public class PairExternalCardRequest
+    {
+        [Required]
+        public string VaultId { get; set; } = string.Empty;
+
+        [Required]
+        public string CardNumber { get; set; } = string.Empty;
+
+        [Required]
+        public string ExpiryDate { get; set; } = string.Empty;
+
+        [Required]
+        public string Cvv { get; set; } = string.Empty;
+
+        [Required]
+        public string CardholderName { get; set; } = string.Empty;
+
+        [Required]
+        public string Provider { get; set; } = string.Empty;
+
+        public string? CardholderEmail { get; set; }
+
+        public string? BankAccount { get; set; }
+
+        public string? BranchCode { get; set; }
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class Configure3DSecureRequest
+    {
+        [Required]
+        public bool Enabled { get; set; } = true;
+
+        [Required]
+        public string OtpDeliveryMethod { get; set; } = "email";
+
+        public string? OtpEmail { get; set; }
+
+        public string? OtpPhone { get; set; }
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    public class RegisterFundingSourceRequest
+    {
+        [Required]
+        public string VaultId { get; set; } = string.Empty;
+
+        [Required]
+        public bool IsPrimaryFunding { get; set; } = true;
+
+        public bool EnableAutoTopUp { get; set; } = false;
+
+        public decimal? AutoTopUpThreshold { get; set; }
+
+        public decimal? AutoTopUpAmount { get; set; }
+
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
     public class CardProduct
     {
         public string ProductKoreId { get; set; } = string.Empty;

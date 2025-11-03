@@ -98,6 +98,51 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        [HttpPost("pair/external")]
+        [ProducesResponseType(typeof(Card), 200)]
+        public async Task<IActionResult> PairExternalCard([FromBody] PairExternalCardRequest request)
+        {
+            try
+            {
+                var card = await _issuanceService.PairExternalCardAsync(request);
+                return Ok(card);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("{cardId}/3ds/configure")]
+        [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
+        public async Task<IActionResult> Configure3DSecure(string cardId, [FromBody] Configure3DSecureRequest request)
+        {
+            try
+            {
+                var result = await _issuanceService.Configure3DSecureAsync(cardId, request);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("{cardId}/funding-source")]
+        [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
+        public async Task<IActionResult> RegisterFundingSource(string cardId, [FromBody] RegisterFundingSourceRequest request)
+        {
+            try
+            {
+                var result = await _issuanceService.RegisterFundingSourceAsync(cardId, request);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
         #endregion
 
         #region L2: Card Lifecycle Management
