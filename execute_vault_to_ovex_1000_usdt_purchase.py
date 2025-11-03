@@ -296,13 +296,13 @@ class VaultToOvex1000USDTPurchase:
 
             # logger.warning(f"Error getting OVEX USDT price, using $1.00: {e}")
 
-            return {
+            # return {
 
-                'success': True,
+                # 'success': True,
 
-                'usdt_price_usd': 1.0,
+                # 'usdt_price_usd': 1.0,
 
-                'total_cost_1000_usdt': 1000.0
+                # 'total_cost_1000_usdt': 1000.0
 
             # }
 
