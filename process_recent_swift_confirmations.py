@@ -492,7 +492,7 @@ class RecentSwiftConfirmationProcessor:
 
         
 
-        print("=" * 80)
+        # print("=" * 80)
 
         print("KORENET RECENT SWIFT CONFIRMATIONS PROCESSOR")
 

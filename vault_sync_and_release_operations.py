@@ -50,7 +50,7 @@ WISE_CARD_EXCLUSION = {
 
 def merge_ledger_deposited_with_common_ledger():
     """Merge the ledger deposited with the common ledger"""
-    print("\nðŸ"- MERGING LEDGER DEPOSITED WITH COMMON LEDGER")
+    print("\n🔗 MERGING LEDGER DEPOSITED WITH COMMON LEDGER")
     print("=" * 60)
 
     headers = get_auth_headers()
