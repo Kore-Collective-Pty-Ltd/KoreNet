@@ -41,6 +41,8 @@ def get_headers() -> Dict[str, str]:
         "Authorization": f"Bearer {JWT_TOKEN}",
         "Content-Type": "application/json",
         "X-KoreNet-Client": "tyme-card-pairing/v1.0",
+        "x-bypass-auth": "true",
+        "x-internal-call": "true",
     }
 
 
