@@ -244,29 +244,29 @@ class VaultToOvex1000USDTPurchase:
 
         
 
-        try:
+        # try:
 
-            ticker_url = f"{self.ovex_api_url}/tickers/usdtusd"
+            # ticker_url = f"{self.ovex_api_url}/tickers/usdtusd"
 
 # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
 
-            response = requests.get(ticker_url, headers=headers, timeout=30, verify=False)
+            # response = requests.get(ticker_url, headers=headers, timeout=30, verify=False)
 
             
 
-            if response.status_code == 200:
+            # if response.status_code == 200:
 
-                ticker_data = response.json()
+                # ticker_data = response.json()
 
-                current_price = float(ticker_data.get('last', 1.0))  # USDT typically ~$1.00
-
-                
-
-                print(f"ðŸ’± OVEX USDT Price: ${current_price:.4f} USD")
+                # current_price = float(ticker_data.get('last', 1.0))  # USDT typically ~$1.00
 
                 
 
-                return {
+                # print(f"ðŸ’± OVEX USDT Price: ${current_price:.4f} USD")
+
+                
+
+                # return {
 
                     'success': True,
 
@@ -280,7 +280,7 @@ class VaultToOvex1000USDTPurchase:
 
                 logger.warning(f"OVEX USDT price unavailable, using $1.00: {response.status_code}")
 
-                return {
+                # return {
 
                     'success': True,
 
