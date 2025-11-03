@@ -311,6 +311,194 @@ namespace KoreCard.Module.Services
                 _ => CardNetwork.Visa
             };
         }
+
+        public async Task<Card> PairExternalCardAsync(PairExternalCardRequest request)
+        {
+            try
+            {
+                var cardKoreId = _koreIdService.GenerateCardKoreId();
+
+                _logger.LogInformation("Pairing external card {CardKoreId} from provider {Provider} with vault {VaultId}",
+                    cardKoreId, request.Provider, request.VaultId);
+
+                var panHash = await _encryption.GenerateHashAsync(request.CardNumber);
+                var cvvHash = await _encryption.GenerateHashAsync(request.Cvv);
+                var last4 = request.CardNumber.Substring(request.CardNumber.Length - 4);
+
+                var cardRecord = new CardRecord
+                {
+                    Id = cardKoreId,
+                    CardNumberHash = panHash,
+                    CardLast4 = last4,
+                    CardNetwork = DetermineNetworkFromBin(request.CardNumber),
+                    VaultId = request.VaultId,
+                    IsPrimaryFunding = false,
+                    Balance = 0,
+                    Currency = "ZAR",
+                    AvailableBalance = 0,
+                    PendingBalance = 0,
+                    IsActive = true,
+                    IsLocked = false,
+                    ThreeDSecureEnabled = false,
+                    ContactlessEnabled = true,
+                    OnlineTransactionsEnabled = true,
+                    InternationalTransactionsEnabled = true,
+                    AtmWithdrawalsEnabled = true,
+                    LedgerSyncEnabled = true,
+                    BalanceSyncEnabled = true,
+                    CreatedAt = DateTime.UtcNow,
+                    LastModified = DateTime.UtcNow,
+                    AuditTrail = $"External card paired from {request.Provider} for cardholder {request.CardholderName}"
+                };
+
+                _dbContext.CardRecords.Add(cardRecord);
+                await _dbContext.SaveChangesAsync();
+
+                await _auditTrail.LogAsync("ExternalCardPaired", new
+                {
+                    cardKoreId,
+                    provider = request.Provider,
+                    vaultId = request.VaultId,
+                    cardholderName = request.CardholderName,
+                    cardholderEmail = request.CardholderEmail,
+                    bankAccount = request.BankAccount,
+                    branchCode = request.BranchCode,
+                    last4
+                });
+
+                var expiryParts = request.ExpiryDate.Split('/');
+                var expiryMonth = expiryParts[0];
+                var expiryYear = expiryParts[1];
+
+                return new Card
+                {
+                    CardKoreId = cardKoreId,
+                    ProductKoreId = $"{request.Provider}-external",
+                    HolderKoreId = request.CardholderName,
+                    Type = CardType.Physical,
+                    Network = ParseCardNetwork(cardRecord.CardNetwork),
+                    Status = CardStatus.Active,
+                    Last4 = last4,
+                    ExpiryMonth = expiryMonth,
+                    ExpiryYear = expiryYear,
+                    Balance = 0,
+                    Currency = "ZAR",
+                    CreatedAt = DateTime.UtcNow,
+                    ActivatedAt = DateTime.UtcNow,
+                    Metadata = new Dictionary<string, object>
+                    {
+                        ["provider"] = request.Provider,
+                        ["vaultId"] = request.VaultId,
+                        ["bankAccount"] = request.BankAccount ?? "",
+                        ["branchCode"] = request.BranchCode ?? "",
+                        ["cardholderEmail"] = request.CardholderEmail ?? ""
+                    }
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error pairing external card: {Message}", ex.Message);
+                await _auditTrail.LogAsync("ExternalCardPairingError", new { error = ex.Message, request });
+                throw;
+            }
+        }
+
+        public async Task<Dictionary<string, object>> Configure3DSecureAsync(string cardKoreId, Configure3DSecureRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Configuring 3D Secure for card {CardKoreId}", cardKoreId);
+
+                var cardRecord = await _dbContext.CardRecords.FindAsync(cardKoreId);
+                if (cardRecord == null)
+                    throw new Exception($"Card {cardKoreId} not found");
+
+                cardRecord.ThreeDSecureEnabled = request.Enabled;
+                cardRecord.LastModified = DateTime.UtcNow;
+                cardRecord.AuditTrail += $"\n3D Secure configured: {request.Enabled}, OTP delivery: {request.OtpDeliveryMethod}";
+
+                await _dbContext.SaveChangesAsync();
+
+                await _auditTrail.LogAsync("3DSecureConfigured", new
+                {
+                    cardKoreId,
+                    enabled = request.Enabled,
+                    otpDeliveryMethod = request.OtpDeliveryMethod,
+                    otpEmail = request.OtpEmail,
+                    otpPhone = request.OtpPhone
+                });
+
+                return new Dictionary<string, object>
+                {
+                    ["success"] = true,
+                    ["cardKoreId"] = cardKoreId,
+                    ["threeDSecureEnabled"] = request.Enabled,
+                    ["otpDeliveryMethod"] = request.OtpDeliveryMethod,
+                    ["otpEmail"] = request.OtpEmail ?? "",
+                    ["otpPhone"] = request.OtpPhone ?? "",
+                    ["configuredAt"] = DateTime.UtcNow
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error configuring 3D Secure: {Message}", ex.Message);
+                await _auditTrail.LogAsync("3DSecureConfigurationError", new { error = ex.Message, cardKoreId, request });
+                throw;
+            }
+        }
+
+        public async Task<Dictionary<string, object>> RegisterFundingSourceAsync(string cardKoreId, RegisterFundingSourceRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Registering funding source for card {CardKoreId} with vault {VaultId}",
+                    cardKoreId, request.VaultId);
+
+                var cardRecord = await _dbContext.CardRecords.FindAsync(cardKoreId);
+                if (cardRecord == null)
+                    throw new Exception($"Card {cardKoreId} not found");
+
+                cardRecord.VaultId = request.VaultId;
+                cardRecord.IsPrimaryFunding = request.IsPrimaryFunding;
+                cardRecord.LastModified = DateTime.UtcNow;
+                cardRecord.AuditTrail += $"\nFunding source registered: Vault {request.VaultId}, Primary: {request.IsPrimaryFunding}";
+
+                if (request.EnableAutoTopUp)
+                {
+                    cardRecord.AuditTrail += $", Auto top-up enabled: threshold {request.AutoTopUpThreshold}, amount {request.AutoTopUpAmount}";
+                }
+
+                await _dbContext.SaveChangesAsync();
+
+                await _auditTrail.LogAsync("FundingSourceRegistered", new
+                {
+                    cardKoreId,
+                    vaultId = request.VaultId,
+                    isPrimaryFunding = request.IsPrimaryFunding,
+                    enableAutoTopUp = request.EnableAutoTopUp,
+                    autoTopUpThreshold = request.AutoTopUpThreshold,
+                    autoTopUpAmount = request.AutoTopUpAmount
+                });
+
+                return new Dictionary<string, object>
+                {
+                    ["success"] = true,
+                    ["cardKoreId"] = cardKoreId,
+                    ["vaultId"] = request.VaultId,
+                    ["isPrimaryFunding"] = request.IsPrimaryFunding,
+                    ["enableAutoTopUp"] = request.EnableAutoTopUp,
+                    ["autoTopUpThreshold"] = request.AutoTopUpThreshold ?? 0,
+                    ["autoTopUpAmount"] = request.AutoTopUpAmount ?? 0,
+                    ["registeredAt"] = DateTime.UtcNow
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error registering funding source: {Message}", ex.Message);
+                await _auditTrail.LogAsync("FundingSourceRegistrationError", new { error = ex.Message, cardKoreId, request });
+                throw;
+            }
+        }
     }
 
     public interface ICardNetworkIntegrationService
