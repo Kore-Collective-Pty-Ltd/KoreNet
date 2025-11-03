@@ -91,10 +91,10 @@ spec:
               topologyKey: kubernetes.io/hostname
       containers:
       - name: geth
-        image: ethereum/client-go:stable
+        image: ethereum/client-go:v1.13.5
         command: ["geth"]
         args:
-        - "--config=/config/bsc.toml"
+        - "--networkid=56"
         - "--datadir=/data"
         - "--cache=32768"
         - "--maxpeers=500"
