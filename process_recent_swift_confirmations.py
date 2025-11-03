@@ -572,7 +572,7 @@ class RecentSwiftConfirmationProcessor:
 
 
 
-def main():
+# def main():
     pass
 
     processor = RecentSwiftConfirmationProcessor()
