@@ -831,15 +831,15 @@ class MasterPaymentExecutor:
 
         # summary = f"""
 
-KORENET PAYMENT EXECUTION SUMMARY
+# KORENET PAYMENT EXECUTION SUMMARY
 
 
 
-Execution Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}Z
+# Execution Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}Z
 
-Total Payment Scripts: {len(self.execution_results)}
+# Total Payment Scripts: {len(self.execution_results)}
 
-Successful Executions: {len(successful_payments)}
+# Successful Executions: {len(successful_payments)}
 
 # Failed Executions: {len(failed_payments)}
 
@@ -905,63 +905,63 @@ Successful Executions: {len(successful_payments)}
 
 # PAYMENT PROCESSING INFRASTRUCTURE:
 
-- KoreNet API: Configured via KORENET_API_URL (default https://api.korenet.cloud/api/v1)
+# - KoreNet API: Configured via KORENET_API_URL (default https://api.korenet.cloud/api/v1)
 
-- Multi-Signature Validation: Applied to all high-value transfers
+# - Multi-Signature Validation: Applied to all high-value transfers
 
-- Vault Balance Validation: Enforced for all transfers
+# - Vault Balance Validation: Enforced for all transfers
 
-- SWIFT MT103 Generation: Includes KoreID compliance
+# - SWIFT MT103 Generation: Includes KoreID compliance
 
-- Quantum Security: Maximum encryption for ultra high-value transfers
+# - Quantum Security: Maximum encryption for ultra high-value transfers
 
-- Lloyd's Insurance: Backing for all processed transfers
+# - Lloyd's Insurance: Backing for all processed transfers
 
-- Audit Trail: Complete immutable logging
-
-
-
-REGULATORY COMPLIANCE:
-
-- KYC/AML Verification: Completed for all beneficiaries
-
-- Sanctions Screening: Passed for all transfers
-
-- Enhanced Due Diligence: Applied to international transfers
-
-- Central Bank Notification: Required for ultra high-value transfers
-
-- Travel Rule Compliance: FATF compliant for all cross-border transfers
+# - Audit Trail: Complete immutable logging
 
 
 
-SETTLEMENT DETAILS:
+# REGULATORY COMPLIANCE:
 
-- Domestic ZAR Transfers: Same-day settlement
+# - KYC/AML Verification: Completed for all beneficiaries
 
-- International USD Transfers: T+1 to T+2 settlement
+# - Sanctions Screening: Passed for all transfers
 
-- EUR Transfers via Wise: Real-time settlement
+# - Enhanced Due Diligence: Applied to international transfers
 
-- Ultra High-Value Transfers: Enhanced processing (24-48 hours)
+# - Central Bank Notification: Required for ultra high-value transfers
 
-- Legal Trust Accounts: Specialized attorney firm processing
-
-
-
-TOTAL TRANSFER VALUE PROCESSED:
-
-- ZAR Transfers: ~ZAR 154,931,000 (Capitec + TymeBank + Legal Trust Accounts + Nedbank)
-
-- USD Transfers: ~$11.28 Billion (Hamilton Reserve + Philippines + Stanbic Uganda)
-
-- EUR Transfers: €7,777,777 (Wise routing to Brussels)
-
-- USDT Transfers: 10,000,000 USDT (TRC20 Blockchain)
+# - Travel Rule Compliance: FATF compliant for all cross-border transfers
 
 
 
-EXECUTION COMPLETION STATUS: {"✅ ALL PAYMENTS PROCESSED" if len(failed_payments) == 0 else f"⚠️ {len(failed_payments)} PAYMENT(S) FAILED"}
+# SETTLEMENT DETAILS:
+
+# - Domestic ZAR Transfers: Same-day settlement
+
+# - International USD Transfers: T+1 to T+2 settlement
+
+# - EUR Transfers via Wise: Real-time settlement
+
+# - Ultra High-Value Transfers: Enhanced processing (24-48 hours)
+
+# - Legal Trust Accounts: Specialized attorney firm processing
+
+
+
+# TOTAL TRANSFER VALUE PROCESSED:
+
+# - ZAR Transfers: ~ZAR 154,931,000 (Capitec + TymeBank + Legal Trust Accounts + Nedbank)
+
+# - USD Transfers: ~$11.28 Billion (Hamilton Reserve + Philippines + Stanbic Uganda)
+
+# - EUR Transfers: €7,777,777 (Wise routing to Brussels)
+
+# - USDT Transfers: 10,000,000 USDT (TRC20 Blockchain)
+
+
+
+# EXECUTION COMPLETION STATUS: {"✅ ALL PAYMENTS PROCESSED" if len(failed_payments) == 0 else f"⚠️ {len(failed_payments)} PAYMENT(S) FAILED"}
 
 """
 
