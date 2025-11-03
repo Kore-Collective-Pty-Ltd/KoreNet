@@ -353,13 +353,13 @@ class MasterPaymentExecutor:
 
 # FAILED PAYMENTS:
 
-"""
+# """
 
             # for result in failed_payments:
 
                 # summary += f"""
 
-\u274c {result[\'description\']}
+# \u274c {result[\'description\']}
 
    # Amount: {result['amount']}
 
@@ -877,13 +877,13 @@ Successful Executions: {len(successful_payments)}
 
 # FAILED PAYMENTS:
 
-"""
+# """
 
             # for result in failed_payments:
 
                 # summary += f"""
 
-\u274c {result[\'description\']}
+# \u274c {result[\'description\']}
 
    # Amount: {result['amount']}
 
