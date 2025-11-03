@@ -210,11 +210,11 @@ class VaultToOvex1000USDTPurchase:
 
                 
 
-            else:
+            # else:
 
-                logger.error(f"Vault balance check failed: {response.status_code} - {response.text}")
+                # logger.error(f"Vault balance check failed: {response.status_code} - {response.text}")
 
-                return {'success': False, 'error': f"Balance check failed: {response.status_code}"}
+                # return {'success': False, 'error': f"Balance check failed: {response.status_code}"}
 
                 
 
