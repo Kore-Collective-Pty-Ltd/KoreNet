@@ -532,7 +532,7 @@ class MasterPaymentExecutor:
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
     # main()
 
@@ -1056,7 +1056,7 @@ EXECUTION COMPLETION STATUS: {"✅ ALL PAYMENTS PROCESSED" if len(failed_payment
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
     # main()
 
