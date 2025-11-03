@@ -62,7 +62,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-REQUIRED_SIGNERS = [
+# REQUIRED_SIGNERS = [
 
     # "General Benjii",
 
@@ -395,7 +395,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-REQUIRED_SIGNERS = [
+# REQUIRED_SIGNERS = [
 
     # "General Benjii",
 
