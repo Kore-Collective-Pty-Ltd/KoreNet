@@ -538,11 +538,11 @@ class MasterPaymentExecutor:
 
 
 
-KoreNet Master Payment Execution Script
+# KoreNet Master Payment Execution Script
 
-Execute all requested payment transfers through KoreNet infrastructure
+# Execute all requested payment transfers through KoreNet infrastructure
 
-"""
+# """
 
 
 
