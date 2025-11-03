@@ -150,13 +150,13 @@ class VaultToOvex1000USDTPurchase:
 
         
 
-        vault_id = vault_id or "00000000-0000-0000-0000-500000000000"
+        # vault_id = vault_id or "00000000-0000-0000-0000-500000000000"
 
-        balance_url = f"{self.korenet_api_url}/vault/{vault_id}/balance"
+        # balance_url = f"{self.korenet_api_url}/vault/{vault_id}/balance"
 
         
 
-        print(f"ðŸ’° Checking vault balance for 1000 USDT purchase...")
+        # print(f"ðŸ'° Checking vault balance for 1000 USDT purchase...")")
 
         
 
@@ -896,13 +896,13 @@ class VaultToOvex1000USDTPurchase:
 
         
 
-        vault_id = vault_id or "00000000-0000-0000-0000-500000000000"
+        # vault_id = vault_id or "00000000-0000-0000-0000-500000000000"
 
-        balance_url = f"{self.korenet_api_url}/vault/{vault_id}/balance"
+        # balance_url = f"{self.korenet_api_url}/vault/{vault_id}/balance"
 
         
 
-        print(f"ðŸ’° Checking vault balance for 1000 USDT purchase...")
+        # print(f"ðŸ'° Checking vault balance for 1000 USDT purchase...")")
 
         
 
