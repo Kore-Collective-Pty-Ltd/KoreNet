@@ -238,7 +238,7 @@ class ChaseBusinessKIPResyncWorkflow:
 # import datetime
 
 # class KIPResyncPDFGenerator:
-    def __init__(self, report_data):
+    # def __init__(self, report_data):
         # self.report_data = report_data
         # self.timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
         # self.output_file = f"Chase_Business_980K_KIP_Resync_Report_{{self.timestamp}}.pdf"
@@ -395,13 +395,13 @@ class ChaseBusinessKIPResyncWorkflow:
         # return self.output_file
 
 # Generate the PDF
-if __name__ == "__main__":
-    report_data = {json.dumps(report_data, indent=2)}
+# if __name__ == "__main__":
+    # report_data = {json.dumps(report_data, indent=2)}
     
     # generator = KIPResyncPDFGenerator(report_data)
     # pdf_file = generator.generate_pdf()
     # print(f"PDF report generated: {{pdf_file}}")
-"""
+# """
 
             # Write the PDF generator script
             # script_file = self.workspace_root / f"generate_kip_pdf_{self.execution_timestamp.strftime('%Y%m%d_%H%M%S')}.py"
@@ -526,10 +526,10 @@ if __name__ == "__main__":
             # logger.error(f"❌ KIP resync workflow failed: {str(e)}")
             # return {"success": False, "error": str(e)}
 
-def main():
+# def main():
 #     Main execution function
-    workflow = ChaseBusinessKIPResyncWorkflow()
-    result = workflow.execute_complete_workflow()
+    # workflow = ChaseBusinessKIPResyncWorkflow()
+    # result = workflow.execute_complete_workflow()
     
     # if result["success"]:
         # print("\n🎉 KIP Resync workflow completed successfully!")
