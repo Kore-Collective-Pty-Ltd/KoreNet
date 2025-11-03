@@ -381,7 +381,7 @@ class MasterPaymentExecutor:
 
 # PAYMENT PROCESSING INFRASTRUCTURE:
 
-- KoreNet API: https://api.korenet.cloud/api/v1
+# - KoreNet API: https://api.korenet.cloud/api/v1
 
 - Multi-Signature Validation: Applied to all high-value transfers
 

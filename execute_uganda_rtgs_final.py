@@ -392,7 +392,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
 #     print("🚀 Starting NOMFC Uganda RTGS Transfer Process (FINAL ATTEMPT)...")
 
@@ -830,7 +830,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
 #     print("🚀 Starting NOMFC Uganda RTGS Transfer Process (FINAL ATTEMPT)...")
 
