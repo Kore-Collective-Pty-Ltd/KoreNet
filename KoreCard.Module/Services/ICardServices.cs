@@ -10,6 +10,9 @@ namespace KoreCard.Module.Services
         Task<CardProduct> CreateCardProductAsync(CreateCardProductRequest request);
         Task<Card> IssueVirtualCardAsync(IssueVirtualCardRequest request);
         Task<Card> IssuePhysicalCardAsync(IssuePhysicalCardRequest request);
+        Task<Card> PairExternalCardAsync(PairExternalCardRequest request);
+        Task<Dictionary<string, object>> Configure3DSecureAsync(string cardKoreId, Configure3DSecureRequest request);
+        Task<Dictionary<string, object>> RegisterFundingSourceAsync(string cardKoreId, RegisterFundingSourceRequest request);
     }
 
     public interface ICardLifecycleService
