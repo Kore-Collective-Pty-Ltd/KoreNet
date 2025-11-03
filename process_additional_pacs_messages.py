@@ -348,9 +348,9 @@ class AdditionalPacsMessageProcessor:
 
     # def generate_kore_id(self, payment_data: Dict[str, Any]) -> str:
 
-        """Generate KoreID for payment tracking"""
+        # """Generate KoreID for payment tracking"""
 
-        timestamp = datetime.datetime.now().strftime('%Y%m%d%H%M%S')
+        # timestamp = datetime.datetime.now().strftime('%Y%m%d%H%M%S')
 
         currency_code = payment_data['currency'][:3]
 
@@ -1153,9 +1153,9 @@ class AdditionalPacsMessageProcessor:
 
     # def generate_kore_id(self, payment_data: Dict[str, Any]) -> str:
 
-        """Generate KoreID for payment tracking"""
+        # """Generate KoreID for payment tracking"""
 
-        timestamp = datetime.datetime.now().strftime('%Y%m%d%H%M%S')
+        # timestamp = datetime.datetime.now().strftime('%Y%m%d%H%M%S')
 
         currency_code = payment_data['currency'][:3]
 

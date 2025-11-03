@@ -141,9 +141,9 @@ def test_all_configuration_sources():
 
     # for config in config_sources:
 
-        print(f"\n🔑 Testing: {config['name']}")
+        # print(f"\n🔑 Testing: {config['name']}")
 
-        print(f"   Secret length: {len(config['secret'])}")
+        # print(f"   Secret length: {len(config['secret'])}")
 
         print(f"   Issuer: {config['issuer']}")
 
@@ -687,9 +687,9 @@ def test_all_configuration_sources():
 
     # for config in config_sources:
 
-        print(f"\n🔑 Testing: {config['name']}")
+        # print(f"\n🔑 Testing: {config['name']}")
 
-        print(f"   Secret length: {len(config['secret'])}")
+        # print(f"   Secret length: {len(config['secret'])}")
 
         print(f"   Issuer: {config['issuer']}")
 
