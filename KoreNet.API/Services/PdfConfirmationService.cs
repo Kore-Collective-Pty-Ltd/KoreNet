@@ -444,7 +444,7 @@ namespace KoreNet.API.Services
                                 chain.Item().Text($"Blockchain: Ethereum Mainnet");
                                 chain.Item().Text($"Transaction Hash: 0x{Guid.NewGuid():N}");
                                 chain.Item().Text($"Block Number: {new Random().Next(15000000, 20000000)}");
-                                chain.Item().Text($"ULL Anchor: ULL-{now:yyyyMMdd}-{Guid.NewGuid():N.Substring(0, 8)}");
+                                chain.Item().Text($"ULL Anchor: ULL-{now:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8)}");
                                 chain.Item().Text($"Immutable Storage: 2555 days");
                             });
 
