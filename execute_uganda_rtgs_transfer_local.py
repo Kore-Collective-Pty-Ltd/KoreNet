@@ -232,13 +232,13 @@ def generate_jwt_token():
 
     # try:
 
-        response = requests.post(
+        # response = requests.post(
 
             f"{LOCAL_API_URL}/api/transfer/vault-to-bank",
 
-            json=transfer_request,
+            # json=transfer_request,
 
-            headers={
+            # headers={
 
                 # "Content-Type": "application/json",
 
@@ -246,45 +246,45 @@ def generate_jwt_token():
 
             },
 
-            timeout=30
+            # timeout=30
 
         )
 
         
 
-        print(f"\n📡 API Response Status: {response.status_code}")
+        # print(f"\n📡 API Response Status: {response.status_code}")
 
         
 
-        if response.status_code == 200:
+        # if response.status_code == 200:
 
-            result = response.json()
+            # result = response.json()
 
-            print("✅ UGANDA RTGS TRANSFER INITIATED SUCCESSFULLY!")
+            # print("✅ UGANDA RTGS TRANSFER INITIATED SUCCESSFULLY!")
 
-            print(f"🆔 Transfer ID: {result.get('transferId', 'N/A')}")
+            # print(f"🆔 Transfer ID: {result.get('transferId', 'N/A')}")
 
-            print(f"📊 Status: {result.get('status', 'N/A')}")
+            # print(f"📊 Status: {result.get('status', 'N/A')}")
 
-            print(f"💰 Amount: ${result.get('amount', 0):,.2f} {result.get('currency', 'USD')}")
+            # print(f"💰 Amount: ${result.get('amount', 0):,.2f} {result.get('currency', 'USD')}")
 
-            print(f"🏦 Destination: {result.get('destination', 'N/A')}")
+            # print(f"🏦 Destination: {result.get('destination', 'N/A')}")
 
             
 
-            transfer_id = result.get('transferId', '')
+            # transfer_id = result.get('transferId', '')
 
             if 'mock' in transfer_id.lower() or 'test' in transfer_id.lower() or 'fake' in transfer_id.lower():
 
-                print("\n⚠️  WARNING: This appears to be a MOCK/TEST transfer")
+                # print("\n⚠️  WARNING: This appears to be a MOCK/TEST transfer")
 
-                print("⚠️  This is NOT a real financial transaction")
+                # print("⚠️  This is NOT a real financial transaction")
 
             else:
 
-                print("\n✅ This appears to be a REAL financial transaction")
+                # print("\n✅ This appears to be a REAL financial transaction")
 
-                print("✅ Actual funds will be transferred via SWIFT MT103")
+                # print("✅ Actual funds will be transferred via SWIFT MT103")
 
             
 
@@ -298,13 +298,13 @@ def generate_jwt_token():
 
         else:
 
-            print(f"❌ Transfer failed with status {response.status_code}")
+            # print(f"❌ Transfer failed with status {response.status_code}")
 
             try:
 
                 error_data = response.json()
 
-                print(f"Error: {error_data.get('error', 'Unknown error')}")
+                # print(f"Error: {error_data.get('error', 'Unknown error')}")
 
             except:
 
