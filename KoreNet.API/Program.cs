@@ -114,6 +114,19 @@ builder.Services.AddScoped<KoreNet.API.Services.LickFundDissolutionService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILickUniversalOrchestrator, KoreNet.API.Services.LickUniversalOrchestrator>();
 
 builder.Services.AddFabricData(builder.Configuration);
+
+var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb") ?? builder.Configuration.GetConnectionString("FabricDb");
+if (!string.IsNullOrWhiteSpace(koreNetDbCs))
+{
+    builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
+        options.UseNpgsql(koreNetDbCs));
+}
+else
+{
+    builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
+        options.UseInMemoryDatabase("KoreNetInMemory"));
+}
+
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLAggregationOperators, LICK.Module.Services.ULLAggregationOperators>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IGyroRebalancer, LICK.Module.Services.GyroRebalancer>();

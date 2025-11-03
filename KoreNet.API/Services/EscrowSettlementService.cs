@@ -9,6 +9,8 @@ using Common.Fabric.Services;
 using Common.Fabric.Security;
 using Common.Fabric.Compliance;
 using KoreNet.API.Models;
+using KoreNet.API.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.API.Services
 {
@@ -37,6 +39,7 @@ namespace KoreNet.API.Services
         private readonly INotificationService _notificationService;
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
+        private readonly KoreNetDbContext _dbContext;
 
         public EscrowSettlementService(
             ILogger<EscrowSettlementService> logger,
@@ -50,7 +53,8 @@ namespace KoreNet.API.Services
             ISwiftMessageService swiftService,
             INotificationService notificationService,
             IHttpClientFactory httpClientFactory,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            KoreNetDbContext dbContext)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -64,6 +68,7 @@ namespace KoreNet.API.Services
             _notificationService = notificationService;
             _httpClient = httpClientFactory.CreateClient("KoreOrchestrator");
             _configuration = configuration;
+            _dbContext = dbContext;
         }
 
         public async Task<EscrowSettlementResult> InitiateEscrowSettlementAsync(
@@ -182,11 +187,26 @@ namespace KoreNet.API.Services
                 await AddExecutionStep(result, 3, "Reserve Treasury Funds", "IN_PROGRESS", 
                     $"Reserving {request.Amount} {request.Currency} in treasury");
 
-                var holdId = await ReserveTreasuryFundsAsync(escrowId, request.Amount, request.Currency, ct);
-                result.TreasuryHoldId = holdId;
+                string holdId;
+                try
+                {
+                    holdId = await ReserveTreasuryFundsAsync(escrowId, request.Amount, request.Currency, ct);
+                    result.TreasuryHoldId = holdId;
 
-                await AddExecutionStep(result, 3, "Reserve Treasury Funds", "COMPLETED", 
-                    $"Funds reserved with hold ID: {holdId}");
+                    await AddExecutionStep(result, 3, "Reserve Treasury Funds", "COMPLETED", 
+                        $"Funds reserved with hold ID: {holdId}");
+                }
+                catch (Exception ex)
+                {
+                    await AddExecutionStep(result, 3, "Reserve Treasury Funds", "FAILED", 
+                        $"Vault debit failed: {ex.Message}");
+                    result.Success = false;
+                    result.ErrorMessage = $"FAILED: Vault debit failed - {ex.Message}";
+                    result.FinalStatus = "VAULT_DEBIT_FAILED";
+                    
+                    await SaveEscrowSettlementToDatabase(request, result, ct);
+                    return result;
+                }
 
                 await AddExecutionStep(result, 4, "Compose Bank Payment Instruction", "IN_PROGRESS", 
                     "Generating SWIFT payment instruction with UETR");
@@ -264,6 +284,8 @@ namespace KoreNet.API.Services
                     treasuryHoldId = holdId,
                     status = result.FinalStatus
                 });
+
+                await SaveEscrowSettlementToDatabase(request, result, ct);
 
                 _logger.LogInformation("Escrow settlement initiated successfully: {EscrowId}", escrowId);
 
@@ -547,6 +569,9 @@ namespace KoreNet.API.Services
                 }
             };
 
+            bool vaultDebitSucceeded = false;
+            string vaultErrorMessage = string.Empty;
+
             try
             {
                 var vaultResponse = await _httpClient.PostAsJsonAsync(
@@ -554,23 +579,45 @@ namespace KoreNet.API.Services
                     vaultReserveRequest,
                     ct);
 
-                if (!vaultResponse.IsSuccessStatusCode)
+                if (vaultResponse.IsSuccessStatusCode)
                 {
-                    _logger.LogWarning("KoreVault reserve call failed, falling back to UniversalSettlementService");
+                    vaultDebitSucceeded = true;
+                    _logger.LogInformation("PRODUCTION: KoreVault reserve succeeded for {Amount} {Currency}", amount, currency);
+                }
+                else
+                {
+                    vaultErrorMessage = $"KoreVault reserve failed with status {vaultResponse.StatusCode}";
+                    _logger.LogError("FAILED: KoreVault reserve call failed with status {StatusCode}", vaultResponse.StatusCode);
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "KoreVault service unavailable, using fallback settlement service");
+                vaultErrorMessage = $"KoreVault service unavailable: {ex.Message}";
+                _logger.LogError(ex, "FAILED: KoreVault service unavailable");
             }
 
-            await _settlementService.ReserveVaultFundsAsync(
-                "KoreNet-Treasury-Primary",
-                (double)amount,
-                currency,
-                holdId);
+            if (!vaultDebitSucceeded)
+            {
+                try
+                {
+                    await _settlementService.ReserveVaultFundsAsync(
+                        "KoreNet-Treasury-Primary",
+                        (double)amount,
+                        currency,
+                        holdId);
+                    
+                    vaultDebitSucceeded = true;
+                    _logger.LogInformation("PRODUCTION: Fallback UniversalSettlementService reserve succeeded");
+                }
+                catch (Exception ex)
+                {
+                    vaultErrorMessage = $"Both KoreVault and UniversalSettlementService failed: {ex.Message}";
+                    _logger.LogError(ex, "FAILED: Both vault reserve methods failed");
+                    throw new InvalidOperationException($"FAILED: Vault debit failed - {vaultErrorMessage}");
+                }
+            }
 
-            await _auditTrail.LogAsync("TreasuryFundsReserved_PRODUCTION_KoreVault", new
+            await _auditTrail.LogAsync("TreasuryFundsReserved_PRODUCTION", new
             {
                 escrowId,
                 holdId,
@@ -578,12 +625,18 @@ namespace KoreNet.API.Services
                 currency,
                 status = "Escrow-Pending",
                 vaultId = "KoreNet-Treasury-Primary",
-                realDebit = true,
-                koreVaultIntegrated = true,
+                realDebit = vaultDebitSucceeded,
+                vaultDebitSucceeded = vaultDebitSucceeded,
+                errorMessage = vaultErrorMessage,
                 timestamp = DateTime.UtcNow
             });
 
-            _logger.LogInformation("PRODUCTION: Vault debit completed successfully via KoreVault. Hold ID: {HoldId}", holdId);
+            if (!vaultDebitSucceeded)
+            {
+                throw new InvalidOperationException($"FAILED: Vault debit failed - {vaultErrorMessage}");
+            }
+
+            _logger.LogInformation("PRODUCTION: Vault debit completed successfully. Hold ID: {HoldId}", holdId);
             return holdId;
         }
 
@@ -767,7 +820,7 @@ namespace KoreNet.API.Services
 
             var result = new SignOffResult
             {
-                Success = true,
+                Success = false,
                 EscrowId = request.EscrowId,
                 SignerName = request.SignerName,
                 SignerRole = request.SignerRole,
@@ -775,41 +828,161 @@ namespace KoreNet.API.Services
                 AutoApproved = request.AutoApprove
             };
 
-            if (request.AutoApprove)
+            try
             {
-                result.Signature = $"AUTO-APPROVED-{Guid.NewGuid():N}";
-                _logger.LogInformation("Auto-approved sign-off for {SignerName} on escrow {EscrowId}",
-                    request.SignerName, request.EscrowId);
-            }
-            else
-            {
+                if (request.AutoApprove)
+                {
+                    result.ErrorMessage = "FAILED: Auto-approval is not allowed for production escrow settlements. Real LICK HMAC-SHA256 signatures are required.";
+                    _logger.LogError("Auto-approval attempted for escrow {EscrowId} - REJECTED", request.EscrowId);
+                    return result;
+                }
+
                 var timestamp = string.IsNullOrEmpty(request.Timestamp) 
                     ? DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString() 
                     : request.Timestamp;
                 
                 var message = $"{request.EscrowId}\n{request.SignerRole}\n{timestamp}";
-                result.Signature = $"LICK-{Guid.NewGuid():N}";
+                
+                try
+                {
+                    var signature = await _lickKeyService.GenerateSignatureAsync(message, ct);
+                    result.Signature = signature;
+                    result.Success = true;
+                    
+                    _logger.LogInformation("Real LICK HMAC-SHA256 signature generated for {SignerName} on escrow {EscrowId}",
+                        request.SignerName, request.EscrowId);
+                    
+                    var entity = await _dbContext.EscrowSettlements
+                        .FirstOrDefaultAsync(e => e.EscrowId == request.EscrowId, ct);
+                    
+                    if (entity != null)
+                    {
+                        if (request.SignerRole == "Treasury_Signer")
+                        {
+                            entity.TreasurySignerName = request.SignerName;
+                            entity.TreasurySignature = signature;
+                            entity.TreasurySignedAt = result.SignedAt;
+                        }
+                        else if (request.SignerRole == "Legal_Signer")
+                        {
+                            entity.LegalSignerName = request.SignerName;
+                            entity.LegalSignature = signature;
+                            entity.LegalSignedAt = result.SignedAt;
+                        }
+                        
+                        entity.UpdatedAt = DateTime.UtcNow;
+                        await _dbContext.SaveChangesAsync(ct);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    result.ErrorMessage = $"FAILED: LICK signature generation failed: {ex.Message}";
+                    _logger.LogError(ex, "LICK signature generation failed for escrow {EscrowId}", request.EscrowId);
+                    return result;
+                }
+
+                await _auditTrail.LogAsync("EscrowSignOff", new
+                {
+                    escrowId = request.EscrowId,
+                    signerName = request.SignerName,
+                    signerRole = request.SignerRole,
+                    signerEmail = request.SignerEmail,
+                    signature = result.Signature,
+                    autoApproved = false,
+                    signedAt = result.SignedAt
+                });
+
+                return result;
             }
-
-            await _auditTrail.LogAsync("EscrowSignOff", new
+            catch (Exception ex)
             {
-                escrowId = request.EscrowId,
-                signerName = request.SignerName,
-                signerRole = request.SignerRole,
-                signerEmail = request.SignerEmail,
-                signature = result.Signature,
-                autoApproved = request.AutoApprove,
-                signedAt = result.SignedAt
-            });
-
-            return result;
+                result.ErrorMessage = $"FAILED: Sign-off execution failed: {ex.Message}";
+                _logger.LogError(ex, "Sign-off execution failed for escrow {EscrowId}", request.EscrowId);
+                return result;
+            }
         }
 
         public async Task<EscrowSettlementResult?> GetSettlementStatusAsync(string escrowId, CancellationToken ct = default)
         {
             _logger.LogInformation("Getting settlement status for escrow {EscrowId}", escrowId);
             
-            return null;
+            var entity = await _dbContext.EscrowSettlements
+                .FirstOrDefaultAsync(e => e.EscrowId == escrowId, ct);
+            
+            if (entity == null)
+            {
+                _logger.LogWarning("Escrow settlement not found: {EscrowId}", escrowId);
+                return null;
+            }
+            
+            var result = new EscrowSettlementResult
+            {
+                Success = entity.FinalStatus != "FAILED" && entity.FinalStatus != "VALIDATION_FAILED",
+                EscrowAddress = entity.EscrowId,
+                EscrowContractHash = entity.EscrowContractHash,
+                TreasuryHoldId = entity.TreasuryHoldId,
+                Uetr = entity.Uetr,
+                BankInstructionReference = entity.BankInstructionReference,
+                ClientPortalRef = entity.ClientPortalRef,
+                FinalStatus = entity.FinalStatus,
+                ErrorMessage = entity.ErrorMessage,
+                InitiatedAt = entity.InitiatedAt,
+                CompletedAt = entity.CompletedAt,
+                ComprehensivePdfPath = entity.ComprehensivePdfPath
+            };
+            
+            return result;
+        }
+
+        private async Task SaveEscrowSettlementToDatabase(
+            EscrowSettlementRequest request,
+            EscrowSettlementResult result,
+            CancellationToken ct)
+        {
+            try
+            {
+                var entity = await _dbContext.EscrowSettlements
+                    .FirstOrDefaultAsync(e => e.EscrowId == result.EscrowAddress, ct);
+
+                if (entity == null)
+                {
+                    entity = new EscrowSettlementEntity
+                    {
+                        EscrowId = result.EscrowAddress,
+                        Amount = request.Amount,
+                        Currency = request.Currency,
+                        Purpose = request.Purpose,
+                        BeneficiaryAccountName = request.Beneficiary.AccountName,
+                        BeneficiaryAccountNumber = request.Beneficiary.AccountNumber,
+                        BeneficiaryBankName = request.Beneficiary.BankName,
+                        BeneficiaryRoutingNumber = request.Beneficiary.RoutingNumber,
+                        CreatedAt = DateTime.UtcNow,
+                        UpdatedAt = DateTime.UtcNow
+                    };
+                    _dbContext.EscrowSettlements.Add(entity);
+                }
+
+                entity.EscrowContractHash = result.EscrowContractHash;
+                entity.TreasuryHoldId = result.TreasuryHoldId;
+                entity.Uetr = result.Uetr;
+                entity.BankInstructionReference = result.BankInstructionReference;
+                entity.ClientPortalRef = result.ClientPortalRef;
+                entity.FinalStatus = result.FinalStatus;
+                entity.ErrorMessage = result.ErrorMessage;
+                entity.InitiatedAt = result.InitiatedAt;
+                entity.CompletedAt = result.CompletedAt;
+                entity.ComprehensivePdfPath = result.ComprehensivePdfPath;
+                entity.VaultDebitSucceeded = result.FinalStatus != "VAULT_DEBIT_FAILED";
+                entity.UpdatedAt = DateTime.UtcNow;
+
+                await _dbContext.SaveChangesAsync(ct);
+
+                _logger.LogInformation("Escrow settlement persisted to database: {EscrowId}", result.EscrowAddress);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to persist escrow settlement to database: {EscrowId}", result.EscrowAddress);
+            }
         }
     }
 }
