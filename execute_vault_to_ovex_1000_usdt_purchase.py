@@ -122,7 +122,7 @@ class VaultToOvex1000USDTPurchase:
 
             'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier': 'bryan@korenet.cloud'
 
-        # }
+        }
 
         
 
