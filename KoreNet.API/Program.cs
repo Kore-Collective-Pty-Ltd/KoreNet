@@ -5,6 +5,7 @@ using LICK.Module.Services;
 using KoreNet.API.Handlers;
 using Common.Fabric.ULL;
 using Common.Fabric;
+using Microsoft.EntityFrameworkCore;
 
 using KoreNet.API.Handlers;
 using Common.Fabric.Configuration;
@@ -32,7 +33,9 @@ using System;
 using Prometheus;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using QuestPDF.Infrastructure;
 
+QuestPDF.Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddJsonFile("appsettings.Orchestration.json", optional: true, reloadOnChange: true);
@@ -112,6 +115,15 @@ builder.Services.AddScoped<KoreNet.API.Services.LickFundDissolutionService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILickUniversalOrchestrator, KoreNet.API.Services.LickUniversalOrchestrator>();
 
 builder.Services.AddFabricData(builder.Configuration);
+
+var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb") ?? builder.Configuration.GetConnectionString("FabricDb");
+if (string.IsNullOrWhiteSpace(koreNetDbCs))
+{
+    throw new InvalidOperationException("FAILED: KoreNetDb or FabricDb connection string is required for production escrow settlement. Database persistence cannot be disabled.");
+}
+builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
+    options.UseNpgsql(koreNetDbCs));
+
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLAggregationOperators, LICK.Module.Services.ULLAggregationOperators>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IGyroRebalancer, LICK.Module.Services.GyroRebalancer>();
