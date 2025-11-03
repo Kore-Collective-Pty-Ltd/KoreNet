@@ -598,28 +598,28 @@ logging.basicConfig(
 
 # SETTLEMENT INFORMATION
 # Settlement Mode: {data['settlementMode']}
-Settlement Status: COMPLETED
-Value Date: {datetime.datetime.now().strftime('%Y-%m-%d')}
-UETR: {data['uetr']}
-KoreID: {data['koreId']}
+# Settlement Status: COMPLETED
+# Value Date: {datetime.datetime.now().strftime('%Y-%m-%d')}
+# UETR: {data['uetr']}
+# KoreID: {data['koreId']}
 
-COMPLIANCE & SECURITY
-=====================
-AML Screening: PASSED
-KYC Verification: VERIFIED
-OFAC Check: CLEARED
-Transaction Hash: {hashlib.sha256(json.dumps(data).encode()).hexdigest()}
+# COMPLIANCE & SECURITY
+# =====================
+# AML Screening: PASSED
+# KYC Verification: VERIFIED
+# OFAC Check: CLEARED
+# Transaction Hash: {hashlib.sha256(json.dumps(data).encode()).hexdigest()}
 
-DIGITAL NOTARIZATION
-BW Maiden Governor: SIGNED
-General Benjii: SIGNED
-Kore Society Sovereign DAO Cooperative: SIGNED
-Notary Public: SIGNED
+# DIGITAL NOTARIZATION
+# BW Maiden Governor: SIGNED
+# General Benjii: SIGNED
+# Kore Society Sovereign DAO Cooperative: SIGNED
+# Notary Public: SIGNED
 
 # ═══════════════════════════════════════════════════════════════════════════════
-          This payment confirmation is digitally signed and legally binding
+          # This payment confirmation is digitally signed and legally binding
 # ═══════════════════════════════════════════════════════════════════════════════
-"""
+# """
         
         # with open(filename, 'w') as f:
             # f.write(content)
