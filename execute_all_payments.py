@@ -413,27 +413,27 @@ class MasterPaymentExecutor:
 
 # SETTLEMENT DETAILS:
 
-- Domestic ZAR Transfers: Same-day settlement
+# - Domestic ZAR Transfers: Same-day settlement
 
-- International USD Transfers: T+1 to T+2 settlement
+# - International USD Transfers: T+1 to T+2 settlement
 
-- EUR Transfers via Wise: Real-time settlement
+# - EUR Transfers via Wise: Real-time settlement
 
-- Ultra High-Value Transfers: Enhanced processing (24-48 hours)
+# - Ultra High-Value Transfers: Enhanced processing (24-48 hours)
 
-- Legal Trust Accounts: Specialized attorney firm processing
+# - Legal Trust Accounts: Specialized attorney firm processing
 
 
 
-TOTAL TRANSFER VALUE PROCESSED:
+# TOTAL TRANSFER VALUE PROCESSED:
 
-- ZAR Transfers: ~ZAR 154,931,000 (Capitec + TymeBank + Legal Trust Accounts + Nedbank)
+# - ZAR Transfers: ~ZAR 154,931,000 (Capitec + TymeBank + Legal Trust Accounts + Nedbank)
 
-- USD Transfers: ~$11.28 Billion (Hamilton Reserve + Philippines + Stanbic Uganda)
+# - USD Transfers: ~$11.28 Billion (Hamilton Reserve + Philippines + Stanbic Uganda)
 
-- EUR Transfers: €7,777,777 (Wise routing to Brussels)
+# - EUR Transfers: €7,777,777 (Wise routing to Brussels)
 
-- USDT Transfers: 10,000,000 USDT (TRC20 Blockchain)
+# - USDT Transfers: 10,000,000 USDT (TRC20 Blockchain)
 
 
 
