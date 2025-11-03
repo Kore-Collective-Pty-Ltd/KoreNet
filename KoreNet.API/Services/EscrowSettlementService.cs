@@ -582,7 +582,8 @@ namespace KoreNet.API.Services
                 if (vaultResponse.IsSuccessStatusCode)
                 {
                     vaultDebitSucceeded = true;
-                    _logger.LogInformation("PRODUCTION: KoreVault reserve succeeded for {Amount} {Currency}", amount, currency);
+                    var sanitizedCurrency = currency?.Replace("\n", "").Replace("\r", "").Substring(0, Math.Min(currency?.Length ?? 0, 10));
+                    _logger.LogInformation("PRODUCTION: KoreVault reserve succeeded for {Amount} {Currency}", amount, sanitizedCurrency);
                 }
                 else
                 {
@@ -815,8 +816,11 @@ namespace KoreNet.API.Services
 
         public async Task<SignOffResult> ExecuteSignOffAsync(SignOffRequest request, CancellationToken ct = default)
         {
+            var sanitizedEscrowId = request.EscrowId?.Replace("\n", "").Replace("\r", "").Substring(0, Math.Min(request.EscrowId?.Length ?? 0, 100));
+            var sanitizedSignerName = request.SignerName?.Replace("\n", "").Replace("\r", "").Substring(0, Math.Min(request.SignerName?.Length ?? 0, 100));
+            var sanitizedSignerRole = request.SignerRole?.Replace("\n", "").Replace("\r", "").Substring(0, Math.Min(request.SignerRole?.Length ?? 0, 50));
             _logger.LogInformation("Executing sign-off for escrow {EscrowId} by {SignerName} ({SignerRole})",
-                request.EscrowId, request.SignerName, request.SignerRole);
+                sanitizedEscrowId, sanitizedSignerName, sanitizedSignerRole);
 
             var result = new SignOffResult
             {
