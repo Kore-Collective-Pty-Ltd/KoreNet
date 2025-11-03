@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 class DixonAttorneysReleaseWorkflow:
     def __init__(self):
+        pass
         # self.dixon_transfers = [
             # {
                 # 'transfer_id': 'R5B_DIXON_TRANSFER',

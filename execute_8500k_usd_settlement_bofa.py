@@ -381,7 +381,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-import os
+# import os
 
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 

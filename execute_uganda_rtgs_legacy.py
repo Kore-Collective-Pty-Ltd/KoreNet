@@ -26,7 +26,7 @@ Execute 500K USD RTGS transfer from KCSA vault to NCBA Bank Uganda Limited
 
 # from datetime import datetime
 
-import sys
+# import sys
 
 
 
@@ -410,7 +410,7 @@ if __name__ == "__main__":
 
 # from datetime import datetime
 
-import sys
+# import sys
 
 
 
