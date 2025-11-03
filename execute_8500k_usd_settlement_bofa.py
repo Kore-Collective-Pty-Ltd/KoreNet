@@ -389,7 +389,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #     KORENET_API_BASE = "http://localhost:8081/api"
 
-PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
+# PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
 
 
