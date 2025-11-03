@@ -537,13 +537,13 @@ class KoreNetRealTimeHub:
         import random
             # Input validation
             # data = json.loads(message)
-            self.messages_received += 1
-            if not isinstance(data, dict):
-                self.logger.warning("❌ Invalid message format (not dict)")
-                return
-            if 'action' not in data:
-                self.logger.warning("❌ Missing action in message")
-                return
+            # self.messages_received += 1
+            # if not isinstance(data, dict):
+                # self.logger.warning("❌ Invalid message format (not dict)")
+                # return
+            # if 'action' not in data:
+                # self.logger.warning("❌ Missing action in message")
+                # return
             # Rate limiting stub (per-client, not implemented)
             # TODO: Implement per-client rate limiting (e.g., token bucket)
         
