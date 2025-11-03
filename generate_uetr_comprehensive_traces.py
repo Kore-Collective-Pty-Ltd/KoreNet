@@ -208,7 +208,7 @@ def generate_level_4_deep_ledger_trace(payment_data):
     # return level_5_trace
 
 # def generate_deep_downstream_trace(payment_data):
-    """Generate comprehensive downstream trace with settlement path analysis"""
+    # """Generate comprehensive downstream trace with settlement path analysis"""
     
     timestamp = datetime.now(timezone.utc)
     

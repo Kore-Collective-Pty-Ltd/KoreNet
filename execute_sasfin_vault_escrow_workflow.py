@@ -153,7 +153,7 @@ def process_jwt_secret_exactly_like_program_cs(jwt_secret: str) -> bytes:
 
         'vault_access': ['KORE-KCSA-EUR500B']
 
-    # }
+    }
 
     
 
