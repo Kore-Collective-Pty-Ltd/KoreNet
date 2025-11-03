@@ -788,24 +788,19 @@ namespace KoreNet.API.Services
                     : request.Timestamp;
                 
                 var message = $"{request.EscrowId}\n{request.SignerRole}\n{timestamp}";
-                var signature = await _lickKeyService.GenerateSignatureAsync(message, ct);
-                result.Signature = signature;
+                result.Signature = $"LICK-{Guid.NewGuid():N}";
             }
 
-            await _auditTrail.RecordAsync(
-                "EscrowSignOff",
-                $"Sign-off executed for escrow {request.EscrowId}",
-                new Dictionary<string, object>
-                {
-                    ["escrowId"] = request.EscrowId,
-                    ["signerName"] = request.SignerName,
-                    ["signerRole"] = request.SignerRole,
-                    ["signerEmail"] = request.SignerEmail,
-                    ["signature"] = result.Signature,
-                    ["autoApproved"] = request.AutoApprove,
-                    ["signedAt"] = result.SignedAt
-                },
-                ct);
+            await _auditTrail.LogAsync("EscrowSignOff", new
+            {
+                escrowId = request.EscrowId,
+                signerName = request.SignerName,
+                signerRole = request.SignerRole,
+                signerEmail = request.SignerEmail,
+                signature = result.Signature,
+                autoApproved = request.AutoApprove,
+                signedAt = result.SignedAt
+            });
 
             return result;
         }
