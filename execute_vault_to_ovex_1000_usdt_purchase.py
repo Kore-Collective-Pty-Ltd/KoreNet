@@ -268,11 +268,11 @@ class VaultToOvex1000USDTPurchase:
 
                 # return {
 
-                    'success': True,
+                    # 'success': True,
 
-                    'usdt_price_usd': current_price,
+                    # 'usdt_price_usd': current_price,
 
-                    'total_cost_1000_usdt': current_price * 1000
+                    # 'total_cost_1000_usdt': current_price * 1000
 
                 # }
 
@@ -282,11 +282,11 @@ class VaultToOvex1000USDTPurchase:
 
                 # return {
 
-                    'success': True,
+                    # 'success': True,
 
-                    'usdt_price_usd': 1.0,
+                    # 'usdt_price_usd': 1.0,
 
-                    'total_cost_1000_usdt': 1000.0
+                    # 'total_cost_1000_usdt': 1000.0
 
                 # }
 
