@@ -960,6 +960,17 @@ app.Use(async (context, next) =>
                 context.Items["LICKTimestamp"] = lickTs;
                 context.Items["LICKSigner"] = signerId;
                 context.Items["LICKNonce"] = lickNonce;
+                
+                var claims = new List<System.Security.Claims.Claim>
+                {
+                    new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, signerId),
+                    new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Name, signerId),
+                    new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role, "SuperAdmin"),
+                    new System.Security.Claims.Claim("roles", "korevault.write,bitcoin.write,wallet.pair,transfers.write,transfers.read")
+                };
+                var identity = new System.Security.Claims.ClaimsIdentity(claims, "LICK");
+                context.User = new System.Security.Claims.ClaimsPrincipal(identity);
+                
                 await next();
                 return;
             }
