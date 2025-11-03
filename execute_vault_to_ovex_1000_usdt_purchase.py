@@ -278,7 +278,7 @@ class VaultToOvex1000USDTPurchase:
 
             # else:
 
-                logger.warning(f"OVEX USDT price unavailable, using $1.00: {response.status_code}")
+                # logger.warning(f"OVEX USDT price unavailable, using $1.00: {response.status_code}")
 
                 # return {
 
