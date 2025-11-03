@@ -10,6 +10,9 @@ import json
 import requests
 from datetime import datetime
 from typing import Dict, Any
+import urllib3
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://korecard.korenet.cloud")
 KORECARD_BASE_URL = f"{API_BASE_URL}/v1/cards"
