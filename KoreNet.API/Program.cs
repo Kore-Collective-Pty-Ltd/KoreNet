@@ -981,15 +981,15 @@ app.Use(async (context, next) =>
 
 app.UseHttpMetrics();
 
-app.UseWhen(
-    context => !IsInternalClusterRequest(context) &&
-               !IsTransferEndpoint(context) &&
-               !context.Request.Path.StartsWithSegments("/health") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/treasury") &&
-               !context.Request.Path.StartsWithSegments("/api/vault") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/vault"),
-    builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
-);
+// app.UseWhen(
+//     context => !IsInternalClusterRequest(context) &&
+//                !IsTransferEndpoint(context) &&
+//                !context.Request.Path.StartsWithSegments("/health") &&
+//                !context.Request.Path.StartsWithSegments("/api/v1/treasury") &&
+//                !context.Request.Path.StartsWithSegments("/api/vault") &&
+//                !context.Request.Path.StartsWithSegments("/api/v1/vault"),
+//     builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
+// );
 
 app.UseAuthentication();
 app.UseAuthorization();
