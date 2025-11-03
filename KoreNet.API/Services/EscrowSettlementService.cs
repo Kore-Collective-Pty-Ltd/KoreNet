@@ -19,6 +19,8 @@ namespace KoreNet.API.Services
         Task<MultisigReleaseRequest> ExecuteMultisigReleaseAsync(string escrowId, BankCreditConfirmation bankConfirmation, CancellationToken ct = default);
         Task<ClientPortalUpdate> UpdateClientPortalAsync(string escrowId, bool fundsVisible, bool spendable, CancellationToken ct = default);
         Task<EscrowRollbackResult> ExecuteRollbackAsync(EscrowRollbackRequest request, CancellationToken ct = default);
+        Task<SignOffResult> ExecuteSignOffAsync(SignOffRequest request, CancellationToken ct = default);
+        Task<EscrowSettlementResult?> GetSettlementStatusAsync(string escrowId, CancellationToken ct = default);
     }
 
     public class EscrowSettlementService : IEscrowSettlementService
