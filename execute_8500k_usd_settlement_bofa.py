@@ -146,8 +146,8 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-def execute_8500k_usd_settlement():
-    pass
+# def execute_8500k_usd_settlement():
+    # pass
 
     # """Execute $8.5M USD settlement to Bank of America via PACS webhook"""
 
@@ -504,8 +504,8 @@ DEBTOR_INFO = {
 
 
 
-def execute_8500k_usd_settlement():
-    pass
+# def execute_8500k_usd_settlement():
+    # pass
 
     # """Execute $8.5M USD settlement to Bank of America via PACS webhook"""
 
