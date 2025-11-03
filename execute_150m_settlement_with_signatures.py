@@ -134,8 +134,8 @@ JWT_SECRET_KEY = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-L
 
 
 
-def test_api_connectivity():
-    pass
+# def test_api_connectivity():
+    # pass
 
     # """Test API connectivity and authentication"""
 
@@ -168,8 +168,8 @@ def test_api_connectivity():
 
 
 
-def execute_settlement():
-    pass
+# def execute_settlement():
+    # pass
 
     # """Execute the real $150M USD settlement with multi-signature validation"""
 
@@ -508,8 +508,8 @@ if __name__ == "__main__":
 
 
 
-def test_api_connectivity():
-    pass
+# def test_api_connectivity():
+    # pass
 
     # """Test API connectivity and authentication"""
 
@@ -542,8 +542,8 @@ def test_api_connectivity():
 
 
 
-def execute_settlement():
-    pass
+# def execute_settlement():
+    # pass
 
     # """Execute the real $150M USD settlement with multi-signature validation"""
 
