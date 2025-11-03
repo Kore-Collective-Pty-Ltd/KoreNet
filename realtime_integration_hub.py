@@ -677,226 +677,226 @@ class KoreNetRealTimeHub:
         # Continue with normal broadcast
         # asyncio.create_task(self.broadcast_message(message))
 
-    async def handle_client_publish(self, websocket: websockets.WebSocketServerProtocol, data: Dict[str, Any]):
-        """Handle message publication from client (production logic only)"""
-        try:
-            message_type = MessageType(data['message_type'])
-            message = WebSocketMessage(
-                message_id=str(uuid.uuid4()),
-                message_type=message_type,
-                timestamp=datetime.now(),
-                data=data.get('data', {}),
-                source=f"client_{websocket.client_id}",
-                target=data.get('target'),
-                priority=data.get('priority', 2)
-            )
+    # async def handle_client_publish(self, websocket: websockets.WebSocketServerProtocol, data: Dict[str, Any]):
+        # """Handle message publication from client (production logic only)"""
+        # try:
+            # message_type = MessageType(data['message_type'])
+            # message = WebSocketMessage(
+                # message_id=str(uuid.uuid4()),
+                # message_type=message_type,
+                # timestamp=datetime.now(),
+                # data=data.get('data', {}),
+                # source=f"client_{websocket.client_id}",
+                # target=data.get('target'),
+                # priority=data.get('priority', 2)
+            # )
             # Full production event processing
-            self.process_event(message)
+            # self.process_event(message)
             # Store in Redis if available
-            if self.redis_client:
-                await self.store_message_in_redis(message)
-            self.logger.info(f"📤 Published message from client {websocket.client_id}: {message_type.value}")
-        except Exception as e:
-            self.logger.error(f"❌ Error handling client publish: {str(e)}")
+            # if self.redis_client:
+                # await self.store_message_in_redis(message)
+            # self.logger.info(f"📤 Published message from client {websocket.client_id}: {message_type.value}")
+        # except Exception as e:
+            # self.logger.error(f"❌ Error handling client publish: {str(e)}")
 
-class SentinelOracleGovernance:
-    def enforce_governance(self, message):
+# class SentinelOracleGovernance:
+    # def enforce_governance(self, message):
         # Production governance enforcement logic
-        pass
+        # pass
 
-class ComplianceEngine:
-    def validate(self, message):
+# class ComplianceEngine:
+    # def validate(self, message):
         # Production compliance validation logic
-        pass
+        # pass
 
-class KoreLedger:
-    def log_transaction(self, message):
+# class KoreLedger:
+    # def log_transaction(self, message):
         # Production ledger logging logic
-        pass
+        # pass
 
-class LICKEngine:
-    def process(self, message):
+# class LICKEngine:
+    # def process(self, message):
         # Production LICK engine logic
-        pass
+        # pass
 
-class GabruicModule:
-    def enhance(self, message):
+# class GabruicModule:
+    # def enhance(self, message):
         # Production Gabruic enhancement logic
-        pass
+        # pass
 
-class InspectorGadgetUI:
-    def inspect(self, message):
+# class InspectorGadgetUI:
+    # def inspect(self, message):
         # Production Inspector Gadget UI logic
-        pass
+        # pass
 
-class MobileInterfaceHooks:
-    def route(self, message):
+# class MobileInterfaceHooks:
+    # def route(self, message):
         # Production mobile interface routing logic (APK/iOS)
-        pass
+        # pass
 
-class ARIMICSwaps:
-    def process_swap(self, message):
+# class ARIMICSwaps:
+    # def process_swap(self, message):
         # Production ARIMIC swap logic
-        pass
+        # pass
 
-class NetworkHealth:
-    def check_all(self):
+# class NetworkHealth:
+    # def check_all(self):
         # Production health check logic for networks, bridges, validators
-        return {"healthy": True, "details": "All systems operational"}
+        # return {"healthy": True, "details": "All systems operational"}
 
 # WebSocket Client for Testing
-class RealTimeHubTestClient:
-    def __init__(self, uri: str = "ws://localhost:8765"):
+# class RealTimeHubTestClient:
+    # def __init__(self, uri: str = "ws://localhost:8765"):
         # self.uri = uri
         # self.websocket = None
         # self.client_id = None
         
-    async def connect(self):
-        """Connect to the Real-Time Hub"""
+    # async def connect(self):
+        # """Connect to the Real-Time Hub"""
         
-        try:
+        # try:
             # self.websocket = await websockets.connect(self.uri)
-            print(f"🔗 Connected to Real-Time Hub at {self.uri}")
+            # print(f"🔗 Connected to Real-Time Hub at {self.uri}")
             
             # Listen for messages
-            asyncio.create_task(self.message_listener())
+            # asyncio.create_task(self.message_listener())
             
-        except Exception as e:
-            print(f"❌ Connection failed: {str(e)}")
+        # except Exception as e:
+            # print(f"❌ Connection failed: {str(e)}")
 
-    async def message_listener(self):
-        """Listen for incoming messages"""
+    # async def message_listener(self):
+        # """Listen for incoming messages"""
         
-        try:
-            async for message in self.websocket:
-                data = json.loads(message)
+        # try:
+            # async for message in self.websocket:
+                # data = json.loads(message)
                 
-                if data.get('action') == 'pong':
-                    continue  # Skip pong messages
+                # if data.get('action') == 'pong':
+                    # continue  # Skip pong messages
                 
-                print(f"📨 Received: {data['message_type']} - {data.get('data', {})}")
+                # print(f"📨 Received: {data['message_type']} - {data.get('data', {})}")
                 
                 # Store client ID from welcome message
-                if data.get('message_type') == 'client_connect':
+                # if data.get('message_type') == 'client_connect':
                     # self.client_id = data['data']['client_id']
-                    print(f"🆔 Client ID: {self.client_id}")
+                    # print(f"🆔 Client ID: {self.client_id}")
                 
-        except websockets.exceptions.ConnectionClosed:
-            print("🔌 Connection closed")
-        except Exception as e:
-            print(f"❌ Message listener error: {str(e)}")
+        # except websockets.exceptions.ConnectionClosed:
+            # print("🔌 Connection closed")
+        # except Exception as e:
+            # print(f"❌ Message listener error: {str(e)}")
 
-    async def subscribe(self, message_types: List[str]):
-        """Subscribe to specific message types"""
+    # async def subscribe(self, message_types: List[str]):
+        # """Subscribe to specific message types"""
         
-        if not self.websocket:
-            return
+        # if not self.websocket:
+            # return
         
-        subscription_request = {
-            "action": "subscribe",
-            "message_types": message_types
-        }
+        # subscription_request = {
+            # "action": "subscribe",
+            # "message_types": message_types
+        # }
         
-        await self.websocket.send(json.dumps(subscription_request))
-        print(f"📋 Subscribed to: {', '.join(message_types)}")
+        # await self.websocket.send(json.dumps(subscription_request))
+        # print(f"📋 Subscribed to: {', '.join(message_types)}")
 
-    async def publish(self, message_type: str, data: Dict[str, Any]):
-        """Publish a message to the hub"""
+    # async def publish(self, message_type: str, data: Dict[str, Any]):
+        # """Publish a message to the hub"""
         
-        if not self.websocket:
-            return
+        # if not self.websocket:
+            # return
         
-        publish_request = {
-            "action": "publish",
-            "message_type": message_type,
-            "data": data
-        }
+        # publish_request = {
+            # "action": "publish",
+            # "message_type": message_type,
+            # "data": data
+        # }
         
-        await self.websocket.send(json.dumps(publish_request))
-        print(f"📤 Published: {message_type}")
+        # await self.websocket.send(json.dumps(publish_request))
+        # print(f"📤 Published: {message_type}")
 
-    async def disconnect(self):
-        """Disconnect from the hub"""
+    # async def disconnect(self):
+        # """Disconnect from the hub"""
         
-        if self.websocket:
-            await self.websocket.close()
-            print("🔌 Disconnected from Real-Time Hub")
+        # if self.websocket:
+            # await self.websocket.close()
+            # print("🔌 Disconnected from Real-Time Hub")
 
-async def main():
-    """Demo the Real-Time Integration Hub"""
+# async def main():
+    # """Demo the Real-Time Integration Hub"""
     
-    print("🌐 KoreNet Real-Time Integration Hub with WebSocket Architecture")
-    print("======================================================================")
+    # print("🌐 KoreNet Real-Time Integration Hub with WebSocket Architecture")
+    # print("======================================================================")
     
     # Start the hub server
-    hub = KoreNetRealTimeHub()
+    # hub = KoreNetRealTimeHub()
     
     # Start server in background
-    server_task = asyncio.create_task(hub.start_server())
+    # server_task = asyncio.create_task(hub.start_server())
     
     # Wait for server to start
-    await asyncio.sleep(2)
+    # await asyncio.sleep(2)
     
     # Create test clients
-    client1 = RealTimeHubTestClient()
-    client2 = RealTimeHubTestClient()
+    # client1 = RealTimeHubTestClient()
+    # client2 = RealTimeHubTestClient()
     
-    try:
+    # try:
         # Connect clients
-        await client1.connect()
-        await client2.connect()
+        # await client1.connect()
+        # await client2.connect()
         
         # Wait for connections
-        await asyncio.sleep(1)
+        # await asyncio.sleep(1)
         
         # Subscribe to different message types
-        await client1.subscribe([
-            "trading_signal",
-            "price_update",
-            "risk_alert"
-        ])
+        # await client1.subscribe([
+            # "trading_signal",
+            # "price_update",
+            # "risk_alert"
+        # ])
         
-        await client2.subscribe([
-            "card_pairing_status",
-            "transaction_update",
-            "system_alert"
-        ])
+        # await client2.subscribe([
+            # "card_pairing_status",
+            # "transaction_update",
+            # "system_alert"
+        # ])
         
         # Let the demo run
-        print("🔄 Real-time hub running with demo data...")
-        print("📡 Broadcasting live trading signals, price updates, transaction status...")
+        # print("🔄 Real-time hub running with demo data...")
+        # print("📡 Broadcasting live trading signals, price updates, transaction status...")
         
         # Run for demo period
-        await asyncio.sleep(30)
+        # await asyncio.sleep(30)
         
         # Display statistics
-        stats = hub.get_hub_statistics()
-        print(f"\n📊 Hub Statistics:")
-        print(f"   Active connections: {stats['connections']['active']}")
-        print(f"   Messages sent: {stats['messages']['sent']}")
-        print(f"   Messages per second: {stats['performance']['messages_per_second']:.2f}")
-        print(f"   Uptime: {stats['uptime']['formatted']}")
+        # stats = hub.get_hub_statistics()
+        # print(f"\n📊 Hub Statistics:")
+        # print(f"   Active connections: {stats['connections']['active']}")
+        # print(f"   Messages sent: {stats['messages']['sent']}")
+        # print(f"   Messages per second: {stats['performance']['messages_per_second']:.2f}")
+        # print(f"   Uptime: {stats['uptime']['formatted']}")
         
-        print("\n✅ REAL-TIME INTEGRATION HUB DEMONSTRATION COMPLETE")
-        print("======================================================================")
-        print("📋 Features implemented:")
-        print("   ✅ WebSocket server with multi-client support")
-        print("   ✅ Real-time trading signal propagation")
-        print("   ✅ Live transaction and card pairing updates")
-        print("   ✅ Instant risk alert notifications")
-        print("   ✅ Client subscription management")
-        print("   ✅ Message persistence with Redis")
-        print("   ✅ Performance monitoring and statistics")
-        print("   ✅ Automatic reconnection handling")
-        print("======================================================================")
+        # print("\n✅ REAL-TIME INTEGRATION HUB DEMONSTRATION COMPLETE")
+        # print("======================================================================")
+        # print("📋 Features implemented:")
+        # print("   ✅ WebSocket server with multi-client support")
+        # print("   ✅ Real-time trading signal propagation")
+        # print("   ✅ Live transaction and card pairing updates")
+        # print("   ✅ Instant risk alert notifications")
+        # print("   ✅ Client subscription management")
+        # print("   ✅ Message persistence with Redis")
+        # print("   ✅ Performance monitoring and statistics")
+        # print("   ✅ Automatic reconnection handling")
+        # print("======================================================================")
         
-    finally:
+    # finally:
         # Cleanup
-        await client1.disconnect()
-        await client2.disconnect()
-        await hub.stop_server()
-        server_task.cancel()
+        # await client1.disconnect()
+        # await client2.disconnect()
+        # await hub.stop_server()
+        # server_task.cancel()
 
-if __name__ == "__main__":
-    import random  # Add this import for demo data
-    asyncio.run(main())
+# if __name__ == "__main__":
+    # import random  # Add this import for demo data
+    # asyncio.run(main())
