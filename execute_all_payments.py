@@ -407,7 +407,7 @@ class MasterPaymentExecutor:
 
 # - Central Bank Notification: Required for ultra high-value transfers
 
-- Travel Rule Compliance: FATF compliant for all cross-border transfers
+# - Travel Rule Compliance: FATF compliant for all cross-border transfers
 
 
 
