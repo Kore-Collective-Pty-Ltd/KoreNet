@@ -148,9 +148,9 @@ def generate_jwt_token():
 
     # print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA (LOCAL API)")
 
-    print("=" * 70)
+    # print("=" * 70)
 
-    print(f"Local API Endpoint: {LOCAL_API_URL}")
+    # print(f"Local API Endpoint: {LOCAL_API_URL}")
 
     print(f"Source Vault: KCSA ({KCSA_VAULT_ID})")
 
