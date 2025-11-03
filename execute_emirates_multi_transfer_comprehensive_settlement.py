@@ -292,10 +292,10 @@ logging.basicConfig(
 
 # Generated: {datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}
 # Document ID: {data['koreId']}
-Transfer ID: {data['transferId']}
+# Transfer ID: {data['transferId']}
 
 # ═══════════════════════════════════════════════════════════════════════════════
-SECTION 1: TRANSACTION CORE
+# SECTION 1: TRANSACTION CORE
 # ═══════════════════════════════════════════════════════════════════════════════
 
 Transaction Summary:
