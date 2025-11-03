@@ -379,7 +379,7 @@ class MasterPaymentExecutor:
 
 
 
-PAYMENT PROCESSING INFRASTRUCTURE:
+# PAYMENT PROCESSING INFRASTRUCTURE:
 
 - KoreNet API: https://api.korenet.cloud/api/v1
 
@@ -903,7 +903,7 @@ Successful Executions: {len(successful_payments)}
 
 
 
-PAYMENT PROCESSING INFRASTRUCTURE:
+# PAYMENT PROCESSING INFRASTRUCTURE:
 
 - KoreNet API: Configured via KORENET_API_URL (default https://api.korenet.cloud/api/v1)
 
