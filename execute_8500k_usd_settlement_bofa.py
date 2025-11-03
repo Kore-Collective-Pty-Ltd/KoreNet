@@ -329,7 +329,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
 #     result = execute_8500k_usd_settlement()
 
@@ -687,7 +687,7 @@ DEBTOR_INFO = {
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
 #     result = execute_8500k_usd_settlement()
 
