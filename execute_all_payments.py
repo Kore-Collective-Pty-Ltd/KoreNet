@@ -351,7 +351,7 @@ class MasterPaymentExecutor:
 
 
 
-FAILED PAYMENTS:
+# FAILED PAYMENTS:
 
 """
 
@@ -875,7 +875,7 @@ Successful Executions: {len(successful_payments)}
 
 
 
-FAILED PAYMENTS:
+# FAILED PAYMENTS:
 
 """
 
