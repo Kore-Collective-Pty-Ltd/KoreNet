@@ -90,7 +90,7 @@ def generate_jwt_token():
 
     
 
-    print("ðŸ‡ºðŸ‡¬ EXECUTING 500K USD RTGS TRANSFER TO UGANDA")
+    # print("ðŸ‡ºðŸ‡¬ EXECUTING 500K USD RTGS TRANSFER TO UGANDA")
 
     print("=" * 60)
 
@@ -567,7 +567,7 @@ def generate_jwt_token():
 
     
 
-    print("ðŸ‡ºðŸ‡¬ EXECUTING 500K USD RTGS TRANSFER TO UGANDA")
+    # print("ðŸ‡ºðŸ‡¬ EXECUTING 500K USD RTGS TRANSFER TO UGANDA")
 
     print("=" * 60)
 
