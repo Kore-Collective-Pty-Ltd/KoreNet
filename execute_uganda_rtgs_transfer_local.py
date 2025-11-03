@@ -296,7 +296,7 @@ def generate_jwt_token():
 
             
 
-        else:
+        # else:
 
             # print(f"❌ Transfer failed with status {response.status_code}")
 
