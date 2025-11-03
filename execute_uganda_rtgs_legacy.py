@@ -430,7 +430,7 @@ if __name__ == "__main__":
 
 
 
-def execute_uganda_rtgs_legacy():
+# def execute_uganda_rtgs_legacy():
     pass
 
     # """Execute 500K USD RTGS transfer using legacy crypto-transfer endpoint"""
