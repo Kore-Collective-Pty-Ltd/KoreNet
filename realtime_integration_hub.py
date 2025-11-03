@@ -625,7 +625,7 @@ class KoreNetRealTimeHub:
             }
         # }
 
-    async def stop_server(self):
+    # async def stop_server(self):
         """Stop the WebSocket server"""
         
         if self.server:
