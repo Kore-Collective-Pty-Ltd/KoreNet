@@ -226,7 +226,7 @@ class VaultToOvex1000USDTPurchase:
 
 
 
-    async def get_ovex_usdt_price(self) -> Dict[str, Any]:
+    # async def get_ovex_usdt_price(self) -> Dict[str, Any]:
 
         """Get current USDT price from OVEX"""
 
