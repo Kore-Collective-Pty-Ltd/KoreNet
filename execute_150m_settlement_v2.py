@@ -60,8 +60,8 @@ MOCK_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZm8uYXV0aG9yaXplZEB
 
 
 
-def generate_jwt_token():
-    pass
+# def generate_jwt_token():
+    # pass
 
     # """Generate a proper JWT token for KoreNet authentication"""
 
@@ -413,8 +413,8 @@ if __name__ == "__main__":
 
 
 
-def generate_jwt_token():
-    pass
+# def generate_jwt_token():
+    # pass
 
     # """Generate a proper JWT token for KoreNet authentication"""
 
