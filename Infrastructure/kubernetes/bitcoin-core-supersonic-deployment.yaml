@@ -72,6 +72,16 @@ spec:
         mode: supersonic
     spec:
       affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: agentpool
+                operator: In
+                values:
+                - addpool2
+                - newpoolv2
+                - bitcoincore
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
           - weight: 100
@@ -109,11 +119,11 @@ spec:
           protocol: TCP
         resources:
           requests:
+            memory: "8Gi"
+            cpu: "2000m"
+          limits:
             memory: "32Gi"
             cpu: "8000m"
-          limits:
-            memory: "128Gi"
-            cpu: "32000m"
         volumeMounts:
         - name: bitcoin-config
           mountPath: /config
@@ -160,7 +170,7 @@ spec:
   storageClassName: managed-premium
   resources:
     requests:
-      storage: 16Ti
+      storage: 2Ti
 ---
 apiVersion: v1
 kind: Service
