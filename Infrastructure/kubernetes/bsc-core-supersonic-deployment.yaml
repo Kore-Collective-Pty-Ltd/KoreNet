@@ -51,7 +51,7 @@ metadata:
     app: bsc-core-supersonic
     mode: supersonic
 spec:
-  replicas: 2
+  replicas: 1
   strategy:
     type: RollingUpdate
     rollingUpdate:
