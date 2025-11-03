@@ -218,11 +218,11 @@ class VaultToOvex1000USDTPurchase:
 
                 
 
-        except Exception as e:
+        # except Exception as e:
 
-            logger.error(f"Error checking vault balance: {e}")
+            # logger.error(f"Error checking vault balance: {e}")
 
-            return {'success': False, 'error': str(e)}
+            # return {'success': False, 'error': str(e)}
 
 
 

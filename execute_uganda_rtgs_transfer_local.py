@@ -186,13 +186,13 @@ def generate_jwt_token():
 
     
 
-    transfer_request = {
+    # transfer_request = {
 
-        "vaultId": KCSA_VAULT_ID,
+    # "vaultId": KCSA_VAULT_ID,
 
         # "bankAccountId": "206408200023",
 
-        "amount": 500000.00,
+    # "amount": 500000.00,
 
         # "currency": "USD",
 
@@ -202,27 +202,27 @@ def generate_jwt_token():
 
         # "beneficiaryName": "Moses Ediomu",
 
-        "signers": ["bryan-maiden", "general-benjii"]
+    # "signers": ["bryan-maiden", "general-benjii"]
 
     # }
 
     
 
-    print("\n2️⃣ Executing vault-to-bank RTGS transfer...")
+    # print("\n2️⃣ Executing vault-to-bank RTGS transfer...")
 
-    print(f"📋 Transfer Details:")
+    # print(f"📋 Transfer Details:")
 
-    print(f"   Vault ID: {transfer_request['vaultId']}")
+    # print(f"   Vault ID: {transfer_request['vaultId']}")
 
-    print(f"   Amount: ${transfer_request['amount']:,.2f} {transfer_request['currency']}")
+    # print(f"   Amount: ${transfer_request['amount']:,.2f} {transfer_request['currency']}")
 
-    print(f"   Bank Account: {transfer_request['bankAccountId']}")
+    # print(f"   Bank Account: {transfer_request['bankAccountId']}")
 
-    print(f"   SWIFT Code: {transfer_request['swiftCode']}")
+    # print(f"   SWIFT Code: {transfer_request['swiftCode']}")
 
-    print(f"   Beneficiary: {transfer_request['beneficiaryName']}")
+    # print(f"   Beneficiary: {transfer_request['beneficiaryName']}")
 
-    print(f"   Reference: {transfer_request['reference']}")
+    # print(f"   Reference: {transfer_request['reference']}")
 
     
 
