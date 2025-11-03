@@ -244,8 +244,8 @@ namespace KoreNet.API.Services
             var releaseCode = $"RC-{now:yyyyMMdd}-{Guid.NewGuid():N}";
             var settlementTxId = $"KESF-{now:yyyyMMdd}-{Guid.NewGuid():N}";
             var complianceCertNumber = $"CC-{now:yyyyMMdd}-{Guid.NewGuid():N}";
-            var pidPrimary = $"PID-{now:yyyyMMdd}-{Guid.NewGuid():N.Substring(0, 8).ToUpper()}";
-            var pidSecondary = $"PID-SEC-{Guid.NewGuid():N.Substring(0, 8).ToUpper()}";
+            var pidPrimary = $"PID-{now:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            var pidSecondary = $"PID-SEC-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
 
             var document = Document.Create(container =>
             {
