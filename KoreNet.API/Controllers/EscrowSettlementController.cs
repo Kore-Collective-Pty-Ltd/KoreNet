@@ -161,6 +161,82 @@ namespace KoreNet.API.Controllers
 
         /// <summary>
         /// </summary>
+        [HttpPost("settlement/sign-off")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(SignOffResult), 200)]
+        [ProducesResponseType(400)]
+        public async Task<IActionResult> ExecuteSignOff(
+            [FromBody] SignOffRequest request,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Executing sign-off for escrow: {EscrowId}, Signer: {SignerName}, Role: {SignerRole}",
+                    request.EscrowId, request.SignerName, request.SignerRole);
+
+                if (string.IsNullOrEmpty(request.EscrowId))
+                {
+                    return BadRequest(new { error = "EscrowId is required" });
+                }
+
+                if (string.IsNullOrEmpty(request.SignerName) || string.IsNullOrEmpty(request.SignerRole))
+                {
+                    return BadRequest(new { error = "Signer name and role are required" });
+                }
+
+                var result = await _escrowService.ExecuteSignOffAsync(request, ct);
+
+                if (!result.Success)
+                {
+                    return BadRequest(new { error = result.ErrorMessage, result });
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error executing sign-off");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// </summary>
+        [HttpGet("settlement/status")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(EscrowSettlementResult), 200)]
+        [ProducesResponseType(404)]
+        public async Task<IActionResult> GetSettlementStatus(
+            [FromQuery] string escrowId,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Getting settlement status for escrow: {EscrowId}", escrowId);
+
+                if (string.IsNullOrEmpty(escrowId))
+                {
+                    return BadRequest(new { error = "EscrowId is required" });
+                }
+
+                var result = await _escrowService.GetSettlementStatusAsync(escrowId, ct);
+
+                if (result == null)
+                {
+                    return NotFound(new { error = "Escrow settlement not found" });
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting settlement status");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// </summary>
         [HttpPost("settlement/rollback")]
         [ProducesResponseType(typeof(EscrowRollbackResult), 200)]
         [ProducesResponseType(400)]
