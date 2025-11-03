@@ -175,9 +175,18 @@ class CitibankT0Settlement:
     def generate_lick_signature(self, body: str, timestamp: int) -> Optional[str]:
         """Generate LICK HMAC-SHA256 signature"""
         try:
+            import base64
+            
+            try:
+                lick_key_bytes = base64.b64decode(self.lick_secret)
+                logger.info("✅ Using base64-decoded LICK key")
+            except Exception:
+                lick_key_bytes = self.lick_secret.encode("utf-8")
+                logger.info("✅ Using raw LICK key")
+            
             canonical_string = body + "\n" + str(timestamp)
             signature = hmac.new(
-                self.lick_secret.encode("utf-8"),
+                lick_key_bytes,
                 canonical_string.encode("utf-8"),
                 hashlib.sha256
             ).hexdigest()
@@ -241,17 +250,18 @@ class CitibankT0Settlement:
             "x-krpt-route": "vale->citibank",
             "idempotency_key": str(uuid.uuid4()),
             "audit_tags": "org=KORE,env=prod,team=payments",
-            "x-bypass-auth": "true",
-            "x-internal-call": "true",
         }
         
         try:
             endpoint = f"{self.api_base_url}/transfer/nostro-transfer"
             logger.info(f"📡 Executing transfer to: {endpoint}")
+            logger.info(f"📝 Signed body length: {len(body_json)} bytes")
+            logger.info(f"🔐 LICK timestamp: {lick_timestamp}")
+            logger.info(f"🔐 LICK signature: {lick_signature[:20]}...")
             
             response = requests.post(
                 endpoint,
-                json=transfer_payload,
+                data=body_json,
                 headers=headers,
                 timeout=120,
                 verify=False  # Production should use proper TLS verification
