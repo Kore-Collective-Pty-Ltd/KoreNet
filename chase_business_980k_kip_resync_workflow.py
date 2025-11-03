@@ -19,6 +19,7 @@ logger = logging.getLogger(__name__)
 
 class ChaseBusinessKIPResyncWorkflow:
     def __init__(self):
+        pass
         # self.workspace_root = Path(__file__).parent
         # self.chase_config = {
         #     "account_number": "610967021",

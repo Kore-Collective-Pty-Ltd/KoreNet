@@ -333,7 +333,7 @@ def test_api_connectivity():
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
     # result = execute_settlement()
 
@@ -687,7 +687,7 @@ if __name__ == "__main__":
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
     # result = execute_settlement()
 
