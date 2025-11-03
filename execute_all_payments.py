@@ -523,8 +523,8 @@ class MasterPaymentExecutor:
 
 
 
-def main():
-    pass
+# def main():
+    # pass
 
     # executor = MasterPaymentExecutor()
 
@@ -1047,8 +1047,8 @@ EXECUTION COMPLETION STATUS: {"✅ ALL PAYMENTS PROCESSED" if len(failed_payment
 
 
 
-def main():
-    pass
+# def main():
+    # pass
 
     # executor = MasterPaymentExecutor()
 
