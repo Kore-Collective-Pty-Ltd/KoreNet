@@ -171,8 +171,11 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                var sanitizedEscrowId = request.EscrowId?.Replace("\n", "").Replace("\r", "").Substring(0, Math.Min(request.EscrowId.Length, 100));
+                var sanitizedSignerName = request.SignerName?.Replace("\n", "").Replace("\r", "").Substring(0, Math.Min(request.SignerName?.Length ?? 0, 100));
+                var sanitizedSignerRole = request.SignerRole?.Replace("\n", "").Replace("\r", "").Substring(0, Math.Min(request.SignerRole?.Length ?? 0, 50));
                 _logger.LogInformation("Executing sign-off for escrow: {EscrowId}, Signer: {SignerName}, Role: {SignerRole}",
-                    request.EscrowId, request.SignerName, request.SignerRole);
+                    sanitizedEscrowId, sanitizedSignerName, sanitizedSignerRole);
 
                 if (string.IsNullOrEmpty(request.EscrowId))
                 {
@@ -212,7 +215,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Getting settlement status for escrow: {EscrowId}", escrowId);
+                var sanitizedEscrowId = escrowId?.Replace("\n", "").Replace("\r", "").Substring(0, Math.Min(escrowId?.Length ?? 0, 100));
+                _logger.LogInformation("Getting settlement status for escrow: {EscrowId}", sanitizedEscrowId);
 
                 if (string.IsNullOrEmpty(escrowId))
                 {
