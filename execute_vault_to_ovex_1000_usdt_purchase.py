@@ -292,7 +292,7 @@ class VaultToOvex1000USDTPurchase:
 
                 
 
-        except Exception as e:
+        # except Exception as e:
 
             logger.warning(f"Error getting OVEX USDT price, using $1.00: {e}")
 

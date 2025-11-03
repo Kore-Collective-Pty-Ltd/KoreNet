@@ -288,11 +288,11 @@ def generate_jwt_token():
 
             
 
-            generate_transfer_confirmation(result, transfer_request)
+            # generate_transfer_confirmation(result, transfer_request)
 
             
 
-            return True
+            # return True
 
             
 
