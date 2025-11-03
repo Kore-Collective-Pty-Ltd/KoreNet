@@ -76,8 +76,8 @@ JWT_SECRET_KEY = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-L
 
 
 
-def generate_proper_jwt_token():
-    pass
+# def generate_proper_jwt_token():
+    # pass
 
     # """Generate a proper JWT token using the correct secret key and SHA256 hashing"""
 
@@ -450,8 +450,8 @@ if __name__ == "__main__":
 
 
 
-def generate_proper_jwt_token():
-    pass
+# def generate_proper_jwt_token():
+    # pass
 
     # """Generate a proper JWT token using the correct secret key and SHA256 hashing"""
 
