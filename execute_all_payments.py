@@ -399,13 +399,13 @@ class MasterPaymentExecutor:
 
 # REGULATORY COMPLIANCE:
 
-- KYC/AML Verification: Completed for all beneficiaries
+# - KYC/AML Verification: Completed for all beneficiaries
 
-- Sanctions Screening: Passed for all transfers
+# - Sanctions Screening: Passed for all transfers
 
-- Enhanced Due Diligence: Applied to international transfers
+# - Enhanced Due Diligence: Applied to international transfers
 
-- Central Bank Notification: Required for ultra high-value transfers
+# - Central Bank Notification: Required for ultra high-value transfers
 
 - Travel Rule Compliance: FATF compliant for all cross-border transfers
 
