@@ -976,4 +976,4 @@ class RecentSwiftConfirmationProcessor:
 
     # main()
 
-    # }
+    }
