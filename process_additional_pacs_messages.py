@@ -346,7 +346,7 @@ class AdditionalPacsMessageProcessor:
 
     
 
-    def generate_kore_id(self, payment_data: Dict[str, Any]) -> str:
+    # def generate_kore_id(self, payment_data: Dict[str, Any]) -> str:
 
         """Generate KoreID for payment tracking"""
 
@@ -1151,7 +1151,7 @@ class AdditionalPacsMessageProcessor:
 
     
 
-    def generate_kore_id(self, payment_data: Dict[str, Any]) -> str:
+    # def generate_kore_id(self, payment_data: Dict[str, Any]) -> str:
 
         """Generate KoreID for payment tracking"""
 

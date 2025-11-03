@@ -31,7 +31,7 @@ JWT_AUDIENCE = "api.korenet.cloud"
 
 
 # def generate_production_jwt_token() -> str:
-    pass
+    # pass
     # """Generate production JWT token"""
 
     # key_bytes = hashlib.sha256(JWT_SECRET.encode('utf-8')).digest()

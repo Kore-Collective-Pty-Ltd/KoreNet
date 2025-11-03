@@ -139,7 +139,7 @@ def test_all_configuration_sources():
 
     
 
-    for config in config_sources:
+    # for config in config_sources:
 
         print(f"\n🔑 Testing: {config['name']}")
 
@@ -685,7 +685,7 @@ def test_all_configuration_sources():
 
     
 
-    for config in config_sources:
+    # for config in config_sources:
 
         print(f"\n🔑 Testing: {config['name']}")
 
