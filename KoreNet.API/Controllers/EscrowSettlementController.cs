@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
+using KoreNet.API.Utilities;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -171,11 +172,9 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var sanitizedEscrowId = request.EscrowId?.Replace("\n", "").Replace("\r", "").Substring(0, Math.Min(request.EscrowId.Length, 100));
-                var sanitizedSignerName = request.SignerName?.Replace("\n", "").Replace("\r", "").Substring(0, Math.Min(request.SignerName?.Length ?? 0, 100));
-                var sanitizedSignerRole = request.SignerRole?.Replace("\n", "").Replace("\r", "").Substring(0, Math.Min(request.SignerRole?.Length ?? 0, 50));
-                _logger.LogInformation("Executing sign-off for escrow: {EscrowId}, Signer: {SignerName}, Role: {SignerRole}",
-                    sanitizedEscrowId, sanitizedSignerName, sanitizedSignerRole);
+                _logger.LogInformation("Executing sign-off for escrow: {EscrowId}, Role: {SignerRole}",
+                    LogSanitizer.Safe(request.EscrowId, 100),
+                    LogSanitizer.Safe(request.SignerRole, 50));
 
                 if (string.IsNullOrEmpty(request.EscrowId))
                 {
@@ -198,8 +197,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error executing sign-off");
-                return StatusCode(500, new { error = ex.Message });
+                _logger.LogError(ex, "Error executing sign-off for escrow: {EscrowId}", LogSanitizer.Safe(request?.EscrowId, 100));
+                return StatusCode(500, new { error = "An error occurred while processing the sign-off request", code = "SIGNOFF_ERROR" });
             }
         }
 
@@ -215,8 +214,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var sanitizedEscrowId = escrowId?.Replace("\n", "").Replace("\r", "").Substring(0, Math.Min(escrowId?.Length ?? 0, 100));
-                _logger.LogInformation("Getting settlement status for escrow: {EscrowId}", sanitizedEscrowId);
+                _logger.LogInformation("Getting settlement status for escrow: {EscrowId}", LogSanitizer.Safe(escrowId, 100));
 
                 if (string.IsNullOrEmpty(escrowId))
                 {
@@ -234,8 +232,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error getting settlement status");
-                return StatusCode(500, new { error = ex.Message });
+                _logger.LogError(ex, "Error getting settlement status for escrow: {EscrowId}", LogSanitizer.Safe(escrowId, 100));
+                return StatusCode(500, new { error = "An error occurred while retrieving settlement status", code = "STATUS_ERROR" });
             }
         }
 
