@@ -379,7 +379,7 @@ if __name__ == "__main__":
 
     # KORENET_API_BASE = "http://localhost:8081/api"
 
-SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/transfer/vault-to-bank"
+# SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/transfer/vault-to-bank"
 
 
 
