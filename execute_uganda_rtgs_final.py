@@ -442,9 +442,9 @@ if os.getenv("ENVIRONMENT") == "development":
 
 # Execute 500K USD RTGS transfer to Uganda using existing KCSA vault
 
-Treating this as #NotOnMyF!@kingContinent (#NOMFC) vault transfer as requested by user
+# Treating this as #NotOnMyF!@kingContinent (#NOMFC) vault transfer as requested by user
 
-Beneficiary: Moses Ediomu
+# Beneficiary: Moses Ediomu
 
 Account: 206408200023
 
