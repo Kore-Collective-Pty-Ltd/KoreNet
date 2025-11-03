@@ -963,16 +963,16 @@ class RecentSwiftConfirmationProcessor:
 
 
 
-def main():
-    pass
+# def main():
+    # pass
 
-    processor = RecentSwiftConfirmationProcessor()
+    # processor = RecentSwiftConfirmationProcessor()
 
-    processor.process_recent_confirmations()
+    # processor.process_recent_confirmations()
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
-    main()
+    # main()
 
