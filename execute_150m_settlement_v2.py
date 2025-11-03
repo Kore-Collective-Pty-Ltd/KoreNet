@@ -375,7 +375,7 @@ if __name__ == "__main__":
 
 # KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
-if os.getenv("ENVIRONMENT") == "development":
+# if os.getenv("ENVIRONMENT") == "development":
 
     # KORENET_API_BASE = "http://localhost:8081/api"
 

@@ -455,8 +455,8 @@ def check_service_health(service_name, service_config):
 
 
 
-def check_docker_containers():
-    pass
+# def check_docker_containers():
+    # pass
 
     # """Check for running Docker containers"""
 
@@ -521,8 +521,8 @@ def check_docker_containers():
 
 
 
-def check_kubernetes_pods():
-    pass
+# def check_kubernetes_pods():
+    # pass
 
     # """Check for Kubernetes pods"""
 
@@ -1048,8 +1048,8 @@ def generate_comprehensive_status_report(local_services, production_services, do
 
 
 
-def check_docker_containers():
-    pass
+# def check_docker_containers():
+    # pass
 
     # """Check for running Docker containers"""
 
@@ -1114,8 +1114,8 @@ def check_docker_containers():
 
 
 
-def check_kubernetes_pods():
-    pass
+# def check_kubernetes_pods():
+    # pass
 
     # """Check for Kubernetes pods"""
 
