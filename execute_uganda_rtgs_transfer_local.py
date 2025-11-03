@@ -280,7 +280,7 @@ def generate_jwt_token():
 
                 # print("⚠️  This is NOT a real financial transaction")
 
-            else:
+            # else:
 
                 # print("\n✅ This appears to be a REAL financial transaction")
 
