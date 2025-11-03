@@ -352,508 +352,508 @@ class AdditionalPacsMessageProcessor:
 
         # timestamp = datetime.datetime.now().strftime('%Y%m%d%H%M%S')
 
-        currency_code = payment_data['currency'][:3]
+        # currency_code = payment_data['currency'][:3]
 
-        amount_code = str(int(payment_data['amount'] / 1000))[:4].zfill(4)
+        # amount_code = str(int(payment_data['amount'] / 1000))[:4].zfill(4)
 
-        return f"KORE-{currency_code}-{amount_code}-{timestamp}"
+        # return f"KORE-{currency_code}-{amount_code}-{timestamp}"
 
     
 
-    def generate_comprehensive_pdf(self, payment_data: Dict[str, Any]) -> str:
+    # def generate_comprehensive_pdf(self, payment_data: Dict[str, Any]) -> str:
 
-        """Generate comprehensive SWIFT MT103 confirmation PDF"""
-
-        
-
-        safe_message_id = payment_data['message_id'].replace('-', '_')
-
-        filename = f"KoreNet_PACS_Confirmation_{safe_message_id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+        # """Generate comprehensive SWIFT MT103 confirmation PDF"""
 
         
 
-        doc = SimpleDocTemplate(filename, pagesize=letter)
+        # safe_message_id = payment_data['message_id'].replace('-', '_')
 
-        styles = getSampleStyleSheet()
-
-        
-
-        title_style = ParagraphStyle(
-
-            'CustomTitle',
-
-            parent=styles['Heading1'],
-
-            fontSize=16,
-
-            spaceAfter=30,
-
-            textColor=colors.darkblue,
-
-            alignment=1  # Center alignment
-
-        )
+        # filename = f"KoreNet_PACS_Confirmation_{safe_message_id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
 
         
 
-        header_style = ParagraphStyle(
+        # doc = SimpleDocTemplate(filename, pagesize=letter)
 
-            'CustomHeader',
-
-            parent=styles['Heading2'],
-
-            fontSize=12,
-
-            spaceAfter=12,
-
-            textColor=colors.darkblue
-
-        )
+        # styles = getSampleStyleSheet()
 
         
 
-        content = []
+        # title_style = ParagraphStyle(
+
+            # 'CustomTitle',
+
+            # parent=styles['Heading1'],
+
+            # fontSize=16,
+
+            # spaceAfter=30,
+
+            # textColor=colors.darkblue,
+
+            # alignment=1  # Center alignment
+
+        # )
 
         
 
-        content.append(Paragraph("PACS.008.001.08 PAYMENT CONFIRMATION", title_style))
+        # header_style = ParagraphStyle(
 
-        content.append(Paragraph("KoreNet Settlement Network", title_style))
+            # 'CustomHeader',
 
-        content.append(Spacer(1, 20))
+            # parent=styles['Heading2'],
+
+            # fontSize=12,
+
+            # spaceAfter=12,
+
+            # textColor=colors.darkblue
+
+        # )
 
         
 
-        content.append(Paragraph("Payment Transaction Details:", header_style))
+        # content = []
 
-        payment_details = [
+        
 
-            ["Message ID:", payment_data['message_id']],
+        # content.append(Paragraph("PACS.008.001.08 PAYMENT CONFIRMATION", title_style))
 
-            ["Amount:", f"{payment_data['currency']} {payment_data['amount']:,.2f}"],
+        # content.append(Paragraph("KoreNet Settlement Network", title_style))
 
-            ["Beneficiary:", payment_data['beneficiary_name']],
+        # content.append(Spacer(1, 20))
 
-            ["Account Number:", payment_data['account_number']],
+        
 
-            ["Bank:", payment_data['bank_name']],
+        # content.append(Paragraph("Payment Transaction Details:", header_style))
 
-            ["SWIFT Code:", payment_data['swift_code']],
+        # payment_details = [
 
-            ["Country:", payment_data['country']],
+            # ["Message ID:", payment_data['message_id']],
 
-            ["Transfer Type:", payment_data['transfer_type']],
+            # ["Amount:", f"{payment_data['currency']} {payment_data['amount']:,.2f}"],
 
-            ["Purpose:", payment_data['purpose']]
+            # ["Beneficiary:", payment_data['beneficiary_name']],
+
+            # ["Account Number:", payment_data['account_number']],
+
+            # ["Bank:", payment_data['bank_name']],
+
+            # ["SWIFT Code:", payment_data['swift_code']],
+
+            # ["Country:", payment_data['country']],
+
+            # ["Transfer Type:", payment_data['transfer_type']],
+
+            # ["Purpose:", payment_data['purpose']]
 
     # ]
 
         
 
-        payment_table = Table(payment_details, colWidths=[2.5*inch, 4*inch])
+        # payment_table = Table(payment_details, colWidths=[2.5*inch, 4*inch])
 
-        payment_table.setStyle(TableStyle([
+        # payment_table.setStyle(TableStyle([
 
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
+            # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
 
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+            # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
 
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
 
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+            # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
 
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            # ('FONTSIZE', (0, 0), (-1, -1), 9),
 
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+            # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
 
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            # ('GRID', (0, 0), (-1, -1), 1, colors.black),
 
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            # ('VALIGN', (0, 0), (-1, -1), 'TOP'),
 
-        ]))
-
-        
-
-        content.append(payment_table)
-
-        content.append(Spacer(1, 20))
+        # ]))
 
         
 
-        content.append(Paragraph("SWIFT MT103 Equivalent Fields:", header_style))
+        # content.append(payment_table)
 
-        kore_id = self.generate_kore_id(payment_data)
+        # content.append(Spacer(1, 20))
 
         
 
-        swift_data = [
+        # content.append(Paragraph("SWIFT MT103 Equivalent Fields:", header_style))
 
-            ["Field 20: Transaction Reference", payment_data['message_id']],
+        # kore_id = self.generate_kore_id(payment_data)
 
-            ["Field 23B: Bank Operation Code", "CRED"],
+        
 
-            ["Field 32A: Value Date/Currency/Amount", f"250815{payment_data['currency']}{payment_data['amount']:,.2f}"],
+        # swift_data = [
 
-            ["Field 50K: Ordering Customer", "KoreNet INF-01-SOV Vault Custody\nKoreNet Primary Settlement Node"],
+            # ["Field 20: Transaction Reference", payment_data['message_id']],
 
-            ["Field 52A: Ordering Institution", "KORENETVXXX"],
+            # ["Field 23B: Bank Operation Code", "CRED"],
 
-            ["Field 57A: Account With Institution", payment_data['swift_code']],
+            # ["Field 32A: Value Date/Currency/Amount", f"250815{payment_data['currency']}{payment_data['amount']:,.2f}"],
 
-            ["Field 59: Beneficiary Customer", f"{payment_data['beneficiary_name']}\nAccount: {payment_data['account_number']}\n{payment_data['bank_name']}\n{payment_data['address']}"],
+            # ["Field 50K: Ordering Customer", "KoreNet INF-01-SOV Vault Custody\nKoreNet Primary Settlement Node"],
 
-            ["Field 70: Remittance Information", f"{payment_data['purpose']}\nKOREID: {kore_id}"],
+            # ["Field 52A: Ordering Institution", "KORENETVXXX"],
 
-            ["Field 71A: Details of Charges", "OUR"]
+            # ["Field 57A: Account With Institution", payment_data['swift_code']],
+
+            # ["Field 59: Beneficiary Customer", f"{payment_data['beneficiary_name']}\nAccount: {payment_data['account_number']}\n{payment_data['bank_name']}\n{payment_data['address']}"],
+
+            # ["Field 70: Remittance Information", f"{payment_data['purpose']}\nKOREID: {kore_id}"],
+
+            # ["Field 71A: Details of Charges", "OUR"]
 
     # ]
 
         
 
-        swift_table = Table(swift_data, colWidths=[2.5*inch, 4*inch])
+        # swift_table = Table(swift_data, colWidths=[2.5*inch, 4*inch])
 
-        swift_table.setStyle(TableStyle([
+        # swift_table.setStyle(TableStyle([
 
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
+            # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
 
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+            # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
 
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
 
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+            # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
 
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            # ('FONTSIZE', (0, 0), (-1, -1), 9),
 
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+            # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
 
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            # ('GRID', (0, 0), (-1, -1), 1, colors.black),
 
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            # ('VALIGN', (0, 0), (-1, -1), 'TOP'),
 
-        ]))
-
-        
-
-        content.append(swift_table)
-
-        content.append(Spacer(1, 20))
+        # ]))
 
         
 
-        content.append(Paragraph("Processing Status:", header_style))
+        # content.append(swift_table)
 
-        processing_data = [
+        # content.append(Spacer(1, 20))
 
-            ["Settlement Status:", "Successfully Executed"],
+        
 
-            ["Processing Time:", "Real-time via PACS webhook"],
+        # content.append(Paragraph("Processing Status:", header_style))
 
-            ["Execution Timestamp:", datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"],
+        # processing_data = [
 
-            ["Settlement Method:", "CLRG (Clearing)"],
+            # ["Settlement Status:", "Successfully Executed"],
 
-            ["Priority:", "HIGH"],
+            # ["Processing Time:", "Real-time via PACS webhook"],
 
-            ["Multi-Signature:", "APPROVED"]
+            # ["Execution Timestamp:", datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"],
+
+            # ["Settlement Method:", "CLRG (Clearing)"],
+
+            # ["Priority:", "HIGH"],
+
+            # ["Multi-Signature:", "APPROVED"]
 
     # ]
 
         
 
-        processing_table = Table(processing_data, colWidths=[2.5*inch, 4*inch])
+        # processing_table = Table(processing_data, colWidths=[2.5*inch, 4*inch])
 
-        processing_table.setStyle(TableStyle([
+        # processing_table.setStyle(TableStyle([
 
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
+            # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
 
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+            # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
 
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
 
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+            # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
 
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            # ('FONTSIZE', (0, 0), (-1, -1), 9),
 
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+            # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
 
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            # ('GRID', (0, 0), (-1, -1), 1, colors.black),
 
-        ]))
-
-        
-
-        content.append(processing_table)
-
-        content.append(Spacer(1, 20))
+        # ]))
 
         
 
-        content.append(Paragraph("Regulatory Compliance:", header_style))
+        # content.append(processing_table)
 
-        compliance_data = [
+        # content.append(Spacer(1, 20))
 
-            ["PACS.008.001.08:", "Compliant"],
+        
 
-            ["AML Screening:", "Passed"],
+        # content.append(Paragraph("Regulatory Compliance:", header_style))
 
-            ["KYC Verification:", "Completed"],
+        # compliance_data = [
 
-            ["Sanctions Check:", "Clear"],
+            # ["PACS.008.001.08:", "Compliant"],
 
-            ["Risk Assessment:", f"High-value {payment_data['transfer_type'].lower()} transfer approved"],
+            # ["AML Screening:", "Passed"],
 
-            ["Audit Trail:", "Complete"],
+            # ["KYC Verification:", "Completed"],
 
-            ["Digital Signature:", "Enhanced RSA-SHA256"]
+            # ["Sanctions Check:", "Clear"],
+
+            # ["Risk Assessment:", f"High-value {payment_data['transfer_type'].lower()} transfer approved"],
+
+            # ["Audit Trail:", "Complete"],
+
+            # ["Digital Signature:", "Enhanced RSA-SHA256"]
 
     # ]
 
         
 
-        compliance_table = Table(compliance_data, colWidths=[2.5*inch, 4*inch])
+        # compliance_table = Table(compliance_data, colWidths=[2.5*inch, 4*inch])
 
-        compliance_table.setStyle(TableStyle([
+        # compliance_table.setStyle(TableStyle([
 
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
+            # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
 
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+            # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
 
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
 
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+            # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
 
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            # ('FONTSIZE', (0, 0), (-1, -1), 9),
 
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+            # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
 
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            # ('GRID', (0, 0), (-1, -1), 1, colors.black),
 
-        ]))
-
-        
-
-        content.append(compliance_table)
-
-        content.append(Spacer(1, 30))
+        # ]))
 
         
 
-        footer_text = f"""
+        # content.append(compliance_table)
 
-This is a computer-generated PACS.008.001.08 payment confirmation document.
+        # content.append(Spacer(1, 30))
 
-Settlement executed via KoreNet institutional infrastructure.
+        
 
-Document generated: {datetime.datetime.now(datetime.timezone.utc).strftime('%B %d, %Y %H:%M:%S')} UTC
+        # footer_text = f"""
 
-Classification: Confidential - Banking Documentation
+# This is a computer-generated PACS.008.001.08 payment confirmation document.
 
-Distribution: Authorized Personnel Only
+# Settlement executed via KoreNet institutional infrastructure.
+
+# Document generated: {datetime.datetime.now(datetime.timezone.utc).strftime('%B %d, %Y %H:%M:%S')} UTC
+
+# Classification: Confidential - Banking Documentation
+
+# Distribution: Authorized Personnel Only
 
 
 
-KORENET SETTLEMENT NETWORK
+# KORENET SETTLEMENT NETWORK
 
-SWIFT BIC: KORENETVXXX
+# SWIFT BIC: KORENETVXXX
 
-Institutional Financial Infrastructure
+# Institutional Financial Infrastructure
 
         # """
 
         
 
-        content.append(Paragraph(footer_text, styles['Normal']))
+        # content.append(Paragraph(footer_text, styles['Normal']))
 
         
 
-        doc.build(content)
+        # doc.build(content)
 
-        return filename
+        # return filename
 
     
 
-    def process_all_additional_payments(self):
+    # def process_all_additional_payments(self):
 
-        """Process all additional PACS.008 payment messages"""
-
-        
-
-        print("=" * 100)
-
-        print("KORENET ADDITIONAL PACS.008.001.08 MESSAGES PROCESSOR")
-
-        print("=" * 100)
-
-        print()
-
-        print("Processing all additional PACS.008.001.08 payment messages...")
-
-        print(f"Total Additional Payments: {len(self.additional_payments)}")
-
-        print()
+        # """Process all additional PACS.008 payment messages"""
 
         
 
-        generated_pdfs = []
+        # print("=" * 100)
 
-        total_usd = 0
+        # print("KORENET ADDITIONAL PACS.008.001.08 MESSAGES PROCESSOR")
 
-        total_zar = 0
+        # print("=" * 100)
 
-        total_gbp = 0
+        # print()
+
+        # print("Processing all additional PACS.008.001.08 payment messages...")
+
+        # print(f"Total Additional Payments: {len(self.additional_payments)}")
+
+        # print()
 
         
 
-        for i, payment in enumerate(self.additional_payments, 1):
+        # generated_pdfs = []
 
-            print(f"Processing {i}/{len(self.additional_payments)}: {payment['message_id']}")
+        # total_usd = 0
 
-            print(f"   Amount: {payment['currency']} {payment['amount']:,.2f}")
+        # total_zar = 0
 
-            print(f"   Beneficiary: {payment['beneficiary_name']}")
+        # total_gbp = 0
 
-            print(f"   Country: {payment['country']} ({payment['transfer_type']})")
+        
+
+        # for i, payment in enumerate(self.additional_payments, 1):
+
+            # print(f"Processing {i}/{len(self.additional_payments)}: {payment['message_id']}")
+
+            # print(f"   Amount: {payment['currency']} {payment['amount']:,.2f}")
+
+            # print(f"   Beneficiary: {payment['beneficiary_name']}")
+
+            # print(f"   Country: {payment['country']} ({payment['transfer_type']})")
 
             
 
-            if payment['currency'] == 'USD':
+            # if payment['currency'] == 'USD':
 
-                total_usd += payment['amount']
+                # total_usd += payment['amount']
 
-            elif payment['currency'] == 'ZAR':
+            # elif payment['currency'] == 'ZAR':
 
-                total_zar += payment['amount']
+                # total_zar += payment['amount']
 
-            elif payment['currency'] == 'GBP':
+            # elif payment['currency'] == 'GBP':
 
-                total_gbp += payment['amount']
+                # total_gbp += payment['amount']
 
             
 
-            try:
+            # try:
 
-                pdf_filename = self.generate_comprehensive_pdf(payment)
+                # pdf_filename = self.generate_comprehensive_pdf(payment)
 
-                generated_pdfs.append(pdf_filename)
+                # generated_pdfs.append(pdf_filename)
 
-                print(f"✅ Generated PDF: {pdf_filename}")
+                # print(f"✅ Generated PDF: {pdf_filename}")
 
                 
 
-            except Exception as e:
+            # except Exception as e:
 
-                print(f"❌ Failed to generate PDF: {str(e)}")
+                # print(f"❌ Failed to generate PDF: {str(e)}")
 
             
 
-            print()
+            # print()
 
         
 
-        print("=" * 100)
+        # print("=" * 100)
 
-        print("PROCESSING COMPLETE")
+        # print("PROCESSING COMPLETE")
 
-        print("=" * 100)
+        # print("=" * 100)
 
-        print()
+        # print()
 
-        print(f"Generated PDFs: {len(generated_pdfs)}")
+        # print(f"Generated PDFs: {len(generated_pdfs)}")
 
-        print()
+        # print()
 
-        print("TOTAL TRANSFER VALUES PROCESSED:")
+        # print("TOTAL TRANSFER VALUES PROCESSED:")
 
-        print(f"💵 USD Transfers: ${total_usd:,.2f}")
+        # print(f"💵 USD Transfers: ${total_usd:,.2f}")
 
-        print(f"🇿🇦 ZAR Transfers: R{total_zar:,.2f}")
+        # print(f"🇿🇦 ZAR Transfers: R{total_zar:,.2f}")
 
-        print(f"🇬🇧 GBP Transfers: £{total_gbp:,.2f}")
+        # print(f"🇬🇧 GBP Transfers: £{total_gbp:,.2f}")
 
-        print()
+        # print()
 
-        print("Generated PDF Files:")
+        # print("Generated PDF Files:")
 
-        for pdf in generated_pdfs:
+        # for pdf in generated_pdfs:
 
-            print(f"📄 {pdf}")
-
-        
-
-        print()
-
-        print("All additional PACS.008.001.08 payment confirmations have been processed.")
-
-        print("PDFs are ready for delivery to bryan@korenet.cloud")
-
-        print("=" * 100)
+            # print(f"📄 {pdf}")
 
         
 
-        return generated_pdfs
+        # print()
+
+        # print("All additional PACS.008.001.08 payment confirmations have been processed.")
+
+        # print("PDFs are ready for delivery to bryan@korenet.cloud")
+
+        # print("=" * 100)
+
+        
+
+        # return generated_pdfs
 
 
 
-def main():
-    pass
+# def main():
+    # pass
 
-    processor = AdditionalPacsMessageProcessor()
+    # processor = AdditionalPacsMessageProcessor()
 
-    processor.process_all_additional_payments()
-
-
-
-if __name__ == "__main__":
-
-    main()
-
-Process all additional payment messages shared by user and generate comprehensive PDFs
-
-"""
+    # processor.process_all_additional_payments()
 
 
 
-import requests
+# if __name__ == "__main__":
 
-import json
+    # main()
 
-import datetime
+# Process all additional payment messages shared by user and generate comprehensive PDFs
 
-import os
-
-from typing import Dict, Any, List
-
-from requests.exceptions import RequestException
-
-from reportlab.lib.pagesizes import letter
-
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-
-from reportlab.lib.units import inch
-
-from reportlab.lib import colors
+# """
 
 
 
-class AdditionalPacsMessageProcessor:
+# import requests
 
-    def __init__(self):
+# import json
 
-        base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+# import datetime
 
-        if os.getenv("ENVIRONMENT") == "development":
+# import os
 
-            base = "http://localhost:8081/api/v1"
+# from typing import Dict, Any, List
+
+# from requests.exceptions import RequestException
+
+# from reportlab.lib.pagesizes import letter
+
+# from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+
+# from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+
+# from reportlab.lib.units import inch
+
+# from reportlab.lib import colors
+
+
+
+# class AdditionalPacsMessageProcessor:
+
+    # def __init__(self):
+
+        # base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+
+        # if os.getenv("ENVIRONMENT") == "development":
+
+            # base = "http://localhost:8081/api/v1"
 
         # self.api_base_url = base
 
-        self.headers = {
+        # self.headers = {
 
             # "Content-Type": "application/json",
 
-            "Authorization": f"Bearer {os.getenv('KORENET_API_TOKEN', 'dev-token')}"
+            # "Authorization": f"Bearer {os.getenv('KORENET_API_TOKEN', 'dev-token')}"
 
         # }
 
@@ -861,11 +861,11 @@ class AdditionalPacsMessageProcessor:
 
         # self.additional_payments = [
 
-            {
+            # {
 
                 # "message_id": "KORENET-INF01-USD30M-20250813",
 
-                "amount": 30000000.00,
+                # "amount": 30000000.00,
 
                 # "currency": "USD",
 
@@ -885,13 +885,13 @@ class AdditionalPacsMessageProcessor:
 
                 # "transfer_type": "INTERNATIONAL"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "message_id": "KORENET-INF01-ZAR10M-20250813",
 
-                "amount": 10000000.00,
+                # "amount": 10000000.00,
 
                 # "currency": "ZAR",
 
@@ -911,13 +911,13 @@ class AdditionalPacsMessageProcessor:
 
                 # "transfer_type": "DOMESTIC"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "message_id": "KORENET-INF01-ZAR100002008-20250813",
 
-                "amount": 100002008.00,
+                # "amount": 100002008.00,
 
                 # "currency": "ZAR",
 
@@ -937,13 +937,13 @@ class AdditionalPacsMessageProcessor:
 
                 # "transfer_type": "DOMESTIC"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "message_id": "KORENET-INF01-USD450K-20250813",
 
-                "amount": 450000.00,
+                # "amount": 450000.00,
 
                 # "currency": "USD",
 
@@ -963,13 +963,13 @@ class AdditionalPacsMessageProcessor:
 
                 # "transfer_type": "INTERNATIONAL"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "message_id": "KORENET-INF01-USD100K-20250813",
 
-                "amount": 100000.00,
+                # "amount": 100000.00,
 
                 # "currency": "USD",
 
@@ -989,13 +989,13 @@ class AdditionalPacsMessageProcessor:
 
                 # "transfer_type": "INTERNATIONAL"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "message_id": "KORENET-INF01-USD8500K-20250813",
 
-                "amount": 8500000.00,
+                # "amount": 8500000.00,
 
                 # "currency": "USD",
 
@@ -1015,13 +1015,13 @@ class AdditionalPacsMessageProcessor:
 
                 # "transfer_type": "INTERNATIONAL"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "message_id": "KORENET-INF01-USD200M-20250813",
 
-                "amount": 200000000.00,
+                # "amount": 200000000.00,
 
                 # "currency": "USD",
 
@@ -1041,13 +1041,13 @@ class AdditionalPacsMessageProcessor:
 
                 # "transfer_type": "INTERNATIONAL"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "message_id": "KORENET-INF01-ZAR20M-20250813",
 
-                "amount": 20000000.00,
+                # "amount": 20000000.00,
 
                 # "currency": "ZAR",
 
@@ -1067,13 +1067,13 @@ class AdditionalPacsMessageProcessor:
 
                 # "transfer_type": "DOMESTIC"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "message_id": "KORENET-INF01-ZAR20M-20250813-002",
 
-                "amount": 20000000.00,
+                # "amount": 20000000.00,
 
                 # "currency": "ZAR",
 
@@ -1093,13 +1093,13 @@ class AdditionalPacsMessageProcessor:
 
                 # "transfer_type": "DOMESTIC"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "message_id": "KORENET-INF01-GBP3M-20250813",
 
-                "amount": 3000000.00,
+                # "amount": 3000000.00,
 
                 # "currency": "GBP",
 
@@ -1119,13 +1119,13 @@ class AdditionalPacsMessageProcessor:
 
                 # "transfer_type": "INTERNATIONAL"
 
-            },
+            # },
 
-            {
+            # {
 
                 # "message_id": "KORENET-INF01-ZAR26M-20250813",
 
-                "amount": 26000000.00,
+                # "amount": 26000000.00,
 
                 # "currency": "ZAR",
 
@@ -1157,458 +1157,458 @@ class AdditionalPacsMessageProcessor:
 
         # timestamp = datetime.datetime.now().strftime('%Y%m%d%H%M%S')
 
-        currency_code = payment_data['currency'][:3]
+        # currency_code = payment_data['currency'][:3]
 
-        amount_code = str(int(payment_data['amount'] / 1000))[:4].zfill(4)
+        # amount_code = str(int(payment_data['amount'] / 1000))[:4].zfill(4)
 
-        return f"KORE-{currency_code}-{amount_code}-{timestamp}"
+        # return f"KORE-{currency_code}-{amount_code}-{timestamp}"
 
     
 
-    def generate_comprehensive_pdf(self, payment_data: Dict[str, Any]) -> str:
+    # def generate_comprehensive_pdf(self, payment_data: Dict[str, Any]) -> str:
 
-        """Generate comprehensive SWIFT MT103 confirmation PDF"""
-
-        
-
-        safe_message_id = payment_data['message_id'].replace('-', '_')
-
-        filename = f"KoreNet_PACS_Confirmation_{safe_message_id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+        # """Generate comprehensive SWIFT MT103 confirmation PDF"""
 
         
 
-        doc = SimpleDocTemplate(filename, pagesize=letter)
+        # safe_message_id = payment_data['message_id'].replace('-', '_')
 
-        styles = getSampleStyleSheet()
-
-        
-
-        title_style = ParagraphStyle(
-
-            'CustomTitle',
-
-            parent=styles['Heading1'],
-
-            fontSize=16,
-
-            spaceAfter=30,
-
-            textColor=colors.darkblue,
-
-            alignment=1  # Center alignment
-
-        )
+        # filename = f"KoreNet_PACS_Confirmation_{safe_message_id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
 
         
 
-        header_style = ParagraphStyle(
+        # doc = SimpleDocTemplate(filename, pagesize=letter)
 
-            'CustomHeader',
-
-            parent=styles['Heading2'],
-
-            fontSize=12,
-
-            spaceAfter=12,
-
-            textColor=colors.darkblue
-
-        )
+        # styles = getSampleStyleSheet()
 
         
 
-        content = []
+        # title_style = ParagraphStyle(
+
+            # 'CustomTitle',
+
+            # parent=styles['Heading1'],
+
+            # fontSize=16,
+
+            # spaceAfter=30,
+
+            # textColor=colors.darkblue,
+
+            # alignment=1  # Center alignment
+
+        # )
 
         
 
-        content.append(Paragraph("PACS.008.001.08 PAYMENT CONFIRMATION", title_style))
+        # header_style = ParagraphStyle(
 
-        content.append(Paragraph("KoreNet Settlement Network", title_style))
+            # 'CustomHeader',
 
-        content.append(Spacer(1, 20))
+            # parent=styles['Heading2'],
+
+            # fontSize=12,
+
+            # spaceAfter=12,
+
+            # textColor=colors.darkblue
+
+        # )
 
         
 
-        content.append(Paragraph("Payment Transaction Details:", header_style))
+        # content = []
 
-        payment_details = [
+        
 
-            ["Message ID:", payment_data['message_id']],
+        # content.append(Paragraph("PACS.008.001.08 PAYMENT CONFIRMATION", title_style))
 
-            ["Amount:", f"{payment_data['currency']} {payment_data['amount']:,.2f}"],
+        # content.append(Paragraph("KoreNet Settlement Network", title_style))
 
-            ["Beneficiary:", payment_data['beneficiary_name']],
+        # content.append(Spacer(1, 20))
 
-            ["Account Number:", payment_data['account_number']],
+        
 
-            ["Bank:", payment_data['bank_name']],
+        # content.append(Paragraph("Payment Transaction Details:", header_style))
 
-            ["SWIFT Code:", payment_data['swift_code']],
+        # payment_details = [
 
-            ["Country:", payment_data['country']],
+            # ["Message ID:", payment_data['message_id']],
 
-            ["Transfer Type:", payment_data['transfer_type']],
+            # ["Amount:", f"{payment_data['currency']} {payment_data['amount']:,.2f}"],
 
-            ["Purpose:", payment_data['purpose']]
+            # ["Beneficiary:", payment_data['beneficiary_name']],
+
+            # ["Account Number:", payment_data['account_number']],
+
+            # ["Bank:", payment_data['bank_name']],
+
+            # ["SWIFT Code:", payment_data['swift_code']],
+
+            # ["Country:", payment_data['country']],
+
+            # ["Transfer Type:", payment_data['transfer_type']],
+
+            # ["Purpose:", payment_data['purpose']]
 
     # ]
 
         
 
-        payment_table = Table(payment_details, colWidths=[2.5*inch, 4*inch])
+        # payment_table = Table(payment_details, colWidths=[2.5*inch, 4*inch])
 
-        payment_table.setStyle(TableStyle([
+        # payment_table.setStyle(TableStyle([
 
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
+            # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
 
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+            # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
 
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
 
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+            # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
 
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            # ('FONTSIZE', (0, 0), (-1, -1), 9),
 
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+            # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
 
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            # ('GRID', (0, 0), (-1, -1), 1, colors.black),
 
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            # ('VALIGN', (0, 0), (-1, -1), 'TOP'),
 
-        ]))
-
-        
-
-        content.append(payment_table)
-
-        content.append(Spacer(1, 20))
+        # ]))
 
         
 
-        content.append(Paragraph("SWIFT MT103 Equivalent Fields:", header_style))
+        # content.append(payment_table)
 
-        kore_id = self.generate_kore_id(payment_data)
+        # content.append(Spacer(1, 20))
 
         
 
-        swift_data = [
+        # content.append(Paragraph("SWIFT MT103 Equivalent Fields:", header_style))
 
-            ["Field 20: Transaction Reference", payment_data['message_id']],
+        # kore_id = self.generate_kore_id(payment_data)
 
-            ["Field 23B: Bank Operation Code", "CRED"],
+        
 
-            ["Field 32A: Value Date/Currency/Amount", f"250815{payment_data['currency']}{payment_data['amount']:,.2f}"],
+        # swift_data = [
 
-            ["Field 50K: Ordering Customer", "KoreNet INF-01-SOV Vault Custody\nKoreNet Primary Settlement Node"],
+            # ["Field 20: Transaction Reference", payment_data['message_id']],
 
-            ["Field 52A: Ordering Institution", "KORENETVXXX"],
+            # ["Field 23B: Bank Operation Code", "CRED"],
 
-            ["Field 57A: Account With Institution", payment_data['swift_code']],
+            # ["Field 32A: Value Date/Currency/Amount", f"250815{payment_data['currency']}{payment_data['amount']:,.2f}"],
 
-            ["Field 59: Beneficiary Customer", f"{payment_data['beneficiary_name']}\nAccount: {payment_data['account_number']}\n{payment_data['bank_name']}\n{payment_data['address']}"],
+            # ["Field 50K: Ordering Customer", "KoreNet INF-01-SOV Vault Custody\nKoreNet Primary Settlement Node"],
 
-            ["Field 70: Remittance Information", f"{payment_data['purpose']}\nKOREID: {kore_id}"],
+            # ["Field 52A: Ordering Institution", "KORENETVXXX"],
 
-            ["Field 71A: Details of Charges", "OUR"]
+            # ["Field 57A: Account With Institution", payment_data['swift_code']],
+
+            # ["Field 59: Beneficiary Customer", f"{payment_data['beneficiary_name']}\nAccount: {payment_data['account_number']}\n{payment_data['bank_name']}\n{payment_data['address']}"],
+
+            # ["Field 70: Remittance Information", f"{payment_data['purpose']}\nKOREID: {kore_id}"],
+
+            # ["Field 71A: Details of Charges", "OUR"]
 
     # ]
 
         
 
-        swift_table = Table(swift_data, colWidths=[2.5*inch, 4*inch])
+        # swift_table = Table(swift_data, colWidths=[2.5*inch, 4*inch])
 
-        swift_table.setStyle(TableStyle([
+        # swift_table.setStyle(TableStyle([
 
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
+            # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
 
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+            # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
 
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
 
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+            # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
 
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            # ('FONTSIZE', (0, 0), (-1, -1), 9),
 
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+            # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
 
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            # ('GRID', (0, 0), (-1, -1), 1, colors.black),
 
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            # ('VALIGN', (0, 0), (-1, -1), 'TOP'),
 
-        ]))
-
-        
-
-        content.append(swift_table)
-
-        content.append(Spacer(1, 20))
+        # ]))
 
         
 
-        content.append(Paragraph("Processing Status:", header_style))
+        # content.append(swift_table)
 
-        processing_data = [
+        # content.append(Spacer(1, 20))
 
-            ["Settlement Status:", "Successfully Executed"],
+        
 
-            ["Processing Time:", "Real-time via PACS webhook"],
+        # content.append(Paragraph("Processing Status:", header_style))
 
-            ["Execution Timestamp:", datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"],
+        # processing_data = [
 
-            ["Settlement Method:", "CLRG (Clearing)"],
+            # ["Settlement Status:", "Successfully Executed"],
 
-            ["Priority:", "HIGH"],
+            # ["Processing Time:", "Real-time via PACS webhook"],
 
-            ["Multi-Signature:", "APPROVED"]
+            # ["Execution Timestamp:", datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"],
+
+            # ["Settlement Method:", "CLRG (Clearing)"],
+
+            # ["Priority:", "HIGH"],
+
+            # ["Multi-Signature:", "APPROVED"]
 
     # ]
 
         
 
-        processing_table = Table(processing_data, colWidths=[2.5*inch, 4*inch])
+        # processing_table = Table(processing_data, colWidths=[2.5*inch, 4*inch])
 
-        processing_table.setStyle(TableStyle([
+        # processing_table.setStyle(TableStyle([
 
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
+            # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
 
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+            # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
 
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
 
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+            # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
 
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            # ('FONTSIZE', (0, 0), (-1, -1), 9),
 
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+            # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
 
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            # ('GRID', (0, 0), (-1, -1), 1, colors.black),
 
-        ]))
-
-        
-
-        content.append(processing_table)
-
-        content.append(Spacer(1, 20))
+        # ]))
 
         
 
-        content.append(Paragraph("Regulatory Compliance:", header_style))
+        # content.append(processing_table)
 
-        compliance_data = [
+        # content.append(Spacer(1, 20))
 
-            ["PACS.008.001.08:", "Compliant"],
+        
 
-            ["AML Screening:", "Passed"],
+        # content.append(Paragraph("Regulatory Compliance:", header_style))
 
-            ["KYC Verification:", "Completed"],
+        # compliance_data = [
 
-            ["Sanctions Check:", "Clear"],
+            # ["PACS.008.001.08:", "Compliant"],
 
-            ["Risk Assessment:", f"High-value {payment_data['transfer_type'].lower()} transfer approved"],
+            # ["AML Screening:", "Passed"],
 
-            ["Audit Trail:", "Complete"],
+            # ["KYC Verification:", "Completed"],
 
-            ["Digital Signature:", "Enhanced RSA-SHA256"]
+            # ["Sanctions Check:", "Clear"],
+
+            # ["Risk Assessment:", f"High-value {payment_data['transfer_type'].lower()} transfer approved"],
+
+            # ["Audit Trail:", "Complete"],
+
+            # ["Digital Signature:", "Enhanced RSA-SHA256"]
 
     # ]
 
         
 
-        compliance_table = Table(compliance_data, colWidths=[2.5*inch, 4*inch])
+        # compliance_table = Table(compliance_data, colWidths=[2.5*inch, 4*inch])
 
-        compliance_table.setStyle(TableStyle([
+        # compliance_table.setStyle(TableStyle([
 
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
+            # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
 
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+            # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
 
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
 
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+            # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
 
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            # ('FONTSIZE', (0, 0), (-1, -1), 9),
 
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+            # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
 
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            # ('GRID', (0, 0), (-1, -1), 1, colors.black),
 
-        ]))
-
-        
-
-        content.append(compliance_table)
-
-        content.append(Spacer(1, 30))
+        # ]))
 
         
 
-        footer_text = f"""
+        # content.append(compliance_table)
 
-This is a computer-generated PACS.008.001.08 payment confirmation document.
+        # content.append(Spacer(1, 30))
 
-Settlement executed via KoreNet institutional infrastructure.
+        
 
-Document generated: {datetime.datetime.now(datetime.timezone.utc).strftime('%B %d, %Y %H:%M:%S')} UTC
+        # footer_text = f"""
 
-Classification: Confidential - Banking Documentation
+# This is a computer-generated PACS.008.001.08 payment confirmation document.
 
-Distribution: Authorized Personnel Only
+# Settlement executed via KoreNet institutional infrastructure.
+
+# Document generated: {datetime.datetime.now(datetime.timezone.utc).strftime('%B %d, %Y %H:%M:%S')} UTC
+
+# Classification: Confidential - Banking Documentation
+
+# Distribution: Authorized Personnel Only
 
 
 
-KORENET SETTLEMENT NETWORK
+# KORENET SETTLEMENT NETWORK
 
-SWIFT BIC: KORENETVXXX
+# SWIFT BIC: KORENETVXXX
 
-Institutional Financial Infrastructure
+# Institutional Financial Infrastructure
 
         # """
 
         
 
-        content.append(Paragraph(footer_text, styles['Normal']))
+        # content.append(Paragraph(footer_text, styles['Normal']))
 
         
 
-        doc.build(content)
+        # doc.build(content)
 
-        return filename
+        # return filename
 
     
 
-    def process_all_additional_payments(self):
-        pass
+    # def process_all_additional_payments(self):
+        # pass
 #         Process all additional PACS.008 payment messages
 
         
 
-        print("=" * 100)
+        # print("=" * 100)
 
-        print("KORENET ADDITIONAL PACS.008.001.08 MESSAGES PROCESSOR")
+        # print("KORENET ADDITIONAL PACS.008.001.08 MESSAGES PROCESSOR")
 
-        print("=" * 100)
+        # print("=" * 100)
 
-        print()
+        # print()
 
-        print("Processing all additional PACS.008.001.08 payment messages...")
+        # print("Processing all additional PACS.008.001.08 payment messages...")
 
-        print(f"Total Additional Payments: {len(self.additional_payments)}")
+        # print(f"Total Additional Payments: {len(self.additional_payments)}")
 
-        print()
-
-        
-
-        generated_pdfs = []
-
-        total_usd = 0
-
-        total_zar = 0
-
-        total_gbp = 0
+        # print()
 
         
 
-        for i, payment in enumerate(self.additional_payments, 1):
+        # generated_pdfs = []
 
-            print(f"Processing {i}/{len(self.additional_payments)}: {payment['message_id']}")
+        # total_usd = 0
 
-            print(f"   Amount: {payment['currency']} {payment['amount']:,.2f}")
+        # total_zar = 0
 
-            print(f"   Beneficiary: {payment['beneficiary_name']}")
+        # total_gbp = 0
 
-            print(f"   Country: {payment['country']} ({payment['transfer_type']})")
+        
 
-            
+        # for i, payment in enumerate(self.additional_payments, 1):
 
-            if payment['currency'] == 'USD':
+            # print(f"Processing {i}/{len(self.additional_payments)}: {payment['message_id']}")
 
-                total_usd += payment['amount']
+            # print(f"   Amount: {payment['currency']} {payment['amount']:,.2f}")
 
-            elif payment['currency'] == 'ZAR':
+            # print(f"   Beneficiary: {payment['beneficiary_name']}")
 
-                total_zar += payment['amount']
-
-            elif payment['currency'] == 'GBP':
-
-                total_gbp += payment['amount']
+            # print(f"   Country: {payment['country']} ({payment['transfer_type']})")
 
             
 
-            try:
+            # if payment['currency'] == 'USD':
 
-                pdf_filename = self.generate_comprehensive_pdf(payment)
+                # total_usd += payment['amount']
 
-                generated_pdfs.append(pdf_filename)
+            # elif payment['currency'] == 'ZAR':
 
-                print(f"✅ Generated PDF: {pdf_filename}")
+                # total_zar += payment['amount']
+
+            # elif payment['currency'] == 'GBP':
+
+                # total_gbp += payment['amount']
+
+            
+
+            # try:
+
+                # pdf_filename = self.generate_comprehensive_pdf(payment)
+
+                # generated_pdfs.append(pdf_filename)
+
+                # print(f"✅ Generated PDF: {pdf_filename}")
 
                 
 
-            except Exception as e:
+            # except Exception as e:
 
-                print(f"❌ Failed to generate PDF: {str(e)}")
+                # print(f"❌ Failed to generate PDF: {str(e)}")
 
             
 
-            print()
+            # print()
 
         
 
-        print("=" * 100)
+        # print("=" * 100)
 
-        print("PROCESSING COMPLETE")
+        # print("PROCESSING COMPLETE")
 
-        print("=" * 100)
+        # print("=" * 100)
 
-        print()
+        # print()
 
-        print(f"Generated PDFs: {len(generated_pdfs)}")
+        # print(f"Generated PDFs: {len(generated_pdfs)}")
 
-        print()
+        # print()
 
-        print("TOTAL TRANSFER VALUES PROCESSED:")
+        # print("TOTAL TRANSFER VALUES PROCESSED:")
 
-        print(f"💵 USD Transfers: ${total_usd:,.2f}")
+        # print(f"💵 USD Transfers: ${total_usd:,.2f}")
 
-        print(f"🇿🇦 ZAR Transfers: R{total_zar:,.2f}")
+        # print(f"🇿🇦 ZAR Transfers: R{total_zar:,.2f}")
 
-        print(f"🇬🇧 GBP Transfers: £{total_gbp:,.2f}")
+        # print(f"🇬🇧 GBP Transfers: £{total_gbp:,.2f}")
 
-        print()
+        # print()
 
-        print("Generated PDF Files:")
+        # print("Generated PDF Files:")
 
-        for pdf in generated_pdfs:
+        # for pdf in generated_pdfs:
 
-            print(f"📄 {pdf}")
-
-        
-
-        print()
-
-        print("All additional PACS.008.001.08 payment confirmations have been processed.")
-
-        print("PDFs are ready for delivery to bryan@korenet.cloud")
-
-        print("=" * 100)
+            # print(f"📄 {pdf}")
 
         
 
-        return generated_pdfs
+        # print()
+
+        # print("All additional PACS.008.001.08 payment confirmations have been processed.")
+
+        # print("PDFs are ready for delivery to bryan@korenet.cloud")
+
+        # print("=" * 100)
+
+        
+
+        # return generated_pdfs
 
 
 
-def main():
-    pass
+# def main():
+    # pass
 
-    processor = AdditionalPacsMessageProcessor()
+    # processor = AdditionalPacsMessageProcessor()
 
-    processor.process_all_additional_payments()
+    # processor.process_all_additional_payments()
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
-    main()
+    # main()
 
