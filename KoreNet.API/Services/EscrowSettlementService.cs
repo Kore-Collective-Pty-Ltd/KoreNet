@@ -199,7 +199,7 @@ namespace KoreNet.API.Services
                     Amount = request.Amount,
                     Currency = request.Currency,
                     Beneficiary = request.Beneficiary,
-                    ValueDate = request.ValueDate.ToString("yyyyMMdd"),
+                    ValueDate = request.ValueDate.ToString("yyyy-MM-dd"),
                     Uetr = uetr,
                     KoreId = koreId,
                     Purpose = request.Purpose,
