@@ -242,8 +242,8 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-def try_pacs_webhook(settlement_request):
-    pass
+# def try_pacs_webhook(settlement_request):
+    # pass
 
     # """Try settlement via PACS webhook endpoint"""
 
@@ -575,8 +575,8 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-def try_pacs_webhook(settlement_request):
-    pass
+# def try_pacs_webhook(settlement_request):
+    # pass
 
     # """Try settlement via PACS webhook endpoint"""
 
