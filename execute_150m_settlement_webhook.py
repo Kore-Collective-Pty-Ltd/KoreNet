@@ -74,8 +74,8 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-def test_api_connectivity():
-    pass
+# def test_api_connectivity():
+    # pass
 
     # """Test API connectivity"""
 
@@ -407,8 +407,8 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-def test_api_connectivity():
-    pass
+# def test_api_connectivity():
+    # pass
 
     # """Test API connectivity"""
 
