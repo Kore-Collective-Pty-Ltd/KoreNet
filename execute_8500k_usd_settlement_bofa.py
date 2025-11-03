@@ -99,7 +99,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-REQUIRED_SIGNERS = [
+# REQUIRED_SIGNERS = [
 
 #     "General Benjii",
 
@@ -107,7 +107,7 @@ REQUIRED_SIGNERS = [
 
 #     "settlement.executor@korenet.vip"
 
-]
+# ]
 
 
 
@@ -457,7 +457,7 @@ DEBTOR_INFO = {
 
 
 
-REQUIRED_SIGNERS = [
+# REQUIRED_SIGNERS = [
 
 #     "General Benjii",
 
@@ -465,7 +465,7 @@ REQUIRED_SIGNERS = [
 
 #     "settlement.executor@korenet.vip"
 
-]
+# ]
 
 
 
