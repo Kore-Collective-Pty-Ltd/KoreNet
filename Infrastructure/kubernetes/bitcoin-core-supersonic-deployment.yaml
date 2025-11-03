@@ -96,7 +96,7 @@ spec:
               topologyKey: kubernetes.io/hostname
       containers:
       - name: bitcoin-core
-        image: ruimarinho/bitcoin-core:25.0
+        image: ruimarinho/bitcoin-core:24.0.1
         command: ["bitcoind"]
         args:
         - "-conf=/config/bitcoin.conf"
