@@ -424,8 +424,8 @@ API_ENDPOINTS = [
 
 
 
-def check_api_health(api_url):
-    pass
+# def check_api_health(api_url):
+    # pass
 
     # """Check if the KoreNet API is available at the given URL"""
 
@@ -985,8 +985,8 @@ def bridge_address_to_liquidity_bridge():
 
 
 
-def check_api_health(api_url):
-    pass
+# def check_api_health(api_url):
+    # pass
 
     # """Check if the KoreNet API is available at the given URL"""
 
