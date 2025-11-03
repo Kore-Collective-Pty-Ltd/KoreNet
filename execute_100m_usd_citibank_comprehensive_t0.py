@@ -220,7 +220,7 @@ class CitibankT0Settlement:
             "priority": "IMMEDIATE",
             "settlementMode": "T0_REAL_TIME",
             "reference": self.trn,
-            "authorizedSigners": ["bryan-maiden", "general-benjii"],
+            "authorizedSigners": [],
             "generateSwiftMT103": True,
             "enableAuditTrail": True,
             "complianceLevel": "ENHANCED",
