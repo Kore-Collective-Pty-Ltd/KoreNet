@@ -134,9 +134,9 @@ class MarieVictorPienaarKempProcessor:
 
     # def generate_kore_id(self, payment_ref: str) -> str:
 
-        """Generate unique KoreID for transaction tracking"""
+        # """Generate unique KoreID for transaction tracking"""
 
-        timestamp = datetime.datetime.now().strftime('%Y%m%d%H%M%S')
+        # timestamp = datetime.datetime.now().strftime('%Y%m%d%H%M%S')
 
         return f"KORE-TXN-{payment_ref}-{timestamp}"
 
@@ -903,9 +903,9 @@ class MarieVictorPienaarKempProcessor:
 
     # def generate_kore_id(self, payment_ref: str) -> str:
 
-        """Generate unique KoreID for transaction tracking"""
+        # """Generate unique KoreID for transaction tracking"""
 
-        timestamp = datetime.datetime.now().strftime('%Y%m%d%H%M%S')
+        # timestamp = datetime.datetime.now().strftime('%Y%m%d%H%M%S')
 
         return f"KORE-TXN-{payment_ref}-{timestamp}"
 
