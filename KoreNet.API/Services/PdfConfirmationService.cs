@@ -479,12 +479,12 @@ namespace KoreNet.API.Services
                 await fs.FlushAsync(ct);
             }
 
-            if (_blob.IsConfigured)
-            {
-                await using var read = File.OpenRead(filePath);
-                var url = await _blob.UploadAsync(_blob.GetContainer(), Path.GetFileName(filePath), read, "application/pdf", ct);
-                return string.IsNullOrWhiteSpace(url) ? filePath : url;
-            }
+            // if (_blob.IsConfigured)
+            // {
+            //     await using var read = File.OpenRead(filePath);
+            //     var url = await _blob.UploadAsync(_blob.GetContainer(), Path.GetFileName(filePath), read, "application/pdf", ct);
+            //     return string.IsNullOrWhiteSpace(url) ? filePath : url;
+            // }
 
             return filePath;
         }
