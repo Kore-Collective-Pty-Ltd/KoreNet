@@ -540,6 +540,5 @@ class ChaseBusinessKIPResyncWorkflow:
         # return False
 
 # if __name__ == "__main__":
-    # success = main()
-    # if not success:
-        # exit(1)
+#     success = main()
+#     if not success:
