@@ -56,7 +56,7 @@ metadata:
     app: bitcoin-core-supersonic
     mode: supersonic
 spec:
-  replicas: 4
+  replicas: 2
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -96,7 +96,7 @@ spec:
               topologyKey: kubernetes.io/hostname
       containers:
       - name: bitcoin-core
-        image: ruimarinho/bitcoin-core:24.0.1
+        image: ruimarinho/bitcoin-core:24
         command: ["bitcoind"]
         args:
         - "-conf=/config/bitcoin.conf"
