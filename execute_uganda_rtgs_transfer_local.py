@@ -178,11 +178,11 @@ def generate_jwt_token():
 
     # balance_response = check_vault_balance()
 
-    if not balance_response:
+    # if not balance_response:
 
     # print("❌ Failed to check vault balance")
 
-        return False
+    # return False
 
     
 

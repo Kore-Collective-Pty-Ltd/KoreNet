@@ -653,7 +653,7 @@ API_ENDPOINTS = [
 
 
 # def bridge_address_to_liquidity_bridge():
-    pass
+    # pass
 
     # """Bridge the destination address to liquidity bridge for sync"""
 
