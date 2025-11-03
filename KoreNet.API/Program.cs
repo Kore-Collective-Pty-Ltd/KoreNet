@@ -304,8 +304,6 @@ builder.Services.AddSwaggerGen(c =>
             return new[] { "User Onboarding" };
         if (api.ActionDescriptor.RouteValues["controller"] == "Identity")
             return new[] { "Identity Management" };
-        if (api.ActionDescriptor.RouteValues["controller"] == "Morrison")
-            return new[] { "Morrison Card Issuance" };
         if (api.ActionDescriptor.RouteValues["controller"] == "KoreNow")
             return new[] { "KoreNow Global Patch 7777" };
         if (api.ActionDescriptor.RouteValues["controller"] == "KoreTradexQFS")
@@ -364,7 +362,6 @@ builder.Services.AddScoped<IDisasterResilienceOrchestrationService, DisasterResi
 
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
-builder.Services.AddScoped<IMorrisonHandler, MorrisonHandler>();
 builder.Services.AddScoped<ITransferHandler, TransferHandler>();
 builder.Services.AddScoped<ICallableBondCertificateService, CallableBondCertificateService>();
 builder.Services.AddScoped<IPromissoryBondCertificateService, PromissoryBondCertificateService>();

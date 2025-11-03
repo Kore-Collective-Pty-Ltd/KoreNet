@@ -18,8 +18,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KorePulse.Module", "KorePul
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Stablecoin.Module", "Stablecoin.Module\Stablecoin.Module.csproj", "{6EC0E0DA-9350-48F0-9985-371A81A03F41}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Morrison.Module", "Morrison.Module\Morrison.Module.csproj", "{4D03F5DB-AC43-406A-A9D6-1A079DD3CF65}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreRouter.Module", "KoreRouter.Module\KoreRouter.Module.csproj", "{3DF6F0E2-472F-4DBA-99AE-8E59FD1AACA4}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreGuard.Module", "KoreGuard.Module\KoreGuard.Module.csproj", "{01B31066-C4F5-4795-938D-46340F83183F}"
@@ -84,10 +82,6 @@ Global
 		{6EC0E0DA-9350-48F0-9985-371A81A03F41}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6EC0E0DA-9350-48F0-9985-371A81A03F41}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6EC0E0DA-9350-48F0-9985-371A81A03F41}.Release|Any CPU.Build.0 = Release|Any CPU
-		{4D03F5DB-AC43-406A-A9D6-1A079DD3CF65}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{4D03F5DB-AC43-406A-A9D6-1A079DD3CF65}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{4D03F5DB-AC43-406A-A9D6-1A079DD3CF65}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{4D03F5DB-AC43-406A-A9D6-1A079DD3CF65}.Release|Any CPU.Build.0 = Release|Any CPU
 		{3DF6F0E2-472F-4DBA-99AE-8E59FD1AACA4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{3DF6F0E2-472F-4DBA-99AE-8E59FD1AACA4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3DF6F0E2-472F-4DBA-99AE-8E59FD1AACA4}.Release|Any CPU.ActiveCfg = Release|Any CPU
