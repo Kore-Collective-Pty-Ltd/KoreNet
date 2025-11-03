@@ -474,15 +474,15 @@ class KoreNetRealTimeHub:
         asyncio.create_task(self.demo_data_generator())
         
         # Start WebSocket server
-ssl_context = None
-if self.host != "localhost":
-    ssl_context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
-    # TODO: Load cert/key files for production
+        # ssl_context = None
+        # if self.host != "localhost":
+            # ssl_context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+            # TODO: Load cert/key files for production
 
     # self.server = await websockets.serve(
         # self.register_client,
-        self.host,
-        self.port,
+        # self.host,
+        # self.port,
         ping_interval=20,
         ping_timeout=10,
         max_size=1024*1024,  # 1MB max message size

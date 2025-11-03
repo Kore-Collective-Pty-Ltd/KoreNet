@@ -1,4 +1,4 @@
-﻿﻿﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Comprehensive Vault Synchronization and Release Operations
 Implements: Release funds â†’ Sync with master vault â†’ Release pairings (except Wise) â†’ Force fund release â†’ Reinstate pairings

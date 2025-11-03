@@ -308,8 +308,8 @@ def check_service_health(service_name, service_config):
 
 
 
-def check_production_services():
-    pass
+# def check_production_services():
+    # pass
 
     # """Check production service endpoints"""
 
@@ -680,8 +680,8 @@ def generate_comprehensive_status_report(local_services, production_services, do
 
 
 
-if __name__ == "__main__":
-    pass
+# if __name__ == "__main__":
+    # pass
 
 #     print("🚀 Starting Comprehensive KoreNet Service Status Check...")
 
@@ -901,8 +901,8 @@ if __name__ == "__main__":
 
 
 
-def check_production_services():
-    pass
+# def check_production_services():
+    # pass
 
     # """Check production service endpoints"""
 
@@ -1273,8 +1273,8 @@ def generate_comprehensive_status_report(local_services, production_services, do
 
 
 
-if __name__ == "__main__":
-    pass
+# if __name__ == "__main__":
+    # pass
 
 #     print("🚀 Starting Comprehensive KoreNet Service Status Check...")
 
