@@ -316,7 +316,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
     # result = try_webhook_settlement()
 
@@ -649,7 +649,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
     # result = try_webhook_settlement()
 
