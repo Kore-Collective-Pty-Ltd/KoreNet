@@ -274,7 +274,7 @@ def generate_jwt_token():
 
             # transfer_id = result.get('transferId', '')
 
-            if 'mock' in transfer_id.lower() or 'test' in transfer_id.lower() or 'fake' in transfer_id.lower():
+            # if 'mock' in transfer_id.lower() or 'test' in transfer_id.lower() or 'fake' in transfer_id.lower():
 
                 # print("\n⚠️  WARNING: This appears to be a MOCK/TEST transfer")
 

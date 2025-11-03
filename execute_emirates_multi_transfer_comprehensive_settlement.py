@@ -458,7 +458,7 @@ logging.basicConfig(
 # - Letterhead: Kore Collective Crest
 
 # ═══════════════════════════════════════════════════════════════════════════════
-SECTION 8: ASSURANCE & ANCHORS
+# SECTION 8: ASSURANCE & ANCHORS
 # ═══════════════════════════════════════════════════════════════════════════════
 
 # LICK + Benjii Notarization:
