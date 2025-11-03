@@ -1,4 +1,4 @@
-Microsoft Visual Studio Solution File, Format Version 12.00
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
@@ -45,6 +45,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SentinelCLI", "SentinelCLI\SentinelCLI.csproj", "{526AAC63-83D7-DD6A-FBC3-963EA9474C18}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreVault.Master", "KoreVault.Master\KoreVault.Master.csproj", "{373153DB-E85E-914D-0CA7-20F1369F6C89}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreCard.Module", "KoreCard.Module\KoreCard.Module.csproj", "{7BF9EA31-F52E-4E75-8AA2-9B7A95F306FF}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -140,5 +142,9 @@ Global
 		{373153DB-E85E-914D-0CA7-20F1369F6C89}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{373153DB-E85E-914D-0CA7-20F1369F6C89}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{373153DB-E85E-914D-0CA7-20F1369F6C89}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7BF9EA31-F52E-4E75-8AA2-9B7A95F306FF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7BF9EA31-F52E-4E75-8AA2-9B7A95F306FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7BF9EA31-F52E-4E75-8AA2-9B7A95F306FF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7BF9EA31-F52E-4E75-8AA2-9B7A95F306FF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
