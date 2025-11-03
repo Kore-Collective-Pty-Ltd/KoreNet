@@ -478,11 +478,11 @@ def generate_transfer_confirmation(result, request):
 
                 # "aml_status": "COMPLIANT"
 
-            # }
+            }
 
-        # }
+        }
 
-    # }
+    }
 
     
 
