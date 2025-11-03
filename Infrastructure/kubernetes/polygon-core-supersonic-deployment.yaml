@@ -91,7 +91,7 @@ spec:
               topologyKey: kubernetes.io/hostname
       containers:
       - name: bor
-        image: maticnetwork/bor:v1.1.0
+        image: maticnetwork/bor:v1.3.7
         command: ["bor"]
         args:
         - "server"
