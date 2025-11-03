@@ -142,11 +142,11 @@ def generate_jwt_token():
 # def execute_uganda_rtgs_transfer():
     # pass
 
-    """Execute 500K USD RTGS transfer to Uganda via NCBA Bank using LOCAL API"""
+    # """Execute 500K USD RTGS transfer to Uganda via NCBA Bank using LOCAL API"""
 
     
 
-    print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA (LOCAL API)")
+    # print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA (LOCAL API)")
 
     print("=" * 70)
 
