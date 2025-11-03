@@ -232,13 +232,13 @@ class VaultToOvex1000USDTPurchase:
 
         
 
-        headers = {
+        # headers = {
 
-            'Authorization': f'Bearer {self.ovex_jwt_token}',
+            # 'Authorization': f'Bearer {self.ovex_jwt_token}',
 
-            'Content-Type': 'application/json',
+            # 'Content-Type': 'application/json',
 
-            'User-Agent': 'KoreNet-VaultUSDTPurchase/1.0'
+            # 'User-Agent': 'KoreNet-VaultUSDTPurchase/1.0'
 
         # }
 
