@@ -33,7 +33,8 @@ logging.basicConfig(
 # logger = logging.getLogger(__name__)
 
 # class EmiratesMultiTransferSettlement:
-    def __init__(self):
+    # def __init__(self):
+        # pass
         # self.workflow_id = f"EMIRATES-MULTI-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}"
         # self.timestamp = datetime.datetime.now(datetime.timezone.utc)
         # self.api_base_url = "https://api.korenet.cloud"
