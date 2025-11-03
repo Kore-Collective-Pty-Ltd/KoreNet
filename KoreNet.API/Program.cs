@@ -990,7 +990,8 @@ app.UseWhen(
                !context.Request.Path.StartsWithSegments("/health") &&
                !context.Request.Path.StartsWithSegments("/api/v1/treasury") &&
                !context.Request.Path.StartsWithSegments("/api/vault") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/vault"),
+               !context.Request.Path.StartsWithSegments("/api/v1/vault") &&
+               !context.Request.Path.StartsWithSegments("/api/bitcoin-wallet"),
     builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
 );
 
