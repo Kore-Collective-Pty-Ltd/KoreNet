@@ -22,9 +22,9 @@ Execute 500K USD RTGS transfer from KCSA vault to NCBA Bank Uganda Limited
 
 # import json
 
-import urllib3
+# import urllib3
 
-from datetime import datetime
+# from datetime import datetime
 
 import sys
 
@@ -406,9 +406,9 @@ if __name__ == "__main__":
 
 # import json
 
-import urllib3
+# import urllib3
 
-from datetime import datetime
+# from datetime import datetime
 
 import sys
 
