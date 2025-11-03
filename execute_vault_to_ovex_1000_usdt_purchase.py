@@ -144,7 +144,7 @@ class VaultToOvex1000USDTPurchase:
 
             # 'Content-Type': 'application/json',
 
-            'X-KoreNet-Client': 'vault-ovex-usdt-purchase/v1.0'
+            # 'X-KoreNet-Client': 'vault-ovex-usdt-purchase/v1.0'
 
         # }
 
@@ -890,7 +890,7 @@ class VaultToOvex1000USDTPurchase:
 
             # 'Content-Type': 'application/json',
 
-            'X-KoreNet-Client': 'vault-ovex-usdt-purchase/v1.0'
+            # 'X-KoreNet-Client': 'vault-ovex-usdt-purchase/v1.0'
 
         # }
 

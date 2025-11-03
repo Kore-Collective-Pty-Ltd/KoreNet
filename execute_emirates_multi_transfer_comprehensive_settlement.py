@@ -287,7 +287,7 @@ logging.basicConfig(
         # content = f"""
 # # ═══════════════════════════════════════════════════════════════════════════════
                            # KORE COLLECTIVE PTY LTD
-                    Comprehensive KIP Transaction Report Pack
+                    # Comprehensive KIP Transaction Report Pack
 # ═══════════════════════════════════════════════════════════════════════════════
 
 Generated: {datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}

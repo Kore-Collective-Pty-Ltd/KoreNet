@@ -425,7 +425,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-DEBTOR_INFO = {
+# DEBTOR_INFO = {
 
     # "name": "KoreNet INF-01-SOV Vault Custody",
 
