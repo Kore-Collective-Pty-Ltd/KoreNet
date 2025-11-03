@@ -244,8 +244,8 @@ namespace KoreNet.API.Services
             var releaseCode = $"RC-{now:yyyyMMdd}-{Guid.NewGuid():N}";
             var settlementTxId = $"KESF-{now:yyyyMMdd}-{Guid.NewGuid():N}";
             var complianceCertNumber = $"CC-{now:yyyyMMdd}-{Guid.NewGuid():N}";
-            var pidPrimary = $"PID-{now:yyyyMMdd}-{Guid.NewGuid():N.Substring(0, 8).ToUpper()}";
-            var pidSecondary = $"PID-SEC-{Guid.NewGuid():N.Substring(0, 8).ToUpper()}";
+            var pidPrimary = $"PID-{now:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            var pidSecondary = $"PID-SEC-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
 
             var document = Document.Create(container =>
             {
@@ -444,7 +444,7 @@ namespace KoreNet.API.Services
                                 chain.Item().Text($"Blockchain: Ethereum Mainnet");
                                 chain.Item().Text($"Transaction Hash: 0x{Guid.NewGuid():N}");
                                 chain.Item().Text($"Block Number: {new Random().Next(15000000, 20000000)}");
-                                chain.Item().Text($"ULL Anchor: ULL-{now:yyyyMMdd}-{Guid.NewGuid():N.Substring(0, 8)}");
+                                chain.Item().Text($"ULL Anchor: ULL-{now:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8)}");
                                 chain.Item().Text($"Immutable Storage: 2555 days");
                             });
 
@@ -479,12 +479,12 @@ namespace KoreNet.API.Services
                 await fs.FlushAsync(ct);
             }
 
-            if (_blob.IsConfigured)
-            {
-                await using var read = File.OpenRead(filePath);
-                var url = await _blob.UploadAsync(_blob.GetContainer(), Path.GetFileName(filePath), read, "application/pdf", ct);
-                return string.IsNullOrWhiteSpace(url) ? filePath : url;
-            }
+            // if (_blob.IsConfigured)
+            // {
+            //     await using var read = File.OpenRead(filePath);
+            //     var url = await _blob.UploadAsync(_blob.GetContainer(), Path.GetFileName(filePath), read, "application/pdf", ct);
+            //     return string.IsNullOrWhiteSpace(url) ? filePath : url;
+            // }
 
             return filePath;
         }
