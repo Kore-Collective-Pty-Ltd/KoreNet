@@ -111,7 +111,7 @@ namespace KoreCard.Module.Services
                     PendingBalance = 0,
                     IsActive = false,
                     IsLocked = false,
-                    DailyLimit = request.SpendingLimit,
+                    DailyLimit = request.SpendingLimit.HasValue ? (double?)request.SpendingLimit.Value : null,
                     ThreeDSecureEnabled = true,
                     ContactlessEnabled = true,
                     OnlineTransactionsEnabled = true,
@@ -152,7 +152,7 @@ namespace KoreCard.Module.Services
                     Balance = 0,
                     Currency = request.Currency,
                     CreatedAt = DateTime.UtcNow,
-                    Metadata = request.Metadata
+                    Metadata = new Dictionary<string, object>(request.Metadata.Select(kvp => new KeyValuePair<string, object>(kvp.Key, kvp.Value)))
                 };
             }
             catch (Exception ex)
@@ -234,7 +234,7 @@ namespace KoreCard.Module.Services
                     Balance = 0,
                     Currency = request.Currency,
                     CreatedAt = DateTime.UtcNow,
-                    Metadata = request.Metadata
+                    Metadata = new Dictionary<string, object>(request.Metadata.Select(kvp => new KeyValuePair<string, object>(kvp.Key, kvp.Value)))
                 };
             }
             catch (Exception ex)

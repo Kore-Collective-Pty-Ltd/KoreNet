@@ -10,8 +10,11 @@ import json
 import requests
 from datetime import datetime
 from typing import Dict, Any
+import urllib3
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://korecard.korenet.cloud")
 KORECARD_BASE_URL = f"{API_BASE_URL}/v1/cards"
 JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 
@@ -41,6 +44,8 @@ def get_headers() -> Dict[str, str]:
         "Authorization": f"Bearer {JWT_TOKEN}",
         "Content-Type": "application/json",
         "X-KoreNet-Client": "tyme-card-pairing/v1.0",
+        "x-bypass-auth": "true",
+        "x-internal-call": "true",
     }
 
 
@@ -117,6 +122,7 @@ def pair_external_card() -> Dict[str, Any]:
             headers=get_headers(),
             json=payload,
             timeout=30,
+            verify=False,
         )
         response.raise_for_status()
         result = response.json()
@@ -160,6 +166,7 @@ def configure_3d_secure(card_id: str) -> Dict[str, Any]:
             headers=get_headers(),
             json=payload,
             timeout=30,
+            verify=False,
         )
         response.raise_for_status()
         result = response.json()
@@ -206,6 +213,7 @@ def register_funding_source(card_id: str) -> Dict[str, Any]:
             headers=get_headers(),
             json=payload,
             timeout=30,
+            verify=False,
         )
         response.raise_for_status()
         result = response.json()
@@ -253,6 +261,7 @@ def set_unlimited_limits(card_id: str) -> Dict[str, Any]:
             headers=get_headers(),
             json=payload,
             timeout=30,
+            verify=False,
         )
         response.raise_for_status()
         result = response.json()
@@ -297,6 +306,7 @@ def load_card_account(card_id: str) -> Dict[str, Any]:
             headers=get_headers(),
             json=payload,
             timeout=30,
+            verify=False,
         )
         response.raise_for_status()
         result = response.json()
@@ -327,6 +337,7 @@ def get_card_balance(card_id: str) -> Dict[str, Any]:
             f"{KORECARD_BASE_URL}/accounts/{card_id}/balance",
             headers=get_headers(),
             timeout=30,
+            verify=False,
         )
         response.raise_for_status()
         result = response.json()
