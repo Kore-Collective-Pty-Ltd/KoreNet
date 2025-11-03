@@ -133,9 +133,9 @@ def test_all_configuration_sources():
 
             # "audience": "api.korenet.cloud"
 
-        # }
+        }
 
-    # ]
+    ]
 
     
 
@@ -679,9 +679,9 @@ def test_all_configuration_sources():
 
             # "audience": "api.korenet.cloud"
 
-        # }
+        }
 
-    # ]
+    ]
 
     
 
