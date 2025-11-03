@@ -79,6 +79,7 @@ spec:
               - key: agentpool
                 operator: In
                 values:
+                - newpool
                 - addpool2
                 - newpoolv2
                 - bitcoincore
