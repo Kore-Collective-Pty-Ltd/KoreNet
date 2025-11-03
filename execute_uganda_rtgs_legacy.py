@@ -6,15 +6,15 @@ Execute 500K USD RTGS transfer from KCSA vault to NCBA Bank Uganda Limited
 
 # Using LEGACY crypto-transfer endpoint with anonymous access
 
-Beneficiary: Moses Ediomu
+# Beneficiary: Moses Ediomu
 
-Account: 206408200023
+# Account: 206408200023
 
-SWIFT: CBAFUGKA
+# SWIFT: CBAFUGKA
 
-Branch: Village Mall Bugolobi
+# Branch: Village Mall Bugolobi
 
-"""
+# """
 
 
 
@@ -390,15 +390,15 @@ if __name__ == "__main__":
 
 # Using LEGACY crypto-transfer endpoint with anonymous access
 
-Beneficiary: Moses Ediomu
+# Beneficiary: Moses Ediomu
 
-Account: 206408200023
+# Account: 206408200023
 
-SWIFT: CBAFUGKA
+# SWIFT: CBAFUGKA
 
-Branch: Village Mall Bugolobi
+# Branch: Village Mall Bugolobi
 
-"""
+# """
 
 
 

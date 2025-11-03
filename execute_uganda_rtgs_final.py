@@ -48,8 +48,8 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-def execute_uganda_rtgs_final():
-    pass
+# def execute_uganda_rtgs_final():
+    # pass
 
     # """Execute 500K USD RTGS transfer to Uganda using KCSA vault as #NotOnMyF!@kingContinent (#NOMFC) vault"""
 
@@ -486,8 +486,8 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-def execute_uganda_rtgs_final():
-    pass
+# def execute_uganda_rtgs_final():
+    # pass
 
     # """Execute 500K USD RTGS transfer to Uganda using KCSA vault as #NotOnMyF!@kingContinent (#NOMFC) vault"""
 

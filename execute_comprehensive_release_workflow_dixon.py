@@ -398,8 +398,8 @@ class DixonAttorneysReleaseWorkflow:
         # }
 
 # def main():
-    print("🚀 EXECUTING COMPREHENSIVE RELEASE WORKFLOW FOR DIXON ATTORNEYS TRANSFERS")
-    print("=" * 80)
+    # print("🚀 EXECUTING COMPREHENSIVE RELEASE WORKFLOW FOR DIXON ATTORNEYS TRANSFERS")
+    # print("=" * 80)
 
     # workflow = DixonAttorneysReleaseWorkflow()
 
@@ -426,5 +426,5 @@ class DixonAttorneysReleaseWorkflow:
 
     # return True
 
-if __name__ == "__main__":
-    main()
+# if __name__ == "__main__":
+    # main()

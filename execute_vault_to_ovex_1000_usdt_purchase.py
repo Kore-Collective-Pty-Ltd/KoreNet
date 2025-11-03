@@ -126,7 +126,7 @@ class VaultToOvex1000USDTPurchase:
 
         
 
-        return jwt.encode(payload, secret_bytes.hex(), algorithm='HS256')
+        # return jwt.encode(payload, secret_bytes.hex(), algorithm='HS256')
 
     
 
