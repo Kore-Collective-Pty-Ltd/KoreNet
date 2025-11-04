@@ -22,8 +22,7 @@ spec:
         - hooks.korenet.cloud
         - openbanking.korenet.cloud
         - auth.korenet.cloud
-        - fabric.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   rules:
     - host: api.korenet.cloud
       http:
@@ -56,16 +55,6 @@ spec:
                 port:
                   number: 80
     - host: auth.korenet.cloud
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: korenet-korenet-api
-                port:
-                  number: 80
-    - host: fabric.korenet.cloud
       http:
         paths:
           - path: /
