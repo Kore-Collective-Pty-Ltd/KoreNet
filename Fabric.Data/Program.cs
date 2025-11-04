@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Common.Fabric;
 using Common.Fabric.Security;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using System;
@@ -28,6 +29,8 @@ builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddSingleton<LickSigner>();
 
+builder.Services.AddCommonFabric(builder.Configuration);
+
 builder.Services.AddKoreCardGateway(builder.Configuration);
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
@@ -39,9 +42,9 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
             listenOptions.Protocols = HttpProtocols.Http2;
         });
         
-        options.ListenAnyIP(443, listenOptions =>
+        options.ListenAnyIP(8080, listenOptions =>
         {
-            listenOptions.Protocols = HttpProtocols.Http2;
+            listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
         });
         
         options.Limits.MinRequestBodyDataRate = null;
