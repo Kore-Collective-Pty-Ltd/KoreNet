@@ -225,7 +225,7 @@ namespace KoreNet.API.Services
 
                 var feeRateBtcPerKb = feeRate / 100000.0;
                 
-                var outputs = new { [toAddress] = amountBTC };
+                var outputs = new Dictionary<string, double> { { toAddress, amountBTC } };
                 var createRawTxResult = await CallRpcAsync("createrawtransaction", new object[] { }, outputs);
                 var rawTx = createRawTxResult.RootElement.GetProperty("result").GetString();
 
