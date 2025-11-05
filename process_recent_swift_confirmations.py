@@ -112,7 +112,7 @@ class RecentSwiftConfirmationProcessor:
 
                 # "transfer_id": "KORE-INF01-500KUSD",
 
-                "amount": 500000.00,
+                # "amount": 500000.00,
 
                 # "currency": "USD",
 
@@ -488,7 +488,7 @@ class RecentSwiftConfirmationProcessor:
 
     # def process_recent_confirmations(self):
 
-        """Process and generate PDFs for recent SWIFT confirmations"""
+        # """Process and generate PDFs for recent SWIFT confirmations"""
 
         
 
