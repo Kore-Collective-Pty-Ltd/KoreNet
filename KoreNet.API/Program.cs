@@ -566,8 +566,8 @@ builder.Services.AddSingleton<KoreNet.API.Services.IMigrationMetricsService, Kor
 builder.Services.AddScoped<KoreNet.API.Services.IQuantumDNSService, KoreNet.API.Services.QuantumDNSService>();
 // builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>(); // Service not implemented
 
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinValidatorService, KoreChain.Validators.Services.BitcoinValidatorService>();
-builder.Services.AddHttpClient<KoreChain.Validators.Services.BitcoinValidatorService>();
+builder.Services.AddScoped<IBitcoinValidatorService, RealBitcoinCoreValidatorService>();
+builder.Services.AddHttpClient();
 
 builder.Services.AddScoped<Common.Fabric.Services.IPolicyEngineService, Common.Fabric.Services.PolicyEngineService>();
 builder.Services.AddScoped<Common.Fabric.Services.IReconciliationService, Common.Fabric.Services.ReconciliationService>();
@@ -678,8 +678,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IInvestecNostroService, KoreNet.
 builder.Services.AddScoped<KoreNet.API.Services.IQuantumDNSService, KoreNet.API.Services.QuantumDNSService>();
 // builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>(); // Service not implemented (duplicate)
 
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinValidatorService, KoreChain.Validators.Services.BitcoinValidatorService>();
-builder.Services.AddHttpClient<KoreChain.Validators.Services.BitcoinValidatorService>();
+builder.Services.AddScoped<IBitcoinValidatorService, RealBitcoinCoreValidatorService>();
+builder.Services.AddHttpClient();
 
 builder.Services.AddScoped<Common.Fabric.Services.IPolicyEngineService, Common.Fabric.Services.PolicyEngineService>();
 builder.Services.AddScoped<Common.Fabric.Services.IReconciliationService, Common.Fabric.Services.ReconciliationService>();
