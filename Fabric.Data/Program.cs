@@ -1,3 +1,4 @@
+using Fabric.Data;
 using Fabric.Data.Data;
 using Fabric.Data.Services;
 using Microsoft.EntityFrameworkCore;
@@ -21,8 +22,7 @@ AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport
 
 builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 
-builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("FabricDb") ?? "Host=localhost;Database=FabricDb;Username=postgres;Password=postgres;"));
+builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
