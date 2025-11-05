@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Common.Fabric;
 using Common.Fabric.Security;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using System;
@@ -22,6 +23,7 @@ AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport
 
 builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 
+builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddGrpc();
