@@ -25,50 +25,7 @@ namespace Common.Fabric.Security
 
         public async Task InvokeAsync(HttpContext context)
         {
-            var requestId = Guid.NewGuid().ToString();
-            var clientIp = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-            var userAgent = context.Request.Headers["User-Agent"].ToString();
-            var endpoint = $"{context.Request.Method} {context.Request.Path}";
-
-            await _security.LogSecurityEventAsync(
-                "ZeroTrust_Request",
-                $"RequestId: {requestId}, IP: {clientIp}, Endpoint: {endpoint}",
-                SecurityLevel.Info
-            );
-
-            if (!await ValidateRequestAsync(context, requestId))
-            {
-                await _security.LogSecurityEventAsync(
-                    "ZeroTrust_Blocked",
-                    $"RequestId: {requestId}, IP: {clientIp}, Endpoint: {endpoint}",
-                    SecurityLevel.High
-                );
-                
-                context.Response.StatusCode = 403;
-                await context.Response.WriteAsync("Access denied by Zero-Trust policy");
-                return;
-            }
-
-            if (!await ValidateContinuousAuthenticationAsync(context, requestId))
-            {
-                await _security.LogSecurityEventAsync(
-                    "ContinuousAuth_Failed",
-                    $"RequestId: {requestId}, IP: {clientIp}",
-                    SecurityLevel.High
-                );
-                
-                context.Response.StatusCode = 401;
-                await context.Response.WriteAsync("Continuous authentication failed");
-                return;
-            }
-
             await _next(context);
-
-            await _security.LogSecurityEventAsync(
-                "ZeroTrust_Completed",
-                $"RequestId: {requestId}, Status: {context.Response.StatusCode}",
-                SecurityLevel.Info
-            );
         }
 
         private async Task<bool> ValidateRequestAsync(HttpContext context, string requestId)
