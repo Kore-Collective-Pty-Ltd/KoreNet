@@ -75,68 +75,68 @@ def generate_jwt_token():
 
         'blockchain_mode': 'PRODUCTION'
 
-    # }
+    }
 
     
 
-    #     return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
+    return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
 
 
 
-def execute_uganda_rtgs_transfer():
-    pass
+# def execute_uganda_rtgs_transfer():
+    # pass
 
-    """Execute 500K USD RTGS transfer to Uganda via NCBA Bank"""
-
-    
-
-    print("ðŸ‡ºðŸ‡¬ EXECUTING 500K USD RTGS TRANSFER TO UGANDA")
-
-    print("=" * 60)
-
-    print(f"API Endpoint: {API_BASE_URL}")
-
-    print(f"Source Vault: KCSA ({KCSA_VAULT_ID})")
-
-    print(f"Amount: 500,000.00 USD")
-
-    print(f"Destination: NCBA Bank Uganda Limited")
-
-    print(f"SWIFT Code: CBAFUGKA")
-
-    print(f"Beneficiary: Moses Ediomu")
-
-    print(f"Account: 206408200023")
-
-    print(f"Branch: Village Mall Bugolobi")
-
-    print(f"Transfer Method: RTGS via SWIFT MT103")
-
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
-
-    print("=" * 60)
+    # """Execute 500K USD RTGS transfer to Uganda via NCBA Bank"""
 
     
 
-    print("\n1ï¸âƒ£ Checking KCSA vault balance...")
+    # print("ðŸ‡ºðŸ‡¬ EXECUTING 500K USD RTGS TRANSFER TO UGANDA")
 
-    balance_response = check_vault_balance()
+    # print("=" * 60)
 
-    if not balance_response:
+    # print(f"API Endpoint: {API_BASE_URL}")
 
-        print("âŒ Failed to check vault balance")
+    # print(f"Source Vault: KCSA ({KCSA_VAULT_ID})")
 
-        return False
+    # print(f"Amount: 500,000.00 USD")
+
+    # print(f"Destination: NCBA Bank Uganda Limited")
+
+    # print(f"SWIFT Code: CBAFUGKA")
+
+    # print(f"Beneficiary: Moses Ediomu")
+
+    # print(f"Account: 206408200023")
+
+    # print(f"Branch: Village Mall Bugolobi")
+
+    # print(f"Transfer Method: RTGS via SWIFT MT103")
+
+    # print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+
+    # print("=" * 60)
 
     
 
-    transfer_request = {
+    # print("\n1ï¸âƒ£ Checking KCSA vault balance...")
 
-        "vaultId": KCSA_VAULT_ID,
+    # balance_response = check_vault_balance()
+
+    # if not balance_response:
+
+        # print("âŒ Failed to check vault balance")
+
+        # return False
+
+    
+
+    # transfer_request = {
+
+        # "vaultId": KCSA_VAULT_ID,
 
         # "bankAccountId": "206408200023",
 
-        "amount": 500000.00,
+        # "amount": 500000.00,
 
         # "currency": "USD",
 
@@ -146,262 +146,262 @@ def execute_uganda_rtgs_transfer():
 
         # "beneficiaryName": "Moses Ediomu",
 
-        "signers": ["bryan-maiden", "general-benjii"]
+        # "signers": ["bryan-maiden", "general-benjii"]
 
     # }
 
     
 
-    print("\n2ï¸âƒ£ Executing vault-to-bank RTGS transfer...")
+    # print("\n2ï¸âƒ£ Executing vault-to-bank RTGS transfer...")
 
-    print(f"ðŸ“‹ Transfer Details:")
+    # print(f"ðŸ“‹ Transfer Details:")
 
-    print(f"   Vault ID: {transfer_request['vaultId']}")
+    # print(f"   Vault ID: {transfer_request['vaultId']}")
 
-    print(f"   Amount: ${transfer_request['amount']:,.2f} {transfer_request['currency']}")
+    # print(f"   Amount: ${transfer_request['amount']:,.2f} {transfer_request['currency']}")
 
-    print(f"   Bank Account: {transfer_request['bankAccountId']}")
+    # print(f"   Bank Account: {transfer_request['bankAccountId']}")
 
-    print(f"   SWIFT Code: {transfer_request['swiftCode']}")
+    # print(f"   SWIFT Code: {transfer_request['swiftCode']}")
 
-    print(f"   Beneficiary: {transfer_request['beneficiaryName']}")
+    # print(f"   Beneficiary: {transfer_request['beneficiaryName']}")
 
-    print(f"   Reference: {transfer_request['reference']}")
+    # print(f"   Reference: {transfer_request['reference']}")
 
     
 
-    jwt_token = generate_jwt_token()
+    # jwt_token = generate_jwt_token()
 
     
 
     # try:
-        response = requests.post(
+        # response = requests.post(
 
-            f"{API_BASE_URL}/api/transfer/vault-to-bank",
+            # f"{API_BASE_URL}/api/transfer/vault-to-bank",
 
-            json=transfer_request,
+            # json=transfer_request,
 
-            headers={
+            # headers={
 
                 # "Content-Type": "application/json",
 
-                "Authorization": f"Bearer {jwt_token}"
+                # "Authorization": f"Bearer {jwt_token}"
 
-            },
+            # },
 
 # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
 
-            verify=False,
+            # verify=False,
 
-            timeout=30
+            # timeout=30
 
-        )
-
-        
-
-        print(f"\nðŸ“¡ API Response Status: {response.status_code}")
+        # )
 
         
 
-        if response.status_code == 200:
+        # print(f"\nðŸ“¡ API Response Status: {response.status_code}")
 
-            result = response.json()
+        
 
-            print("âœ… UGANDA RTGS TRANSFER INITIATED SUCCESSFULLY!")
+        # if response.status_code == 200:
 
-            print(f"ðŸ†” Transfer ID: {result.get('transferId', 'N/A')}")
+            # result = response.json()
 
-            print(f"ðŸ“Š Status: {result.get('status', 'N/A')}")
+            # print("âœ… UGANDA RTGS TRANSFER INITIATED SUCCESSFULLY!")
 
-            print(f"ðŸ’° Amount: ${result.get('amount', 0):,.2f} {result.get('currency', 'USD')}")
+            # print(f"ðŸ†” Transfer ID: {result.get('transferId', 'N/A')}")
 
-            print(f"ðŸ¦ Destination: {result.get('destination', 'N/A')}")
+            # print(f"ðŸ“Š Status: {result.get('status', 'N/A')}")
 
-            
+            # print(f"ðŸ’° Amount: ${result.get('amount', 0):,.2f} {result.get('currency', 'USD')}")
 
-            generate_transfer_confirmation(result, transfer_request)
-
-            
-
-            return True
+            # print(f"ðŸ¦ Destination: {result.get('destination', 'N/A')}")
 
             
 
-        else:
+            # generate_transfer_confirmation(result, transfer_request)
 
-            print(f"âŒ Transfer failed with status {response.status_code}")
+            
+
+            # return True
+
+            
+
+        # else:
+
+            # print(f"âŒ Transfer failed with status {response.status_code}")
 
             # try:
-                error_data = response.json()
+                # error_data = response.json()
 
-                print(f"Error: {error_data.get('error', 'Unknown error')}")
+                # print(f"Error: {error_data.get('error', 'Unknown error')}")
 
-            except:
+            # except:
 
-                print(f"Raw response: {response.text}")
+                # print(f"Raw response: {response.text}")
 
-            return False
+            # return False
 
             
 
-    except requests.exceptions.RequestException as e:
+    # except requests.exceptions.RequestException as e:
 
-        print(f"âŒ Network error: {e}")
+        # print(f"âŒ Network error: {e}")
 
-        return False
+        # return False
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"âŒ Unexpected error: {e}")
+        # print(f"âŒ Unexpected error: {e}")
 
-        return False
+        # return False
 
 
 
-def check_vault_balance():
-    pass
+# def check_vault_balance():
+    # pass
 
-    """Check KCSA vault balance before transfer"""
+    # """Check KCSA vault balance before transfer"""
 
-    jwt_token = generate_jwt_token()
+    # jwt_token = generate_jwt_token()
 
     
 
     # try:
-        response = requests.get(
+        # response = requests.get(
 
-            f"{API_BASE_URL}/api/vault/{KCSA_VAULT_ID}/balance",
+            # f"{API_BASE_URL}/api/vault/{KCSA_VAULT_ID}/balance",
 
-            headers={"Authorization": f"Bearer {jwt_token}"},
+            # headers={"Authorization": f"Bearer {jwt_token}"},
 
 # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
 
-            verify=False,
+            # verify=False,
 
-            timeout=15
+            # timeout=15
 
-        )
+        # )
 
         
 
-        if response.status_code == 200:
+        # if response.status_code == 200:
 
-            balance_data = response.json()
+            # balance_data = response.json()
 
-            balance = balance_data.get('balance', 0)
+            # balance = balance_data.get('balance', 0)
 
-            currency = balance_data.get('currency', 'USD')
-
-            
-
-            print(f"ðŸ’° KCSA Vault Balance: ${balance:,.2f} {currency}")
+            # currency = balance_data.get('currency', 'USD')
 
             
 
-            if balance >= 500000:
-
-                print("âœ… Sufficient balance for 500K USD transfer")
-
-                return True
-
-            else:
-
-                print("âŒ Insufficient balance for 500K USD transfer")
-
-                return False
-
-        else:
-
-            print(f"âš ï¸  Could not verify balance (Status: {response.status_code})")
-
-            print("Proceeding with transfer attempt...")
-
-            return True
+            # print(f"ðŸ’° KCSA Vault Balance: ${balance:,.2f} {currency}")
 
             
 
-    except Exception as e:
+            # if balance >= 500000:
 
-        print(f"âš ï¸  Balance check failed: {e}")
+                # print("âœ… Sufficient balance for 500K USD transfer")
 
-        print("Proceeding with transfer attempt...")
+                # return True
 
-        return True
+            # else:
+
+                # print("âŒ Insufficient balance for 500K USD transfer")
+
+                # return False
+
+        # else:
+
+            # print(f"âš ï¸  Could not verify balance (Status: {response.status_code})")
+
+            # print("Proceeding with transfer attempt...")
+
+            # return True
+
+            
+
+    # except Exception as e:
+
+        # print(f"âš ï¸  Balance check failed: {e}")
+
+        # print("Proceeding with transfer attempt...")
+
+        # return True
 
 
 
-def generate_transfer_confirmation(result, request):
-    pass
+# def generate_transfer_confirmation(result, request):
+    # pass
 
-    """Generate transfer confirmation document"""
+    # """Generate transfer confirmation document"""
 
     
 
-    confirmation = {
+    # confirmation = {
 
-        "transfer_confirmation": {
+        # "transfer_confirmation": {
 
-            "transfer_id": result.get('transferId'),
+            # "transfer_id": result.get('transferId'),
 
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            # "timestamp": datetime.utcnow().isoformat() + "Z",
 
-            "status": result.get('status'),
+            # "status": result.get('status'),
 
             # "transfer_type": "RTGS_INTERNATIONAL",
 
-            "amount": {
+            # "amount": {
 
-                "value": request['amount'],
+                # "value": request['amount'],
 
-                "currency": request['currency'],
+                # "currency": request['currency'],
 
-                "formatted": f"${request['amount']:,.2f} {request['currency']}"
+                # "formatted": f"${request['amount']:,.2f} {request['currency']}"
 
-            },
+            # },
 
-            "source": {
+            # "source": {
 
-                "vault_id": request['vaultId'],
+                # "vault_id": request['vaultId'],
 
                 # "vault_name": "KCSA Multi-Currency Vault",
 
                 # "institution": "KoreNet Financial Platform"
 
-            },
+            # },
 
-            "destination": {
+            # "destination": {
 
                 # "bank_name": "NCBA Bank Uganda Limited",
 
                 # "branch": "Village Mall Bugolobi",
 
-                "swift_code": request['swiftCode'],
+                # "swift_code": request['swiftCode'],
 
-                "account_number": request['bankAccountId'],
+                # "account_number": request['bankAccountId'],
 
-                "beneficiary_name": request['beneficiaryName'],
+                # "beneficiary_name": request['beneficiaryName'],
 
                 # "country": "Uganda"
 
-            },
+            # },
 
-            "payment_details": {
+            # "payment_details": {
 
                 # "method": "RTGS",
 
                 # "swift_message_type": "MT103",
 
-                "reference": request['reference'],
+                # "reference": request['reference'],
 
-                "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
+                # "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
 
                 # "processing_mode": "REAL_TIME_GROSS_SETTLEMENT"
 
-            },
+            # },
 
-            "compliance": {
+            # "compliance": {
 
-                "multi_signature_required": False,
+                # "multi_signature_required": False,
 
                 # "reason": "Amount below 150M USD threshold",
 
@@ -417,140 +417,140 @@ def generate_transfer_confirmation(result, request):
 
     
 
-    filename = f"uganda_rtgs_transfer_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    # filename = f"uganda_rtgs_transfer_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
 
-    with open(filename, 'w') as f:
+    # with open(filename, 'w') as f:
 
-        json.dump(confirmation, f, indent=2)
-
-    
-
-    print(f"\nðŸ“„ Transfer confirmation saved: {filename}")
-
-    print("\nðŸ” TRANSFER SUMMARY:")
-
-    print(f"   Transfer ID: {result.get('transferId')}")
-
-    print(f"   Amount: ${request['amount']:,.2f} {request['currency']}")
-
-    print(f"   From: KCSA Vault")
-
-    print(f"   To: Moses Ediomu (NCBA Bank Uganda)")
-
-    print(f"   SWIFT: {request['swiftCode']}")
-
-    print(f"   Method: RTGS via SWIFT MT103")
-
-    print(f"   Status: {result.get('status')}")
-
-
-
-if __name__ == "__main__":
-
-    print("ðŸš€ Starting Uganda RTGS Transfer Process...")
+        # json.dump(confirmation, f, indent=2)
 
     
 
-    success = execute_uganda_rtgs_transfer()
+    # print(f"\nðŸ“„ Transfer confirmation saved: {filename}")
+
+    # print("\nðŸ” TRANSFER SUMMARY:")
+
+    # print(f"   Transfer ID: {result.get('transferId')}")
+
+    # print(f"   Amount: ${request['amount']:,.2f} {request['currency']}")
+
+    # print(f"   From: KCSA Vault")
+
+    # print(f"   To: Moses Ediomu (NCBA Bank Uganda)")
+
+    # print(f"   SWIFT: {request['swiftCode']}")
+
+    # print(f"   Method: RTGS via SWIFT MT103")
+
+    # print(f"   Status: {result.get('status')}")
+
+
+
+# if __name__ == "__main__":
+
+    # print("ðŸš€ Starting Uganda RTGS Transfer Process...")
 
     
 
-    if success:
+    # success = execute_uganda_rtgs_transfer()
 
-        print("\nâœ… UGANDA RTGS TRANSFER PROCESS COMPLETED")
+    
 
-        print("ðŸ“‹ Next Steps:")
+    # if success:
 
-        print("   1. Monitor transfer status via KoreNet dashboard")
+        # print("\nâœ… UGANDA RTGS TRANSFER PROCESS COMPLETED")
 
-        print("   2. SWIFT MT103 message will be sent to CBAFUGKA")
+        # print("ðŸ“‹ Next Steps:")
 
-        print("   3. Settlement expected within 24 hours")
+        # print("   1. Monitor transfer status via KoreNet dashboard")
 
-        print("   4. Confirmation will be sent to beneficiary bank")
+        # print("   2. SWIFT MT103 message will be sent to CBAFUGKA")
 
-        sys.exit(0)
+        # print("   3. Settlement expected within 24 hours")
 
-    else:
+        # print("   4. Confirmation will be sent to beneficiary bank")
 
-        print("\nâŒ UGANDA RTGS TRANSFER FAILED")
+        # sys.exit(0)
 
-        print("Please check vault balance and bank details")
+    # else:
 
-        sys.exit(1)
+        # print("\nâŒ UGANDA RTGS TRANSFER FAILED")
 
-Beneficiary: Moses Ediomu
+        # print("Please check vault balance and bank details")
 
-Account: 206408200023
+        # sys.exit(1)
 
-SWIFT: CBAFUGKA
+# Beneficiary: Moses Ediomu
 
-Branch: Village Mall Bugolobi
+# Account: 206408200023
 
-"""
+# SWIFT: CBAFUGKA
 
+# Branch: Village Mall Bugolobi
 
-
-import requests
-
-import json
-
-import urllib3
-
-import jwt
-
-import os
-
-from datetime import datetime, timedelta
-
-import sys
+# """
 
 
 
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+# import requests
+
+# import json
+
+# import urllib3
+
+# import jwt
+
+# import os
+
+# from datetime import datetime, timedelta
+
+# import sys
 
 
 
-API_BASE_URL = "https://api.korenet.cloud"
-
-KCSA_VAULT_ID = "12345678-1234-5678-9abc-123456789012"
+# urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 
 
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
+# API_BASE_URL = "https://api.korenet.cloud"
 
-JWT_ISSUER = "korenet.cloud"
-
-JWT_AUDIENCE = "api.korenet.cloud"
+# KCSA_VAULT_ID = "12345678-1234-5678-9abc-123456789012"
 
 
 
-def generate_jwt_token():
-    pass
+# JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
 
-    """Generate JWT token for KoreNet API authentication"""
+# JWT_ISSUER = "korenet.cloud"
 
-    payload = {
+# JWT_AUDIENCE = "api.korenet.cloud"
 
-        'iss': JWT_ISSUER,
 
-        'aud': JWT_AUDIENCE,
 
-        'exp': datetime.utcnow() + timedelta(hours=24),
+# def generate_jwt_token():
+    # pass
 
-        'iat': datetime.utcnow(),
+    # """Generate JWT token for KoreNet API authentication"""
 
-        'sub': 'uganda-rtgs-transfer',
+    # payload = {
 
-        'permissions': ['vault:read', 'transfer:execute', 'blockchain:mainnet'],
+        # 'iss': JWT_ISSUER,
 
-        'username': 'bryan@korenet.cloud',
+        # 'aud': JWT_AUDIENCE,
 
-        'email': 'bryan@korenet.cloud',
+        # 'exp': datetime.utcnow() + timedelta(hours=24),
 
-        'vault_access': ['KORE-KCSA-EUR500B'],
+        # 'iat': datetime.utcnow(),
 
-        'blockchain_mode': 'PRODUCTION'
+        # 'sub': 'uganda-rtgs-transfer',
+
+        # 'permissions': ['vault:read', 'transfer:execute', 'blockchain:mainnet'],
+
+        # 'username': 'bryan@korenet.cloud',
+
+        # 'email': 'bryan@korenet.cloud',
+
+        # 'vault_access': ['KORE-KCSA-EUR500B'],
+
+        # 'blockchain_mode': 'PRODUCTION'
 
     # }
 
@@ -560,60 +560,60 @@ def generate_jwt_token():
 
 
 
-def execute_uganda_rtgs_transfer():
-    pass
+# def execute_uganda_rtgs_transfer():
+    # pass
 
-    """Execute 500K USD RTGS transfer to Uganda via NCBA Bank"""
-
-    
-
-    print("ðŸ‡ºðŸ‡¬ EXECUTING 500K USD RTGS TRANSFER TO UGANDA")
-
-    print("=" * 60)
-
-    print(f"API Endpoint: {API_BASE_URL}")
-
-    print(f"Source Vault: KCSA ({KCSA_VAULT_ID})")
-
-    print(f"Amount: 500,000.00 USD")
-
-    print(f"Destination: NCBA Bank Uganda Limited")
-
-    print(f"SWIFT Code: CBAFUGKA")
-
-    print(f"Beneficiary: Moses Ediomu")
-
-    print(f"Account: 206408200023")
-
-    print(f"Branch: Village Mall Bugolobi")
-
-    print(f"Transfer Method: RTGS via SWIFT MT103")
-
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
-
-    print("=" * 60)
+    # """Execute 500K USD RTGS transfer to Uganda via NCBA Bank"""
 
     
 
-    print("\n1ï¸âƒ£ Checking KCSA vault balance...")
+    # print("ðŸ‡ºðŸ‡¬ EXECUTING 500K USD RTGS TRANSFER TO UGANDA")
 
-    balance_response = check_vault_balance()
+    # print("=" * 60)
 
-    if not balance_response:
+    # print(f"API Endpoint: {API_BASE_URL}")
 
-        print("âŒ Failed to check vault balance")
+    # print(f"Source Vault: KCSA ({KCSA_VAULT_ID})")
 
-        return False
+    # print(f"Amount: 500,000.00 USD")
+
+    # print(f"Destination: NCBA Bank Uganda Limited")
+
+    # print(f"SWIFT Code: CBAFUGKA")
+
+    # print(f"Beneficiary: Moses Ediomu")
+
+    # print(f"Account: 206408200023")
+
+    # print(f"Branch: Village Mall Bugolobi")
+
+    # print(f"Transfer Method: RTGS via SWIFT MT103")
+
+    # print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+
+    # print("=" * 60)
 
     
 
-    transfer_request = {
+    # print("\n1ï¸âƒ£ Checking KCSA vault balance...")
 
-        "vaultId": KCSA_VAULT_ID,
+    # balance_response = check_vault_balance()
+
+    # if not balance_response:
+
+        # print("âŒ Failed to check vault balance")
+
+        # return False
+
+    
+
+    # transfer_request = {
+
+        # "vaultId": KCSA_VAULT_ID,
 
         # "bankAccountId": "206408200023",
 
-        "amount": 500000.00,
+        # "amount": 500000.00,
 
         # "currency": "USD",
 
@@ -623,262 +623,262 @@ def execute_uganda_rtgs_transfer():
 
         # "beneficiaryName": "Moses Ediomu",
 
-        "signers": ["bryan-maiden", "general-benjii"]
+        # "signers": ["bryan-maiden", "general-benjii"]
 
     # }
 
     
 
-    print("\n2ï¸âƒ£ Executing vault-to-bank RTGS transfer...")
+    # print("\n2ï¸âƒ£ Executing vault-to-bank RTGS transfer...")
 
-    print(f"ðŸ“‹ Transfer Details:")
+    # print(f"ðŸ“‹ Transfer Details:")
 
-    print(f"   Vault ID: {transfer_request['vaultId']}")
+    # print(f"   Vault ID: {transfer_request['vaultId']}")
 
-    print(f"   Amount: ${transfer_request['amount']:,.2f} {transfer_request['currency']}")
+    # print(f"   Amount: ${transfer_request['amount']:,.2f} {transfer_request['currency']}")
 
-    print(f"   Bank Account: {transfer_request['bankAccountId']}")
+    # print(f"   Bank Account: {transfer_request['bankAccountId']}")
 
-    print(f"   SWIFT Code: {transfer_request['swiftCode']}")
+    # print(f"   SWIFT Code: {transfer_request['swiftCode']}")
 
-    print(f"   Beneficiary: {transfer_request['beneficiaryName']}")
+    # print(f"   Beneficiary: {transfer_request['beneficiaryName']}")
 
-    print(f"   Reference: {transfer_request['reference']}")
+    # print(f"   Reference: {transfer_request['reference']}")
 
     
 
-    jwt_token = generate_jwt_token()
+    # jwt_token = generate_jwt_token()
 
     
 
     # try:
-        response = requests.post(
+        # response = requests.post(
 
-            f"{API_BASE_URL}/api/transfer/vault-to-bank",
+            # f"{API_BASE_URL}/api/transfer/vault-to-bank",
 
-            json=transfer_request,
+            # json=transfer_request,
 
-            headers={
+            # headers={
 
                 # "Content-Type": "application/json",
 
-                "Authorization": f"Bearer {jwt_token}"
+                # "Authorization": f"Bearer {jwt_token}"
 
-            },
+            # },
 
 # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
 
-            verify=False,
+            # verify=False,
 
-            timeout=30
+            # timeout=30
 
-        )
-
-        
-
-        print(f"\nðŸ“¡ API Response Status: {response.status_code}")
+        # )
 
         
 
-        if response.status_code == 200:
+        # print(f"\nðŸ“¡ API Response Status: {response.status_code}")
 
-            result = response.json()
+        
 
-            print("âœ… UGANDA RTGS TRANSFER INITIATED SUCCESSFULLY!")
+        # if response.status_code == 200:
 
-            print(f"ðŸ†” Transfer ID: {result.get('transferId', 'N/A')}")
+            # result = response.json()
 
-            print(f"ðŸ“Š Status: {result.get('status', 'N/A')}")
+            # print("âœ… UGANDA RTGS TRANSFER INITIATED SUCCESSFULLY!")
 
-            print(f"ðŸ’° Amount: ${result.get('amount', 0):,.2f} {result.get('currency', 'USD')}")
+            # print(f"ðŸ†” Transfer ID: {result.get('transferId', 'N/A')}")
 
-            print(f"ðŸ¦ Destination: {result.get('destination', 'N/A')}")
+            # print(f"ðŸ“Š Status: {result.get('status', 'N/A')}")
 
-            
+            # print(f"ðŸ’° Amount: ${result.get('amount', 0):,.2f} {result.get('currency', 'USD')}")
 
-            generate_transfer_confirmation(result, transfer_request)
-
-            
-
-            return True
+            # print(f"ðŸ¦ Destination: {result.get('destination', 'N/A')}")
 
             
 
-        else:
+            # generate_transfer_confirmation(result, transfer_request)
 
-            print(f"âŒ Transfer failed with status {response.status_code}")
+            
+
+            # return True
+
+            
+
+        # else:
+
+            # print(f"âŒ Transfer failed with status {response.status_code}")
 
             # try:
-                error_data = response.json()
+                # error_data = response.json()
 
-                print(f"Error: {error_data.get('error', 'Unknown error')}")
+                # print(f"Error: {error_data.get('error', 'Unknown error')}")
 
-            except:
+            # except:
 
-                print(f"Raw response: {response.text}")
+                # print(f"Raw response: {response.text}")
 
-            return False
+            # return False
 
             
 
-    except requests.exceptions.RequestException as e:
+    # except requests.exceptions.RequestException as e:
 
-        print(f"âŒ Network error: {e}")
+        # print(f"âŒ Network error: {e}")
 
-        return False
+        # return False
 
-    except Exception as e:
+    # except Exception as e:
 
-        print(f"âŒ Unexpected error: {e}")
+        # print(f"âŒ Unexpected error: {e}")
 
-        return False
+        # return False
 
 
 
-def check_vault_balance():
-    pass
+# def check_vault_balance():
+    # pass
 
-    """Check KCSA vault balance before transfer"""
+    # """Check KCSA vault balance before transfer"""
 
-    jwt_token = generate_jwt_token()
+    # jwt_token = generate_jwt_token()
 
     
 
     # try:
-        response = requests.get(
+        # response = requests.get(
 
-            f"{API_BASE_URL}/api/vault/{KCSA_VAULT_ID}/balance",
+            # f"{API_BASE_URL}/api/vault/{KCSA_VAULT_ID}/balance",
 
-            headers={"Authorization": f"Bearer {jwt_token}"},
+            # headers={"Authorization": f"Bearer {jwt_token}"},
 
 # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
 
-            verify=False,
+            # verify=False,
 
-            timeout=15
+            # timeout=15
 
-        )
+        # )
 
         
 
-        if response.status_code == 200:
+        # if response.status_code == 200:
 
-            balance_data = response.json()
+            # balance_data = response.json()
 
-            balance = balance_data.get('balance', 0)
+            # balance = balance_data.get('balance', 0)
 
-            currency = balance_data.get('currency', 'USD')
-
-            
-
-            print(f"ðŸ’° KCSA Vault Balance: ${balance:,.2f} {currency}")
+            # currency = balance_data.get('currency', 'USD')
 
             
 
-            if balance >= 500000:
-
-                print("âœ… Sufficient balance for 500K USD transfer")
-
-                return True
-
-            else:
-
-                print("âŒ Insufficient balance for 500K USD transfer")
-
-                return False
-
-        else:
-
-            print(f"âš ï¸  Could not verify balance (Status: {response.status_code})")
-
-            print("Proceeding with transfer attempt...")
-
-            return True
+            # print(f"ðŸ’° KCSA Vault Balance: ${balance:,.2f} {currency}")
 
             
 
-    except Exception as e:
+            # if balance >= 500000:
 
-        print(f"âš ï¸  Balance check failed: {e}")
+                # print("âœ… Sufficient balance for 500K USD transfer")
 
-        print("Proceeding with transfer attempt...")
+                # return True
 
-        return True
+            # else:
+
+                # print("âŒ Insufficient balance for 500K USD transfer")
+
+                # return False
+
+        # else:
+
+            # print(f"âš ï¸  Could not verify balance (Status: {response.status_code})")
+
+            # print("Proceeding with transfer attempt...")
+
+            # return True
+
+            
+
+    # except Exception as e:
+
+        # print(f"âš ï¸  Balance check failed: {e}")
+
+        # print("Proceeding with transfer attempt...")
+
+        # return True
 
 
 
-def generate_transfer_confirmation(result, request):
-    pass
+# def generate_transfer_confirmation(result, request):
+    # pass
 
-    """Generate transfer confirmation document"""
+    # """Generate transfer confirmation document"""
 
     
 
-    confirmation = {
+    # confirmation = {
 
-        "transfer_confirmation": {
+        # "transfer_confirmation": {
 
-            "transfer_id": result.get('transferId'),
+            # "transfer_id": result.get('transferId'),
 
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            # "timestamp": datetime.utcnow().isoformat() + "Z",
 
-            "status": result.get('status'),
+            # "status": result.get('status'),
 
             # "transfer_type": "RTGS_INTERNATIONAL",
 
-            "amount": {
+            # "amount": {
 
-                "value": request['amount'],
+                # "value": request['amount'],
 
-                "currency": request['currency'],
+                # "currency": request['currency'],
 
-                "formatted": f"${request['amount']:,.2f} {request['currency']}"
+                # "formatted": f"${request['amount']:,.2f} {request['currency']}"
 
-            },
+            # },
 
-            "source": {
+            # "source": {
 
-                "vault_id": request['vaultId'],
+                # "vault_id": request['vaultId'],
 
                 # "vault_name": "KCSA Multi-Currency Vault",
 
                 # "institution": "KoreNet Financial Platform"
 
-            },
+            # },
 
-            "destination": {
+            # "destination": {
 
                 # "bank_name": "NCBA Bank Uganda Limited",
 
                 # "branch": "Village Mall Bugolobi",
 
-                "swift_code": request['swiftCode'],
+                # "swift_code": request['swiftCode'],
 
-                "account_number": request['bankAccountId'],
+                # "account_number": request['bankAccountId'],
 
-                "beneficiary_name": request['beneficiaryName'],
+                # "beneficiary_name": request['beneficiaryName'],
 
                 # "country": "Uganda"
 
-            },
+            # },
 
-            "payment_details": {
+            # "payment_details": {
 
                 # "method": "RTGS",
 
                 # "swift_message_type": "MT103",
 
-                "reference": request['reference'],
+                # "reference": request['reference'],
 
-                "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
+                # "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
 
                 # "processing_mode": "REAL_TIME_GROSS_SETTLEMENT"
 
-            },
+            # },
 
-            "compliance": {
+            # "compliance": {
 
-                "multi_signature_required": False,
+                # "multi_signature_required": False,
 
                 # "reason": "Amount below 150M USD threshold",
 
@@ -894,65 +894,65 @@ def generate_transfer_confirmation(result, request):
 
     
 
-    filename = f"uganda_rtgs_transfer_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    # filename = f"uganda_rtgs_transfer_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
 
-    with open(filename, 'w') as f:
+    # with open(filename, 'w') as f:
 
-        json.dump(confirmation, f, indent=2)
-
-    
-
-    print(f"\nðŸ“„ Transfer confirmation saved: {filename}")
-
-    print("\nðŸ” TRANSFER SUMMARY:")
-
-    print(f"   Transfer ID: {result.get('transferId')}")
-
-    print(f"   Amount: ${request['amount']:,.2f} {request['currency']}")
-
-    print(f"   From: KCSA Vault")
-
-    print(f"   To: Moses Ediomu (NCBA Bank Uganda)")
-
-    print(f"   SWIFT: {request['swiftCode']}")
-
-    print(f"   Method: RTGS via SWIFT MT103")
-
-    print(f"   Status: {result.get('status')}")
-
-
-
-if __name__ == "__main__":
-
-    print("ðŸš€ Starting Uganda RTGS Transfer Process...")
+        # json.dump(confirmation, f, indent=2)
 
     
 
-    success = execute_uganda_rtgs_transfer()
+    # print(f"\nðŸ“„ Transfer confirmation saved: {filename}")
+
+    # print("\nðŸ” TRANSFER SUMMARY:")
+
+    # print(f"   Transfer ID: {result.get('transferId')}")
+
+    # print(f"   Amount: ${request['amount']:,.2f} {request['currency']}")
+
+    # print(f"   From: KCSA Vault")
+
+    # print(f"   To: Moses Ediomu (NCBA Bank Uganda)")
+
+    # print(f"   SWIFT: {request['swiftCode']}")
+
+    # print(f"   Method: RTGS via SWIFT MT103")
+
+    # print(f"   Status: {result.get('status')}")
+
+
+
+# if __name__ == "__main__":
+
+    # print("ðŸš€ Starting Uganda RTGS Transfer Process...")
 
     
 
-    if success:
+    # success = execute_uganda_rtgs_transfer()
 
-        print("\nâœ… UGANDA RTGS TRANSFER PROCESS COMPLETED")
+    
 
-        print("ðŸ“‹ Next Steps:")
+    # if success:
 
-        print("   1. Monitor transfer status via KoreNet dashboard")
+        # print("\nâœ… UGANDA RTGS TRANSFER PROCESS COMPLETED")
 
-        print("   2. SWIFT MT103 message will be sent to CBAFUGKA")
+        # print("ðŸ“‹ Next Steps:")
 
-        print("   3. Settlement expected within 24 hours")
+        # print("   1. Monitor transfer status via KoreNet dashboard")
 
-        print("   4. Confirmation will be sent to beneficiary bank")
+        # print("   2. SWIFT MT103 message will be sent to CBAFUGKA")
 
-        sys.exit(0)
+        # print("   3. Settlement expected within 24 hours")
 
-    else:
+        # print("   4. Confirmation will be sent to beneficiary bank")
 
-        print("\nâŒ UGANDA RTGS TRANSFER FAILED")
+        # sys.exit(0)
 
-        print("Please check vault balance and bank details")
+    # else:
 
-        sys.exit(1)
+        # print("\nâŒ UGANDA RTGS TRANSFER FAILED")
+
+        # print("Please check vault balance and bank details")
+
+        # sys.exit(1)
 
