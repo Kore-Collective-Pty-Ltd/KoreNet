@@ -365,23 +365,36 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var result = await CallRpcAsync("validateaddress", address);
-                var validation = result.RootElement.GetProperty("result");
-                var isValid = validation.GetProperty("isvalid").GetBoolean();
-                
-                var addressType = "Unknown";
-                if (isValid && validation.TryGetProperty("address_type", out var typeElement))
+                try
                 {
-                    addressType = typeElement.GetString() ?? "Unknown";
-                }
+                    _logger.LogInformation("Validating Bitcoin address via Bitcoin Core RPC: {Address}", address);
+                    var result = await CallRpcAsync("validateaddress", address);
+                    var validation = result.RootElement.GetProperty("result");
+                    var isValid = validation.GetProperty("isvalid").GetBoolean();
+                    
+                    var addressType = "Unknown";
+                    if (isValid && validation.TryGetProperty("address_type", out var typeElement))
+                    {
+                        addressType = typeElement.GetString() ?? "Unknown";
+                    }
 
-                return new BitcoinAddressValidationResult
+                    _logger.LogInformation("Bitcoin Core RPC validation result for {Address}: {IsValid}", address, isValid);
+                    return new BitcoinAddressValidationResult
+                    {
+                        Address = address,
+                        IsValid = isValid,
+                        AddressType = addressType,
+                        Success = true
+                    };
+                }
+                catch (Exception rpcEx)
                 {
-                    Address = address,
-                    IsValid = isValid,
-                    AddressType = addressType,
-                    Success = true
-                };
+                    _logger.LogWarning(rpcEx, "Bitcoin Core RPC unavailable for address validation, using offline validation for {Address}", address);
+                    
+                    var offlineResult = ValidateBitcoinAddressOffline(address);
+                    _logger.LogInformation("Offline Bitcoin address validation result for {Address}: {IsValid}", address, offlineResult.IsValid);
+                    return offlineResult;
+                }
             }
             catch (Exception ex)
             {
@@ -394,6 +407,139 @@ namespace KoreNet.API.Services
                     Success = false
                 };
             }
+        }
+
+        private BitcoinAddressValidationResult ValidateBitcoinAddressOffline(string address)
+        {
+            if (string.IsNullOrEmpty(address))
+            {
+                return new BitcoinAddressValidationResult
+                {
+                    Address = address,
+                    IsValid = false,
+                    AddressType = "Empty",
+                    Success = true
+                };
+            }
+
+            if (address.StartsWith("bc1") || address.StartsWith("tb1"))
+            {
+                if (address.Length < 42 || address.Length > 90)
+                {
+                    return new BitcoinAddressValidationResult
+                    {
+                        Address = address,
+                        IsValid = false,
+                        AddressType = "Bech32-Invalid",
+                        Success = true
+                    };
+                }
+                
+                var validChars = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+                foreach (char c in address.Substring(3)) // Skip "bc1" or "tb1"
+                {
+                    if (!validChars.Contains(char.ToLower(c)))
+                    {
+                        return new BitcoinAddressValidationResult
+                        {
+                            Address = address,
+                            IsValid = false,
+                            AddressType = "Bech32-Invalid",
+                            Success = true
+                        };
+                    }
+                }
+                
+                return new BitcoinAddressValidationResult
+                {
+                    Address = address,
+                    IsValid = true,
+                    AddressType = "Bech32-Offline",
+                    Success = true
+                };
+            }
+
+            if (address.StartsWith("1"))
+            {
+                if (address.Length < 26 || address.Length > 35)
+                {
+                    return new BitcoinAddressValidationResult
+                    {
+                        Address = address,
+                        IsValid = false,
+                        AddressType = "P2PKH-Invalid",
+                        Success = true
+                    };
+                }
+                
+                var validChars = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+                foreach (char c in address)
+                {
+                    if (!validChars.Contains(c))
+                    {
+                        return new BitcoinAddressValidationResult
+                        {
+                            Address = address,
+                            IsValid = false,
+                            AddressType = "P2PKH-Invalid",
+                            Success = true
+                        };
+                    }
+                }
+                
+                return new BitcoinAddressValidationResult
+                {
+                    Address = address,
+                    IsValid = true,
+                    AddressType = "P2PKH-Offline",
+                    Success = true
+                };
+            }
+
+            if (address.StartsWith("3"))
+            {
+                if (address.Length < 26 || address.Length > 35)
+                {
+                    return new BitcoinAddressValidationResult
+                    {
+                        Address = address,
+                        IsValid = false,
+                        AddressType = "P2SH-Invalid",
+                        Success = true
+                    };
+                }
+                
+                var validChars = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+                foreach (char c in address)
+                {
+                    if (!validChars.Contains(c))
+                    {
+                        return new BitcoinAddressValidationResult
+                        {
+                            Address = address,
+                            IsValid = false,
+                            AddressType = "P2SH-Invalid",
+                            Success = true
+                        };
+                    }
+                }
+                
+                return new BitcoinAddressValidationResult
+                {
+                    Address = address,
+                    IsValid = true,
+                    AddressType = "P2SH-Offline",
+                    Success = true
+                };
+            }
+
+            return new BitcoinAddressValidationResult
+            {
+                Address = address,
+                IsValid = false,
+                AddressType = "Unknown",
+                Success = true
+            };
         }
 
         public async Task<BitcoinWalletBalanceResult> GetWalletBalanceAsync()
