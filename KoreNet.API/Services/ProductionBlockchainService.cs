@@ -36,7 +36,7 @@ namespace KoreNet.API.Services
         private readonly IConfiguration _configuration;
 
         private readonly string _tronMainnetUrl = "https://api.trongrid.io";
-        private readonly string _ovexApiUrl = "https://api.ovex.io/v2";
+        private readonly string _ovexApiUrl = "https://www.ovex.io/api/v2";
         private readonly string _usdtContractAddress = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
 
         public ProductionBlockchainService(
