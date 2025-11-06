@@ -9,7 +9,6 @@ using KoreNet.API.Services;
 using Newtonsoft.Json;
 using System.Text;
 using System.Net.Http;
-using KoreChain.Validators.Services;
 using Npgsql;
 
 namespace KoreNet.API.Services
@@ -24,7 +23,7 @@ namespace KoreNet.API.Services
 
     public class BitcoinTransferReleaseService : IBitcoinTransferReleaseService
     {
-        private readonly KoreChain.Validators.Services.IBitcoinValidatorService _bitcoinValidator;
+        private readonly IBitcoinValidatorService _bitcoinValidator;
         private readonly IProductionBlockchainService _blockchainService;
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
@@ -33,7 +32,7 @@ namespace KoreNet.API.Services
         private readonly HttpClient _httpClient;
 
         public BitcoinTransferReleaseService(
-            KoreChain.Validators.Services.IBitcoinValidatorService bitcoinValidator,
+            IBitcoinValidatorService bitcoinValidator,
             IProductionBlockchainService blockchainService,
             IAuditTrail auditTrail,
             IEncryptionService encryption,
@@ -153,6 +152,7 @@ namespace KoreNet.API.Services
             var idempotencyKey = $"T0-{result.TransferId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
             result.IdempotencyKey = idempotencyKey;
 
+            _logger.LogInformation("Attempting Bitcoin Core RPC for transfer: {TransferId}", result.TransferId);
             var transferResult = await _bitcoinValidator.CreateBitcoinTransactionWithCustomFeeAsync(
                 result.ToAddress,
                 result.AmountBTC,
@@ -162,8 +162,10 @@ namespace KoreNet.API.Services
             if (transferResult.Success)
             {
                 result.TransactionHash = transferResult.TransactionHash;
-                result.TransferMode = "high_priority_t0";
+                result.TransferMode = "bitcoin_core_rpc";
                 result.FeeRate = 200;
+
+                _logger.LogWarning("REAL PRODUCTION Bitcoin transaction via Bitcoin Core: {TxHash}", result.TransactionHash);
 
                 await _auditTrail.LogAsync("BitcoinT0TransferExecuted", new
                 {
@@ -173,14 +175,139 @@ namespace KoreNet.API.Services
                     amountBTC = result.AmountBTC,
                     feeRate = result.FeeRate,
                     idempotencyKey,
-                    mode = "PRODUCTION",
+                    mode = "PRODUCTION_BITCOIN_CORE",
                     timestamp = DateTime.UtcNow
                 });
+                return;
             }
-            else
+
+            _logger.LogWarning("Bitcoin Core RPC failed: {Error}. Attempting external API fallback chain.", transferResult.Error);
+
+            _logger.LogInformation("Attempting VALR API for transfer: {TransferId}", result.TransferId);
+            var valrResult = await _blockchainService.CreateVALRBitcoinTransferAsync("BTC", result.AmountBTC, result.ToAddress);
+            if (valrResult.Success)
             {
-                throw new InvalidOperationException($"High-priority BTC transfer failed: {transferResult.Error}");
+                result.TransactionHash = valrResult.TransactionId;
+                result.TransferMode = "valr_api";
+                result.FeeRate = 200;
+
+                _logger.LogWarning("REAL PRODUCTION Bitcoin transaction via VALR: {TxHash}", result.TransactionHash);
+
+                await _auditTrail.LogAsync("BitcoinT0TransferExecuted", new
+                {
+                    transferId = result.TransferId,
+                    txHash = result.TransactionHash,
+                    toAddress = result.ToAddress,
+                    amountBTC = result.AmountBTC,
+                    feeRate = result.FeeRate,
+                    idempotencyKey,
+                    mode = "PRODUCTION_VALR_API",
+                    timestamp = DateTime.UtcNow
+                });
+                return;
             }
+
+            _logger.LogWarning("VALR API failed: {Error}. Attempting Binance API.", valrResult.Error);
+
+            _logger.LogInformation("Attempting Binance API for transfer: {TransferId}", result.TransferId);
+            var binanceResult = await _blockchainService.CreateBinanceBitcoinTransferAsync("BTC", result.AmountBTC, result.ToAddress);
+            if (binanceResult.Success)
+            {
+                result.TransactionHash = binanceResult.TransactionId;
+                result.TransferMode = "binance_api";
+                result.FeeRate = 200;
+
+                _logger.LogWarning("REAL PRODUCTION Bitcoin transaction via Binance: {TxHash}", result.TransactionHash);
+
+                await _auditTrail.LogAsync("BitcoinT0TransferExecuted", new
+                {
+                    transferId = result.TransferId,
+                    txHash = result.TransactionHash,
+                    toAddress = result.ToAddress,
+                    amountBTC = result.AmountBTC,
+                    feeRate = result.FeeRate,
+                    idempotencyKey,
+                    mode = "PRODUCTION_BINANCE_API",
+                    timestamp = DateTime.UtcNow
+                });
+                return;
+            }
+
+            _logger.LogWarning("Binance API failed: {Error}. Attempting OKX API.", binanceResult.Error);
+
+            _logger.LogInformation("Attempting OKX API for transfer: {TransferId}", result.TransferId);
+            var okxResult = await _blockchainService.CreateOKXBitcoinTransferAsync("BTC", result.AmountBTC, result.ToAddress);
+            if (okxResult.Success)
+            {
+                result.TransactionHash = okxResult.TransactionId;
+                result.TransferMode = "okx_api";
+                result.FeeRate = 200;
+
+                _logger.LogWarning("REAL PRODUCTION Bitcoin transaction via OKX: {TxHash}", result.TransactionHash);
+
+                await _auditTrail.LogAsync("BitcoinT0TransferExecuted", new
+                {
+                    transferId = result.TransferId,
+                    txHash = result.TransactionHash,
+                    toAddress = result.ToAddress,
+                    amountBTC = result.AmountBTC,
+                    feeRate = result.FeeRate,
+                    idempotencyKey,
+                    mode = "PRODUCTION_OKX_API",
+                    timestamp = DateTime.UtcNow
+                });
+                return;
+            }
+
+            _logger.LogWarning("OKX API failed: {Error}. Attempting OVEX API (final fallback).", okxResult.Error);
+
+            _logger.LogInformation("Attempting OVEX API for transfer: {TransferId}", result.TransferId);
+            var ovexResult = await _blockchainService.CreateOvexBitcoinTransferAsync("BTC", result.AmountBTC, result.ToAddress);
+            if (ovexResult.Success)
+            {
+                result.TransactionHash = ovexResult.TransactionId;
+                result.TransferMode = "ovex_api";
+                result.FeeRate = 200;
+
+                _logger.LogWarning("REAL PRODUCTION Bitcoin transaction via OVEX: {TxHash}", result.TransactionHash);
+
+                await _auditTrail.LogAsync("BitcoinT0TransferExecuted", new
+                {
+                    transferId = result.TransferId,
+                    txHash = result.TransactionHash,
+                    toAddress = result.ToAddress,
+                    amountBTC = result.AmountBTC,
+                    feeRate = result.FeeRate,
+                    idempotencyKey,
+                    mode = "PRODUCTION_OVEX_API",
+                    timestamp = DateTime.UtcNow
+                });
+                return;
+            }
+
+            var errorMessage = $"ALL Bitcoin providers failed for transfer {result.TransferId}:\n" +
+                             $"- Bitcoin Core: {transferResult.Error}\n" +
+                             $"- VALR: {valrResult.Error}\n" +
+                             $"- Binance: {binanceResult.Error}\n" +
+                             $"- OKX: {okxResult.Error}\n" +
+                             $"- OVEX: {ovexResult.Error}";
+
+            _logger.LogError("All Bitcoin providers failed for transfer {TransferId}: {ErrorMessage}", result.TransferId, errorMessage);
+
+            await _auditTrail.LogAsync("BitcoinT0TransferAllProvidersFailed", new
+            {
+                transferId = result.TransferId,
+                toAddress = result.ToAddress,
+                amountBTC = result.AmountBTC,
+                bitcoinCoreError = transferResult.Error,
+                valrError = valrResult.Error,
+                binanceError = binanceResult.Error,
+                okxError = okxResult.Error,
+                ovexError = ovexResult.Error,
+                timestamp = DateTime.UtcNow
+            });
+
+            throw new InvalidOperationException(errorMessage);
         }
 
         private async Task ExecuteReleaseWorkflowAsync(BitcoinTransferReleaseResult result)
