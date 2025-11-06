@@ -27,12 +27,13 @@ import os
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 if os.getenv("ENVIRONMENT") == "development":
+    pass
 
     # KORENET_API_BASE = "http://localhost:8081/api"
 
 # WEBHOOK_SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/open-banking/webhooks/settlement"
 
-PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
+# PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
 
 
@@ -62,20 +63,20 @@ PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
 
 
-REQUIRED_SIGNERS = [
+# REQUIRED_SIGNERS = [
 
     # "General Benjii",
 
     # "BW Maiden", 
 
     # "settlement.executor@korenet.vip"
-]
-KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
+# ]
+# KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
 
-def test_api_connectivity():
-    pass
+# def test_api_connectivity():
+    # pass
 
     # """Test API connectivity"""
 
@@ -104,8 +105,8 @@ def test_api_connectivity():
 
 
 
-def try_webhook_settlement():
-    pass
+# def try_webhook_settlement():
+    # pass
 
     # """Try settlement via webhook endpoint that bypasses authentication"""
 
@@ -242,8 +243,8 @@ def try_webhook_settlement():
 
 
 
-def try_pacs_webhook(settlement_request):
-    pass
+# def try_pacs_webhook(settlement_request):
+    # pass
 
     # """Try settlement via PACS webhook endpoint"""
 
@@ -316,7 +317,7 @@ def try_pacs_webhook(settlement_request):
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
     # result = try_webhook_settlement()
 
@@ -341,31 +342,31 @@ if __name__ == "__main__":
 # Execute $150M USD FIToFI Customer Credit Transfer via Webhook Endpoints
 # Real settlement between KORENETVXXX and CHASUS33XXX
 # Using webhook endpoints that bypass authentication
-"""
+# """
 
 
 
-import requests
+# import requests
 
-import json
+# import json
 
-import datetime
+# import datetime
 
-from decimal import Decimal
+# from decimal import Decimal
 
 
 
-import os
+# import os
 
-KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+# KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
-if os.getenv("ENVIRONMENT") == "development":
+# if os.getenv("ENVIRONMENT") == "development":
 
     # KORENET_API_BASE = "http://localhost:8081/api"
 
 # WEBHOOK_SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/open-banking/webhooks/settlement"
 
-PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
+# PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
 
 
@@ -395,20 +396,20 @@ PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
 
 
-REQUIRED_SIGNERS = [
+# REQUIRED_SIGNERS = [
 
     # "General Benjii",
 
     # "BW Maiden", 
 
     # "settlement.executor@korenet.vip"
-]
-KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
+# ]
+# KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
 
-def test_api_connectivity():
-    pass
+# def test_api_connectivity():
+    # pass
 
     # """Test API connectivity"""
 
@@ -437,8 +438,8 @@ def test_api_connectivity():
 
 
 
-def try_webhook_settlement():
-    pass
+# def try_webhook_settlement():
+    # pass
 
     # """Try settlement via webhook endpoint that bypasses authentication"""
 
@@ -575,8 +576,8 @@ def try_webhook_settlement():
 
 
 
-def try_pacs_webhook(settlement_request):
-    pass
+# def try_pacs_webhook(settlement_request):
+    # pass
 
     # """Try settlement via PACS webhook endpoint"""
 
@@ -649,7 +650,7 @@ def try_pacs_webhook(settlement_request):
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
     # result = try_webhook_settlement()
 
@@ -670,4 +671,3 @@ if __name__ == "__main__":
         # print("\n💥 SETTLEMENT EXECUTION FAILED")
 
         # print("All webhook endpoints failed - check KoreNet API configuration")
-
