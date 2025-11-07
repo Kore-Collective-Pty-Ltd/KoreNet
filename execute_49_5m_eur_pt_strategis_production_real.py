@@ -141,7 +141,7 @@ def get_production_headers(jwt_token):
 
 
 def get_session():
-    """Get requests session with retry strategy"""
+    """Get requests session with retry strategy and SSL bypass for production"""
     session = requests.Session()
     retry_strategy = Retry(
         total=5, 
@@ -149,6 +149,7 @@ def get_session():
         status_forcelist=[408, 429, 502, 503, 504]
     )
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
+    session.verify = False
     return session
 
 
