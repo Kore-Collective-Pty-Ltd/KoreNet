@@ -31,7 +31,7 @@ JWT_AUDIENCE = "api.korenet.cloud"
 
 
 # def generate_production_jwt_token() -> str:
-    pass
+    # pass
     # """Generate production JWT token"""
 
     # key_bytes = hashlib.sha256(JWT_SECRET.encode('utf-8')).digest()
@@ -64,8 +64,8 @@ JWT_AUDIENCE = "api.korenet.cloud"
 
 
 
-def execute_27btc_okx_transfer():
-    pass
+# def execute_27btc_okx_transfer():
+    # pass
 
     # """Execute the actual 27 BTC transfer to OKX exchange account"""
 
@@ -231,8 +231,8 @@ def execute_27btc_okx_transfer():
 
 
 
-def main():
-    pass
+# def main():
+    # pass
 
     # print("🎯 FINAL 27 BTC TRANSFER TO OKX EXCHANGE ACCOUNT")
 
@@ -302,7 +302,7 @@ def main():
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
 #     main()
 
@@ -365,8 +365,8 @@ if __name__ == "__main__":
 
 
 
-def execute_27btc_okx_transfer():
-    pass
+# def execute_27btc_okx_transfer():
+    # pass
 
     # """Execute the actual 27 BTC transfer to OKX exchange account"""
 
@@ -538,8 +538,8 @@ def execute_27btc_okx_transfer():
 
 
 
-def main():
-    pass
+# def main():
+    # pass
 
     # print("🎯 FINAL 27 BTC TRANSFER TO OKX EXCHANGE ACCOUNT")
 
@@ -609,7 +609,7 @@ def main():
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
 #     main()
 
