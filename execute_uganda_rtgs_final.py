@@ -41,15 +41,15 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
 if os.getenv("ENVIRONMENT") == "development":
-
+    pass
 #     API_BASE_URL = "http://localhost:8081/api/v1"
 
 # KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Hardcoded KCSA vault from VaultController
 
 
 
-def execute_uganda_rtgs_final():
-    pass
+# def execute_uganda_rtgs_final():
+    # pass
 
     # """Execute 500K USD RTGS transfer to Uganda using KCSA vault as #NotOnMyF!@kingContinent (#NOMFC) vault"""
 
@@ -243,8 +243,8 @@ def execute_uganda_rtgs_final():
 
 
 
-def generate_transfer_confirmation(result, request, vault_id):
-    pass
+# def generate_transfer_confirmation(result, request, vault_id):
+    # pass
 
     # """Generate transfer confirmation document for NOMFC Uganda transfer"""
 
@@ -392,7 +392,7 @@ def generate_transfer_confirmation(result, request, vault_id):
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
 #     print("🚀 Starting NOMFC Uganda RTGS Transfer Process (FINAL ATTEMPT)...")
 
@@ -442,43 +442,43 @@ if __name__ == "__main__":
 
 # Execute 500K USD RTGS transfer to Uganda using existing KCSA vault
 
-Treating this as #NotOnMyF!@kingContinent (#NOMFC) vault transfer as requested by user
+# Treating this as #NotOnMyF!@kingContinent (#NOMFC) vault transfer as requested by user
 
-Beneficiary: Moses Ediomu
+# Beneficiary: Moses Ediomu
 
-Account: 206408200023
+# Account: 206408200023
 
-SWIFT: CBAFUGKA
+# SWIFT: CBAFUGKA
 
-Branch: Village Mall Bugolobi
+# Branch: Village Mall Bugolobi
 
-"""
-
-
-
-import requests
-
-import json
-
-import urllib3
-
-from datetime import datetime
-
-import sys
-
-import os
-
-from requests.exceptions import RequestException
+# """
 
 
 
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+# import requests
+
+# import json
+
+# import urllib3
+
+# from datetime import datetime
+
+# import sys
+
+# import os
+
+# from requests.exceptions import RequestException
 
 
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+# urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-if os.getenv("ENVIRONMENT") == "development":
+
+
+# API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+
+# if os.getenv("ENVIRONMENT") == "development":
 
 #     API_BASE_URL = "http://localhost:8081/api/v1"
 
@@ -486,8 +486,8 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-def execute_uganda_rtgs_final():
-    pass
+# def execute_uganda_rtgs_final():
+    # pass
 
     # """Execute 500K USD RTGS transfer to Uganda using KCSA vault as #NotOnMyF!@kingContinent (#NOMFC) vault"""
 
@@ -681,8 +681,8 @@ def execute_uganda_rtgs_final():
 
 
 
-def generate_transfer_confirmation(result, request, vault_id):
-    pass
+# def generate_transfer_confirmation(result, request, vault_id):
+    # pass
 
     # """Generate transfer confirmation document for NOMFC Uganda transfer"""
 
@@ -830,7 +830,7 @@ def generate_transfer_confirmation(result, request, vault_id):
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
 #     print("🚀 Starting NOMFC Uganda RTGS Transfer Process (FINAL ATTEMPT)...")
 
