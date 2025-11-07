@@ -6,6 +6,9 @@ import UserProfile from './components/UserProfile';
 import PersonaManagement from './components/PersonaManagement';
 import ChatInterface from './components/ChatInterface';
 import ProofOfReserves from './components/ProofOfReserves';
+import BondManagement from './components/BondManagement';
+import PaymentsManagement from './components/PaymentsManagement';
+import TransactionHistory from './components/TransactionHistory';
 import './App.css';
 
 interface User {
@@ -71,10 +74,11 @@ function App() {
             <h1>KoreNet VIP Portal</h1>
             {user && (
               <nav className="main-nav">
+                <a href="/bonds" className="nav-link">Bonds</a>
+                <a href="/payments" className="nav-link">Payments</a>
+                <a href="/transactions" className="nav-link">Transactions</a>
                 <a href="/vault-management" className="nav-link">Vaults</a>
-                <a href="/proof-of-reserves" className="nav-link">Proof of Reserves</a>
-                <a href="/personas" className="nav-link">AI Personas</a>
-                <a href="/chat" className="nav-link">Chat Interface</a>
+                <a href="/chat" className="nav-link">Chat</a>
                 <a href="/profile" className="nav-link">Profile</a>
               </nav>
             )}
@@ -94,7 +98,25 @@ function App() {
             <Route 
               path="/login" 
               element={
-                user ? <Navigate to="/vault-management" /> : <VIPLogin onLogin={handleLogin} />
+                user ? <Navigate to="/bonds" /> : <VIPLogin onLogin={handleLogin} />
+              } 
+            />
+            <Route 
+              path="/bonds" 
+              element={
+                user ? <BondManagement user={user} /> : <Navigate to="/login" />
+              } 
+            />
+            <Route 
+              path="/payments" 
+              element={
+                user ? <PaymentsManagement user={user} /> : <Navigate to="/login" />
+              } 
+            />
+            <Route 
+              path="/transactions" 
+              element={
+                user ? <TransactionHistory user={user} /> : <Navigate to="/login" />
               } 
             />
             <Route 
@@ -127,7 +149,7 @@ function App() {
             />
             <Route 
               path="/" 
-              element={<Navigate to={user ? "/vault-management" : "/login"} />} 
+              element={<Navigate to={user ? "/bonds" : "/login"} />} 
             />
           </Routes>
         </main>
