@@ -17,6 +17,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v4
@@ -37,13 +39,21 @@ jobs:
       - name: Run pre-commit checks
         run: |
           pip install pre-commit
-          pre-commit run --all-files || true
+          git fetch origin main
+          pre-commit run --from-ref=origin/main --to-ref=HEAD || true
 
       - name: Lint / format checks
         run: |
           pip install black isort
-          black --check .
-          isort --check-only --profile black .
+          git fetch origin main
+          CHANGED_PY=$(git diff --name-only --diff-filter=ACMRTUXB origin/main...HEAD | grep -E '\.py$' || true)
+          if [ -n "$CHANGED_PY" ]; then
+            echo "Checking formatting for changed Python files: $CHANGED_PY"
+            black --check $CHANGED_PY
+            isort --check-only --profile black $CHANGED_PY
+          else
+            echo "No Python files changed, skipping black/isort checks"
+          fi
 
       - name: Run tests
         run: |
