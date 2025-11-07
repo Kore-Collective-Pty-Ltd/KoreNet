@@ -121,3 +121,5 @@ WellsFargo_*_Comprehensive_KIP_Report_Pack_*.pdf
 # Execution logs and production artifacts
 *.log
 *_production_*.json
+*.tgz
+*.tar.gz
