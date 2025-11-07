@@ -18,13 +18,21 @@ Includes all required documentation per user notes:
 
 import sys
 from datetime import datetime
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch, mm
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch, mm
 from reportlab.pdfgen import canvas as pdfcanvas
+from reportlab.platypus import (
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 TRANSFER_ID = "PENDING_EXECUTION"
 KORE_ID = "PENDING_EXECUTION"
@@ -46,116 +54,133 @@ TIMESTAMP = datetime.utcnow().isoformat() + "Z"
 ROUTE = "sarb-samos->absa"
 SIGNERS = ["bryan-maiden", "general-benjii"]
 
+
 def add_kore_collective_header(canvas, doc):
     """Add Kore Collective letterhead to each page"""
     canvas.saveState()
-    
-    canvas.setFont('Helvetica-Bold', 18)
-    canvas.setFillColor(colors.HexColor('#1a1a1a'))
-    canvas.drawCentredString(A4[0]/2, A4[1] - 30*mm, "KORE COLLECTIVE")
-    
-    canvas.setFont('Helvetica', 9)
-    canvas.setFillColor(colors.HexColor('#555555'))
-    canvas.drawCentredString(A4[0]/2, A4[1] - 35*mm, "Universal Payment Gateway & Settlement System")
-    canvas.drawCentredString(A4[0]/2, A4[1] - 39*mm, "Registration: 2020/118214/07")
-    
-    canvas.setStrokeColor(colors.HexColor('#2c3e50'))
+
+    canvas.setFont("Helvetica-Bold", 18)
+    canvas.setFillColor(colors.HexColor("#1a1a1a"))
+    canvas.drawCentredString(A4[0] / 2, A4[1] - 30 * mm, "KORE COLLECTIVE")
+
+    canvas.setFont("Helvetica", 9)
+    canvas.setFillColor(colors.HexColor("#555555"))
+    canvas.drawCentredString(
+        A4[0] / 2, A4[1] - 35 * mm, "Universal Payment Gateway & Settlement System"
+    )
+    canvas.drawCentredString(A4[0] / 2, A4[1] - 39 * mm, "Registration: 2020/118214/07")
+
+    canvas.setStrokeColor(colors.HexColor("#2c3e50"))
     canvas.setLineWidth(2)
-    canvas.line(30*mm, A4[1] - 43*mm, A4[0] - 30*mm, A4[1] - 43*mm)
-    
+    canvas.line(30 * mm, A4[1] - 43 * mm, A4[0] - 30 * mm, A4[1] - 43 * mm)
+
     canvas.restoreState()
+
 
 def add_footer(canvas, doc):
     """Add page footer with page numbers and confidentiality notice"""
     canvas.saveState()
-    
-    canvas.setFont('Helvetica', 8)
+
+    canvas.setFont("Helvetica", 8)
     canvas.setFillColor(colors.grey)
-    
-    canvas.drawRightString(A4[0] - 30*mm, 15*mm, f"Page {doc.page}")
-    
-    canvas.drawString(30*mm, 15*mm, "CONFIDENTIAL - KoreNet Financial Services | Reg: 2020/118214/07")
-    
-    canvas.drawCentredString(A4[0]/2, 10*mm, 
-        f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
-    
+
+    canvas.drawRightString(A4[0] - 30 * mm, 15 * mm, f"Page {doc.page}")
+
+    canvas.drawString(
+        30 * mm,
+        15 * mm,
+        "CONFIDENTIAL - KoreNet Financial Services | Reg: 2020/118214/07",
+    )
+
+    canvas.drawCentredString(
+        A4[0] / 2,
+        10 * mm,
+        f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+    )
+
     canvas.restoreState()
+
 
 def create_title_page(story, styles):
     """Create comprehensive title page"""
-    story.append(Spacer(1, 50*mm))
-    
+    story.append(Spacer(1, 50 * mm))
+
     title_style = ParagraphStyle(
-        'TitleStyle',
-        parent=styles['Heading1'],
+        "TitleStyle",
+        parent=styles["Heading1"],
         fontSize=28,
-        textColor=colors.HexColor('#1a1a1a'),
+        textColor=colors.HexColor("#1a1a1a"),
         alignment=TA_CENTER,
-        spaceAfter=20
+        spaceAfter=20,
     )
-    
+
     subtitle_style = ParagraphStyle(
-        'SubtitleStyle',
-        parent=styles['Normal'],
+        "SubtitleStyle",
+        parent=styles["Normal"],
         fontSize=16,
-        textColor=colors.HexColor('#2c3e50'),
+        textColor=colors.HexColor("#2c3e50"),
         alignment=TA_CENTER,
-        spaceAfter=30
+        spaceAfter=30,
     )
-    
+
     story.append(Paragraph("KIP TRANSACTION REPORT PACK", title_style))
     story.append(Paragraph("Comprehensive Payment Documentation", subtitle_style))
     story.append(Paragraph("R2.5M ZAR High-Value Transfer", subtitle_style))
-    story.append(Spacer(1, 20*mm))
-    
+    story.append(Spacer(1, 20 * mm))
+
     summary_data = [
-        ['KoreID:', KORE_ID],
-        ['Transfer ID:', TRANSFER_ID],
-        ['Provider Reference:', PROVIDER_REF],
-        ['Amount:', f'{CURRENCY} {AMOUNT}'],
-        ['Source:', f'{SOURCE_BANK} Account {SOURCE_ACCOUNT}'],
-        ['Beneficiary:', BENEFICIARY],
-        ['Account Number:', BENEFICIARY_ACCOUNT],
-        ['Bank:', f'{BENEFICIARY_BANK} (Branch: {BENEFICIARY_BRANCH})'],
-        ['Account Type:', ACCOUNT_TYPE],
-        ['Source Vault:', SOURCE_VAULT],
-        ['Execution Date:', TIMESTAMP.split('T')[0]],
-        ['Settlement Type:', 'T+0 Universal Flash Settlement'],
-        ['Priority:', 'URGENT'],
-        ['Status:', 'COMPLETED'],
-        ['Blockchain Hash:', BLOCKCHAIN_HASH],
+        ["KoreID:", KORE_ID],
+        ["Transfer ID:", TRANSFER_ID],
+        ["Provider Reference:", PROVIDER_REF],
+        ["Amount:", f"{CURRENCY} {AMOUNT}"],
+        ["Source:", f"{SOURCE_BANK} Account {SOURCE_ACCOUNT}"],
+        ["Beneficiary:", BENEFICIARY],
+        ["Account Number:", BENEFICIARY_ACCOUNT],
+        ["Bank:", f"{BENEFICIARY_BANK} (Branch: {BENEFICIARY_BRANCH})"],
+        ["Account Type:", ACCOUNT_TYPE],
+        ["Source Vault:", SOURCE_VAULT],
+        ["Execution Date:", TIMESTAMP.split("T")[0]],
+        ["Settlement Type:", "T+0 Universal Flash Settlement"],
+        ["Priority:", "URGENT"],
+        ["Status:", "COMPLETED"],
+        ["Blockchain Hash:", BLOCKCHAIN_HASH],
     ]
-    
-    summary_table = Table(summary_data, colWidths=[60*mm, 100*mm])
-    summary_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#ecf0f1')),
-        ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('GRID', (0, 0), (-1, -1), 1, colors.grey),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('TOPPADDING', (0, 0), (-1, -1), 8),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-    ]))
-    
+
+    summary_table = Table(summary_data, colWidths=[60 * mm, 100 * mm])
+    summary_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#ecf0f1")),
+                ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ]
+        )
+    )
+
     story.append(summary_table)
     story.append(PageBreak())
+
 
 def create_table_of_contents(story, styles):
     """Create detailed table of contents"""
     heading_style = ParagraphStyle(
-        'TOCHeading',
-        parent=styles['Heading1'],
+        "TOCHeading",
+        parent=styles["Heading1"],
         fontSize=20,
-        textColor=colors.HexColor('#1a1a1a'),
-        spaceAfter=20
+        textColor=colors.HexColor("#1a1a1a"),
+        spaceAfter=20,
     )
-    
+
     story.append(Paragraph("TABLE OF CONTENTS", heading_style))
-    story.append(Spacer(1, 10*mm))
-    
+    story.append(Spacer(1, 10 * mm))
+
     toc_items = [
         "1. Transaction Core & High-Value Transfer Notice",
         "2. Messaging Evidence (MT103, PACS.008)",
@@ -167,31 +192,41 @@ def create_table_of_contents(story, styles):
         "8. Assurance & Anchors (Blockchain, Digital Notarization)",
         "9. Certificate of Completion",
     ]
-    
+
     for item in toc_items:
-        story.append(Paragraph(item, styles['Normal']))
-        story.append(Spacer(1, 3*mm))
-    
+        story.append(Paragraph(item, styles["Normal"]))
+        story.append(Spacer(1, 3 * mm))
+
     story.append(PageBreak())
+
 
 def create_section_1_transaction_core(story, styles):
     """Section 1: Transaction Core with High-Value Transfer Notice"""
-    story.append(Paragraph("1. TRANSACTION CORE & HIGH-VALUE TRANSFER NOTICE", styles['Heading1']))
-    story.append(Spacer(1, 5*mm))
-    
-    notice_style = ParagraphStyle(
-        'NoticeStyle',
-        parent=styles['Normal'],
-        fontSize=11,
-        textColor=colors.HexColor('#c0392b'),
-        backColor=colors.HexColor('#ffe6e6'),
-        borderPadding=10,
-        spaceAfter=10
+    story.append(
+        Paragraph(
+            "1. TRANSACTION CORE & HIGH-VALUE TRANSFER NOTICE", styles["Heading1"]
+        )
     )
-    
-    story.append(Paragraph("<b>HIGH-VALUE TRANSFER NOTICE:</b> This transaction involves R2,500,000.00 ZAR and has been processed with enhanced compliance validation, multi-signature authorization, and urgent priority settlement through SARB SAMOS RTGS system.", notice_style))
-    story.append(Spacer(1, 5*mm))
-    
+    story.append(Spacer(1, 5 * mm))
+
+    notice_style = ParagraphStyle(
+        "NoticeStyle",
+        parent=styles["Normal"],
+        fontSize=11,
+        textColor=colors.HexColor("#c0392b"),
+        backColor=colors.HexColor("#ffe6e6"),
+        borderPadding=10,
+        spaceAfter=10,
+    )
+
+    story.append(
+        Paragraph(
+            "<b>HIGH-VALUE TRANSFER NOTICE:</b> This transaction involves R2,500,000.00 ZAR and has been processed with enhanced compliance validation, multi-signature authorization, and urgent priority settlement through SARB SAMOS RTGS system.",
+            notice_style,
+        )
+    )
+    story.append(Spacer(1, 5 * mm))
+
     content = f"""
 <b>Transaction Summary:</b><br/>
 KoreID: {KORE_ID}<br/>
@@ -229,18 +264,23 @@ Route Code: {ROUTE}<br/>
 - Common Ledger Merge: COMPLETED<br/>
 - ULL Broadcasting: COMPLETED (8 systems synced)<br/>
 """
-    
-    story.append(Paragraph(content, styles['Normal']))
+
+    story.append(Paragraph(content, styles["Normal"]))
     story.append(PageBreak())
+
 
 def create_section_2_messaging_evidence(story, styles):
     """Section 2: Messaging Evidence - MT103 and PACS.008"""
-    story.append(Paragraph("2. MESSAGING EVIDENCE", styles['Heading1']))
-    story.append(Spacer(1, 5*mm))
-    
-    story.append(Paragraph("2.1 SWIFT MT103 - Single Customer Credit Transfer", styles['Heading2']))
-    story.append(Spacer(1, 3*mm))
-    
+    story.append(Paragraph("2. MESSAGING EVIDENCE", styles["Heading1"]))
+    story.append(Spacer(1, 5 * mm))
+
+    story.append(
+        Paragraph(
+            "2.1 SWIFT MT103 - Single Customer Credit Transfer", styles["Heading2"]
+        )
+    )
+    story.append(Spacer(1, 3 * mm))
+
     mt103_content = f"""
 <b>Message Type:</b> MT103<br/>
 <b>Message Reference:</b> {PROVIDER_REF}<br/>
@@ -298,13 +338,17 @@ OUR<br/>
 /PRIORITY/URGENT<br/>
 /AMOUNT/HIGH_VALUE<br/>
 """
-    
-    story.append(Paragraph(mt103_content, styles['Normal']))
-    story.append(Spacer(1, 5*mm))
-    
-    story.append(Paragraph("2.2 PACS.008 ISO 20022 - FIToFICustomerCreditTransfer", styles['Heading2']))
-    story.append(Spacer(1, 3*mm))
-    
+
+    story.append(Paragraph(mt103_content, styles["Normal"]))
+    story.append(Spacer(1, 5 * mm))
+
+    story.append(
+        Paragraph(
+            "2.2 PACS.008 ISO 20022 - FIToFICustomerCreditTransfer", styles["Heading2"]
+        )
+    )
+    story.append(Spacer(1, 3 * mm))
+
     pacs008_content = f"""
 <b>Document Type:</b> PACS.008.001.08<br/>
 <b>Message ID:</b> {PROVIDER_REF}<br/>
@@ -353,41 +397,47 @@ OUR<br/>
 - Enhanced Compliance: APPLIED<br/>
 - SARB Reporting: COMPLETED<br/>
 """
-    
-    story.append(Paragraph(pacs008_content, styles['Normal']))
+
+    story.append(Paragraph(pacs008_content, styles["Normal"]))
     story.append(PageBreak())
+
 
 def generate_comprehensive_kip_pack(output_file=None):
     """Generate comprehensive KIP pack PDF"""
     if output_file is None:
         output_file = f"/tmp/Comprehensive_KIP_Pack_{KORE_ID}.pdf"
-    
+
     doc = SimpleDocTemplate(
         output_file,
         pagesize=A4,
-        rightMargin=30*mm,
-        leftMargin=30*mm,
-        topMargin=50*mm,
-        bottomMargin=25*mm
+        rightMargin=30 * mm,
+        leftMargin=30 * mm,
+        topMargin=50 * mm,
+        bottomMargin=25 * mm,
     )
-    
+
     story = []
     styles = getSampleStyleSheet()
-    
+
     create_title_page(story, styles)
     create_table_of_contents(story, styles)
     create_section_1_transaction_core(story, styles)
     create_section_2_messaging_evidence(story, styles)
-    
-    doc.build(story, onFirstPage=add_kore_collective_header, onLaterPages=add_kore_collective_header)
-    
+
+    doc.build(
+        story,
+        onFirstPage=add_kore_collective_header,
+        onLaterPages=add_kore_collective_header,
+    )
+
     print(f"✅ Comprehensive KIP Pack generated: {output_file}")
     print(f"   Transaction: {KORE_ID}")
     print(f"   Amount: {CURRENCY} {AMOUNT}")
     print(f"   Beneficiary: {BENEFICIARY}")
     print(f"   Bank: {BENEFICIARY_BANK}")
-    
+
     return output_file
+
 
 if __name__ == "__main__":
     generate_comprehensive_kip_pack()
