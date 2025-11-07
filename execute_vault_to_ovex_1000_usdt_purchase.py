@@ -122,445 +122,445 @@ class VaultToOvex1000USDTPurchase:
 
             'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier': 'bryan@korenet.cloud'
 
-        # }
+        }
 
         
 
-        return jwt.encode(payload, secret_bytes.hex(), algorithm='HS256')
+        # return jwt.encode(payload, secret_bytes.hex(), algorithm='HS256')
 
     
 
+    
 
+    # async def check_vault_balance(self, vault_id: Optional[str] = None) -> Dict[str, Any]:
 
-    async def check_vault_balance(self, vault_id: Optional[str] = None) -> Dict[str, Any]:
-
-        """Check vault balance to ensure sufficient funds for 1000 USDT purchase"""
+        # """Check vault balance to ensure sufficient funds for 1000 USDT purchase"""
 
         
 
-        headers = {
+        # headers = {
 
-            'Authorization': f'Bearer {self.korenet_token}',
+            # 'Authorization': f'Bearer {self.korenet_token}',
 
-            'Content-Type': 'application/json',
+            # 'Content-Type': 'application/json',
 
-            'X-KoreNet-Client': 'vault-ovex-usdt-purchase/v1.0'
+            # 'X-KoreNet-Client': 'vault-ovex-usdt-purchase/v1.0'
 
         # }
 
         
 
-        vault_id = vault_id or "00000000-0000-0000-0000-500000000000"
+        # vault_id = vault_id or "00000000-0000-0000-0000-500000000000"
 
-        balance_url = f"{self.korenet_api_url}/vault/{vault_id}/balance"
-
-        
-
-        print(f"ðŸ’° Checking vault balance for 1000 USDT purchase...")
+        # balance_url = f"{self.korenet_api_url}/vault/{vault_id}/balance"
 
         
 
-        try:
+        # print(f"ðŸ'° Checking vault balance for 1000 USDT purchase...")")
 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+        
 
-            response = requests.get(balance_url, headers=headers, timeout=30, verify=False)
+        # try:
+
+# # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+
+            # response = requests.get(balance_url, headers=headers, timeout=30, verify=False)
 
             
 
-            if response.status_code == 200:
+            # if response.status_code == 200:
 
-                balance_data = response.json()
-
-                
-
-                vault_balance = balance_data.get('balance', 0)
-
-                currency = balance_data.get('currency', 'USD')
-
-                required_amount = 1000  # 1000 USDT
+                # balance_data = response.json()
 
                 
 
-                print(f"ðŸ“Š Liquidity Bridge Balance:")
+                # vault_balance = balance_data.get('balance', 0)
 
-                print(f"   Available Balance: {vault_balance:,.2f} {currency}")
+                # currency = balance_data.get('currency', 'USD')
 
-                print(f"   Required: ${required_amount:,.2f} USDT")
-
-                print(f"   Sufficient Funds: {'âœ… YES' if vault_balance >= required_amount else 'âŒ NO'}")
+                # required_amount = 1000  # 1000 USDT
 
                 
 
-                return {
+                # print(f"ðŸ“Š Liquidity Bridge Balance:")
 
-                    'success': True,
+                # print(f"   Available Balance: {vault_balance:,.2f} {currency}")
 
-                    'total_available': vault_balance,
+                # print(f"   Required: ${required_amount:,.2f} USDT")
 
-                    'required_amount': required_amount,
+                # print(f"   Sufficient Funds: {'âœ… YES' if vault_balance >= required_amount else 'âŒ NO'}")
 
-                    'sufficient_funds': vault_balance >= required_amount,
+                
 
-                    'vault_id': vault_id,
+                # return {
 
-                    'currency': currency
+                    # 'success': True,
+
+                    # 'total_available': vault_balance,
+
+                    # 'required_amount': required_amount,
+
+                    # 'sufficient_funds': vault_balance >= required_amount,
+
+                    # 'vault_id': vault_id,
+
+                    # 'currency': currency
 
                 # }
 
                 
 
-            else:
+            # else:
 
-                logger.error(f"Vault balance check failed: {response.status_code} - {response.text}")
+                # logger.error(f"Vault balance check failed: {response.status_code} - {response.text}")
 
-                return {'success': False, 'error': f"Balance check failed: {response.status_code}"}
+                # return {'success': False, 'error': f"Balance check failed: {response.status_code}"}
 
                 
 
-        except Exception as e:
+        # except Exception as e:
 
-            logger.error(f"Error checking vault balance: {e}")
+            # logger.error(f"Error checking vault balance: {e}")
 
-            return {'success': False, 'error': str(e)}
+            # return {'success': False, 'error': str(e)}
 
 
 
-    async def get_ovex_usdt_price(self) -> Dict[str, Any]:
+    # async def get_ovex_usdt_price(self) -> Dict[str, Any]:
 
         """Get current USDT price from OVEX"""
 
         
 
-        headers = {
+        # headers = {
 
-            'Authorization': f'Bearer {self.ovex_jwt_token}',
+            # 'Authorization': f'Bearer {self.ovex_jwt_token}',
 
-            'Content-Type': 'application/json',
+            # 'Content-Type': 'application/json',
 
-            'User-Agent': 'KoreNet-VaultUSDTPurchase/1.0'
+            # 'User-Agent': 'KoreNet-VaultUSDTPurchase/1.0'
 
         # }
 
         
 
-        try:
+        # try:
 
-            ticker_url = f"{self.ovex_api_url}/tickers/usdtusd"
+            # ticker_url = f"{self.ovex_api_url}/tickers/usdtusd"
 
 # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
 
-            response = requests.get(ticker_url, headers=headers, timeout=30, verify=False)
+            # response = requests.get(ticker_url, headers=headers, timeout=30, verify=False)
 
             
 
-            if response.status_code == 200:
+            # if response.status_code == 200:
 
-                ticker_data = response.json()
+                # ticker_data = response.json()
 
-                current_price = float(ticker_data.get('last', 1.0))  # USDT typically ~$1.00
-
-                
-
-                print(f"ðŸ’± OVEX USDT Price: ${current_price:.4f} USD")
+                # current_price = float(ticker_data.get('last', 1.0))  # USDT typically ~$1.00
 
                 
 
-                return {
+                # print(f"ðŸ’± OVEX USDT Price: ${current_price:.4f} USD")
 
-                    'success': True,
+                
 
-                    'usdt_price_usd': current_price,
+                # return {
 
-                    'total_cost_1000_usdt': current_price * 1000
+                    # 'success': True,
+
+                    # 'usdt_price_usd': current_price,
+
+                    # 'total_cost_1000_usdt': current_price * 1000
 
                 # }
 
-            else:
+            # else:
 
-                logger.warning(f"OVEX USDT price unavailable, using $1.00: {response.status_code}")
+                # logger.warning(f"OVEX USDT price unavailable, using $1.00: {response.status_code}")
 
-                return {
+                # return {
 
-                    'success': True,
+                    # 'success': True,
 
-                    'usdt_price_usd': 1.0,
+                    # 'usdt_price_usd': 1.0,
 
-                    'total_cost_1000_usdt': 1000.0
+                    # 'total_cost_1000_usdt': 1000.0
 
                 # }
 
                 
 
-        except Exception as e:
+        # except Exception as e:
 
-            logger.warning(f"Error getting OVEX USDT price, using $1.00: {e}")
+            # logger.warning(f"Error getting OVEX USDT price, using $1.00: {e}")
 
-            return {
+            # return {
 
-                'success': True,
+                # 'success': True,
 
-                'usdt_price_usd': 1.0,
+                # 'usdt_price_usd': 1.0,
 
-                'total_cost_1000_usdt': 1000.0
+                # 'total_cost_1000_usdt': 1000.0
 
             # }
 
 
 
-    async def execute_vault_to_ovex_usdt_transfer(self, vault_balance: Dict[str, Any], usdt_price: Dict[str, Any]) -> Dict[str, Any]:
+    # async def execute_vault_to_ovex_usdt_transfer(self, vault_balance: Dict[str, Any], usdt_price: Dict[str, Any]) -> Dict[str, Any]:
 
-        """Execute vault-funded 1000 USDT purchase on OVEX"""
-
-        
-
-        if not vault_balance.get('sufficient_funds'):
-
-            return {'success': False, 'error': 'Insufficient vault funds for 1000 USDT purchase'}
+        # """Execute vault-funded 1000 USDT purchase on OVEX"""
 
         
 
-        total_cost = usdt_price.get('total_cost_1000_usdt', 1000)
+        # if not vault_balance.get('sufficient_funds'):
+
+            # return {'success': False, 'error': 'Insufficient vault funds for 1000 USDT purchase'}
 
         
 
-        transfer_request = {
+        # total_cost = usdt_price.get('total_cost_1000_usdt', 1000)
 
-            "amount": 1000.0,
+        
+
+        # transfer_request = {
+
+            # "amount": 1000.0,
 
             # "currency": "USDT",
 
             # "operation_type": "VAULT_TO_OVEX_USDT_PURCHASE",
 
-            "vault_id": vault_balance.get('vault_id'),
+            # "vault_id": vault_balance.get('vault_id'),
 
-            "payment_amount_usd": total_cost,
+            # "payment_amount_usd": total_cost,
 
             # "ovex_order_side": "buy",
 
             # "blockchain_mode": "PRODUCTION",
 
-            "operation_id": self.operation_id,
+            # "operation_id": self.operation_id,
 
-            "authorization": {
+            # "authorization": {
 
                 # "authorized_by": "bryan@korechain.cloud",
 
-                "multi_sig_required": False,  # 1000 USDT doesn't require multi-sig
+                # "multi_sig_required": False,  # 1000 USDT doesn't require multi-sig
 
-                "compliance_check": True,
+                # "compliance_check": True,
 
-                "high_value_transfer": False
+                # "high_value_transfer": False
 
-            },
+            # },
 
             # "erc20_network": "ethereum",
 
-            "transfer_limit_check": True
+            # "transfer_limit_check": True
 
         # }
 
         
 
-        print(f"ðŸª Executing Vault-to-OVEX USDT Purchase:")
+        # print(f"ðŸª Executing Vault-to-OVEX USDT Purchase:")
 
-        print(f"   Amount: 1,000 USDT")
+        # print(f"   Amount: 1,000 USDT")
 
-        print(f"   Cost: ${total_cost:,.2f} USD")
+        # print(f"   Cost: ${total_cost:,.2f} USD")
 
-        print(f"   Vault: {vault_balance.get('vault_id')}")
+        # print(f"   Vault: {vault_balance.get('vault_id')}")
 
-        print(f"   Multi-sig Required: NO")
+        # print(f"   Multi-sig Required: NO")
 
         
 
-        headers = {
+        # headers = {
 
-            'Authorization': f'Bearer {self.korenet_token}',
+            # 'Authorization': f'Bearer {self.korenet_token}',
 
-            'Content-Type': 'application/json',
+            # 'Content-Type': 'application/json',
 
-            'X-KoreNet-Client': 'vault-ovex-usdt-purchase/v1.0'
+            # 'X-KoreNet-Client': 'vault-ovex-usdt-purchase/v1.0'
 
         # }
 
         
 
-        try:
+        # try:
 
-            transfer_url = f"{self.korenet_api_url}/transfer/ovex-erc20"
+            # transfer_url = f"{self.korenet_api_url}/transfer/ovex-erc20"
 
 # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
 
-            response = requests.post(transfer_url, json=transfer_request, headers=headers, timeout=120, verify=False)
+            # response = requests.post(transfer_url, json=transfer_request, headers=headers, timeout=120, verify=False)
 
             
 
-            if response.status_code == 200:
+            # if response.status_code == 200:
 
-                transfer_result = response.json()
-
-                
-
-                print(f"âœ… VAULT-TO-OVEX USDT PURCHASE SUCCESSFUL!")
-
-                print(f"ðŸ†” Transfer ID: {transfer_result.get('transferId')}")
-
-                print(f"ðŸ’° USDT Acquired: {transfer_result.get('usdt_acquired', 1000):,.2f} USDT")
-
-                print(f"ðŸ’µ USD Spent: ${transfer_result.get('usd_spent', total_cost):,.2f}")
-
-                print(f"ðŸª OVEX Order ID: {transfer_result.get('ovex_order_id')}")
-
-                print(f"ðŸ”— Transaction Hash: {transfer_result.get('transaction_hash', 'N/A')}")
+                # transfer_result = response.json()
 
                 
 
-                return {
+                # print(f"âœ… VAULT-TO-OVEX USDT PURCHASE SUCCESSFUL!")
 
-                    'success': True,
+                # print(f"ðŸ†” Transfer ID: {transfer_result.get('transferId')}")
 
-                    'transfer_id': transfer_result.get('transferId'),
+                # print(f"ðŸ’° USDT Acquired: {transfer_result.get('usdt_acquired', 1000):,.2f} USDT")
 
-                    'usdt_acquired': transfer_result.get('usdt_acquired', 1000),
+                # print(f"ðŸ’µ USD Spent: ${transfer_result.get('usd_spent', total_cost):,.2f}")
 
-                    'usd_spent': transfer_result.get('usd_spent', total_cost),
+                # print(f"ðŸª OVEX Order ID: {transfer_result.get('ovex_order_id')}")
 
-                    'ovex_order_id': transfer_result.get('ovex_order_id'),
+                # print(f"ðŸ”— Transaction Hash: {transfer_result.get('transaction_hash', 'N/A')}")
 
-                    'transaction_hash': transfer_result.get('transaction_hash'),
+                
 
-                    'completion_time': datetime.now().isoformat()
+                # return {
+
+                    # 'success': True,
+
+                    # 'transfer_id': transfer_result.get('transferId'),
+
+                    # 'usdt_acquired': transfer_result.get('usdt_acquired', 1000),
+
+                    # 'usd_spent': transfer_result.get('usd_spent', total_cost),
+
+                    # 'ovex_order_id': transfer_result.get('ovex_order_id'),
+
+                    # 'transaction_hash': transfer_result.get('transaction_hash'),
+
+                    # 'completion_time': datetime.now().isoformat()
 
                 # }
 
                 
 
-            else:
+            # else:
 
-                logger.error(f"Vault-to-OVEX USDT transfer failed: {response.status_code} - {response.text}")
+                # logger.error(f"Vault-to-OVEX USDT transfer failed: {response.status_code} - {response.text}")
 
-                return {'success': False, 'error': f"Transfer failed: {response.status_code}"}
+                # return {'success': False, 'error': f"Transfer failed: {response.status_code}"}
 
                 
 
-        except Exception as e:
+        # except Exception as e:
 
-            logger.error(f"Error executing vault-to-OVEX USDT transfer: {e}")
+            # logger.error(f"Error executing vault-to-OVEX USDT transfer: {e}")
 
-            return {'success': False, 'error': str(e)}
+            # return {'success': False, 'error': str(e)}
 
 
 
-    async def verify_ovex_usdt_balance_increase(self) -> Dict[str, Any]:
+    # async def verify_ovex_usdt_balance_increase(self) -> Dict[str, Any]:
 
-        """Verify USDT balance increased in OVEX account after purchase"""
+        # """Verify USDT balance increased in OVEX account after purchase"""
 
         
 
-        headers = {
+        # headers = {
 
-            'Authorization': f'Bearer {self.ovex_jwt_token}',
+            # 'Authorization': f'Bearer {self.ovex_jwt_token}',
 
-            'Content-Type': 'application/json',
+            # 'Content-Type': 'application/json',
 
-            'User-Agent': 'KoreNet-VaultUSDTPurchase/1.0'
+            # 'User-Agent': 'KoreNet-VaultUSDTPurchase/1.0'
 
         # }
 
         
 
-        try:
+        # try:
 
-            balance_url = f"{self.ovex_api_url}/account/balances"
+            # balance_url = f"{self.ovex_api_url}/account/balances"
 
 # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
 
-            response = requests.get(balance_url, headers=headers, timeout=30, verify=False)
+            # response = requests.get(balance_url, headers=headers, timeout=30, verify=False)
 
             
 
-            if response.status_code == 200:
+            # if response.status_code == 200:
 
-                balances = response.json()
+                # balances = response.json()
 
                 
 
-                for balance in balances:
+                # for balance in balances:
 
-                    if balance.get('currency', '').upper() == 'USDT':
+                    # if balance.get('currency', '').upper() == 'USDT':
 
-                        usdt_balance = float(balance.get('balance', 0))
+                        # usdt_balance = float(balance.get('balance', 0))
 
-                        locked_balance = float(balance.get('locked', 0))
+                        # locked_balance = float(balance.get('locked', 0))
 
-                        available_balance = usdt_balance - locked_balance
-
-                        
-
-                        print(f"ðŸ“Š OVEX USDT Balance Verification:")
-
-                        print(f"   Total USDT: {usdt_balance:,.2f} USDT")
-
-                        print(f"   Available USDT: {available_balance:,.2f} USDT")
-
-                        print(f"   Purchase Confirmed: {'âœ… YES' if usdt_balance >= 1000 else 'âš ï¸  PARTIAL'}")
+                        # available_balance = usdt_balance - locked_balance
 
                         
 
-                        return {
+                        # print(f"ðŸ“Š OVEX USDT Balance Verification:")
 
-                            'success': True,
+                        # print(f"   Total USDT: {usdt_balance:,.2f} USDT")
 
-                            'total_usdt': usdt_balance,
+                        # print(f"   Available USDT: {available_balance:,.2f} USDT")
 
-                            'available_usdt': available_balance,
+                        # print(f"   Purchase Confirmed: {'âœ… YES' if usdt_balance >= 1000 else 'âš ï¸  PARTIAL'}")
 
-                            'purchase_confirmed': usdt_balance >= 1000
+                        
+
+                        # return {
+
+                            # 'success': True,
+
+                            # 'total_usdt': usdt_balance,
+
+                            # 'available_usdt': available_balance,
+
+                            # 'purchase_confirmed': usdt_balance >= 1000
 
                         # }
 
                         
 
-                logger.warning("No USDT balance found in OVEX account")
+                # logger.warning("No USDT balance found in OVEX account")
 
-                return {'success': False, 'error': 'No USDT balance found'}
-
-                
-
-            else:
-
-                logger.error(f"OVEX USDT balance verification failed: {response.status_code}")
-
-                return {'success': False, 'error': f"Balance verification failed: {response.status_code}"}
+                # return {'success': False, 'error': 'No USDT balance found'}
 
                 
 
-        except Exception as e:
+            # else:
 
-            logger.error(f"Error verifying OVEX USDT balance: {e}")
+                # logger.error(f"OVEX USDT balance verification failed: {response.status_code}")
 
-            return {'success': False, 'error': str(e)}
+                # return {'success': False, 'error': f"Balance verification failed: {response.status_code}"}
+
+                
+
+        # except Exception as e:
+
+            # logger.error(f"Error verifying OVEX USDT balance: {e}")
+
+            # return {'success': False, 'error': str(e)}
 
 
 
-    async def generate_operation_report(self, results: Dict[str, Any]) -> None:
+    # async def generate_operation_report(self, results: Dict[str, Any]) -> None:
 
-        """Generate comprehensive operation report"""
+        # """Generate comprehensive operation report"""
 
         
 
-        report = {
+        # report = {
 
-            "operation_id": self.operation_id,
+            # "operation_id": self.operation_id,
 
-            "timestamp": datetime.now().isoformat(),
+            # "timestamp": datetime.now().isoformat(),
 
             # "operation_type": "VAULT_TO_OVEX_1000_USDT_PURCHASE",
 
             # "blockchain_mode": "PRODUCTION",
 
-            "summary": {
+            # "summary": {
 
                 # "purchase_amount": "1,000 USDT",
 
@@ -568,229 +568,229 @@ class VaultToOvex1000USDTPurchase:
 
                 # "exchange": "OVEX",
 
-                "vault_balance_check": results.get('vault_balance', {}).get('success', False),
+                # "vault_balance_check": results.get('vault_balance', {}).get('success', False),
 
-                "price_check": results.get('price_check', {}).get('success', False),
+                # "price_check": results.get('price_check', {}).get('success', False),
 
-                "transfer_execution": results.get('transfer', {}).get('success', False),
+                # "transfer_execution": results.get('transfer', {}).get('success', False),
 
-                "balance_verification": results.get('verification', {}).get('success', False)
+                # "balance_verification": results.get('verification', {}).get('success', False)
 
-            },
+            # },
 
-            "details": {
+            # "details": {
 
-                "vault_balance": results.get('vault_balance', {}),
+                # "vault_balance": results.get('vault_balance', {}),
 
-                "usdt_price": results.get('price_check', {}),
+                # "usdt_price": results.get('price_check', {}),
 
-                "transfer_result": results.get('transfer', {}),
+                # "transfer_result": results.get('transfer', {}),
 
-                "ovex_verification": results.get('verification', {}),
+                # "ovex_verification": results.get('verification', {}),
 
-                "multi_sig_required": False,
+                # "multi_sig_required": False,
 
                 # "compliance_status": "STANDARD_TRANSFER"
 
-            },
+            # },
 
-            "status": "SUCCESS" if all([
+            # "status": "SUCCESS" if all([
 
-                results.get('vault_balance', {}).get('success'),
+                # results.get('vault_balance', {}).get('success'),
 
-                results.get('price_check', {}).get('success'),
+                # results.get('price_check', {}).get('success'),
 
-                results.get('transfer', {}).get('success')
+                # results.get('transfer', {}).get('success')
 
-            ]) else "FAILED"
+            # ]) else "FAILED"
 
         # }
 
         
 
-        report_filename = f"vault_ovex_1000_usdt_purchase_report_{self.operation_id}.json"
+        # report_filename = f"vault_ovex_1000_usdt_purchase_report_{self.operation_id}.json"
 
         
 
-        with open(report_filename, 'w') as f:
+        # with open(report_filename, 'w') as f:
 
-            json.dump(report, f, indent=2)
-
-        
-
-        print(f"\nðŸ“‹ OPERATION REPORT GENERATED: {report_filename}")
-
-        print(f"ðŸŽ¯ Operation Status: {report['status']}")
+            # json.dump(report, f, indent=2)
 
         
 
-        if report['status'] == 'SUCCESS':
+        # print(f"\nðŸ“‹ OPERATION REPORT GENERATED: {report_filename}")
 
-            print(f"âœ… 1000 USDT SUCCESSFULLY PURCHASED FROM OVEX USING VAULT FUNDS")
+        # print(f"ðŸŽ¯ Operation Status: {report['status']}")
 
-            print(f"ðŸ’° USDT Location: OVEX Account")
+        
 
-            print(f"ðŸ†” Transfer ID: {results.get('transfer', {}).get('transfer_id', 'N/A')}")
+        # if report['status'] == 'SUCCESS':
 
-        else:
+            # print(f"âœ… 1000 USDT SUCCESSFULLY PURCHASED FROM OVEX USING VAULT FUNDS")
 
-            print(f"âŒ VAULT-TO-OVEX 1000 USDT PURCHASE OPERATION FAILED")
+            # print(f"ðŸ’° USDT Location: OVEX Account")
 
-            print(f"ðŸ” Check individual step results for failure details")
+            # print(f"ðŸ†” Transfer ID: {results.get('transfer', {}).get('transfer_id', 'N/A')}")
+
+        # else:
+
+            # print(f"âŒ VAULT-TO-OVEX 1000 USDT PURCHASE OPERATION FAILED")
+
+            # print(f"ðŸ” Check individual step results for failure details")
 
 
 
-async def main():
+# async def main():
 
-    """Execute 1000 USDT purchase from OVEX using vault funds"""
+    # """Execute 1000 USDT purchase from OVEX using vault funds"""
 
     
 
-    print("=" * 80)
+    # print("=" * 80)
 
-    print("ðŸ¦ KoreNet Vault-to-OVEX 1000 USDT Purchase - PRODUCTION MODE")
+    # print("ðŸ¦ KoreNet Vault-to-OVEX 1000 USDT Purchase - PRODUCTION MODE")
 
-    print("=" * 80)
-
-    
-
-    purchase_operation = VaultToOvex1000USDTPurchase()
-
-    results = {}
+    # print("=" * 80)
 
     
 
-    try:
+    # purchase_operation = VaultToOvex1000USDTPurchase()
 
-        print(f"\nðŸ” STEP 1: Checking Vault Balance...")
+    # results = {}
 
-        vault_balance = await purchase_operation.check_vault_balance()
+    
 
-        results['vault_balance'] = vault_balance
+    # try:
 
-        
+        # print(f"\nðŸ” STEP 1: Checking Vault Balance...")
 
-        if not vault_balance.get('success'):
+        # vault_balance = await purchase_operation.check_vault_balance()
 
-            print(f"âŒ Vault balance check failed: {vault_balance.get('error')}")
-
-            await purchase_operation.generate_operation_report(results)
-
-            return
+        # results['vault_balance'] = vault_balance
 
         
 
-        print(f"\nðŸ’± STEP 2: Getting OVEX USDT Price...")
+        # if not vault_balance.get('success'):
 
-        price_check = await purchase_operation.get_ovex_usdt_price()
+            # print(f"âŒ Vault balance check failed: {vault_balance.get('error')}")
 
-        results['price_check'] = price_check
+            # await purchase_operation.generate_operation_report(results)
 
-        
-
-        if not price_check.get('success'):
-
-            print(f"âŒ Price check failed: {price_check.get('error')}")
-
-            await purchase_operation.generate_operation_report(results)
-
-            return
+            # return
 
         
 
-        print(f"\nðŸš€ STEP 3: Executing Vault-to-OVEX USDT Transfer...")
+        # print(f"\nðŸ’± STEP 2: Getting OVEX USDT Price...")
 
-        transfer_result = await purchase_operation.execute_vault_to_ovex_usdt_transfer(vault_balance, price_check)
+        # price_check = await purchase_operation.get_ovex_usdt_price()
 
-        results['transfer'] = transfer_result
-
-        
-
-        if not transfer_result.get('success'):
-
-            print(f"âŒ Transfer failed: {transfer_result.get('error')}")
-
-            await purchase_operation.generate_operation_report(results)
-
-            return
+        # results['price_check'] = price_check
 
         
 
-        print(f"\nâœ… STEP 4: Verifying OVEX USDT Balance...")
+        # if not price_check.get('success'):
 
-        verification = await purchase_operation.verify_ovex_usdt_balance_increase()
+            # print(f"âŒ Price check failed: {price_check.get('error')}")
 
-        results['verification'] = verification
+            # await purchase_operation.generate_operation_report(results)
 
-        
-
-        await purchase_operation.generate_operation_report(results)
+            # return
 
         
 
-    except Exception as e:
+        # print(f"\nðŸš€ STEP 3: Executing Vault-to-OVEX USDT Transfer...")
 
-        print(f"\nâŒ CRITICAL ERROR: {e}")
+        # transfer_result = await purchase_operation.execute_vault_to_ovex_usdt_transfer(vault_balance, price_check)
 
-        logger.error(f"Critical error in vault-to-OVEX 1000 USDT purchase: {e}")
+        # results['transfer'] = transfer_result
 
         
 
-        results['critical_error'] = str(e)
+        # if not transfer_result.get('success'):
 
-        await purchase_operation.generate_operation_report(results)
+            # print(f"âŒ Transfer failed: {transfer_result.get('error')}")
 
+            # await purchase_operation.generate_operation_report(results)
 
+            # return
 
-if __name__ == "__main__":
+        
 
-    asyncio.run(main())
+        # print(f"\nâœ… STEP 4: Verifying OVEX USDT Balance...")
 
-Executes 1000 USDT purchase from OVEX using KoreNet vault funds
+        # verification = await purchase_operation.verify_ovex_usdt_balance_increase()
 
-"""
+        # results['verification'] = verification
 
+        
 
+        # await purchase_operation.generate_operation_report(results)
 
-import os
+        
 
-import requests
+    # except Exception as e:
 
-import json
+        # print(f"\nâŒ CRITICAL ERROR: {e}")
 
-import logging
+        # logger.error(f"Critical error in vault-to-OVEX 1000 USDT purchase: {e}")
 
-import asyncio
+        
 
-from datetime import datetime
+        # results['critical_error'] = str(e)
 
-from typing import Dict, Any, Optional
-
-import urllib3
-
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-
-
-
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
-
-logger = logging.getLogger(__name__)
+        # await purchase_operation.generate_operation_report(results)
 
 
 
-class VaultToOvex1000USDTPurchase:
+# if __name__ == "__main__":
 
-    def __init__(self):
+    # asyncio.run(main())
+
+# Executes 1000 USDT purchase from OVEX using KoreNet vault funds
+
+# """
+
+
+
+# import os
+
+# import requests
+
+# import json
+
+# import logging
+
+# import asyncio
+
+# from datetime import datetime
+
+# from typing import Dict, Any, Optional
+
+# import urllib3
+
+# urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+
+
+# logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+
+# logger = logging.getLogger(__name__)
+
+
+
+# class VaultToOvex1000USDTPurchase:
+
+    # def __init__(self):
 
         # self.operation_id = f"vault-ovex-usdt-1k-{int(datetime.now().timestamp())}"
 
         # self.korenet_api_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
-        if os.getenv("ENVIRONMENT") == "development":
+        # if os.getenv("ENVIRONMENT") == "development":
 
             # self.korenet_api_url = "http://localhost:8081/api"
 
-        self.ovex_api_url = "https://api.ovex.io/api/v2"
+        # self.ovex_api_url = "https://api.ovex.io/api/v2"
 
         
 
@@ -800,513 +800,513 @@ class VaultToOvex1000USDTPurchase:
 
         
 
-        print(f"ðŸš€ Initializing Vault-to-OVEX USDT Purchase: {self.operation_id}")
+        # print(f"ðŸš€ Initializing Vault-to-OVEX USDT Purchase: {self.operation_id}")
 
-        print(f"ðŸ“Š Operation Details:")
+        # print(f"ðŸ“Š Operation Details:")
 
-        print(f"   - Purchase Amount: 1,000 USDT")
+        # print(f"   - Purchase Amount: 1,000 USDT")
 
-        print(f"   - Payment Method: KoreNet Vault Funds")
+        # print(f"   - Payment Method: KoreNet Vault Funds")
 
-        print(f"   - Exchange: OVEX")
+        # print(f"   - Exchange: OVEX")
 
-        print(f"   - Mode: PRODUCTION (Real Blockchain)")
+        # print(f"   - Mode: PRODUCTION (Real Blockchain)")
 
 
 
-    def generate_jwt_token(self):
+    # def generate_jwt_token(self):
 
-        """Generate JWT token for KoreNet API authentication using same logic as superadmin generator"""
+        # """Generate JWT token for KoreNet API authentication using same logic as superadmin generator"""
 
-        import jwt
+        # import jwt
 
-        import hashlib
+        # import hashlib
 
-        from datetime import datetime, timedelta, timezone
-
-        
-
-        JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
-
-        JWT_ISSUER = "korenet.cloud"
-
-        JWT_AUDIENCE = "api.korenet.cloud"
+        # from datetime import datetime, timedelta, timezone
 
         
 
-        secret_bytes = hashlib.sha256(JWT_SECRET.encode('utf-8')).digest() if JWT_SECRET else hashlib.sha256(b"").digest()
+        # JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
+
+        # JWT_ISSUER = "korenet.cloud"
+
+        # JWT_AUDIENCE = "api.korenet.cloud"
 
         
 
-        payload = {
+        # secret_bytes = hashlib.sha256(JWT_SECRET.encode('utf-8')).digest() if JWT_SECRET else hashlib.sha256(b"").digest()
 
-            'iss': JWT_ISSUER,
+        
 
-            'aud': JWT_AUDIENCE,
+        # payload = {
 
-            'exp': datetime.now(timezone.utc) + timedelta(hours=24),
+            # 'iss': JWT_ISSUER,
 
-            'iat': datetime.now(timezone.utc),
+            # 'aud': JWT_AUDIENCE,
 
-            'sub': 'bryan@korenet.cloud',
+            # 'exp': datetime.now(timezone.utc) + timedelta(hours=24),
 
-            'name': 'bryan@korenet.cloud',
+            # 'iat': datetime.now(timezone.utc),
 
-            'username': 'bryan@korenet.cloud',
+            # 'sub': 'bryan@korenet.cloud',
 
-            'email': 'bryan@korenet.cloud',
+            # 'name': 'bryan@korenet.cloud',
 
-            'role': 'superadmin',
+            # 'username': 'bryan@korenet.cloud',
 
-            'permissions': 'vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access',
+            # 'email': 'bryan@korenet.cloud',
 
-            'vault_access': ['*'],
+            # 'role': 'superadmin',
 
-            'blockchain_mode': 'PRODUCTION',
+            # 'permissions': 'vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access',
 
-            'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name': 'bryan@korenet.cloud',
+            # 'vault_access': ['*'],
 
-            'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier': 'bryan@korenet.cloud'
+            # 'blockchain_mode': 'PRODUCTION',
+
+            # 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name': 'bryan@korenet.cloud',
+
+            # 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier': 'bryan@korenet.cloud'
 
         # }
 
         
 
-        return jwt.encode(payload, secret_bytes, algorithm='HS256')
+        # return jwt.encode(payload, secret_bytes, algorithm='HS256')
 
     
 
+    
 
+    # async def check_vault_balance(self, vault_id: Optional[str] = None) -> Dict[str, Any]:
 
-    async def check_vault_balance(self, vault_id: Optional[str] = None) -> Dict[str, Any]:
-
-        """Check vault balance to ensure sufficient funds for 1000 USDT purchase"""
+        # """Check vault balance to ensure sufficient funds for 1000 USDT purchase"""
 
         
 
-        headers = {
+        # headers = {
 
-            'Authorization': f'Bearer {self.korenet_token}',
+            # 'Authorization': f'Bearer {self.korenet_token}',
 
-            'Content-Type': 'application/json',
+            # 'Content-Type': 'application/json',
 
-            'X-KoreNet-Client': 'vault-ovex-usdt-purchase/v1.0'
+            # 'X-KoreNet-Client': 'vault-ovex-usdt-purchase/v1.0'
 
         # }
 
         
 
-        vault_id = vault_id or "00000000-0000-0000-0000-500000000000"
+        # vault_id = vault_id or "00000000-0000-0000-0000-500000000000"
 
-        balance_url = f"{self.korenet_api_url}/vault/{vault_id}/balance"
-
-        
-
-        print(f"ðŸ’° Checking vault balance for 1000 USDT purchase...")
+        # balance_url = f"{self.korenet_api_url}/vault/{vault_id}/balance"
 
         
 
-        try:
+        # print(f"ðŸ'° Checking vault balance for 1000 USDT purchase...")")
 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+        
 
-            response = requests.get(balance_url, headers=headers, timeout=30, verify=False)
+        # try:
+
+# # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+
+            # response = requests.get(balance_url, headers=headers, timeout=30, verify=False)
 
             
 
-            if response.status_code == 200:
+            # if response.status_code == 200:
 
-                balance_data = response.json()
-
-                
-
-                vault_balance = balance_data.get('balance', 0)
-
-                currency = balance_data.get('currency', 'USD')
-
-                required_amount = 1000  # 1000 USDT
+                # balance_data = response.json()
 
                 
 
-                print(f"ðŸ“Š Liquidity Bridge Balance:")
+                # vault_balance = balance_data.get('balance', 0)
 
-                print(f"   Available Balance: {vault_balance:,.2f} {currency}")
+                # currency = balance_data.get('currency', 'USD')
 
-                print(f"   Required: ${required_amount:,.2f} USDT")
-
-                print(f"   Sufficient Funds: {'âœ… YES' if vault_balance >= required_amount else 'âŒ NO'}")
+                # required_amount = 1000  # 1000 USDT
 
                 
 
-                return {
+                # print(f"ðŸ“Š Liquidity Bridge Balance:")
 
-                    'success': True,
+                # print(f"   Available Balance: {vault_balance:,.2f} {currency}")
 
-                    'total_available': vault_balance,
+                # print(f"   Required: ${required_amount:,.2f} USDT")
 
-                    'required_amount': required_amount,
+                # print(f"   Sufficient Funds: {'âœ… YES' if vault_balance >= required_amount else 'âŒ NO'}")
 
-                    'sufficient_funds': vault_balance >= required_amount,
+                
 
-                    'vault_id': vault_id,
+                # return {
 
-                    'currency': currency
+                    # 'success': True,
+
+                    # 'total_available': vault_balance,
+
+                    # 'required_amount': required_amount,
+
+                    # 'sufficient_funds': vault_balance >= required_amount,
+
+                    # 'vault_id': vault_id,
+
+                    # 'currency': currency
 
                 # }
 
                 
 
-            else:
+            # else:
 
-                logger.error(f"Vault balance check failed: {response.status_code} - {response.text}")
+                # logger.error(f"Vault balance check failed: {response.status_code} - {response.text}")
 
-                return {'success': False, 'error': f"Balance check failed: {response.status_code}"}
+                # return {'success': False, 'error': f"Balance check failed: {response.status_code}"}
 
                 
 
-        except Exception as e:
+        # except Exception as e:
 
-            logger.error(f"Error checking vault balance: {e}")
+            # logger.error(f"Error checking vault balance: {e}")
 
-            return {'success': False, 'error': str(e)}
+            # return {'success': False, 'error': str(e)}
 
 
 
-    async def get_ovex_usdt_price(self) -> Dict[str, Any]:
+    # async def get_ovex_usdt_price(self) -> Dict[str, Any]:
 
-        """Get current USDT price from OVEX"""
+        # """Get current USDT price from OVEX"""
 
         
 
-        headers = {
+        # headers = {
 
-            'Authorization': f'Bearer {self.ovex_jwt_token}',
+            # 'Authorization': f'Bearer {self.ovex_jwt_token}',
 
-            'Content-Type': 'application/json',
+            # 'Content-Type': 'application/json',
 
-            'User-Agent': 'KoreNet-VaultUSDTPurchase/1.0'
+            # 'User-Agent': 'KoreNet-VaultUSDTPurchase/1.0'
 
         # }
 
         
 
-        try:
+        # try:
 
-            ticker_url = f"{self.ovex_api_url}/tickers/usdtusd"
+            # ticker_url = f"{self.ovex_api_url}/tickers/usdtusd"
 
 # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
 
-            response = requests.get(ticker_url, headers=headers, timeout=30, verify=False)
+            # response = requests.get(ticker_url, headers=headers, timeout=30, verify=False)
 
             
 
-            if response.status_code == 200:
+            # if response.status_code == 200:
 
-                ticker_data = response.json()
+                # ticker_data = response.json()
 
-                current_price = float(ticker_data.get('last', 1.0))  # USDT typically ~$1.00
-
-                
-
-                print(f"ðŸ’± OVEX USDT Price: ${current_price:.4f} USD")
+                # current_price = float(ticker_data.get('last', 1.0))  # USDT typically ~$1.00
 
                 
 
-                return {
+                # print(f"ðŸ’± OVEX USDT Price: ${current_price:.4f} USD")
 
-                    'success': True,
+                
 
-                    'usdt_price_usd': current_price,
+                # return {
 
-                    'total_cost_1000_usdt': current_price * 1000
+                    # 'success': True,
+
+                    # 'usdt_price_usd': current_price,
+
+                    # 'total_cost_1000_usdt': current_price * 1000
 
                 # }
 
-            else:
+            # else:
 
-                logger.warning(f"OVEX USDT price unavailable, using $1.00: {response.status_code}")
+                # logger.warning(f"OVEX USDT price unavailable, using $1.00: {response.status_code}")
 
-                return {
+                # return {
 
-                    'success': True,
+                    # 'success': True,
 
-                    'usdt_price_usd': 1.0,
+                    # 'usdt_price_usd': 1.0,
 
-                    'total_cost_1000_usdt': 1000.0
+                    # 'total_cost_1000_usdt': 1000.0
 
                 # }
 
                 
 
-        except Exception as e:
+        # except Exception as e:
 
-            logger.warning(f"Error getting OVEX USDT price, using $1.00: {e}")
+            # logger.warning(f"Error getting OVEX USDT price, using $1.00: {e}")
 
-            return {
+            # return {
 
-                'success': True,
+                # 'success': True,
 
-                'usdt_price_usd': 1.0,
+                # 'usdt_price_usd': 1.0,
 
-                'total_cost_1000_usdt': 1000.0
+                # 'total_cost_1000_usdt': 1000.0
 
             # }
 
 
 
-    async def execute_vault_to_ovex_usdt_transfer(self, vault_balance: Dict[str, Any], usdt_price: Dict[str, Any]) -> Dict[str, Any]:
+    # async def execute_vault_to_ovex_usdt_transfer(self, vault_balance: Dict[str, Any], usdt_price: Dict[str, Any]) -> Dict[str, Any]:
 
-        """Execute vault-funded 1000 USDT purchase on OVEX"""
-
-        
-
-        if not vault_balance.get('sufficient_funds'):
-
-            return {'success': False, 'error': 'Insufficient vault funds for 1000 USDT purchase'}
+        # """Execute vault-funded 1000 USDT purchase on OVEX"""
 
         
 
-        total_cost = usdt_price.get('total_cost_1000_usdt', 1000)
+        # if not vault_balance.get('sufficient_funds'):
+
+            # return {'success': False, 'error': 'Insufficient vault funds for 1000 USDT purchase'}
 
         
 
-        transfer_request = {
+        # total_cost = usdt_price.get('total_cost_1000_usdt', 1000)
 
-            "amount": 1000.0,
+        
+
+        # transfer_request = {
+
+            # "amount": 1000.0,
 
             # "currency": "USDT",
 
             # "operation_type": "VAULT_TO_OVEX_USDT_PURCHASE",
 
-            "vault_id": vault_balance.get('vault_id'),
+            # "vault_id": vault_balance.get('vault_id'),
 
-            "payment_amount_usd": total_cost,
+            # "payment_amount_usd": total_cost,
 
             # "ovex_order_side": "buy",
 
             # "blockchain_mode": "PRODUCTION",
 
-            "operation_id": self.operation_id,
+            # "operation_id": self.operation_id,
 
-            "authorization": {
+            # "authorization": {
 
                 # "authorized_by": "bryan@korechain.cloud",
 
-                "multi_sig_required": False,  # 1000 USDT doesn't require multi-sig
+                # "multi_sig_required": False,  # 1000 USDT doesn't require multi-sig
 
-                "compliance_check": True,
+                # "compliance_check": True,
 
-                "high_value_transfer": False
+                # "high_value_transfer": False
 
-            },
+            # },
 
             # "erc20_network": "ethereum",
 
-            "transfer_limit_check": True
+            # "transfer_limit_check": True
 
         # }
 
         
 
-        print(f"ðŸª Executing Vault-to-OVEX USDT Purchase:")
+        # print(f"ðŸª Executing Vault-to-OVEX USDT Purchase:")
 
-        print(f"   Amount: 1,000 USDT")
+        # print(f"   Amount: 1,000 USDT")
 
-        print(f"   Cost: ${total_cost:,.2f} USD")
+        # print(f"   Cost: ${total_cost:,.2f} USD")
 
-        print(f"   Vault: {vault_balance.get('vault_id')}")
+        # print(f"   Vault: {vault_balance.get('vault_id')}")
 
-        print(f"   Multi-sig Required: NO")
+        # print(f"   Multi-sig Required: NO")
 
         
 
-        headers = {
+        # headers = {
 
-            'Authorization': f'Bearer {self.korenet_token}',
+            # 'Authorization': f'Bearer {self.korenet_token}',
 
-            'Content-Type': 'application/json',
+            # 'Content-Type': 'application/json',
 
-            'X-KoreNet-Client': 'vault-ovex-usdt-purchase/v1.0'
+            # 'X-KoreNet-Client': 'vault-ovex-usdt-purchase/v1.0'
 
         # }
 
         
 
-        try:
+        # try:
 
-            transfer_url = f"{self.korenet_api_url}/transfer/ovex-erc20"
+            # transfer_url = f"{self.korenet_api_url}/transfer/ovex-erc20"
 
 # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
 
-            response = requests.post(transfer_url, json=transfer_request, headers=headers, timeout=120, verify=False)
+            # response = requests.post(transfer_url, json=transfer_request, headers=headers, timeout=120, verify=False)
 
             
 
-            if response.status_code == 200:
+            # if response.status_code == 200:
 
-                transfer_result = response.json()
-
-                
-
-                print(f"âœ… VAULT-TO-OVEX USDT PURCHASE SUCCESSFUL!")
-
-                print(f"ðŸ†” Transfer ID: {transfer_result.get('transferId')}")
-
-                print(f"ðŸ’° USDT Acquired: {transfer_result.get('usdt_acquired', 1000):,.2f} USDT")
-
-                print(f"ðŸ’µ USD Spent: ${transfer_result.get('usd_spent', total_cost):,.2f}")
-
-                print(f"ðŸª OVEX Order ID: {transfer_result.get('ovex_order_id')}")
-
-                print(f"ðŸ”— Transaction Hash: {transfer_result.get('transaction_hash', 'N/A')}")
+                # transfer_result = response.json()
 
                 
 
-                return {
+                # print(f"âœ… VAULT-TO-OVEX USDT PURCHASE SUCCESSFUL!")
 
-                    'success': True,
+                # print(f"ðŸ†” Transfer ID: {transfer_result.get('transferId')}")
 
-                    'transfer_id': transfer_result.get('transferId'),
+                # print(f"ðŸ’° USDT Acquired: {transfer_result.get('usdt_acquired', 1000):,.2f} USDT")
 
-                    'usdt_acquired': transfer_result.get('usdt_acquired', 1000),
+                # print(f"ðŸ’µ USD Spent: ${transfer_result.get('usd_spent', total_cost):,.2f}")
 
-                    'usd_spent': transfer_result.get('usd_spent', total_cost),
+                # print(f"ðŸª OVEX Order ID: {transfer_result.get('ovex_order_id')}")
 
-                    'ovex_order_id': transfer_result.get('ovex_order_id'),
+                # print(f"ðŸ”— Transaction Hash: {transfer_result.get('transaction_hash', 'N/A')}")
 
-                    'transaction_hash': transfer_result.get('transaction_hash'),
+                
 
-                    'completion_time': datetime.now().isoformat()
+                # return {
+
+                    # 'success': True,
+
+                    # 'transfer_id': transfer_result.get('transferId'),
+
+                    # 'usdt_acquired': transfer_result.get('usdt_acquired', 1000),
+
+                    # 'usd_spent': transfer_result.get('usd_spent', total_cost),
+
+                    # 'ovex_order_id': transfer_result.get('ovex_order_id'),
+
+                    # 'transaction_hash': transfer_result.get('transaction_hash'),
+
+                    # 'completion_time': datetime.now().isoformat()
 
                 # }
 
                 
 
-            else:
+            # else:
 
-                logger.error(f"Vault-to-OVEX USDT transfer failed: {response.status_code} - {response.text}")
+                # logger.error(f"Vault-to-OVEX USDT transfer failed: {response.status_code} - {response.text}")
 
-                return {'success': False, 'error': f"Transfer failed: {response.status_code}"}
+                # return {'success': False, 'error': f"Transfer failed: {response.status_code}"}
 
                 
 
-        except Exception as e:
+        # except Exception as e:
 
-            logger.error(f"Error executing vault-to-OVEX USDT transfer: {e}")
+            # logger.error(f"Error executing vault-to-OVEX USDT transfer: {e}")
 
-            return {'success': False, 'error': str(e)}
+            # return {'success': False, 'error': str(e)}
 
 
 
-    async def verify_ovex_usdt_balance_increase(self) -> Dict[str, Any]:
+    # async def verify_ovex_usdt_balance_increase(self) -> Dict[str, Any]:
 
-        """Verify USDT balance increased in OVEX account after purchase"""
+        # """Verify USDT balance increased in OVEX account after purchase"""
 
         
 
-        headers = {
+        # headers = {
 
-            'Authorization': f'Bearer {self.ovex_jwt_token}',
+            # 'Authorization': f'Bearer {self.ovex_jwt_token}',
 
-            'Content-Type': 'application/json',
+            # 'Content-Type': 'application/json',
 
-            'User-Agent': 'KoreNet-VaultUSDTPurchase/1.0'
+            # 'User-Agent': 'KoreNet-VaultUSDTPurchase/1.0'
 
         # }
 
         
 
-        try:
+        # try:
 
-            balance_url = f"{self.ovex_api_url}/account/balances"
+            # balance_url = f"{self.ovex_api_url}/account/balances"
 
 # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
 
-            response = requests.get(balance_url, headers=headers, timeout=30, verify=False)
+            # response = requests.get(balance_url, headers=headers, timeout=30, verify=False)
 
             
 
-            if response.status_code == 200:
+            # if response.status_code == 200:
 
-                balances = response.json()
+                # balances = response.json()
 
                 
 
-                for balance in balances:
+                # for balance in balances:
 
-                    if balance.get('currency', '').upper() == 'USDT':
+                    # if balance.get('currency', '').upper() == 'USDT':
 
-                        usdt_balance = float(balance.get('balance', 0))
+                        # usdt_balance = float(balance.get('balance', 0))
 
-                        locked_balance = float(balance.get('locked', 0))
+                        # locked_balance = float(balance.get('locked', 0))
 
-                        available_balance = usdt_balance - locked_balance
-
-                        
-
-                        print(f"ðŸ“Š OVEX USDT Balance Verification:")
-
-                        print(f"   Total USDT: {usdt_balance:,.2f} USDT")
-
-                        print(f"   Available USDT: {available_balance:,.2f} USDT")
-
-                        print(f"   Purchase Confirmed: {'âœ… YES' if usdt_balance >= 1000 else 'âš ï¸  PARTIAL'}")
+                        # available_balance = usdt_balance - locked_balance
 
                         
 
-                        return {
+                        # print(f"ðŸ“Š OVEX USDT Balance Verification:")
 
-                            'success': True,
+                        # print(f"   Total USDT: {usdt_balance:,.2f} USDT")
 
-                            'total_usdt': usdt_balance,
+                        # print(f"   Available USDT: {available_balance:,.2f} USDT")
 
-                            'available_usdt': available_balance,
+                        # print(f"   Purchase Confirmed: {'âœ… YES' if usdt_balance >= 1000 else 'âš ï¸  PARTIAL'}")
 
-                            'purchase_confirmed': usdt_balance >= 1000
+                        
+
+                        # return {
+
+                            # 'success': True,
+
+                            # 'total_usdt': usdt_balance,
+
+                            # 'available_usdt': available_balance,
+
+                            # 'purchase_confirmed': usdt_balance >= 1000
 
                         # }
 
                         
 
-                logger.warning("No USDT balance found in OVEX account")
+                # logger.warning("No USDT balance found in OVEX account")
 
-                return {'success': False, 'error': 'No USDT balance found'}
-
-                
-
-            else:
-
-                logger.error(f"OVEX USDT balance verification failed: {response.status_code}")
-
-                return {'success': False, 'error': f"Balance verification failed: {response.status_code}"}
+                # return {'success': False, 'error': 'No USDT balance found'}
 
                 
 
-        except Exception as e:
+            # else:
 
-            logger.error(f"Error verifying OVEX USDT balance: {e}")
+                # logger.error(f"OVEX USDT balance verification failed: {response.status_code}")
 
-            return {'success': False, 'error': str(e)}
+                # return {'success': False, 'error': f"Balance verification failed: {response.status_code}"}
+
+                
+
+        # except Exception as e:
+
+            # logger.error(f"Error verifying OVEX USDT balance: {e}")
+
+            # return {'success': False, 'error': str(e)}
 
 
 
-    async def generate_operation_report(self, results: Dict[str, Any]) -> None:
+    # async def generate_operation_report(self, results: Dict[str, Any]) -> None:
 
-        """Generate comprehensive operation report"""
+        # """Generate comprehensive operation report"""
 
         
 
-        report = {
+        # report = {
 
-            "operation_id": self.operation_id,
+            # "operation_id": self.operation_id,
 
-            "timestamp": datetime.now().isoformat(),
+            # "timestamp": datetime.now().isoformat(),
 
             # "operation_type": "VAULT_TO_OVEX_1000_USDT_PURCHASE",
 
             # "blockchain_mode": "PRODUCTION",
 
-            "summary": {
+            # "summary": {
 
                 # "purchase_amount": "1,000 USDT",
 
@@ -1314,181 +1314,181 @@ class VaultToOvex1000USDTPurchase:
 
                 # "exchange": "OVEX",
 
-                "vault_balance_check": results.get('vault_balance', {}).get('success', False),
+                # "vault_balance_check": results.get('vault_balance', {}).get('success', False),
 
-                "price_check": results.get('price_check', {}).get('success', False),
+                # "price_check": results.get('price_check', {}).get('success', False),
 
-                "transfer_execution": results.get('transfer', {}).get('success', False),
+                # "transfer_execution": results.get('transfer', {}).get('success', False),
 
-                "balance_verification": results.get('verification', {}).get('success', False)
+                # "balance_verification": results.get('verification', {}).get('success', False)
 
-            },
+            # },
 
-            "details": {
+            # "details": {
 
-                "vault_balance": results.get('vault_balance', {}),
+                # "vault_balance": results.get('vault_balance', {}),
 
-                "usdt_price": results.get('price_check', {}),
+                # "usdt_price": results.get('price_check', {}),
 
-                "transfer_result": results.get('transfer', {}),
+                # "transfer_result": results.get('transfer', {}),
 
-                "ovex_verification": results.get('verification', {}),
+                # "ovex_verification": results.get('verification', {}),
 
-                "multi_sig_required": False,
+                # "multi_sig_required": False,
 
                 # "compliance_status": "STANDARD_TRANSFER"
 
-            },
+            # },
 
-            "status": "SUCCESS" if all([
+            # "status": "SUCCESS" if all([
 
-                results.get('vault_balance', {}).get('success'),
+                # results.get('vault_balance', {}).get('success'),
 
-                results.get('price_check', {}).get('success'),
+                # results.get('price_check', {}).get('success'),
 
-                results.get('transfer', {}).get('success')
+                # results.get('transfer', {}).get('success')
 
-            ]) else "FAILED"
+            # ]) else "FAILED"
 
         # }
 
         
 
-        report_filename = f"vault_ovex_1000_usdt_purchase_report_{self.operation_id}.json"
+        # report_filename = f"vault_ovex_1000_usdt_purchase_report_{self.operation_id}.json"
 
         
 
-        with open(report_filename, 'w') as f:
+        # with open(report_filename, 'w') as f:
 
-            json.dump(report, f, indent=2)
-
-        
-
-        print(f"\nðŸ“‹ OPERATION REPORT GENERATED: {report_filename}")
-
-        print(f"ðŸŽ¯ Operation Status: {report['status']}")
+            # json.dump(report, f, indent=2)
 
         
 
-        if report['status'] == 'SUCCESS':
+        # print(f"\nðŸ“‹ OPERATION REPORT GENERATED: {report_filename}")
 
-            print(f"âœ… 1000 USDT SUCCESSFULLY PURCHASED FROM OVEX USING VAULT FUNDS")
+        # print(f"ðŸŽ¯ Operation Status: {report['status']}")
 
-            print(f"ðŸ’° USDT Location: OVEX Account")
+        
 
-            print(f"ðŸ†” Transfer ID: {results.get('transfer', {}).get('transfer_id', 'N/A')}")
+        # if report['status'] == 'SUCCESS':
 
-        else:
+            # print(f"âœ… 1000 USDT SUCCESSFULLY PURCHASED FROM OVEX USING VAULT FUNDS")
 
-            print(f"âŒ VAULT-TO-OVEX 1000 USDT PURCHASE OPERATION FAILED")
+            # print(f"ðŸ’° USDT Location: OVEX Account")
 
-            print(f"ðŸ” Check individual step results for failure details")
+            # print(f"ðŸ†” Transfer ID: {results.get('transfer', {}).get('transfer_id', 'N/A')}")
+
+        # else:
+
+            # print(f"âŒ VAULT-TO-OVEX 1000 USDT PURCHASE OPERATION FAILED")
+
+            # print(f"ðŸ” Check individual step results for failure details")
 
 
 
-async def main():
+# async def main():
 
-    """Execute 1000 USDT purchase from OVEX using vault funds"""
+    # """Execute 1000 USDT purchase from OVEX using vault funds"""
 
     
 
-    print("=" * 80)
+    # print("=" * 80)
 
-    print("ðŸ¦ KoreNet Vault-to-OVEX 1000 USDT Purchase - PRODUCTION MODE")
+    # print("ðŸ¦ KoreNet Vault-to-OVEX 1000 USDT Purchase - PRODUCTION MODE")
 
-    print("=" * 80)
-
-    
-
-    purchase_operation = VaultToOvex1000USDTPurchase()
-
-    results = {}
+    # print("=" * 80)
 
     
 
-    try:
+    # purchase_operation = VaultToOvex1000USDTPurchase()
 
-        print(f"\nðŸ” STEP 1: Checking Vault Balance...")
+    # results = {}
 
-        vault_balance = await purchase_operation.check_vault_balance()
+    
 
-        results['vault_balance'] = vault_balance
+    # try:
 
-        
+        # print(f"\nðŸ” STEP 1: Checking Vault Balance...")
 
-        if not vault_balance.get('success'):
+        # vault_balance = await purchase_operation.check_vault_balance()
 
-            print(f"âŒ Vault balance check failed: {vault_balance.get('error')}")
-
-            await purchase_operation.generate_operation_report(results)
-
-            return
+        # results['vault_balance'] = vault_balance
 
         
 
-        print(f"\nðŸ’± STEP 2: Getting OVEX USDT Price...")
+        # if not vault_balance.get('success'):
 
-        price_check = await purchase_operation.get_ovex_usdt_price()
+            # print(f"âŒ Vault balance check failed: {vault_balance.get('error')}")
 
-        results['price_check'] = price_check
+            # await purchase_operation.generate_operation_report(results)
 
-        
-
-        if not price_check.get('success'):
-
-            print(f"âŒ Price check failed: {price_check.get('error')}")
-
-            await purchase_operation.generate_operation_report(results)
-
-            return
+            # return
 
         
 
-        print(f"\nðŸš€ STEP 3: Executing Vault-to-OVEX USDT Transfer...")
+        # print(f"\nðŸ’± STEP 2: Getting OVEX USDT Price...")
 
-        transfer_result = await purchase_operation.execute_vault_to_ovex_usdt_transfer(vault_balance, price_check)
+        # price_check = await purchase_operation.get_ovex_usdt_price()
 
-        results['transfer'] = transfer_result
-
-        
-
-        if not transfer_result.get('success'):
-
-            print(f"âŒ Transfer failed: {transfer_result.get('error')}")
-
-            await purchase_operation.generate_operation_report(results)
-
-            return
+        # results['price_check'] = price_check
 
         
 
-        print(f"\nâœ… STEP 4: Verifying OVEX USDT Balance...")
+        # if not price_check.get('success'):
 
-        verification = await purchase_operation.verify_ovex_usdt_balance_increase()
+            # print(f"âŒ Price check failed: {price_check.get('error')}")
 
-        results['verification'] = verification
+            # await purchase_operation.generate_operation_report(results)
 
-        
-
-        await purchase_operation.generate_operation_report(results)
+            # return
 
         
 
-    except Exception as e:
+        # print(f"\nðŸš€ STEP 3: Executing Vault-to-OVEX USDT Transfer...")
 
-        print(f"\nâŒ CRITICAL ERROR: {e}")
+        # transfer_result = await purchase_operation.execute_vault_to_ovex_usdt_transfer(vault_balance, price_check)
 
-        logger.error(f"Critical error in vault-to-OVEX 1000 USDT purchase: {e}")
+        # results['transfer'] = transfer_result
 
         
 
-        results['critical_error'] = str(e)
+        # if not transfer_result.get('success'):
 
-        await purchase_operation.generate_operation_report(results)
+            # print(f"âŒ Transfer failed: {transfer_result.get('error')}")
+
+            # await purchase_operation.generate_operation_report(results)
+
+            # return
+
+        
+
+        # print(f"\nâœ… STEP 4: Verifying OVEX USDT Balance...")
+
+        # verification = await purchase_operation.verify_ovex_usdt_balance_increase()
+
+        # results['verification'] = verification
+
+        
+
+        # await purchase_operation.generate_operation_report(results)
+
+        
+
+    # except Exception as e:
+
+        # print(f"\nâŒ CRITICAL ERROR: {e}")
+
+        # logger.error(f"Critical error in vault-to-OVEX 1000 USDT purchase: {e}")
+
+        
+
+        # results['critical_error'] = str(e)
+
+        # await purchase_operation.generate_operation_report(results)
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
-    asyncio.run(main())
+    # asyncio.run(main())
 

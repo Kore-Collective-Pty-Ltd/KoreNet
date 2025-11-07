@@ -48,6 +48,7 @@ API_ENDPOINTS = [
 # ]
 # DESTINATION_ADDRESS = "bc1qch4fs6mf7gex3cu7p4yd57mgc923e86t9d20f7"
 
+]
 # TRANSFER_AMOUNT = 30.0
 
 
@@ -57,7 +58,7 @@ API_ENDPOINTS = [
 
 
 # def generate_production_jwt_token():
-    pass
+    # pass
 
     # """Generate production JWT token for liquidity bridge Bitcoin transfer"""
 
@@ -107,8 +108,8 @@ API_ENDPOINTS = [
 
 
 
-def bridge_address_to_liquidity_bridge():
-    pass
+# def bridge_address_to_liquidity_bridge():
+    # pass
 
     # """Bridge the destination address to liquidity bridge for sync"""
 
@@ -207,8 +208,8 @@ def bridge_address_to_liquidity_bridge():
 
 
 
-def execute_liquidity_bridge_bitcoin_transfer():
-    pass
+# def execute_liquidity_bridge_bitcoin_transfer():
+    # pass
 
     # """Execute 30 BTC transfer from liquidity bridge to destination address"""
 
@@ -391,8 +392,8 @@ def execute_liquidity_bridge_bitcoin_transfer():
 
 
 
-def verify_bitcoin_transfer(tx_id):
-    pass
+# def verify_bitcoin_transfer(tx_id):
+    # pass
 
     # """Verify the Bitcoin transfer on blockchain"""
 
@@ -424,8 +425,8 @@ def verify_bitcoin_transfer(tx_id):
 
 
 
-def check_api_health(api_url):
-    pass
+# def check_api_health(api_url):
+    # pass
 
     # """Check if the KoreNet API is available at the given URL"""
 
@@ -452,8 +453,8 @@ def check_api_health(api_url):
 
 
 
-def find_working_api_endpoint():
-    pass
+# def find_working_api_endpoint():
+    # pass
 
     # """Try all API endpoints and find one that works"""
 
@@ -483,7 +484,7 @@ def find_working_api_endpoint():
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
 #     print("⚠️  WARNING: This will execute a REAL Bitcoin transaction!")
 
@@ -561,48 +562,48 @@ if __name__ == "__main__":
 
 
 
-import requests
+# import requests
 
-import json
+# import json
 
-import jwt
+# import jwt
 
-import datetime
+# import datetime
 
-import os
+# import os
 
-import time
+# import time
 
-import sys
+# import sys
 
-from requests.exceptions import RequestException, Timeout, ConnectionError
-
-
-
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
-
-JWT_ISSUER = "korenet.cloud"
-
-JWT_AUDIENCE = "api.korenet.cloud"
+# from requests.exceptions import RequestException, Timeout, ConnectionError
 
 
 
-API_ENDPOINTS = [
+# JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
+
+# JWT_ISSUER = "korenet.cloud"
+
+# JWT_AUDIENCE = "api.korenet.cloud"
+
+
+
+# API_ENDPOINTS = [
 
 #     os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api").rstrip("/api"),
     # ]
-DESTINATION_ADDRESS = "bc1q2s8yyhd0mqquu3kaszmpwzdxv7jz5k900zs5y3"
+# DESTINATION_ADDRESS = "bc1q2s8yyhd0mqquu3kaszmpwzdxv7jz5k900zs5y3"
 
-TRANSFER_AMOUNT = 100.0
+# TRANSFER_AMOUNT = 100.0
 
 
 
-WORKING_API_URL = None
+# WORKING_API_URL = None
 
 
 
 # def generate_production_jwt_token():
-    pass
+    # pass
 
     # """Generate production JWT token for liquidity bridge Bitcoin transfer"""
 
@@ -652,8 +653,8 @@ WORKING_API_URL = None
 
 
 
-def bridge_address_to_liquidity_bridge():
-    pass
+# def bridge_address_to_liquidity_bridge():
+    # pass
 
     # """Bridge the destination address to liquidity bridge for sync"""
 
@@ -752,8 +753,8 @@ def bridge_address_to_liquidity_bridge():
 
 
 
-def execute_liquidity_bridge_bitcoin_transfer():
-    pass
+# def execute_liquidity_bridge_bitcoin_transfer():
+    # pass
 
     # """Execute 100 BTC transfer from liquidity bridge to destination address with T+0 settlement"""
 
@@ -952,8 +953,8 @@ def execute_liquidity_bridge_bitcoin_transfer():
 
 
 
-def verify_bitcoin_transfer(tx_id):
-    pass
+# def verify_bitcoin_transfer(tx_id):
+    # pass
 
     # """Verify the Bitcoin transfer on blockchain"""
 
@@ -985,8 +986,8 @@ def verify_bitcoin_transfer(tx_id):
 
 
 
-def check_api_health(api_url):
-    pass
+# def check_api_health(api_url):
+    # pass
 
     # """Check if the KoreNet API is available at the given URL"""
 
@@ -1013,8 +1014,8 @@ def check_api_health(api_url):
 
 
 
-def find_working_api_endpoint():
-    pass
+# def find_working_api_endpoint():
+    # pass
 
     # """Try all API endpoints and find one that works"""
 
@@ -1044,7 +1045,7 @@ def find_working_api_endpoint():
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
 #     print("⚠️  WARNING: This will execute a REAL Bitcoin transaction!")
 
@@ -1117,4 +1118,3 @@ if __name__ == "__main__":
 #     else:
 
 #         print("Transfer cancelled by user")
-
