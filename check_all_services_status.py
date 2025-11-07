@@ -308,8 +308,8 @@ def check_service_health(service_name, service_config):
 
 
 
-def check_production_services():
-    pass
+# def check_production_services():
+    # pass
 
     # """Check production service endpoints"""
 
@@ -455,8 +455,8 @@ def check_production_services():
 
 
 
-def check_docker_containers():
-    pass
+# def check_docker_containers():
+    # pass
 
     # """Check for running Docker containers"""
 
@@ -521,8 +521,8 @@ def check_docker_containers():
 
 
 
-def check_kubernetes_pods():
-    pass
+# def check_kubernetes_pods():
+    # pass
 
     # """Check for Kubernetes pods"""
 
@@ -587,7 +587,7 @@ def check_kubernetes_pods():
 
 
 
-def generate_comprehensive_status_report(local_services, production_services, dotnet_processes, docker_containers, k8s_pods):
+# def generate_comprehensive_status_report(local_services, production_services, dotnet_processes, docker_containers, k8s_pods):
 
     # """Generate comprehensive status report"""
 
@@ -680,8 +680,8 @@ def generate_comprehensive_status_report(local_services, production_services, do
 
 
 
-if __name__ == "__main__":
-    pass
+# if __name__ == "__main__":
+    # pass
 
 #     print("🚀 Starting Comprehensive KoreNet Service Status Check...")
 
@@ -901,8 +901,8 @@ if __name__ == "__main__":
 
 
 
-def check_production_services():
-    pass
+# def check_production_services():
+    # pass
 
     # """Check production service endpoints"""
 
@@ -1048,8 +1048,8 @@ def check_production_services():
 
 
 
-def check_docker_containers():
-    pass
+# def check_docker_containers():
+    # pass
 
     # """Check for running Docker containers"""
 
@@ -1114,8 +1114,8 @@ def check_docker_containers():
 
 
 
-def check_kubernetes_pods():
-    pass
+# def check_kubernetes_pods():
+    # pass
 
     # """Check for Kubernetes pods"""
 
@@ -1180,7 +1180,7 @@ def check_kubernetes_pods():
 
 
 
-def generate_comprehensive_status_report(local_services, production_services, dotnet_processes, docker_containers, k8s_pods):
+# def generate_comprehensive_status_report(local_services, production_services, dotnet_processes, docker_containers, k8s_pods):
 
     # """Generate comprehensive status report"""
 
@@ -1273,8 +1273,8 @@ def generate_comprehensive_status_report(local_services, production_services, do
 
 
 
-if __name__ == "__main__":
-    pass
+# if __name__ == "__main__":
+    # pass
 
 #     print("🚀 Starting Comprehensive KoreNet Service Status Check...")
 
