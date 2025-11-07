@@ -88,6 +88,12 @@ namespace Fabric.Data.Data
                     c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
                     c => c.ToArray()));
 
+            model.Entity<VaultRecord>()
+                .Property(e => e.Jurisdiction)
+                .HasConversion(
+                    v => v.HasValue ? v.Value.ToString() : null,
+                    v => string.IsNullOrEmpty(v) ? (JurisdictionType?)null : Enum.Parse<JurisdictionType>(v, true));
+
             model.Entity<BankAccountPairing>()
                 .HasKey(b => b.Id);
 
