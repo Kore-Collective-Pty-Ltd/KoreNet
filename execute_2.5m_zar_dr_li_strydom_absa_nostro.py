@@ -18,7 +18,6 @@ Payment Details:
 - Ledger: Common Ledger Merge with ULL Broadcasting
 """
 
-import grpc
 import json
 import logging
 import os
@@ -27,7 +26,9 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'Fabric.Data', 'Protos'))
+import grpc
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "Fabric.Data", "Protos"))
 
 try:
     from Fabric.Data.Protos import korefabric_pb2, korefabric_pb2_grpc
@@ -102,35 +103,45 @@ def execute_treasury_transfer_grpc(kore_id: str) -> Dict[str, Any]:
     logger.info("=" * 80)
     logger.info("EXECUTING R2.5M ZAR TREASURY TRANSFER VIA gRPC")
     logger.info("=" * 80)
-    
+
     logger.info(f"🎯 Transaction Details:")
     logger.info(f"   KoreID: {kore_id}")
-    logger.info(f"   Amount: R{PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}")
-    logger.info(f"   Source: Capitec {mask_account_number(PAYMENT_CONFIG['source']['account_number'])}")
+    logger.info(
+        f"   Amount: R{PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}"
+    )
+    logger.info(
+        f"   Source: Capitec {mask_account_number(PAYMENT_CONFIG['source']['account_number'])}"
+    )
     logger.info(f"   Beneficiary: {PAYMENT_CONFIG['beneficiary']['name']}")
-    logger.info(f"   Account: {mask_account_number(PAYMENT_CONFIG['beneficiary']['account_number'])}")
-    logger.info(f"   Bank: {PAYMENT_CONFIG['beneficiary']['bank']} ({PAYMENT_CONFIG['beneficiary']['bank_code']})")
+    logger.info(
+        f"   Account: {mask_account_number(PAYMENT_CONFIG['beneficiary']['account_number'])}"
+    )
+    logger.info(
+        f"   Bank: {PAYMENT_CONFIG['beneficiary']['bank']} ({PAYMENT_CONFIG['beneficiary']['bank_code']})"
+    )
     logger.info(f"   Branch: {PAYMENT_CONFIG['beneficiary']['branch_code']}")
     logger.info(f"   Account Type: {PAYMENT_CONFIG['beneficiary']['account_type']}")
-    logger.info(f"   Settlement: {PAYMENT_CONFIG['settlement']['type']} {PAYMENT_CONFIG['settlement']['mode']}")
+    logger.info(
+        f"   Settlement: {PAYMENT_CONFIG['settlement']['type']} {PAYMENT_CONFIG['settlement']['mode']}"
+    )
     logger.info(f"   Priority: URGENT")
-    
+
     try:
         channel_target = f"{FABRIC_DATA_HOST}:{FABRIC_DATA_PORT}"
         logger.info(f"\n🔌 Connecting to fabric-data service: {channel_target}")
-        
+
         channel = grpc.insecure_channel(channel_target)
         stub = korefabric_pb2_grpc.PaymentsStub(channel)
-        
+
         request = korefabric_pb2.ExecuteTreasuryTransferRequest(
-            from_vault_id=PAYMENT_CONFIG['source']['vault_id'],
+            from_vault_id=PAYMENT_CONFIG["source"]["vault_id"],
             to_recipient_code="ABSA-ZA",
-            account_holder=PAYMENT_CONFIG['beneficiary']['name'],
-            account_number=PAYMENT_CONFIG['beneficiary']['account_number'],
-            swift_bic=PAYMENT_CONFIG['beneficiary']['bank_code'],
-            bank_name=PAYMENT_CONFIG['beneficiary']['bank'],
-            currency=PAYMENT_CONFIG['currency'],
-            amount=str(PAYMENT_CONFIG['amount']),
+            account_holder=PAYMENT_CONFIG["beneficiary"]["name"],
+            account_number=PAYMENT_CONFIG["beneficiary"]["account_number"],
+            swift_bic=PAYMENT_CONFIG["beneficiary"]["bank_code"],
+            bank_name=PAYMENT_CONFIG["beneficiary"]["bank"],
+            currency=PAYMENT_CONFIG["currency"],
+            amount=str(PAYMENT_CONFIG["amount"]),
             reference=f"R2.5M ZAR Payment - {PAYMENT_CONFIG['beneficiary']['name']} ABSA Account",
             flash_settle=True,
             anchoring=True,
@@ -141,18 +152,20 @@ def execute_treasury_transfer_grpc(kore_id: str) -> Dict[str, Any]:
             dry_run=False,
             transfer_type="NOSTRO_BANK_TRANSFER",
         )
-        
+
         logger.info("\n📤 Sending ExecuteTreasuryTransfer request...")
         logger.info(f"   From Vault: {PAYMENT_CONFIG['source']['vault_id']}")
-        logger.info(f"   To: {PAYMENT_CONFIG['beneficiary']['bank']} ({PAYMENT_CONFIG['beneficiary']['bank_code']})")
+        logger.info(
+            f"   To: {PAYMENT_CONFIG['beneficiary']['bank']} ({PAYMENT_CONFIG['beneficiary']['bank_code']})"
+        )
         logger.info(f"   Route: sarb-samos->absa")
         logger.info(f"   Flash Settlement: ENABLED")
         logger.info(f"   Blockchain Anchoring: ENABLED")
         logger.info(f"   Signers: bryan-maiden, general-benjii")
         logger.info(f"   Transfer Type: NOSTRO_BANK_TRANSFER")
-        
+
         response = stub.ExecuteTreasuryTransfer(request, timeout=120)
-        
+
         logger.info("\n✅ Treasury Transfer Executed Successfully!")
         logger.info(f"   Transfer ID: {response.transfer_id}")
         logger.info(f"   KoreID: {response.kore_id}")
@@ -160,19 +173,20 @@ def execute_treasury_transfer_grpc(kore_id: str) -> Dict[str, Any]:
         logger.info(f"   Status: {response.status}")
         logger.info(f"   Blockchain Hash: {response.blockchain_hash}")
         logger.info(f"   Block Height: {response.block_height}")
-        
+
         if response.mt103_base64:
             import base64
-            mt103_decoded = base64.b64decode(response.mt103_base64).decode('utf-8')
+
+            mt103_decoded = base64.b64decode(response.mt103_base64).decode("utf-8")
             logger.info(f"\n📄 SWIFT MT103 Confirmation Generated")
-            
+
             mt103_file = f"/tmp/MT103_{response.kore_id}.txt"
-            with open(mt103_file, 'w') as f:
+            with open(mt103_file, "w") as f:
                 f.write(mt103_decoded)
             logger.info(f"   MT103 saved to: {mt103_file}")
-        
+
         channel.close()
-        
+
         return {
             "success": True,
             "transfer_id": response.transfer_id,
@@ -183,7 +197,7 @@ def execute_treasury_transfer_grpc(kore_id: str) -> Dict[str, Any]:
             "block_height": response.block_height,
             "mt103_base64": response.mt103_base64,
         }
-        
+
     except grpc.RpcError as e:
         logger.error(f"❌ gRPC Error: {e.code()}: {e.details()}")
         raise
@@ -198,13 +212,13 @@ def main():
     logger.info("R2.5M ZAR PAYMENT TO DR LI STRYDOM AT ABSA")
     logger.info("Kore Orchestrator + Router + Escrow + Universal T+0 Settlement")
     logger.info("=" * 80)
-    
+
     kore_id = generate_kore_id()
     logger.info(f"\n🆔 Generated KoreID: {kore_id}")
-    
+
     try:
         result = execute_treasury_transfer_grpc(kore_id)
-        
+
         logger.info("\n" + "=" * 80)
         logger.info("✅ PAYMENT EXECUTION COMPLETE")
         logger.info("=" * 80)
@@ -214,15 +228,19 @@ def main():
         logger.info(f"   Status: {result['status']}")
         logger.info(f"   Blockchain Hash: {result['blockchain_hash']}")
         logger.info(f"   Block Height: {result['block_height']}")
-        logger.info(f"   Amount: R{PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}")
+        logger.info(
+            f"   Amount: R{PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}"
+        )
         logger.info(f"   Beneficiary: {PAYMENT_CONFIG['beneficiary']['name']}")
-        logger.info(f"   Account: {mask_account_number(PAYMENT_CONFIG['beneficiary']['account_number'])}")
+        logger.info(
+            f"   Account: {mask_account_number(PAYMENT_CONFIG['beneficiary']['account_number'])}"
+        )
         logger.info(f"   Bank: {PAYMENT_CONFIG['beneficiary']['bank']}")
         logger.info(f"   Settlement: T+0 Universal Flash via SARB SAMOS → ABSA")
         logger.info("=" * 80)
-        
+
         return result
-        
+
     except Exception as e:
         logger.error(f"\n❌ Payment execution failed: {str(e)}")
         sys.exit(1)
