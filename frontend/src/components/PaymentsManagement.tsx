@@ -54,8 +54,15 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const [paymentForm, setPaymentForm] = useState({
-    type: 'card' as const,
+  const [paymentForm, setPaymentForm] = useState<{
+    type: 'card' | 'crypto' | 'vault';
+    amount: string;
+    currency: string;
+    recipient: string;
+    sourceId: string;
+    description: string;
+  }>({
+    type: 'card',
     amount: '',
     currency: 'USD',
     recipient: '',
