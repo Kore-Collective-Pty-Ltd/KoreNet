@@ -304,8 +304,6 @@ builder.Services.AddSwaggerGen(c =>
             return new[] { "User Onboarding" };
         if (api.ActionDescriptor.RouteValues["controller"] == "Identity")
             return new[] { "Identity Management" };
-        if (api.ActionDescriptor.RouteValues["controller"] == "Morrison")
-            return new[] { "Morrison Card Issuance" };
         if (api.ActionDescriptor.RouteValues["controller"] == "KoreNow")
             return new[] { "KoreNow Global Patch 7777" };
         if (api.ActionDescriptor.RouteValues["controller"] == "KoreTradexQFS")
@@ -364,7 +362,6 @@ builder.Services.AddScoped<IDisasterResilienceOrchestrationService, DisasterResi
 
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
-builder.Services.AddScoped<IMorrisonHandler, MorrisonHandler>();
 builder.Services.AddScoped<ITransferHandler, TransferHandler>();
 builder.Services.AddScoped<ICallableBondCertificateService, CallableBondCertificateService>();
 builder.Services.AddScoped<IPromissoryBondCertificateService, PromissoryBondCertificateService>();
@@ -569,8 +566,8 @@ builder.Services.AddSingleton<KoreNet.API.Services.IMigrationMetricsService, Kor
 builder.Services.AddScoped<KoreNet.API.Services.IQuantumDNSService, KoreNet.API.Services.QuantumDNSService>();
 // builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>(); // Service not implemented
 
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinValidatorService, KoreChain.Validators.Services.BitcoinValidatorService>();
-builder.Services.AddHttpClient<KoreChain.Validators.Services.BitcoinValidatorService>();
+builder.Services.AddScoped<IBitcoinValidatorService, RealBitcoinCoreValidatorService>();
+builder.Services.AddHttpClient();
 
 builder.Services.AddScoped<Common.Fabric.Services.IPolicyEngineService, Common.Fabric.Services.PolicyEngineService>();
 builder.Services.AddScoped<Common.Fabric.Services.IReconciliationService, Common.Fabric.Services.ReconciliationService>();
@@ -681,8 +678,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IInvestecNostroService, KoreNet.
 builder.Services.AddScoped<KoreNet.API.Services.IQuantumDNSService, KoreNet.API.Services.QuantumDNSService>();
 // builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>(); // Service not implemented (duplicate)
 
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinValidatorService, KoreChain.Validators.Services.BitcoinValidatorService>();
-builder.Services.AddHttpClient<KoreChain.Validators.Services.BitcoinValidatorService>();
+builder.Services.AddScoped<IBitcoinValidatorService, RealBitcoinCoreValidatorService>();
+builder.Services.AddHttpClient();
 
 builder.Services.AddScoped<Common.Fabric.Services.IPolicyEngineService, Common.Fabric.Services.PolicyEngineService>();
 builder.Services.AddScoped<Common.Fabric.Services.IReconciliationService, Common.Fabric.Services.ReconciliationService>();
@@ -998,15 +995,15 @@ app.Use(async (context, next) =>
 
 app.UseHttpMetrics();
 
-app.UseWhen(
-    context => !IsInternalClusterRequest(context) &&
-               !IsTransferEndpoint(context) &&
-               !context.Request.Path.StartsWithSegments("/health") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/treasury") &&
-               !context.Request.Path.StartsWithSegments("/api/vault") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/vault"),
-    builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
-);
+// app.UseWhen(
+//     context => !IsInternalClusterRequest(context) &&
+//                !IsTransferEndpoint(context) &&
+//                !context.Request.Path.StartsWithSegments("/health") &&
+//                !context.Request.Path.StartsWithSegments("/api/v1/treasury") &&
+//                !context.Request.Path.StartsWithSegments("/api/vault") &&
+//                !context.Request.Path.StartsWithSegments("/api/v1/vault"),
+//     builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
+// );
 
 app.UseAuthentication();
 app.UseAuthorization();
