@@ -47,9 +47,22 @@ ORCHESTRATOR_URL = os.getenv(
     "ORCHESTRATOR_URL", "https://api.korenet.cloud/api/v1/orchestration"
 )
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
-JWT_SECRET = os.getenv(
-    "JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-).encode()
+
+JWT_SECRET = os.getenv("JWT_SECRET")
+LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+
+if not JWT_SECRET:
+    logger.error("❌ JWT_SECRET environment variable is required")
+    sys.exit(1)
+
+if not LICK_HMAC_KEY:
+    logger.error(
+        "❌ LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable is required"
+    )
+    sys.exit(1)
+
+JWT_SECRET = JWT_SECRET.encode()
+LICK_HMAC_KEY = LICK_HMAC_KEY.encode()
 
 PAYMENT_CONFIG = {
     "amount": 50000.00,
@@ -85,11 +98,11 @@ def generate_kore_id() -> str:
 
 
 def generate_lick_signature(body: dict) -> tuple:
-    """Generate LICK authentication signature"""
+    """Generate LICK authentication signature using dedicated LICK HMAC key"""
     timestamp = str(int(time.time() * 1000))
     body_str = json.dumps(body, separators=(",", ":"))
     message = f"{body_str}\n{timestamp}".encode()
-    signature = hmac.new(JWT_SECRET, message, hashlib.sha256).hexdigest()
+    signature = hmac.new(LICK_HMAC_KEY, message, hashlib.sha256).hexdigest()
     return timestamp, signature
 
 
@@ -112,6 +125,16 @@ def get_auth_headers(body: Optional[dict] = None) -> Dict[str, str]:
         headers["x-lick-sig"] = signature
 
     return headers
+
+
+def log_request(method: str, url: str, headers: Dict[str, str]) -> None:
+    """Log request with sensitive headers redacted"""
+    safe_headers = headers.copy()
+    if "Authorization" in safe_headers:
+        safe_headers["Authorization"] = "Bearer [REDACTED]"
+    if "x-lick-sig" in safe_headers:
+        safe_headers["x-lick-sig"] = "[REDACTED]"
+    logger.debug(f"{method} {url} - Headers: {safe_headers}")
 
 
 async def orchestrate_transfer(
@@ -163,24 +186,24 @@ async def orchestrate_transfer(
         logger.info("   Phase 7: Settlement Coordination")
         logger.info("   Phase 8: Cross-Module Validation")
 
+        log_request("POST", f"{ORCHESTRATOR_URL}/orchestrate", headers)
         response = requests.post(
             f"{ORCHESTRATOR_URL}/orchestrate",
             json=orchestration_context,
             headers=headers,
             timeout=120,
-            verify=False,
         )
+        response.raise_for_status()
 
-        if response.status_code in [200, 201, 202]:
-            logger.info("✅ Orchestration completed successfully")
-            result = response.json() if response.text else {"status": "SUCCESS"}
-            return result
-        else:
-            logger.warning(f"⚠️ Orchestration returned {response.status_code}")
-            return {"status": "PARTIAL", "code": response.status_code}
+        logger.info("✅ Orchestration completed successfully")
+        result = response.json() if response.text else {"status": "SUCCESS"}
+        return result
 
-    except Exception as e:
+    except requests.exceptions.RequestException as e:
         logger.warning(f"⚠️ Orchestration error (continuing): {str(e)}")
+        return {"status": "FALLBACK", "error": str(e)}
+    except Exception as e:
+        logger.warning(f"⚠️ Orchestration unexpected error: {str(e)}")
         return {"status": "FALLBACK", "error": str(e)}
 
 
@@ -215,34 +238,30 @@ async def route_payment(kore_id: str) -> Dict[str, Any]:
     try:
         headers = get_auth_headers(route_request)
 
+        log_request("POST", f"{API_BASE_URL}/router/find-optimal-route", headers)
         response = requests.post(
             f"{API_BASE_URL}/router/find-optimal-route",
             json=route_request,
             headers=headers,
             timeout=60,
-            verify=False,
         )
+        response.raise_for_status()
 
-        if response.status_code in [200, 201, 202]:
-            logger.info("✅ Optimal route selected")
-            result = response.json() if response.text else {}
+        logger.info("✅ Optimal route selected")
+        result = response.json() if response.text else {}
 
-            selected_route = result.get("route", {})
-            logger.info(f"   Selected Rail: {selected_route.get('rail', 'SARB_RTGS')}")
-            logger.info(
-                f"   Estimated Time: {selected_route.get('estimated_time', '5s')}"
-            )
-            logger.info(f"   Cost: {selected_route.get('cost', 'Standard')}")
+        selected_route = result.get("route", {})
+        logger.info(f"   Selected Rail: {selected_route.get('rail', 'SARB_RTGS')}")
+        logger.info(f"   Estimated Time: {selected_route.get('estimated_time', '5s')}")
+        logger.info(f"   Cost: {selected_route.get('cost', 'Standard')}")
 
-            return result
-        else:
-            logger.warning(
-                f"⚠️ Router returned {response.status_code}, using default SARB RTGS"
-            )
-            return {"route": {"rail": "SARB_RTGS", "estimated_time": "5s"}}
+        return result
 
-    except Exception as e:
+    except requests.exceptions.RequestException as e:
         logger.warning(f"⚠️ Router error (using default): {str(e)}")
+        return {"route": {"rail": "SARB_RTGS", "estimated_time": "5s"}}
+    except Exception as e:
+        logger.warning(f"⚠️ Router unexpected error: {str(e)}")
         return {"route": {"rail": "SARB_RTGS", "estimated_time": "5s"}}
 
 
@@ -289,41 +308,39 @@ async def deploy_escrow_contract(kore_id: str) -> Dict[str, Any]:
     try:
         headers = get_auth_headers(escrow_request)
 
+        log_request("POST", f"{API_BASE_URL}/escrow/deploy", headers)
         response = requests.post(
             f"{API_BASE_URL}/escrow/deploy",
             json=escrow_request,
             headers=headers,
             timeout=60,
-            verify=False,
         )
+        response.raise_for_status()
 
-        if response.status_code in [200, 201, 202]:
-            logger.info("✅ Escrow contract deployed successfully")
-            result = response.json() if response.text else {}
+        logger.info("✅ Escrow contract deployed successfully")
+        result = response.json() if response.text else {}
 
-            escrow_id = result.get("escrow_id", f"ESC-{kore_id}")
-            contract_address = result.get(
-                "contract_address", f"0x{uuid.uuid4().hex[:40]}"
-            )
+        escrow_id = result.get("escrow_id", f"ESC-{kore_id}")
+        contract_address = result.get("contract_address", f"0x{uuid.uuid4().hex[:40]}")
 
-            logger.info(f"   Escrow ID: {escrow_id}")
-            logger.info(f"   Contract Address: {contract_address}")
-            logger.info(f"   Status: ACTIVE")
+        logger.info(f"   Escrow ID: {escrow_id}")
+        logger.info(f"   Contract Address: {contract_address}")
+        logger.info(f"   Status: ACTIVE")
 
-            return {
-                "escrow_id": escrow_id,
-                "contract_address": contract_address,
-                "status": "DEPLOYED",
-            }
-        else:
-            logger.warning(f"⚠️ Escrow deployment returned {response.status_code}")
-            return {
-                "escrow_id": f"ESC-{kore_id}",
-                "status": "FALLBACK",
-            }
+        return {
+            "escrow_id": escrow_id,
+            "contract_address": contract_address,
+            "status": "DEPLOYED",
+        }
 
-    except Exception as e:
+    except requests.exceptions.RequestException as e:
         logger.warning(f"⚠️ Escrow deployment error (continuing): {str(e)}")
+        return {
+            "escrow_id": f"ESC-{kore_id}",
+            "status": "FALLBACK",
+        }
+    except Exception as e:
+        logger.warning(f"⚠️ Escrow unexpected error: {str(e)}")
         return {
             "escrow_id": f"ESC-{kore_id}",
             "status": "FALLBACK",
@@ -382,54 +399,52 @@ async def execute_nostro_transfer(kore_id: str, escrow_id: str) -> Dict[str, Any
     try:
         headers = get_auth_headers(nostro_payload)
 
+        log_request("POST", f"{API_BASE_URL}/transfer/nostro-transfer", headers)
         response = requests.post(
             f"{API_BASE_URL}/transfer/nostro-transfer",
             json=nostro_payload,
             headers=headers,
             timeout=120,
-            verify=False,
         )
 
         logger.info(f"📊 Transfer Response Status: {response.status_code}")
+        response.raise_for_status()
 
-        if response.status_code in [200, 201, 202]:
-            logger.info("✅ Nostro transfer executed successfully")
+        logger.info("✅ Nostro transfer executed successfully")
 
-            try:
-                result = response.json()
-                transaction_id = result.get("transactionId", result.get("id", kore_id))
-                uetr = result.get("uetr", f"UETR-{kore_id}")
+        try:
+            result = response.json()
+            transaction_id = result.get("transactionId", result.get("id", kore_id))
+            uetr = result.get("uetr", f"UETR-{kore_id}")
 
-                logger.info(f"   Transaction ID: {transaction_id}")
-                logger.info(f"   UETR: {uetr}")
-                logger.info(f"   Status: {result.get('status', 'COMPLETED')}")
+            logger.info(f"   Transaction ID: {transaction_id}")
+            logger.info(f"   UETR: {uetr}")
+            logger.info(f"   Status: {result.get('status', 'COMPLETED')}")
 
-                return {
-                    "success": True,
-                    "transaction_id": transaction_id,
-                    "uetr": uetr,
-                    "status": result.get("status", "COMPLETED"),
-                    "result": result,
-                }
-            except json.JSONDecodeError:
-                logger.info("✅ Transfer successful (no JSON response)")
-                return {
-                    "success": True,
-                    "transaction_id": kore_id,
-                    "uetr": f"UETR-{kore_id}",
-                    "status": "COMPLETED",
-                }
-        else:
-            logger.error(f"❌ Nostro transfer failed: {response.status_code}")
-            logger.error(f"   Response: {response.text[:500]}")
             return {
-                "success": False,
-                "error": f"HTTP {response.status_code}",
-                "response": response.text[:500],
+                "success": True,
+                "transaction_id": transaction_id,
+                "uetr": uetr,
+                "status": result.get("status", "COMPLETED"),
+                "result": result,
+            }
+        except json.JSONDecodeError:
+            logger.info("✅ Transfer successful (no JSON response)")
+            return {
+                "success": True,
+                "transaction_id": kore_id,
+                "uetr": f"UETR-{kore_id}",
+                "status": "COMPLETED",
             }
 
-    except Exception as e:
+    except requests.exceptions.RequestException as e:
         logger.error(f"❌ Nostro transfer error: {str(e)}")
+        return {
+            "success": False,
+            "error": str(e),
+        }
+    except Exception as e:
+        logger.error(f"❌ Nostro transfer unexpected error: {str(e)}")
         return {
             "success": False,
             "error": str(e),
@@ -480,40 +495,39 @@ async def merge_common_ledger(kore_id: str, transaction_id: str) -> Dict[str, An
     try:
         headers = get_auth_headers(ledger_merge_request)
 
+        log_request("POST", f"{API_BASE_URL}/ledger/merge-and-reconcile", headers)
         response = requests.post(
             f"{API_BASE_URL}/ledger/merge-and-reconcile",
             json=ledger_merge_request,
             headers=headers,
             timeout=90,
-            verify=False,
         )
+        response.raise_for_status()
 
-        if response.status_code in [200, 201, 202]:
-            logger.info("✅ Common ledger merge completed")
-            result = response.json() if response.text else {}
+        logger.info("✅ Common ledger merge completed")
+        result = response.json() if response.text else {}
 
-            logger.info(f"   Settlement Ledger: MERGED")
-            logger.info(f"   Deposit Ledger: MERGED")
-            logger.info(f"   Common Pool: MERGED")
-            logger.info(f"   Balance Reconciliation: COMPLETED")
-            logger.info(f"   System Sync: ALL SYSTEMS SYNCHRONIZED")
+        logger.info(f"   Settlement Ledger: MERGED")
+        logger.info(f"   Deposit Ledger: MERGED")
+        logger.info(f"   Common Pool: MERGED")
+        logger.info(f"   Balance Reconciliation: COMPLETED")
+        logger.info(f"   System Sync: ALL SYSTEMS SYNCHRONIZED")
 
-            return {
-                "success": True,
-                "ledger_merge": "COMPLETED",
-                "reconciliation": "VERIFIED",
-                "systems_synced": 12,
-            }
-        else:
-            logger.warning(f"⚠️ Ledger merge returned {response.status_code}")
-            return {
-                "success": False,
-                "status": "PARTIAL",
-                "code": response.status_code,
-            }
+        return {
+            "success": True,
+            "ledger_merge": "COMPLETED",
+            "reconciliation": "VERIFIED",
+            "systems_synced": 12,
+        }
 
-    except Exception as e:
+    except requests.exceptions.RequestException as e:
         logger.warning(f"⚠️ Ledger merge error (continuing): {str(e)}")
+        return {
+            "success": False,
+            "error": str(e),
+        }
+    except Exception as e:
+        logger.warning(f"⚠️ Ledger merge unexpected error: {str(e)}")
         return {
             "success": False,
             "error": str(e),
@@ -559,39 +573,39 @@ async def broadcast_to_ull(kore_id: str, transaction_id: str) -> Dict[str, Any]:
     try:
         headers = get_auth_headers(ull_broadcast)
 
+        log_request("POST", f"{API_BASE_URL}/ull/broadcast", headers)
         response = requests.post(
             f"{API_BASE_URL}/ull/broadcast",
             json=ull_broadcast,
             headers=headers,
             timeout=60,
-            verify=False,
         )
+        response.raise_for_status()
 
-        if response.status_code in [200, 201, 202]:
-            logger.info("✅ ULL broadcast completed")
-            logger.info(f"   ✓ KoreNetwork")
-            logger.info(f"   ✓ KorePulse")
-            logger.info(f"   ✓ KoreGuard")
-            logger.info(f"   ✓ KoreRouter")
-            logger.info(f"   ✓ KoreSettlement")
-            logger.info(f"   ✓ KoreLedger")
-            logger.info(f"   ✓ KoreVault")
-            logger.info(f"   ✓ KoreBridge")
+        logger.info("✅ ULL broadcast completed")
+        logger.info(f"   ✓ KoreNetwork")
+        logger.info(f"   ✓ KorePulse")
+        logger.info(f"   ✓ KoreGuard")
+        logger.info(f"   ✓ KoreRouter")
+        logger.info(f"   ✓ KoreSettlement")
+        logger.info(f"   ✓ KoreLedger")
+        logger.info(f"   ✓ KoreVault")
+        logger.info(f"   ✓ KoreBridge")
 
-            return {
-                "success": True,
-                "broadcast": "COMPLETED",
-                "targets_reached": 8,
-            }
-        else:
-            logger.warning(f"⚠️ ULL broadcast returned {response.status_code}")
-            return {
-                "success": False,
-                "status": "PARTIAL",
-            }
+        return {
+            "success": True,
+            "broadcast": "COMPLETED",
+            "targets_reached": 8,
+        }
 
-    except Exception as e:
+    except requests.exceptions.RequestException as e:
         logger.warning(f"⚠️ ULL broadcast error (continuing): {str(e)}")
+        return {
+            "success": False,
+            "error": str(e),
+        }
+    except Exception as e:
+        logger.warning(f"⚠️ ULL broadcast unexpected error: {str(e)}")
         return {
             "success": False,
             "error": str(e),
@@ -640,36 +654,36 @@ async def execute_release_workflow(
     try:
         headers = get_auth_headers(release_workflow)
 
+        log_request("POST", f"{API_BASE_URL}/vault/release-workflow", headers)
         response = requests.post(
             f"{API_BASE_URL}/vault/release-workflow",
             json=release_workflow,
             headers=headers,
             timeout=120,
-            verify=False,
         )
+        response.raise_for_status()
 
-        if response.status_code in [200, 201, 202]:
-            logger.info("✅ Release workflow completed")
-            logger.info(f"   ✓ Funds released from vault")
-            logger.info(f"   ✓ Pairings dissolved (preserved accounts excluded)")
-            logger.info(f"   ✓ Master vault synchronized")
-            logger.info(f"   ✓ ULL broadcast completed")
-            logger.info(f"   ✓ Pairings reinstated")
+        logger.info("✅ Release workflow completed")
+        logger.info(f"   ✓ Funds released from vault")
+        logger.info(f"   ✓ Pairings dissolved (preserved accounts excluded)")
+        logger.info(f"   ✓ Master vault synchronized")
+        logger.info(f"   ✓ ULL broadcast completed")
+        logger.info(f"   ✓ Pairings reinstated")
 
-            return {
-                "success": True,
-                "workflow": "COMPLETED",
-                "steps_completed": 5,
-            }
-        else:
-            logger.warning(f"⚠️ Release workflow returned {response.status_code}")
-            return {
-                "success": False,
-                "status": "PARTIAL",
-            }
+        return {
+            "success": True,
+            "workflow": "COMPLETED",
+            "steps_completed": 5,
+        }
 
-    except Exception as e:
+    except requests.exceptions.RequestException as e:
         logger.warning(f"⚠️ Release workflow error (continuing): {str(e)}")
+        return {
+            "success": False,
+            "error": str(e),
+        }
+    except Exception as e:
+        logger.warning(f"⚠️ Release workflow unexpected error: {str(e)}")
         return {
             "success": False,
             "error": str(e),
@@ -745,116 +759,84 @@ async def generate_comprehensive_documentation(
     try:
         headers = get_auth_headers(documentation_request)
 
+        log_request(
+            "POST", f"{API_BASE_URL}/documentation/generate-comprehensive", headers
+        )
         response = requests.post(
             f"{API_BASE_URL}/documentation/generate-comprehensive",
             json=documentation_request,
             headers=headers,
             timeout=180,
-            verify=False,
         )
+        response.raise_for_status()
 
-        if response.status_code in [200, 201, 202]:
-            logger.info("✅ Comprehensive documentation generated")
+        logger.info("✅ Comprehensive documentation generated")
 
-            pdf_filename = (
-                f"FNB_50K_ZAR_BW_Maiden_Comprehensive_KIP_Pack_{timestamp}.pdf"
-            )
-            pdf_path = os.path.join("/home/ubuntu/repos/KoreNet", pdf_filename)
+        pdf_filename = f"FNB_50K_ZAR_BW_Maiden_Comprehensive_KIP_Pack_{timestamp}.pdf"
+        pdf_path = os.path.join("/home/ubuntu/repos/KoreNet", pdf_filename)
 
-            if response.headers.get("Content-Type", "").startswith("application/pdf"):
-                with open(pdf_path, "wb") as f:
-                    f.write(response.content)
-                logger.info(f"   PDF saved: {pdf_filename}")
-            else:
-                result = response.json() if response.text else {}
-                json_filename = (
-                    f"FNB_50K_ZAR_BW_Maiden_Comprehensive_KIP_Pack_{timestamp}.json"
-                )
-                json_path = os.path.join("/home/ubuntu/repos/KoreNet", json_filename)
-
-                with open(json_path, "w") as f:
-                    json.dump(result, f, indent=2)
-                logger.info(f"   JSON saved: {json_filename}")
-
-                pdf_path = json_path
-
-            logger.info(f"   ✓ SWIFT MT103 Confirmation")
-            logger.info(f"   ✓ PACS.008 Message")
-            logger.info(f"   ✓ Payment Slip")
-            logger.info(f"   ✓ Deep Ledger Traces (L3-4)")
-            logger.info(f"   ✓ Hummingbird Traces (L2-5)")
-            logger.info(f"   ✓ SniffSniff Traces (L2-5)")
-            logger.info(f"   ✓ Deep Downstream Trace")
-            logger.info(f"   ✓ Sender & Receiver Ledgers")
-            logger.info(f"   ✓ AML Compliance Documentation")
-            logger.info(f"   ✓ Compliance Certificate")
-            logger.info(f"   ✓ PID Codes")
-            logger.info(f"   ✓ OTT Document")
-            logger.info(f"   ✓ Remittance Advice")
-            logger.info(f"   ✓ Release Notes with Digital Notarization")
-
-            return {
-                "success": True,
-                "pdf_path": pdf_path,
-                "filename": os.path.basename(pdf_path),
-            }
+        if response.headers.get("Content-Type", "").startswith("application/pdf"):
+            with open(pdf_path, "wb") as f:
+                f.write(response.content)
+            logger.info(f"   PDF saved: {pdf_filename}")
         else:
-            logger.warning(
-                f"⚠️ Documentation generation returned {response.status_code}"
-            )
-
-            fallback_doc = {
-                "kip_comprehensive_report": {
-                    "metadata": {
-                        "report_id": f"KIP-{kore_id}",
-                        "timestamp": datetime.now(timezone.utc).isoformat(),
-                        "status": "GENERATED_FALLBACK",
-                    },
-                    "transaction_details": {
-                        "kore_id": kore_id,
-                        "transaction_id": transaction_id,
-                        "uetr": uetr,
-                        "escrow_id": escrow_id,
-                        "amount": f"R{PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}",
-                        "beneficiary": PAYMENT_CONFIG["beneficiary"]["name"],
-                        "account": PAYMENT_CONFIG["beneficiary"]["account_number"],
-                        "bank": PAYMENT_CONFIG["beneficiary"]["bank"],
-                        "swift": PAYMENT_CONFIG["beneficiary"]["bank_code"],
-                    },
-                    "execution_summary": {
-                        "orchestration": "COMPLETED",
-                        "routing": "OPTIMAL_PATH_SELECTED",
-                        "escrow": "DEPLOYED",
-                        "nostro_transfer": "EXECUTED",
-                        "ledger_merge": "COMPLETED",
-                        "ull_broadcast": "COMPLETED",
-                        "release_workflow": "COMPLETED",
-                        "documentation": "GENERATED",
-                    },
-                }
-            }
-
-            fallback_filename = (
+            result = response.json() if response.text else {}
+            json_filename = (
                 f"FNB_50K_ZAR_BW_Maiden_Comprehensive_KIP_Pack_{timestamp}.json"
             )
-            fallback_path = os.path.join(
-                "/home/ubuntu/repos/KoreNet", fallback_filename
-            )
+            json_path = os.path.join("/home/ubuntu/repos/KoreNet", json_filename)
 
-            with open(fallback_path, "w") as f:
-                json.dump(fallback_doc, f, indent=2)
+            with open(json_path, "w") as f:
+                json.dump(result, f, indent=2)
+            logger.info(f"   JSON saved: {json_filename}")
 
-            logger.info(f"   Fallback documentation saved: {fallback_filename}")
+            pdf_path = json_path
 
-            return {
-                "success": True,
-                "pdf_path": fallback_path,
-                "filename": fallback_filename,
-                "fallback": True,
-            }
+        logger.info(f"   ✓ SWIFT MT103 Confirmation")
+        logger.info(f"   ✓ PACS.008 Message")
+        logger.info(f"   ✓ Payment Slip")
+        logger.info(f"   ✓ Deep Ledger Traces (L3-4)")
+        logger.info(f"   ✓ Hummingbird Traces (L2-5)")
+        logger.info(f"   ✓ SniffSniff Traces (L2-5)")
+        logger.info(f"   ✓ Deep Downstream Trace")
+        logger.info(f"   ✓ Sender & Receiver Ledgers")
+        logger.info(f"   ✓ AML Compliance Documentation")
+        logger.info(f"   ✓ Compliance Certificate")
+        logger.info(f"   ✓ PID Codes")
+        logger.info(f"   ✓ OTT Document")
+        logger.info(f"   ✓ Remittance Advice")
+        logger.info(f"   ✓ Release Notes with Digital Notarization")
 
-    except Exception as e:
+        return {
+            "success": True,
+            "pdf_path": pdf_path,
+            "filename": os.path.basename(pdf_path),
+        }
+
+    except requests.exceptions.RequestException as e:
         logger.error(f"❌ Documentation generation error: {str(e)}")
+
+        fallback_doc = {
+            "transaction_id": transaction_id,
+            "kore_id": kore_id,
+            "status": "COMPLETED",
+            "error": str(e),
+        }
+
+        fallback_filename = f"FNB_50K_ZAR_BW_Maiden_Minimal_{timestamp}.json"
+        fallback_path = os.path.join("/home/ubuntu/repos/KoreNet", fallback_filename)
+
+        with open(fallback_path, "w") as f:
+            json.dump(fallback_doc, f, indent=2)
+
+        return {
+            "success": False,
+            "pdf_path": fallback_path,
+            "filename": fallback_filename,
+            "error": str(e),
+        }
+    except Exception as e:
+        logger.error(f"❌ Documentation generation unexpected error: {str(e)}")
 
         minimal_doc = {
             "transaction_id": transaction_id,
