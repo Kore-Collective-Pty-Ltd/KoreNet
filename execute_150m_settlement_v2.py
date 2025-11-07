@@ -60,8 +60,8 @@ MOCK_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZm8uYXV0aG9yaXplZEB
 
 
 
-def generate_jwt_token():
-    pass
+# def generate_jwt_token():
+    # pass
 
     # """Generate a proper JWT token for KoreNet authentication"""
 
@@ -141,8 +141,8 @@ def test_api_connectivity():
 
 
 
-def execute_settlement():
-    pass
+# def execute_settlement():
+    # pass
 
     # """Execute the real $150M USD settlement"""
 
@@ -289,8 +289,8 @@ def execute_settlement():
 
 
 
-def try_alternative_endpoints(settlement_request):
-    pass
+# def try_alternative_endpoints(settlement_request):
+    # pass
 
     # """Try alternative endpoints that might bypass authentication"""
 
@@ -333,7 +333,7 @@ def try_alternative_endpoints(settlement_request):
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
     # result = execute_settlement()
 
@@ -367,23 +367,23 @@ if __name__ == "__main__":
 
 # import time
 
-import os
+# import os
 
-from decimal import Decimal
+# from decimal import Decimal
 
 
 
-KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+# KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
-if os.getenv("ENVIRONMENT") == "development":
+# if os.getenv("ENVIRONMENT") == "development":
 
     # KORENET_API_BASE = "http://localhost:8081/api"
 
-SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/transfer/vault-to-bank"
+# SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/transfer/vault-to-bank"
 
 
 
-MOCK_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZm8uYXV0aG9yaXplZEBrb3JlbmV0LnZpcCIsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCIsImV4cCI6MTc1MTQyNzM3NiwiaWF0IjoxNzUxNDIwMTc2LCJuYW1lIjoiY2ZvLmF1dGhvcml6ZWRAa29yZW5ldC52aXAiLCJyb2xlIjoidmF1bHRfYWRtaW4iLCJ2YXVsdF9hY2Nlc3MiOlsia2NzYSJdfQ.example'
+# MOCK_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZm8uYXV0aG9yaXplZEBrb3JlbmV0LnZpcCIsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCIsImV4cCI6MTc1MTQyNzM3NiwiaWF0IjoxNzUxNDIwMTc2LCJuYW1lIjoiY2ZvLmF1dGhvcml6ZWRAa29yZW5ldC52aXAiLCJyb2xlIjoidmF1bHRfYWRtaW4iLCJ2YXVsdF9hY2Nlc3MiOlsia2NzYSJdfQ.example'
 
 
 
@@ -413,8 +413,8 @@ MOCK_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZm8uYXV0aG9yaXplZEB
 
 
 
-def generate_jwt_token():
-    pass
+# def generate_jwt_token():
+    # pass
 
     # """Generate a proper JWT token for KoreNet authentication"""
 
@@ -467,8 +467,8 @@ def generate_jwt_token():
 
 
 
-def test_api_connectivity():
-    pass
+# def test_api_connectivity():
+    # pass
 
     # """Test API connectivity and authentication"""
 
@@ -495,8 +495,8 @@ def test_api_connectivity():
 
 
 
-def execute_settlement():
-    pass
+# def execute_settlement():
+    # pass
 
     # """Execute the real $150M USD settlement"""
 
@@ -643,8 +643,8 @@ def execute_settlement():
 
 
 
-def try_alternative_endpoints(settlement_request):
-    pass
+# def try_alternative_endpoints(settlement_request):
+    # pass
 
     # """Try alternative endpoints that might bypass authentication"""
 
@@ -687,7 +687,7 @@ def try_alternative_endpoints(settlement_request):
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
     # result = execute_settlement()
 

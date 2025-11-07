@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
@@ -24,6 +25,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("escrow")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(EscrowSettlementResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]

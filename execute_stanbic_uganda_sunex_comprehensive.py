@@ -341,5 +341,5 @@ def main():
 #         logger.info(f"  - stanbic_uganda_sunex_{amount_label.lower()}_usd_*/")
 #     logger.info("=" * 80 + "\n")
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 #     main()
