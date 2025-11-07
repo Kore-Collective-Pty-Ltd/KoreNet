@@ -92,7 +92,9 @@ namespace Fabric.Data.Data
                 .Property(e => e.Jurisdiction)
                 .HasConversion(
                     v => v.HasValue ? v.Value.ToString() : null,
-                    v => string.IsNullOrEmpty(v) ? (JurisdictionType?)null : Enum.Parse<JurisdictionType>(v, true));
+                    v => string.IsNullOrEmpty(v) ? (JurisdictionType?)null : 
+                         (Enum.GetNames(typeof(JurisdictionType)).Any(name => string.Equals(name, v, StringComparison.OrdinalIgnoreCase)) ? 
+                          Enum.Parse<JurisdictionType>(v, true) : (JurisdictionType?)null));
 
             model.Entity<BankAccountPairing>()
                 .HasKey(b => b.Id);
