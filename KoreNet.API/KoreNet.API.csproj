@@ -53,7 +53,6 @@
     <ProjectReference Include="../LICK.Module/LICK.Module.csproj" />
     <ProjectReference Include="../KoreSettlement.Module/KoreSettlement.Module.csproj" />
     <ProjectReference Include="../Stablecoin.Module/Stablecoin.Module.csproj" />
-    <ProjectReference Include="../Morrison.Module/Morrison.Module.csproj" />
     <ProjectReference Include="../KoreVaultDAO.Module/KoreVaultDAO.Module.csproj" />
     <ProjectReference Include="../KoreTunnel.Module/KoreTunnel.Module.csproj" />
     <ProjectReference Include="../KoreVault.Master/KoreVault.Master.csproj" />

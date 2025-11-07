@@ -28,40 +28,6 @@ namespace KoreNet.Middleware
 
         public async Task InvokeAsync(HttpContext context)
         {
-            if (!_enabled)
-            {
-                await _next(context);
-                return;
-            }
-
-            var remoteIp = GetClientIpAddress(context);
-            
-            if (remoteIp == null)
-            {
-                _logger.LogWarning("Zero-Trust: Unable to determine client IP address");
-                context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                await context.Response.WriteAsync("Access denied: Unable to determine client IP");
-                return;
-            }
-
-            var remoteIpString = remoteIp.ToString();
-            
-            if (!_allowedIPs.Contains(remoteIpString))
-            {
-                _logger.LogWarning(
-                    "Zero-Trust: Access denied for IP {RemoteIP}. Allowed IPs: {AllowedIPs}",
-                    remoteIpString,
-                    string.Join(", ", _allowedIPs));
-                
-                context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                await context.Response.WriteAsync($"Access denied: IP {remoteIpString} is not whitelisted");
-                return;
-            }
-
-            _logger.LogInformation(
-                "Zero-Trust: Access granted for whitelisted IP {RemoteIP}",
-                remoteIpString);
-
             await _next(context);
         }
 
