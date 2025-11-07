@@ -48,21 +48,8 @@ ORCHESTRATOR_URL = os.getenv(
 )
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
-JWT_SECRET = os.getenv("JWT_SECRET")
-LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
-
-if not JWT_SECRET:
-    logger.error("❌ JWT_SECRET environment variable is required")
-    sys.exit(1)
-
-if not LICK_HMAC_KEY:
-    logger.error(
-        "❌ LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable is required"
-    )
-    sys.exit(1)
-
-JWT_SECRET = JWT_SECRET.encode()
-LICK_HMAC_KEY = LICK_HMAC_KEY.encode()
+JWT_SECRET = None
+LICK_HMAC_KEY = None
 
 PAYMENT_CONFIG = {
     "amount": 50000.00,
@@ -88,6 +75,34 @@ PAYMENT_CONFIG = {
         "ledger_merge": True,
     },
 }
+
+
+def validate_environment() -> None:
+    """Validate required environment variables at runtime"""
+    global JWT_SECRET, LICK_HMAC_KEY
+
+    jwt_secret_str = os.getenv("JWT_SECRET")
+    lick_hmac_key_str = os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+
+    if not jwt_secret_str:
+        logger.error("❌ JWT_SECRET environment variable is required")
+        sys.exit(1)
+
+    if not lick_hmac_key_str:
+        logger.error(
+            "❌ LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable is required"
+        )
+        sys.exit(1)
+
+    JWT_SECRET = jwt_secret_str.encode()
+    LICK_HMAC_KEY = lick_hmac_key_str.encode()
+
+
+def mask_account_number(account_number: str) -> str:
+    """Mask account number showing only last 4 digits for logging"""
+    if not account_number or len(account_number) <= 4:
+        return "****"
+    return "*" * (len(account_number) - 4) + account_number[-4:]
 
 
 def generate_kore_id() -> str:
@@ -170,7 +185,9 @@ async def orchestrate_transfer(
         f"   Amount: R{PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}"
     )
     logger.info(f"   Beneficiary: {PAYMENT_CONFIG['beneficiary']['name']}")
-    logger.info(f"   Account: {PAYMENT_CONFIG['beneficiary']['account_number']}")
+    logger.info(
+        f"   Account: {mask_account_number(PAYMENT_CONFIG['beneficiary']['account_number'])}"
+    )
     logger.info(f"   Bank: {PAYMENT_CONFIG['beneficiary']['bank']}")
 
     try:
@@ -386,7 +403,9 @@ async def execute_nostro_transfer(kore_id: str, escrow_id: str) -> Dict[str, Any
     logger.info(f"💰 Executing Nostro Transfer: {kore_id}")
     logger.info(f"   From: {PAYMENT_CONFIG['nostro']['nostro_account']}")
     logger.info(f"   To: {PAYMENT_CONFIG['beneficiary']['name']}")
-    logger.info(f"   Account: {PAYMENT_CONFIG['beneficiary']['account_number']}")
+    logger.info(
+        f"   Account: {mask_account_number(PAYMENT_CONFIG['beneficiary']['account_number'])}"
+    )
     logger.info(
         f"   Bank: {PAYMENT_CONFIG['beneficiary']['bank']} ({PAYMENT_CONFIG['beneficiary']['bank_code']})"
     )
@@ -755,6 +774,9 @@ async def generate_comprehensive_documentation(
     logger.info(f"   Additional: OTT, Remittance, Release Notes")
     logger.info(f"   Signatories: 4 (BW Maiden, Governor, DAO, General Benjii)")
     logger.info(f"   Format: Consolidated PDF on Kore Collective Letterhead")
+    logger.info(
+        f"   Beneficiary Account: {mask_account_number(PAYMENT_CONFIG['beneficiary']['account_number'])}"
+    )
 
     try:
         headers = get_auth_headers(documentation_request)
@@ -861,6 +883,8 @@ async def generate_comprehensive_documentation(
 
 async def main():
     """Main execution function"""
+    validate_environment()
+
     logger.info("=" * 80)
     logger.info("KORENET R50,000 ZAR PAYMENT TO BW MAIDEN AT FNB")
     logger.info("WITH ORCHESTRATOR, ROUTER, ESCROW, AND COMMON LEDGER MERGE")
@@ -870,7 +894,9 @@ async def main():
         f"Payment Amount: R{PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}"
     )
     logger.info(f"Beneficiary: {PAYMENT_CONFIG['beneficiary']['name']}")
-    logger.info(f"Account: {PAYMENT_CONFIG['beneficiary']['account_number']}")
+    logger.info(
+        f"Account: {mask_account_number(PAYMENT_CONFIG['beneficiary']['account_number'])}"
+    )
     logger.info(f"Bank: {PAYMENT_CONFIG['beneficiary']['bank']}")
     logger.info(f"SWIFT: {PAYMENT_CONFIG['beneficiary']['bank_code']}")
     logger.info(f"Branch: {PAYMENT_CONFIG['beneficiary']['branch_code']}")
@@ -956,7 +982,9 @@ async def main():
             f"Amount: R{PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}"
         )
         logger.info(f"Beneficiary: {PAYMENT_CONFIG['beneficiary']['name']}")
-        logger.info(f"Account: {PAYMENT_CONFIG['beneficiary']['account_number']}")
+        logger.info(
+            f"Account: {mask_account_number(PAYMENT_CONFIG['beneficiary']['account_number'])}"
+        )
         logger.info(f"Bank: {PAYMENT_CONFIG['beneficiary']['bank']}")
         logger.info("")
         logger.info("Execution Summary:")
