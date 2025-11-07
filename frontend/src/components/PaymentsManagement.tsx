@@ -54,8 +54,15 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const [paymentForm, setPaymentForm] = useState({
-    type: 'card' as const,
+  const [paymentForm, setPaymentForm] = useState<{
+    type: 'card' | 'crypto' | 'vault';
+    amount: string;
+    currency: string;
+    recipient: string;
+    sourceId: string;
+    description: string;
+  }>({
+    type: 'card',
     amount: '',
     currency: 'USD',
     recipient: '',
@@ -201,11 +208,14 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
     setSuccess('');
 
     try {
-      const endpoint = paymentForm.type === 'crypto' 
-        ? 'https://api.korenet.cloud/api/transfer/crypto'
-        : paymentForm.type === 'card'
-        ? 'https://api.korenet.cloud/api/payments/card'
-        : 'https://api.korenet.cloud/api/transfer/vault-to-vault';
+      let endpoint = '';
+      if (paymentForm.type === 'crypto') {
+        endpoint = 'https://api.korenet.cloud/api/transfer/crypto';
+      } else if (paymentForm.type === 'card') {
+        endpoint = 'https://api.korenet.cloud/api/payments/card';
+      } else {
+        endpoint = 'https://api.korenet.cloud/api/transfer/vault-to-vault';
+      }
 
       const response = await fetch(endpoint, {
         method: 'POST',
