@@ -1,0 +1,195 @@
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'https://api.korenet.cloud/api';
+const ENABLE_MOCKS = process.env.REACT_APP_ENABLE_MOCKS === 'true' && process.env.NODE_ENV !== 'production';
+
+interface RequestOptions extends RequestInit {
+  token?: string;
+}
+
+class APIService {
+  private baseUrl: string;
+  
+  constructor(baseUrl: string) {
+    this.baseUrl = baseUrl;
+  }
+
+  private async request<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
+    const { token, ...fetchOptions } = options;
+    
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...(fetchOptions.headers as Record<string, string>),
+    };
+    
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+    
+    try {
+      const response = await fetch(`${this.baseUrl}${endpoint}`, {
+        ...fetchOptions,
+        headers,
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ error: 'Request failed' }));
+        throw new Error(errorData.error || `HTTP ${response.status}: ${response.statusText}`);
+      }
+      
+      return await response.json();
+    } catch (error) {
+      console.error(`API request failed: ${endpoint}`, error);
+      throw error;
+    }
+  }
+
+  async get<T>(endpoint: string, token?: string): Promise<T> {
+    return this.request<T>(endpoint, { method: 'GET', token });
+  }
+
+  async post<T>(endpoint: string, data: any, token?: string): Promise<T> {
+    return this.request<T>(endpoint, {
+      method: 'POST',
+      body: JSON.stringify(data),
+      token,
+    });
+  }
+
+  async put<T>(endpoint: string, data: any, token?: string): Promise<T> {
+    return this.request<T>(endpoint, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+      token,
+    });
+  }
+
+  async delete<T>(endpoint: string, token?: string): Promise<T> {
+    return this.request<T>(endpoint, { method: 'DELETE', token });
+  }
+}
+
+export const api = new APIService(API_BASE_URL);
+
+export const vaultService = {
+  getBalance: (vaultId: string, token: string) =>
+    api.get(`/vault/${vaultId}/balance`, token),
+  
+  createVault: (data: any, token: string) =>
+    api.post('/vault/create', data, token),
+  
+  getVaults: (token: string, userEmail?: string) =>
+    api.get(`/vault/list${userEmail ? `?userEmail=${userEmail}` : ''}`, token),
+  
+  transferVaultToVault: (data: any, token: string) =>
+    api.post('/transfer/vault-to-vault', data, token),
+};
+
+export const bondService = {
+  getBonds: (token: string, userEmail?: string) =>
+    api.get(`/bonds${userEmail ? `?userEmail=${userEmail}` : ''}`, token),
+  
+  callBond: (bondId: string, data: any, token: string) =>
+    api.post(`/bonds/${bondId}/call`, data, token),
+  
+  claimBond: (bondId: string, data: any, token: string) =>
+    api.post(`/bonds/${bondId}/claim`, data, token),
+  
+  issueBond: (data: any, token: string) =>
+    api.post('/bonds/issue', data, token),
+};
+
+export const paymentService = {
+  getCards: (token: string, userEmail?: string) =>
+    api.get(`/cards${userEmail ? `?userEmail=${userEmail}` : ''}`, token),
+  
+  getCryptoWallets: (token: string, userEmail?: string) =>
+    api.get(`/crypto/wallets${userEmail ? `?userEmail=${userEmail}` : ''}`, token),
+  
+  sendPayment: (data: any, token: string) =>
+    api.post('/payments/send', data, token),
+  
+  loadCard: (cardId: string, data: any, token: string) =>
+    api.post(`/cards/${cardId}/load`, data, token),
+};
+
+export const transactionService = {
+  getTransactions: (token: string, userEmail?: string, filters?: any) => {
+    const params = new URLSearchParams();
+    if (userEmail) params.append('userEmail', userEmail);
+    if (filters) {
+      Object.keys(filters).forEach(key => {
+        if (filters[key]) params.append(key, filters[key]);
+      });
+    }
+    return api.get(`/transactions?${params.toString()}`, token);
+  },
+  
+  getTransaction: (txId: string, token: string) =>
+    api.get(`/transactions/${txId}`, token),
+};
+
+export const escrowService = {
+  getEscrowLayers: (token: string) =>
+    api.get('/escrow/layers', token),
+  
+  getLayerStatus: (layer: number, token: string) =>
+    api.get(`/escrow/layer/${layer}/status`, token),
+  
+  executeEscrow: (data: any, token: string) =>
+    api.post('/escrow/execute', data, token),
+};
+
+export const routerService = {
+  getOptimalRoute: (data: any, token: string) =>
+    api.post('/router/optimal-route', data, token),
+  
+  getAvailableRoutes: (data: any, token: string) =>
+    api.post('/router/available-routes', data, token),
+};
+
+export const oracleService = {
+  getPrices: (currencies: string[], token: string) =>
+    api.post('/oracle/prices', { currencies }, token),
+  
+  getExchangeRate: (from: string, to: string, token: string) =>
+    api.get(`/oracle/rate/${from}/${to}`, token),
+};
+
+export const koreIdService = {
+  generateId: (type: string, token: string) =>
+    api.post('/koreid/generate', { type }, token),
+  
+  validateId: (koreId: string, token: string) =>
+    api.post('/koreid/validate', { koreId }, token),
+};
+
+export const validatorService = {
+  getValidators: (token: string) =>
+    api.get('/validators', token),
+  
+  getValidatorStatus: (network: string, token: string) =>
+    api.get(`/validators/${network}/status`, token),
+  
+  validateTransaction: (network: string, txHash: string, token: string) =>
+    api.post(`/validators/${network}/validate`, { txHash }, token),
+};
+
+export const gatewayService = {
+  stripePayment: (data: any, token: string) =>
+    api.post('/gateway/stripe/payment', data, token),
+  
+  wiseTransfer: (data: any, token: string) =>
+    api.post('/gateway/wise/transfer', data, token),
+};
+
+export const monitoringService = {
+  getSystemStatus: (token: string) =>
+    api.get('/monitoring/status', token),
+  
+  getMetrics: (token: string) =>
+    api.get('/monitoring/metrics', token),
+  
+  getAlerts: (token: string) =>
+    api.get('/monitoring/alerts', token),
+};
+
+export default api;
