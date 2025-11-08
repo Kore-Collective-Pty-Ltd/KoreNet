@@ -16,11 +16,15 @@ namespace Fabric.Data.Services
     {
         private readonly ILogger<PaymentsGrpcService> _logger;
         private readonly HttpClient _http;
+        private readonly RealTreasuryTransferService _realTreasuryTransferService;
 
-        public PaymentsGrpcService(ILogger<PaymentsGrpcService> logger)
+        public PaymentsGrpcService(
+            ILogger<PaymentsGrpcService> logger,
+            RealTreasuryTransferService realTreasuryTransferService)
         {
             _logger = logger;
             _http = new HttpClient();
+            _realTreasuryTransferService = realTreasuryTransferService;
         }
 
         public override async Task<ExecuteWiseGbpTransferResponse> ExecuteWiseGbpTransfer(ExecuteWiseGbpTransferRequest request, ServerCallContext context)
@@ -137,44 +141,50 @@ namespace Fabric.Data.Services
         {
             _logger.LogInformation("ExecuteTreasuryTransfer called: {Amount} {Currency} for {Holder}", request.Amount, request.Currency, request.AccountHolder);
 
-            
-            _logger.LogWarning("MOCK TRANSFER: This is a simulation. Real funds will NOT be transferred.");
-            _logger.LogWarning("MOCK TRANSFER: To execute real transfers, deploy RealTreasuryTransferService with proper DI configuration.");
+            _logger.LogInformation("REAL TRANSFER: Executing actual treasury transfer via RealTreasuryTransferService");
 
-            var transferId = Guid.NewGuid().ToString();
-            var koreId = $"KORE-TXN-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-            var providerReference = $"{request.TransferType.ToUpper()}-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-            var createdAt = DateTime.UtcNow;
-            var completedAt = DateTime.UtcNow;
+            var realRequest = new RealTreasuryTransferRequest
+            {
+                FromVaultId = request.FromVaultId,
+                ToRecipientCode = request.ToRecipientCode,
+                AccountHolder = request.AccountHolder,
+                AccountNumber = request.AccountNumber,
+                SwiftBic = request.SwiftBic,
+                BankName = request.BankName,
+                Currency = request.Currency,
+                Amount = decimal.Parse(request.Amount),
+                Reference = request.Reference,
+                FlashSettle = request.FlashSettle,
+                Anchoring = request.Anchoring,
+                SourceBridge = request.SourceBridge,
+                PayoutRoute = request.PayoutRoute,
+                Signers = request.Signers.ToArray(),
+                ApprovedExecution = request.ApprovedExecution,
+                DryRun = request.DryRun,
+                TransferType = request.TransferType
+            };
 
-            _logger.LogInformation("Treasury Transfer Executed: ID={TransferId}, Amount={Amount} {Currency}, From={FromVault}, To={ToRecipient}",
-                transferId, request.Amount, request.Currency, request.FromVaultId, request.ToRecipientCode);
+            var result = await _realTreasuryTransferService.ExecuteRealTransferAsync(realRequest);
 
-            _logger.LogInformation("Beneficiary: {AccountHolder}, Account={AccountNumber}, SWIFT={SwiftBic}, Bank={BankName}",
-                request.AccountHolder, request.AccountNumber, request.SwiftBic, request.BankName);
+            if (!result.Success)
+            {
+                _logger.LogError("REAL TRANSFER FAILED: {ErrorMessage}", result.ErrorMessage);
+                throw new RpcException(new Status(StatusCode.Internal, $"Real transfer failed: {result.ErrorMessage}"));
+            }
 
-            _logger.LogInformation("Transfer Details: Type={Type}, Reference={Reference}, FlashSettle={FlashSettle}, Anchoring={Anchoring}",
-                request.TransferType, request.Reference, request.FlashSettle, request.Anchoring);
-
-            _logger.LogInformation("Routing: SourceBridge={SourceBridge}, PayoutRoute={PayoutRoute}, Signers={Signers}",
-                request.SourceBridge, request.PayoutRoute, string.Join(",", request.Signers));
-
-            var mt103 = GenerateMT103(request, transferId, koreId, providerReference, createdAt);
-            var mt103Base64 = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(mt103));
-
-            _logger.LogInformation("MT103 Generated for Transfer {TransferId}, KoreID={KoreId}, ProviderRef={ProviderRef}",
-                transferId, koreId, providerReference);
+            _logger.LogInformation("REAL TRANSFER SUCCESS: TransferId={TransferId}, KoreId={KoreId}, UETR={Uetr}",
+                result.TransferId, result.KoreId, result.Uetr);
 
             return new ExecuteTreasuryTransferResponse
             {
-                TransferId = transferId,
-                Status = request.DryRun ? "simulated" : "success",
-                KoreId = koreId,
-                ProviderReference = providerReference,
+                TransferId = result.TransferId,
+                Status = result.Status,
+                KoreId = result.KoreId,
+                ProviderReference = result.ProviderReference,
                 Mt103PdfPath = "",
-                Mt103Base64 = mt103Base64,
-                CreatedAt = createdAt.ToString("o"),
-                CompletedAt = completedAt.ToString("o")
+                Mt103Base64 = result.Mt103Base64,
+                CreatedAt = result.CreatedAt,
+                CompletedAt = result.CompletedAt
             };
         }
 
