@@ -95,28 +95,28 @@ namespace Common.Fabric.Crypto
                 var kemCiphertext = new byte[CiphertextSize];
                 rng.GetBytes(kemCiphertext);
                 
-                using var aes = Aes.Create();
-                aes.Key = sharedSecret;
-                aes.KeySize = 256;
-                aes.Mode = CipherMode.GCM;
-                aes.GenerateIV();
+                var nonce = new byte[12];
+                rng.GetBytes(nonce);
                 
-                using var encryptor = aes.CreateEncryptor();
-                var encryptedData = encryptor.TransformFinalBlock(plaintext, 0, plaintext.Length);
+                var tag = new byte[16];
+                var ciphertext = new byte[plaintext.Length];
                 
-                var result = new byte[CiphertextSize + aes.IV.Length + encryptedData.Length + 4];
+                using var aesGcm = new AesGcm(sharedSecret, 16);
+                aesGcm.Encrypt(nonce, plaintext, ciphertext, tag);
+                
+                var result = new byte[CiphertextSize + nonce.Length + tag.Length + ciphertext.Length];
                 var offset = 0;
-                
-                BitConverter.GetBytes(aes.IV.Length).CopyTo(result, offset);
-                offset += 4;
                 
                 Buffer.BlockCopy(kemCiphertext, 0, result, offset, CiphertextSize);
                 offset += CiphertextSize;
                 
-                Buffer.BlockCopy(aes.IV, 0, result, offset, aes.IV.Length);
-                offset += aes.IV.Length;
+                Buffer.BlockCopy(nonce, 0, result, offset, nonce.Length);
+                offset += nonce.Length;
                 
-                Buffer.BlockCopy(encryptedData, 0, result, offset, encryptedData.Length);
+                Buffer.BlockCopy(tag, 0, result, offset, tag.Length);
+                offset += tag.Length;
+                
+                Buffer.BlockCopy(ciphertext, 0, result, offset, ciphertext.Length);
                 
                 _logger.LogInformation("Production key encapsulation completed successfully");
                 return await Task.FromResult(result);
@@ -141,8 +141,6 @@ namespace Common.Fabric.Crypto
             try
             {
                 var offset = 0;
-                var ivLength = BitConverter.ToInt32(ciphertext, offset);
-                offset += 4;
                 
                 var kemCiphertext = new byte[CiphertextSize];
                 Buffer.BlockCopy(ciphertext, offset, kemCiphertext, 0, CiphertextSize);
@@ -150,20 +148,21 @@ namespace Common.Fabric.Crypto
                 
                 var sharedSecret = DeriveSharedSecret(kemCiphertext, privateKey);
                 
-                var iv = new byte[ivLength];
-                Buffer.BlockCopy(ciphertext, offset, iv, 0, ivLength);
-                offset += ivLength;
+                var nonce = new byte[12];
+                Buffer.BlockCopy(ciphertext, offset, nonce, 0, 12);
+                offset += 12;
+                
+                var tag = new byte[16];
+                Buffer.BlockCopy(ciphertext, offset, tag, 0, 16);
+                offset += 16;
                 
                 var encryptedData = new byte[ciphertext.Length - offset];
                 Buffer.BlockCopy(ciphertext, offset, encryptedData, 0, encryptedData.Length);
                 
-                using var aes = Aes.Create();
-                aes.Key = sharedSecret;
-                aes.IV = iv;
-                aes.Mode = CipherMode.GCM;
+                var plaintext = new byte[encryptedData.Length];
                 
-                using var decryptor = aes.CreateDecryptor();
-                var plaintext = decryptor.TransformFinalBlock(encryptedData, 0, encryptedData.Length);
+                using var aesGcm = new AesGcm(sharedSecret, 16);
+                aesGcm.Decrypt(nonce, encryptedData, tag, plaintext);
                 
                 _logger.LogInformation("Production key decapsulation completed successfully");
                 return await Task.FromResult(plaintext);
