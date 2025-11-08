@@ -115,7 +115,16 @@ public class BarclaysQuantumService : IBarclaysQuantumService
 
             if (_quantumApiKey == "quantum_test_key_barclays_mt103_tracing_enabled")
             {
-                _logger.LogInformation("Using test mode for MT103 trace - returning mock data for 49M transaction");
+                var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    _logger.LogError("Test API key detected but KORENET_DEMO_ACK not set");
+                    throw new InvalidOperationException(
+                        "Production Barclays Quantum API key required. " +
+                        "Configure valid API key or set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                _logger.LogWarning("⚠️ SIMULATION MODE - Using test API key for MT103 trace");
                 
                 return new MT103TraceResult
                 {
