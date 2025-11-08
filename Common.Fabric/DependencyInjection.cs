@@ -42,6 +42,7 @@ namespace Common.Fabric
             services.AddScoped<ITransactionDisplayService, TransactionDisplayService>();
 
             services.AddScoped<IUniversalLickService, UniversalLickService>();
+            services.AddScoped<IUniversalLiquidityLedgerService, UniversalLiquidityLedgerService>();
             services.AddScoped<IUniversalSettlementService, UniversalSettlementService>();
             services.AddScoped<IUniversalVisibilityService, UniversalVisibilityService>();
             services.AddScoped<IUniversalPaymentGatewayService, UniversalPaymentGatewayService>();
