@@ -58,18 +58,18 @@ namespace Fabric.Data.Services
                     PropertyNamingPolicy = JsonNamingPolicy.CamelCase
                 });
 
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var nonce = Guid.NewGuid().ToString("N");
                 var signerId = "korenet-treasury";
 
-                var signature = await _lickSigner.SignAsync(payloadJson, timestamp, nonce, signerId);
+                var signature = _lickSigner.Sign(payloadJson, timestamp);
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, SAMOS_ENDPOINT)
                 {
                     Content = new StringContent(payloadJson, Encoding.UTF8, "application/json")
                 };
 
-                httpRequest.Headers.Add("x-lick-ts", timestamp);
+                httpRequest.Headers.Add("x-lick-ts", timestamp.ToString());
                 httpRequest.Headers.Add("x-lick-sig", signature);
                 httpRequest.Headers.Add("x-lick-nonce", nonce);
                 httpRequest.Headers.Add("x-lick-signer", signerId);
