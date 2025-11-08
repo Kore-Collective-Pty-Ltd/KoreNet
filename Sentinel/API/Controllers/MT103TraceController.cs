@@ -80,8 +80,8 @@ public class MT103TraceController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error generating mock MT103 trace");
-            return StatusCode(500, new { error = "Failed to generate mock trace" });
+            _logger.LogError(ex, "Error generating simulated MT103 trace");
+            return StatusCode(500, new { error = "Failed to generate simulated MT103 trace" });
         }
     }
 
