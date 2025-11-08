@@ -42,6 +42,12 @@ namespace Common.Fabric
             services.AddScoped<ITransactionDisplayService, TransactionDisplayService>();
 
             services.AddScoped<IUniversalLickService, UniversalLickService>();
+            
+            services.AddScoped<IGlobalBankingIntegrationService, GlobalBankingIntegrationService>();
+            services.AddScoped<IRegulatoryComplianceEngine, RegulatoryComplianceEngine>();
+            services.AddScoped<IAzureGlobalValidatorNetwork, AzureGlobalValidatorNetwork>();
+            services.AddScoped<ICBDCIntegrationService, CBDCIntegrationService>();
+            
             services.AddScoped<IUniversalLiquidityLedgerService, UniversalLiquidityLedgerService>();
             services.AddScoped<IUniversalSettlementService, UniversalSettlementService>();
             services.AddScoped<IUniversalVisibilityService, UniversalVisibilityService>();
