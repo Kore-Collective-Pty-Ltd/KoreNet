@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
+using Common.Fabric.Services;
 
 namespace Fabric.Data.Services
 {
@@ -12,16 +13,16 @@ namespace Fabric.Data.Services
     {
         private readonly ILogger<RealTreasuryTransferService> _logger;
         private readonly IAuditTrail _auditTrail;
-        private readonly IMinimalSamosSettlementClient _samosClient;
+        private readonly IUniversalSettlementService _settlementService;
 
         public RealTreasuryTransferService(
             ILogger<RealTreasuryTransferService> logger,
             IAuditTrail auditTrail,
-            IMinimalSamosSettlementClient samosClient)
+            IUniversalSettlementService settlementService)
         {
             _logger = logger;
             _auditTrail = auditTrail;
-            _samosClient = samosClient;
+            _settlementService = settlementService;
         }
 
         public async Task<RealTreasuryTransferResult> ExecuteRealTransferAsync(RealTreasuryTransferRequest request)
@@ -38,37 +39,35 @@ namespace Fabric.Data.Services
             {
                 var mt103Message = GenerateMT103Message(request, transferId, koreId, providerReference, uetr);
                 
-                var samosRequest = new SamosTransferRequest
-                {
-                    TransactionReference = providerReference,
-                    Amount = request.Amount,
-                    Currency = request.Currency,
-                    DebitAccount = request.FromVaultId,
-                    CreditAccount = request.AccountNumber,
-                    BeneficiaryName = request.AccountHolder,
-                    BeneficiaryBank = request.BankName,
-                    BeneficiarySwift = request.SwiftBic,
-                    Reference = request.Reference
-                };
+                _logger.LogInformation("REAL TRANSFER: Executing SWIFT transfer via UniversalSettlementService");
+                
+                var swiftResult = await _settlementService.ExecuteSwiftTransferAsync(
+                    request.AccountNumber,
+                    request.AccountHolder,
+                    request.BankName,
+                    request.SwiftBic,
+                    (decimal)request.Amount,
+                    request.Currency,
+                    uetr,
+                    koreId,
+                    mt103Message);
 
-                var samosResult = await _samosClient.ExecuteSamosTransferAsync(samosRequest);
-
-                if (!samosResult.Success)
+                if (!swiftResult.Success)
                 {
-                    _logger.LogError("SAMOS settlement failed: {Error}", samosResult.ErrorMessage);
+                    _logger.LogError("SWIFT transfer failed: {Error}", swiftResult.ErrorMessage);
                     return new RealTreasuryTransferResult
                     {
                         Success = false,
                         TransferId = transferId,
                         KoreId = koreId,
-                        ErrorMessage = $"SAMOS settlement failed: {samosResult.ErrorMessage}"
+                        ErrorMessage = $"SWIFT transfer failed: {swiftResult.ErrorMessage}"
                     };
                 }
 
-                _logger.LogInformation("SAMOS settlement successful: {Reference}, Status: {Status}",
-                    samosResult.SamosReference, samosResult.SettlementStatus);
+                _logger.LogInformation("SWIFT transfer successful: UETR={UETR}, TransactionHash={Hash}",
+                    swiftResult.Uetr, swiftResult.TransactionHash);
 
-                var blockchainHash = Guid.NewGuid().ToString("N");
+                var blockchainHash = swiftResult.TransactionHash;
                 var blockHeight = DateTime.UtcNow.Ticks % 1000000;
                 var mt103Base64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(mt103Message));
 
