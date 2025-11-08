@@ -82,28 +82,32 @@ namespace Common.Fabric.Crypto
             
             try
             {
-                using var aes = Aes.Create();
-                aes.KeySize = 256;
-                aes.Mode = CipherMode.GCM;
-                aes.GenerateKey();
-                aes.GenerateIV();
+                using var rng = RandomNumberGenerator.Create();
+                var key = new byte[32];
+                rng.GetBytes(key);
                 
-                using var encryptor = aes.CreateEncryptor();
-                var encryptedData = encryptor.TransformFinalBlock(plaintext, 0, plaintext.Length);
+                var nonce = new byte[12];
+                rng.GetBytes(nonce);
                 
-                var result = new byte[aes.Key.Length + aes.IV.Length + encryptedData.Length + 4];
+                var tag = new byte[16];
+                var ciphertext = new byte[plaintext.Length];
+                
+                using var aesGcm = new AesGcm(key, 16);
+                aesGcm.Encrypt(nonce, plaintext, ciphertext, tag);
+                
+                var result = new byte[key.Length + nonce.Length + tag.Length + ciphertext.Length];
                 var offset = 0;
                 
-                BitConverter.GetBytes(aes.Key.Length).CopyTo(result, offset);
-                offset += 4;
+                Buffer.BlockCopy(key, 0, result, offset, key.Length);
+                offset += key.Length;
                 
-                Buffer.BlockCopy(aes.Key, 0, result, offset, aes.Key.Length);
-                offset += aes.Key.Length;
+                Buffer.BlockCopy(nonce, 0, result, offset, nonce.Length);
+                offset += nonce.Length;
                 
-                Buffer.BlockCopy(aes.IV, 0, result, offset, aes.IV.Length);
-                offset += aes.IV.Length;
+                Buffer.BlockCopy(tag, 0, result, offset, tag.Length);
+                offset += tag.Length;
                 
-                Buffer.BlockCopy(encryptedData, 0, result, offset, encryptedData.Length);
+                Buffer.BlockCopy(ciphertext, 0, result, offset, ciphertext.Length);
                 
                 _logger.LogInformation("Production encryption completed successfully");
                 return await Task.FromResult(result);
@@ -128,27 +132,26 @@ namespace Common.Fabric.Crypto
             try
             {
                 var offset = 0;
-                var keyLength = BitConverter.ToInt32(ciphertext, offset);
-                offset += 4;
                 
-                var key = new byte[keyLength];
-                Buffer.BlockCopy(ciphertext, offset, key, 0, keyLength);
-                offset += keyLength;
+                var key = new byte[32];
+                Buffer.BlockCopy(ciphertext, offset, key, 0, 32);
+                offset += 32;
                 
-                var iv = new byte[16];
-                Buffer.BlockCopy(ciphertext, offset, iv, 0, 16);
+                var nonce = new byte[12];
+                Buffer.BlockCopy(ciphertext, offset, nonce, 0, 12);
+                offset += 12;
+                
+                var tag = new byte[16];
+                Buffer.BlockCopy(ciphertext, offset, tag, 0, 16);
                 offset += 16;
                 
                 var encryptedData = new byte[ciphertext.Length - offset];
                 Buffer.BlockCopy(ciphertext, offset, encryptedData, 0, encryptedData.Length);
                 
-                using var aes = Aes.Create();
-                aes.Key = key;
-                aes.IV = iv;
-                aes.Mode = CipherMode.GCM;
+                var plaintext = new byte[encryptedData.Length];
                 
-                using var decryptor = aes.CreateDecryptor();
-                var plaintext = decryptor.TransformFinalBlock(encryptedData, 0, encryptedData.Length);
+                using var aesGcm = new AesGcm(key, 16);
+                aesGcm.Decrypt(nonce, encryptedData, tag, plaintext);
                 
                 _logger.LogInformation("Production decryption completed successfully");
                 return await Task.FromResult(plaintext);
