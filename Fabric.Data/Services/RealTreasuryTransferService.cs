@@ -5,7 +5,6 @@ using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
-using Common.Fabric.Services;
 
 namespace Fabric.Data.Services
 {
@@ -13,16 +12,16 @@ namespace Fabric.Data.Services
     {
         private readonly ILogger<RealTreasuryTransferService> _logger;
         private readonly IAuditTrail _auditTrail;
-        private readonly IUniversalSettlementService _settlementService;
+        private readonly IMinimalSamosSettlementClient _samosClient;
 
         public RealTreasuryTransferService(
             ILogger<RealTreasuryTransferService> logger,
             IAuditTrail auditTrail,
-            IUniversalSettlementService settlementService)
+            IMinimalSamosSettlementClient samosClient)
         {
             _logger = logger;
             _auditTrail = auditTrail;
-            _settlementService = settlementService;
+            _samosClient = samosClient;
         }
 
         public async Task<RealTreasuryTransferResult> ExecuteRealTransferAsync(RealTreasuryTransferRequest request)
@@ -37,72 +36,39 @@ namespace Fabric.Data.Services
 
             try
             {
-                var holdId = $"HOLD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-                await _settlementService.ReserveVaultFundsAsync(
-                    request.FromVaultId,
-                    (double)request.Amount,
-                    request.Currency,
-                    holdId);
-
                 var mt103Message = GenerateMT103Message(request, transferId, koreId, providerReference, uetr);
                 
-                var swiftResult = await _settlementService.ExecuteSwiftTransferAsync(
-                    request.AccountNumber,
-                    request.AccountHolder,
-                    request.BankName,
-                    request.SwiftBic,
-                    request.Amount,
-                    request.Currency,
-                    uetr,
-                    koreId,
-                    mt103Message);
-
-                if (!swiftResult.Success)
+                var samosRequest = new SamosTransferRequest
                 {
-                    return new RealTreasuryTransferResult
-                    {
-                        Success = false,
-                        TransferId = transferId,
-                        KoreId = koreId,
-                        ErrorMessage = $"SWIFT transfer failed: {swiftResult.ErrorMessage}"
-                    };
-                }
-
-                var settlementRequest = new SettlementRequest
-                {
-                    SettlementId = $"SETTLE-{transferId}",
+                    TransactionReference = providerReference,
                     Amount = request.Amount,
                     Currency = request.Currency,
-                    SourceAccount = request.FromVaultId,
-                    DestinationAccount = request.AccountNumber,
-                    Signatures = new System.Collections.Generic.List<Common.Fabric.Models.LickSignature>(),
-                    RequiredSignatures = 0,
-                    Metadata = new System.Collections.Generic.Dictionary<string, object>
-                    {
-                        ["transferId"] = transferId,
-                        ["koreId"] = koreId,
-                        ["uetr"] = uetr,
-                        ["providerReference"] = providerReference,
-                        ["signers"] = string.Join(",", request.Signers),
-                        ["approvedExecution"] = request.ApprovedExecution
-                    }
+                    DebitAccount = request.FromVaultId,
+                    CreditAccount = request.AccountNumber,
+                    BeneficiaryName = request.AccountHolder,
+                    BeneficiaryBank = request.BankName,
+                    BeneficiarySwift = request.SwiftBic,
+                    Reference = request.Reference
                 };
 
-                var settlementResult = await _settlementService.InitiateSettlementAsync(settlementRequest);
+                var samosResult = await _samosClient.ExecuteSamosTransferAsync(samosRequest);
 
-                if (!settlementResult.Success)
+                if (!samosResult.Success)
                 {
+                    _logger.LogError("SAMOS settlement failed: {Error}", samosResult.ErrorMessage);
                     return new RealTreasuryTransferResult
                     {
                         Success = false,
                         TransferId = transferId,
                         KoreId = koreId,
-                        ErrorMessage = $"Settlement failed: {settlementResult.ErrorMessage}"
+                        ErrorMessage = $"SAMOS settlement failed: {samosResult.ErrorMessage}"
                     };
                 }
 
-                var ullBroadcast = await _settlementService.BroadcastToULLAsync(settlementResult.SettlementId);
-                var blockchainHash = settlementResult.TransactionHash?.Replace("0x", "") ?? Guid.NewGuid().ToString("N");
+                _logger.LogInformation("SAMOS settlement successful: {Reference}, Status: {Status}",
+                    samosResult.SamosReference, samosResult.SettlementStatus);
+
+                var blockchainHash = Guid.NewGuid().ToString("N");
                 var blockHeight = DateTime.UtcNow.Ticks % 1000000;
                 var mt103Base64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(mt103Message));
 
