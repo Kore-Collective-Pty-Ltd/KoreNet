@@ -40,7 +40,20 @@ public class BarclaysQuantumService : IBarclaysQuantumService
         _httpClient = httpClient;
         _dbContext = dbContext;
         _barclaysApiBaseUrl = configuration["Barclays:QuantumApiBaseUrl"] ?? "https://api.barclays.com/quantum/v1";
-        _quantumApiKey = configuration["Barclays:QuantumApiKey"] ?? "quantum_test_key_barclays_mt103_tracing_enabled";
+        _quantumApiKey = configuration["Barclays:QuantumApiKey"] ?? "";
+        
+        if (string.IsNullOrEmpty(_quantumApiKey) || _quantumApiKey == "quantum_test_key_barclays_mt103_tracing_enabled")
+        {
+            var requiresAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK") == "yes";
+            if (!requiresAck)
+            {
+                _logger.LogError("Barclays Quantum API key not configured. Production operations require valid API credentials. Set KORENET_DEMO_ACK=yes to proceed with test key in simulation mode.");
+                throw new InvalidOperationException("Barclays Quantum API key not configured. Set Barclays:QuantumApiKey in configuration or set KORENET_DEMO_ACK=yes to proceed with test key in simulation mode.");
+            }
+            
+            _quantumApiKey = "quantum_test_key_barclays_mt103_tracing_enabled";
+            _logger.LogWarning("⚠️ SIMULATION MODE - Using test Barclays Quantum API key. This will not work with production Barclays API.");
+        }
         
         _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_quantumApiKey}");
         _httpClient.DefaultRequestHeaders.Add("X-Quantum-Protocol", "FIDO3-Biometric");
