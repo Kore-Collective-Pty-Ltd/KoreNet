@@ -514,6 +514,27 @@ class ComprehensiveTransactionSettlementDemo:
 
 def main():
     """Main execution function for demo"""
+    
+    print("=" * 80)
+    print("WARNING: DEMO/SIMULATION MODE")
+    print("=" * 80)
+    print("This script runs in DEMO mode and does NOT execute real financial transactions.")
+    print("It simulates settlement workflows without connecting to production APIs.")
+    print("")
+    print("For PRODUCTION operations, use the production settlement scripts instead.")
+    print("=" * 80)
+    print("")
+    
+    confirmation = input("Do you want to proceed with DEMO mode? (yes/no): ").strip().lower()
+    
+    if confirmation not in ["yes", "y"]:
+        print("Demo execution cancelled by user.")
+        sys.exit(0)
+    
+    print("")
+    print("Proceeding with DEMO mode execution...")
+    print("")
+    
     sample_transaction = {
         "transaction_id": f"DEMO-TXN-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "amount": 1000000.00,
