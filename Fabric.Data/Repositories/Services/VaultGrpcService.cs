@@ -52,7 +52,16 @@ namespace Fabric.Data.Services
                     return new GetVaultResponse { Found = false, Error = "Vault not found" };
                 }
 
-                var decryptedOwnerId = await _encryption.DecryptAsync(vault.EncryptedOwnerId);
+                string decryptedOwnerId;
+                try
+                {
+                    decryptedOwnerId = await _encryption.DecryptAsync(vault.EncryptedOwnerId);
+                }
+                catch (Exception decryptEx)
+                {
+                    _logger?.LogWarning($"Failed to decrypt OwnerId for vault {request.VaultId}: {decryptEx.Message}. Using encrypted value as fallback.");
+                    decryptedOwnerId = vault.EncryptedOwnerId ?? "system";
+                }
 
                 return new GetVaultResponse
                 {
