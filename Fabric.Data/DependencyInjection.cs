@@ -30,6 +30,7 @@ namespace Fabric.Data
             services.AddScoped<ValuesGrpcService>();
             services.AddScoped<SequenceGrpcService>();
             services.AddScoped<IKoreGuidRegistryService, KoreGuidRegistryService>();
+            services.AddScoped<RealTreasuryTransferService>();
 
             return services;
         }
