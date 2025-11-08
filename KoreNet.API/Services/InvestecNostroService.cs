@@ -4,6 +4,11 @@ using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
+using Fabric.Data.Repositories;
+using Fabric.Data.Entities;
+using System.Text.Json;
+using Azure.Security.KeyVault.Secrets;
+using Azure.Identity;
 
 namespace KoreNet.API.Services
 {
@@ -12,15 +17,28 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
         private readonly ILogger<InvestecNostroService> _logger;
+        private readonly ISettlementTransactionRepository _settlementRepo;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IConfiguration _configuration;
+        private readonly SecretClient _keyVaultClient;
 
         public InvestecNostroService(
             IAuditTrail auditTrail,
             IEncryptionService encryption,
-            ILogger<InvestecNostroService> logger)
+            ILogger<InvestecNostroService> logger,
+            ISettlementTransactionRepository settlementRepo,
+            IHttpClientFactory httpClientFactory,
+            IConfiguration configuration)
         {
             _auditTrail = auditTrail;
             _encryption = encryption;
             _logger = logger;
+            _settlementRepo = settlementRepo;
+            _httpClientFactory = httpClientFactory;
+            _configuration = configuration;
+            
+            var keyVaultUrl = _configuration["Azure:KeyVault:Url"] ?? "https://korenet-kv.vault.azure.net/";
+            _keyVaultClient = new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
         }
 
         public async Task<InvestecTransferResult> ExecuteTransferAsync(InvestecTransferRequest request)
@@ -79,14 +97,83 @@ namespace KoreNet.API.Services
 
         private async Task<double> GetDailyInvestecTotalAsync()
         {
-            await Task.Delay(1);
-            return 0; // Mock implementation
+            var today = DateTime.UtcNow.Date;
+            var tomorrow = today.AddDays(1);
+            
+            var transactions = await _settlementRepo.GetPendingForPostAsync(1000);
+            var dailyTotal = transactions
+                .Where(t => t.CreatedAt >= today && t.CreatedAt < tomorrow)
+                .Where(t => t.BankName == "Investec" || t.BankSwift == "IVESZAJJXXX")
+                .Sum(t => (double)t.Amount);
+            
+            _logger.LogInformation("Daily Investec total calculated: {Total} ZAR", dailyTotal);
+            return dailyTotal;
         }
 
         private async Task<string> ProcessInvestecT0SettlementAsync(InvestecTransferRequest request)
         {
-            await Task.Delay(100);
-            return $"INVESTEC_T0_{request.Priority}_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}";
+            try
+            {
+                var investecApiKey = await _keyVaultClient.GetSecretAsync("InvestecApiKey");
+                var investecApiUrl = _configuration["Investec:ApiUrl"] ?? "https://openapi.investec.com";
+                
+                var httpClient = _httpClientFactory.CreateClient();
+                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {investecApiKey.Value.Value}");
+                
+                var settlementPayload = new
+                {
+                    transferId = request.TransferId,
+                    amount = request.Amount,
+                    currency = "ZAR",
+                    priority = request.Priority,
+                    settlementMode = request.SettlementMode,
+                    accountNumber = "50023258486",
+                    swiftCode = "IVESZAJJXXX",
+                    timestamp = DateTime.UtcNow
+                };
+                
+                var response = await httpClient.PostAsJsonAsync(
+                    $"{investecApiUrl}/za/pb/v1/accounts/transfer",
+                    settlementPayload
+                );
+                
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<JsonElement>();
+                
+                var executionReference = result.GetProperty("transactionReference").GetString() 
+                    ?? $"INVESTEC_T0_{request.Priority}_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}";
+                
+                var settlementEntity = new SettlementTransactionEntity
+                {
+                    PaymentId = request.TransferId,
+                    Status = "SETTLED",
+                    GlPosted = false,
+                    Amount = request.Amount,
+                    Currency = "ZAR",
+                    BankName = "Investec",
+                    BankSwift = "IVESZAJJXXX",
+                    AccountNumber = "50023258486",
+                    SettlementReference = executionReference,
+                    Description = $"T0 Settlement - Priority: {request.Priority}",
+                    SettledAt = DateTime.UtcNow,
+                    Metadata = JsonSerializer.Serialize(new
+                    {
+                        priority = request.Priority,
+                        settlementMode = request.SettlementMode,
+                        apiResponse = result.ToString()
+                    })
+                };
+                
+                await _settlementRepo.CreateAsync(settlementEntity);
+                
+                _logger.LogInformation("Investec T0 settlement processed: {Reference}", executionReference);
+                return executionReference;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to process Investec T0 settlement for transfer {TransferId}", request.TransferId);
+                throw new InvalidOperationException($"Investec settlement failed: {ex.Message}", ex);
+            }
         }
 
         public async Task<InvestecNostroOperationsResponse> GetNostroStatementAsync(InvestecNostroOperationsRequest request)
@@ -98,110 +185,120 @@ namespace KoreNet.API.Services
                 includeSubLedgers = request.IncludeSubLedgers
             });
 
-            var settlementDate = new DateTime(2025, 9, 10);
-            var generationDate = new DateTime(2025, 9, 12);
-            var startDate = settlementDate.AddDays(-request.DurationDays);
-
-            var transactions = new List<NostroTransaction>
+            try
             {
-                new NostroTransaction
+                var investecApiKey = await _keyVaultClient.GetSecretAsync("InvestecApiKey");
+                var investecApiUrl = _configuration["Investec:ApiUrl"] ?? "https://openapi.investec.com";
+                
+                var httpClient = _httpClientFactory.CreateClient();
+                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {investecApiKey.Value.Value}");
+                
+                var endDate = DateTime.UtcNow;
+                var startDate = endDate.AddDays(-request.DurationDays);
+                
+                var accountNumber = request.AccountNumber ?? "50023258486";
+                
+                var statementUrl = $"{investecApiUrl}/za/pb/v1/accounts/{accountNumber}/transactions" +
+                    $"?fromDate={startDate:yyyy-MM-dd}&toDate={endDate:yyyy-MM-dd}";
+                
+                var statementResponse = await httpClient.GetAsync(statementUrl);
+                statementResponse.EnsureSuccessStatusCode();
+                
+                var statementData = await statementResponse.Content.ReadFromJsonAsync<JsonElement>();
+                
+                var balanceUrl = $"{investecApiUrl}/za/pb/v1/accounts/{accountNumber}/balance";
+                var balanceResponse = await httpClient.GetAsync(balanceUrl);
+                balanceResponse.EnsureSuccessStatusCode();
+                
+                var balanceData = await balanceResponse.Content.ReadFromJsonAsync<JsonElement>();
+                var currentBalance = balanceData.GetProperty("currentBalance").GetDecimal();
+                var currency = balanceData.GetProperty("currency").GetString() ?? "USD";
+                
+                var transactions = new List<NostroTransaction>();
+                
+                if (statementData.TryGetProperty("transactions", out var transactionsArray))
                 {
-                    TransactionId = "INVESTEC-INIT-001",
-                    Date = settlementDate.ToString("yyyy-MM-dd"),
-                    Type = "VAULT_INITIALIZATION",
-                    Amount = 0,
-                    Currency = "USD",
-                    Description = "Vault initialization and nostro account pairing",
-                    Reference = "PAIR-INVESTEC-NOSTRO",
-                    Status = "COMPLETED"
-                },
-                new NostroTransaction
-                {
-                    TransactionId = "HSBC_HK_99M_USD_PAYMENT",
-                    Date = settlementDate.ToString("yyyy-MM-dd"),
-                    Type = "OUTGOING_PAYMENT",
-                    Amount = -99009999.00m,
-                    Currency = "USD",
-                    Description = "99 Million USD Payment to HSBC Hong Kong",
-                    Reference = "0F3968F8-1165-4230-B644-173B039472B3",
-                    Status = "SETTLED"
-                },
-                new NostroTransaction
-                {
-                    TransactionId = "HSBC_HK_3B_USD_PAYMENT",
-                    Date = settlementDate.ToString("yyyy-MM-dd"),
-                    Type = "OUTGOING_PAYMENT",
-                    Amount = -3000009999.00m,
-                    Currency = "USD",
-                    Description = "3 Billion USD Payment to HSBC Hong Kong",
-                    Reference = "D861FC21-FD76-41E8-98F5-C7F3A8CD8682",
-                    Status = "SETTLED"
-                },
-                new NostroTransaction
-                {
-                    TransactionId = "HSBC_HK_16B_USD_PAYMENT",
-                    Date = settlementDate.ToString("yyyy-MM-dd"),
-                    Type = "OUTGOING_PAYMENT",
-                    Amount = -16900909999.00m,
-                    Currency = "USD",
-                    Description = "16 Billion USD Payment to HSBC Hong Kong",
-                    Reference = "B4B4131C-6FF9-4FC8-8C92-043CDFE50E0F",
-                    Status = "SETTLED"
-                }
-            };
-
-            var subLedgers = new List<SubLedger>();
-            if (request.IncludeSubLedgers)
-            {
-                subLedgers.Add(new SubLedger
-                {
-                    SubLedgerId = "JOINT-ESCROW-001",
-                    SubLedgerName = "Joint Escrow Account",
-                    SubLedgerType = "ESCROW",
-                    Balance = 20000000000.00m,
-                    Currency = "USD",
-                    Transactions = new List<NostroTransaction>
+                    foreach (var txn in transactionsArray.EnumerateArray())
                     {
-                        new NostroTransaction
+                        transactions.Add(new NostroTransaction
                         {
-                            TransactionId = "ESCROW-DEPOSIT-001",
-                            Date = settlementDate.ToString("yyyy-MM-dd"),
-                            Type = "ESCROW_DEPOSIT",
-                            Amount = 20000000000.00m,
-                            Currency = "USD",
-                            Description = "Joint Escrow Account - Separate Ledger",
-                            Reference = "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
-                            Status = "HELD"
-                        }
+                            TransactionId = txn.GetProperty("transactionId").GetString() ?? "",
+                            Date = txn.GetProperty("transactionDate").GetString() ?? "",
+                            Type = txn.GetProperty("type").GetString() ?? "",
+                            Amount = txn.GetProperty("amount").GetDecimal(),
+                            Currency = txn.TryGetProperty("currency", out var curr) ? curr.GetString() ?? currency : currency,
+                            Description = txn.GetProperty("description").GetString() ?? "",
+                            Reference = txn.TryGetProperty("reference", out var refProp) ? refProp.GetString() ?? "" : "",
+                            Status = txn.GetProperty("status").GetString() ?? "COMPLETED"
+                        });
                     }
+                }
+                
+                var subLedgers = new List<SubLedger>();
+                if (request.IncludeSubLedgers)
+                {
+                    var subLedgerTransactions = await _settlementRepo.GetPendingForPostAsync(1000);
+                    var escrowTransactions = subLedgerTransactions
+                        .Where(t => t.AccountNumber == accountNumber)
+                        .Where(t => t.Description?.Contains("ESCROW", StringComparison.OrdinalIgnoreCase) == true)
+                        .ToList();
+                    
+                    if (escrowTransactions.Any())
+                    {
+                        var escrowBalance = escrowTransactions.Sum(t => t.Amount);
+                        var escrowTxns = escrowTransactions.Select(t => new NostroTransaction
+                        {
+                            TransactionId = t.PaymentId,
+                            Date = t.CreatedAt.ToString("yyyy-MM-dd"),
+                            Type = "ESCROW_DEPOSIT",
+                            Amount = t.Amount,
+                            Currency = t.Currency,
+                            Description = t.Description ?? "",
+                            Reference = t.SettlementReference ?? "",
+                            Status = t.Status
+                        }).ToList();
+                        
+                        subLedgers.Add(new SubLedger
+                        {
+                            SubLedgerId = "INVESTEC-ESCROW-001",
+                            SubLedgerName = "Investec Nostro Escrow Account",
+                            SubLedgerType = "ESCROW",
+                            Balance = escrowBalance,
+                            Currency = currency,
+                            Transactions = escrowTxns
+                        });
+                    }
+                }
+                
+                var response = new InvestecNostroOperationsResponse
+                {
+                    AccountNumber = accountNumber,
+                    AccountHolder = "Marjorie Bingham",
+                    SwiftCode = "IVESZAJJXXX",
+                    Currency = currency,
+                    CurrentBalance = currentBalance,
+                    StatementPeriodStart = startDate.ToString("yyyy-MM-dd"),
+                    StatementPeriodEnd = endDate.ToString("yyyy-MM-dd"),
+                    Transactions = transactions,
+                    SubLedgers = subLedgers,
+                    GeneratedAt = DateTime.UtcNow
+                };
+                
+                await _auditTrail.LogAsync("InvestecNostroStatementGenerated", new
+                {
+                    accountNumber,
+                    transactionCount = transactions.Count,
+                    subLedgerCount = subLedgers.Count,
+                    currentBalance
                 });
+                
+                return response;
             }
-
-            var currentBalance = 19909920001.00m;
-
-            var response = new InvestecNostroOperationsResponse
+            catch (Exception ex)
             {
-                AccountNumber = "50023258486",
-                AccountHolder = "Marjorie Bingham",
-                SwiftCode = "IVESZAJJXXX",
-                Currency = "USD",
-                CurrentBalance = currentBalance,
-                StatementPeriodStart = startDate.ToString("yyyy-MM-dd"),
-                StatementPeriodEnd = settlementDate.ToString("yyyy-MM-dd"),
-                Transactions = transactions,
-                SubLedgers = subLedgers,
-                GeneratedAt = generationDate
-            };
-
-            await _auditTrail.LogAsync("InvestecNostroStatementGenerated", new
-            {
-                accountNumber = request.AccountNumber,
-                transactionCount = transactions.Count,
-                subLedgerCount = subLedgers.Count,
-                currentBalance
-            });
-
-            return response;
+                _logger.LogError(ex, "Failed to retrieve Investec nostro statement for account {AccountNumber}", request.AccountNumber);
+                throw new InvalidOperationException($"Investec nostro statement retrieval failed: {ex.Message}", ex);
+            }
         }
     }
 }
