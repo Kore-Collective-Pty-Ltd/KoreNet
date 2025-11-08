@@ -75,14 +75,16 @@ namespace Fabric.Data.Services
                     Currency = request.Currency,
                     SourceAccount = request.FromVaultId,
                     DestinationAccount = request.AccountNumber,
-                    Signatures = request.Signers.ToList(),
-                    RequiredSignatures = request.Signers.Count,
+                    Signatures = new System.Collections.Generic.List<Common.Fabric.Models.LickSignature>(),
+                    RequiredSignatures = 0,
                     Metadata = new System.Collections.Generic.Dictionary<string, object>
                     {
                         ["transferId"] = transferId,
                         ["koreId"] = koreId,
                         ["uetr"] = uetr,
-                        ["providerReference"] = providerReference
+                        ["providerReference"] = providerReference,
+                        ["signers"] = string.Join(",", request.Signers),
+                        ["approvedExecution"] = request.ApprovedExecution
                     }
                 };
 

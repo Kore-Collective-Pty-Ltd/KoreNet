@@ -143,6 +143,13 @@ namespace Fabric.Data.Services
 
             _logger.LogInformation("REAL TRANSFER: Executing actual treasury transfer via RealTreasuryTransferService");
 
+            decimal parsedAmount;
+            if (!decimal.TryParse(request.Amount, out parsedAmount))
+            {
+                _logger.LogError("Failed to parse amount: {Amount}", request.Amount);
+                throw new RpcException(new Status(StatusCode.InvalidArgument, $"Invalid amount: {request.Amount}"));
+            }
+
             var realRequest = new RealTreasuryTransferRequest
             {
                 FromVaultId = request.FromVaultId,
@@ -152,7 +159,7 @@ namespace Fabric.Data.Services
                 SwiftBic = request.SwiftBic,
                 BankName = request.BankName,
                 Currency = request.Currency,
-                Amount = decimal.Parse(request.Amount),
+                Amount = parsedAmount,
                 Reference = request.Reference,
                 FlashSettle = request.FlashSettle,
                 Anchoring = request.Anchoring,
