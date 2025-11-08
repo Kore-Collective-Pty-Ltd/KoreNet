@@ -247,15 +247,20 @@ def main():
     print("=" * 80)
     print("")
     
-    confirmation = input("Do you want to proceed with DEMO mode? (yes/no): ").strip().lower()
-    
-    if confirmation not in ["yes", "y"]:
-        print("Demo execution cancelled by user.")
-        sys.exit(0)
-    
-    print("")
-    print("Proceeding with DEMO mode execution...")
-    print("")
+    demo_ack = os.getenv("KORENET_DEMO_ACK", "").lower()
+    if demo_ack == "yes":
+        print("KORENET_DEMO_ACK=yes detected, proceeding with DEMO mode execution...")
+        print("")
+    else:
+        confirmation = input("Do you want to proceed with DEMO mode? (yes/no): ").strip().lower()
+        
+        if confirmation not in ["yes", "y"]:
+            print("Demo execution cancelled by user.")
+            sys.exit(0)
+        
+        print("")
+        print("Proceeding with DEMO mode execution...")
+        print("")
     
     demo = MultiBankSettlementDemo()
 
