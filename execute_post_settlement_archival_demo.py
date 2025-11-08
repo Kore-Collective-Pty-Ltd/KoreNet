@@ -673,13 +673,39 @@ class PostSettlementArchivalWorkflowDemo:
 
 def main():
     """Main execution function for post-settlement archival workflow demo"""
+    
+    print("=" * 80)
+    print("WARNING: DEMO/SIMULATION MODE")
+    print("=" * 80)
+    print("This script runs in DEMO mode and does NOT execute real financial transactions.")
+    print("It simulates post-settlement archival workflows without connecting to production APIs.")
+    print("")
+    print("For PRODUCTION operations, use the production archival scripts instead.")
+    print("=" * 80)
+    print("")
+    
+    demo_ack = os.getenv("KORENET_DEMO_ACK", "").lower()
+    if demo_ack == "yes":
+        print("KORENET_DEMO_ACK=yes detected, proceeding with DEMO mode execution...")
+        print("")
+    else:
+        confirmation = input("Do you want to proceed with DEMO mode? (yes/no): ").strip().lower()
+        
+        if confirmation not in ["yes", "y"]:
+            print("Demo execution cancelled by user.")
+            sys.exit(0)
+        
+        print("")
+        print("Proceeding with DEMO mode execution...")
+        print("")
+    
     logger.info("📦 INITIALIZING POST-SETTLEMENT ARCHIVAL WORKFLOW - DEMO MODE")
 
     sample_transaction = {
         "transaction_id": f"SETTLED-TXN-{datetime.now().strftime('%Y%m%d%H%M%S')}",
-        "amount": 4000000000.00,  # 4B ZAR from FNB example
+        "amount": 4000000000.00,
         "currency": "ZAR",
-        "account_id": "63143136273",  # BW Maiden FNB account
+        "account_id": "63143136273",
         "vault_id": "FNB-ENHANCED-VAULT-50B-ZAR",
         "beneficiary_id": "BW-MAIDEN-INSTITUTIONAL",
         "jurisdiction": "ZA",
