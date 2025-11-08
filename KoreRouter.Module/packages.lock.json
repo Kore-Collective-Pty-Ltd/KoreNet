@@ -121,9 +121,9 @@
       },
       "Newtonsoft.Json": {
         "type": "Direct",
-        "requested": "(, )",
-        "resolved": "3.5.8",
-        "contentHash": "Xmri4q9s1NjuiBtOFkWMU9sUZdw5V7kFSf3CQQ3TlDyzWQHo94d5cHNxsSlnezGAZSPfdEG5k7bOrkzTe6rUOQ=="
+        "requested": "[13.0.3, )",
+        "resolved": "13.0.3",
+        "contentHash": "HrC5BXdl00IP9zeV+0Z848QWPAoCr9P3bDEZguI+gkLcBKAOxix/tLEAAHC+UvDNPv4a2d18lOReHMOagPa+zQ=="
       },
       "RabbitMQ.Client": {
         "type": "Direct",
@@ -1497,8 +1497,8 @@
         "type": "Project",
         "dependencies": {
           "Azure.Identity": "[1.14.1, )",
-          "Azure.Security.KeyVault.Keys": "[4.*, )",
-          "Azure.Security.KeyVault.Secrets": "[4.*, )",
+          "Azure.Security.KeyVault.Keys": "[4.8.0, )",
+          "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.Core": "[2.*, )",
           "Grpc.Core.Api": "[2.*, )",
@@ -1510,7 +1510,7 @@
           "Microsoft.Extensions.Configuration": "[9.0.9, )",
           "Microsoft.Extensions.DependencyInjection": "[9.0.9, )",
           "Microsoft.Extensions.Logging": "[9.0.9, )",
-          "Newtonsoft.Json": "[13.*, )",
+          "Newtonsoft.Json": "[13.0.3, )",
           "RabbitMQ.Client": "[6.*, )",
           "Serilog.Extensions.Hosting": "[7.*, )",
           "Serilog.Sinks.Console": "[4.*, )",
@@ -1533,7 +1533,7 @@
           "Nethereum.RPC": "[4.*, )",
           "Nethereum.Util": "[4.*, )",
           "Nethereum.Web3": "[4.*, )",
-          "Newtonsoft.Json": "[13.*, )",
+          "Newtonsoft.Json": "[13.0.3, )",
           "Swashbuckle.AspNetCore": "[7.2.0, )"
         }
       }
