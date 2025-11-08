@@ -223,7 +223,7 @@ def execute_via_kubectl(kore_id, uetr):
         "authorizedSigners": ["bryan-maiden", "general-benjii"],
     }
     
-    import pyjwt
+    import jwt
     from datetime import timedelta
     
     jwt_payload = {
@@ -236,7 +236,7 @@ def execute_via_kubectl(kore_id, uetr):
         "exp": datetime.now(timezone.utc) + timedelta(hours=1),
     }
     
-    token = pyjwt.encode(jwt_payload, JWT_SECRET, algorithm="HS256")
+    token = jwt.encode(jwt_payload, JWT_SECRET, algorithm="HS256")
     
     cmd = [
         "kubectl", "exec", "-n", "default",
