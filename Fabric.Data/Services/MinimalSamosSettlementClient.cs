@@ -4,7 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.ULL;
+using Common.Fabric.Security;
 
 namespace Fabric.Data.Services
 {
@@ -16,17 +16,17 @@ namespace Fabric.Data.Services
     public class MinimalSamosSettlementClient : IMinimalSamosSettlementClient
     {
         private readonly ILogger<MinimalSamosSettlementClient> _logger;
-        private readonly IUniversalLickService _lickService;
+        private readonly ILickSigner _lickSigner;
         private readonly HttpClient _httpClient;
         private const string SAMOS_ENDPOINT = "https://api.resbank.co.za/samos/rtgs/withdrawal";
 
         public MinimalSamosSettlementClient(
             ILogger<MinimalSamosSettlementClient> logger,
-            IUniversalLickService lickService,
+            ILickSigner lickSigner,
             HttpClient httpClient)
         {
             _logger = logger;
-            _lickService = lickService;
+            _lickSigner = lickSigner;
             _httpClient = httpClient;
         }
 
@@ -62,7 +62,7 @@ namespace Fabric.Data.Services
                 var nonce = Guid.NewGuid().ToString("N");
                 var signerId = "korenet-treasury";
 
-                var lickHeaders = await _lickService.GenerateLickHeadersAsync(payloadJson, timestamp, nonce, signerId);
+                var signature = await _lickSigner.SignAsync(payloadJson, timestamp, nonce, signerId);
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, SAMOS_ENDPOINT)
                 {
@@ -70,7 +70,7 @@ namespace Fabric.Data.Services
                 };
 
                 httpRequest.Headers.Add("x-lick-ts", timestamp);
-                httpRequest.Headers.Add("x-lick-sig", lickHeaders.Signature);
+                httpRequest.Headers.Add("x-lick-sig", signature);
                 httpRequest.Headers.Add("x-lick-nonce", nonce);
                 httpRequest.Headers.Add("x-lick-signer", signerId);
                 httpRequest.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString());
