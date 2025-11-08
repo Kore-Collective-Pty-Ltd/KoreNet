@@ -131,7 +131,8 @@ builder.Services.AddSingleton<LICK.Module.Abstractions.IConsensusGammaProvider, 
 builder.Services.AddSingleton<LICK.Module.Abstractions.IQuantumComplianceSigmaProvider, LICK.Module.Services.DefaultQuantumComplianceSigmaProvider>();
 builder.Services.Configure<Common.Fabric.Configuration.ULLSettings>(builder.Configuration.GetSection("ULL"));
 
-builder.Services.AddSingleton<Common.Fabric.Consensus.IConsensusService, Common.Fabric.Consensus.ConsensusServiceStub>();
+builder.Services.AddHttpClient("ConsensusService");
+builder.Services.AddSingleton<Common.Fabric.Consensus.IConsensusService, Common.Fabric.Consensus.ConsensusService>();
 builder.Services.AddSingleton<IULLLiquidityService, ULLLiquidityService>();
 builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregationService>();
 
@@ -581,9 +582,11 @@ builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
 // builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>(); // Service not implemented (duplicate registration)
 
 builder.Services.AddSingleton<Common.Fabric.Crypto.IPQKeyProvider, Common.Fabric.Crypto.KyberProvider>();
+builder.Services.AddSingleton<Common.Fabric.Crypto.IKeyManager, Common.Fabric.Crypto.KeyManager>();
 builder.Services.AddSingleton<Common.Fabric.Crypto.IKeyRotationPolicy, Common.Fabric.Crypto.DefaultKeyRotationPolicy>();
 
-builder.Services.AddSingleton<Common.Fabric.Consensus.IConsensusService, Common.Fabric.Consensus.ConsensusServiceStub>();
+builder.Services.AddHttpClient("ConsensusService");
+builder.Services.AddSingleton<Common.Fabric.Consensus.IConsensusService, Common.Fabric.Consensus.ConsensusService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.IULLLiquidityService, KoreNet.API.Services.ULLLiquidityService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
