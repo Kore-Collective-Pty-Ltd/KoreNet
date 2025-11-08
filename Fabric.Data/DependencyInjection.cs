@@ -32,6 +32,8 @@ namespace Fabric.Data
             services.AddScoped<IKoreGuidRegistryService, KoreGuidRegistryService>();
             services.AddHttpClient<IMinimalSamosSettlementClient, MinimalSamosSettlementClient>();
             services.AddScoped<RealTreasuryTransferService>();
+            
+            services.AddCommonFabric(cfg);
 
             return services;
         }
