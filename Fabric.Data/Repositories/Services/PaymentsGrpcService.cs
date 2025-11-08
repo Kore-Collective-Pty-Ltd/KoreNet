@@ -137,6 +137,10 @@ namespace Fabric.Data.Services
         {
             _logger.LogInformation("ExecuteTreasuryTransfer called: {Amount} {Currency} for {Holder}", request.Amount, request.Currency, request.AccountHolder);
 
+            
+            _logger.LogWarning("MOCK TRANSFER: This is a simulation. Real funds will NOT be transferred.");
+            _logger.LogWarning("MOCK TRANSFER: To execute real transfers, deploy RealTreasuryTransferService with proper DI configuration.");
+
             var transferId = Guid.NewGuid().ToString();
             var koreId = $"KORE-TXN-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
             var providerReference = $"{request.TransferType.ToUpper()}-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
