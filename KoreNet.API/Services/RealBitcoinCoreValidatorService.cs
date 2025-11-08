@@ -28,9 +28,9 @@ namespace KoreNet.API.Services
             _configuration = configuration;
             _httpClient = httpClientFactory.CreateClient();
             
-            _rpcUrl = _configuration["Bitcoin:RpcUrl"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_URL") ?? "http://bitcoin-core-0.bitcoin-core.svc.cluster.local:8332";
-            _rpcUser = _configuration["Bitcoin:RpcUser"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_USER") ?? "bitcoin";
-            _rpcPassword = _configuration["Bitcoin:RpcPassword"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_PASSWORD") ?? "";
+            _rpcUrl = _configuration["Bitcoin:RpcUrl"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_URL") ?? "http://bitcoin-core.bitcoin-core.svc.cluster.local:8332";
+            _rpcUser = _configuration["Bitcoin:RpcUser"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_USER") ?? "korenet";
+            _rpcPassword = _configuration["Bitcoin:RpcPassword"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_PASSWORD") ?? "KoreNet2025SecureRPC";
             _walletName = _configuration["Bitcoin:WalletName"] ?? Environment.GetEnvironmentVariable("BITCOIN_WALLET_NAME") ?? "kcsa-vault";
             
             var authBytes = Encoding.ASCII.GetBytes($"{_rpcUser}:{_rpcPassword}");
