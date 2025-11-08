@@ -1,11 +1,13 @@
 using LICK.Module.Services;
 using Common.Fabric;
+using Fabric.Data;
 using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add Common Fabric services
 builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.AddFabricData(builder.Configuration);
 
 // Add gRPC
 builder.Services.AddGrpc();
