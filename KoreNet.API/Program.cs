@@ -891,8 +891,17 @@ app.UseStaticFiles(new StaticFileOptions
 });
 app.UseRateLimiter();
 
+app.UseRouting();
+
 app.Use(async (context, next) =>
 {
+    var endpoint = context.GetEndpoint();
+    if (endpoint?.Metadata.GetMetadata<Microsoft.AspNetCore.Authorization.IAllowAnonymous>() != null)
+    {
+        await next();
+        return;
+    }
+
     var lickTs = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var lickSig = context.Request.Headers["x-lick-sig"].FirstOrDefault();
     var lickNonce = context.Request.Headers["x-lick-nonce"].FirstOrDefault();
@@ -912,29 +921,33 @@ app.Use(async (context, next) =>
 
             if (!long.TryParse(lickTs, out var ts))
             {
+                var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+                logger.LogWarning("LICK auth failed: invalid timestamp format");
                 context.Response.StatusCode = 401;
-                await context.Response.WriteAsync("LICK authentication failed");
+                await context.Response.WriteAsync("LICK authentication failed: invalid timestamp");
                 return;
             }
             
             var tsMs = ts < 10000000000 ? ts * 1000 : ts;
             var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             var skew = Math.Abs(nowMs - tsMs);
-            if (skew > 120000)
+            if (skew > 300000) // 5 minute skew window
             {
+                var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+                logger.LogWarning($"LICK auth failed: timestamp skew {skew}ms exceeds 300000ms");
                 context.Response.StatusCode = 401;
-                await context.Response.WriteAsync("LICK authentication failed");
+                await context.Response.WriteAsync("LICK authentication failed: timestamp skew");
                 return;
             }
 
-            var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
-            logger.LogInformation("=== UNIVERSAL LICK DEBUG START ===");
-            logger.LogInformation($"Raw body length: {body.Length} bytes");
-            logger.LogInformation($"Raw body (first 200 chars): {(body.Length > 200 ? body.Substring(0, 200) : body)}");
-            logger.LogInformation($"Timestamp: {lickTs}");
-            logger.LogInformation($"Nonce: {lickNonce ?? "N/A"}");
-            logger.LogInformation($"Signer: {lickSigner ?? "default"}");
-            logger.LogInformation($"Client signature: {lickSig}");
+            var logger2 = context.RequestServices.GetRequiredService<ILogger<Program>>();
+            logger2.LogInformation("=== UNIVERSAL LICK DEBUG START ===");
+            logger2.LogInformation($"Raw body length: {body.Length} bytes");
+            logger2.LogInformation($"Raw body (first 200 chars): {(body.Length > 200 ? body.Substring(0, 200) : body)}");
+            logger2.LogInformation($"Timestamp: {lickTs}");
+            logger2.LogInformation($"Nonce: {lickNonce ?? "N/A"}");
+            logger2.LogInformation($"Signer: {lickSigner ?? "default"}");
+            logger2.LogInformation($"Client signature: {lickSig}");
             
             var signerId = lickSigner ?? "bryan-maiden";
             var lickKeyService = context.RequestServices.GetRequiredService<Common.Fabric.Security.ILickKeyService>();
@@ -943,15 +956,15 @@ app.Use(async (context, next) =>
             if (!string.IsNullOrEmpty(lickNonce))
             {
                 isValid = await lickKeyService.ValidateUniversalLickSignatureAsync(body, lickSig, lickTs, lickNonce, signerId, CancellationToken.None);
-                logger.LogInformation($"Universal LICK validation (with nonce): {isValid}");
+                logger2.LogInformation($"Universal LICK validation (with nonce): {isValid}");
             }
             else
             {
                 isValid = await lickKeyService.ValidateLickSignatureAsync(body, lickSig, lickTs, signerId, CancellationToken.None);
-                logger.LogInformation($"Standard LICK validation (no nonce): {isValid}");
+                logger2.LogInformation($"Standard LICK validation (no nonce): {isValid}");
             }
             
-            logger.LogInformation("=== UNIVERSAL LICK DEBUG END ===");
+            logger2.LogInformation("=== UNIVERSAL LICK DEBUG END ===");
 
             if (isValid)
             {
@@ -963,8 +976,9 @@ app.Use(async (context, next) =>
                 return;
             }
 
+            logger2.LogWarning($"LICK auth failed: signature validation failed for signer {signerId}");
             context.Response.StatusCode = 401;
-            await context.Response.WriteAsync("LICK authentication failed");
+            await context.Response.WriteAsync("LICK authentication failed: invalid signature");
             return;
         }
         catch (Exception ex)
