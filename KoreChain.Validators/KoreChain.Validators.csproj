@@ -17,7 +17,7 @@
     <PackageReference Include="Nethereum.RPC" Version="4.*" />
     <PackageReference Include="Nethereum.Util" Version="4.*" />
     <PackageReference Include="Nethereum.Web3" Version="4.*" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.*" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
   
   <ItemGroup>
