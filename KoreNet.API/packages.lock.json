@@ -60,9 +60,9 @@
       },
       "Google.Protobuf": {
         "type": "Direct",
-        "requested": "[3.*, )",
-        "resolved": "3.33.0",
-        "contentHash": "+kIa03YipuiSDeRuZwcDcXS1xBQAFeGLIjuLbgJr2i+TlwBPYAqdnQZJ2SDVzIgDyy+q+n/400WyWyrJ5ZqCgQ=="
+        "requested": "[3.28.3, )",
+        "resolved": "3.28.3",
+        "contentHash": "OewySX3aQCdKfMJsj2DzBMXQJPI+lm0CBzamU9ViFu3CU9tXYrQWqJ1CZ+/UWtkwOjUeIzbXmoOjRc7B8pbMrA=="
       },
       "Grpc.Net.Client": {
         "type": "Direct",
@@ -2533,7 +2533,7 @@
           "Azure.Identity": "[1.*, )",
           "Azure.Security.KeyVault.Keys": "[4.*, )",
           "Azure.Security.KeyVault.Secrets": "[4.*, )",
-          "Google.Protobuf": "[3.*, )",
+          "Google.Protobuf": "[3.28.3, )",
           "Grpc.Core": "[2.*, )",
           "Grpc.Core.Api": "[2.*, )",
           "Grpc.Net.Client": "[2.*, )",
@@ -2560,10 +2560,12 @@
           "Azure.Identity": "(, )",
           "Azure.Security.KeyVault.Keys": "(, )",
           "Common.Fabric": "[1.0.0, )",
-          "Google.Protobuf": "[3.*, )",
+          "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.66.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.66.0, )",
           "KoreCardGateway.Module": "[7.7.7, )",
+          "Microsoft.EntityFrameworkCore": "[9.0.0, )",
+          "Microsoft.EntityFrameworkCore.Relational": "[9.0.0, )",
           "Microsoft.Extensions.Configuration": "[9.0.9, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[9.0.2, )"
         }
@@ -2691,30 +2693,6 @@
           "Microsoft.AspNetCore.OpenApi": "[9.0.0, )",
           "Microsoft.AspNetCore.SignalR": "[1.1.0, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[9.0.0, )",
-          "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.10.0, )",
-          "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
-          "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
-          "OpenTelemetry.Instrumentation.Http": "[1.10.0, )",
-          "RabbitMQ.Client": "[6.8.1, )",
-          "Swashbuckle.AspNetCore": "[7.2.0, )"
-        }
-      },
-      "morrison.module": {
-        "type": "Project",
-        "dependencies": {
-          "Azure.Messaging.EventGrid": "[4.25.0, )",
-          "Common.Fabric": "[1.0.0, )",
-          "Fabric.Data": "[1.0.0, )",
-          "Google.Protobuf": "[3.28.3, )",
-          "Grpc.AspNetCore": "[2.67.0, )",
-          "Microsoft.AspNetCore.Authentication.Certificate": "[9.0.0, )",
-          "Microsoft.AspNetCore.OpenApi": "[9.0.0, )",
-          "Microsoft.AspNetCore.SignalR": "[1.1.0, )",
-          "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[9.0.0, )",
-          "Microsoft.Extensions.Configuration": "[9.0.9, )",
-          "Microsoft.Extensions.DependencyInjection": "[9.0.9, )",
-          "Microsoft.Extensions.Hosting": "[9.0.9, )",
-          "Microsoft.Extensions.Logging": "[9.0.9, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.10.0, )",
           "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
