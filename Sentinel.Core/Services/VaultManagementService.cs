@@ -343,8 +343,20 @@ public class VaultManagementService : IVaultManagementService
     {
         try
         {
+            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.LogError("Production approval query requires KORENET_DEMO_ACK=yes. Real approval database integration not yet implemented.");
+                throw new InvalidOperationException(
+                    "Production approval queries require explicit acknowledgement. " +
+                    "Set KORENET_DEMO_ACK=yes environment variable to enable simulation mode, " +
+                    "or implement real approval database integration.");
+            }
+
+            _logger.LogWarning("⚠️ SIMULATION MODE - Returning simulated pending approvals");
+            
             await Task.Delay(100);
-            var mockApprovals = new List<PaymentApproval>
+            var simulatedApprovals = new List<PaymentApproval>
             {
                 new PaymentApproval
                 {
@@ -358,12 +370,12 @@ public class VaultManagementService : IVaultManagementService
                     ExpiryDate = DateTime.UtcNow.AddHours(23)
                 }
             };
-            return mockApprovals;
+            return simulatedApprovals;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve pending approvals");
-            return new List<PaymentApproval>();
+            throw;
         }
     }
 
