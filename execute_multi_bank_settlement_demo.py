@@ -236,6 +236,27 @@ class MultiBankSettlementDemo:
 
 def main():
     """Main demo execution function"""
+    
+    print("=" * 80)
+    print("WARNING: DEMO/SIMULATION MODE")
+    print("=" * 80)
+    print("This script runs in DEMO mode and does NOT execute real financial transactions.")
+    print("It simulates multi-bank settlement workflows without connecting to production APIs.")
+    print("")
+    print("For PRODUCTION operations, use the production settlement scripts instead.")
+    print("=" * 80)
+    print("")
+    
+    confirmation = input("Do you want to proceed with DEMO mode? (yes/no): ").strip().lower()
+    
+    if confirmation not in ["yes", "y"]:
+        print("Demo execution cancelled by user.")
+        sys.exit(0)
+    
+    print("")
+    print("Proceeding with DEMO mode execution...")
+    print("")
+    
     demo = MultiBankSettlementDemo()
 
     try:
