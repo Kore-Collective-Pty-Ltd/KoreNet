@@ -1375,7 +1375,7 @@
           "Azure.Identity": "[1.*, )",
           "Azure.Security.KeyVault.Keys": "[4.*, )",
           "Azure.Security.KeyVault.Secrets": "[4.*, )",
-          "Google.Protobuf": "[3.*, )",
+          "Google.Protobuf": "[3.28.3, )",
           "Grpc.Core": "[2.*, )",
           "Grpc.Core.Api": "[2.*, )",
           "Grpc.Net.Client": "[2.*, )",

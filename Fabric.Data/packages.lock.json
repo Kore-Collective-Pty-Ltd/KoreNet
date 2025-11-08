@@ -30,9 +30,9 @@
       },
       "Google.Protobuf": {
         "type": "Direct",
-        "requested": "[3.*, )",
-        "resolved": "3.33.0",
-        "contentHash": "+kIa03YipuiSDeRuZwcDcXS1xBQAFeGLIjuLbgJr2i+TlwBPYAqdnQZJ2SDVzIgDyy+q+n/400WyWyrJ5ZqCgQ=="
+        "requested": "[3.28.3, )",
+        "resolved": "3.28.3",
+        "contentHash": "OewySX3aQCdKfMJsj2DzBMXQJPI+lm0CBzamU9ViFu3CU9tXYrQWqJ1CZ+/UWtkwOjUeIzbXmoOjRc7B8pbMrA=="
       },
       "Grpc.AspNetCore": {
         "type": "Direct",
@@ -1682,7 +1682,7 @@
           "Azure.Identity": "[1.*, )",
           "Azure.Security.KeyVault.Keys": "[4.*, )",
           "Azure.Security.KeyVault.Secrets": "[4.*, )",
-          "Google.Protobuf": "[3.*, )",
+          "Google.Protobuf": "[3.28.3, )",
           "Grpc.Core": "[2.*, )",
           "Grpc.Core.Api": "[2.*, )",
           "Grpc.Net.Client": "[2.*, )",
