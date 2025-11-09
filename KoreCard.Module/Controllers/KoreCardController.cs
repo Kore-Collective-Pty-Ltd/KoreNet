@@ -24,6 +24,7 @@ namespace KoreCard.Module.Controllers
         private readonly ICardComplianceService _complianceService;
         private readonly ICardholderControlService _cardholderControlService;
         private readonly ICardReportingService _reportingService;
+        private readonly ICardAdminMaintenanceService _adminMaintenanceService;
 
         public KoreCardController(
             ICardIssuanceService issuanceService,
@@ -36,7 +37,8 @@ namespace KoreCard.Module.Controllers
             ICardSettlementService settlementService,
             ICardComplianceService complianceService,
             ICardholderControlService cardholderControlService,
-            ICardReportingService reportingService)
+            ICardReportingService reportingService,
+            ICardAdminMaintenanceService adminMaintenanceService)
         {
             _issuanceService = issuanceService;
             _lifecycleService = lifecycleService;
@@ -49,6 +51,7 @@ namespace KoreCard.Module.Controllers
             _complianceService = complianceService;
             _cardholderControlService = cardholderControlService;
             _reportingService = reportingService;
+            _adminMaintenanceService = adminMaintenanceService;
         }
 
         #region L1: Card Issuance & Product Setup
@@ -704,6 +707,40 @@ namespace KoreCard.Module.Controllers
             {
                 var report = await _reportingService.GetDisputesReportAsync(startDate, endDate);
                 return Ok(report);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        #endregion
+
+        #region L12: Admin Maintenance Operations
+
+        [HttpPost("admin/global-resync-pairings")]
+        [ProducesResponseType(typeof(GlobalResyncResult), 200)]
+        public async Task<IActionResult> GlobalResyncPairings([FromBody] GlobalResyncRequest request)
+        {
+            try
+            {
+                var result = await _adminMaintenanceService.GlobalResyncPairedCardsAsync(request);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("admin/force-release-loads")]
+        [ProducesResponseType(typeof(ForceReleaseLoadsResult), 200)]
+        public async Task<IActionResult> ForceReleaseLoads([FromBody] ForceReleaseLoadsRequest request)
+        {
+            try
+            {
+                var result = await _adminMaintenanceService.ForceReleaseLoadsAsync(request);
+                return Ok(result);
             }
             catch (Exception ex)
             {
