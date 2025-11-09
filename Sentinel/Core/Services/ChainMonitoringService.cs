@@ -29,6 +29,14 @@ public class ChainMonitoringService : IChainMonitoringService
     {
         try
         {
+            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.LogDebug("Real blockchain data source not configured for chain {ChainId}, returning empty list", chainId);
+                return new List<ChainTransaction>();
+            }
+
+            _logger.LogWarning("⚠️ SIMULATION MODE - Generating simulated transaction data for chain {ChainId}", chainId);
             await Task.Delay(1000);
             
             var transactions = new List<ChainTransaction>();
@@ -38,18 +46,18 @@ public class ChainMonitoringService : IChainMonitoringService
                 {
                     Id = Guid.NewGuid(),
                     ChainId = chainId,
-                    Hash = $"0x{Guid.NewGuid():N}",
+                    Hash = $"SIM-0x{Guid.NewGuid():N}",
                     BlockNumber = 1000000 + i,
                     Timestamp = DateTime.UtcNow.AddMinutes(-i * 5),
-                    FromAddress = $"0x{Guid.NewGuid():N}",
-                    ToAddress = $"0x{Guid.NewGuid():N}",
+                    FromAddress = $"SIM-0x{Guid.NewGuid():N}",
+                    ToAddress = $"SIM-0x{Guid.NewGuid():N}",
                     Value = (decimal)(Random.Shared.NextDouble() * 1000),
                     Status = Random.Shared.Next(0, 10) > 1 ? "Success" : "Failed",
                     GasUsed = Random.Shared.Next(21000, 500000)
                 });
             }
 
-            _logger.LogInformation("Retrieved {Count} transactions for chain {ChainId}", transactions.Count, chainId);
+            _logger.LogInformation("⚠️ SIMULATED - Retrieved {Count} simulated transactions for chain {ChainId}", transactions.Count, chainId);
             return transactions;
         }
         catch (Exception ex)
@@ -63,6 +71,14 @@ public class ChainMonitoringService : IChainMonitoringService
     {
         try
         {
+            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.LogDebug("Real action item data source not configured, returning empty list");
+                return new List<ActionItem>();
+            }
+
+            _logger.LogWarning("⚠️ SIMULATION MODE - Generating simulated action items");
             await Task.Delay(500);
             
             var actionItems = new List<ActionItem>
@@ -70,7 +86,7 @@ public class ChainMonitoringService : IChainMonitoringService
                 new ActionItem
                 {
                     Id = Guid.NewGuid(),
-                    Title = "High Gas Fee Alert",
+                    Title = "⚠️ SIMULATED - High Gas Fee Alert",
                     Description = "Gas fees on Ethereum have exceeded threshold of 100 gwei",
                     Priority = "High",
                     Status = "Open",
@@ -80,7 +96,7 @@ public class ChainMonitoringService : IChainMonitoringService
                 new ActionItem
                 {
                     Id = Guid.NewGuid(),
-                    Title = "Transaction Volume Spike",
+                    Title = "⚠️ SIMULATED - Transaction Volume Spike",
                     Description = "Unusual transaction volume detected on Polygon network",
                     Priority = "Medium",
                     Status = "In Progress",
@@ -90,7 +106,7 @@ public class ChainMonitoringService : IChainMonitoringService
                 new ActionItem
                 {
                     Id = Guid.NewGuid(),
-                    Title = "Failed Transaction Pattern",
+                    Title = "⚠️ SIMULATED - Failed Transaction Pattern",
                     Description = "Multiple failed transactions detected from vault address",
                     Priority = "High",
                     Status = "Open",
@@ -99,7 +115,7 @@ public class ChainMonitoringService : IChainMonitoringService
                 }
             };
 
-            _logger.LogInformation("Retrieved {Count} action items", actionItems.Count);
+            _logger.LogInformation("⚠️ SIMULATED - Retrieved {Count} simulated action items", actionItems.Count);
             return actionItems;
         }
         catch (Exception ex)
@@ -156,6 +172,23 @@ public class ChainMonitoringService : IChainMonitoringService
     {
         try
         {
+            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.LogDebug("Real blockchain metrics source not configured for chain {ChainId}, returning empty metrics", chainId);
+                return new ChainMetrics
+                {
+                    ChainId = chainId,
+                    BlockHeight = 0,
+                    TransactionCount = 0,
+                    AverageGasPrice = 0,
+                    NetworkHashRate = "0 TH/s",
+                    ActiveValidators = 0,
+                    LastUpdated = DateTime.UtcNow
+                };
+            }
+
+            _logger.LogWarning("⚠️ SIMULATION MODE - Generating simulated metrics for chain {ChainId}", chainId);
             await Task.Delay(800);
             
             var metrics = new ChainMetrics
@@ -169,7 +202,7 @@ public class ChainMonitoringService : IChainMonitoringService
                 LastUpdated = DateTime.UtcNow
             };
 
-            _logger.LogInformation("Retrieved metrics for chain {ChainId}", chainId);
+            _logger.LogInformation("⚠️ SIMULATED - Retrieved simulated metrics for chain {ChainId}", chainId);
             return metrics;
         }
         catch (Exception ex)

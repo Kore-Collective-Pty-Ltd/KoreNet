@@ -53,8 +53,17 @@ namespace KoreNet.API.Services
 
                 if (string.IsNullOrWhiteSpace(apiKey))
                 {
-                    _logger.LogWarning("SWIFT gpi API key not configured, using mock data");
-                    return await GetMockTrackingInfoAsync(uetr);
+                    var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                    if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+                    {
+                        _logger.LogError("SWIFT gpi API key not configured and KORENET_DEMO_ACK not set");
+                        throw new InvalidOperationException(
+                            "SWIFT gpi API key is required for production tracking. " +
+                            "Configure SwiftGpi:ApiKey in appsettings.json or set KORENET_DEMO_ACK=yes for simulation mode.");
+                    }
+                    
+                    _logger.LogWarning("⚠️ SIMULATION MODE - SWIFT gpi API key not configured, returning simulated tracking data");
+                    return await GetSimulatedTrackingInfoAsync(uetr);
                 }
 
                 var requestUrl = $"{gpiApiUrl}/payments/{uetr}";
@@ -91,7 +100,15 @@ namespace KoreNet.API.Services
                     _logger.LogWarning("Failed to retrieve gpi tracking info for UETR: {UETR}, Status: {StatusCode}", 
                         uetr, response.StatusCode);
                     
-                    return await GetMockTrackingInfoAsync(uetr);
+                    var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                    if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+                    {
+                        _logger.LogError("SWIFT gpi API returned error and KORENET_DEMO_ACK not set");
+                        return null;
+                    }
+                    
+                    _logger.LogWarning("⚠️ SIMULATION MODE - SWIFT gpi API failed, returning simulated tracking data");
+                    return await GetSimulatedTrackingInfoAsync(uetr);
                 }
 
                 return null;
@@ -100,7 +117,14 @@ namespace KoreNet.API.Services
             {
                 _logger.LogError(ex, "Error tracking payment with UETR: {UETR}", uetr);
                 
-                return await GetMockTrackingInfoAsync(uetr);
+                var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw;
+                }
+                
+                _logger.LogWarning("⚠️ SIMULATION MODE - Exception occurred, returning simulated tracking data");
+                return await GetSimulatedTrackingInfoAsync(uetr);
             }
         }
 
@@ -227,11 +251,11 @@ namespace KoreNet.API.Services
             return finalStatuses.Contains(status.ToUpperInvariant());
         }
 
-        private async Task<GpiTrackingInfo> GetMockTrackingInfoAsync(string uetr)
+        private async Task<GpiTrackingInfo> GetSimulatedTrackingInfoAsync(string uetr)
         {
             await Task.CompletedTask;
 
-            var mockInfo = new GpiTrackingInfo
+            var simulatedInfo = new GpiTrackingInfo
             {
                 UETR = uetr,
                 Status = "ACSP", // Accepted Settlement In Process
@@ -243,20 +267,20 @@ namespace KoreNet.API.Services
                         Status = "ACSP",
                         Timestamp = DateTime.UtcNow.AddMinutes(-5),
                         BIC = "KORENETVXXX",
-                        Message = "Payment initiated by KoreNet"
+                        Message = "⚠️ SIMULATION MODE - Payment initiated by KoreNet"
                     },
                     new GpiStatusUpdate
                     {
                         Status = "PDNG",
                         Timestamp = DateTime.UtcNow.AddMinutes(-10),
                         BIC = "KORENETVXXX",
-                        Message = "Payment validation in progress"
+                        Message = "⚠️ SIMULATION MODE - Payment validation in progress"
                     }
                 }
             };
 
-            TrackingCache[uetr] = mockInfo;
-            return mockInfo;
+            TrackingCache[uetr] = simulatedInfo;
+            return simulatedInfo;
         }
     }
 
