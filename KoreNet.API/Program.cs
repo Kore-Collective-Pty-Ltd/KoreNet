@@ -433,6 +433,14 @@ builder.Services.AddScoped<KoreNet.API.Services.IUniversalCardNetworkService, Ko
 builder.Services.AddHttpClient<KoreNet.API.Services.UniversalCardNetworkService>();
 builder.Services.AddScoped<KoreNet.API.Services.IUniversalWiseService, KoreNet.API.Services.UniversalWiseService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.UniversalWiseService>();
+builder.Services.AddScoped<KoreNet.API.Services.IUniversalSouthAfricanBankService, KoreNet.API.Services.UniversalSouthAfricanBankService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.UniversalSouthAfricanBankService>();
+builder.Services.AddScoped<KoreNet.API.Services.IUniversalBlockchainExchangeService, KoreNet.API.Services.UniversalBlockchainExchangeService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.UniversalBlockchainExchangeService>();
+builder.Services.AddScoped<KoreNet.API.Services.IUniversalPaymentProcessorService, KoreNet.API.Services.UniversalPaymentProcessorService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.UniversalPaymentProcessorService>();
+builder.Services.AddScoped<KoreNet.API.Services.IUniversalExternalIntegrationService, KoreNet.API.Services.UniversalExternalIntegrationService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.UniversalExternalIntegrationService>();
 builder.Services.AddSingleton<Common.Fabric.Security.ILickSigner, Common.Fabric.Security.LickSigner>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IValeLiquidityBridgeService, KoreNet.API.Services.ValeLiquidityBridgeService>();
