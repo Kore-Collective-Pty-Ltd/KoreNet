@@ -24,8 +24,8 @@ spec:
           name: grpc
         - containerPort: 8080
           name: signalr
-        {{- range $key, $value := .Values.env }}
         env:
+        {{- range $key, $value := .Values.env }}
         - name: {{ $key }}
           value: {{ $value | quote }}
         {{- end }}
