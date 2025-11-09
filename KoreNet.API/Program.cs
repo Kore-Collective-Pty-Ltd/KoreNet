@@ -427,6 +427,14 @@ builder.Services.AddScoped<Common.Fabric.Payments.IPaymentGateway, Common.Fabric
 builder.Services.AddScoped<Common.Fabric.Payments.Adapters.Wise.IWisePaymentsPort, KoreNet.API.Services.Payments.WisePaymentsAdapter>();
 builder.Services.AddScoped<Common.Fabric.Payments.IPaymentService, Common.Fabric.Payments.PaymentService>();
 
+builder.Services.AddScoped<KoreNet.API.Services.IUniversalCryptoExchangeService, KoreNet.API.Services.UniversalCryptoExchangeService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.UniversalCryptoExchangeService>();
+builder.Services.AddScoped<KoreNet.API.Services.IUniversalCardNetworkService, KoreNet.API.Services.UniversalCardNetworkService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.UniversalCardNetworkService>();
+builder.Services.AddScoped<KoreNet.API.Services.IUniversalWiseService, KoreNet.API.Services.UniversalWiseService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.UniversalWiseService>();
+builder.Services.AddSingleton<Common.Fabric.Security.ILickSigner, Common.Fabric.Security.LickSigner>();
+
 builder.Services.AddScoped<KoreNet.API.Services.IValeLiquidityBridgeService, KoreNet.API.Services.ValeLiquidityBridgeService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseBridgeService, KoreNet.API.Services.WiseBridgeService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.ValeLiquidityBridgeService>();
