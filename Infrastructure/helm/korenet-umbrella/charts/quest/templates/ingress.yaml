@@ -2,7 +2,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: {{ include "chart.fullname" . }}
+  name: {{ include "quest.fullname" . }}
   namespace: {{ .Values.global.namespace | default "default" }}
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
@@ -24,7 +24,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: {{ include "chart.fullname" . }}
+                name: {{ include "quest.fullname" . }}
                 port:
                   number: {{ .Values.service.port | default 80 }}
 {{- end }}
