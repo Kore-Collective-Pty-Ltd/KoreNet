@@ -496,30 +496,6 @@ namespace KoreNet.API.Models
         public decimal Liquidity { get; set; }
     }
 
-    public class BondCallRequest
-    {
-        public string BondKoreID { get; set; } = string.Empty;
-        public string CallerKoreID { get; set; } = string.Empty;
-        public string BeneficiaryName { get; set; } = string.Empty;
-        public string BankName { get; set; } = string.Empty;
-        public string AccountNumber { get; set; } = string.Empty;
-        public string BranchCode { get; set; } = string.Empty;
-        public string SwiftCode { get; set; } = string.Empty;
-        public string VaultAccountNumber { get; set; } = string.Empty;
-        public decimal CallAmount { get; set; }
-        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
-    }
-
-    public class BondCallResult
-    {
-        public bool Success { get; set; }
-        public string CallKoreID { get; set; } = string.Empty;
-        public string TransferID { get; set; } = string.Empty;
-        public string MT103Reference { get; set; } = string.Empty;
-        public DateTime ProcessedAt { get; set; }
-        public string Message { get; set; } = string.Empty;
-        public string Error { get; set; } = string.Empty;
-    }
 
     public class CallableBondRequest
     {
