@@ -199,14 +199,11 @@ namespace Fabric.Data.Data
                 .HasKey(c => c.Id);
 
             model.Entity<CardRecord>()
-                .HasIndex(c => c.CardNumber)
+                .HasIndex(c => c.CardNumberHash)
                 .IsUnique();
 
             model.Entity<CardRecord>()
-                .HasIndex(c => c.Issuer);
-
-            model.Entity<CardRecord>()
-                .HasIndex(c => c.CardStatus);
+                .HasIndex(c => c.VaultId);
 
             model.Entity<CardVaultPairing>()
                 .HasKey(p => p.Id);
