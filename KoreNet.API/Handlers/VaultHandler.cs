@@ -668,7 +668,7 @@ namespace KoreNet.API.Handlers
                     UETR = Guid.NewGuid().ToString(),
                     RemittanceInformation = $"FNB Bank Transfer - {beneficiaryName}",
                     
-                    Debtor = new KoreNet.API.Models.ISO20022.PartyInfo
+                    Debtor = new KoreNet.API.Models.ISO20022.PartyDetails
                     {
                         Name = "KoreNet INF-01-SOV Vault Custody",
                         IBAN = "",
@@ -677,7 +677,7 @@ namespace KoreNet.API.Handlers
                         Country = "ZA"
                     },
                     
-                    Creditor = new KoreNet.API.Models.ISO20022.PartyInfo
+                    Creditor = new KoreNet.API.Models.ISO20022.PartyDetails
                     {
                         Name = beneficiaryName,
                         IBAN = "",
