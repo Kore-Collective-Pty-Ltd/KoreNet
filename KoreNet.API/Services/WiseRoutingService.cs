@@ -1,11 +1,11 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
 
-namespace KoreNet.API.Services
+namespace KoreNet.API.Services.Routing
 {
     public interface IWiseRoutingService
     {
-        Task<WiseRoutingResult> ProcessTransferAsync(WiseRoutingTransferRequest request);
+        Task<WiseRoutingResult> ProcessTransferAsync(WiseTransferRequest request);
     }
 
     public class WiseRoutingService : IWiseRoutingService
@@ -27,7 +27,7 @@ namespace KoreNet.API.Services
             _logger = logger;
         }
 
-        public async Task<WiseRoutingResult> ProcessTransferAsync(WiseRoutingTransferRequest request)
+        public async Task<WiseRoutingResult> ProcessTransferAsync(WiseTransferRequest request)
         {
             try
             {
@@ -95,7 +95,7 @@ namespace KoreNet.API.Services
         }
     }
 
-    public class WiseRoutingTransferRequest
+    public class WiseTransferRequest
     {
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
