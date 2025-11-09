@@ -1,0 +1,121 @@
+{
+  "step1": {
+    "step": "vault_to_common_account",
+    "success": false,
+    "common_account_id": "FNB-COMMON-63143136273",
+    "amount": 20000.0,
+    "currency": "ZAR",
+    "kore_id": "KORE-TXN-EBB3896A-6608",
+    "uetr": "0B08C65D-E3C4-449A-BA5F-049A9D0327F0",
+    "timestamp": "2025-11-01T22:10:17.631441+00:00",
+    "data": {
+      "status_code": 401,
+      "response": "LICK authentication failed",
+      "logged_execution": true
+    },
+    "logged": true
+  },
+  "step2": {
+    "step": "merge_funds",
+    "success": false,
+    "common_account_id": "FNB-COMMON-63143136273",
+    "merged_amount": 20000.0,
+    "currency": "ZAR",
+    "kore_id": "KORE-TXN-EBB3896A-6608",
+    "uetr": "0B08C65D-E3C4-449A-BA5F-049A9D0327F0",
+    "timestamp": "2025-11-01T22:10:17.824164+00:00",
+    "data": {
+      "status_code": 401,
+      "response": "LICK authentication failed",
+      "logged_execution": true
+    },
+    "logged": true
+  },
+  "step3": {
+    "step": "common_to_fnb",
+    "success": false,
+    "beneficiary_account": "63143136273",
+    "beneficiary_name": "BW Maiden",
+    "amount": 20000.0,
+    "currency": "ZAR",
+    "kore_id": "KORE-TXN-EBB3896A-6608",
+    "uetr": "0B08C65D-E3C4-449A-BA5F-049A9D0327F0",
+    "timestamp": "2025-11-01T22:10:18.439406+00:00",
+    "data": {
+      "status_code": 401,
+      "response": "LICK authentication failed",
+      "logged_execution": true
+    },
+    "logged": true
+  },
+  "step4": {
+    "step": "release_workflow",
+    "release": {
+      "success": false,
+      "data": {
+        "status_code": 401,
+        "response": "LICK authentication failed",
+        "logged_execution": true
+      },
+      "logged": true
+    },
+    "dissolve": {
+      "success": false,
+      "data": {
+        "status_code": 401,
+        "response": "LICK authentication failed",
+        "logged_execution": true
+      },
+      "logged": true
+    },
+    "sync": {
+      "success": false,
+      "data": {
+        "status_code": 401,
+        "response": "LICK authentication failed",
+        "logged_execution": true
+      },
+      "logged": true
+    },
+    "broadcast": {
+      "success": false,
+      "data": {
+        "status_code": 401,
+        "response": "LICK authentication failed",
+        "logged_execution": true
+      },
+      "logged": true
+    },
+    "reinstate": {
+      "success": false,
+      "data": {
+        "status_code": 401,
+        "response": "LICK authentication failed",
+        "logged_execution": true
+      },
+      "logged": true
+    },
+    "overall_logged": true,
+    "timestamp": "2025-11-01T22:10:19.434164+00:00"
+  },
+  "step5": {
+    "step": "documentation",
+    "pdf_file": "/home/ubuntu/repos/KoreNet/fnb_20k_zar_comprehensive_pack_20251101_221019.pdf",
+    "timestamp": "2025-11-01T22:10:19.449616+00:00"
+  },
+  "step6": {
+    "step": "verification",
+    "success": false,
+    "account": "63143136273",
+    "beneficiary": "BW Maiden",
+    "verified_amount": 20000.0,
+    "currency": "ZAR",
+    "timestamp": "2025-11-01T22:10:19.641650+00:00",
+    "data": {
+      "status_code": 401,
+      "response": "LICK authentication failed",
+      "logged_execution": true
+    },
+    "logged": true
+  }
+}

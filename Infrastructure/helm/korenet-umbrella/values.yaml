@@ -134,9 +134,9 @@ korevaultdao:
 sentinelcli:
   enabled: true
 morrison:
-  enabled: true
+  enabled: false
 lick:
-  enabled: true
+  enabled: false
 stablecoin:
   enabled: true
 tokenization:
