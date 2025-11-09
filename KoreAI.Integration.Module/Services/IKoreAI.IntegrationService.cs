@@ -1,6 +1,6 @@
 namespace KoreAI.Integration.Module.Services;
 
-public interface IKoreAI.IntegrationService
+public interface IKoreAIIntegrationService
 {
     Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default);
     Task<HealthCheckResult> GetHealthAsync();

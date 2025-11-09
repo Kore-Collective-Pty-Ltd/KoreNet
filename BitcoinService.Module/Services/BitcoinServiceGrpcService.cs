@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace BitcoinService.Module.Services;
 
-public class BitcoinServiceGrpcService : BitcoinServiceService.BitcoinServiceServiceBase
+public class BitcoinServiceGrpcService : global::BitcoinServiceService.BitcoinServiceServiceBase
 {
     private readonly IBitcoinServiceService _service;
 
