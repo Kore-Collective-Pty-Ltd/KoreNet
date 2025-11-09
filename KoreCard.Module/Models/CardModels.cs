@@ -607,4 +607,87 @@ namespace KoreCard.Module.Models
         public string? Error { get; set; }
         public List<string> ActionsPerformed { get; set; } = new List<string>();
     }
+
+    // Card Load Models
+    public class CreateCardLoadRequest
+    {
+        public string CardId { get; set; }
+        public string VaultId { get; set; }
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string IdempotencyKey { get; set; }
+    }
+
+    public class CardLoadResult
+    {
+        public bool Success { get; set; }
+        public string Error { get; set; }
+        public string LoadId { get; set; }
+        public string CardId { get; set; }
+        public string VaultId { get; set; }
+        public decimal Amount { get; set; }
+        public string Currency { get; set; }
+        public string Status { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? SettledAt { get; set; }
+        public decimal? NewBalance { get; set; }
+    }
+
+    // Issuer Registration Models
+    public class RegisterCardWithIssuerRequest
+    {
+        public string CardId { get; set; }
+        public string IssuerName { get; set; }
+        public string VaultId { get; set; }
+    }
+
+    public class IssuerRegistrationResult
+    {
+        public bool Success { get; set; }
+        public string Error { get; set; }
+        public string CardId { get; set; }
+        public string RegistrationId { get; set; }
+        public string IssuerName { get; set; }
+        public string VaultId { get; set; }
+        public string LickSignature { get; set; }
+        public DateTime RegisteredAt { get; set; }
+        public string Status { get; set; }
+    }
+
+    // ULL Broadcast Models
+    public class UllBroadcastRequest
+    {
+        public string CardId { get; set; }
+        public decimal LoadAmount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+    }
+
+    public class UllBroadcastResult
+    {
+        public bool Success { get; set; }
+        public string Error { get; set; }
+        public string CardId { get; set; }
+        public string VaultId { get; set; }
+        public string BroadcastId { get; set; }
+        public DateTime BroadcastAt { get; set; }
+        public string[] Networks { get; set; }
+    }
+
+    // Ledger Sync Models
+    public class LedgerSyncRequest
+    {
+        public string CardId { get; set; }
+    }
+
+    public class LedgerSyncResult
+    {
+        public bool Success { get; set; }
+        public string Error { get; set; }
+        public string CardId { get; set; }
+        public string VaultId { get; set; }
+        public List<string> SyncOperations { get; set; }
+        public DateTime SyncedAt { get; set; }
+        public bool LedgerSyncEnabled { get; set; }
+        public bool BalanceSyncEnabled { get; set; }
+    }
 }
