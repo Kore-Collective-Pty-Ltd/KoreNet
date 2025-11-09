@@ -533,4 +533,76 @@ namespace KoreCard.Module.Models
 
         public Dictionary<string, object> Metadata { get; set; } = new();
     }
+
+    public class GlobalResyncRequest
+    {
+        public bool DryRun { get; set; } = true;
+        public string? VaultId { get; set; }
+        public DateTime? UpdatedSince { get; set; }
+        public int? Limit { get; set; } = 1000;
+    }
+
+    public class GlobalResyncResult
+    {
+        public bool Success { get; set; }
+        public string? Error { get; set; }
+        public DateTime StartTime { get; set; }
+        public DateTime EndTime { get; set; }
+        public TimeSpan TotalDuration { get; set; }
+        public bool DryRun { get; set; }
+        public string? VaultIdFilter { get; set; }
+        public List<CardResyncDetail> CardsProcessed { get; set; } = new List<CardResyncDetail>();
+        public int PairingsCreated { get; set; }
+        public int PairingsNormalized { get; set; }
+        public int PairingsReactivated { get; set; }
+        public int SyncFlagsFixed { get; set; }
+        public int ErrorCount { get; set; }
+    }
+
+    public class CardResyncDetail
+    {
+        public string CardId { get; set; } = string.Empty;
+        public string CardLast4 { get; set; } = string.Empty;
+        public string? VaultId { get; set; }
+        public bool Success { get; set; }
+        public string? Error { get; set; }
+        public List<string> ActionsPerformed { get; set; } = new List<string>();
+    }
+
+    public class ForceReleaseLoadsRequest
+    {
+        public bool DryRun { get; set; } = true;
+        public string? VaultId { get; set; }
+        public DateTime? Since { get; set; }
+        public int? Limit { get; set; } = 1000;
+    }
+
+    public class ForceReleaseLoadsResult
+    {
+        public bool Success { get; set; }
+        public string? Error { get; set; }
+        public DateTime StartTime { get; set; }
+        public DateTime EndTime { get; set; }
+        public TimeSpan TotalDuration { get; set; }
+        public bool DryRun { get; set; }
+        public string? VaultIdFilter { get; set; }
+        public List<LoadReleaseDetail> LoadsProcessed { get; set; } = new List<LoadReleaseDetail>();
+        public int LoadsReleased { get; set; }
+        public int BalancesAdjusted { get; set; }
+        public int ErrorCount { get; set; }
+    }
+
+    public class LoadReleaseDetail
+    {
+        public string TransactionId { get; set; } = string.Empty;
+        public string CardId { get; set; } = string.Empty;
+        public string? VaultId { get; set; }
+        public double Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string? OriginalStatus { get; set; }
+        public string? OriginalSettlementStatus { get; set; }
+        public bool Success { get; set; }
+        public string? Error { get; set; }
+        public List<string> ActionsPerformed { get; set; } = new List<string>();
+    }
 }

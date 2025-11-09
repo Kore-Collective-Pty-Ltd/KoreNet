@@ -13,7 +13,7 @@ WORKDIR "/src/KoreVaultDAO.Module"
 RUN dotnet build "KoreVaultDAO.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "KoreVaultDAO.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "KoreVaultDAO.Module.csproj" -c Release -o /app/publish /p:PublishSingleFile=false /p:SelfContained=false
 
 FROM base AS final
 WORKDIR /app

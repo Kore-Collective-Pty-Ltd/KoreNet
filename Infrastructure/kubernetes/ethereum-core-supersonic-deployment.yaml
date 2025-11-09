@@ -74,9 +74,14 @@ spec:
               - key: agentpool
                 operator: In
                 values:
+                - newpool
                 - addpool2
                 - newpoolv2
                 - bitcoincore
+                - bytescache
+                - mainpool
+                - scalepool1
+                - scalepool2
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
           - weight: 100

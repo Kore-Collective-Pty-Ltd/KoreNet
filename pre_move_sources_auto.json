@@ -1,9 +1,0 @@
-{
-  "USD_49M": null,
-  "ZAR_90M": null,
-  "evidence": {
-    "usd_lookup_file": "/tmp/usd_swift_lookup.json",
-    "zar_lookup_file": "/tmp/zar_swift_lookup.json"
-  },
-  "ts": 1757977385
-}

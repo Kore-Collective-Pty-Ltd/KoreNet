@@ -22,19 +22,28 @@ namespace KoreChain.Validators.Services
             _blockchainName = blockchainName;
         }
 
-        protected async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateMockTransaction(string toAddress, double amount, string currency)
+        protected async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateSimulatedTransaction(string toAddress, double amount, string currency)
         {
+            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException(
+                    $"Real {_blockchainName} blockchain integration required for production transactions. " +
+                    "Configure blockchain node credentials or set KORENET_DEMO_ACK=yes for simulation mode.");
+            }
+
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var transactionData = $"{toAddress}_{amount}_{currency}_{timestamp}";
+            var transactionData = $"SIMULATED-{toAddress}_{amount}_{currency}_{timestamp}";
             var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
-            var transactionHash = Convert.ToHexString(hash).ToLower();
+            var transactionHash = $"SIM-0x{Convert.ToHexString(hash).ToLower()}";
 
             await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new { 
-                action = "CreateMockTransaction", 
+                action = "CreateSimulatedTransaction", 
                 toAddress, 
                 amount, 
                 currency, 
-                transactionHash 
+                transactionHash,
+                simulationMode = true
             });
 
             return new KoreChain.Validators.Types.ValidatorTransactionResult
@@ -43,7 +52,7 @@ namespace KoreChain.Validators.Services
                 TransactionHash = transactionHash,
                 Amount = (decimal)amount,
                 Currency = currency,
-                NetworkName = _blockchainName
+                NetworkName = $"{_blockchainName}-SIMULATED"
             };
         }
 

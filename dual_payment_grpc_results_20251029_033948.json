@@ -1,0 +1,16 @@
+{
+  "timestamp": "2025-10-29T03:39:48.149883Z",
+  "endpoint": "fabric.korenet.com:443",
+  "results": [
+    {
+      "success": false,
+      "payment": "$2B USD to Hire One Vet",
+      "error": "StatusCode.UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:13.248.169.48:443: Ssl handshake failed (TSI_PROTOCOL_FAILURE): SSL_ERROR_SSL: error:10000458:SSL routines:OPENSSL_internal:TLSV1_ALERT_UNRECOGNIZED_NAME: Invalid certificate verification context"
+    },
+    {
+      "success": false,
+      "payment": "50K ZAR to BW Maiden",
+      "error": "StatusCode.UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:13.248.169.48:443: Ssl handshake failed (TSI_PROTOCOL_FAILURE): SSL_ERROR_SSL: error:10000458:SSL routines:OPENSSL_internal:TLSV1_ALERT_UNRECOGNIZED_NAME: Invalid certificate verification context"
+    }
+  ]
+}
