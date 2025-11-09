@@ -243,34 +243,17 @@ public class HSMVaultService : IHSMVaultService
     {
         try
         {
-            var mockEntries = new List<ActivityLogEntry>
-            {
-                new ActivityLogEntry
-                {
-                    Description = "LICK key generated",
-                    Timestamp = DateTime.UtcNow.AddHours(-2),
-                    Type = "KeyGeneration",
-                    UserId = "system",
-                    ResourceId = "lick-key-001",
-                    Action = "Generate",
-                    Success = true
-                },
-                new ActivityLogEntry
-                {
-                    Description = "Payment approved via multi-signature",
-                    Timestamp = DateTime.UtcNow.AddHours(-1),
-                    Type = "PaymentApproval",
-                    UserId = "user-001",
-                    ResourceId = "payment-001",
-                    Action = "Approve",
-                    Success = true
-                }
-            };
+            var entries = await _auditLogService.GetActivityLogAsync(100);
+            
+            var filteredEntries = entries
+                .Where(e => e.Timestamp >= fromDate && e.Timestamp <= toDate)
+                .OrderByDescending(e => e.Timestamp)
+                .ToList();
 
             _logger.LogInformation("Retrieved {EntryCount} audit trail entries from {FromDate} to {ToDate}",
-                mockEntries.Count, fromDate, toDate);
+                filteredEntries.Count, fromDate, toDate);
 
-            return mockEntries.Where(e => e.Timestamp >= fromDate && e.Timestamp <= toDate).ToList();
+            return filteredEntries;
         }
         catch (Exception ex)
         {
