@@ -89,7 +89,7 @@ namespace KoreNet.API.Services
 
                 var jsonPayload = JsonSerializer.Serialize(paymentPayload);
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-                var signature = _lickSigner.GenerateSignature(jsonPayload, timestamp);
+                var signature = _lickSigner.Sign(jsonPayload, timestamp);
                 var traceId = Guid.NewGuid().ToString();
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v1/payments");
@@ -218,7 +218,7 @@ namespace KoreNet.API.Services
 
                 var jsonPayload = JsonSerializer.Serialize(refundPayload);
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-                var signature = _lickSigner.GenerateSignature(jsonPayload, timestamp);
+                var signature = _lickSigner.Sign(jsonPayload, timestamp);
                 var traceId = Guid.NewGuid().ToString();
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v1/refunds");
@@ -305,7 +305,7 @@ namespace KoreNet.API.Services
 
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var payload = JsonSerializer.Serialize(new { health_check = true });
-                var signature = _lickSigner.GenerateSignature(payload, timestamp);
+                var signature = _lickSigner.Sign(payload, timestamp);
                 var traceId = Guid.NewGuid().ToString();
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Get, $"{baseUrl}/health");
