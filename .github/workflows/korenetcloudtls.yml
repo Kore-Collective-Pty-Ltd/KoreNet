@@ -22,7 +22,7 @@ on:
       k8sTlsSecretName:
         description: "K8s TLS secret name to create/update in each namespace"
         required: true
-        default: "korenetcloud-tls"
+        default: "wildcardcloudcert"
       ingressClassName:
         description: "Optional ingressClassName filter (e.g., nginx). Blank = all."
         required: false
