@@ -30,6 +30,10 @@ namespace Fabric.Data
             services.AddScoped<ValuesGrpcService>();
             services.AddScoped<SequenceGrpcService>();
             services.AddScoped<IKoreGuidRegistryService, KoreGuidRegistryService>();
+            services.AddHttpClient<IMinimalSamosSettlementClient, MinimalSamosSettlementClient>();
+            services.AddScoped<RealTreasuryTransferService>();
+            
+            services.AddCommonFabric(cfg);
 
             return services;
         }
