@@ -1,5 +1,6 @@
 using KorePay.Module.Services;
 using Common.Fabric;
+using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -1,12 +1,13 @@
 using Grpc.Core;
+using AzureEventGrid.Integration.Module;
 
 namespace AzureEventGrid.Integration.Module.Services;
 
-public class AzureEventGrid.IntegrationGrpcService : AzureEventGrid.IntegrationService.AzureEventGrid.IntegrationServiceBase
+public class AzureEventGridIntegrationGrpcService : global::AzureEventGrid.Integration.Module.AzureEventGridIntegrationService.AzureEventGridIntegrationServiceBase
 {
-    private readonly IAzureEventGrid.IntegrationService _service;
+    private readonly IAzureEventGridIntegrationService _service;
 
-    public AzureEventGrid.IntegrationGrpcService(IAzureEventGrid.IntegrationService service)
+    public AzureEventGridIntegrationGrpcService(IAzureEventGridIntegrationService service)
     {
         _service = service;
     }

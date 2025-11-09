@@ -351,19 +351,34 @@ namespace KoreCard.Module.Services
                     AuditTrail = $"External card paired from {request.Provider} for cardholder {request.CardholderName}"
                 };
 
+                var pairingKoreId = _koreIdService.GeneratePairingKoreId();
+                var pairingRecord = new CardVaultPairing
+                {
+                    Id = pairingKoreId,
+                    CardId = cardKoreId,
+                    VaultId = request.VaultId,
+                    IsPrimaryFunding = request.IsPrimaryFunding ?? false,
+                    PairingStatus = "ACTIVE",
+                    PairedAt = DateTime.UtcNow,
+                    AuditTrail = $"External card ****{last4} paired with vault {request.VaultId} from {request.Provider}"
+                };
+
                 _dbContext.CardRecords.Add(cardRecord);
+                _dbContext.CardVaultPairings.Add(pairingRecord);
                 await _dbContext.SaveChangesAsync();
 
                 await _auditTrail.LogAsync("ExternalCardPaired", new
                 {
                     cardKoreId,
+                    pairingKoreId,
                     provider = request.Provider,
                     vaultId = request.VaultId,
                     cardholderName = request.CardholderName,
                     cardholderEmail = request.CardholderEmail,
                     bankAccount = request.BankAccount,
                     branchCode = request.BranchCode,
-                    last4
+                    last4,
+                    isPrimaryFunding = request.IsPrimaryFunding ?? false
                 });
 
                 var expiryParts = request.ExpiryDate.Split('/');
