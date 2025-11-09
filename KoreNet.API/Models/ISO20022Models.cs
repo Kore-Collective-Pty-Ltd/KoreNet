@@ -3,6 +3,7 @@ using System.Xml.Serialization;
 
 namespace KoreNet.API.Models.ISO20022
 {
+    using PartyInfo = PartyIdentification;
     
     [XmlRoot("Document", Namespace = "urn:iso:std:iso:20022:tech:xsd:pain.001.001.09")]
     public class Pain001Document
