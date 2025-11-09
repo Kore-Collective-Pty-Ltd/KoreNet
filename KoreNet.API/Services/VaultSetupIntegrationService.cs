@@ -44,6 +44,7 @@ namespace KoreNet.API.Services
             _logger = logger;
             _deploymentConfigService = deploymentConfigService;
             _vaultBroadcastService = vaultBroadcastService;
+            _koreIdService = koreIdService;
             _koreNowApiService = koreNowApiService;
             _koreIdComplianceService = koreIdComplianceService;
             _koreVaultSecurityService = koreVaultSecurityService;
