@@ -58,19 +58,18 @@ namespace KoreCard.Module.Services
                 if (!cardRecord.IsActive)
                     throw new Exception($"Card {request.CardId} is not active");
 
-                var loadTransaction = new CardTransaction
+                var loadTransaction = new Fabric.Data.Data.Models.CardTransaction
                 {
                     Id = loadId,
                     CardId = request.CardId,
                     VaultId = request.VaultId,
                     TransactionType = "LOAD",
-                    Amount = request.Amount,
+                    Amount = (double)request.Amount,
                     Currency = request.Currency,
                     TransactionStatus = "PENDING",
                     SettlementStatus = "PENDING",
                     CreatedAt = DateTime.UtcNow,
-                    AuditTrail = $"Card load created: {request.Amount} {request.Currency} from vault {request.VaultId}",
-                    IdempotencyKey = request.IdempotencyKey ?? Guid.NewGuid().ToString()
+                    AuditTrail = $"Card load created: {request.Amount} {request.Currency} from vault {request.VaultId}"
                 };
 
                 _dbContext.CardTransactions.Add(loadTransaction);
@@ -127,7 +126,7 @@ namespace KoreCard.Module.Services
                         LoadId = loadId,
                         CardId = loadTransaction.CardId,
                         VaultId = loadTransaction.VaultId,
-                        Amount = loadTransaction.Amount,
+                        Amount = (decimal)loadTransaction.Amount,
                         Currency = loadTransaction.Currency,
                         Status = "ALREADY_SETTLED",
                         CreatedAt = loadTransaction.CreatedAt,
@@ -144,8 +143,8 @@ namespace KoreCard.Module.Services
                 loadTransaction.SettledAt = DateTime.UtcNow;
                 loadTransaction.AuditTrail += $"\nLoad executed and settled at {DateTime.UtcNow}";
 
-                cardRecord.Balance += loadTransaction.Amount;
-                cardRecord.AvailableBalance += loadTransaction.Amount;
+                cardRecord.Balance += (decimal)loadTransaction.Amount;
+                cardRecord.AvailableBalance += (decimal)loadTransaction.Amount;
                 cardRecord.LastModified = DateTime.UtcNow;
                 cardRecord.AuditTrail += $"\nLoad settled: +{loadTransaction.Amount} {loadTransaction.Currency}";
 
@@ -203,7 +202,7 @@ namespace KoreCard.Module.Services
                 LoadId = t.Id,
                 CardId = t.CardId,
                 VaultId = t.VaultId,
-                Amount = t.Amount,
+                Amount = (decimal)t.Amount,
                 Currency = t.Currency,
                 Status = $"{t.TransactionStatus}/{t.SettlementStatus}",
                 CreatedAt = t.CreatedAt,

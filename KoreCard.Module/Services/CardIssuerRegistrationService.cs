@@ -70,7 +70,7 @@ namespace KoreCard.Module.Services
                     registrationType = "UNIVERSAL_LICK_REGISTRATION"
                 };
 
-                var signature = await _lickSigner.SignAsync(System.Text.Json.JsonSerializer.Serialize(registrationPayload));
+                var signature = _lickSigner.Sign(System.Text.Json.JsonSerializer.Serialize(registrationPayload), DateTimeOffset.UtcNow.ToUnixTimeSeconds());
 
                 cardRecord.IssuerRegistrationId = registrationId;
                 cardRecord.IssuerRegistrationStatus = "REGISTERED";
@@ -136,7 +136,7 @@ namespace KoreCard.Module.Services
                     ["registrationId"] = cardRecord.IssuerRegistrationId
                 };
 
-                await _ullBroadcast.BroadcastComplianceStatusAsync(broadcastData);
+                await _ullBroadcast.BroadcastComplianceStatusAsync(request.CardId);
 
                 await _auditTrail.LogAsync("UllMasterVaultBroadcast", new
                 {
