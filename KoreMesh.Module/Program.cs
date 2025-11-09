@@ -1,7 +1,5 @@
-using Grpc.Health.V1;
 using KoreMesh.Module.Services;
 using Common.Fabric;
-using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
