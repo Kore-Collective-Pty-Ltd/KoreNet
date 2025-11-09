@@ -503,4 +503,55 @@ namespace KoreNet.API.Services
             }
         }
     }
+
+    public class WiseTransferResult
+    {
+        public bool Success { get; set; }
+        public string OperationId { get; set; } = string.Empty;
+        public string TransferId { get; set; } = string.Empty;
+        public string QuoteId { get; set; } = string.Empty;
+        public string RecipientId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public DateTimeOffset Timestamp { get; set; }
+    }
+
+    public class WiseBalanceResult
+    {
+        public bool Success { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public decimal Balance { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public DateTimeOffset Timestamp { get; set; }
+    }
+
+    public class WiseQuoteRequest
+    {
+        public string SourceCurrency { get; set; } = string.Empty;
+        public string TargetCurrency { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+    }
+
+    public class WiseQuoteResult
+    {
+        public bool Success { get; set; }
+        public string QuoteId { get; set; } = string.Empty;
+        public decimal Rate { get; set; }
+        public decimal Fee { get; set; }
+        public decimal SourceAmount { get; set; }
+        public decimal TargetAmount { get; set; }
+        public string SourceCurrency { get; set; } = string.Empty;
+        public string TargetCurrency { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public DateTimeOffset Timestamp { get; set; }
+    }
+
+    public class WiseHealthResult
+    {
+        public bool IsHealthy { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public DateTimeOffset Timestamp { get; set; }
+    }
 }
