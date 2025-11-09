@@ -11,6 +11,7 @@
 # Exclude production MT199 PDFs
 # Exclude tgz files from all PRs
 # Execution logs and production artifacts
+# Generated escrow settlement documentation
 # Large binary files
 # Node.js dependencies
 # Production credentials - NEVER commit
@@ -37,6 +38,7 @@
 *.mergebak.*
 *.p12
 *.pdb
+*.pdf
 *.pem
 *.pfx
 *.pyc
@@ -78,6 +80,7 @@ develop-eggs/
 dist/
 downloads/
 eggs/
+escrow_settlement_*.json
 frontend/build/
 kip_out/
 kip_out_*/
@@ -86,6 +89,7 @@ kubectl
 lib/
 lib64/
 node_modules/
+nostro_settlement_*.json
 packages/
 parts/
 sdist/
