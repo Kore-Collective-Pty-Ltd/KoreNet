@@ -25,8 +25,8 @@ WISE_API_BASE = "https://api.transferwise.com"
 
 WISE_API_TOKEN = os.getenv("WISE_API", os.getenv("WISE_API_TOKEN", ""))
 WISE_PROFILE_ID = 70201339  # Numeric ID for Infinite Power Systems, LLC
-JWT_SECRET = os.getenv("JWT_SECRET", "/qeyIN5KxgP2Ik3u7KfKi2vTbN/RzCoS2IJlPy5SNBCStQI60hlV0XE8XaIe1swvV3QO4Dtjv6odC1IEYve2RQ==")
-BTC_RPC_USER = os.getenv("BITCOIN_RPC_USERNAME", "bryanadmin")
+JWT_SECRET = os.getenv("JWT_SECRET", "")
+BTC_RPC_USER = os.getenv("BITCOIN_RPC_USERNAME", "")
 BTC_RPC_PASSWORD = os.getenv("BITCOIN_RPC_PASSWORD", "")
 
 LICK_HMAC_KEY_B64 = os.getenv("KORE_LICK_HMAC_KEY", "")
