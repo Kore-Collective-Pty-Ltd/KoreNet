@@ -19,6 +19,7 @@ ingress:
     cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: 'GRPC'
   hosts:
   - host: kcsa.korenet.cloud
     paths:
@@ -58,6 +59,20 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: nvidia
+- name: KCSA_BANK_NAME
+  value: 'African Bank Limited'
+- name: KCSA_SWIFT_CODE
+  value: 'AFRCZAJJ'
+- name: KCSA_BRANCH_CODE
+  value: '430000'
+- name: KCSA_VAULT_ID
+  value: '550e8400-e29b-41d4-a716-446655440000'
+- name: KCSA_OWNER
+  value: 'KORE COLLECTIVE (PTY) LTD'
+- name: KCSA_REGISTRATION_NUMBER
+  value: '2020/118214/07'
+- name: KCSA_FEATURES_ENABLED
+  value: 'true'
 resources:
   limits:
     cpu: 1000m

@@ -5,26 +5,23 @@ import warnings
 
 import omniversal_integration_pb2 as omniversal__integration__pb2
 
-GRPC_GENERATED_VERSION = "1.76.0"
+GRPC_GENERATED_VERSION = '1.76.0'
 GRPC_VERSION = grpc.__version__
 _version_not_supported = False
 
 try:
     from grpc._utilities import first_version_is_lower
-
-    _version_not_supported = first_version_is_lower(
-        GRPC_VERSION, GRPC_GENERATED_VERSION
-    )
+    _version_not_supported = first_version_is_lower(GRPC_VERSION, GRPC_GENERATED_VERSION)
 except ImportError:
     _version_not_supported = True
 
 if _version_not_supported:
     raise RuntimeError(
-        f"The grpc package installed is at version {GRPC_VERSION},"
-        + " but the generated code in omniversal_integration_pb2_grpc.py depends on"
-        + f" grpcio>={GRPC_GENERATED_VERSION}."
-        + f" Please upgrade your grpc module to grpcio>={GRPC_GENERATED_VERSION}"
-        + f" or downgrade your generated code using grpcio-tools<={GRPC_VERSION}."
+        f'The grpc package installed is at version {GRPC_VERSION},'
+        + ' but the generated code in omniversal_integration_pb2_grpc.py depends on'
+        + f' grpcio>={GRPC_GENERATED_VERSION}.'
+        + f' Please upgrade your grpc module to grpcio>={GRPC_GENERATED_VERSION}'
+        + f' or downgrade your generated code using grpcio-tools<={GRPC_VERSION}.'
     )
 
 
@@ -43,35 +40,30 @@ class OmniversalOrchestratorStub(object):
             channel: A grpc.Channel.
         """
         self.ExecuteE2EPayment = channel.unary_unary(
-            "/fabric.omniversal.v1.OmniversalOrchestrator/ExecuteE2EPayment",
-            request_serializer=omniversal__integration__pb2.E2EPaymentRequest.SerializeToString,
-            response_deserializer=omniversal__integration__pb2.E2EPaymentResponse.FromString,
-            _registered_method=True,
-        )
+                '/fabric.omniversal.v1.OmniversalOrchestrator/ExecuteE2EPayment',
+                request_serializer=omniversal__integration__pb2.E2EPaymentRequest.SerializeToString,
+                response_deserializer=omniversal__integration__pb2.E2EPaymentResponse.FromString,
+                _registered_method=True)
         self.GetPaymentStatus = channel.unary_unary(
-            "/fabric.omniversal.v1.OmniversalOrchestrator/GetPaymentStatus",
-            request_serializer=omniversal__integration__pb2.PaymentStatusRequest.SerializeToString,
-            response_deserializer=omniversal__integration__pb2.PaymentStatusResponse.FromString,
-            _registered_method=True,
-        )
+                '/fabric.omniversal.v1.OmniversalOrchestrator/GetPaymentStatus',
+                request_serializer=omniversal__integration__pb2.PaymentStatusRequest.SerializeToString,
+                response_deserializer=omniversal__integration__pb2.PaymentStatusResponse.FromString,
+                _registered_method=True)
         self.ExecuteKIPResync = channel.unary_unary(
-            "/fabric.omniversal.v1.OmniversalOrchestrator/ExecuteKIPResync",
-            request_serializer=omniversal__integration__pb2.KIPResyncRequest.SerializeToString,
-            response_deserializer=omniversal__integration__pb2.KIPResyncResponse.FromString,
-            _registered_method=True,
-        )
+                '/fabric.omniversal.v1.OmniversalOrchestrator/ExecuteKIPResync',
+                request_serializer=omniversal__integration__pb2.KIPResyncRequest.SerializeToString,
+                response_deserializer=omniversal__integration__pb2.KIPResyncResponse.FromString,
+                _registered_method=True)
         self.GenerateComprehensiveReportPack = channel.unary_unary(
-            "/fabric.omniversal.v1.OmniversalOrchestrator/GenerateComprehensiveReportPack",
-            request_serializer=omniversal__integration__pb2.ReportPackRequest.SerializeToString,
-            response_deserializer=omniversal__integration__pb2.ReportPackResponse.FromString,
-            _registered_method=True,
-        )
+                '/fabric.omniversal.v1.OmniversalOrchestrator/GenerateComprehensiveReportPack',
+                request_serializer=omniversal__integration__pb2.ReportPackRequest.SerializeToString,
+                response_deserializer=omniversal__integration__pb2.ReportPackResponse.FromString,
+                _registered_method=True)
         self.ValidatePersonaAccess = channel.unary_unary(
-            "/fabric.omniversal.v1.OmniversalOrchestrator/ValidatePersonaAccess",
-            request_serializer=omniversal__integration__pb2.PersonaValidationRequest.SerializeToString,
-            response_deserializer=omniversal__integration__pb2.PersonaValidationResponse.FromString,
-            _registered_method=True,
-        )
+                '/fabric.omniversal.v1.OmniversalOrchestrator/ValidatePersonaAccess',
+                request_serializer=omniversal__integration__pb2.PersonaValidationRequest.SerializeToString,
+                response_deserializer=omniversal__integration__pb2.PersonaValidationResponse.FromString,
+                _registered_method=True)
 
 
 class OmniversalOrchestratorServicer(object):
@@ -85,72 +77,69 @@ class OmniversalOrchestratorServicer(object):
     def ExecuteE2EPayment(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
-        context.set_details("Method not implemented!")
-        raise NotImplementedError("Method not implemented!")
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
 
     def GetPaymentStatus(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
-        context.set_details("Method not implemented!")
-        raise NotImplementedError("Method not implemented!")
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
 
     def ExecuteKIPResync(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
-        context.set_details("Method not implemented!")
-        raise NotImplementedError("Method not implemented!")
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
 
     def GenerateComprehensiveReportPack(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
-        context.set_details("Method not implemented!")
-        raise NotImplementedError("Method not implemented!")
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
 
     def ValidatePersonaAccess(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
-        context.set_details("Method not implemented!")
-        raise NotImplementedError("Method not implemented!")
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
 
 
 def add_OmniversalOrchestratorServicer_to_server(servicer, server):
     rpc_method_handlers = {
-        "ExecuteE2EPayment": grpc.unary_unary_rpc_method_handler(
-            servicer.ExecuteE2EPayment,
-            request_deserializer=omniversal__integration__pb2.E2EPaymentRequest.FromString,
-            response_serializer=omniversal__integration__pb2.E2EPaymentResponse.SerializeToString,
-        ),
-        "GetPaymentStatus": grpc.unary_unary_rpc_method_handler(
-            servicer.GetPaymentStatus,
-            request_deserializer=omniversal__integration__pb2.PaymentStatusRequest.FromString,
-            response_serializer=omniversal__integration__pb2.PaymentStatusResponse.SerializeToString,
-        ),
-        "ExecuteKIPResync": grpc.unary_unary_rpc_method_handler(
-            servicer.ExecuteKIPResync,
-            request_deserializer=omniversal__integration__pb2.KIPResyncRequest.FromString,
-            response_serializer=omniversal__integration__pb2.KIPResyncResponse.SerializeToString,
-        ),
-        "GenerateComprehensiveReportPack": grpc.unary_unary_rpc_method_handler(
-            servicer.GenerateComprehensiveReportPack,
-            request_deserializer=omniversal__integration__pb2.ReportPackRequest.FromString,
-            response_serializer=omniversal__integration__pb2.ReportPackResponse.SerializeToString,
-        ),
-        "ValidatePersonaAccess": grpc.unary_unary_rpc_method_handler(
-            servicer.ValidatePersonaAccess,
-            request_deserializer=omniversal__integration__pb2.PersonaValidationRequest.FromString,
-            response_serializer=omniversal__integration__pb2.PersonaValidationResponse.SerializeToString,
-        ),
+            'ExecuteE2EPayment': grpc.unary_unary_rpc_method_handler(
+                    servicer.ExecuteE2EPayment,
+                    request_deserializer=omniversal__integration__pb2.E2EPaymentRequest.FromString,
+                    response_serializer=omniversal__integration__pb2.E2EPaymentResponse.SerializeToString,
+            ),
+            'GetPaymentStatus': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetPaymentStatus,
+                    request_deserializer=omniversal__integration__pb2.PaymentStatusRequest.FromString,
+                    response_serializer=omniversal__integration__pb2.PaymentStatusResponse.SerializeToString,
+            ),
+            'ExecuteKIPResync': grpc.unary_unary_rpc_method_handler(
+                    servicer.ExecuteKIPResync,
+                    request_deserializer=omniversal__integration__pb2.KIPResyncRequest.FromString,
+                    response_serializer=omniversal__integration__pb2.KIPResyncResponse.SerializeToString,
+            ),
+            'GenerateComprehensiveReportPack': grpc.unary_unary_rpc_method_handler(
+                    servicer.GenerateComprehensiveReportPack,
+                    request_deserializer=omniversal__integration__pb2.ReportPackRequest.FromString,
+                    response_serializer=omniversal__integration__pb2.ReportPackResponse.SerializeToString,
+            ),
+            'ValidatePersonaAccess': grpc.unary_unary_rpc_method_handler(
+                    servicer.ValidatePersonaAccess,
+                    request_deserializer=omniversal__integration__pb2.PersonaValidationRequest.FromString,
+                    response_serializer=omniversal__integration__pb2.PersonaValidationResponse.SerializeToString,
+            ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
-        "fabric.omniversal.v1.OmniversalOrchestrator", rpc_method_handlers
-    )
+            'fabric.omniversal.v1.OmniversalOrchestrator', rpc_method_handlers)
     server.add_generic_rpc_handlers((generic_handler,))
-    server.add_registered_method_handlers(
-        "fabric.omniversal.v1.OmniversalOrchestrator", rpc_method_handlers
-    )
+    server.add_registered_method_handlers('fabric.omniversal.v1.OmniversalOrchestrator', rpc_method_handlers)
 
 
-# This class is part of an EXPERIMENTAL API.
+ # This class is part of an EXPERIMENTAL API.
 class OmniversalOrchestrator(object):
     """============================================================================
     OMNIVERSAL INTEGRATION SERVICE
@@ -160,22 +149,20 @@ class OmniversalOrchestrator(object):
     """
 
     @staticmethod
-    def ExecuteE2EPayment(
-        request,
-        target,
-        options=(),
-        channel_credentials=None,
-        call_credentials=None,
-        insecure=False,
-        compression=None,
-        wait_for_ready=None,
-        timeout=None,
-        metadata=None,
-    ):
+    def ExecuteE2EPayment(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
         return grpc.experimental.unary_unary(
             request,
             target,
-            "/fabric.omniversal.v1.OmniversalOrchestrator/ExecuteE2EPayment",
+            '/fabric.omniversal.v1.OmniversalOrchestrator/ExecuteE2EPayment',
             omniversal__integration__pb2.E2EPaymentRequest.SerializeToString,
             omniversal__integration__pb2.E2EPaymentResponse.FromString,
             options,
@@ -186,26 +173,23 @@ class OmniversalOrchestrator(object):
             wait_for_ready,
             timeout,
             metadata,
-            _registered_method=True,
-        )
+            _registered_method=True)
 
     @staticmethod
-    def GetPaymentStatus(
-        request,
-        target,
-        options=(),
-        channel_credentials=None,
-        call_credentials=None,
-        insecure=False,
-        compression=None,
-        wait_for_ready=None,
-        timeout=None,
-        metadata=None,
-    ):
+    def GetPaymentStatus(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
         return grpc.experimental.unary_unary(
             request,
             target,
-            "/fabric.omniversal.v1.OmniversalOrchestrator/GetPaymentStatus",
+            '/fabric.omniversal.v1.OmniversalOrchestrator/GetPaymentStatus',
             omniversal__integration__pb2.PaymentStatusRequest.SerializeToString,
             omniversal__integration__pb2.PaymentStatusResponse.FromString,
             options,
@@ -216,26 +200,23 @@ class OmniversalOrchestrator(object):
             wait_for_ready,
             timeout,
             metadata,
-            _registered_method=True,
-        )
+            _registered_method=True)
 
     @staticmethod
-    def ExecuteKIPResync(
-        request,
-        target,
-        options=(),
-        channel_credentials=None,
-        call_credentials=None,
-        insecure=False,
-        compression=None,
-        wait_for_ready=None,
-        timeout=None,
-        metadata=None,
-    ):
+    def ExecuteKIPResync(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
         return grpc.experimental.unary_unary(
             request,
             target,
-            "/fabric.omniversal.v1.OmniversalOrchestrator/ExecuteKIPResync",
+            '/fabric.omniversal.v1.OmniversalOrchestrator/ExecuteKIPResync',
             omniversal__integration__pb2.KIPResyncRequest.SerializeToString,
             omniversal__integration__pb2.KIPResyncResponse.FromString,
             options,
@@ -246,26 +227,23 @@ class OmniversalOrchestrator(object):
             wait_for_ready,
             timeout,
             metadata,
-            _registered_method=True,
-        )
+            _registered_method=True)
 
     @staticmethod
-    def GenerateComprehensiveReportPack(
-        request,
-        target,
-        options=(),
-        channel_credentials=None,
-        call_credentials=None,
-        insecure=False,
-        compression=None,
-        wait_for_ready=None,
-        timeout=None,
-        metadata=None,
-    ):
+    def GenerateComprehensiveReportPack(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
         return grpc.experimental.unary_unary(
             request,
             target,
-            "/fabric.omniversal.v1.OmniversalOrchestrator/GenerateComprehensiveReportPack",
+            '/fabric.omniversal.v1.OmniversalOrchestrator/GenerateComprehensiveReportPack',
             omniversal__integration__pb2.ReportPackRequest.SerializeToString,
             omniversal__integration__pb2.ReportPackResponse.FromString,
             options,
@@ -276,26 +254,23 @@ class OmniversalOrchestrator(object):
             wait_for_ready,
             timeout,
             metadata,
-            _registered_method=True,
-        )
+            _registered_method=True)
 
     @staticmethod
-    def ValidatePersonaAccess(
-        request,
-        target,
-        options=(),
-        channel_credentials=None,
-        call_credentials=None,
-        insecure=False,
-        compression=None,
-        wait_for_ready=None,
-        timeout=None,
-        metadata=None,
-    ):
+    def ValidatePersonaAccess(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
         return grpc.experimental.unary_unary(
             request,
             target,
-            "/fabric.omniversal.v1.OmniversalOrchestrator/ValidatePersonaAccess",
+            '/fabric.omniversal.v1.OmniversalOrchestrator/ValidatePersonaAccess',
             omniversal__integration__pb2.PersonaValidationRequest.SerializeToString,
             omniversal__integration__pb2.PersonaValidationResponse.FromString,
             options,
@@ -306,5 +281,4 @@ class OmniversalOrchestrator(object):
             wait_for_ready,
             timeout,
             metadata,
-            _registered_method=True,
-        )
+            _registered_method=True)
