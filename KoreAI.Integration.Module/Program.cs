@@ -1,4 +1,5 @@
 using KoreAI.Integration.Module.Services;
+using OpenTelemetry.Trace;
 using Common.Fabric;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,7 +16,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Add module services
-builder.Services.AddScoped<IKoreAI.IntegrationService, KoreAI.IntegrationService>();
+builder.Services.AddScoped<IKoreAIIntegrationService, KoreAIIntegrationService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
@@ -36,7 +37,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<KoreAI.IntegrationGrpcService>();
+app.MapGrpcService<KoreAIIntegrationGrpcService>();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreAI.Integration", version = "7.7.7" }));
 

@@ -62,13 +62,25 @@ public class SovereignOnboardingService : ISovereignOnboardingService
 
             var complianceResult = await _complianceEngine.ValidateComprehensiveComplianceAsync(new ComprehensiveComplianceRequest
             {
-                EntityName = request.EntityName,
-                Jurisdiction = request.Jurisdiction,
-                TransactionAmount = 0,
-                TransactionCurrency = "USD"
+                RequestId = Guid.NewGuid().ToString(),
+                RequestType = "SOVEREIGN_ONBOARDING",
+                OfacRequest = new OfacSanctionsRequest
+                {
+                    RequestId = Guid.NewGuid().ToString(),
+                    Entities = new List<EntityInfo>
+                    {
+                        new EntityInfo
+                        {
+                            Name = request.EntityName,
+                            Type = "SOVEREIGN_ENTITY",
+                            Country = request.Jurisdiction
+                        }
+                    },
+                    FuzzyMatchThreshold = 0.8
+                }
             });
 
-            if (!complianceResult.IsCompliant)
+            if (!complianceResult.IsOverallCompliant)
             {
                 return new SovereignOnboardingResponse
                 {
