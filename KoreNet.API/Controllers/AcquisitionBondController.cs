@@ -150,7 +150,8 @@ namespace KoreNet.API.Controllers
                     return NotFound(new { success = false, error = "Bond not found" });
                 }
 
-                var pdfBytes = await _pdfCertificateService.GenerateBondCertificatePdfAsync(bondId, "acquisition_surety_bond");
+                var acquisitionBondPdfService = HttpContext.RequestServices.GetRequiredService<IAcquisitionBondPdfService>();
+                var pdfBytes = await acquisitionBondPdfService.GenerateBondCertificatePdfAsync(bond);
 
                 if (pdfBytes == null || pdfBytes.Length == 0)
                 {
@@ -174,7 +175,14 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Generating Lloyd's policy PDF for {BondId}", bondId);
 
-                var pdfBytes = await _pdfCertificateService.GenerateLloydsWrapCertificatePdfAsync(bondId);
+                var bond = await _bondService.GetBondStatusAsync(bondId);
+                if (bond == null)
+                {
+                    return NotFound(new { success = false, error = "Bond not found" });
+                }
+
+                var acquisitionBondPdfService = HttpContext.RequestServices.GetRequiredService<IAcquisitionBondPdfService>();
+                var pdfBytes = await acquisitionBondPdfService.GenerateLloydsPolicyPdfAsync(bond);
 
                 if (pdfBytes == null || pdfBytes.Length == 0)
                 {
