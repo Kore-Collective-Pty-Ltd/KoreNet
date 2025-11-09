@@ -1,12 +1,13 @@
 using Grpc.Core;
+using NvidiaAIFoundry.Integration.Module;
 
 namespace NvidiaAIFoundry.Integration.Module.Services;
 
-public class NvidiaAIFoundry.IntegrationGrpcService : NvidiaAIFoundry.IntegrationService.NvidiaAIFoundry.IntegrationServiceBase
+public class NvidiaAIFoundryIntegrationGrpcService : global::NvidiaAIFoundry.Integration.Module.NvidiaAIFoundryIntegrationService.NvidiaAIFoundryIntegrationServiceBase
 {
-    private readonly INvidiaAIFoundry.IntegrationService _service;
+    private readonly INvidiaAIFoundryIntegrationService _service;
 
-    public NvidiaAIFoundry.IntegrationGrpcService(INvidiaAIFoundry.IntegrationService service)
+    public NvidiaAIFoundryIntegrationGrpcService(INvidiaAIFoundryIntegrationService service)
     {
         _service = service;
     }

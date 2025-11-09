@@ -8,7 +8,9 @@ RUN npm install --only=production
 COPY src/ ./src/
 
 RUN addgroup -g 1001 -S nodejs && \
-    adduser -S bitcoin -u 1001
+    adduser -S bitcoin -u 1001 && \
+    mkdir -p /app/logs && \
+    chown -R bitcoin:nodejs /app/logs
 
 USER bitcoin
 

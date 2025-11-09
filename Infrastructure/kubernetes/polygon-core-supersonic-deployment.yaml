@@ -51,7 +51,7 @@ metadata:
     app: polygon-core-supersonic
     mode: supersonic
 spec:
-  replicas: 2
+  replicas: 1
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -74,9 +74,14 @@ spec:
               - key: agentpool
                 operator: In
                 values:
+                - newpool
                 - addpool2
                 - newpoolv2
                 - bitcoincore
+                - bytescache
+                - mainpool
+                - scalepool1
+                - scalepool2
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
           - weight: 100
@@ -90,10 +95,9 @@ spec:
               topologyKey: kubernetes.io/hostname
       containers:
       - name: bor
-        image: maticnetwork/bor:v1.1.0
+        image: maticnetwork/bor:v0.2.17
         command: ["bor"]
         args:
-        - "server"
         - "--config=/config/polygon.toml"
         - "--datadir=/data"
         - "--cache=32768"
