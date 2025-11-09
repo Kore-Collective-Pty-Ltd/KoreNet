@@ -3,11 +3,11 @@ using Sentinel.Persona.Module;
 
 namespace Sentinel.Persona.Module.Services;
 
-public class Sentinel.PersonaGrpcService : Sentinel.PersonaService.Sentinel.PersonaServiceBase
+public class SentinelPersonaGrpcService : global::Sentinel.Persona.Module.SentinelPersonaService.SentinelPersonaServiceBase
 {
-    private readonly ISentinel.PersonaService _service;
+    private readonly ISentinelPersonaService _service;
 
-    public Sentinel.PersonaGrpcService(ISentinel.PersonaService service)
+    public SentinelPersonaGrpcService(ISentinelPersonaService service)
     {
         _service = service;
     }

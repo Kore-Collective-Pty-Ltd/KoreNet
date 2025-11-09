@@ -37,6 +37,7 @@
     <PackageReference Include="Azure.Messaging.EventGrid" Version="4.25.0" />
     <PackageReference Include="RabbitMQ.Client" Version="6.8.1" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Certificate" Version="9.0.0" />
+    <PackageReference Include="Grpc.AspNetCore.HealthChecks" Version="2.69.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -47,6 +48,7 @@
     <PackageReference Include="Azure.Messaging.EventGrid" Version="4.25.0" />
     <PackageReference Include="RabbitMQ.Client" Version="6.8.1" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Certificate" Version="9.0.0" />
+    <PackageReference Include="Grpc.AspNetCore.HealthChecks" Version="2.69.0" />
   </ItemGroup>
 
   <ItemGroup>
