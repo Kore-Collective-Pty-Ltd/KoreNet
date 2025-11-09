@@ -43,7 +43,7 @@ Configures ingress routing for bank portal with:
 
 3. **Ingress Controller**
    - nginx-ingress controller must be deployed
-   - LoadBalancer IP: 4.236.240.87
+   - LoadBalancer IP: 4.236.240.241
 
 4. **Backend Services**
    - korenet-api service on port 8080
@@ -89,7 +89,7 @@ kubectl describe ingress bank-korenet-ingress
 
 ### Step 4: Verify DNS Configuration
 
-Ensure DNS records point to the ingress controller LoadBalancer IP (4.236.240.87):
+Ensure DNS records point to the ingress controller LoadBalancer IP (4.236.240.241):
 
 ```bash
 # Check DNS resolution
@@ -101,7 +101,7 @@ dig eib.bank.korenet.cloud
 dig grpc.bank.korenet.cloud
 ```
 
-Expected output: All should resolve to 4.236.240.87
+Expected output: All should resolve to 4.236.240.241
 
 ### Step 5: Test Endpoints
 
@@ -127,13 +127,13 @@ Expected certificate:
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                     Azure DNS / GoDaddy                      │
-│  bank.korenet.cloud → 4.236.240.87                          │
-│  *.bank.korenet.cloud → 4.236.240.87                        │
+│  bank.korenet.cloud → 4.236.240.241                         │
+│  *.bank.korenet.cloud → 4.236.240.241                       │
 └─────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────┐
 │              nginx-ingress LoadBalancer                      │
-│                   4.236.240.87:443                           │
+│                   4.236.240.241:443                          │
 │              TLS: korenetcloud secret                        │
 │         (wildcardcloudcert from korenet-kv)                 │
 └─────────────────────────────────────────────────────────────┘
@@ -274,9 +274,9 @@ az keyvault secret download --vault-name korenet-kv --name wildcardcloudcert4f0c
 # Get ingress controller IP
 kubectl get svc -n ingress-nginx ingress-nginx-controller -o jsonpath='{.status.loadBalancer.ingress[0].ip}'
 
-# Expected: 4.236.240.87
+# Expected: 4.236.240.241
 
-# Update DNS records in Azure DNS or GoDaddy to point to this IP
+# Update DNS records in GoDaddy to point to this IP permanently
 ```
 
 ### Issue: 502 Bad Gateway
