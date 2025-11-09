@@ -4,7 +4,6 @@ using Common.Fabric.Audit;
 using Common.Fabric.Services;
 using Common.Fabric.Utilities;
 using KoreNet.API.Models;
-using PartyInfo = KoreNet.API.Models.ISO20022.PartyIdentification;
 using KoreNet.API.Services;
 
 namespace KoreNet.API.Handlers
@@ -669,7 +668,7 @@ namespace KoreNet.API.Handlers
                     UETR = Guid.NewGuid().ToString(),
                     RemittanceInformation = $"FNB Bank Transfer - {beneficiaryName}",
                     
-                    Debtor = new PartyInfo
+                    Debtor = new KoreNet.API.Models.ISO20022.PartyDetails
                     {
                         Name = "KoreNet INF-01-SOV Vault Custody",
                         IBAN = "",
@@ -678,7 +677,7 @@ namespace KoreNet.API.Handlers
                         Country = "ZA"
                     },
                     
-                    Creditor = new PartyInfo
+                    Creditor = new KoreNet.API.Models.ISO20022.PartyDetails
                     {
                         Name = beneficiaryName,
                         IBAN = "",
