@@ -4,46 +4,37 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Fabric.Data.Data.Models
 {
-    [Table("CardVaultPairings")]
+    [Table("card_vault_pairings")]
     public class CardVaultPairing
     {
         [Key]
-        [Column("pairing_id")]
-        public Guid Id { get; set; }
+        [Column("id")]
+        public string Id { get; set; }
 
         [Required]
         [Column("card_id")]
-        public Guid CardId { get; set; }
+        public string CardId { get; set; }
 
         [Required]
         [Column("vault_id")]
         public string VaultId { get; set; }
 
-        [Column("vault_account_number")]
-        public string VaultAccountNumber { get; set; }
+        [Column("is_primary_funding")]
+        public bool IsPrimaryFunding { get; set; }
 
         [Column("pairing_status")]
-        public string PairingStatus { get; set; } = "Active";
+        public string PairingStatus { get; set; }
 
-        [Column("is_primary_funding_source")]
-        public bool IsPrimaryFundingSource { get; set; }
+        [Column("paired_at")]
+        public DateTime PairedAt { get; set; } = DateTime.UtcNow;
 
-        [Column("auto_topup_enabled")]
-        public bool AutoTopupEnabled { get; set; }
+        [Column("dissolved_at")]
+        public DateTime? DissolvedAt { get; set; }
 
-        [Column("auto_topup_threshold")]
-        public decimal? AutoTopupThreshold { get; set; }
+        [Column("dissolution_reason")]
+        public string DissolutionReason { get; set; }
 
-        [Column("auto_topup_amount")]
-        public decimal? AutoTopupAmount { get; set; }
-
-        [Column("funding_priority")]
-        public int? FundingPriority { get; set; }
-
-        [Column("created_at")]
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-
-        [Column("updated_at")]
-        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+        [Column("audit_trail")]
+        public string AuditTrail { get; set; }
     }
 }
