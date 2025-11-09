@@ -160,7 +160,7 @@ namespace Common.Fabric.Compliance
 
             return true;
         }
-        public async Task LogComplianceEventAsync(JurisdictionType jurisdiction, string operationType, object details)
+        public Task LogComplianceEventAsync(JurisdictionType jurisdiction, string operationType, object details)
         {
             await _auditTrail.LogComplianceEventAsync($"{jurisdiction}_COMPLIANCE", details);
         }
