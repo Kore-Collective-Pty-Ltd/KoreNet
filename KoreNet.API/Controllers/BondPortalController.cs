@@ -575,7 +575,7 @@ namespace KoreNet.API.Controllers
         public int PageSize { get; set; } = 10;
     }
 
-    public class BondCallRequest
+    public class BondPortalCallRequest
     {
         public string BondId { get; set; } = string.Empty;
         public decimal Amount { get; set; }
