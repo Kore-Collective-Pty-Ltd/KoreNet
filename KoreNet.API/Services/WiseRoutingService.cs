@@ -94,4 +94,27 @@ namespace KoreNet.API.Services
             }
         }
     }
+
+    public class WiseTransferRequest
+    {
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string TargetIban { get; set; } = string.Empty;
+        public string? AccountHolder { get; set; }
+        public string? SwiftBic { get; set; }
+        public string? SortCode { get; set; }
+        public string? AccountNumber { get; set; }
+        public string? BankName { get; set; }
+        public string? BankAddress { get; set; }
+        public string MessageId { get; set; } = string.Empty;
+    }
+
+    public class WiseRoutingResult
+    {
+        public bool Success { get; set; }
+        public string WiseTransferId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string AccountHolder { get; set; } = string.Empty;
+        public string TargetIban { get; set; } = string.Empty;
+    }
 }
