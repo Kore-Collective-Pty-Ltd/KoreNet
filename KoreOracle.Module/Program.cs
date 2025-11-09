@@ -1,4 +1,3 @@
-using Grpc.Health.V1;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using KoreOracle.Module.Services;
