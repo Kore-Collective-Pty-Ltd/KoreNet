@@ -28,10 +28,11 @@ from typing import Any, Dict
 
 import grpc
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "Fabric.Data", "Protos"))
+sys.path.insert(0, os.path.dirname(__file__))
 
 try:
-    from Fabric.Data.Protos import korefabric_pb2, korefabric_pb2_grpc
+    import payments_pb2
+    import payments_pb2_grpc
 except ImportError:
     logging.error("Failed to import gRPC stubs. Ensure proto files are compiled.")
     sys.exit(1)
@@ -131,9 +132,9 @@ def execute_treasury_transfer_grpc(kore_id: str) -> Dict[str, Any]:
         logger.info(f"\n🔌 Connecting to fabric-data service: {channel_target}")
 
         channel = grpc.insecure_channel(channel_target)
-        stub = korefabric_pb2_grpc.PaymentsStub(channel)
+        stub = payments_pb2_grpc.PaymentsStub(channel)
 
-        request = korefabric_pb2.ExecuteTreasuryTransferRequest(
+        request = payments_pb2.ExecuteTreasuryTransferRequest(
             from_vault_id=PAYMENT_CONFIG["source"]["vault_id"],
             to_recipient_code="ABSA-ZA",
             account_holder=PAYMENT_CONFIG["beneficiary"]["name"],
@@ -141,7 +142,7 @@ def execute_treasury_transfer_grpc(kore_id: str) -> Dict[str, Any]:
             swift_bic=PAYMENT_CONFIG["beneficiary"]["bank_code"],
             bank_name=PAYMENT_CONFIG["beneficiary"]["bank"],
             currency=PAYMENT_CONFIG["currency"],
-            amount=str(PAYMENT_CONFIG["amount"]),
+            amount=PAYMENT_CONFIG["amount"],
             reference=f"R2.5M ZAR Payment - {PAYMENT_CONFIG['beneficiary']['name']} ABSA Account",
             flash_settle=True,
             anchoring=True,
