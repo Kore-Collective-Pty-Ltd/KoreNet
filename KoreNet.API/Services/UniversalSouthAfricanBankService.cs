@@ -9,6 +9,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using KoreNet.API.Models;
 
 namespace KoreNet.API.Services
 {
@@ -343,19 +344,6 @@ namespace KoreNet.API.Services
         public string Reference { get; set; } = string.Empty;
     }
 
-    public class BankTransferResult
-    {
-        public bool Success { get; set; }
-        public string BankName { get; set; } = string.Empty;
-        public string TransactionId { get; set; } = string.Empty;
-        public string OperationId { get; set; } = string.Empty;
-        public decimal Amount { get; set; }
-        public string Currency { get; set; } = string.Empty;
-        public string Message { get; set; } = string.Empty;
-        public string Error { get; set; } = string.Empty;
-        public bool LickAuthenticated { get; set; }
-        public string TraceId { get; set; } = string.Empty;
-    }
 
     public class BankBalanceResult
     {
