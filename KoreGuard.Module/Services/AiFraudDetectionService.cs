@@ -5,11 +5,11 @@ using System.Threading.Tasks;
 using Microsoft.ML;
 using Microsoft.ML.Data;
 using KoreGuard.Module.Protos;
-using KoreGuard.Module.Models;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
+using ModelTypes = KoreGuard.Module.Models;
 
 namespace KoreGuard.Module.Services
 {
@@ -89,12 +89,12 @@ namespace KoreGuard.Module.Services
                 detectionWindow = request.DetectionWindow
             });
 
-            var recentTransactionsModels = request.RecentTransactions.Select(t => new Models.TransactionData
+            var recentTransactionsModels = request.RecentTransactions.Select(t => new ModelTypes.TransactionData
             {
-                Id = t.Id,
+                Id = t.TransactionId,
                 Amount = t.Amount,
                 Currency = t.Currency,
-                Timestamp = DateTimeOffset.FromUnixTimeSeconds(t.Timestamp).DateTime
+                Timestamp = DateTime.TryParse(t.Timestamp, out var ts) ? ts : DateTime.UtcNow
             }).ToList();
             var anomalies = await DetectTransactionAnomaliesAsync(recentTransactionsModels, request.UserKoreId);
             var overallRiskScore = CalculateOverallRiskScore(anomalies);
@@ -107,13 +107,19 @@ namespace KoreGuard.Module.Services
                 Recommendation = recommendation
             };
 
-            response.Anomalies.AddRange(anomalies.Select(a => a.Description));
+            response.Anomalies.AddRange(anomalies.Select(a => new Protos.AnomalyAlert
+            {
+                AnomalyType = a.AnomalyType,
+                Description = a.Description,
+                Confidence = a.Confidence,
+                Severity = a.Severity.ToString()
+            }));
 
             await _auditTrail.LogAsync("AnomalyDetectionCompleted", new 
             { 
                 userId = request.UserKoreId,
                 anomalyCount = anomalies.Count,
-                overallRiskScore = overallRiskScore
+                overallRiskScore
             });
 
             return response;
@@ -131,7 +137,7 @@ namespace KoreGuard.Module.Services
             try
             {
                 var newModelVersion = Guid.NewGuid().ToString();
-                var trainingDataModels = request.TrainingData.Select(td => new Models.TrainingData()).ToList();
+                var trainingDataModels = request.TrainingData.Select(td => new ModelTypes.TrainingData()).ToList();
                 var accuracyImprovement = await RetrainModelAsync(request.ModelType, trainingDataModels);
 
                 var response = new UpdateModelResponse
@@ -168,7 +174,7 @@ namespace KoreGuard.Module.Services
             }
         }
 
-        public async Task<Models.ThreatIntelligenceResponse> GetThreatIntelligenceAsync(Models.ThreatIntelligenceRequest request)
+        public async Task<ModelTypes.ThreatIntelligenceResponse> GetThreatIntelligenceAsync(ModelTypes.ThreatIntelligenceRequest request)
         {
             await _auditTrail.LogAsync("ThreatIntelligenceQuery", new 
             { 
@@ -181,7 +187,7 @@ namespace KoreGuard.Module.Services
             var threatScore = CalculateThreatScore(threats);
             var recommendation = GenerateThreatRecommendation(threats, threatScore);
 
-            var response = new ThreatIntelligenceResponse
+            var response = new ModelTypes.ThreatIntelligenceResponse
             {
                 ThreatScore = threatScore,
                 Recommendation = recommendation
@@ -288,11 +294,11 @@ namespace KoreGuard.Module.Services
             return "APPROVE - Low risk transaction";
         }
 
-        private async Task<List<AnomalyAlert>> DetectTransactionAnomaliesAsync(List<Models.TransactionData> transactions, string userId)
+        private async Task<List<ModelTypes.AnomalyAlert>> DetectTransactionAnomaliesAsync(List<ModelTypes.TransactionData> transactions, string userId)
         {
             await Task.Delay(1);
 
-            var anomalies = new List<AnomalyAlert>();
+            var anomalies = new List<ModelTypes.AnomalyAlert>();
 
             var amounts = transactions.Select(t => t.Amount).ToList();
             var avgAmount = amounts.Average();
@@ -302,7 +308,7 @@ namespace KoreGuard.Module.Services
             {
                 if (Math.Abs(transaction.Amount - avgAmount) > 2 * stdDev)
                 {
-                    anomalies.Add(new AnomalyAlert
+                    anomalies.Add(new ModelTypes.AnomalyAlert
                     {
                         AnomalyType = "AMOUNT_OUTLIER",
                         Description = $"Transaction amount {transaction.Amount:C} significantly deviates from user's typical pattern",
@@ -316,14 +322,14 @@ namespace KoreGuard.Module.Services
             return anomalies;
         }
 
-        private double CalculateOverallRiskScore(List<AnomalyAlert> anomalies)
+        private double CalculateOverallRiskScore(List<ModelTypes.AnomalyAlert> anomalies)
         {
             if (!anomalies.Any()) return 0.0;
 
             return Math.Min(1.0, anomalies.Average(a => a.Confidence) * (anomalies.Count / 10.0));
         }
 
-        private string GenerateAnomalyRecommendation(List<AnomalyAlert> anomalies, double overallRiskScore)
+        private string GenerateAnomalyRecommendation(List<ModelTypes.AnomalyAlert> anomalies, double overallRiskScore)
         {
             if (overallRiskScore > 0.8)
                 return "IMMEDIATE_REVIEW - Critical anomalies detected";
@@ -337,15 +343,15 @@ namespace KoreGuard.Module.Services
             return "NORMAL_ACTIVITY - No significant anomalies";
         }
 
-        private async Task<List<Models.ThreatIndicator>> AnalyzeThreatIndicatorsAsync(Models.ThreatIntelligenceRequest request)
+        private async Task<List<ModelTypes.ThreatIndicator>> AnalyzeThreatIndicatorsAsync(ModelTypes.ThreatIntelligenceRequest request)
         {
             await Task.Delay(1);
 
-            var threats = new List<ThreatIndicator>();
+            var threats = new List<ModelTypes.ThreatIndicator>();
 
             if (await IsKnownMaliciousIpAsync(request.IpAddress))
             {
-                threats.Add(new ThreatIndicator
+                threats.Add(new ModelTypes.ThreatIndicator
                 {
                     ThreatType = "MALICIOUS_IP",
                     Description = "IP address associated with fraudulent activity",
@@ -358,7 +364,7 @@ namespace KoreGuard.Module.Services
 
             if (await IsHighRiskCountryAsync(request.CountryCode))
             {
-                threats.Add(new ThreatIndicator
+                threats.Add(new ModelTypes.ThreatIndicator
                 {
                     ThreatType = "HIGH_RISK_JURISDICTION",
                     Description = "Transaction originating from high-risk country",
@@ -372,7 +378,7 @@ namespace KoreGuard.Module.Services
             return threats;
         }
 
-        private double CalculateThreatScore(List<ThreatIndicator> threats)
+        private double CalculateThreatScore(List<ModelTypes.ThreatIndicator> threats)
         {
             if (!threats.Any()) return 0.0;
 
@@ -391,7 +397,7 @@ namespace KoreGuard.Module.Services
             };
         }
 
-        private string GenerateThreatRecommendation(List<ThreatIndicator> threats, double threatScore)
+        private string GenerateThreatRecommendation(List<ModelTypes.ThreatIndicator> threats, double threatScore)
         {
             if (threatScore > 0.8)
                 return "BLOCK_IMMEDIATELY - High threat level detected";
@@ -418,7 +424,7 @@ namespace KoreGuard.Module.Services
             }
         }
 
-        private async Task<double> RetrainModelAsync(string modelType, List<TrainingData> trainingData)
+        private async Task<double> RetrainModelAsync(string modelType, List<ModelTypes.TrainingData> trainingData)
         {
             await Task.Delay(1000);
             return 0.05;
