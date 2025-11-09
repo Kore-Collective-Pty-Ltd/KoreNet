@@ -2,9 +2,9 @@ syntax = "proto3";
 
 option csharp_namespace = "Sentinel.Persona.Module";
 
-package sentinel-persona;
+package sentinel_persona;
 
-service Sentinel.PersonaService {
+service SentinelPersonaService {
   rpc GetHealth (HealthRequest) returns (HealthResponse);
 }
 

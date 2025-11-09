@@ -1,0 +1,69 @@
+{
+  "document_type": "COMPREHENSIVE_ESCROW_SETTLEMENT",
+  "pdf_filename": "escrow_settlement_2b_usd_hireonevet_20251027_004032.pdf",
+  "escrow_id": "ESC-HIREONEVET-20251027-586CF048",
+  "settlement_id": "SETTLE-2B-USD-20251027-2FB87A65",
+  "uetr": "3535cfaa-38f5-4a8a-a88b-b58152bf4303",
+  "kore_id": "KORE-TXN-68febf7e-F701964C",
+  "transaction_reference": "PAY-20251027-D522",
+  "amount": 2000000000.0,
+  "currency": "USD",
+  "beneficiary": {
+    "account_name": "Hire One Vet",
+    "account_number": "701988997",
+    "routing_number": "111000614",
+    "bank_name": "Chase Bank",
+    "swift_code": "CHASUS33",
+    "contact": {
+      "name": "Bob Beringer",
+      "email": "bob@hireonevet.com",
+      "phone": "+12404756858"
+    }
+  },
+  "ordering_customer": {
+    "name": "KoreNet INF-01-SOV Vault Custody",
+    "account": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "bank": "Investec Bank Limited",
+    "swift": "IVESZAJJXXX"
+  },
+  "sections_included": [
+    "MT103_CONFIRMATION",
+    "PACS008_MESSAGE",
+    "PAYMENT_SLIP",
+    "DEEP_LEDGER_TRACE_L3_L4",
+    "HUMMINGBIRD_TRACE_L2_L5",
+    "SNIFFSNIFF_TRACE_L2_L5",
+    "DEEP_DOWNSTREAM_TRACE",
+    "SENDER_LEDGER",
+    "RECEIVER_LEDGER",
+    "AML_COMPLIANCE",
+    "CERTIFICATIONS",
+    "PID_CODES",
+    "COMPLIANCE_CERTIFICATE",
+    "OTT_DOCUMENT",
+    "REMITTANCE_ADVICE",
+    "RELEASE_NOTES",
+    "DIGITAL_NOTARIZATION"
+  ],
+  "digital_signatures": [
+    {
+      "authority": "BW Maiden Governor",
+      "email": "bryan@korenet.cloud"
+    },
+    {
+      "authority": "General Benjii",
+      "email": "general.benjii@korenet.cloud"
+    },
+    {
+      "authority": "Kore Society Sovereign DAO Cooperative",
+      "email": "dao@korenet.cloud"
+    },
+    {
+      "authority": "Notary Public",
+      "email": "notary@korenet.cloud"
+    }
+  ],
+  "bank_branding": "CHASE_BANK",
+  "letterhead": "KORE_COLLECTIVE",
+  "timestamp": "2025-10-27T00:40:32.329378+00:00"
+}

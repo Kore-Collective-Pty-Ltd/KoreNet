@@ -100,13 +100,23 @@ namespace Fabric.Data.Services
 
             try
             {
+                var requiresAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK") == "yes";
+                if (!requiresAck)
+                {
+                    check.Passed = false;
+                    check.Error = "Identity verification requires explicit user acknowledgement. Set KORENET_DEMO_ACK=yes to proceed with simulation mode.";
+                    check.RiskScore = 1.0;
+                    return;
+                }
+                
+                // SIMULATION MODE: Mock identity verification
                 var identityVerified = true; // TODO: Integrate with actual identity provider
                 var kycLevel = "LEVEL_3"; // Enhanced KYC
                 var documentVerified = true;
                 var livenessCheckPassed = true;
 
                 check.Passed = identityVerified && documentVerified && livenessCheckPassed;
-                check.Details = $"KYC Level: {kycLevel}, Document: Verified, Liveness: Passed";
+                check.Details = $"⚠️ SIMULATION MODE - KYC Level: {kycLevel}, Document: Verified, Liveness: Passed";
                 check.RiskScore = 0.05;
             }
             catch (Exception ex)
@@ -132,13 +142,22 @@ namespace Fabric.Data.Services
 
             try
             {
+                var requiresAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK") == "yes";
+                if (!requiresAck)
+                {
+                    check.Passed = false;
+                    check.Error = "Device trust verification requires explicit user acknowledgement. Set KORENET_DEMO_ACK=yes to proceed with simulation mode.";
+                    check.RiskScore = 1.0;
+                    return;
+                }
+                
                 var deviceRegistered = true; // TODO: Check device registry
                 var deviceCompliant = true; // TODO: Check device compliance (OS version, security patches)
                 var deviceNotCompromised = true; // TODO: Check device integrity
                 var tpmVerified = true; // Trusted Platform Module verification
 
                 check.Passed = deviceRegistered && deviceCompliant && deviceNotCompromised && tpmVerified;
-                check.Details = $"Device: Registered, Compliant, Not Compromised, TPM: Verified";
+                check.Details = $"⚠️ SIMULATION MODE - Device: Registered, Compliant, Not Compromised, TPM: Verified";
                 check.RiskScore = 0.03;
             }
             catch (Exception ex)
@@ -164,6 +183,15 @@ namespace Fabric.Data.Services
 
             try
             {
+                var requiresAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK") == "yes";
+                if (!requiresAck)
+                {
+                    check.Passed = false;
+                    check.Error = "Network security verification requires explicit user acknowledgement. Set KORENET_DEMO_ACK=yes to proceed with simulation mode.";
+                    check.RiskScore = 1.0;
+                    return;
+                }
+                
                 var ipNotBlacklisted = true; // TODO: Check IP blacklists
                 var geoLocationValid = true; // TODO: Validate geolocation
                 var vpnDetected = false; // VPN/Proxy detection
@@ -171,7 +199,7 @@ namespace Fabric.Data.Services
                 var certificateValid = true; // Certificate pinning validation
 
                 check.Passed = ipNotBlacklisted && geoLocationValid && !vpnDetected && tlsVersionValid && certificateValid;
-                check.Details = $"IP: Clean, Geo: Valid, VPN: {vpnDetected}, TLS: 1.3, Cert: Valid";
+                check.Details = $"⚠️ SIMULATION MODE - IP: Clean, Geo: Valid, VPN: {vpnDetected}, TLS: 1.3, Cert: Valid";
                 check.RiskScore = vpnDetected ? 0.4 : 0.02;
             }
             catch (Exception ex)
@@ -197,6 +225,15 @@ namespace Fabric.Data.Services
 
             try
             {
+                var requiresAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK") == "yes";
+                if (!requiresAck)
+                {
+                    check.Passed = false;
+                    check.Error = "Behavioral analysis requires explicit user acknowledgement. Set KORENET_DEMO_ACK=yes to proceed with simulation mode.";
+                    check.RiskScore = 1.0;
+                    return;
+                }
+                
                 var typingPatternMatch = true; // TODO: Analyze typing patterns
                 var mouseMovementNormal = true; // TODO: Analyze mouse movement
                 var sessionBehaviorNormal = true; // TODO: Analyze session behavior
@@ -205,7 +242,7 @@ namespace Fabric.Data.Services
 
                 check.Passed = typingPatternMatch && mouseMovementNormal && sessionBehaviorNormal && 
                                timeOfDayNormal && velocityCheckPassed;
-                check.Details = "Behavioral patterns match user profile";
+                check.Details = "⚠️ SIMULATION MODE - Behavioral patterns match user profile";
                 check.RiskScore = 0.08;
             }
             catch (Exception ex)
