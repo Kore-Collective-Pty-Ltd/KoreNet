@@ -88,7 +88,7 @@ namespace KoreNet.API.Services
 
                 var jsonPayload = JsonSerializer.Serialize(transferPayload);
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-                var signature = _lickSigner.GenerateSignature(jsonPayload, timestamp);
+                var signature = _lickSigner.Sign(jsonPayload, timestamp);
                 var traceId = Guid.NewGuid().ToString();
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v1/withdrawals");
@@ -202,7 +202,7 @@ namespace KoreNet.API.Services
 
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var payload = JsonSerializer.Serialize(new { currency = currency });
-                var signature = _lickSigner.GenerateSignature(payload, timestamp);
+                var signature = _lickSigner.Sign(payload, timestamp);
                 var traceId = Guid.NewGuid().ToString();
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Get, $"{baseUrl}/v1/balances/{currency}");
@@ -290,7 +290,7 @@ namespace KoreNet.API.Services
 
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var payload = JsonSerializer.Serialize(new { health_check = true });
-                var signature = _lickSigner.GenerateSignature(payload, timestamp);
+                var signature = _lickSigner.Sign(payload, timestamp);
                 var traceId = Guid.NewGuid().ToString();
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Get, $"{baseUrl}/health");
@@ -328,50 +328,5 @@ namespace KoreNet.API.Services
                 };
             }
         }
-    }
-
-    public class ExchangeTransferRequest
-    {
-        public string Currency { get; set; } = string.Empty;
-        public decimal Amount { get; set; }
-        public string DestinationAddress { get; set; } = string.Empty;
-        public string Network { get; set; } = string.Empty;
-    }
-
-    public class ExchangeTransferResult
-    {
-        public bool Success { get; set; }
-        public string ExchangeName { get; set; } = string.Empty;
-        public string TransactionHash { get; set; } = string.Empty;
-        public string OperationId { get; set; } = string.Empty;
-        public decimal Amount { get; set; }
-        public string Currency { get; set; } = string.Empty;
-        public string Network { get; set; } = string.Empty;
-        public string Message { get; set; } = string.Empty;
-        public string Error { get; set; } = string.Empty;
-        public bool LickAuthenticated { get; set; }
-        public string TraceId { get; set; } = string.Empty;
-    }
-
-    public class ExchangeBalanceResult
-    {
-        public bool Success { get; set; }
-        public string ExchangeName { get; set; } = string.Empty;
-        public string Currency { get; set; } = string.Empty;
-        public decimal Balance { get; set; }
-        public string Error { get; set; } = string.Empty;
-        public bool LickAuthenticated { get; set; }
-        public string TraceId { get; set; } = string.Empty;
-    }
-
-    public class ExchangeHealthResult
-    {
-        public string ExchangeName { get; set; } = string.Empty;
-        public bool IsHealthy { get; set; }
-        public int StatusCode { get; set; }
-        public string Message { get; set; } = string.Empty;
-        public bool Enabled { get; set; }
-        public bool LickAuthenticated { get; set; }
-        public string TraceId { get; set; } = string.Empty;
     }
 }
