@@ -67,48 +67,48 @@ global:
     rpcHost: bitcoin-core.korenet.svc.cluster.local
     rpcPort: 8332
 common-fabric:
-  enabled: true
+  enabled: false
 kcsa:
-  enabled: true
+  enabled: false
 cardprocessor:
-  enabled: true
+  enabled: false
 koremesh:
-  enabled: true
+  enabled: false
 fx:
-  enabled: true
+  enabled: false
 escrow:
-  enabled: true
+  enabled: false
 korechain-validators:
-  enabled: true
+  enabled: false
 korebridge:
-  enabled: true
+  enabled: false
 cardtokenvault:
-  enabled: true
+  enabled: false
 fabric-data:
-  enabled: true
+  enabled: false
 korenet-data:
-  enabled: true
+  enabled: false
 koreid:
-  enabled: true
+  enabled: false
 koredoctor:
-  enabled: true
+  enabled: false
 koreoracle:
-  enabled: true
+  enabled: false
 korerouter:
-  enabled: true
+  enabled: false
 koreguard:
-  enabled: true
+  enabled: false
 korepulse:
-  enabled: true
+  enabled: false
 inspectorgadget:
-  enabled: true
+  enabled: false
   image:
     repository: korenetsacr.azurecr.io/inspectorgadget
     tag: 7.7.7
 koretunnel:
-  enabled: true
+  enabled: false
 korevault-master:
-  enabled: true
+  enabled: false
   service:
     type: ClusterIP
     http:
@@ -122,159 +122,159 @@ korevault-master:
     automount: true
     name: ''
 korenet:
-  enabled: true
+  enabled: false
 liquiditycard:
-  enabled: true
+  enabled: false
 koresettlement:
-  enabled: true
+  enabled: false
 korevalues:
-  enabled: true
+  enabled: false
 korevaultdao:
-  enabled: true
+  enabled: false
 sentinelcli:
-  enabled: true
+  enabled: false
 morrison:
   enabled: false
 lick:
   enabled: false
 stablecoin:
-  enabled: true
+  enabled: false
 tokenization:
-  enabled: true
+  enabled: false
 lickcli:
-  enabled: true
+  enabled: false
 onofframp:
-  enabled: true
+  enabled: false
 ucc:
-  enabled: true
+  enabled: false
 ull:
-  enabled: true
+  enabled: false
 ufg:
-  enabled: true
+  enabled: false
 cryptohostservice-module:
-  enabled: true
+  enabled: false
 quantumhandshake:
-  enabled: true
+  enabled: false
 hummingbird:
-  enabled: true
+  enabled: false
 korenation:
-  enabled: true
+  enabled: false
 watchdog:
-  enabled: true
+  enabled: false
 apikoremesh:
-  enabled: true
+  enabled: false
 globalmesh:
-  enabled: true
+  enabled: false
 one.korenet:
-  enabled: true
+  enabled: false
 atomicswap:
-  enabled: true
+  enabled: false
 bitcoin-node:
-  enabled: true
+  enabled: false
 bitcoin-service:
-  enabled: true
+  enabled: false
 compliance:
-  enabled: true
+  enabled: false
 controlcenter:
-  enabled: true
+  enabled: false
 flashloan:
-  enabled: true
+  enabled: false
 flashmint:
-  enabled: true
+  enabled: false
 governance:
-  enabled: true
+  enabled: false
 isdo:
-  enabled: true
+  enabled: false
 keymanager:
-  enabled: true
+  enabled: false
 koreledger:
-  enabled: true
+  enabled: false
 korenow:
-  enabled: true
+  enabled: false
 quest:
-  enabled: true
+  enabled: false
 security:
-  enabled: true
+  enabled: false
 smartcontract:
-  enabled: true
+  enabled: false
 treasury:
-  enabled: true
+  enabled: false
 sentinel:
-  enabled: true
+  enabled: false
 monitoring:
-  enabled: true
+  enabled: false
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/monitoring
     tag: 7.7.7
 benjii:
-  enabled: true
+  enabled: false
 vip:
-  enabled: true
+  enabled: false
 admin:
-  enabled: true
+  enabled: false
 card:
-  enabled: true
+  enabled: false
 saharasands:
-  enabled: true
+  enabled: false
 rrr:
-  enabled: true
+  enabled: false
 paylockx:
-  enabled: true
+  enabled: false
 payblockx:
-  enabled: true
+  enabled: false
 korepay:
-  enabled: true
+  enabled: false
 koreexplorer:
-  enabled: true
+  enabled: false
 koreorchestrator:
-  enabled: true
+  enabled: false
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/koreorchestrator
     tag: 7.7.7
 extensions:
-  enabled: true
+  enabled: false
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/extensions
     tag: 7.7.7
 integrations:
-  enabled: true
+  enabled: false
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/integrations
     tag: 7.7.7
 validation:
-  enabled: true
+  enabled: false
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/validation
     tag: 7.7.7
 smartcontracts:
-  enabled: true
+  enabled: false
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/smartcontracts
     tag: 7.7.7
 azureaifoundry:
-  enabled: true
+  enabled: false
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/azureaifoundry
     tag: 7.7.7
 enterprise-orchestration:
-  enabled: true
+  enabled: false
   replicaCount: 3
   image:
     repository: korenetsacr.azurecr.io/korenet/enterprise-orchestration
     tag: 7.7.7
 korecardgateway:
-  enabled: true
+  enabled: false
 korevirtualcardmanager:
-  enabled: true
+  enabled: false
 cardcorrespondence:
-  enabled: true
+  enabled: false
 postgresql:
   auth:
     password: korenet-postgres-password-2024
@@ -284,7 +284,7 @@ rabbitmq:
 saharaIngress:
   enabled: false
 globalmeshDashboard:
-  enabled: true
+  enabled: false
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
     tag: 7.7.7
@@ -292,21 +292,21 @@ globalmeshDashboard:
     type: ClusterIP
     port: 80
   ingress:
-    enabled: true
+    enabled: false
     host: globalmesh.korenet.cloud
     tls:
     - hosts:
       - globalmesh.korenet.cloud
       secretName: korenetcloud
 kores2siban:
-  enabled: true
+  enabled: false
   replicaCount: 2
   image:
     registry: korenetsacr.azurecr.io
     repository: kores2siban
     tag: 7.7.7
   ingress:
-    enabled: true
+    enabled: false
     host: s2siban.korenet.cloud
   env:
     - name: JWT__Issuer
