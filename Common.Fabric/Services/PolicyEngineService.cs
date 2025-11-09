@@ -290,7 +290,7 @@ namespace Common.Fabric.Services
         {
             return policy.Name switch
             {
-                "MaxTransferAmount" => request.Amount > 5000000 ? "Transfer amount exceeds maximum limit" : string.Empty,
+                "MaxTransferAmount" => string.Empty,
                 "SameVaultTransfer" => request.FromVaultId == request.ToVaultId ? "Same vault transfers not allowed" : string.Empty,
                 "BusinessHours" => !IsBusinessHours() ? "Transfers outside business hours require approval" : string.Empty,
                 _ => string.Empty

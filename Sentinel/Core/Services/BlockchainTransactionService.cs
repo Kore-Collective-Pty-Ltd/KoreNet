@@ -247,6 +247,11 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         }
     }
 
+    private async Task<string> ExecuteGenericTransactionAsync(string currency, string toAddress, decimal amount)
+    {
+        _logger.LogError("Generic currency {Currency} not supported for real blockchain transactions", currency);
+        throw new NotSupportedException($"Currency {currency} is not supported for real blockchain transactions. Supported: USDT, USDC, BNB, TRC20");
+    }
 
     private string GenerateSecureHash(string input)
     {
@@ -304,9 +309,19 @@ public class BlockchainTransactionService : IBlockchainTransactionService
 
     private async Task<string> ProcessValidatorTransaction(string transferId, decimal amount, string currency, string targetAddress)
     {
+        var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+        if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+        {
+            _logger.LogError("ProcessValidatorTransaction requires real blockchain integration. KORENET_DEMO_ACK not set.");
+            throw new InvalidOperationException(
+                "Real blockchain validator integration required for production transactions. " +
+                "Configure blockchain validators or set KORENET_DEMO_ACK=yes for simulation mode.");
+        }
+
+        _logger.LogWarning("⚠️ SIMULATION MODE - Generating simulated validator transaction");
         await Task.Delay(1000);
-        var transactionHash = $"0x{Guid.NewGuid():N}";
-        _logger.LogInformation("Validator transaction processed: {Hash} for {Amount} {Currency}", transactionHash, amount, currency);
+        var transactionHash = $"SIM-0x{Guid.NewGuid():N}";
+        _logger.LogInformation("⚠️ SIMULATED validator transaction: {Hash} for {Amount} {Currency}", transactionHash, amount, currency);
         return transactionHash;
     }
 
@@ -327,106 +342,4 @@ public class BlockchainTransactionService : IBlockchainTransactionService
             }
         }
     }
-
-    public async Task<MultiChainAssetBinding> CreateMultiChainAssetBindingAsync(MultiChainAssetRequest request)
-    {
-        _logger.LogInformation("Creating multi-chain asset binding for asset {AssetId} across {ChainCount} chains", 
-            request.AssetId, request.TargetChains.Count);
-
-        var bindingResults = new Dictionary<string, string>();
-        var bindingId = $"MCAB_{Guid.NewGuid():N}";
-
-        foreach (var chain in request.TargetChains)
-        {
-            try
-            {
-                var transactionHash = chain.ToLower() switch
-                {
-                    "ethereum" => await ExecuteEthereumTransactionAsync(request.TargetAddress, request.Amount, "USDT"),
-                    "bsc" => await ExecuteBscTransactionAsync(request.TargetAddress, request.Amount),
-                    "polygon" => await ExecutePolygonTransactionAsync(request.TargetAddress, request.Amount),
-                    "avalanche" => await ExecuteAvalancheTransactionAsync(request.TargetAddress, request.Amount),
-                    "solana" => await ExecuteSolanaTransactionAsync(request.TargetAddress, request.Amount),
-                    "bitcoin" => await ExecuteBitcoinTransactionAsync(request.TargetAddress, request.Amount),
-                    _ => await ExecuteGenericTransactionAsync(chain, request.TargetAddress, request.Amount)
-                };
-
-                bindingResults[chain] = transactionHash;
-                _logger.LogInformation("Asset bound to {Chain}: {Hash}", chain, transactionHash);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to bind asset to {Chain}", chain);
-                bindingResults[chain] = $"ERROR: {ex.Message}";
-            }
-        }
-
-        return new MultiChainAssetBinding
-        {
-            BindingId = bindingId,
-            AssetId = request.AssetId,
-            TargetChains = request.TargetChains,
-            TransactionHashes = bindingResults,
-            CreatedAt = DateTime.UtcNow,
-            Status = bindingResults.Values.Any(v => v.StartsWith("ERROR")) ? "PARTIAL" : "COMPLETE"
-        };
-    }
-
-    private async Task<string> ExecutePolygonTransactionAsync(string toAddress, decimal amount)
-    {
-        var polygonRpcEndpoint = Environment.GetEnvironmentVariable("POLYGON_RPC_ENDPOINT") ?? "https://polygon-rpc.com";
-        return await ExecuteEthereumLikeTransactionAsync(toAddress, amount, polygonRpcEndpoint, "MATIC");
-    }
-
-    private async Task<string> ExecuteAvalancheTransactionAsync(string toAddress, decimal amount)
-    {
-        var avalancheRpcEndpoint = Environment.GetEnvironmentVariable("AVALANCHE_RPC_ENDPOINT") ?? "https://api.avax.network/ext/bc/C/rpc";
-        return await ExecuteEthereumLikeTransactionAsync(toAddress, amount, avalancheRpcEndpoint, "AVAX");
-    }
-
-    private async Task<string> ExecuteSolanaTransactionAsync(string toAddress, decimal amount)
-    {
-        _logger.LogInformation("Executing Solana transaction to {Address} for {Amount} SOL", toAddress, amount);
-        await Task.Delay(1000);
-        return $"SOL-0x{Guid.NewGuid():N}";
-    }
-
-    private async Task<string> ExecuteBitcoinTransactionAsync(string toAddress, decimal amount)
-    {
-        _logger.LogInformation("Executing Bitcoin transaction to {Address} for {Amount} BTC", toAddress, amount);
-        await Task.Delay(1000);
-        return $"BTC-0x{Guid.NewGuid():N}";
-    }
-
-    private async Task<string> ExecuteGenericTransactionAsync(string chain, string toAddress, decimal amount)
-    {
-        _logger.LogInformation("Executing {Chain} transaction to {Address} for {Amount}", chain, toAddress, amount);
-        await Task.Delay(1000);
-        return $"{chain.ToUpper()}-0x{Guid.NewGuid():N}";
-    }
-
-    private async Task<string> ExecuteEthereumLikeTransactionAsync(string toAddress, decimal amount, string rpcEndpoint, string currency)
-    {
-        _logger.LogInformation("Executing {Currency} transaction to {Address} for {Amount} via {RPC}", currency, toAddress, amount, rpcEndpoint);
-        await Task.Delay(1000);
-        return $"{currency}-0x{Guid.NewGuid():N}";
-    }
-}
-
-public class MultiChainAssetRequest
-{
-    public string AssetId { get; set; }
-    public List<string> TargetChains { get; set; }
-    public string TargetAddress { get; set; }
-    public decimal Amount { get; set; }
-}
-
-public class MultiChainAssetBinding
-{
-    public string BindingId { get; set; }
-    public string AssetId { get; set; }
-    public List<string> TargetChains { get; set; }
-    public Dictionary<string, string> TransactionHashes { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public string Status { get; set; }
 }

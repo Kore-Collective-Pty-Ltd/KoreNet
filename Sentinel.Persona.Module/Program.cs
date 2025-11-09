@@ -1,4 +1,5 @@
 using Sentinel.Persona.Module.Services;
+using OpenTelemetry.Trace;
 using Common.Fabric;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,7 +16,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Add module services
-builder.Services.AddScoped<ISentinel.PersonaService, Sentinel.PersonaService>();
+builder.Services.AddScoped<ISentinelPersonaService, SentinelPersonaService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
@@ -36,7 +37,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<Sentinel.PersonaGrpcService>();
+app.MapGrpcService<SentinelPersonaGrpcService>();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "Sentinel.Persona", version = "7.7.7" }));
 

@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace FX.Module.Services;
 
-public class FXGrpcService : FXService.FXServiceBase
+public class FXGrpcService : global::FXService.FXServiceBase
 {
     private readonly IFXService _service;
 

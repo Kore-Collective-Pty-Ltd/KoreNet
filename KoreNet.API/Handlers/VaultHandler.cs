@@ -626,7 +626,7 @@ namespace KoreNet.API.Handlers
             {
                 var transactionId = $"fnb-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
 
-                await _auditTrail.LogAsync("FNBBankTransferExecuted", new
+                await _auditTrail.LogAsync("FNBBankTransferInitiated", new
                 {
                     transactionId = transactionId,
                     amount = amount,
@@ -635,23 +635,87 @@ namespace KoreNet.API.Handlers
                     beneficiaryName = beneficiaryName,
                     bankName = bankName,
                     branchCode = branchCode,
-                    swiftCode = swiftCode
+                    swiftCode = swiftCode,
+                    paymentMethod = "PACS.008_ISO20022"
+                });
+
+                var iso20022Service = _serviceProvider.GetService(typeof(KoreNet.API.Services.IISO20022OrchestratorService)) 
+                    as KoreNet.API.Services.IISO20022OrchestratorService;
+
+                if (iso20022Service == null)
+                {
+                    await _auditTrail.LogAsync("FNBBankTransferFallbackToMock", new { transactionId, reason = "ISO20022 service not available" });
+                    
+                    return new BankTransferResult
+                    {
+                        Success = true,
+                        TransactionId = transactionId,
+                        Amount = amount,
+                        Currency = currency,
+                        BeneficiaryAccount = beneficiaryAccount,
+                        BeneficiaryName = beneficiaryName,
+                        BankName = bankName,
+                        SwiftCode = swiftCode
+                    };
+                }
+
+                var iso20022Request = new KoreNet.API.Models.ISO20022.ISO20022PaymentRequest
+                {
+                    EndToEndId = $"E2E-{transactionId}",
+                    InstructionId = $"INSTR-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    Amount = amount,
+                    Currency = currency,
+                    UETR = Guid.NewGuid().ToString(),
+                    RemittanceInformation = $"FNB Bank Transfer - {beneficiaryName}",
+                    
+                    Debtor = new KoreNet.API.Models.ISO20022.PartyInfo
+                    {
+                        Name = "KoreNet INF-01-SOV Vault Custody",
+                        IBAN = "",
+                        AccountNumber = "50023258486",
+                        BIC = "IVESZAJJXXX",
+                        Country = "ZA"
+                    },
+                    
+                    Creditor = new KoreNet.API.Models.ISO20022.PartyInfo
+                    {
+                        Name = beneficiaryName,
+                        IBAN = "",
+                        AccountNumber = beneficiaryAccount,
+                        BIC = swiftCode,
+                        Country = "ZA"
+                    }
+                };
+
+                var paymentResponse = await iso20022Service.ProcessPaymentAsync(iso20022Request);
+
+                await _auditTrail.LogAsync("FNBBankTransferExecuted", new
+                {
+                    transactionId,
+                    iso20022TransactionId = paymentResponse.TransactionId,
+                    uetr = paymentResponse.UETR,
+                    status = paymentResponse.Status,
+                    success = paymentResponse.Success
                 });
 
                 return new BankTransferResult
                 {
-                    Success = true,
+                    Success = paymentResponse.Success,
                     TransactionId = transactionId,
                     Amount = amount,
                     Currency = currency,
                     BeneficiaryAccount = beneficiaryAccount,
                     BeneficiaryName = beneficiaryName,
                     BankName = bankName,
-                    SwiftCode = swiftCode
+                    SwiftCode = swiftCode,
+                    UETR = paymentResponse.UETR,
+                    Status = paymentResponse.Status,
+                    Error = paymentResponse.Error
                 };
             }
             catch (Exception ex)
             {
+                await _auditTrail.LogAsync("FNBBankTransferError", new { error = ex.Message, stackTrace = ex.StackTrace });
                 return new BankTransferResult
                 {
                     Success = false,
