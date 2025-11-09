@@ -96,13 +96,13 @@ data:
     fi
     
     # Execute settlement requeue
-    PGPASSWORD="${POSTGRES_PASSWORD}" psql -h "${POSTGRES_HOST:-postgres.korenet.svc}" -U "${POSTGRES_USER:-lick_user}" -d "${POSTGRES_DB:-lickdb}" <<'EOF' 2>&1 | tee -a "${LOG_FILE}"
-BEGIN;
-UPDATE settlements SET status = 'requeued', updated_at = NOW()
-WHERE status IN ('failed','stuck','pending');
-COMMIT;
-VACUUM ANALYZE settlements;
-EOF
+    PGPASSWORD="${POSTGRES_PASSWORD}" psql -h "${POSTGRES_HOST:-postgres.korenet.svc}" -U "${POSTGRES_USER:-lick_user}" -d "${POSTGRES_DB:-lickdb}" <<'EOFPG' 2>&1 | tee -a "${LOG_FILE}"
+    BEGIN;
+    UPDATE settlements SET status = 'requeued', updated_at = NOW()
+    WHERE status IN ('failed','stuck','pending');
+    COMMIT;
+    VACUUM ANALYZE settlements;
+    EOFPG
     
     PG_RESULT=$?
     if [ $PG_RESULT -eq 0 ]; then
