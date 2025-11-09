@@ -1,4 +1,3 @@
-using Grpc.Health.V1;
 using KoreRouter.Module.Services;
 using Common.Fabric;
 
