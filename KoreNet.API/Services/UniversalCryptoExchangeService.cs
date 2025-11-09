@@ -325,4 +325,43 @@ namespace KoreNet.API.Services
             public bool Enabled { get; set; }
         }
     }
+
+    public class ExchangeTransferRequest
+    {
+        public string Exchange { get; set; } = string.Empty;
+        public string Currency { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string DestinationAddress { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
+    }
+
+    public class ExchangeTransferResult
+    {
+        public bool Success { get; set; }
+        public string OperationId { get; set; } = string.Empty;
+        public string Exchange { get; set; } = string.Empty;
+        public string TransactionHash { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public DateTimeOffset Timestamp { get; set; }
+    }
+
+    public class ExchangeBalanceResult
+    {
+        public bool Success { get; set; }
+        public string Exchange { get; set; } = string.Empty;
+        public string Currency { get; set; } = string.Empty;
+        public decimal Balance { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public DateTimeOffset Timestamp { get; set; }
+    }
+
+    public class ExchangeHealthResult
+    {
+        public string Exchange { get; set; } = string.Empty;
+        public bool IsHealthy { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public DateTimeOffset Timestamp { get; set; }
+    }
 }
