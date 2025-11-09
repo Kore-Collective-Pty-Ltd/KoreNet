@@ -5,7 +5,7 @@ namespace KoreNet.API.Services
 {
     public interface IWiseRoutingService
     {
-        Task<WiseRoutingResult> ProcessTransferAsync(WiseTransferRequest request);
+        Task<WiseRoutingResult> ProcessTransferAsync(WiseRoutingTransferRequest request);
     }
 
     public class WiseRoutingService : IWiseRoutingService
@@ -27,7 +27,7 @@ namespace KoreNet.API.Services
             _logger = logger;
         }
 
-        public async Task<WiseRoutingResult> ProcessTransferAsync(WiseTransferRequest request)
+        public async Task<WiseRoutingResult> ProcessTransferAsync(WiseRoutingTransferRequest request)
         {
             try
             {
@@ -95,7 +95,7 @@ namespace KoreNet.API.Services
         }
     }
 
-    public class WiseTransferRequest
+    public class WiseRoutingTransferRequest
     {
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
