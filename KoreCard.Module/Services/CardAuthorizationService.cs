@@ -96,33 +96,31 @@ namespace KoreCard.Module.Services
                     };
                 }
 
-                // var fraudAnalysis = await _fraudDetection.AnalyzeTransactionAsync(new KoreGuard.Module.Models.TransactionAnalysisRequest
-                // {
-                //     TransactionId = transactionKoreId,
-                //     Amount = (double)request.Amount,
-                //     Currency = request.Currency,
-                //     MerchantId = request.MerchantId ?? "UNKNOWN",
-                //     AccountId = cardRecord.Id
-                // });
-                //
-                // if (fraudAnalysis.FraudScore > 0.8)
-                // {
-                //     return new AuthorizationResponse
-                //     {
-                //         Success = false,
-                //         TransactionKoreId = transactionKoreId,
-                //         ResponseCode = "59",
-                //         Message = "Suspected fraud",
-                //         Metadata = new Dictionary<string, object>
-                //         {
-                //             ["reason"] = "fraud_detected",
-                //             ["fraudScore"] = fraudAnalysis.FraudScore
-                //         }
-                //     };
-                // }
+                var requiresAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK") == "yes";
                 
-                var fraudScore = 0.0; // Placeholder for temporarily disabled fraud detection
-                var riskLevel = "low"; // Placeholder for temporarily disabled fraud detection
+                double fraudScore;
+                string riskLevel;
+                
+                if (!requiresAck)
+                {
+                    _logger.LogError("Card authorization requires fraud detection service which is currently unavailable. Set KORENET_DEMO_ACK=yes to proceed with simulation mode (fraudScore=0.0, riskLevel=low).");
+                    return new AuthorizationResponse
+                    {
+                        Success = false,
+                        TransactionKoreId = transactionKoreId,
+                        ResponseCode = "96",
+                        Message = "System malfunction - fraud detection unavailable",
+                        Metadata = new Dictionary<string, object>
+                        {
+                            ["reason"] = "fraud_detection_unavailable",
+                            ["requiresAcknowledgement"] = "Set KORENET_DEMO_ACK=yes to proceed with simulation mode"
+                        }
+                    };
+                }
+                
+                fraudScore = 0.0;
+                riskLevel = "low";
+                _logger.LogWarning("⚠️ SIMULATION MODE - Card authorization proceeding without fraud detection for transaction {TransactionKoreId}", transactionKoreId);
 
                 cardRecord.AvailableBalance -= (double)request.Amount;
                 cardRecord.PendingBalance += (double)request.Amount;

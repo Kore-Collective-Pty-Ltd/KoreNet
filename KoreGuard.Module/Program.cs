@@ -1,5 +1,7 @@
+using Grpc.Health.V1;
 using KoreGuard.Module.Services;
 using Common.Fabric;
+using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,5 +34,7 @@ app.MapControllers();
 app.MapGrpcService<KoreGuardGrpcService>();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreGuard", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreGuard", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreGuard", version = "7.7.7" }));
 
 app.Run();

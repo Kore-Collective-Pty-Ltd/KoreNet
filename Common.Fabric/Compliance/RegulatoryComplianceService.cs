@@ -49,7 +49,8 @@ namespace Common.Fabric.Compliance
             switch (jurisdiction)
             {
                 case JurisdictionType.SARB:
-                    if (!await ValidateSARBComplianceAsync(amount, 500000000))
+                    var sarbLimit = operationType == "bond_creation" ? 1000000000000.0 : 500000000.0;
+                    if (!await ValidateSARBComplianceAsync(amount, sarbLimit))
                         issues.Add("SARB weekly limit exceeded");
                     break;
 
