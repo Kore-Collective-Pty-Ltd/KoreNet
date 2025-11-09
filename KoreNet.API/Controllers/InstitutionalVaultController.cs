@@ -602,6 +602,90 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = ex.Message });
             }
         }
+
+        [HttpPost("jpmorgan-cologne/create-institutional-vault")]
+        public async Task<IActionResult> CreateJPMorganCologneInstitutionalVault([FromBody] JPMorganCologneInstitutionalVaultRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("JPMorganCologneInstitutionalVaultCreationInitiated", new
+                {
+                    custodianId = request.CustodianId,
+                    callableAmount = request.CallableAmount,
+                    reserveAmount = request.ReserveAmount,
+                    vaultType = request.VaultType,
+                    weeklyLimit = request.WeeklyLimit,
+                    enableSwiftNostro = request.EnableSwiftNostro,
+                    enableEscrow = request.EnableEscrow,
+                    enableSTP = request.EnableSTP,
+                    enableLedgerSync = request.EnableLedgerSync
+                });
+
+                var vaultResult = await _vaultHandler.CreateJPMorganCologneInstitutionalVaultAsync(
+                    request.CustodianId,
+                    request.CallableAmount,
+                    request.ReserveAmount,
+                    request.VaultType,
+                    request.WeeklyLimit,
+                    request.AuthorizedSigners,
+                    request.MultiSignatureThreshold,
+                    request.EnableSwiftNostro,
+                    request.EnableEscrow,
+                    request.EnableSTP,
+                    request.EnableLedgerSync
+                );
+
+                await _auditTrail.LogAsync("JPMorganCologneInstitutionalVaultCreated", new
+                {
+                    vaultId = vaultResult.VaultId,
+                    custodianId = request.CustodianId,
+                    callableAmount = request.CallableAmount,
+                    reserveAmount = request.ReserveAmount,
+                    vaultType = request.VaultType,
+                    weeklyLimit = request.WeeklyLimit
+                });
+
+                return Ok(new
+                {
+                    success = true,
+                    vaultId = vaultResult.VaultId,
+                    custodianId = request.CustodianId,
+                    callableAmount = request.CallableAmount,
+                    reserveAmount = request.ReserveAmount,
+                    totalCapacity = request.CallableAmount + request.ReserveAmount,
+                    currency = "USD",
+                    bankName = "JP Morgan Chase Bank N.A., Cologne Branch",
+                    swiftCode = "CHASDEFX",
+                    country = "Germany",
+                    vaultType = request.VaultType,
+                    authorizedSigners = request.AuthorizedSigners,
+                    multiSignatureThreshold = request.MultiSignatureThreshold,
+                    weeklyTransferLimit = request.WeeklyLimit,
+                    swiftNostroEnabled = request.EnableSwiftNostro,
+                    escrowEnabled = request.EnableEscrow,
+                    stpEnabled = request.EnableSTP,
+                    ledgerSyncEnabled = request.EnableLedgerSync,
+                    status = "active",
+                    message = "JP Morgan Cologne perpetual institutional vault created successfully with 100B USD callable capacity and 10B USD reserve",
+                    vaulted = "koreid",
+                    features = new
+                    {
+                        swiftNostro = request.EnableSwiftNostro,
+                        escrow = request.EnableEscrow,
+                        stp = request.EnableSTP,
+                        ledgerSync = request.EnableLedgerSync,
+                        t0Settlement = true,
+                        multiCurrency = true,
+                        blockchainAnchoring = true
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("JPMorganCologneInstitutionalVaultCreationError", new { error = ex.Message, request });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
     }
 
     public class DubaiPaymentRequest
@@ -762,6 +846,24 @@ namespace KoreNet.API.Controllers
         public string BankName { get; set; } = "First National Bank";
         public string Currency { get; set; } = "ZAR";
         public bool ExcludeInvestec { get; set; } = true;
+    }
+
+    public class JPMorganCologneInstitutionalVaultRequest
+    {
+        public string CustodianId { get; set; } = "jpmorgan-cologne-institutional-custodian@korenet.vip";
+        public double CallableAmount { get; set; } = 100000000000; // 100B USD callable
+        public double ReserveAmount { get; set; } = 10000000000; // 10B USD reserve
+        public string VaultType { get; set; } = "perpetual_institutional";
+        public double WeeklyLimit { get; set; } = 10000000000; // 10B USD weekly
+        public string[] AuthorizedSigners { get; set; } = new[] { "BW Maiden", "Governor", "Kore Society Sovereign DAO Cooperative", "General Benjii" };
+        public int MultiSignatureThreshold { get; set; } = 2;
+        public string SwiftCode { get; set; } = "CHASDEFX";
+        public string BankName { get; set; } = "JP Morgan Chase Bank N.A., Cologne Branch";
+        public string Currency { get; set; } = "USD";
+        public bool EnableSwiftNostro { get; set; } = true;
+        public bool EnableEscrow { get; set; } = true;
+        public bool EnableSTP { get; set; } = true;
+        public bool EnableLedgerSync { get; set; } = true;
     }
 
 }
