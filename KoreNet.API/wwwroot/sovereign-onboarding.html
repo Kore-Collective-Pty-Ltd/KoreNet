@@ -38,6 +38,15 @@
         .progress-fill { height: 100%; background: linear-gradient(90deg, #00d4ff 0%, #00ff88 100%); transition: width 0.3s; }
     </style>
     <link rel="stylesheet" href="/css/kore-unified.css">
+    <style>
+        /* Error Display - doesn't hide navigation */
+        .error-panel { background: #ff4444; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .error-panel h2 { margin-bottom: 10px; color: #fff; }
+        .error-panel button { background: #fff; color: #ff4444; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; margin-top: 10px; margin-right: 10px; }
+        .nav-links-top { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+        .nav-link-top { background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%); color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; transition: all 0.3s; display: inline-block; }
+        .nav-link-top:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 212, 255, 0.4); }
+    </style>
 </head>
 <body>
     <!-- Chat Widget Container -->
@@ -47,6 +56,11 @@
         <div class="header">
             <h1>🌍 Sovereign Entity Onboarding</h1>
             <p>Join the KoreNet Global Financial Infrastructure</p>
+            <div class="nav-links-top">
+                <a href="/swift-dashboard.html" class="nav-link-top">🌐 SWIFT</a>
+                <a href="/treasury-dashboard.html" class="nav-link-top">💰 Treasury</a>
+                <a href="/" class="nav-link-top">🏠 Home</a>
+            </div>
         </div>
         
         <div class="steps">
@@ -259,9 +273,38 @@
     </div>
     
     <script>
+        // Global error handler - prevents page crashes
+        window.addEventListener('error', function(event) {
+            console.error('Global error caught:', event.error);
+            showError('An unexpected error occurred', event.error?.message || 'Unknown error');
+            event.preventDefault();
+        });
+        
+        window.addEventListener('unhandledrejection', function(event) {
+            console.error('Unhandled promise rejection:', event.reason);
+            showError('Promise rejection', event.reason?.message || 'Unknown error');
+            event.preventDefault();
+        });
+        
+        // Show error without hiding navigation
+        function showError(title, message) {
+            const container = document.querySelector('.container');
+            const errorDiv = document.createElement('div');
+            errorDiv.innerHTML = `
+                <div class="error-panel">
+                    <h2>❌ ${title}</h2>
+                    <p>${message}</p>
+                    <button onclick="location.reload()">🔄 Retry</button>
+                    <button onclick="window.location.href='/'">🏠 Go Home</button>
+                </div>
+            `;
+            container.appendChild(errorDiv);
+        }
+        
         let currentStep = 1;
         
         function nextStep(step) {
+            try {
             document.getElementById(`step${currentStep}Content`).classList.add('hidden');
             document.getElementById(`step${currentStep}`).classList.remove('active');
             document.getElementById(`step${currentStep}`).classList.add('completed');
@@ -271,9 +314,14 @@
             document.getElementById(`step${currentStep}`).classList.add('active');
             
             updateProgress();
+            } catch (error) {
+                console.error('Error in nextStep:', error);
+                showError('Navigation Error', 'Failed to proceed to next step');
+            }
         }
         
         function prevStep(step) {
+            try {
             document.getElementById(`step${currentStep}Content`).classList.add('hidden');
             document.getElementById(`step${currentStep}`).classList.remove('active');
             
@@ -283,18 +331,27 @@
             document.getElementById(`step${currentStep}`).classList.remove('completed');
             
             updateProgress();
+            } catch (error) {
+                console.error('Error in prevStep:', error);
+                showError('Navigation Error', 'Failed to go to previous step');
+            }
         }
         
         function updateProgress() {
+            try {
             const progress = (currentStep / 5) * 100;
             document.getElementById('progressFill').style.width = progress + '%';
             
             if (currentStep === 5) {
                 showReview();
             }
+            } catch (error) {
+                console.error('Error in updateProgress:', error);
+            }
         }
         
         function showReview() {
+            try {
             const reviewContent = document.getElementById('reviewContent');
             reviewContent.innerHTML = `
                 <div class="form-grid">
@@ -324,9 +381,14 @@
                     </div>
                 </div>
             `;
+            } catch (error) {
+                console.error('Error in showReview:', error);
+                showError('Review Error', 'Failed to display review information');
+            }
         }
         
         async function submitApplication() {
+            try {
             if (!document.getElementById('termsAccept').checked) {
                 alert('Please accept the Terms of Service');
                 return;
