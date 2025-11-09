@@ -1,4 +1,5 @@
 using DevinAI.Integration.Module.Services;
+using OpenTelemetry.Trace;
 using Common.Fabric;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,7 +16,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Add module services
-builder.Services.AddScoped<IDevinAI.IntegrationService, DevinAI.IntegrationService>();
+builder.Services.AddScoped<IDevinAIIntegrationService, DevinAIIntegrationService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
@@ -36,7 +37,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<DevinAI.IntegrationGrpcService>();
+app.MapGrpcService<DevinAIIntegrationGrpcService>();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "DevinAI.Integration", version = "7.7.7" }));
 

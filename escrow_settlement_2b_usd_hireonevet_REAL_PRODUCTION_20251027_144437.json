@@ -1,0 +1,10 @@
+{
+  "status": "FAILED",
+  "error": "<_InactiveRpcError of RPC that terminated with:\n\tstatus = StatusCode.UNAVAILABLE\n\tdetails = \"failed to connect to all addresses; last error: UNKNOWN: ipv4:76.223.54.146:443: Ssl handshake failed (TSI_PROTOCOL_FAILURE): SSL_ERROR_SSL: error:10000458:SSL routines:OPENSSL_internal:TLSV1_ALERT_UNRECOGNIZED_NAME: Invalid certificate verification context\"\n\tdebug_error_string = \"UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:\"failed to connect to all addresses; last error: UNKNOWN: ipv4:76.223.54.146:443: Ssl handshake failed (TSI_PROTOCOL_FAILURE): SSL_ERROR_SSL: error:10000458:SSL routines:OPENSSL_internal:TLSV1_ALERT_UNRECOGNIZED_NAME: Invalid certificate verification context\"}\"\n>",
+  "error_code": "StatusCode.UNAVAILABLE",
+  "error_details": "failed to connect to all addresses; last error: UNKNOWN: ipv4:76.223.54.146:443: Ssl handshake failed (TSI_PROTOCOL_FAILURE): SSL_ERROR_SSL: error:10000458:SSL routines:OPENSSL_internal:TLSV1_ALERT_UNRECOGNIZED_NAME: Invalid certificate verification context",
+  "escrow_id": "ESC-HIREONEVET-20251027-DA5B8A85",
+  "settlement_id": "SETTLE-2B-USD-20251027-020D503C",
+  "kore_id": "KORE-TXN-68ff854b-675F1B5E",
+  "uetr": "00440d9c-d020-4c28-88f0-fe3895dc6700"
+}

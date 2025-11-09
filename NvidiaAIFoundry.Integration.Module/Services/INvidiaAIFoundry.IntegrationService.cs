@@ -1,6 +1,6 @@
 namespace NvidiaAIFoundry.Integration.Module.Services;
 
-public interface INvidiaAIFoundry.IntegrationService
+public interface INvidiaAIFoundryIntegrationService
 {
     Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default);
     Task<HealthCheckResult> GetHealthAsync();

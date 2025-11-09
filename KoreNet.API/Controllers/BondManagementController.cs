@@ -1,0 +1,294 @@
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Models;
+using KoreNet.API.Services;
+using Common.Fabric.Audit;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/v1/[controller]")]
+    public class BondManagementController : ControllerBase
+    {
+        private readonly IAcquisitionSuretyBondService _bondService;
+        private readonly IBinanceRegistryService _binanceRegistryService;
+        private readonly IAuditTrail _auditTrail;
+        private readonly ILogger<BondManagementController> _logger;
+
+        public BondManagementController(
+            IAcquisitionSuretyBondService bondService,
+            IBinanceRegistryService binanceRegistryService,
+            IAuditTrail auditTrail,
+            ILogger<BondManagementController> logger)
+        {
+            _bondService = bondService;
+            _binanceRegistryService = binanceRegistryService;
+            _auditTrail = auditTrail;
+            _logger = logger;
+        }
+
+        [HttpGet("search")]
+        public async Task<IActionResult> SearchBonds([FromQuery] string? bondId, [FromQuery] string? beneficiaryName, [FromQuery] string? status)
+        {
+            try
+            {
+                var bonds = await _bondService.SearchBondsAsync(bondId, beneficiaryName, status);
+                
+                await _auditTrail.LogAsync("bond_search", new { bondId, beneficiaryName, status, resultCount = bonds.Count });
+                
+                return Ok(new { success = true, bonds, count = bonds.Count });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to search bonds");
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("cede")]
+        public async Task<IActionResult> CedeBond([FromBody] BondCessionRequest request)
+        {
+            try
+            {
+                var result = await _bondService.CedeBondAsync(request);
+                
+                await _auditTrail.LogAsync("bond_ceded", new 
+                { 
+                    bondId = request.BondId, 
+                    fromBeneficiary = request.FromBeneficiary,
+                    toBeneficiary = request.ToBeneficiary,
+                    success = result.Success 
+                });
+                
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to cede bond {BondId}", request.BondId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("drawdown")]
+        public async Task<IActionResult> DrawdownBond([FromBody] BondDrawdownRequest request)
+        {
+            try
+            {
+                var result = await _bondService.DrawdownBondAsync(request);
+                
+                await _auditTrail.LogAsync("bond_drawdown", new 
+                { 
+                    bondId = request.BondId, 
+                    amount = request.Amount,
+                    percentage = request.Percentage,
+                    success = result.Success 
+                });
+                
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to drawdown bond {BondId}", request.BondId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("call")]
+        public async Task<IActionResult> CallBond([FromBody] BondCallRequest request)
+        {
+            try
+            {
+                var result = await _bondService.CallBondAsync(request);
+                
+                await _auditTrail.LogAsync("bond_called", new 
+                { 
+                    bondId = request.BondId, 
+                    amount = request.Amount,
+                    percentage = request.Percentage,
+                    success = result.Success 
+                });
+                
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to call bond {BondId}", request.BondId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("claim")]
+        public async Task<IActionResult> ClaimInsurance([FromBody] BondClaimRequest request)
+        {
+            try
+            {
+                var result = await _bondService.SubmitBondClaimAsync(request);
+                
+                await _auditTrail.LogAsync("insurance_claim_submitted", new 
+                { 
+                    bondId = request.BondId, 
+                    claimType = request.ClaimType,
+                    success = result.Success 
+                });
+                
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to submit insurance claim for bond {BondId}", request.BondId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("return")]
+        public async Task<IActionResult> ReturnBond([FromBody] BondReturnRequest request)
+        {
+            try
+            {
+                var result = await _bondService.ReturnBondAsync(request);
+                
+                await _auditTrail.LogAsync("bond_returned", new 
+                { 
+                    bondId = request.BondId, 
+                    reason = request.Reason,
+                    success = result.Success 
+                });
+                
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to return bond {BondId}", request.BondId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("cancel")]
+        public async Task<IActionResult> CancelBond([FromBody] BondCancellationRequest request)
+        {
+            try
+            {
+                var result = await _bondService.CancelBondAsync(request);
+                
+                await _auditTrail.LogAsync("bond_cancelled", new 
+                { 
+                    bondId = request.BondId, 
+                    reason = request.Reason,
+                    success = result.Success 
+                });
+                
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to cancel bond {BondId}", request.BondId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("{bondId}/verify")]
+        public async Task<IActionResult> VerifyBond(string bondId)
+        {
+            try
+            {
+                var result = await _bondService.VerifyBondAsync(bondId);
+                
+                await _auditTrail.LogAsync("bond_verified", new { bondId, isValid = result.IsValid });
+                
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to verify bond {BondId}", bondId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("tokenize")]
+        public async Task<IActionResult> TokenizeBond([FromBody] BondTokenizationRequest request)
+        {
+            try
+            {
+                var result = await _bondService.TokenizeBondAsync(request);
+                
+                await _auditTrail.LogAsync("bond_tokenized", new 
+                { 
+                    bondId = request.BondId, 
+                    tokenAmount = result.TokenAmount,
+                    success = result.Success 
+                });
+                
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to tokenize bond {BondId}", request.BondId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("trade")]
+        public async Task<IActionResult> TradeBondTokens([FromBody] BondTokenTradeRequest request)
+        {
+            try
+            {
+                var result = await _bondService.TradeBondTokensAsync(request);
+                
+                await _auditTrail.LogAsync("bond_tokens_traded", new 
+                { 
+                    bondId = request.BondId, 
+                    tokenAmount = request.TokenAmount,
+                    success = result.Success 
+                });
+                
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to trade bond tokens for {BondId}", request.BondId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("cashout")]
+        public async Task<IActionResult> CashOutBondTokens([FromBody] BondTokenCashOutRequest request)
+        {
+            try
+            {
+                var result = await _bondService.CashOutBondTokensAsync(request);
+                
+                await _auditTrail.LogAsync("bond_tokens_cashed_out", new 
+                { 
+                    bondId = request.BondId, 
+                    tokenAmount = request.TokenAmount,
+                    cashAmount = result.CashAmount,
+                    success = result.Success 
+                });
+                
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to cash out bond tokens for {BondId}", request.BondId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("{bondId}/documents/print")]
+        public async Task<IActionResult> PrintAllDocuments(string bondId)
+        {
+            try
+            {
+                var pdfBytes = await _bondService.GenerateAllDocumentsPdfAsync(bondId);
+                
+                await _auditTrail.LogAsync("bond_documents_printed", new { bondId });
+                
+                return File(pdfBytes, "application/pdf", $"bond-{bondId}-all-documents.pdf");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to print all documents for bond {BondId}", bondId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+    }
+}
