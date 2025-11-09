@@ -13,7 +13,6 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
         private readonly IMessageBus _messageBus;
-        private readonly IKoreIdService _koreIdService;
         private readonly Dictionary<string, ApprovalRequest> _approvalRequests = new();
         private readonly Dictionary<string, ApprovalRule> _approvalRules = new();
         private readonly Dictionary<string, List<ApprovalNotification>> _userNotifications = new();
