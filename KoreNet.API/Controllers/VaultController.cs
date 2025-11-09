@@ -286,6 +286,50 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("{vaultId}/sync-card")]
+        public async Task<IActionResult> SyncCard(string vaultId, [FromBody] SyncCardRequest request)
+        {
+            try
+            {
+                var result = await _vaultHandler.SyncCardWithVaultAsync(
+                    vaultId,
+                    request.CardId,
+                    request.CardNickname,
+                    request.SyncWithMasterVault,
+                    request.BroadcastToULL,
+                    request.InitializeAllFeatures,
+                    request.EnableProductionMode,
+                    request.PrimaryFundingSource,
+                    request.UnlimitedFunding
+                );
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("{vaultId}/initialize-card-features")]
+        public async Task<IActionResult> InitializeCardFeatures(string vaultId, [FromBody] InitializeCardFeaturesRequest request)
+        {
+            try
+            {
+                var result = await _vaultHandler.InitializeCardFeaturesAsync(
+                    vaultId,
+                    request.CardId,
+                    request.CardNickname,
+                    request.Features,
+                    request.FundingConfig
+                );
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
         [HttpPost("{vaultId}/pair-wallet")]
         public async Task<IActionResult> PairWallet(string vaultId, [FromBody] PairWalletRequest request)
         {
@@ -814,5 +858,51 @@ namespace KoreNet.API.Controllers
         public string KoreId { get; set; } = string.Empty;
         public string Reason { get; set; } = string.Empty;
         public bool RestoreConfiguration { get; set; } = true;
+    }
+
+    public class SyncCardRequest
+    {
+        public string CardId { get; set; } = string.Empty;
+        public string CardNickname { get; set; } = string.Empty;
+        public bool SyncWithMasterVault { get; set; } = true;
+        public bool BroadcastToULL { get; set; } = true;
+        public bool InitializeAllFeatures { get; set; } = true;
+        public bool EnableProductionMode { get; set; } = true;
+        public bool PrimaryFundingSource { get; set; } = true;
+        public bool UnlimitedFunding { get; set; } = true;
+        public string Authorization { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+    }
+
+    public class InitializeCardFeaturesRequest
+    {
+        public string CardId { get; set; } = string.Empty;
+        public string CardNickname { get; set; } = string.Empty;
+        public CardFeatures Features { get; set; } = new CardFeatures();
+        public FundingConfiguration FundingConfig { get; set; } = new FundingConfiguration();
+        public string Authorization { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+    }
+
+    public class CardFeatures
+    {
+        public bool Spending { get; set; } = true;
+        public bool Atm { get; set; } = true;
+        public bool Pos { get; set; } = true;
+        public bool Online { get; set; } = true;
+        public bool Issuing { get; set; } = true;
+        public bool Acquiring { get; set; } = true;
+        public bool Stp { get; set; } = true;
+        public bool LedgerSync { get; set; } = true;
+        public bool ThreeDS { get; set; } = true;
+        public bool PanTokenization { get; set; } = true;
+    }
+
+    public class FundingConfiguration
+    {
+        public string PrimarySource { get; set; } = "VAULT";
+        public bool Unlimited { get; set; } = true;
+        public bool NoLimit { get; set; } = true;
+        public bool AutoApprove { get; set; } = true;
     }
 }
