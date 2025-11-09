@@ -70,3 +70,29 @@ To execute these payments, infrastructure issues must be resolved:
 2. Ensure api.korenet.cloud is accessible
 3. Fix fabric.korenet.com SSL/TLS configuration
 4. Complete Bitcoin Core sync and load wallet
+
+## Additional Server-Side Scripts
+
+These scripts are designed to be executed from inside the AKS cluster to bypass external API authentication issues:
+
+8. **execute_sarah_serverside_lick.py**
+   - Python script for server-side execution with LICK authentication
+   - Runs inside AKS cluster using internal service endpoints
+   - Attempts multiple internal endpoints for each payment
+
+9. **execute_sarah_payments_serverside.sh**
+   - Comprehensive bash script for server-side execution
+   - Includes JWT generation, Bitcoin transfers, Wise API, and SWIFT transfers
+   - Uses internal cluster endpoints (korenet-api, korenet-bitcoinservice)
+
+10. **execute_sarah_simple.sh**
+    - Simplified bash script for server-side execution
+    - Requires pre-generated JWT token and LICK signature
+    - Minimal dependencies for quick testing
+
+11. **test_corrected_auth.sh**
+    - Authentication testing script
+    - Tests Bitcoin Service and nostro transfer endpoints
+    - Accepts JWT token and LICK signature as parameters
+
+All server-side scripts use environment variables for credentials and are designed to be executed from a toolbox pod or similar container inside the AKS cluster.
