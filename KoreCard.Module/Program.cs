@@ -90,6 +90,7 @@ builder.Services.AddScoped<ICardComplianceService, CardComplianceService>();
 builder.Services.AddScoped<ICardholderControlService, CardholderControlService>();
 builder.Services.AddScoped<ICardReportingService, CardReportingService>();
 builder.Services.AddScoped<ICardNetworkIntegrationService, CardNetworkIntegrationService>();
+builder.Services.AddScoped<ICardAdminMaintenanceService, CardAdminMaintenanceService>();
 
 builder.Services.AddScoped<IWebhookService, WebhookService>();
 

@@ -1,6 +1,6 @@
 namespace SignalR.Integration.Module.Services;
 
-public interface ISignalR.IntegrationService
+public interface ISignalRIntegrationService
 {
     Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default);
     Task<HealthCheckResult> GetHealthAsync();
