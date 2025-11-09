@@ -2688,6 +2688,7 @@
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
+          "Fabric.Data": "[1.0.0, )",
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.67.0, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[9.0.0, )",
