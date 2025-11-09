@@ -13,8 +13,6 @@ import hashlib
 from datetime import datetime
 from typing import Dict, Any
 
-requests.packages.urllib3.disable_warnings()
-
 
 class KCSAVaultVirtualCardRegistration:
     def __init__(self):
@@ -68,7 +66,6 @@ class KCSAVaultVirtualCardRegistration:
             "Content-Type": "application/json",
             "X-Production-Mode": "true",
             "X-Disable-Simulation": "true",
-            "Host": "api.korenet.cloud",
         }
         
         if payload:
@@ -131,7 +128,6 @@ class KCSAVaultVirtualCardRegistration:
                 json=card_request,
                 headers=headers,
                 timeout=60,
-                verify=False,
             )
             
             if response.status_code == 200:
@@ -231,7 +227,6 @@ class KCSAVaultVirtualCardRegistration:
                 json=sync_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
             )
             
             if response.status_code == 200:
@@ -325,7 +320,6 @@ class KCSAVaultVirtualCardRegistration:
                 json=init_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
             )
             
             if response.status_code == 200:
