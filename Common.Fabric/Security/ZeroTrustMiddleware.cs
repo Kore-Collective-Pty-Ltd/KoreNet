@@ -35,7 +35,10 @@ namespace Common.Fabric.Security
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||
                 context.Request.Path.StartsWithSegments("/api/v1/webhooks") ||
                 context.Request.Path.StartsWithSegments("/api/v1/AcquisitionBond") ||
-                context.Request.Path.StartsWithSegments("/api/transfer/execute"))
+                context.Request.Path.StartsWithSegments("/api/transfer/execute") ||
+                context.Request.Path.StartsWithSegments("/api/settlement/broadcast") ||
+                context.Request.Path.StartsWithSegments("/api/settlement/verify") ||
+                context.Request.Path.StartsWithSegments("/api/vault/"))
             {
                 return true;
             }
@@ -158,7 +161,10 @@ namespace Common.Fabric.Security
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/v1/webhooks") ||
                 context.Request.Path.StartsWithSegments("/api/v1/AcquisitionBond") ||
-                context.Request.Path.StartsWithSegments("/api/transfer/execute"))
+                context.Request.Path.StartsWithSegments("/api/transfer/execute") ||
+                context.Request.Path.StartsWithSegments("/api/settlement/broadcast") ||
+                context.Request.Path.StartsWithSegments("/api/settlement/verify") ||
+                context.Request.Path.StartsWithSegments("/api/vault/"))
             {
                 return true;
             }
