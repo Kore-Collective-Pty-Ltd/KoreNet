@@ -434,6 +434,10 @@
             
             // In production, this would send to the API
             console.log('Application submitted:', applicationData);
+            } catch (error) {
+                console.error('Error submitting application:', error);
+                showError('Submission Error', error.message || 'Failed to submit application');
+            }
         }
     </script>
     
