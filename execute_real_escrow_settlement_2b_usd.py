@@ -131,6 +131,20 @@ def generate_lick_signature(
     return signature.hex()
 
 
+def to_camel_case(snake_str):
+    """Convert snake_case to camelCase"""
+    components = snake_str.split('_')
+    return components[0] + ''.join(x.title() for x in components[1:])
+
+def convert_keys_to_camel_case(data):
+    """Recursively convert all dictionary keys to camelCase"""
+    if isinstance(data, dict):
+        return {to_camel_case(k): convert_keys_to_camel_case(v) for k, v in data.items()}
+    elif isinstance(data, list):
+        return [convert_keys_to_camel_case(item) for item in data]
+    else:
+        return data
+
 def execute_real_escrow_settlement() -> Dict[str, Any]:
     """Execute REAL escrow settlement via KoreNet API"""
 
@@ -149,7 +163,8 @@ def execute_real_escrow_settlement() -> Dict[str, Any]:
     print(f"✓ JWT Token: {jwt_token[:50]}...")
 
     print("\n[2/4] Preparing escrow settlement request...")
-    body_json = json.dumps(ESCROW_REQUEST, separators=(",", ":"))
+    camel_case_request = convert_keys_to_camel_case(ESCROW_REQUEST)
+    body_json = json.dumps(camel_case_request, separators=(",", ":"))
 
     print("\n[3/4] Generating LICK HMAC-SHA256 signature...")
     timestamp = int(time.time())
