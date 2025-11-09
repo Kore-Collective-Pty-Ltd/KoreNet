@@ -119,7 +119,7 @@ env:
   - name: ASPNETCORE_URLS
     value: "http://+:8080"
   - name: ConnectionStrings__FabricDb
-    value: "Host=postgres-service.default.svc.cluster.local;Port=5432;Database=fabricdb;Username=postgres;Password=postgres"
+    value: "Host=postgres.default.svc.cluster.local;Port=5432;Database=koreops;Username=kore_user;Password=secure_pass"
   - name: Redis__ConnectionString
     value: "redis-service.default.svc.cluster.local:6379"
   - name: Jwt__Key

@@ -202,8 +202,12 @@ public class IBANValidationService : IIBANValidationService
     {
         try
         {
-            var ofacResult = await _ofacScreening.PerformExactMatchAsync(new EntityInfo { Name = beneficiaryName });
-            // IWatchlistService doesn't have CheckAsync method - using OFAC screening only
+            var ofacResult = await _ofacScreening.PerformExactMatchAsync(new EntityInfo 
+            { 
+                Name = beneficiaryName,
+                Type = "BENEFICIARY",
+                Country = iban.Substring(0, 2)
+            });
             var cleared = !ofacResult.IsMatch;
 
             await _structuredLogger.LogInformationAsync("IBANValidation.SanctionsScreening", new
