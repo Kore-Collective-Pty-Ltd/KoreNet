@@ -7,9 +7,8 @@ nameOverride: ''
 fullnameOverride: ''
 service:
   type: ClusterIP
-  http:
-    port: 80
-    targetPort: 80
+  port: 80
+  targetPort: 80
 ingress:
   enabled: true
   className: nginx
