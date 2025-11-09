@@ -146,8 +146,15 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Processing bond call for {BondId}, amount: {Amount}", bondId, request.Amount);
 
-                request.BondId = bondId;
-                var result = await _bondManagementService.CallBondAsync(request);
+                // Map BondPortalCallRequest to Models.BondCallRequest
+                var bondCallRequest = new Models.BondCallRequest
+                {
+                    BondId = bondId,
+                    CallAmount = request.Amount,
+                    CallReason = request.Justification,
+                    CalledBy = request.RequestedBy
+                };
+                var result = await _bondManagementService.CallBondAsync(bondCallRequest);
 
                 if (!result.Success)
                 {
