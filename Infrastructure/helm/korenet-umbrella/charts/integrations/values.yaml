@@ -21,7 +21,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: integrations-tls
+  - secretName: korenetcloud
     hosts:
     - integrations.korenet.cloud
   backend:

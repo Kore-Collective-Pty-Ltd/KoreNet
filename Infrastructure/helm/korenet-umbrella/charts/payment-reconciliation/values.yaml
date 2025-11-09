@@ -37,7 +37,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: reconciliation-tls
+  - secretName: korenetcloud
     hosts:
     - reconciliation.korenet.cloud
   backend:
