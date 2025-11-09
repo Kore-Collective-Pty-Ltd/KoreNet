@@ -50,8 +50,10 @@ autoscaling:
   maxReplicas: 10
   targetCPUUtilizationPercentage: 75
 env:
-  ASPNETCORE_ENVIRONMENT: Production
-  ASPNETCORE_URLS: http://+:80;http://+:50051;http://+:8080
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
+  - name: ASPNETCORE_URLS
+    value: http://+:80;http://+:50051;http://+:8080
 serviceAccount:
   create: true
   automount: true
@@ -75,6 +77,13 @@ autoRecovery:
     host: redis.korenet.svc
     port: "6379"
     secretName: redis-credentials
+  ciWebhook:
+    url: ""
+    secretName: ci-webhook-credentials
+    secretKey: token
+  auditDb:
+    connectionStringSecretName: audit-db-credentials
+    connectionStringSecretKey: connection-string
   resources:
     limits:
       cpu: 500m

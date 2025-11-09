@@ -104,10 +104,6 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/sentinelcli"
     condition: sentinelcli.enabled
-  - name: morrison
-    version: 7.7.7
-    repository: "file://./charts/morrison"
-    condition: morrison.enabled
   - name: lick
     version: 7.7.7
     repository: "file://./charts/lick"

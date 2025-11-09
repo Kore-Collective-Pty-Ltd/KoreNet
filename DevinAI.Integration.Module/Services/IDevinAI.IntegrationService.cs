@@ -1,6 +1,6 @@
 namespace DevinAI.Integration.Module.Services;
 
-public interface IDevinAI.IntegrationService
+public interface IDevinAIIntegrationService
 {
     Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default);
     Task<HealthCheckResult> GetHealthAsync();

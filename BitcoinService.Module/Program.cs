@@ -1,3 +1,4 @@
+using Grpc.Health.V1;
 using BitcoinService.Module.Services;
 using Common.Fabric;
 
