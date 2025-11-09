@@ -1,0 +1,61 @@
+{
+  "success": false,
+  "error": "Pre-execution checks failed",
+  "results": {
+    "pre_execution_checks": {
+      "all_passed": false,
+      "checks": {
+        "kyc_aml_clearance": {
+          "passed": false,
+          "status": "FAILED",
+          "error": "404 Client Error: Not Found for url: https://api.korenet.cloud/api/compliance/kyc-aml-check"
+        },
+        "sanctions_screening": {
+          "passed": false,
+          "status": "FAILED",
+          "error": "404 Client Error: Not Found for url: https://api.korenet.cloud/api/compliance/sanctions-check"
+        },
+        "source_of_funds": {
+          "passed": true,
+          "status": "APPROVED",
+          "doc_id": "SOF-98080384",
+          "source": "INVESTEC-NOSTRO-MARJORIE-20B",
+          "verified_by": "compliance@korenet.cloud",
+          "timestamp": "2025-10-27T00:32:34.233899+00:00"
+        },
+        "treasury_balance": {
+          "passed": false,
+          "status": "FAILED",
+          "error": "404 Client Error: Not Found for url: https://api.korenet.cloud/api/treasury/balance-check"
+        },
+        "board_approval": {
+          "passed": true,
+          "status": "APPROVED",
+          "approvers": [
+            "BW Maiden Governor",
+            "General Benjii"
+          ],
+          "doc_id": "BOARD-APPROVAL-45fd82d9",
+          "timestamp": "2025-10-27T00:32:34.345108+00:00"
+        },
+        "correspondent_bank": {
+          "passed": true,
+          "bank": "Chase Bank",
+          "swift_code": "CHASUS33",
+          "same_day_credit": true,
+          "posting_rules": "T+0 subject to cut-off times",
+          "confirmed_by": "chase.correspondent@jpmorgan.com",
+          "timestamp": "2025-10-27T00:32:34.345194+00:00"
+        },
+        "swift_uetr_enabled": {
+          "passed": true,
+          "uetr": "d3dda3ab-823e-44fd-adc4-fb4ce4b86c6d",
+          "swift_enabled": true,
+          "tracking_enabled": true,
+          "timestamp": "2025-10-27T00:32:34.345242+00:00"
+        }
+      },
+      "timestamp": "2025-10-27T00:32:34.345299+00:00"
+    }
+  }
+}
