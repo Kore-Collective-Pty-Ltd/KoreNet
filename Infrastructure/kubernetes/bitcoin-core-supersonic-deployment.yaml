@@ -11,7 +11,7 @@ data:
     port=8333
     
     rpcuser=bryanadmin
-    rpcpassword=S!exy123!@#
+    rpcpassword=S!exy123
     rpcallowip=0.0.0.0/0
     rpcbind=0.0.0.0
     rpcport=8332
@@ -56,7 +56,7 @@ metadata:
     app: bitcoin-core-supersonic
     mode: supersonic
 spec:
-  replicas: 4
+  replicas: 2
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -79,9 +79,14 @@ spec:
               - key: agentpool
                 operator: In
                 values:
+                - newpool
                 - addpool2
                 - newpoolv2
                 - bitcoincore
+                - bytescache
+                - mainpool
+                - scalepool1
+                - scalepool2
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
           - weight: 100
@@ -95,7 +100,7 @@ spec:
               topologyKey: kubernetes.io/hostname
       containers:
       - name: bitcoin-core
-        image: ruimarinho/bitcoin-core:26.0
+        image: ruimarinho/bitcoin-core:24
         command: ["bitcoind"]
         args:
         - "-conf=/config/bitcoin.conf"
