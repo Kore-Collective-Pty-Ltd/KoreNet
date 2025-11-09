@@ -645,7 +645,7 @@ namespace KoreNet.API.Services
                 using var connection = new Npgsql.NpgsqlConnection(connectionString);
                 await connection.OpenAsync();
 
-                var query = "SELECT balance_btc FROM vaults WHERE vault_id = @vaultId AND status = 'ACTIVE'";
+                var query = "SELECT \"Balance\" FROM \"Vaults\" WHERE \"Id\" = @vaultId";
                 using var command = new Npgsql.NpgsqlCommand(query, connection);
                 command.Parameters.AddWithValue("@vaultId", vaultId);
 
