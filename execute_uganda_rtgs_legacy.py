@@ -6,31 +6,31 @@ Execute 500K USD RTGS transfer from KCSA vault to NCBA Bank Uganda Limited
 
 # Using LEGACY crypto-transfer endpoint with anonymous access
 
-Beneficiary: Moses Ediomu
+# Beneficiary: Moses Ediomu
 
-Account: 206408200023
+# Account: 206408200023
 
-SWIFT: CBAFUGKA
+# SWIFT: CBAFUGKA
 
-Branch: Village Mall Bugolobi
+# Branch: Village Mall Bugolobi
 
-"""
-
-
-
-import requests
-
-import json
-
-import urllib3
-
-from datetime import datetime
-
-import sys
+# """
 
 
 
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+# import requests
+
+# import json
+
+# import urllib3
+
+# from datetime import datetime
+
+# import sys
+
+
+
+# urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 
 
@@ -390,47 +390,47 @@ if __name__ == "__main__":
 
 # Using LEGACY crypto-transfer endpoint with anonymous access
 
-Beneficiary: Moses Ediomu
+# Beneficiary: Moses Ediomu
 
-Account: 206408200023
+# Account: 206408200023
 
-SWIFT: CBAFUGKA
+# SWIFT: CBAFUGKA
 
-Branch: Village Mall Bugolobi
+# Branch: Village Mall Bugolobi
 
-"""
-
-
-
-import requests
-
-import json
-
-import urllib3
-
-from datetime import datetime
-
-import sys
+# """
 
 
 
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+# import requests
+
+# import json
+
+# import urllib3
+
+# from datetime import datetime
+
+# import sys
 
 
 
-import os
+# urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
-if os.getenv("ENVIRONMENT") == "development":
+
+# import os
+
+# API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+
+# if os.getenv("ENVIRONMENT") == "development":
 
 #     API_BASE = "http://localhost:8081/api"
 
-KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
+# KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
 
-def execute_uganda_rtgs_legacy():
+# def execute_uganda_rtgs_legacy():
     pass
 
     # """Execute 500K USD RTGS transfer using legacy crypto-transfer endpoint"""
@@ -745,6 +745,7 @@ def generate_transfer_confirmation(result, request):
 
 
 if __name__ == "__main__":
+    pass
 
 #     print("🚀 Starting Uganda RTGS Transfer Process (LEGACY ENDPOINT)...")
 
@@ -777,4 +778,3 @@ if __name__ == "__main__":
 #         print("Please check vault balance and bank details")
 
 #         sys.exit(1)
-

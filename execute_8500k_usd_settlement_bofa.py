@@ -27,6 +27,7 @@ import os
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 if os.getenv("ENVIRONMENT") == "development":
+    pass
 
         # pass
 #     KORENET_API_BASE = "http://localhost:8081/api"
@@ -79,7 +80,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 
 
-CREDITOR_INFO = {
+# CREDITOR_INFO = {
 
     # "name": "Bank of America Beneficiary",
 
@@ -99,7 +100,7 @@ CREDITOR_INFO = {
 
 
 
-REQUIRED_SIGNERS = [
+# REQUIRED_SIGNERS = [
 
 #     "General Benjii",
 
@@ -107,16 +108,16 @@ REQUIRED_SIGNERS = [
 
 #     "settlement.executor@korenet.vip"
 
-]
+# ]
 
 
 
-KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
+# KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
 
-def test_api_connectivity():
-    pass
+# def test_api_connectivity():
+    # pass
 
     # """Test API connectivity"""
 
@@ -146,8 +147,8 @@ def test_api_connectivity():
 
 
 
-def execute_8500k_usd_settlement():
-    pass
+# def execute_8500k_usd_settlement():
+    # pass
 
     # """Execute $8.5M USD settlement to Bank of America via PACS webhook"""
 
@@ -329,7 +330,7 @@ def execute_8500k_usd_settlement():
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
 #     result = execute_8500k_usd_settlement()
 
@@ -371,29 +372,29 @@ if __name__ == "__main__":
 
 
 
-import requests
+# import requests
 
-import json
+# import json
 
-import datetime
+# import datetime
 
-from decimal import Decimal
+# from decimal import Decimal
 
 
 
-import os
+# import os
 
-KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+# KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
-if os.getenv("ENVIRONMENT") == "development":
+# if os.getenv("ENVIRONMENT") == "development":
 
 #     KORENET_API_BASE = "http://localhost:8081/api"
 
-PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
+# PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
 
 
-SETTLEMENT_DATA = {
+# SETTLEMENT_DATA = {
 
     # "messageId": "KORENET-INF01-USD8500K-20250813",
 
@@ -425,7 +426,7 @@ SETTLEMENT_DATA = {
 
 
 
-DEBTOR_INFO = {
+# DEBTOR_INFO = {
 
     # "name": "KoreNet INF-01-SOV Vault Custody",
 
@@ -437,7 +438,7 @@ DEBTOR_INFO = {
 
 
 
-CREDITOR_INFO = {
+# CREDITOR_INFO = {
 
     # "name": "Bank of America Beneficiary",
 
@@ -457,7 +458,7 @@ CREDITOR_INFO = {
 
 
 
-REQUIRED_SIGNERS = [
+# REQUIRED_SIGNERS = [
 
 #     "General Benjii",
 
@@ -465,16 +466,16 @@ REQUIRED_SIGNERS = [
 
 #     "settlement.executor@korenet.vip"
 
-]
+# ]
 
 
 
-KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
+# KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
 
-def test_api_connectivity():
-    pass
+# def test_api_connectivity():
+    # pass
 
     # """Test API connectivity"""
 
@@ -504,8 +505,8 @@ def test_api_connectivity():
 
 
 
-def execute_8500k_usd_settlement():
-    pass
+# def execute_8500k_usd_settlement():
+    # pass
 
     # """Execute $8.5M USD settlement to Bank of America via PACS webhook"""
 
@@ -687,7 +688,7 @@ def execute_8500k_usd_settlement():
 
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
 
 #     result = execute_8500k_usd_settlement()
 
@@ -718,4 +719,3 @@ if __name__ == "__main__":
 #         print("\n💥 SETTLEMENT EXECUTION FAILED")
 
 #         print("Check KoreNet API configuration and try again")
-
