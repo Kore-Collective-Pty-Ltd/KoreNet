@@ -3,6 +3,9 @@ using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
+using Fabric.Data.Repositories;
+using Fabric.Data.Entities;
+using System.Text.Json;
 
 namespace KoreNet.API.Services
 {
@@ -11,15 +14,21 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
         private readonly ILogger<ForcedCreditService> _logger;
+        private readonly ISettlementTransactionRepository _settlementRepo;
+        private readonly IConfiguration _configuration;
 
         public ForcedCreditService(
             IAuditTrail auditTrail,
             IEncryptionService encryption,
-            ILogger<ForcedCreditService> logger)
+            ILogger<ForcedCreditService> logger,
+            ISettlementTransactionRepository settlementRepo,
+            IConfiguration configuration)
         {
             _auditTrail = auditTrail;
             _encryption = encryption;
             _logger = logger;
+            _settlementRepo = settlementRepo;
+            _configuration = configuration;
         }
 
         public async Task<ForcedCreditResult> ExecuteForcedCreditAsync(ForcedCreditRequest request)
@@ -174,20 +183,68 @@ namespace KoreNet.API.Services
 
         private async Task<double> GetDailyForcedCreditTotalAsync(string currency)
         {
-            await Task.Delay(1);
-            return 0; // Mock implementation
+            var today = DateTime.UtcNow.Date;
+            var tomorrow = today.AddDays(1);
+            
+            var transactions = await _settlementRepo.GetPendingForPostAsync(1000);
+            var dailyTotal = transactions
+                .Where(t => t.CreatedAt >= today && t.CreatedAt < tomorrow)
+                .Where(t => t.Currency == currency)
+                .Where(t => t.Description?.Contains("FORCED_CREDIT", StringComparison.OrdinalIgnoreCase) == true)
+                .Sum(t => (double)t.Amount);
+            
+            _logger.LogInformation("Daily forced credit total for {Currency}: {Total}", currency, dailyTotal);
+            return dailyTotal;
         }
 
         private async Task<ExecutionResult> ExecuteImmediateSettlementAsync(ForcedCreditRequest request)
         {
-            await Task.Delay(100);
-
-            return new ExecutionResult
+            try
             {
-                Reference = $"FC_{request.Priority}_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}",
-                Status = "SETTLED",
-                Timestamp = DateTime.UtcNow.ToString("O")
-            };
+                var requiresAck = _configuration.GetValue<bool>("ForcedCredit:RequiresAcknowledgement", true);
+                var ackProvided = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK") == "yes";
+                
+                if (requiresAck && !ackProvided)
+                {
+                    _logger.LogError("Forced credit settlement requires explicit user acknowledgement. Set KORENET_DEMO_ACK=yes to proceed.");
+                    throw new InvalidOperationException("Forced credit settlement requires explicit user acknowledgement. This operation cannot execute in production without confirmed approval.");
+                }
+                
+                var settlementEntity = new SettlementTransactionEntity
+                {
+                    PaymentId = request.RequestId,
+                    Status = "SETTLED",
+                    GlPosted = false,
+                    Amount = request.TotalAmount,
+                    Currency = request.Currency,
+                    Description = $"FORCED_CREDIT - Priority: {request.Priority} - Mode: {request.SettlementMode}",
+                    SettlementReference = $"FC_{request.Priority}_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}",
+                    SettledAt = DateTime.UtcNow,
+                    Metadata = JsonSerializer.Serialize(new
+                    {
+                        priority = request.Priority,
+                        settlementMode = request.SettlementMode,
+                        requestId = request.RequestId,
+                        forcedCreditType = "IMMEDIATE_SETTLEMENT"
+                    })
+                };
+                
+                await _settlementRepo.CreateAsync(settlementEntity);
+                
+                _logger.LogInformation("Forced credit settlement executed: {Reference}", settlementEntity.SettlementReference);
+                
+                return new ExecutionResult
+                {
+                    Reference = settlementEntity.SettlementReference ?? "",
+                    Status = "SETTLED",
+                    Timestamp = DateTime.UtcNow.ToString("O")
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to execute forced credit settlement for request {RequestId}", request.RequestId);
+                throw new InvalidOperationException($"Forced credit settlement failed: {ex.Message}", ex);
+            }
         }
     }
 

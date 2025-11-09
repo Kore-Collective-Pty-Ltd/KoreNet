@@ -1,3 +1,4 @@
+using Grpc.Health.V1;
 using KorePulse.Module.Services;
 using Common.Fabric;
 using Fabric.Data;
@@ -51,5 +52,7 @@ app.UseAuthorization();
 app.MapGrpcService<PulseService>();
 app.MapGet("/", () => "KorePulse Module - Monitoring & Ingestion Service");
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "KorePulse.Module" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", service = "KorePulse.Module" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", service = "KorePulse.Module" }));
 
 app.Run();

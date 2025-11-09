@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace KCSA.Module.Services;
 
-public class KCSAGrpcService : KCSAService.KCSAServiceBase
+public class KCSAGrpcService : global::KCSAService.KCSAServiceBase
 {
     private readonly IKCSAService _service;
 

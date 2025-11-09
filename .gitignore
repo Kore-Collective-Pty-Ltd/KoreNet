@@ -1,125 +1,101 @@
-kip_out/
-kip_out_*/
 
-*.tgz
-
-.env
-
+!.github/workflows/*.yml
+# AKS Client Certificates - NEVER commit private keys!
+# Backup files (to prevent merge conflict marker CI failures)
+# Backup files created by automated merge-marker removal
 # Binary files
+# Built frontend artifacts
+# CLI tools and exports
+# Compressed archives (per user policy)
+# Exclude Helm Chart.lock files - these are build artifacts
+# Exclude compressed tar archives
+# Exclude production MT199 PDFs
+# Exclude tgz files from all PRs
+# Execution logs and production artifacts
+# Generated escrow settlement documentation
+# Large binary files
+# Node.js dependencies
+# Production credentials - NEVER commit
+# Python cache
+# Python cache directories
+# Settlement documentation files (can contain decorative separators that trigger false positive conflict marker detection)
+**/Chart.lock
 **/bin/
 **/obj/
 **/publish/
+*.backup
+*.bak
+*.crt
+*.csr
 *.dll
-*.pdb
+*.dylib
+*.egg
+*.egg-info/
+*.env
 *.exe
-*.user
-*.suo
-.vs/
-packages/
+*.key
 *.log
-appsettings.Development.json
-
-# Python cache
-__pycache__/
+*.mergebak
+*.mergebak.*
+*.p12
+*.pdb
+*.pdf
+*.pem
+*.pfx
 *.pyc
-
-# Node.js dependencies
-node_modules/
-
-# Python cache directories
-__pycache__/
-*.pyc
-*.pyo
 *.pyd
+*.pyo
+*.so
+*.suo
+*.tar
+*.tar.gz
+*.tfstate
+*.tfstate.backup
+*.tgz
+*.user
+*.yml
+*.zip
+*_production_*.json
+*settlement*_pack_*.txt
+*settlement*_release_*.txt
+*settlement*_report_*.txt
 .Python
+.aks-certificates/
+.eggs/
+.env
+.env.*
+.installed.cfg
+.terraform.lock.hcl
+.terraform/
+.vs/
+Chart.lock
+PRODUCTION_MT199_*.pdf
+SentinelCLI/bin/
+SentinelCLI/obj/
+WellsFargo_*_Comprehensive_KIP_Report_Pack_*.pdf
+__pycache__/
+appsettings.Development.json
 build/
+cli-exports/
+configure-production-credentials.sh
+credentials/
 develop-eggs/
 dist/
 downloads/
 eggs/
-.eggs/
+escrow_settlement_*.json
+frontend/build/
+kip_out/
+kip_out_*/
+kubeconfig-*.yaml
+kubectl
 lib/
 lib64/
+node_modules/
+nostro_settlement_*.json
+packages/
 parts/
 sdist/
+secrets/
 var/
 wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-
-# Production credentials - NEVER commit
-configure-production-credentials.sh
-*.env
-.env.*
-secrets/
-credentials/
-
-# Built frontend artifacts
-frontend/build/
-
-# Large binary files
-kubectl
-cli-exports/
-*.exe
-*.dll
-*.so
-*.dylib
-*.yml
-!.github/workflows/*.yml
-
-# CLI tools and exports
-SentinelCLI/bin/
-SentinelCLI/obj/
-# Exclude tgz files from all PRs
-*.tgz
-
-# Exclude Helm Chart.lock files - these are build artifacts
-Chart.lock
-**/Chart.lock
-
-# Exclude production MT199 PDFs
-PRODUCTION_MT199_*.pdf
-
-# Backup files created by automated merge-marker removal
-*.mergebak
-*.tgz
-*.tgz
-
-# Backup files (to prevent merge conflict marker CI failures)
-*.mergebak.*
-*.bak
-*.backup
-
-# Settlement documentation files (can contain decorative separators that trigger false positive conflict marker detection)
-*settlement*_pack_*.txt
-*settlement*_report_*.txt
-*settlement*_release_*.txt
-
-# Exclude compressed tar archives
-*.tgz
-.terraform/
-*.tfstate
-*.tfstate.backup
-.terraform.lock.hcl
-
-# AKS Client Certificates - NEVER commit private keys!
-.aks-certificates/
-*.key
-*.crt
-*.csr
-*.p12
-*.pem
-*.pfx
-kubeconfig-*.yaml
-*.tgz
-WellsFargo_*_Comprehensive_KIP_Report_Pack_*.pdf
-*.tgz
-*.zip
-*.tgz
-
-# Execution logs and production artifacts
-*.log
-*_production_*.json
-*.tgz
-*.tgz

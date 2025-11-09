@@ -1,3 +1,4 @@
+using Grpc.Health.V1;
 using KoreID.Module.Services;
 using Common.Fabric;
 using OpenTelemetry.Trace;
@@ -44,5 +45,7 @@ app.MapControllers();
 app.MapGrpcService<KoreIDGrpcService>();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreID", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreID", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreID", version = "7.7.7" }));
 
 app.Run();

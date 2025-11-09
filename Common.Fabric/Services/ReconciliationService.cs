@@ -39,18 +39,37 @@ namespace Common.Fabric.Services
                     request.VaultId
                 });
 
+                var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    _logger.LogError("Reconciliation requires real data source. KORENET_DEMO_ACK not set.");
+                    return new Models.ReconciliationResult
+                    {
+                        ProcessedAt = DateTime.UtcNow,
+                        TotalTransactions = 0,
+                        ReconciledTransactions = 0,
+                        UnreconciledTransactions = 0,
+                        TotalAmount = 0,
+                        ReconciledAmount = 0,
+                        IsReconciled = false,
+                        Discrepancies = new List<ReconciliationDiscrepancy>()
+                    };
+                }
+
+                _logger.LogWarning("⚠️ SIMULATION MODE - Using simulated transaction data");
+                
                 var result = new Models.ReconciliationResult
                 {
                     ProcessedAt = DateTime.UtcNow
                 };
 
-                var mockTransactions = GenerateMockTransactions(request);
-                result.TotalTransactions = mockTransactions.Count;
+                var simulatedTransactions = GenerateSimulatedTransactions(request);
+                result.TotalTransactions = simulatedTransactions.Count;
 
                 var reconciledCount = 0;
                 var discrepancies = new List<ReconciliationDiscrepancy>();
 
-                foreach (var transaction in mockTransactions)
+                foreach (var transaction in simulatedTransactions)
                 {
                     var isReconciled = await ReconcileTransaction(transaction);
                     if (isReconciled)
@@ -209,6 +228,14 @@ namespace Common.Fabric.Services
         {
             await _auditTrail.LogAsync("unreconciled_items_requested", new { category });
 
+            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.LogDebug("Real reconciliation data source not configured, returning empty list");
+                return new List<ReconciliationDiscrepancy>();
+            }
+
+            _logger.LogWarning("⚠️ SIMULATION MODE - Returning simulated unreconciled items");
             return new List<ReconciliationDiscrepancy>
             {
                 new ReconciliationDiscrepancy
@@ -216,7 +243,7 @@ namespace Common.Fabric.Services
                     Id = "DISC001",
                     Type = "amount_mismatch",
                     TransactionId = "TXN123456",
-                    Description = "Settlement amount does not match transaction amount",
+                    Description = "⚠️ SIMULATED - Settlement amount does not match transaction amount",
                     Amount = 1000.00m,
                     Currency = "USD",
                     DiscoveredAt = DateTime.UtcNow.AddHours(-2),
@@ -289,7 +316,7 @@ namespace Common.Fabric.Services
             };
         }
 
-        private List<MockTransaction> GenerateMockTransactions(ReconciliationRequest request)
+        private List<MockTransaction> GenerateSimulatedTransactions(ReconciliationRequest request)
         {
             var transactions = new List<MockTransaction>();
             var random = new Random();
