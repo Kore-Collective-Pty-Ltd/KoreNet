@@ -325,6 +325,45 @@ builder.Services.AddSwaggerGen(c =>
 
 });
 
+builder.Services.AddCertificateForwarding(options =>
+{
+    options.CertificateHeader = "ssl-client-cert";
+    options.HeaderConverter = header =>
+    {
+        if (string.IsNullOrWhiteSpace(header)) return null;
+        try
+        {
+            var pem = Uri.UnescapeDataString(header);
+            
+            var beginMarker = "-----BEGIN CERTIFICATE-----";
+            var endMarker = "-----END CERTIFICATE-----";
+            var startIndex = pem.IndexOf(beginMarker);
+            var endIndex = pem.IndexOf(endMarker);
+            
+            if (startIndex == -1 || endIndex == -1)
+            {
+                Console.WriteLine("Failed to find certificate markers in header");
+                return null;
+            }
+            
+            var base64Content = pem.Substring(startIndex + beginMarker.Length, endIndex - startIndex - beginMarker.Length)
+                .Replace(" ", "")
+                .Replace("\n", "")
+                .Replace("\r", "")
+                .Replace("\t", "");
+            
+            var derBytes = Convert.FromBase64String(base64Content);
+            
+            return new System.Security.Cryptography.X509Certificates.X509Certificate2(derBytes);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Failed to parse client certificate from header: {ex.Message}");
+            return null;
+        }
+    };
+});
+
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("TransfersRead", p => p.RequireClaim("roles", "transfers.read"));
@@ -332,6 +371,20 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("PdfView", p => p.RequireClaim("roles", "pdf.view"));
     options.AddPolicy("KoreVaultRead", p => p.RequireRole("korevault.read"));
     options.AddPolicy("KoreVaultWrite", p => p.RequireRole("korevault.write"));
+    
+    options.AddPolicy("ZeroTrust", policy =>
+    {
+        policy.RequireAuthenticatedUser();
+        policy.AddAuthenticationSchemes(
+            JwtBearerDefaults.AuthenticationScheme,
+            Microsoft.AspNetCore.Authentication.Certificate.CertificateAuthenticationDefaults.AuthenticationScheme);
+        policy.RequireAssertion(context =>
+        {
+            var hasJwt = context.User.HasClaim(c => c.Type == "roles");
+            var hasCert = context.User.HasClaim(c => c.Type == "client_cert_auth");
+            return hasJwt && hasCert;
+        });
+    });
 });
 
 builder.Services.AddHttpContextAccessor();
@@ -913,6 +966,9 @@ app.UseStaticFiles(new StaticFileOptions
     ServeUnknownFileTypes = true,
     DefaultContentType = "application/octet-stream"
 });
+
+app.UseCertificateForwarding();
+
 app.UseRateLimiter();
 
 app.UseRouting();
