@@ -1818,11 +1818,7 @@ namespace KoreNet.API.Handlers
                         AccountNumber = accountNumber,
                         AccountHolder = "KoreNet Institutional Vault",
                         BranchCode = "COLOGNE-MAIN",
-                        Currency = "USD",
-                        AccountType = enableSwiftNostro ? "NOSTRO" : "INSTITUTIONAL",
-                        EnableEscrow = enableEscrow,
-                        EnableSTP = enableSTP,
-                        EnableLedgerSync = enableLedgerSync
+                        AccountType = enableSwiftNostro ? "NOSTRO" : "INSTITUTIONAL"
                     };
 
                     await PairBankAccountAsync(vaultId, pairingRequest);
@@ -1852,25 +1848,10 @@ namespace KoreNet.API.Handlers
                 {
                     Success = true,
                     VaultId = vaultId,
-                    LocalBankId = localBankId,
-                    AccountNumber = accountNumber,
                     BankName = "JP Morgan Chase Bank N.A., Cologne Branch",
                     SwiftCode = "CHASDEFX",
                     Currency = "USD",
-                    VaultType = "PERPETUAL_INSTITUTIONAL",
-                    CallableAmount = callableAmount,
-                    ReserveAmount = reserveAmount,
-                    TotalCapacity = callableAmount + reserveAmount,
-                    Features = new Dictionary<string, bool>
-                    {
-                        { "SwiftNostro", enableSwiftNostro },
-                        { "Escrow", enableEscrow },
-                        { "STP", enableSTP },
-                        { "LedgerSync", enableLedgerSync },
-                        { "T0Settlement", true },
-                        { "MultiCurrency", true },
-                        { "BlockchainAnchoring", true }
-                    }
+                    VaultType = "PERPETUAL_INSTITUTIONAL"
                 };
             }
             catch (Exception ex)
