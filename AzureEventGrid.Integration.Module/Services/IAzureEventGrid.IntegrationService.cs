@@ -1,6 +1,6 @@
 namespace AzureEventGrid.Integration.Module.Services;
 
-public interface IAzureEventGrid.IntegrationService
+public interface IAzureEventGridIntegrationService
 {
     Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default);
     Task<HealthCheckResult> GetHealthAsync();

@@ -5,11 +5,17 @@ on:
     branches: [ main, feature/iso20022-migration ]
     paths:
       - 'src/**'
+      - 'Common.Fabric/**'
+      - 'KoreNet.API/**'
+      - 'Fabric.Data/**'
+      - 'KoreChain.Validators/**'
+      - 'Business Modules/**'
       - 'global.json'
       - 'Directory.Build.props'
       - '.github/workflows/build-new-structure.yml'
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -24,13 +30,14 @@ jobs:
           dotnet-version: '9.0.x'
 
       - name: Restore dependencies
-        run: dotnet restore src/KoreNet/KoreNet.csproj
+        run: dotnet restore KoreNet.Solution.sln
 
       - name: Build
-        run: dotnet build src/KoreNet/KoreNet.csproj --configuration Release --no-restore
+        run: dotnet build KoreNet.Solution.sln --configuration Release --no-restore
 
       - name: Run tests
-        run: dotnet test src/KoreNet/KoreNet.csproj --no-build --verbosity normal || true
+        continue-on-error: true
+        run: dotnet test KoreNet.Solution.sln --no-build --verbosity normal
 
       - name: Publish
         if: github.ref == 'refs/heads/main'

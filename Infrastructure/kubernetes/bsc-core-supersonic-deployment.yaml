@@ -51,7 +51,7 @@ metadata:
     app: bsc-core-supersonic
     mode: supersonic
 spec:
-  replicas: 2
+  replicas: 1
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -74,9 +74,14 @@ spec:
               - key: agentpool
                 operator: In
                 values:
+                - newpool
                 - addpool2
                 - newpoolv2
                 - bitcoincore
+                - bytescache
+                - mainpool
+                - scalepool1
+                - scalepool2
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
           - weight: 100
@@ -88,9 +93,13 @@ spec:
                   values:
                   - bsc-core-supersonic
               topologyKey: kubernetes.io/hostname
+      securityContext:
+        fsGroup: 1000
+        runAsUser: 1000
+        runAsNonRoot: true
       containers:
       - name: geth
-        image: ghcr.io/bnb-chain/bsc:v1.3.8
+        image: korenetsacr.azurecr.io/bsc:v1.4.15
         command: ["geth"]
         args:
         - "--config=/config/bsc.toml"

@@ -15,6 +15,7 @@ namespace KoreNet.API.Models
         public int CallableWindowDays { get; set; } = 90;
         public decimal PayoutMultiplier { get; set; } = 2.0m; // 200% payout
         public bool EnableLloydsInsurance { get; set; } = true;
+        public bool EnableBinanceRegistry { get; set; } = true;
         public bool EnablePlatformAccess { get; set; } = true;
         public bool EnableKoreChainNotarization { get; set; } = true;
         public bool EnableLickSignatureValidation { get; set; } = true;
@@ -48,6 +49,7 @@ namespace KoreNet.API.Models
         public int MultiSignatureThreshold { get; set; }
         public string Status { get; set; } = "active";
         public string NotarisedBy { get; set; } = "KoreChain-Blockchain-Authority";
+        public BinanceRegistryRecord? BinanceRegistry { get; set; }
         public LloydsInsurancePolicy? LloydsInsurance { get; set; }
         public PlatformAccessProvisioning? PlatformAccess { get; set; }
         public KoreVaultTracking? VaultTracking { get; set; }
@@ -222,6 +224,7 @@ namespace KoreNet.API.Models
         public string BondId { get; set; } = string.Empty;
         public string VaultId { get; set; } = string.Empty;
         public string CertificateContent { get; set; } = string.Empty;
+        public BinanceRegistryRecord? BinanceRegistry { get; set; }
         public LloydsInsurancePolicy? LloydsInsurance { get; set; }
         public PlatformAccessProvisioning? PlatformAccess { get; set; }
         public KoreVaultTracking? VaultTracking { get; set; }
