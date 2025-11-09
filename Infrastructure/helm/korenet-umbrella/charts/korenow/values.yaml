@@ -20,6 +20,7 @@ service:
 ingress:
   enabled: true
   className: nginx
+  host: korenow.korenet.cloud
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
