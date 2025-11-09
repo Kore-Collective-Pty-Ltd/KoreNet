@@ -140,7 +140,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("bonds/{bondId}/call")]
-        public async Task<ActionResult<BondCallResult>> CallBond(string bondId, [FromBody] BondCallRequest request)
+        public async Task<ActionResult<BondCallResult>> CallBond(string bondId, [FromBody] BondPortalCallRequest request)
         {
             try
             {
