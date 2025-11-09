@@ -14,6 +14,7 @@ service:
 ingress:
   enabled: true
   className: nginx
+  host: virtualcards.korenet.cloud
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/backend-protocol: GRPC
