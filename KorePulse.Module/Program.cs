@@ -1,4 +1,3 @@
-using Grpc.Health.V1;
 using KorePulse.Module.Services;
 using Common.Fabric;
 using Fabric.Data;
