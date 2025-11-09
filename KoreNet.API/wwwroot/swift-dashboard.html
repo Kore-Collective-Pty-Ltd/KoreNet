@@ -44,48 +44,99 @@
         .layer-error { background: #ff4444; }
     </style>
     <link rel="stylesheet" href="/css/kore-unified.css">
+    <style>
+        /* Navigation - Always visible */
+        .nav-header { background: linear-gradient(135deg, #1e2a4a 0%, #0f1729 100%); padding: 15px 30px; border-bottom: 2px solid #00d4ff; position: sticky; top: 0; z-index: 1000; }
+        .nav-header h1 { color: #00d4ff; font-size: 1.8em; margin-bottom: 10px; }
+        .nav-header .subtitle { color: #8b9dc3; margin-bottom: 15px; }
+        .nav-links { display: flex; gap: 15px; flex-wrap: wrap; }
+        .nav-link { background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%); color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; transition: all 0.3s; display: inline-block; border: none; cursor: pointer; }
+        .nav-link:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 212, 255, 0.4); }
+        /* Error Display - doesn't hide navigation */
+        .error-panel { background: #ff4444; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .error-panel h2 { margin-bottom: 10px; }
+        .error-panel button { background: #fff; color: #ff4444; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; margin-top: 10px; margin-right: 10px; }
+    </style>
 </head>
 <body>
+    <!-- Navigation Header - Always Visible -->
+    <div class="nav-header">
+        <h1>🌐 SWIFT Dashboard</h1>
+        <p class="subtitle">Real-time SWIFT message tracking and management</p>
+        <div class="nav-links">
+            <button class="nav-link" onclick="showSection('overview')">📊 Overview</button>
+            <button class="nav-link" onclick="showSection('send-mt103')">📤 Send MT103</button>
+            <button class="nav-link" onclick="showSection('send-mt199')">📨 Send MT199</button>
+            <button class="nav-link" onclick="showSection('track-uetr')">🔍 Track UETR</button>
+            <button class="nav-link" onclick="showSection('messages')">📋 Messages</button>
+            <a href="/treasury-dashboard.html" class="nav-link">💰 Treasury</a>
+            <a href="/sovereign-onboarding.html" class="nav-link">👑 Sovereign</a>
+        </div>
+    </div>
+    
     <!-- Chat Widget Container -->
     <div id="kore-chat"></div>
     
     <div class="container">
-        <h1>🌐 SWIFT Dashboard</h1>
-        <p class="subtitle">Real-time SWIFT message tracking and management</p>
-        
-        <div style="text-align: center; margin-bottom: 30px;">
-            <button class="btn" onclick="showSection('overview')">📊 Overview</button>
-            <button class="btn" onclick="showSection('send-mt103')">📤 Send MT103</button>
-            <button class="btn" onclick="showSection('send-mt199')">📨 Send MT199</button>
-            <button class="btn" onclick="showSection('track-uetr')">🔍 Track UETR</button>
-            <button class="btn" onclick="showSection('messages')">📋 Messages</button>
-        </div>
-        
         <div id="content"></div>
     </div>
     
     <script>
+        // Global error handler - prevents page crashes
+        window.addEventListener('error', function(event) {
+            console.error('Global error caught:', event.error);
+            showError('An unexpected error occurred', event.error?.message || 'Unknown error');
+            event.preventDefault();
+        });
+        
+        window.addEventListener('unhandledrejection', function(event) {
+            console.error('Unhandled promise rejection:', event.reason);
+            showError('Promise rejection', event.reason?.message || 'Unknown error');
+            event.preventDefault();
+        });
+        
         const API_BASE = '/api/orchestration/execute';
         
-        function showSection(section) {
+        // Show error without hiding navigation
+        function showError(title, message) {
             const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="error-panel">
+                    <h2>❌ ${title}</h2>
+                    <p>${message}</p>
+                    <button onclick="location.reload()">🔄 Retry</button>
+                    <button onclick="showSection('overview')">🏠 Go to Overview</button>
+                </div>
+            `;
+        }
+        
+        // Safe section display with error handling
+        function showSection(section) {
+            try {
+                const content = document.getElementById('content');
             
-            switch(section) {
-                case 'overview':
-                    showOverview();
-                    break;
-                case 'send-mt103':
-                    showSendMT103();
-                    break;
-                case 'send-mt199':
-                    showSendMT199();
-                    break;
-                case 'track-uetr':
-                    showTrackUETR();
-                    break;
-                case 'messages':
-                    showMessages();
-                    break;
+                switch(section) {
+                    case 'overview':
+                        showOverview();
+                        break;
+                    case 'send-mt103':
+                        showSendMT103();
+                        break;
+                    case 'send-mt199':
+                        showSendMT199();
+                        break;
+                    case 'track-uetr':
+                        showTrackUETR();
+                        break;
+                    case 'messages':
+                        showMessages();
+                        break;
+                    default:
+                        showOverview();
+                }
+            } catch (error) {
+                console.error('Error showing section:', error);
+                showError('Section Load Error', error.message);
             }
         }
         
@@ -403,8 +454,15 @@
             }
         }
         
-        // Load overview by default
-        showOverview();
+        // Initialize dashboard on load with error handling
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                showSection('overview');
+            } catch (error) {
+                console.error('Error initializing dashboard:', error);
+                showError('Initialization Error', 'Failed to load dashboard. Navigation is still available.');
+            }
+        });
     </script>
     
     <!-- KoreUnified SDK -->
