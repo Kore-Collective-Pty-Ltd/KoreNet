@@ -1,5 +1,12 @@
 [
   {
+    "name": "korecard",
+    "path": "KoreCard.Module",
+    "dockerfile": "KoreCard.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korecard",
+    "version": "7.7.7"
+  },
+  {
     "name": "korecardgateway",
     "path": "KoreCardGateway.Module",
     "dockerfile": "KoreCardGateway.Module/Dockerfile",
