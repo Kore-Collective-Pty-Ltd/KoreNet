@@ -441,6 +441,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IUniversalPaymentProcessorServic
 builder.Services.AddHttpClient<KoreNet.API.Services.UniversalPaymentProcessorService>();
 builder.Services.AddScoped<KoreNet.API.Services.IUniversalExternalIntegrationService, KoreNet.API.Services.UniversalExternalIntegrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.UniversalExternalIntegrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.IUniversalValeBridgeService, KoreNet.API.Services.UniversalValeBridgeService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.UniversalValeBridgeService>();
 builder.Services.AddSingleton<Common.Fabric.Security.ILickSigner, Common.Fabric.Security.LickSigner>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IValeLiquidityBridgeService, KoreNet.API.Services.ValeLiquidityBridgeService>();
