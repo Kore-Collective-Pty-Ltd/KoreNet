@@ -88,12 +88,12 @@ namespace KoreNet.API.Services
                 };
 
                 var jsonPayload = JsonSerializer.Serialize(paymentPayload);
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-                var signature = _lickSigner.Sign(jsonPayload, timestamp);
+                var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var signature = _lickSigner.Sign(jsonPayload, ts);
                 var traceId = Guid.NewGuid().ToString();
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v1/payments");
-                httpRequest.Headers.Add("x-lick-ts", timestamp);
+                httpRequest.Headers.Add("x-lick-ts", ts.ToString());
                 httpRequest.Headers.Add("x-lick-sig", signature);
                 httpRequest.Headers.Add("x-sentinel-trace", traceId);
                 httpRequest.Headers.Add("Authorization", $"Bearer {apiKey}");
@@ -217,12 +217,12 @@ namespace KoreNet.API.Services
                 };
 
                 var jsonPayload = JsonSerializer.Serialize(refundPayload);
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-                var signature = _lickSigner.Sign(jsonPayload, timestamp);
+                var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var signature = _lickSigner.Sign(jsonPayload, ts);
                 var traceId = Guid.NewGuid().ToString();
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v1/refunds");
-                httpRequest.Headers.Add("x-lick-ts", timestamp);
+                httpRequest.Headers.Add("x-lick-ts", ts.ToString());
                 httpRequest.Headers.Add("x-lick-sig", signature);
                 httpRequest.Headers.Add("x-sentinel-trace", traceId);
                 httpRequest.Headers.Add("Authorization", $"Bearer {apiKey}");
@@ -303,13 +303,13 @@ namespace KoreNet.API.Services
                     };
                 }
 
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+                var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var payload = JsonSerializer.Serialize(new { health_check = true });
-                var signature = _lickSigner.Sign(payload, timestamp);
+                var signature = _lickSigner.Sign(payload, ts);
                 var traceId = Guid.NewGuid().ToString();
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Get, $"{baseUrl}/health");
-                httpRequest.Headers.Add("x-lick-ts", timestamp);
+                httpRequest.Headers.Add("x-lick-ts", ts.ToString());
                 httpRequest.Headers.Add("x-lick-sig", signature);
                 httpRequest.Headers.Add("x-sentinel-trace", traceId);
                 httpRequest.Headers.Add("Authorization", $"Bearer {apiKey}");
