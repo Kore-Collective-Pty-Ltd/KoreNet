@@ -64,6 +64,7 @@ namespace KoreNet.API.Handlers
             _client = client;
             _encryption = encryption;
             _auditTrail = auditTrail;
+            _koreIdService = koreIdService;
             _serviceProvider = serviceProvider;
             _pdf = pdf;
             _complianceService = complianceService;
