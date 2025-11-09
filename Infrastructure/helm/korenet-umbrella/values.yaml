@@ -134,7 +134,7 @@ korevaultdao:
 sentinelcli:
   enabled: true
 morrison:
-  enabled: true
+  enabled: false
 lick:
   enabled: true
 licksovereign:
