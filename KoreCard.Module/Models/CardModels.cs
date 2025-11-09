@@ -424,6 +424,8 @@ namespace KoreCard.Module.Models
 
         public string? BranchCode { get; set; }
 
+        public bool? IsPrimaryFunding { get; set; }
+
         public Dictionary<string, string> Metadata { get; set; } = new();
     }
 
