@@ -6,8 +6,8 @@ CLOUD_CERT_NAME="korenetcloud2a355947-4abf-421a-88e0-80df83a72a94"
 VIP_CERT_NAME="korenetvipe7163959-e107-4c59-a9bb-34d9ee14705c"
 PFX_PASSWORD=""
 NAMESPACE="korenet"
-API_TLS_SECRET="korenet-api-tls"
-MONITOR_TLS_SECRET="paylockx-monitor-tls"
+API_TLS_SECRET="wildcardcloudcert"
+MONITOR_TLS_SECRET="wildcardvipcert"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -79,4 +79,4 @@ kubectl -n "$NAMESPACE" delete secret "$MONITOR_TLS_SECRET" >/dev/null 2>&1 || t
 kubectl -n "$NAMESPACE" create secret tls "$MONITOR_TLS_SECRET" --cert=vip.crt --key=vip.key
 
 popd >/dev/null
-echo "Created secrets $API_TLS_SECRET and $MONITOR_TLS_SECRET in namespace $NAMESPACE"
+echo "Created secrets $API_TLS_SECRET (wildcardcloudcert) and $MONITOR_TLS_SECRET (wildcardvipcert) in namespace $NAMESPACE"
