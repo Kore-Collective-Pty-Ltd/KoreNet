@@ -88,7 +88,7 @@ namespace KoreNet.API.Services
 
                 var jsonPayload = JsonSerializer.Serialize(operationPayload);
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-                var signature = _lickSigner.GenerateSignature(jsonPayload, timestamp);
+                var signature = _lickSigner.Sign(jsonPayload, timestamp);
                 var traceId = Guid.NewGuid().ToString();
 
                 var endpoint = request.Endpoint ?? "/v1/operations";
@@ -210,7 +210,7 @@ namespace KoreNet.API.Services
 
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var payload = JsonSerializer.Serialize(new { health_check = true });
-                var signature = _lickSigner.GenerateSignature(payload, timestamp);
+                var signature = _lickSigner.Sign(payload, timestamp);
                 var traceId = Guid.NewGuid().ToString();
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Get, $"{baseUrl}/health");
