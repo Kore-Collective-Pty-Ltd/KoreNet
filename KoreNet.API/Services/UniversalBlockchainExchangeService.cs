@@ -329,49 +329,4 @@ namespace KoreNet.API.Services
             }
         }
     }
-
-    public class ExchangeTransferRequest
-    {
-        public string Currency { get; set; } = string.Empty;
-        public decimal Amount { get; set; }
-        public string DestinationAddress { get; set; } = string.Empty;
-        public string Network { get; set; } = string.Empty;
-    }
-
-    public class ExchangeTransferResult
-    {
-        public bool Success { get; set; }
-        public string ExchangeName { get; set; } = string.Empty;
-        public string TransactionHash { get; set; } = string.Empty;
-        public string OperationId { get; set; } = string.Empty;
-        public decimal Amount { get; set; }
-        public string Currency { get; set; } = string.Empty;
-        public string Network { get; set; } = string.Empty;
-        public string Message { get; set; } = string.Empty;
-        public string Error { get; set; } = string.Empty;
-        public bool LickAuthenticated { get; set; }
-        public string TraceId { get; set; } = string.Empty;
-    }
-
-    public class ExchangeBalanceResult
-    {
-        public bool Success { get; set; }
-        public string ExchangeName { get; set; } = string.Empty;
-        public string Currency { get; set; } = string.Empty;
-        public decimal Balance { get; set; }
-        public string Error { get; set; } = string.Empty;
-        public bool LickAuthenticated { get; set; }
-        public string TraceId { get; set; } = string.Empty;
-    }
-
-    public class ExchangeHealthResult
-    {
-        public string ExchangeName { get; set; } = string.Empty;
-        public bool IsHealthy { get; set; }
-        public int StatusCode { get; set; }
-        public string Message { get; set; } = string.Empty;
-        public bool Enabled { get; set; }
-        public bool LickAuthenticated { get; set; }
-        public string TraceId { get; set; } = string.Empty;
-    }
 }
