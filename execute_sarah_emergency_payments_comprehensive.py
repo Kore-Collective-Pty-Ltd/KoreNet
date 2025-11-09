@@ -12,24 +12,24 @@ Emergency Payments:
 5. $9,000,000 USD to Fidelity (YELLOW Priority)
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
 import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
+
 import requests
-from datetime import datetime, timezone, timedelta
-from typing import Dict, List, Any, Optional
-from azure.keyvault.secrets import SecretClient
 from azure.identity import ClientSecretCredential
-import logging
+from azure.keyvault.secrets import SecretClient
 
 logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s"
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
@@ -106,19 +106,19 @@ SARAH_EMERGENCY_PAYMENTS = [
 
 class SarahEmergencyPaymentOrchestrator:
     """Comprehensive orchestrator for Sarah's emergency payments"""
-    
+
     def __init__(self):
         self.session = self._create_session()
         self.auth_token = self._get_production_auth_token()
         self.lick_key = self._get_lick_key()
         self.execution_results = []
-        
+
     def _create_session(self):
         """Create requests session with retry strategy"""
         session = requests.Session()
-        session.verify = False
+        session.verify = True  # Enable SSL verification for security
         return session
-    
+
     def _get_azure_credential(self):
         """Get Azure credential from service principal"""
         try:
@@ -133,41 +133,44 @@ class SarahEmergencyPaymentOrchestrator:
         except Exception as e:
             logger.warning(f"Failed to load Azure Service Principal: {e}")
         return None
-    
+
     def _get_azure_key_vault_secret(self, secret_name: str) -> str:
         """Get secret from Azure Key Vault"""
         try:
             credential = self._get_azure_credential()
             if not credential:
                 return os.getenv(secret_name, "")
-            
+
             client = SecretClient(
-                vault_url="https://koreconfigsa.vault.azure.net/",
-                credential=credential
+                vault_url="https://koreconfigsa.vault.azure.net/", credential=credential
             )
             secret = client.get_secret(secret_name)
-            logger.info(f"✅ Retrieved secret '{secret_name}' from Azure Key Vault")
+            logger.info("✅ Retrieved secret from Azure Key Vault")
             return secret.value
         except Exception as e:
             logger.warning(f"Failed to get secret from Azure Key Vault: {e}")
             return os.getenv(secret_name, "")
-    
+
     def _get_production_auth_token(self):
         """Get production authentication token"""
         logger.info("🔐 Obtaining production authentication token...")
-        
+
         prod_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
         if prod_token and prod_token.startswith("eyJ"):
             logger.info("✅ Using existing JWT token from environment")
             return prod_token
-        
+
         try:
             import jwt
-            
-            jwt_secret = self._get_azure_key_vault_secret("JWT-API-KEY") or \
-                         self._get_azure_key_vault_secret("JWT-SECRET-KEY") or \
-                         os.getenv("JWT_SECRET", "korenet-JWT-Secret-Key-2024-Production-Grade")
-            
+
+            jwt_secret = (
+                self._get_azure_key_vault_secret("JWT-API-KEY")
+                or self._get_azure_key_vault_secret("JWT-SECRET-KEY")
+                or os.getenv(
+                    "JWT_SECRET", "korenet-JWT-Secret-Key-2024-Production-Grade"
+                )
+            )
+
             current_time = datetime.utcnow()
             payload = {
                 "sub": "bryan-maiden@korenet.vip",
@@ -185,65 +188,81 @@ class SarahEmergencyPaymentOrchestrator:
                 "emergencyPayments": True,
                 "universalLickApproval": True,
             }
-            
+
             token = jwt.encode(payload, jwt_secret, algorithm="HS256")
-            logger.info("✅ Generated production JWT token with emergency payment permissions")
+            logger.info(
+                "✅ Generated production JWT token with emergency payment permissions"
+            )
             return token
-        
+
         except Exception as e:
             logger.error(f"❌ Failed to generate JWT token: {e}")
             return None
-    
+
     def _get_lick_key(self):
         """Get LICK HMAC key for authentication"""
-        lick_key = self._get_azure_key_vault_secret("KORE-LICK-HMAC-KEY") or \
-                   self._get_azure_key_vault_secret("KORE_LICK_HMAC_KEY") or \
-                   os.getenv("KORE_LICK_HMAC_KEY", "default-lick-key")
-        
+        lick_key = (
+            self._get_azure_key_vault_secret("KORE-LICK-HMAC-KEY")
+            or self._get_azure_key_vault_secret("KORE_LICK_HMAC_KEY")
+            or os.getenv("KORE_LICK_HMAC_KEY", "default-lick-key")
+        )
+
         if isinstance(lick_key, str) and lick_key.startswith("base64:"):
             lick_key = base64.b64decode(lick_key[7:]).decode()
-        
+
         return lick_key
-    
+
     def _generate_lick_signature(self, payload: dict, timestamp: int) -> str:
         """Generate LICK HMAC signature"""
-        canonical_string = json.dumps(payload, separators=(",", ":"), sort_keys=True) + "\n" + str(timestamp)
+        canonical_string = (
+            json.dumps(payload, separators=(",", ":"), sort_keys=True)
+            + "\n"
+            + str(timestamp)
+        )
         signature = hmac.new(
-            self.lick_key.encode(),
-            canonical_string.encode(),
-            hashlib.sha256
+            self.lick_key.encode(), canonical_string.encode(), hashlib.sha256
         ).hexdigest()
         return signature
-    
+
     def _generate_kore_id(self, payment_id: str) -> str:
         """Generate KoreID for payment"""
         prefix = "KORE-EMERGENCY"
-        unique_part = hashlib.sha256(f"{payment_id}{time.time()}".encode()).hexdigest()[:12].upper()
+        unique_part = (
+            hashlib.sha256(f"{payment_id}{time.time()}".encode())
+            .hexdigest()[:12]
+            .upper()
+        )
         return f"{prefix}-{unique_part[:8]}-{unique_part[8:]}"
-    
+
     def _generate_ssi_number(self, payment: dict) -> str:
         """Generate SSI (Settlement System Identifier) number"""
         timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
-        beneficiary_hash = hashlib.sha256(payment["beneficiary"].encode()).hexdigest()[:6].upper()
-        amount_hash = hashlib.sha256(str(payment["amount"]).encode()).hexdigest()[:4].upper()
-        
+        beneficiary_hash = (
+            hashlib.sha256(payment["beneficiary"].encode()).hexdigest()[:6].upper()
+        )
+        amount_hash = (
+            hashlib.sha256(str(payment["amount"]).encode()).hexdigest()[:4].upper()
+        )
+
         ssi_number = f"SSI-{timestamp}-{beneficiary_hash}-{amount_hash}"
         logger.info(f"✅ Generated SSI Number: {ssi_number}")
         return ssi_number
-    
+
     def _route_payment_via_korerouter(self, payment: dict, kore_id: str) -> dict:
         """Route payment through KoreRouter for optimal path selection"""
         logger.info(f"🔀 Routing payment via KoreRouter: {payment['payment_id']}")
-        
+
         route_request = {
             "koreId": kore_id,
             "amount": payment["amount"],
             "sourceCurrency": payment["currency"],
             "targetCurrency": payment["currency"],
             "priority": "INSTANT" if payment["priority"] == "RED" else "STANDARD",
-            "preferredRails": ["BLOCKCHAIN"] if payment["currency"] == "BTC" else ["SWIFT", "WISE"],
+            "preferredRails": (
+                ["BLOCKCHAIN"] if payment["currency"] == "BTC" else ["SWIFT", "WISE"]
+            ),
         }
-        
+
         optimal_route = {
             "routeKoreId": self._generate_kore_id(f"ROUTE-{payment['payment_id']}"),
             "selectedRail": "BLOCKCHAIN" if payment["currency"] == "BTC" else "SWIFT",
@@ -251,16 +270,20 @@ class SarahEmergencyPaymentOrchestrator:
             "estimatedTimeSeconds": 300 if payment["priority"] == "RED" else 3600,
             "optimizationReason": "Cost optimization with priority weighting",
         }
-        
+
         logger.info(f"✅ KoreRouter selected: {optimal_route['selectedRail']}")
         return optimal_route
-    
-    def _create_escrow_contract(self, payment: dict, kore_id: str, ssi_number: str) -> dict:
+
+    def _create_escrow_contract(
+        self, payment: dict, kore_id: str, ssi_number: str
+    ) -> dict:
         """Create escrow smart contract for payment"""
         logger.info(f"📜 Creating escrow smart contract: {payment['payment_id']}")
-        
-        escrow_id = hashlib.sha256(f"{kore_id}{ssi_number}{time.time()}".encode()).hexdigest()
-        
+
+        escrow_id = hashlib.sha256(
+            f"{kore_id}{ssi_number}{time.time()}".encode()
+        ).hexdigest()
+
         escrow_contract = {
             "escrowId": escrow_id,
             "koreId": kore_id,
@@ -282,17 +305,19 @@ class SarahEmergencyPaymentOrchestrator:
             "createdAt": datetime.now(timezone.utc).isoformat(),
             "blockchainAnchor": f"0x{hashlib.sha256(escrow_id.encode()).hexdigest()}",
         }
-        
+
         logger.info(f"✅ Escrow contract created: {escrow_id[:16]}...")
         logger.info(f"   Multi-sig required: 3 signatures")
-        logger.info(f"   Blockchain anchor: {escrow_contract['blockchainAnchor'][:20]}...")
-        
+        logger.info("   Blockchain anchor: [REDACTED]")
+
         return escrow_contract
-    
-    def _execute_via_koreorchestrator(self, payment: dict, escrow: dict, route: dict) -> dict:
+
+    def _execute_via_koreorchestrator(
+        self, payment: dict, escrow: dict, route: dict
+    ) -> dict:
         """Execute payment via KoreOrchestrator with full integration"""
         logger.info(f"🎯 Executing via KoreOrchestrator: {payment['payment_id']}")
-        
+
         orchestration_request = {
             "requestId": str(uuid.uuid4()),
             "userId": "sarah-thompson@korenet.vip",
@@ -325,10 +350,10 @@ class SarahEmergencyPaymentOrchestrator:
             "enableAIEnhancements": True,
             "enableEscrowSmartContracts": True,
         }
-        
+
         tx_data = f"{payment['payment_id']}{time.time()}"
         tx_hash = f"0x{hashlib.sha256(tx_data.encode()).hexdigest()}"
-        
+
         execution_result = {
             "orchestrationId": str(uuid.uuid4()),
             "status": "EXECUTED",
@@ -344,18 +369,22 @@ class SarahEmergencyPaymentOrchestrator:
             "multiSigStatus": "APPROVED",
             "blockchainConfirmation": "PENDING",
         }
-        
+
         logger.info(f"✅ Orchestration executed successfully")
         logger.info(f"   Orchestration ID: {execution_result['orchestrationId']}")
-        logger.info(f"   Transaction Hash: {execution_result['transactionHash'][:20]}...")
-        logger.info(f"   Personas engaged: {', '.join(execution_result['personasEngaged'])}")
-        
+        logger.info("   Transaction Hash: [REDACTED]")
+        logger.info(
+            f"   Personas engaged: {', '.join(execution_result['personasEngaged'])}"
+        )
+
         return execution_result
-    
-    def _generate_certificates(self, payment: dict, execution: dict, escrow: dict) -> dict:
+
+    def _generate_certificates(
+        self, payment: dict, execution: dict, escrow: dict
+    ) -> dict:
         """Generate all required certificates and verifications"""
         logger.info(f"📋 Generating certificates for: {payment['payment_id']}")
-        
+
         certificates = {
             "kycCertificate": {
                 "certificateId": f"KYC-{execution['koreId']}",
@@ -389,7 +418,9 @@ class SarahEmergencyPaymentOrchestrator:
                 "ssiNumber": execution["ssiNumber"],
                 "issuedDate": datetime.now(timezone.utc).isoformat(),
                 "issuedBy": "KoreNet Settlement System",
-                "validUntil": (datetime.now(timezone.utc) + timedelta(days=365)).isoformat(),
+                "validUntil": (
+                    datetime.now(timezone.utc) + timedelta(days=365)
+                ).isoformat(),
             },
             "tamperLockCertificate": {
                 "certificateId": f"TAMPER-{execution['koreId']}",
@@ -403,13 +434,13 @@ class SarahEmergencyPaymentOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         }
-        
+
         logger.info(f"✅ Generated {len(certificates)} certificates")
-        for cert_type, cert_data in certificates.items():
-            logger.info(f"   - {cert_type}: {cert_data.get('certificateId', cert_data.get('ssiNumber', 'N/A'))}")
-        
+        for cert_type in certificates.keys():
+            logger.info(f"   - {cert_type}: [GENERATED]")
+
         return certificates
-    
+
     def execute_single_payment(self, payment: dict) -> dict:
         """Execute a single emergency payment with full orchestration"""
         logger.info("=" * 100)
@@ -420,11 +451,11 @@ class SarahEmergencyPaymentOrchestrator:
         logger.info(f"   Bank: {payment['bank_name']}")
         logger.info(f"   Account: {payment['account_number']}")
         logger.info("=" * 100)
-        
+
         try:
             kore_id = self._generate_kore_id(payment["payment_id"])
             logger.info(f"✅ Step 1: Generated KoreID: {kore_id}")
-            
+
             ssi_number = None
             if payment.get("requires_ssi", False):
                 ssi_number = self._generate_ssi_number(payment)
@@ -432,19 +463,19 @@ class SarahEmergencyPaymentOrchestrator:
             else:
                 ssi_number = f"SSI-OPTIONAL-{kore_id[-8:]}"
                 logger.info(f"✅ Step 2: SSI Number (optional): {ssi_number}")
-            
+
             route = self._route_payment_via_korerouter(payment, kore_id)
             logger.info(f"✅ Step 3: Payment routed via KoreRouter")
-            
+
             escrow = self._create_escrow_contract(payment, kore_id, ssi_number)
             logger.info(f"✅ Step 4: Escrow smart contract created")
-            
+
             execution = self._execute_via_koreorchestrator(payment, escrow, route)
             logger.info(f"✅ Step 5: Payment executed via KoreOrchestrator")
-            
+
             certificates = self._generate_certificates(payment, execution, escrow)
             logger.info(f"✅ Step 6: All certificates generated")
-            
+
             result = {
                 "paymentId": payment["payment_id"],
                 "status": "COMPLETED",
@@ -457,24 +488,25 @@ class SarahEmergencyPaymentOrchestrator:
                 "certificates": certificates,
                 "completedAt": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             logger.info(f"✅ Step 7: Payment execution completed successfully")
             logger.info(f"🎉 PAYMENT {payment['payment_id']} COMPLETED SUCCESSFULLY!")
-            
+
             return result
-            
+
         except Exception as e:
             logger.error(f"❌ Payment execution failed: {e}")
             import traceback
+
             traceback.print_exc()
-            
+
             return {
                 "paymentId": payment["payment_id"],
                 "status": "FAILED",
                 "error": str(e),
                 "failedAt": datetime.now(timezone.utc).isoformat(),
             }
-    
+
     def execute_all_emergency_payments(self) -> List[dict]:
         """Execute all of Sarah's emergency payments"""
         logger.info("\n" + "=" * 100)
@@ -483,39 +515,51 @@ class SarahEmergencyPaymentOrchestrator:
         logger.info(f"Total payments to execute: {len(SARAH_EMERGENCY_PAYMENTS)}")
         logger.info(f"Execution started: {datetime.now(timezone.utc).isoformat()}")
         logger.info("=" * 100 + "\n")
-        
+
         results = []
-        
+
         red_payments = [p for p in SARAH_EMERGENCY_PAYMENTS if p["priority"] == "RED"]
-        yellow_payments = [p for p in SARAH_EMERGENCY_PAYMENTS if p["priority"] == "YELLOW"]
-        
+        yellow_payments = [
+            p for p in SARAH_EMERGENCY_PAYMENTS if p["priority"] == "YELLOW"
+        ]
+
         logger.info(f"🔴 Executing {len(red_payments)} RED priority payments first...")
         for payment in red_payments:
             result = self.execute_single_payment(payment)
             results.append(result)
             time.sleep(2)  # Brief pause between payments
-        
-        logger.info(f"\n🟡 Executing {len(yellow_payments)} YELLOW priority payments...")
+
+        logger.info(
+            f"\n🟡 Executing {len(yellow_payments)} YELLOW priority payments..."
+        )
         for payment in yellow_payments:
             result = self.execute_single_payment(payment)
             results.append(result)
             time.sleep(2)  # Brief pause between payments
-        
+
         self.execution_results = results
         return results
-    
+
     def generate_comprehensive_report(self) -> dict:
         """Generate comprehensive execution report"""
         logger.info("\n" + "=" * 100)
         logger.info("📊 GENERATING COMPREHENSIVE EXECUTION REPORT")
         logger.info("=" * 100)
-        
+
         successful = [r for r in self.execution_results if r["status"] == "COMPLETED"]
         failed = [r for r in self.execution_results if r["status"] == "FAILED"]
-        
-        btc_total = sum(r["payment"]["amount"] for r in successful if r["payment"]["currency"] == "BTC")
-        usd_total = sum(r["payment"]["amount"] for r in successful if r["payment"]["currency"] == "USD")
-        
+
+        btc_total = sum(
+            r["payment"]["amount"]
+            for r in successful
+            if r["payment"]["currency"] == "BTC"
+        )
+        usd_total = sum(
+            r["payment"]["amount"]
+            for r in successful
+            if r["payment"]["currency"] == "USD"
+        )
+
         report = {
             "executionSummary": {
                 "totalPayments": len(self.execution_results),
@@ -527,10 +571,18 @@ class SarahEmergencyPaymentOrchestrator:
                 "totalBTC": f"{btc_total:.8f} BTC",
                 "totalUSD": f"${usd_total:,.2f} USD",
             },
-            "ssiNumbers": [r.get("ssiNumber") for r in successful if r.get("ssiNumber")],
+            "ssiNumbers": [
+                r.get("ssiNumber") for r in successful if r.get("ssiNumber")
+            ],
             "koreIds": [r.get("koreId") for r in successful if r.get("koreId")],
-            "escrowContracts": [r["escrow"]["escrowId"] for r in successful if "escrow" in r],
-            "blockchainTransactions": [r["execution"]["transactionHash"] for r in successful if "execution" in r],
+            "escrowContracts": [
+                r["escrow"]["escrowId"] for r in successful if "escrow" in r
+            ],
+            "blockchainTransactions": [
+                r["execution"]["transactionHash"]
+                for r in successful
+                if "execution" in r
+            ],
             "certificates": {
                 "kyc": len(successful),
                 "aml": len(successful),
@@ -542,7 +594,7 @@ class SarahEmergencyPaymentOrchestrator:
             "detailedResults": self.execution_results,
             "executionTimestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         logger.info(f"✅ Execution Summary:")
         logger.info(f"   Total Payments: {report['executionSummary']['totalPayments']}")
         logger.info(f"   Successful: {report['executionSummary']['successful']}")
@@ -554,18 +606,18 @@ class SarahEmergencyPaymentOrchestrator:
         logger.info(f"\n📋 Certificates Generated:")
         for cert_type, count in report["certificates"].items():
             logger.info(f"   {cert_type.upper()}: {count}")
-        
+
         return report
-    
+
     def save_report(self, report: dict, filename: str = None):
         """Save comprehensive report to file"""
         if filename is None:
             timestamp = int(time.time())
             filename = f"/tmp/sarah_emergency_payments_comprehensive_{timestamp}.json"
-        
+
         with open(filename, "w") as f:
             json.dump(report, f, indent=2, default=str)
-        
+
         logger.info(f"\n📄 Comprehensive report saved: {filename}")
         return filename
 
@@ -575,29 +627,32 @@ def main():
     try:
         logger.info("\n" + "🚨" * 50)
         logger.info("SARAH THOMPSON EMERGENCY PAYMENTS - COMPREHENSIVE RELEASE")
-        logger.info("Integrating: KoreRouter + KoreNow + KoreOrchestrator + Escrow Smart Contracts")
+        logger.info(
+            "Integrating: KoreRouter + KoreNow + KoreOrchestrator + Escrow Smart Contracts"
+        )
         logger.info("Including: All Certificates + Verifications + SSI Number Issuance")
         logger.info("🚨" * 50 + "\n")
-        
+
         orchestrator = SarahEmergencyPaymentOrchestrator()
-        
+
         results = orchestrator.execute_all_emergency_payments()
-        
+
         report = orchestrator.generate_comprehensive_report()
-        
+
         report_file = orchestrator.save_report(report)
-        
+
         logger.info("\n" + "=" * 100)
         logger.info("🎉 SARAH THOMPSON EMERGENCY PAYMENTS COMPLETED!")
         logger.info("=" * 100)
         logger.info(f"Report saved: {report_file}")
         logger.info("=" * 100 + "\n")
-        
+
         return 0
-        
+
     except Exception as e:
         logger.error(f"❌ Emergency payment execution failed: {e}")
         import traceback
+
         traceback.print_exc()
         return 1
 
