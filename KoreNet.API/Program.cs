@@ -37,6 +37,8 @@ using QuestPDF.Infrastructure;
 
 QuestPDF.Settings.License = LicenseType.Community;
 
+QuestPDF.Settings.License = LicenseType.Community;
+
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddJsonFile("appsettings.Orchestration.json", optional: true, reloadOnChange: true);
 
@@ -79,6 +81,7 @@ builder.Services.AddApplicationInsightsTelemetry();
 
 builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
 builder.Services.AddScoped<Common.Fabric.Security.ILickKeyService, Common.Fabric.Security.LickKeyService>();
+builder.Services.AddScoped<Common.Fabric.Security.ILickSigner, Common.Fabric.Security.LickSigner>();
 builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
 builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, Common.Fabric.Security.IntrusionDetectionSystem>();
 builder.Services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
@@ -681,6 +684,7 @@ builder.Services.AddHttpClient<KoreNet.API.Services.StanlibApiService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IAcquisitionSuretyBondService, KoreNet.API.Services.AcquisitionSuretyBondService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAcquisitionBondPdfService, KoreNet.API.Services.AcquisitionBondPdfService>();
+builder.Services.AddScoped<KoreNet.API.Services.IClientCertificateService, KoreNet.API.Services.ClientCertificateService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILloydsInsuranceService, KoreNet.API.Services.LloydsInsuranceService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AcquisitionSuretyBondService>();
 
