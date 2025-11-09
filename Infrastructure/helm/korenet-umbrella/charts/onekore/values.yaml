@@ -41,10 +41,15 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
+  - host: onekore.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-  - secretName: korenet-api-tls
+  - secretName: korenetcloud
     hosts:
     - one.korenet.cloud
+    - onekore.korenet.cloud
   backend:
     service:
       name: '{{ include "onekore.fullname" . }}'
