@@ -184,3 +184,15 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/inspectorgadget"
     condition: inspectorgadget.enabled
+  - name: ledger-monitor
+    version: 7.7.7
+    repository: "file://./charts/ledger-monitor"
+    condition: ledger-monitor.enabled
+  - name: credit-reconciler
+    version: 7.7.7
+    repository: "file://./charts/credit-reconciler"
+    condition: credit-reconciler.enabled
+  - name: credit-settlement
+    version: 7.7.7
+    repository: "file://./charts/credit-settlement"
+    condition: credit-settlement.enabled
