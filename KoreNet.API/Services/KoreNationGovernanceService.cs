@@ -31,6 +31,7 @@ namespace KoreNet.API.Services
         {
             _logger = logger;
             _auditTrail = auditTrail;
+            _koreIdService = koreIdService;
         }
 
         public async Task<GovernanceResult> CreateImmutableAuditRecordAsync(ULLAuditRecord record)
