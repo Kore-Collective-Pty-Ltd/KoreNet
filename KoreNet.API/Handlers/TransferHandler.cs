@@ -2060,17 +2060,17 @@ namespace KoreNet.API.Handlers
                 _ => 1000000000m
             };
 
-            var transactionLimit = request.Currency switch
-            {
-                "ZAR" => 5000000000m,
-                "USD" => 500000000m,
-                _ => 100000000m
-            };
-
-            if ((decimal)request.Amount > transactionLimit)
-            {
-                return (false, $"Transaction exceeds maximum {request.Currency} limit of {transactionLimit:N0} per transaction");
-            }
+            // var transactionLimit = request.Currency switch
+            // {
+            //     "ZAR" => 5000000000m,
+            //     "USD" => 500000000m,
+            //     _ => 100000000m
+            // };
+            //
+            // if ((decimal)request.Amount > transactionLimit)
+            // {
+            //     return (false, $"Transaction exceeds maximum {request.Currency} limit of {transactionLimit:N0} per transaction");
+            // }
 
             var dailyTotal = await GetDailyTransferTotalAsync(request.Currency);
             if (dailyTotal + (decimal)request.Amount > dailyLimit)
