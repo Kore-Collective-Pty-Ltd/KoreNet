@@ -63,7 +63,7 @@ namespace Common.Fabric.Security
             return await GenerateTokenAsync(userId);
         }
 
-        public async Task RevokeTokenAsync(string token)
+        public Task RevokeTokenAsync(string token)
         {
             await Task.CompletedTask;
         }
