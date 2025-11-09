@@ -6,6 +6,7 @@
 # Binary files
 # Built frontend artifacts
 # CLI tools and exports
+# Compressed archives (per user policy)
 # Exclude Helm Chart.lock files - these are build artifacts
 # Exclude compressed tar archives
 # Exclude production MT199 PDFs
@@ -46,6 +47,8 @@
 *.pyo
 *.so
 *.suo
+*.tar
+*.tar.gz
 *.tfstate
 *.tfstate.backup
 *.tgz
