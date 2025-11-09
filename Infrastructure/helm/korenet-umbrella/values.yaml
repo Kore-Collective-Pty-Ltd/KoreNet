@@ -2,7 +2,8 @@ global:
   registry: korenetsacr.azurecr.io
   version: 7.7.7
   namespace: korenet
-  tlsSecret: korenetcloud
+  tlsSecret: wildcardcloudcert
+  tlsVipSecret: wildcardvipcert
   serviceNamespaces:
     fabricData: default
     korenetApi: default
