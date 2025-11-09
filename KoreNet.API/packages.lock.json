@@ -60,9 +60,9 @@
       },
       "Google.Protobuf": {
         "type": "Direct",
-        "requested": "[3.*, )",
-        "resolved": "3.33.0",
-        "contentHash": "+kIa03YipuiSDeRuZwcDcXS1xBQAFeGLIjuLbgJr2i+TlwBPYAqdnQZJ2SDVzIgDyy+q+n/400WyWyrJ5ZqCgQ=="
+        "requested": "[3.28.3, )",
+        "resolved": "3.28.3",
+        "contentHash": "OewySX3aQCdKfMJsj2DzBMXQJPI+lm0CBzamU9ViFu3CU9tXYrQWqJ1CZ+/UWtkwOjUeIzbXmoOjRc7B8pbMrA=="
       },
       "Grpc.Net.Client": {
         "type": "Direct",
@@ -380,14 +380,14 @@
       },
       "Swashbuckle.AspNetCore": {
         "type": "Direct",
-        "requested": "[7.*, )",
-        "resolved": "7.3.2",
-        "contentHash": "WEkW7Cl8bexT75eURuqrqM/TQx+ftWKOWlCHzmw3Fl3oAmxiBO/lDVOuuqZsaBCHQIBcZxA6BbyiG5dv2mD2tw==",
+        "requested": "[7.2.0, )",
+        "resolved": "7.2.0",
+        "contentHash": "vJv19UpWm6OOgnS9QLDnWARNVasXUfj8SFvlG7UVALm4nBnfwRnEky7C0veSDqMUmBeMPC6Ec3d6G1ts/J04Uw==",
         "dependencies": {
           "Microsoft.Extensions.ApiDescription.Server": "6.0.5",
-          "Swashbuckle.AspNetCore.Swagger": "7.3.2",
-          "Swashbuckle.AspNetCore.SwaggerGen": "7.3.2",
-          "Swashbuckle.AspNetCore.SwaggerUI": "7.3.2"
+          "Swashbuckle.AspNetCore.Swagger": "7.2.0",
+          "Swashbuckle.AspNetCore.SwaggerGen": "7.2.0",
+          "Swashbuckle.AspNetCore.SwaggerUI": "7.2.0"
         }
       },
       "System.IdentityModel.Tokens.Jwt": {
@@ -433,22 +433,23 @@
       },
       "Azure.Core": {
         "type": "Transitive",
-        "resolved": "1.49.0",
-        "contentHash": "wmY5VEEVTBJN+8KVB6qSVZYDCMpHs1UXooOijx/NH7OsMtK92NlxhPBpPyh4cR+07R/zyDGvA5+Fss4TpwlO+g==",
+        "resolved": "1.47.3",
+        "contentHash": "u/uCNtUWT+Q/Is7/PAMy3KP9kq5vY5klRnyAvRxO/kEa5OnV3/X5lHlCajNANC7vmej6jAqceqLBJNO/VyCKzg==",
         "dependencies": {
           "Microsoft.Bcl.AsyncInterfaces": "8.0.0",
-          "System.ClientModel": "1.7.0",
+          "System.ClientModel": "1.6.1",
           "System.Memory.Data": "8.0.1"
         }
       },
       "Azure.Identity": {
         "type": "Transitive",
-        "resolved": "1.17.0",
-        "contentHash": "QZiMa1O5lTniWTSDPyPVdBKOS0/M5DWXTfQ2xLOot96yp8Q5A69iScGtzCIxfbg/4bmp/TynibZ2VK1v3qsSNA==",
+        "resolved": "1.14.1",
+        "contentHash": "qqZL9kBS/vi9dGqs3w4jfrHzg+Nk0Ko0lZh/rhYRrb0rMcc5A2VprLFNI24g/bT2A6bO1Og93Llc+pMhplxNLA==",
         "dependencies": {
-          "Azure.Core": "1.49.0",
-          "Microsoft.Identity.Client": "4.76.0",
-          "Microsoft.Identity.Client.Extensions.Msal": "4.76.0"
+          "Azure.Core": "1.46.1",
+          "Microsoft.Identity.Client": "4.71.1",
+          "Microsoft.Identity.Client.Extensions.Msal": "4.71.1",
+          "System.Memory": "4.5.5"
         }
       },
       "Azure.Messaging.EventGrid": {
@@ -1449,10 +1450,10 @@
       },
       "Microsoft.Identity.Client.Extensions.Msal": {
         "type": "Transitive",
-        "resolved": "4.76.0",
-        "contentHash": "D0n3yMTa3gnDh1usrJmyxGWKYeqbQNCWLgQ0Tswf7S6nk9YobiCOX+M2V8EX5SPqkZxpwkTT6odAhaafu3TIeA==",
+        "resolved": "4.71.1",
+        "contentHash": "PGOHaoQhKBKnXy1kfW+Gu9/rxStKsqR+UZKeVv4XAsATdzmfj9y9kkUOftIjVFvxP3oh2Sk7v65ylS0K/qYADA==",
         "dependencies": {
-          "Microsoft.Identity.Client": "4.76.0",
+          "Microsoft.Identity.Client": "4.71.1",
           "System.Security.Cryptography.ProtectedData": "4.5.0"
         }
       },
@@ -1764,8 +1765,8 @@
       },
       "Newtonsoft.Json": {
         "type": "Transitive",
-        "resolved": "13.0.4",
-        "contentHash": "pdgNNMai3zv51W5aq268sujXUyx7SNdE2bj1wZcWjAQrKMFZV260lbqYop1d2GM67JI1huLRwxo9ZqnfF/lC6A=="
+        "resolved": "13.0.3",
+        "contentHash": "HrC5BXdl00IP9zeV+0Z848QWPAoCr9P3bDEZguI+gkLcBKAOxix/tLEAAHC+UvDNPv4a2d18lOReHMOagPa+zQ=="
       },
       "OpenTelemetry.Api.ProviderBuilderExtensions": {
         "type": "Transitive",
@@ -1968,24 +1969,24 @@
       },
       "Swashbuckle.AspNetCore.Swagger": {
         "type": "Transitive",
-        "resolved": "7.3.2",
-        "contentHash": "39Z2N3cLHDcDinu2IW5IaQO9wGPKTbc+vKbjIT/6gN3jFYypWY5U3O8i7Y9rmYDgxkm6niICnkcFZ3hEvikIHA==",
+        "resolved": "7.2.0",
+        "contentHash": "y27fNDfIh1vGhJjXYynLcZjl7DLOW1bSO2MDsY9wB4Zm1fdxpPsuBSiR4U+0acWlAqLmnuOPKr/OeOgwRUkBlw==",
         "dependencies": {
           "Microsoft.OpenApi": "1.6.22"
         }
       },
       "Swashbuckle.AspNetCore.SwaggerGen": {
         "type": "Transitive",
-        "resolved": "7.3.2",
-        "contentHash": "x5famjpcgazpT/8eEIlpSYSTZDq6ojMARhuJgj6O67Uk+Yb1DdDM5yikdL7GK1pMk5rYBETUCRWYP6rp+vHnlA==",
+        "resolved": "7.2.0",
+        "contentHash": "pMrTxGVuXM7t4wqft5CNNU8A0++Yw5kTLmYhB6tbEcyBfO8xEF/Y8pkJhO6BZ/2MYONrRYoQTfPFJqu8fOf5WQ==",
         "dependencies": {
-          "Swashbuckle.AspNetCore.Swagger": "7.3.2"
+          "Swashbuckle.AspNetCore.Swagger": "7.2.0"
         }
       },
       "Swashbuckle.AspNetCore.SwaggerUI": {
         "type": "Transitive",
-        "resolved": "7.3.2",
-        "contentHash": "SNQuFjYin9KhkoCSVOD5/Y4VEyAjKBDeZkIqqY6x+oI21HMKzzVkeJA9V7tWFXf5df4m/+pTIlbKO7g5W9UroQ=="
+        "resolved": "7.2.0",
+        "contentHash": "hgrXeKzyp5OGN8qVvL7A+vhmU7mDJTfGpiMBRL66IcfLOyna8UTLtn3cC3CghamXpRDufcc9ciklTszUGEQK0w=="
       },
       "System.Buffers": {
         "type": "Transitive",
@@ -1994,8 +1995,8 @@
       },
       "System.ClientModel": {
         "type": "Transitive",
-        "resolved": "1.7.0",
-        "contentHash": "NKKA3/O6B7PxmtIzOifExHdfoWthy3AD4EZ1JfzcZU8yGZTbYrK1qvXsHUL/1yQKKqWSKgIR1Ih/yf2gOaHc4w==",
+        "resolved": "1.6.1",
+        "contentHash": "xcHHhDqB5MnOOY8yIn64Vzp6gtBEs6k5J1hluG04CrShSvQNXOx4PSDs7wJiXLDidlY/FZJmxJdKTKskyJwjvw==",
         "dependencies": {
           "Microsoft.Extensions.Logging.Abstractions": "8.0.3",
           "System.Memory.Data": "8.0.1"
@@ -2530,10 +2531,10 @@
       "common.fabric": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.*, )",
-          "Azure.Security.KeyVault.Keys": "[4.*, )",
-          "Azure.Security.KeyVault.Secrets": "[4.*, )",
-          "Google.Protobuf": "[3.*, )",
+          "Azure.Identity": "[1.14.1, )",
+          "Azure.Security.KeyVault.Keys": "[4.8.0, )",
+          "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
+          "Google.Protobuf": "[3.28.3, )",
           "Grpc.Core": "[2.*, )",
           "Grpc.Core.Api": "[2.*, )",
           "Grpc.Net.Client": "[2.*, )",
@@ -2544,7 +2545,7 @@
           "Microsoft.Extensions.Configuration": "[9.0.9, )",
           "Microsoft.Extensions.DependencyInjection": "[9.0.9, )",
           "Microsoft.Extensions.Logging": "[9.0.9, )",
-          "Newtonsoft.Json": "[13.*, )",
+          "Newtonsoft.Json": "[13.0.3, )",
           "RabbitMQ.Client": "[6.*, )",
           "Serilog.Extensions.Hosting": "[7.*, )",
           "Serilog.Sinks.Console": "[4.*, )",
@@ -2557,10 +2558,10 @@
       "fabric.data": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "(, )",
-          "Azure.Security.KeyVault.Keys": "(, )",
+          "Azure.Identity": "[1.14.1, )",
+          "Azure.Security.KeyVault.Keys": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
-          "Google.Protobuf": "[3.*, )",
+          "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.66.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.66.0, )",
           "KoreCardGateway.Module": "[7.7.7, )",
@@ -2600,14 +2601,14 @@
           "Nethereum.RPC": "[4.*, )",
           "Nethereum.Util": "[4.*, )",
           "Nethereum.Web3": "[4.*, )",
-          "Newtonsoft.Json": "[13.*, )",
-          "Swashbuckle.AspNetCore": "[6.*, )"
+          "Newtonsoft.Json": "[13.0.3, )",
+          "Swashbuckle.AspNetCore": "[7.2.0, )"
         }
       },
       "koresettlement.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.13.1, )",
+          "Azure.Identity": "[1.14.1, )",
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
@@ -2640,7 +2641,7 @@
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[9.0.0, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[9.0.9, )",
           "Microsoft.Extensions.Logging.Abstractions": "[9.0.9, )",
-          "Newtonsoft.Json": "[13.*, )",
+          "Newtonsoft.Json": "[13.0.3, )",
           "RabbitMQ.Client": "[6.8.1, )"
         }
       },
@@ -2683,7 +2684,7 @@
       "lick.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.13.1, )",
+          "Azure.Identity": "[1.14.1, )",
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
@@ -2704,7 +2705,7 @@
       "stablecoin.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.13.1, )",
+          "Azure.Identity": "[1.14.1, )",
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
