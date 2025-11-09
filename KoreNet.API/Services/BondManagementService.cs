@@ -16,7 +16,7 @@ namespace KoreNet.API.Services
         
         Task<Controllers.BondSearchResult> SearchBondsAsync(Controllers.BondSearchCriteria criteria);
         Task<Controllers.BondDetails> GetBondDetailsAsync(string bondId);
-        Task<Controllers.BondCallResult> CallBondAsync(Controllers.BondCallRequest request);
+        Task<Controllers.BondCallResult> CallBondAsync(Models.BondCallRequest request);
         Task<Controllers.InsuranceClaimResult> ClaimInsuranceAsync(Controllers.InsuranceClaimRequest request);
         Task<Controllers.DrawdownResult> DrawdownBondAsync(Controllers.DrawdownRequest request);
         Task<Controllers.CedeResult> CedeBondAsync(Controllers.CedeRequest request);
@@ -431,7 +431,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
             };
         }
 
-        public async Task<Controllers.BondCallResult> CallBondAsync(Controllers.BondCallRequest request)
+        public async Task<Controllers.BondCallResult> CallBondAsync(Models.BondCallRequest request)
         {
             await Task.Delay(10);
             return new Controllers.BondCallResult
