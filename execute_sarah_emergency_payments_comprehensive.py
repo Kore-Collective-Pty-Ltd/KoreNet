@@ -33,6 +33,17 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+
+def mask_sensitive(value: str, keep: int = 4) -> str:
+    """Mask sensitive data for logging, keeping only last N characters"""
+    if not value:
+        return "[REDACTED]"
+    value_str = str(value)
+    if len(value_str) <= keep:
+        return "[REDACTED]"
+    return f"[REDACTED:...{value_str[-keep:]}]"
+
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 VAULT_API_URL = os.getenv("KORENET_VAULT_URL", "https://vault.korenet.cloud")
 FABRIC_GRPC_URL = "fabric.korenet.cloud:443"
@@ -245,7 +256,7 @@ class SarahEmergencyPaymentOrchestrator:
         )
 
         ssi_number = f"SSI-{timestamp}-{beneficiary_hash}-{amount_hash}"
-        logger.info(f"✅ Generated SSI Number: {ssi_number}")
+        logger.info(f"✅ Generated SSI Number: {mask_sensitive(ssi_number, keep=6)}")
         return ssi_number
 
     def _route_payment_via_korerouter(self, payment: dict, kore_id: str) -> dict:
@@ -306,7 +317,7 @@ class SarahEmergencyPaymentOrchestrator:
             "blockchainAnchor": f"0x{hashlib.sha256(escrow_id.encode()).hexdigest()}",
         }
 
-        logger.info(f"✅ Escrow contract created: {escrow_id[:16]}...")
+        logger.info(f"✅ Escrow contract created: {mask_sensitive(escrow_id, keep=6)}")
         logger.info(f"   Multi-sig required: 3 signatures")
         logger.info("   Blockchain anchor: [REDACTED]")
 
@@ -371,7 +382,9 @@ class SarahEmergencyPaymentOrchestrator:
         }
 
         logger.info(f"✅ Orchestration executed successfully")
-        logger.info(f"   Orchestration ID: {execution_result['orchestrationId']}")
+        logger.info(
+            f"   Orchestration ID: {mask_sensitive(execution_result['orchestrationId'], keep=6)}"
+        )
         logger.info("   Transaction Hash: [REDACTED]")
         logger.info(
             f"   Personas engaged: {', '.join(execution_result['personasEngaged'])}"
@@ -446,15 +459,17 @@ class SarahEmergencyPaymentOrchestrator:
         logger.info("=" * 100)
         logger.info(f"🚀 EXECUTING EMERGENCY PAYMENT: {payment['payment_id']}")
         logger.info(f"   Priority: {payment['priority']}")
-        logger.info(f"   Beneficiary: {payment['beneficiary']}")
-        logger.info(f"   Amount: {payment['amount']} {payment['currency']}")
-        logger.info(f"   Bank: {payment['bank_name']}")
-        logger.info(f"   Account: {payment['account_number']}")
+        logger.info(f"   Beneficiary: [REDACTED]")
+        logger.info(f"   Amount: [REDACTED] {payment['currency']}")
+        logger.info(f"   Bank: [REDACTED]")
+        logger.info(f"   Account: {mask_sensitive(payment['account_number'], keep=4)}")
         logger.info("=" * 100)
 
         try:
             kore_id = self._generate_kore_id(payment["payment_id"])
-            logger.info(f"✅ Step 1: Generated KoreID: {kore_id}")
+            logger.info(
+                f"✅ Step 1: Generated KoreID: {mask_sensitive(kore_id, keep=6)}"
+            )
 
             ssi_number = None
             if payment.get("requires_ssi", False):
