@@ -49,10 +49,19 @@ namespace KoreNet.API.Models
     public class BondCallRequest
     {
         public string BondId { get; set; } = string.Empty;
+        public string BondKoreID { get; set; } = string.Empty;
+        public string CallerKoreID { get; set; } = string.Empty;
         public decimal? Amount { get; set; }
+        public decimal CallAmount { get; set; }
         public decimal? Percentage { get; set; }
         public string CallReason { get; set; } = string.Empty;
         public string CalledBy { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string VaultAccountNumber { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
         public string LickSignature { get; set; } = string.Empty;
         public string PurchaseAgreementHash { get; set; } = string.Empty;
     }
@@ -62,10 +71,15 @@ namespace KoreNet.API.Models
         public bool Success { get; set; }
         public string? Error { get; set; }
         public string BondId { get; set; } = string.Empty;
+        public string CallKoreID { get; set; } = string.Empty;
+        public string TransferID { get; set; } = string.Empty;
+        public string MT103Reference { get; set; } = string.Empty;
         public decimal CallAmount { get; set; }
         public string Currency { get; set; } = "USD";
         public DateTime CallDate { get; set; }
+        public DateTime ProcessedAt { get; set; }
         public string CallId { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
         public DateTime EstimatedPayoutDate { get; set; }
         public string PayoutInstructions { get; set; } = string.Empty;
     }
