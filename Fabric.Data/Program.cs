@@ -26,9 +26,13 @@ builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Conf
 builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddFabricData(builder.Configuration);
 
+builder.Services.AddFabricData(builder.Configuration);
+
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddSingleton<LickSigner>();
+
+builder.Services.AddCommonFabric(builder.Configuration);
 
 builder.Services.AddKoreCardGateway(builder.Configuration);
 
@@ -41,9 +45,9 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
             listenOptions.Protocols = HttpProtocols.Http2;
         });
         
-        options.ListenAnyIP(443, listenOptions =>
+        options.ListenAnyIP(8080, listenOptions =>
         {
-            listenOptions.Protocols = HttpProtocols.Http2;
+            listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
         });
         
         options.Limits.MinRequestBodyDataRate = null;
