@@ -5,6 +5,7 @@ using Common.Fabric.Payments;
 using KoreNet.API.Handlers;
 using KoreNet.API.Models;
 using FabricWiseBeneficiaryRequest = Common.Fabric.Payments.WiseBeneficiaryRequest;
+using FabricWiseTransferResult = Common.Fabric.Payments.WiseTransferResult;
 
 namespace KoreNet.API.Services
 {
@@ -17,7 +18,7 @@ namespace KoreNet.API.Services
             _handler = handler;
         }
 
-        public async Task<WiseTransferResult> ExecuteGbpAsync(FabricWiseBeneficiaryRequest req, CancellationToken ct = default)
+        public async Task<FabricWiseTransferResult> ExecuteGbpAsync(FabricWiseBeneficiaryRequest req, CancellationToken ct = default)
         {
             var request = new KoreNet.API.Models.WiseBeneficiaryRequest
             {
@@ -41,7 +42,7 @@ namespace KoreNet.API.Services
             };
 
             var result = await _handler.ProcessWiseBusinessTransferAsync(request);
-            return new WiseTransferResult
+            return new FabricWiseTransferResult
             {
                 TransferId = result.TransferId,
                 Status = result.Status,
