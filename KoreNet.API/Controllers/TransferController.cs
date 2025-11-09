@@ -30,8 +30,9 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<TransferController> _logger;
         private readonly IPdfConfirmationService _pdfService;
         private readonly IPdfJobQueue _pdfQueue;
+        private readonly IOvexBitcoinService _ovexBitcoinService;
 
-        public TransferController(IVaultHandler vaultHandler, ITransferHandler transferHandler, IAuditTrail auditTrail, IKoreIdService koreIdService, ILogger<TransferController> logger, IPdfConfirmationService pdfService, IPdfJobQueue pdfQueue)
+        public TransferController(IVaultHandler vaultHandler, ITransferHandler transferHandler, IAuditTrail auditTrail, IKoreIdService koreIdService, ILogger<TransferController> logger, IPdfConfirmationService pdfService, IPdfJobQueue pdfQueue, IOvexBitcoinService ovexBitcoinService)
         {
             _vaultHandler = vaultHandler;
             _transferHandler = transferHandler;
@@ -40,6 +41,7 @@ namespace KoreNet.API.Controllers
             _logger = logger;
             _pdfService = pdfService;
             _pdfQueue = pdfQueue;
+            _ovexBitcoinService = ovexBitcoinService;
         }
 
         [HttpPost("vault-to-vault")]
@@ -58,6 +60,53 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("ovex-bitcoin")]
+        [AllowAnonymous]
+        public async Task<IActionResult> OvexBitcoinPurchase([FromBody] OvexBitcoinPurchaseRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("OVEX Bitcoin purchase request: {Amount} BTC from vault {VaultId}", 
+                    request.Amount, request.VaultId);
+
+                var result = await _ovexBitcoinService.PurchaseBitcoinAsync(
+                    request.Amount,
+                    request.DestinationAddress,
+                    request.VaultId);
+
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        operationId = result.OperationId,
+                        orderId = result.OrderId,
+                        btcAcquired = result.BtcAcquired,
+                        totalCostZar = result.TotalCostZar,
+                        btcPrice = result.BtcPrice,
+                        transactionHash = result.TransactionHash,
+                        message = result.Message
+                    });
+                }
+
+                return BadRequest(new
+                {
+                    success = false,
+                    operationId = result.OperationId,
+                    error = result.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing OVEX Bitcoin purchase");
+                return BadRequest(new
+                {
+                    success = false,
+                    error = ex.Message
+                });
             }
         }
 
@@ -5578,5 +5627,25 @@ namespace KoreNet.API.Controllers
         public string ToAddress { get; set; }
         public bool ApprovedExecution { get; set; }
         public string[] Signers { get; set; }
+    }
+
+    public class OvexBitcoinPurchaseRequest
+    {
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "BTC";
+        public string OperationType { get; set; } = "VAULT_TO_OVEX_PURCHASE";
+        public string VaultId { get; set; }
+        public string OvexOrderSide { get; set; } = "buy";
+        public string BlockchainMode { get; set; } = "PRODUCTION";
+        public string OperationId { get; set; }
+        public string DestinationAddress { get; set; }
+        public OvexAuthorizationRequest Authorization { get; set; }
+    }
+
+    public class OvexAuthorizationRequest
+    {
+        public string AuthorizedBy { get; set; }
+        public bool ComplianceCheck { get; set; } = true;
+        public bool MultiSigRequired { get; set; } = false;
     }
 }
