@@ -1,8 +1,0 @@
-{
-  "kore_id": "KORE-TXN-20251005165708-857616F4",
-  "status": "error",
-  "return_code": 1,
-  "output": null,
-  "error": "Failed to dial target host \"4.236.240.87:443\": context deadline exceeded\n",
-  "timestamp": "2025-10-05T16:57:18.517522"
-}

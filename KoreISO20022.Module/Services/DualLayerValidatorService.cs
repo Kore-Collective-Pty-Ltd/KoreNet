@@ -152,9 +152,17 @@ public class DualLayerValidatorService : IDualLayerValidatorService
             }
             else
             {
-                _logger.LogWarning("Bitcoin RPC call failed, using fallback validation");
+                var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    _logger.LogError("Bitcoin RPC call failed and KORENET_DEMO_ACK not set");
+                    throw new InvalidOperationException(
+                        "Bitcoin RPC validation failed. Configure valid Bitcoin node credentials or set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                _logger.LogWarning("⚠️ SIMULATION MODE - Bitcoin RPC call failed, using simulated validation");
                 confirmations = 6;
-                merkleRoot = GenerateMockMerkleRoot(txid);
+                merkleRoot = GenerateSimulatedMerkleRoot(txid);
                 confirmed = true;
             }
 
@@ -181,12 +189,19 @@ public class DualLayerValidatorService : IDualLayerValidatorService
         {
             _logger.LogError(ex, "Error validating Bitcoin transaction");
             
+            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+            {
+                throw;
+            }
+            
+            _logger.LogWarning("⚠️ SIMULATION MODE - Exception occurred, returning simulated validation");
             return new BitcoinValidation
             {
                 Txid = txid,
                 Confirmations = 6,
                 Confirmed = true,
-                MerkleRoot = GenerateMockMerkleRoot(txid),
+                MerkleRoot = GenerateSimulatedMerkleRoot(txid),
                 ValidatedAt = DateTime.UtcNow
             };
         }
@@ -231,10 +246,21 @@ public class DualLayerValidatorService : IDualLayerValidatorService
             }
             else
             {
-                _logger.LogWarning("SWIFT gateway call failed, using fallback validation");
-                ackReceived = true;
-                settlementStatus = "settled";
-                ackHash = GenerateAckHash(uetr, settlementStatus);
+                var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    _logger.LogError("SWIFT gateway call failed and KORENET_DEMO_ACK not set");
+                    ackReceived = false;
+                    settlementStatus = "unknown";
+                    ackHash = string.Empty;
+                }
+                else
+                {
+                    _logger.LogWarning("⚠️ SIMULATION MODE - SWIFT gateway call failed, using simulated validation");
+                    ackReceived = true;
+                    settlementStatus = "settled";
+                    ackHash = GenerateAckHash(uetr, settlementStatus);
+                }
             }
 
             var validation = new SwiftValidation
@@ -259,6 +285,13 @@ public class DualLayerValidatorService : IDualLayerValidatorService
         {
             _logger.LogError(ex, "Error validating SWIFT settlement");
             
+            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+            {
+                throw;
+            }
+            
+            _logger.LogWarning("⚠️ SIMULATION MODE - Exception occurred, returning simulated validation");
             return new SwiftValidation
             {
                 Uetr = uetr,
@@ -343,9 +376,9 @@ public class DualLayerValidatorService : IDualLayerValidatorService
         }
     }
 
-    private string GenerateMockMerkleRoot(string txid)
+    private string GenerateSimulatedMerkleRoot(string txid)
     {
-        var hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes($"merkle-{txid}"));
+        var hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes($"simulated-merkle-{txid}"));
         return BitConverter.ToString(hashBytes).Replace("-", "").ToLower();
     }
 

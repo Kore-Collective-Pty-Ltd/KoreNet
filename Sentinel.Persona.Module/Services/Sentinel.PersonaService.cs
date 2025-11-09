@@ -4,14 +4,14 @@ using Microsoft.Extensions.Logging;
 
 namespace Sentinel.Persona.Module.Services;
 
-public class Sentinel.PersonaService : ISentinel.PersonaService
+public class SentinelPersonaService : ISentinelPersonaService
 {
-    private readonly ILogger<Sentinel.PersonaService> _logger;
+    private readonly ILogger<SentinelPersonaService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
 
-    public Sentinel.PersonaService(
-        ILogger<Sentinel.PersonaService> logger,
+    public SentinelPersonaService(
+        ILogger<SentinelPersonaService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger)
     {

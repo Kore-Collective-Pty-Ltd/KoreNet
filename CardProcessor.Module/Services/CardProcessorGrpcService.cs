@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace CardProcessor.Module.Services;
 
-public class CardProcessorGrpcService : CardProcessorService.CardProcessorServiceBase
+public class CardProcessorGrpcService : global::CardProcessorService.CardProcessorServiceBase
 {
     private readonly ICardProcessorService _service;
 

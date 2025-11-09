@@ -204,7 +204,23 @@ public class SniffSniffDetector : ISniffSniffDetector
 
             if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
             {
-                _logger.LogDebug("SniffSniffEndpoint not configured, generating simulated report");
+                var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    _logger.LogDebug("SniffSniffEndpoint not configured, returning empty report");
+                    return new TelemetryReport
+                    {
+                        Period = period,
+                        GeneratedAt = DateTime.UtcNow,
+                        TotalTriggers = 0,
+                        AnomaliesDetected = 0,
+                        ActiveAlerts = 0,
+                        SystemHealth = 0,
+                        Metrics = new Dictionary<string, object>()
+                    };
+                }
+                
+                _logger.LogWarning("⚠️ SIMULATION MODE - SniffSniffEndpoint not configured, generating simulated report");
                 return GenerateSimulatedReport(period);
             }
 
@@ -227,11 +243,45 @@ public class SniffSniffDetector : ISniffSniffDetector
                 return report ?? new TelemetryReport();
             }
 
+            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.LogError("SniffSniff API call failed and KORENET_DEMO_ACK not set");
+                return new TelemetryReport
+                {
+                    Period = period,
+                    GeneratedAt = DateTime.UtcNow,
+                    TotalTriggers = 0,
+                    AnomaliesDetected = 0,
+                    ActiveAlerts = 0,
+                    SystemHealth = 0,
+                    Metrics = new Dictionary<string, object>()
+                };
+            }
+            
+            _logger.LogWarning("⚠️ SIMULATION MODE - SniffSniff API failed, generating simulated report");
             return GenerateSimulatedReport(period);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error generating telemetry report");
+            
+            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+            {
+                return new TelemetryReport
+                {
+                    Period = period,
+                    GeneratedAt = DateTime.UtcNow,
+                    TotalTriggers = 0,
+                    AnomaliesDetected = 0,
+                    ActiveAlerts = 0,
+                    SystemHealth = 0,
+                    Metrics = new Dictionary<string, object>()
+                };
+            }
+            
+            _logger.LogWarning("⚠️ SIMULATION MODE - Exception occurred, generating simulated report");
             return GenerateSimulatedReport(period);
         }
     }
