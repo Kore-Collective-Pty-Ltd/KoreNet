@@ -31,7 +31,7 @@ spec:
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         ports:
         - name: http
-          containerPort: {{ .Values.service.targetPort }}
+          containerPort: {{ .Values.service.targetPort | default 80 }}
           protocol: TCP
         - name: grpc
           containerPort: {{ .Values.service.grpcTargetPort }}
