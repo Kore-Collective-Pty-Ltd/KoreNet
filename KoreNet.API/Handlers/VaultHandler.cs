@@ -49,6 +49,7 @@ namespace KoreNet.API.Handlers
         Task<KoreNet.API.Models.CardTransactionResult> ProcessCardTransactionAsync(string vaultKoreId, CardTransactionRequest request);
         Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request);
         Task<string> PairBitcoinWalletAsync(string vaultKoreId, string bitcoinAddress, bool enableLedgerSync, bool enableExodusSync);
+        Task<VaultCreationResult> CreateJPMorganCologneInstitutionalVaultAsync(string custodianId, double callableAmount, double reserveAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold, bool enableSwiftNostro, bool enableEscrow, bool enableSTP, bool enableLedgerSync);
     }
 
     public partial class VaultHandler : IVaultHandler
@@ -1728,6 +1729,134 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
+                return new VaultCreationResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                };
+            }
+        }
+
+        public async Task<VaultCreationResult> CreateJPMorganCologneInstitutionalVaultAsync(
+            string custodianId,
+            double callableAmount,
+            double reserveAmount,
+            string vaultType,
+            double weeklyLimit,
+            string[] authorizedSigners,
+            int multiSignatureThreshold,
+            bool enableSwiftNostro,
+            bool enableEscrow,
+            bool enableSTP,
+            bool enableLedgerSync)
+        {
+            try
+            {
+                var vaultId = $"JPMORGAN-COLOGNE-VAULT-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                var localBankId = $"JPM-COLOGNE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                var accountNumber = $"DE{new Random().Next(10, 99)}{new Random().Next(10000000, 99999999)}{new Random().Next(1000000000, int.MaxValue)}";
+                
+                await _auditTrail.LogAsync("CreateJPMorganCologneVault", new
+                {
+                    vaultId,
+                    localBankId,
+                    custodianId,
+                    callableAmount,
+                    reserveAmount,
+                    totalCapacity = callableAmount + reserveAmount,
+                    vaultType,
+                    enableSwiftNostro,
+                    enableEscrow,
+                    enableSTP,
+                    enableLedgerSync
+                });
+
+                var vaultConfig = new VaultConfiguration
+                {
+                    VaultId = vaultId,
+                    CustodianId = custodianId,
+                    VaultAmount = callableAmount + reserveAmount,
+                    VaultType = vaultType,
+                    BankName = "JP Morgan Chase Bank N.A., Cologne Branch",
+                    SwiftCode = "CHASDEFX",
+                    Currency = "USD",
+                    AuthorizedSigners = authorizedSigners,
+                    MultiSignatureThreshold = multiSignatureThreshold,
+                    WeeklyTransferLimit = weeklyLimit,
+                    InstitutionalVault = true,
+                    ComplianceLevel = "PERPETUAL_INSTITUTIONAL",
+                    SARBCompliant = false
+                };
+
+                var createRequest = new CreateSovereignVaultRequest
+                {
+                    OwnerId = vaultConfig.CustodianId,
+                    InitialBalance = vaultConfig.VaultAmount,
+                    Jurisdiction = "GERMANY",
+                    MultiSigThreshold = vaultConfig.MultiSignatureThreshold,
+                    WeeklyLimit = vaultConfig.WeeklyTransferLimit
+                };
+                createRequest.AuthorizedSigners.AddRange(vaultConfig.AuthorizedSigners);
+
+                var creationResult = await _client.CreateSovereignVaultAsync(createRequest);
+                
+                if (!creationResult.Success)
+                {
+                    return new VaultCreationResult
+                    {
+                        Success = false,
+                        Error = creationResult.Error
+                    };
+                }
+
+                if (enableSwiftNostro || enableEscrow || enableSTP || enableLedgerSync)
+                {
+                    var pairingRequest = new BankAccountPairingRequest
+                    {
+                        BankName = "JP Morgan Chase Bank N.A., Cologne Branch",
+                        SwiftCode = "CHASDEFX",
+                        AccountNumber = accountNumber,
+                        AccountHolder = "KoreNet Institutional Vault",
+                        BranchCode = "COLOGNE-MAIN",
+                        AccountType = enableSwiftNostro ? "NOSTRO" : "INSTITUTIONAL"
+                    };
+
+                    await PairBankAccountAsync(vaultId, pairingRequest);
+                    
+                    await _auditTrail.LogAsync("JPMorganCologneVaultBankAccountPaired", new
+                    {
+                        vaultId,
+                        accountNumber,
+                        swiftNostro = enableSwiftNostro,
+                        escrow = enableEscrow,
+                        stp = enableSTP,
+                        ledgerSync = enableLedgerSync
+                    });
+                }
+
+                await _auditTrail.LogAsync("JPMorganCologneVaultCreated", new
+                {
+                    vaultId,
+                    localBankId,
+                    accountNumber,
+                    callableAmount,
+                    reserveAmount,
+                    totalCapacity = callableAmount + reserveAmount
+                });
+
+                return new VaultCreationResult
+                {
+                    Success = true,
+                    VaultId = vaultId,
+                    BankName = "JP Morgan Chase Bank N.A., Cologne Branch",
+                    SwiftCode = "CHASDEFX",
+                    Currency = "USD",
+                    VaultType = "PERPETUAL_INSTITUTIONAL"
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("JPMorganCologneVaultCreationError", new { error = ex.Message });
                 return new VaultCreationResult
                 {
                     Success = false,
