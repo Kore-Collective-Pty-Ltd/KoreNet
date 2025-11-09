@@ -19,13 +19,12 @@ az keyvault secret download \
   --file "$TMP_DIR/wildcardcloudcert.pfx" \
   --encoding base64
 
-echo "🔓 Extracting certificate and key..."
+echo "🔓 Extracting full certificate chain and key..."
 openssl pkcs12 \
   -in "$TMP_DIR/wildcardcloudcert.pfx" \
   -nodes \
   -passin pass: \
   -out "$TMP_DIR/wildcardcloudcert.crt" \
-  -clcerts \
   -nokeys
 
 openssl pkcs12 \
