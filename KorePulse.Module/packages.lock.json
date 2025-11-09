@@ -45,6 +45,16 @@
           "Grpc.Tools": "2.67.0"
         }
       },
+      "Grpc.AspNetCore.HealthChecks": {
+        "type": "Direct",
+        "requested": "[2.69.0, )",
+        "resolved": "2.70.0",
+        "contentHash": "YUA2RxE1PZDFpWIOQ9j7Ro2xLd67GyPKa7IGdqDmM93sw43lxu2OLpCdvVAl7OpYq9AI729qw22O4trvctfDgA==",
+        "dependencies": {
+          "Grpc.AspNetCore.Server": "2.70.0",
+          "Grpc.HealthCheck": "2.70.0"
+        }
+      },
       "Microsoft.AspNetCore.Authentication.Certificate": {
         "type": "Direct",
         "requested": "[9.0.0, )",
@@ -160,10 +170,10 @@
       },
       "Grpc.AspNetCore.Server": {
         "type": "Transitive",
-        "resolved": "2.67.0",
-        "contentHash": "CDWB7GLhi4XN2Luw7gDbZQhGaMuMb9yDDwbBc9MMfmXFJvzALEK1hsbBaILzd8uDmX9E5VPMcqQ4mQyHvQ2HmA==",
+        "resolved": "2.70.0",
+        "contentHash": "9d6JuMLSxwOX4zERV7HBwq1XL8DD48a6FSoxD5dDXrCz/o0HqMXE2+lRcXHckOlz1JCesznW8XMMJdsU1FfY7w==",
         "dependencies": {
-          "Grpc.Net.Common": "2.67.0"
+          "Grpc.Net.Common": "2.70.0"
         }
       },
       "Grpc.AspNetCore.Server.ClientFactory": {
@@ -198,6 +208,15 @@
         "type": "Transitive",
         "resolved": "2.71.0",
         "contentHash": "QquqUC37yxsDzd1QaDRsH2+uuznWPTS8CVE2Yzwl3CvU4geTNkolQXoVN812M2IwT6zpv3jsZRc9ExJFNFslTg=="
+      },
+      "Grpc.HealthCheck": {
+        "type": "Transitive",
+        "resolved": "2.70.0",
+        "contentHash": "KSxh0CzfZBqBu1ai0iZ1mF81C2Yp9aSLyHoIH0udAcIlefzjXgzGtTqFBwbxYuAAfYYezaOkgS4kNkKJQaIZEg==",
+        "dependencies": {
+          "Google.Protobuf": "3.27.0",
+          "Grpc.Core.Api": "2.70.0"
+        }
       },
       "Grpc.Net.Client": {
         "type": "Transitive",
