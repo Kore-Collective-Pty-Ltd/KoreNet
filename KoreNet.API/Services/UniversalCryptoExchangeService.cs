@@ -333,6 +333,7 @@ namespace KoreNet.API.Services
         public decimal Amount { get; set; }
         public string DestinationAddress { get; set; } = string.Empty;
         public string VaultId { get; set; } = string.Empty;
+        public string Network { get; set; } = string.Empty;
     }
 
     public class ExchangeTransferResult
@@ -340,10 +341,15 @@ namespace KoreNet.API.Services
         public bool Success { get; set; }
         public string OperationId { get; set; } = string.Empty;
         public string Exchange { get; set; } = string.Empty;
+        public string ExchangeName { get; set; } = string.Empty;
         public string TransactionHash { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
+        public string Network { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+        public bool LickAuthenticated { get; set; }
+        public string TraceId { get; set; } = string.Empty;
         public DateTimeOffset Timestamp { get; set; }
     }
 
@@ -351,17 +357,26 @@ namespace KoreNet.API.Services
     {
         public bool Success { get; set; }
         public string Exchange { get; set; } = string.Empty;
+        public string ExchangeName { get; set; } = string.Empty;
         public string Currency { get; set; } = string.Empty;
         public decimal Balance { get; set; }
         public string Message { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+        public bool LickAuthenticated { get; set; }
+        public string TraceId { get; set; } = string.Empty;
         public DateTimeOffset Timestamp { get; set; }
     }
 
     public class ExchangeHealthResult
     {
         public string Exchange { get; set; } = string.Empty;
+        public string ExchangeName { get; set; } = string.Empty;
         public bool IsHealthy { get; set; }
+        public int StatusCode { get; set; }
         public string Message { get; set; } = string.Empty;
+        public bool Enabled { get; set; }
+        public bool LickAuthenticated { get; set; }
+        public string TraceId { get; set; } = string.Empty;
         public DateTimeOffset Timestamp { get; set; }
     }
 }
