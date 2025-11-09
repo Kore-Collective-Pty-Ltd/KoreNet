@@ -81,8 +81,7 @@ namespace KoreCard.Module.Services
                     cardId = request.CardId,
                     vaultId = request.VaultId,
                     amount = request.Amount,
-                    currency = request.Currency,
-                    idempotencyKey = loadTransaction.IdempotencyKey
+                    currency = request.Currency
                 });
 
                 return new CardLoadResult
@@ -143,8 +142,8 @@ namespace KoreCard.Module.Services
                 loadTransaction.SettledAt = DateTime.UtcNow;
                 loadTransaction.AuditTrail += $"\nLoad executed and settled at {DateTime.UtcNow}";
 
-                cardRecord.Balance += (decimal)loadTransaction.Amount;
-                cardRecord.AvailableBalance += (decimal)loadTransaction.Amount;
+                cardRecord.Balance += loadTransaction.Amount;
+                cardRecord.AvailableBalance += loadTransaction.Amount;
                 cardRecord.LastModified = DateTime.UtcNow;
                 cardRecord.AuditTrail += $"\nLoad settled: +{loadTransaction.Amount} {loadTransaction.Currency}";
 
@@ -166,12 +165,12 @@ namespace KoreCard.Module.Services
                     LoadId = loadId,
                     CardId = loadTransaction.CardId,
                     VaultId = loadTransaction.VaultId,
-                    Amount = loadTransaction.Amount,
+                    Amount = (decimal)loadTransaction.Amount,
                     Currency = loadTransaction.Currency,
                     Status = "SETTLED",
                     CreatedAt = loadTransaction.CreatedAt,
                     SettledAt = loadTransaction.SettledAt,
-                    NewBalance = cardRecord.Balance
+                    NewBalance = (decimal?)cardRecord.Balance
                 };
             }
             catch (Exception ex)
