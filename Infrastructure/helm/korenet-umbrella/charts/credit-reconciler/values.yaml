@@ -1,0 +1,168 @@
+enabled: true
+replicaCount: 1
+
+image:
+  repository: korenetsacr.azurecr.io/credit-reconciler
+  tag: 7.7.7
+  pullPolicy: Always
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: credit-reconciler-sa
+
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+  hosts:
+  - host: credit-reconciler.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: korenetcloud
+    hosts:
+    - credit-reconciler.korenet.cloud
+
+cronJob:
+  enabled: true
+  schedule: "*/10 * * * *"  # Every 10 minutes
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 5
+  failedJobsHistoryLimit: 5
+  restartPolicy: OnFailure
+  
+  image:
+    repository: korenetsacr.azurecr.io/credit-reconciler
+    tag: 7.7.7
+  
+  command:
+  - python
+  - /app/credit_reconciler.py
+  
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+    requests:
+      cpu: 1000m
+      memory: 2Gi
+
+env:
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: ORCHESTRATION_LEVEL
+  value: Military
+- name: UNIVERSAL_MODE
+  value: 'true'
+- name: CATEGORY
+  value: financial
+- name: CREDIT_RECONCILIATION_ENABLED
+  value: 'true'
+- name: DUAL_POSTING_ENABLED
+  value: 'true'
+- name: SETTLEMENT_INTEGRATION_ENABLED
+  value: 'true'
+- name: ULL_INTEGRATION_ENABLED
+  value: 'true'
+- name: KOREVAULT_CREDIT_RECONCILIATION_ENDPOINT
+  value: korevault-credit-reconciliation.korenet.svc.cluster.local:8080
+- name: KORESETTLEMENT_ENDPOINT
+  value: koresettlement.korenet.svc.cluster.local:8080
+- name: ULL_ENDPOINT
+  value: ull.korenet.svc.cluster.local:8080
+- name: LEDGER_MONITOR_ENDPOINT
+  value: ledger-monitor.korenet.svc.cluster.local:8080
+- name: SENTINEL_ENABLED
+  value: 'true'
+- name: SNIFFSNIFF_ENABLED
+  value: 'true'
+- name: HUMMINGBIRD_ENABLED
+  value: 'true'
+- name: KOREAI_ENABLED
+  value: 'true'
+- name: DEVINAI_ENABLED
+  value: 'true'
+- name: MICROSOFT_FABRIC_ENABLED
+  value: 'true'
+- name: EVENTGRID_ENABLED
+  value: 'true'
+- name: SIGNALR_ENABLED
+  value: 'true'
+- name: NVIDIA_FOUNDRY_PROJECT
+  value: nvidia
+- name: LICK_AUTHENTICATION_ENABLED
+  value: 'true'
+- name: MILITARY_GRADE_SECURITY
+  value: 'true'
+- name: DATABASE_CONNECTION_STRING
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: postgres-connection-string
+- name: JWT_SECRET_KEY
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: jwt-secret
+- name: ENCRYPTION_KEY
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: encryption-key
+- name: RABBITMQ_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: rabbitmq-password
+
+creditReconciliation:
+  enabled: true
+  dualPosting: true
+  automaticReconciliation: true
+  discrepancyDetection: true
+  automaticCorrection: true
+  auditTrail: true
+  realTimeAlerts: true
+  creditLimitValidation: true
+  exposureMonitoring: true
+  riskAssessment: true
+
+militaryGradeSecurity:
+  enabled: true
+  zeroTrust: true
+  mTLS: true
+  encryption:
+    atRest: true
+    inTransit: true
+    algorithm: AES-256-GCM
+  intrusionDetection: true
+  anomalyDetection: true
+  multiFactorAuth: true
+  roleBasedAccess: true
+  auditLogging:
+    enabled: true
+    immutable: true
+    realTimeAlerts: true
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+  requests:
+    cpu: 1000m
+    memory: 2Gi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
