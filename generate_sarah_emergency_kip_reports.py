@@ -229,14 +229,16 @@ SSI: {payment_data.get('ssiNumber', 'N/A')}
         story.append(Paragraph("SECTION 2: MESSAGING EVIDENCE", self.styles['KoreSection']))
         story.append(Paragraph("SWIFT MT103 Message:", self.styles['KoreBody']))
         mt103_text = self._generate_swift_mt103(payment_data)
-        story.append(Paragraph(f"<font name='Courier' size='8'>{mt103_text.replace('<', '&lt;').replace('>', '&gt;').replace('\n', '<br/>')}</font>", 
-                              self.styles['KoreBody']))
+        mt103_escaped = mt103_text.replace('<', '&lt;').replace('>', '&gt;').replace('\n', '<br/>')
+        mt103_formatted = f"<font name='Courier' size='8'>{mt103_escaped}</font>"
+        story.append(Paragraph(mt103_formatted, self.styles['KoreBody']))
         story.append(Spacer(1, 0.2*inch))
         
         story.append(Paragraph("ISO 20022 PACS.008 Message:", self.styles['KoreBody']))
         pacs008_text = self._generate_pacs008(payment_data)
-        story.append(Paragraph(f"<font name='Courier' size='7'>{pacs008_text.replace('<', '&lt;').replace('>', '&gt;').replace('\n', '<br/>')}</font>", 
-                              self.styles['KoreBody']))
+        pacs008_escaped = pacs008_text.replace('<', '&lt;').replace('>', '&gt;').replace('\n', '<br/>')
+        pacs008_formatted = f"<font name='Courier' size='7'>{pacs008_escaped}</font>"
+        story.append(Paragraph(pacs008_formatted, self.styles['KoreBody']))
         story.append(PageBreak())
         
         story.append(Paragraph("SECTION 3: VAULT CERTIFICATES", self.styles['KoreSection']))
