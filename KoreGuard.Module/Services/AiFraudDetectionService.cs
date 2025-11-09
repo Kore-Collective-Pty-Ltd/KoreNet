@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.ML;
 using Microsoft.ML.Data;
 using KoreGuard.Module.Protos;
+using KoreGuard.Module.Models;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
@@ -14,10 +15,10 @@ namespace KoreGuard.Module.Services
 {
     public interface IAiFraudDetectionService
     {
-        Task<TransactionAnalysisResponse> AnalyzeTransactionAsync(TransactionAnalysisRequest request);
-        Task<AnomalyDetectionResponse> DetectAnomaliesAsync(AnomalyDetectionRequest request);
-        Task<UpdateModelResponse> UpdateFraudModelAsync(UpdateModelRequest request);
-        Task<ThreatIntelligenceResponse> GetThreatIntelligenceAsync(ThreatIntelligenceRequest request);
+        Task<Protos.TransactionAnalysisResponse> AnalyzeTransactionAsync(Protos.TransactionAnalysisRequest request);
+        Task<Protos.AnomalyDetectionResponse> DetectAnomaliesAsync(Protos.AnomalyDetectionRequest request);
+        Task<Protos.UpdateModelResponse> UpdateFraudModelAsync(Protos.UpdateModelRequest request);
+        Task<Models.ThreatIntelligenceResponse> GetThreatIntelligenceAsync(Models.ThreatIntelligenceRequest request);
     }
 
     public class AiFraudDetectionService : IAiFraudDetectionService
@@ -42,7 +43,7 @@ namespace KoreGuard.Module.Services
             Task.Run(InitializeModelsAsync);
         }
 
-        public async Task<TransactionAnalysisResponse> AnalyzeTransactionAsync(TransactionAnalysisRequest request)
+        public async Task<Protos.TransactionAnalysisResponse> AnalyzeTransactionAsync(Protos.TransactionAnalysisRequest request)
         {
             await _auditTrail.LogAsync("FraudAnalysisStarted", new 
             { 
@@ -88,7 +89,14 @@ namespace KoreGuard.Module.Services
                 detectionWindow = request.DetectionWindow
             });
 
-            var anomalies = await DetectTransactionAnomaliesAsync(request.RecentTransactions.ToList(), request.UserKoreId);
+            var recentTransactionsModels = request.RecentTransactions.Select(t => new Models.TransactionData
+            {
+                Id = t.Id,
+                Amount = t.Amount,
+                Currency = t.Currency,
+                Timestamp = DateTimeOffset.FromUnixTimeSeconds(t.Timestamp).DateTime
+            }).ToList();
+            var anomalies = await DetectTransactionAnomaliesAsync(recentTransactionsModels, request.UserKoreId);
             var overallRiskScore = CalculateOverallRiskScore(anomalies);
             var recommendation = GenerateAnomalyRecommendation(anomalies, overallRiskScore);
 
@@ -99,7 +107,7 @@ namespace KoreGuard.Module.Services
                 Recommendation = recommendation
             };
 
-            response.Anomalies.AddRange(anomalies);
+            response.Anomalies.AddRange(anomalies.Select(a => a.Description));
 
             await _auditTrail.LogAsync("AnomalyDetectionCompleted", new 
             { 
@@ -123,7 +131,8 @@ namespace KoreGuard.Module.Services
             try
             {
                 var newModelVersion = Guid.NewGuid().ToString();
-                var accuracyImprovement = await RetrainModelAsync(request.ModelType, request.TrainingData.ToList());
+                var trainingDataModels = request.TrainingData.Select(td => new Models.TrainingData()).ToList();
+                var accuracyImprovement = await RetrainModelAsync(request.ModelType, trainingDataModels);
 
                 var response = new UpdateModelResponse
                 {
@@ -159,7 +168,7 @@ namespace KoreGuard.Module.Services
             }
         }
 
-        public async Task<ThreatIntelligenceResponse> GetThreatIntelligenceAsync(ThreatIntelligenceRequest request)
+        public async Task<Models.ThreatIntelligenceResponse> GetThreatIntelligenceAsync(Models.ThreatIntelligenceRequest request)
         {
             await _auditTrail.LogAsync("ThreatIntelligenceQuery", new 
             { 
@@ -183,7 +192,7 @@ namespace KoreGuard.Module.Services
             return response;
         }
 
-        private async Task<double> CalculateFraudScoreAsync(TransactionAnalysisRequest request)
+        private async Task<double> CalculateFraudScoreAsync(Protos.TransactionAnalysisRequest request)
         {
             var features = new TransactionFeatures
             {
@@ -231,7 +240,7 @@ namespace KoreGuard.Module.Services
             };
         }
 
-        private async Task<List<string>> AnalyzeTransactionPatternsAsync(TransactionAnalysisRequest request)
+        private async Task<List<string>> AnalyzeTransactionPatternsAsync(Protos.TransactionAnalysisRequest request)
         {
             await Task.Delay(1);
 
@@ -250,7 +259,7 @@ namespace KoreGuard.Module.Services
             return patterns;
         }
 
-        private async Task<List<string>> IdentifyRiskFactorsAsync(TransactionAnalysisRequest request)
+        private async Task<List<string>> IdentifyRiskFactorsAsync(Protos.TransactionAnalysisRequest request)
         {
             await Task.Delay(1);
 
@@ -279,7 +288,7 @@ namespace KoreGuard.Module.Services
             return "APPROVE - Low risk transaction";
         }
 
-        private async Task<List<AnomalyAlert>> DetectTransactionAnomaliesAsync(List<TransactionData> transactions, string userId)
+        private async Task<List<AnomalyAlert>> DetectTransactionAnomaliesAsync(List<Models.TransactionData> transactions, string userId)
         {
             await Task.Delay(1);
 
@@ -298,7 +307,7 @@ namespace KoreGuard.Module.Services
                         AnomalyType = "AMOUNT_OUTLIER",
                         Description = $"Transaction amount {transaction.Amount:C} significantly deviates from user's typical pattern",
                         Confidence = 0.85,
-                        Severity = "MEDIUM",
+                        Severity = 0.85,
                         Evidence = { $"Amount: {transaction.Amount:C}", $"User Average: {avgAmount:C}", $"Standard Deviation: {stdDev:C}" }
                     });
                 }
@@ -328,7 +337,7 @@ namespace KoreGuard.Module.Services
             return "NORMAL_ACTIVITY - No significant anomalies";
         }
 
-        private async Task<List<ThreatIndicator>> AnalyzeThreatIndicatorsAsync(ThreatIntelligenceRequest request)
+        private async Task<List<Models.ThreatIndicator>> AnalyzeThreatIndicatorsAsync(Models.ThreatIntelligenceRequest request)
         {
             await Task.Delay(1);
 

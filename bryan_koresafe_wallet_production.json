@@ -1,9 +1,0 @@
-{
-  "wallet_id": "KS841f46a78f38c4bf",
-  "bitcoin_address": "bc1q841f46a78f38c4bfa441ce70e0458212986ccb23",
-  "private_key": "5bbfdde92532aa7230e7d75529b65f0e3fee8586ba9762451bb7a2edc689e410",
-  "owner": "bryan@korechain.cloud",
-  "created": "2025-10-19T05:33:06.845059",
-  "vault_source": "Fidelity AI Crypto",
-  "type": "KoreSafe"
-}
