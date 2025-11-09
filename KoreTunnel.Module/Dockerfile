@@ -13,7 +13,7 @@ WORKDIR "/src/KoreTunnel.Module"
 RUN dotnet build "KoreTunnel.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "KoreTunnel.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "KoreTunnel.Module.csproj" -c Release -o /app/publish /p:PublishSingleFile=false /p:SelfContained=false
 
 FROM base AS final
 WORKDIR /app
