@@ -21,7 +21,7 @@ ingress:
   enabled: true
   className: "nginx"
   annotations:
-    cert-manager.io/cluster-issuer: "akv-issuer"
+    cert-manager.io/cluster-issuer: "azure-sp-issuer"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/enable-http2: "true"
   hosts:
@@ -30,7 +30,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenetvip
+    - secretName: korenetcloud
       hosts:
         - www.korenet.vip
 
