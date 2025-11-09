@@ -1,8 +1,0 @@
-{
-  "execution_id": "SERVER-SIDE-12-PAYMENTS-1759585016",
-  "timestamp": "2025-10-04T13:36:56.177366+00:00",
-  "total_payments": 12,
-  "payment_results": [],
-  "overall_status": "ERROR",
-  "error": "No korenet-api pod found"
-}
