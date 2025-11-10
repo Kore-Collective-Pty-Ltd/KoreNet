@@ -504,18 +504,6 @@ namespace KoreNet.API.Services
         }
     }
 
-    public class WiseTransferRequest
-    {
-        public decimal Amount { get; set; }
-        public string Currency { get; set; } = string.Empty;
-        public string RecipientName { get; set; } = string.Empty;
-        public string RecipientAccount { get; set; } = string.Empty;
-        public string RecipientType { get; set; } = string.Empty;
-        public string SwiftBic { get; set; } = string.Empty;
-        public string Reference { get; set; } = string.Empty;
-        public string VaultId { get; set; } = string.Empty;
-    }
-
     public class WiseTransferResult
     {
         public bool Success { get; set; }
