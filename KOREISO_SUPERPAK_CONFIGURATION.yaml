@@ -397,7 +397,7 @@ infrastructure:
   
   certificates:
     key_vault: korenet-kv
-    wildcard_cloud: korenetcloud
+    wildcard_cloud: wildcardcloudcert
     wildcard_vip: korenetvip
   
   ingress:

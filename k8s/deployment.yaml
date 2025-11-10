@@ -112,7 +112,7 @@ spec:
   tls:
   - hosts:
     - koreops.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: koreops.korenet.cloud
     http:
