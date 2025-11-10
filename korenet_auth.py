@@ -17,12 +17,8 @@ try:
     from azure.identity import ClientSecretCredential, DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
 except ImportError:
-    print("⚠️  Required packages not installed. Installing...")
-    import subprocess
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "pyjwt", "azure-identity", "azure-keyvault-secrets"])
-    import jwt
-    from azure.identity import ClientSecretCredential, DefaultAzureCredential
-    from azure.keyvault.secrets import SecretClient
+    print("❌ Required packages not installed. Please run: pip install pyjwt azure-identity azure-keyvault-secrets")
+    sys.exit(1)
 
 
 class KoreNetAuth:
@@ -75,7 +71,7 @@ class KoreNetAuth:
                 try:
                     secret = secret_client.get_secret(secret_name)
                     jwt_secret = secret.value
-                    print(f"✅ Retrieved JWT secret from Azure Key Vault ({secret_name})")
+                    print(f"✅ Retrieved JWT secret from Azure Key Vault")
                     break
                 except Exception:
                     continue
