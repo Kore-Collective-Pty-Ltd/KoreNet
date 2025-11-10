@@ -286,8 +286,13 @@ class GCBVaultOrchestrator:
             print(f"🆔 Final Vault ID: {self.vault_id}")
             return True
         else:
-            print("\n⚠️  API vault creation returned no success, proceeding with mock data for documentation")
-            return True
+            print("\n❌ FAILED: API vault creation failed - cannot proceed without successful API response")
+            print("⚠️  Authentication or API connectivity issue detected")
+            print("⚠️  Please ensure:")
+            print("    1. Azure Key Vault access is configured")
+            print("    2. JWT token is valid")
+            print("    3. API endpoint is accessible")
+            raise Exception("Vault creation failed - authentication required")
     
     def pair_bank_account(self) -> bool:
         """Pair vault with Ghana Commercial Bank account"""
@@ -328,9 +333,8 @@ class GCBVaultOrchestrator:
             print(f"🔗 Pairing ID: {self.pairing_id}")
             return True
         else:
-            self.pairing_id = f"PAIR-{uuid.uuid4().hex[:8].upper()}"
-            print(f"\n⚠️  Using mock pairing ID: {self.pairing_id}")
-            return True
+            print("\n❌ FAILED: Bank account pairing failed")
+            raise Exception("Bank account pairing failed - authentication required")
     
     def broadcast_to_ull(self) -> bool:
         """Broadcast vault creation to Universal Liquidity Layer"""
@@ -373,8 +377,8 @@ class GCBVaultOrchestrator:
             print("\n✅ ULL broadcast completed successfully!")
             return True
         else:
-            print("\n⚠️  ULL broadcast may not have completed")
-            return True
+            print("\n❌ FAILED: ULL broadcast failed")
+            raise Exception("ULL broadcast failed - authentication required")
     
     def sync_ledgers(self) -> bool:
         """Synchronize vault with distributed ledgers"""
@@ -407,8 +411,8 @@ class GCBVaultOrchestrator:
             print("\n✅ Ledger synchronization completed successfully!")
             return True
         else:
-            print("\n⚠️  Ledger sync may not have completed")
-            return True
+            print("\n❌ FAILED: Ledger synchronization failed")
+            raise Exception("Ledger synchronization failed - authentication required")
     
     def generate_vault_certificate(self) -> str:
         """Generate institutional vault certificate"""
