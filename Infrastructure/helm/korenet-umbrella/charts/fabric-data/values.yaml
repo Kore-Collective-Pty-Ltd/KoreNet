@@ -67,10 +67,15 @@ ingress:
       paths:
         - path: /
           pathType: Prefix
+    - host: fabric-data.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
   tls:
     - secretName: korenetcloud
       hosts:
         - fabric.korenet.cloud
+        - fabric-data.korenet.cloud
 
 
 
