@@ -7,7 +7,7 @@ Your **KoreNet production API integration** has been successfully configured wit
 ### 📋 What Was Configured
 
 #### 1. **Production API Certificates Retrieved** 🔐
-- ✅ **Primary Certificate**: `korenetcloud2a355947-4abf-421a-88e0-80df83a72a94`
+- ✅ **Primary Certificate**: `wildcardcloudcert2a355947-4abf-421a-88e0-80df83a72a94`
   - File: `korenet-primary-cert.pfx.txt`
   - Source: Azure Key Vault (`korenet-kv`)
   

@@ -89,7 +89,7 @@ deploy_module() {
         --set ingress.annotations."nginx\.ingress\.kubernetes\.io/ssl-redirect"="true" \
         --set ingress.annotations."nginx\.ingress\.kubernetes\.io/enable-http2"="true" \
         --set ingress.annotations."nginx\.ingress\.kubernetes\.io/backend-protocol"="GRPC" \
-        --set ingress.tls[0].secretName=korenetcloud \
+        --set ingress.tls[0].secretName=wildcardcloudcert \
         --set ingress.tls[0].hosts[0]="${MODULE}.korenet.cloud" \
         --set ingress.hosts[0].host="${MODULE}.korenet.cloud" \
         --set ingress.hosts[0].paths[0].path="/" \

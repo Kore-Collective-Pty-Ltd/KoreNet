@@ -126,7 +126,7 @@ spec:
           name: kore-validator-config
       - name: tls-certs
         secret:
-          secretName: korenetcloud
+          secretName: wildcardcloudcert
       initContainers:
       - name: init-chown
         image: busybox:1.35

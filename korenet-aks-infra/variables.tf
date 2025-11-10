@@ -25,7 +25,7 @@ variable "aks_name" {
 variable "dns_zone_name" {
   description = "Azure DNS zone name"
   type        = string
-  default     = "korenetcloud"
+  default     = "wildcardcloudcert"
 }
 
 variable "admin_authorized_ip_ranges" {
