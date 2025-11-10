@@ -96,13 +96,13 @@ data:
     fi
     
     # Execute settlement requeue
-    PGPASSWORD="${POSTGRES_PASSWORD}" psql -h "${POSTGRES_HOST:-postgres.korenet.svc}" -U "${POSTGRES_USER:-lick_user}" -d "${POSTGRES_DB:-lickdb}" <<'EOF' 2>&1 | tee -a "${LOG_FILE}"
-BEGIN;
-UPDATE settlements SET status = 'requeued', updated_at = NOW()
-WHERE status IN ('failed','stuck','pending');
-COMMIT;
-VACUUM ANALYZE settlements;
-EOF
+    PGPASSWORD="${POSTGRES_PASSWORD}" psql -h "${POSTGRES_HOST:-postgres.korenet.svc}" -U "${POSTGRES_USER:-lick_user}" -d "${POSTGRES_DB:-lickdb}" <<'EOFPG' 2>&1 | tee -a "${LOG_FILE}"
+    BEGIN;
+    UPDATE settlements SET status = 'requeued', updated_at = NOW()
+    WHERE status IN ('failed','stuck','pending');
+    COMMIT;
+    VACUUM ANALYZE settlements;
+    EOFPG
     
     PG_RESULT=$?
     if [ $PG_RESULT -eq 0 ]; then
@@ -121,56 +121,56 @@ EOF
     export DLQ_BACKUP
     export LOG_FILE
     
-    python3 <<'PY' 2>&1 | tee -a "${LOG_FILE}"
-import redis
-import os
-import json
-import datetime
+    python3 <<'PYEOF' 2>&1 | tee -a "${LOG_FILE}"
+    import redis
+    import os
+    import json
+    import datetime
 
-LOG_FILE = os.getenv('LOG_FILE', '/var/log/lick-autofix/autofix.log')
-DLQ_BACKUP = os.getenv('DLQ_BACKUP', '/tmp/lick-dlq-backup.json')
+    LOG_FILE = os.getenv('LOG_FILE', '/var/log/lick-autofix/autofix.log')
+    DLQ_BACKUP = os.getenv('DLQ_BACKUP', '/tmp/lick-dlq-backup.json')
 
-def log(level, message):
-    timestamp = datetime.datetime.utcnow().isoformat() + 'Z'
-    print(f"[{timestamp}] [{level}] {message}")
+    def log(level, message):
+        timestamp = datetime.datetime.utcnow().isoformat() + 'Z'
+        print(f"[{timestamp}] [{level}] {message}")
 
-try:
-    r = redis.Redis(
-        host=os.getenv('REDIS_HOST', 'redis.korenet.svc'),
-        port=int(os.getenv('REDIS_PORT', '6379')),
-        password=os.getenv('REDIS_PASSWORD', ''),
-        decode_responses=True
-    )
-    
-    # Backup DLQ state
-    dlq_backup = {}
-    dlq_keys = [key for key in r.keys('DLQ:*')]
-    
-    for key in dlq_keys:
-        msgs = r.lrange(key, 0, -1)
-        dlq_backup[key] = msgs
-    
-    if dlq_backup:
-        with open(DLQ_BACKUP, 'w') as f:
-            json.dump(dlq_backup, f)
-        log('INFO', f'DLQ backup created: {DLQ_BACKUP} ({len(dlq_keys)} queues)')
-    
-    # Restore messages to main queues
-    restored_count = 0
-    for key in dlq_keys:
-        msgs = r.lrange(key, 0, -1)
-        main_key = key.replace('DLQ:', 'MAIN:')
-        for msg in msgs:
-            r.lpush(main_key, msg)
-            restored_count += 1
-        r.delete(key)
-    
-    log('INFO', f'DLQ messages restored to MAIN queues: {restored_count} messages from {len(dlq_keys)} queues')
-    
-except Exception as e:
-    log('ERROR', f'Redis DLQ recovery failed: {e}')
-    exit(1)
-PY
+    try:
+        r = redis.Redis(
+            host=os.getenv('REDIS_HOST', 'redis.korenet.svc'),
+            port=int(os.getenv('REDIS_PORT', '6379')),
+            password=os.getenv('REDIS_PASSWORD', ''),
+            decode_responses=True
+        )
+        
+        # Backup DLQ state
+        dlq_backup = {}
+        dlq_keys = [key for key in r.keys('DLQ:*')]
+        
+        for key in dlq_keys:
+            msgs = r.lrange(key, 0, -1)
+            dlq_backup[key] = msgs
+        
+        if dlq_backup:
+            with open(DLQ_BACKUP, 'w') as f:
+                json.dump(dlq_backup, f)
+            log('INFO', f'DLQ backup created: {DLQ_BACKUP} ({len(dlq_keys)} queues)')
+        
+        # Restore messages to main queues
+        restored_count = 0
+        for key in dlq_keys:
+            msgs = r.lrange(key, 0, -1)
+            main_key = key.replace('DLQ:', 'MAIN:')
+            for msg in msgs:
+                r.lpush(main_key, msg)
+                restored_count += 1
+            r.delete(key)
+        
+        log('INFO', f'DLQ messages restored to MAIN queues: {restored_count} messages from {len(dlq_keys)} queues')
+        
+    except Exception as e:
+        log('ERROR', f'Redis DLQ recovery failed: {e}')
+        exit(1)
+    PYEOF
     
     REDIS_RESULT=$?
     if [ $REDIS_RESULT -eq 0 ]; then
