@@ -227,7 +227,7 @@ spec:
         - name: AUDIT_RETENTION_YEARS
           value: "7"
         - name: AZURE_KEY_VAULT_URI
-          value: "https://korenetcloud.vault.azure.net/"
+          value: "https://wildcardcloudcert.vault.azure.net/"
         - name: HSM_ENDPOINT
           valueFrom:
             secretKeyRef:
@@ -262,7 +262,7 @@ spec:
               name: lick-credentials
               key: hmac-secret
         - name: TLS_CERT_SECRET_NAME
-          value: "korenetcloud"
+          value: "wildcardcloudcert"
         volumeMounts:
         - name: config
           mountPath: /app/config
@@ -303,7 +303,7 @@ spec:
           name: security-config
       - name: tls-certs
         secret:
-          secretName: korenetcloud
+          secretName: wildcardcloudcert
       - name: tmp
         emptyDir: {}
       - name: cache

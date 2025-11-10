@@ -63,7 +63,7 @@ echo -e "${YELLOW}🔐 Checking for TLS secret creation prerequisites${NC}"
 if [ -n "${KORENET_KEYVAULT:-}" ] && [ -n "${TLS_PFX_PASSWORD:-}" ]; then
   echo -e "${YELLOW}🔐 Creating TLS secrets from Azure Key Vault${NC}"
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-  bash "${SCRIPT_DIR}/scripts/create-tls-secrets-from-keyvault.sh" "${KORENET_KEYVAULT}" "korenetcloud" "korenetvip" "" "${NAMESPACE}" "korenet-api-tls" "paylockx-monitor-tls" || true
+  bash "${SCRIPT_DIR}/scripts/create-tls-secrets-from-keyvault.sh" "${KORENET_KEYVAULT}" "wildcardcloudcert" "korenetvip" "" "${NAMESPACE}" "korenet-api-tls" "paylockx-monitor-tls" || true
 else
   echo -e "${YELLOW}ℹ️  Skipping TLS secret creation, KORENET_KEYVAULT or TLS_PFX_PASSWORD not set${NC}"
 fi

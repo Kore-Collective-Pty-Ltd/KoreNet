@@ -121,7 +121,7 @@ def execute_transfer_with_universal_lick(transfer_name, transfer_data):
             "https://api.korenet.cloud/api/transfer/vault-to-vault",
             headers=headers,
             json=payload,
-            cert=("korenetcloud-cert.pem", "korenetcloud-key.pem"),
+            cert=("wildcardcloudcert-cert.pem", "wildcardcloudcert-key.pem"),
             timeout=30,
         )
 

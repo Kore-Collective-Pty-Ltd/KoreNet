@@ -78,7 +78,7 @@ spec:
   tls:
     - hosts:
         - blockchainr.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   rules:
     - host: blockchainr.korenet.cloud
       http:

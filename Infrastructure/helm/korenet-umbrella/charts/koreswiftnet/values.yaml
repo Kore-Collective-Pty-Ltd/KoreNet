@@ -51,7 +51,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenetcloud
+  - secretName: wildcardcloudcert
     hosts:
     - swiftnet.korenet.cloud
     - iso20022.korenet.cloud

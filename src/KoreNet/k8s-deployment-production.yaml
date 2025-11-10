@@ -93,7 +93,7 @@ spec:
   tls:
     - hosts:
         - new.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   rules:
     - host: new.korenet.cloud
       http:

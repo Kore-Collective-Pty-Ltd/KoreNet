@@ -74,7 +74,7 @@ kubectl apply -f koregateway/korenet-gateway.yaml
 ### TLS Certificates
 
 All services use wildcard certificates from Azure Key Vault:
-- Secret name: `korenetcloud`
+- Secret name: `wildcardcloudcert`
 - Domains: `*.korenet.cloud`
 
 ### Service Accounts
@@ -149,7 +149,7 @@ Network isolation is enforced with the following policies:
 ## Ingress Configuration
 
 All services are exposed via NGINX Ingress with:
-- TLS termination using `korenetcloud` secret
+- TLS termination using `wildcardcloudcert` secret
 - HTTP/2 and gRPC support
 - SSL redirect enabled
 
