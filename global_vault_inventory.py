@@ -74,12 +74,16 @@ class GlobalVaultInventory:
         """Connect to gRPC Fabric.Data service"""
         print(f"\n🔌 Connecting to gRPC Fabric.Data: {self.grpc_endpoint}")
         
+        import re
+        endpoint_pattern = r'^([a-z0-9\-]+\.korenet\.(cloud|com)):443$'
+        is_secure_endpoint = re.match(endpoint_pattern, self.grpc_endpoint) is not None
+        
         try:
-            if self.grpc_endpoint.endswith(".korenet.cloud:443") or self.grpc_endpoint.endswith(".korenet.com:443"):
+            if is_secure_endpoint:
                 credentials = grpc.ssl_channel_credentials()
                 channel = grpc.aio.secure_channel(self.grpc_endpoint, credentials)
             elif PRODUCTION_MODE:
-                raise Exception("PRODUCTION MODE: Only TLS gRPC connections allowed - use .korenet.cloud:443 or .korenet.com:443 endpoints")
+                raise Exception("PRODUCTION MODE: Only TLS gRPC connections allowed - use <service>.korenet.cloud:443 or <service>.korenet.com:443 endpoints")
             else:
                 channel = grpc.aio.insecure_channel(self.grpc_endpoint)
             
