@@ -24,11 +24,8 @@ try:
     import grpc
     from korenet_auth import KoreNetAuth
 except ImportError:
-    print("⚠️  Required packages not installed. Installing...")
-    import subprocess
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "grpcio", "grpcio-tools"])
-    import grpc
-    from korenet_auth import KoreNetAuth
+    print("❌ Required packages not installed. Please run: pip install grpcio grpcio-tools")
+    sys.exit(1)
 
 
 class GlobalVaultInventory:
@@ -78,9 +75,11 @@ class GlobalVaultInventory:
         print(f"\n🔌 Connecting to gRPC Fabric.Data: {self.grpc_endpoint}")
         
         try:
-            if "korenet.cloud" in self.grpc_endpoint or "korenet.com" in self.grpc_endpoint:
+            if self.grpc_endpoint.endswith(".korenet.cloud:443") or self.grpc_endpoint.endswith(".korenet.com:443"):
                 credentials = grpc.ssl_channel_credentials()
                 channel = grpc.aio.secure_channel(self.grpc_endpoint, credentials)
+            elif PRODUCTION_MODE:
+                raise Exception("PRODUCTION MODE: Only TLS gRPC connections allowed - use .korenet.cloud:443 or .korenet.com:443 endpoints")
             else:
                 channel = grpc.aio.insecure_channel(self.grpc_endpoint)
             
