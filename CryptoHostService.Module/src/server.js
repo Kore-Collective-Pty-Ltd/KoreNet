@@ -34,15 +34,6 @@ app.use(cors({
 
 app.use(compression());
 
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-  message: 'Too many requests from this IP, please try again later.',
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-app.use(limiter);
-
 app.use(morgan('combined', {
   stream: {
     write: (message) => logger.info(message.trim())
@@ -55,7 +46,7 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(collectMetrics);
 
 app.get('/health', (req, res) => {
-  res.json({
+  res.status(200).json({
     status: 'healthy',
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
@@ -64,12 +55,30 @@ app.get('/health', (req, res) => {
   });
 });
 
+app.get('/healthz', (req, res) => {
+  res.status(200).send('OK');
+});
+
 app.get('/metrics', (req, res) => {
   res.json(metricsCollector.getMetrics());
 });
 
-app.use('/api/v1/cryptohost', authRoutes);
-app.use('/api/korehost', korehostRoutes);
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  message: 'Too many requests from this IP, please try again later.',
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => {
+    return req.path === '/health' || 
+           req.path === '/healthz' || 
+           req.path === '/metrics' ||
+           (req.headers['user-agent'] || '').startsWith('kube-probe/');
+  }
+});
+
+app.use('/api/v1/cryptohost', limiter, authRoutes);
+app.use('/api/korehost', limiter, korehostRoutes);
 
 app.get('/', (req, res) => {
   res.json({
