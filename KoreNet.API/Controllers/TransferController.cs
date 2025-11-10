@@ -20,7 +20,6 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
     public class TransferController : ControllerBase
     {
         private readonly IVaultHandler _vaultHandler;
