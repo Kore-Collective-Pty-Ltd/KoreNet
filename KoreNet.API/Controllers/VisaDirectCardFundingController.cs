@@ -53,7 +53,7 @@ namespace KoreNet.API.Controllers
                     request.OrchestrationId, request.WorkflowType);
 
                 var orchestrationId = request.OrchestrationId ?? _koreIdService.GenerateTransactionKoreId();
-                var koreId = request.KoreId ?? _koreIdService.GenerateKoreId();
+                var koreId = request.KoreId ?? _koreIdService.GenerateTransactionKoreId();
 
                 await _auditTrail.LogAsync("OrchestrationInitiated", new
                 {
