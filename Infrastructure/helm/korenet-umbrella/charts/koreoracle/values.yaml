@@ -45,7 +45,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenet-api-tls
+  - secretName: korenetcloud
     hosts:
     - koreoracle.korenet.cloud
   backend:

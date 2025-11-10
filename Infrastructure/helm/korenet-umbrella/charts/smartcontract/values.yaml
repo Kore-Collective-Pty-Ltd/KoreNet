@@ -39,7 +39,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenet-api-tls
+  - secretName: korenetcloud
     hosts:
     - smartcontract.korenet.cloud
   backend:
