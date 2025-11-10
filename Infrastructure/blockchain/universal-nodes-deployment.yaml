@@ -194,7 +194,7 @@ spec:
   tls:
   - hosts:
     - nodes.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: nodes.korenet.cloud
     http:

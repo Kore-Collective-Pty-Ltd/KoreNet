@@ -143,7 +143,7 @@ spec:
   tls:
   - hosts:
     - invisiblehand.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: invisiblehand.korenet.cloud
     http:

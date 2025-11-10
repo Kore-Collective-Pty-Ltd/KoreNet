@@ -208,7 +208,7 @@ spec:
   tls:
   - hosts:
     - escrow.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: escrow.korenet.cloud
     http:
@@ -237,7 +237,7 @@ spec:
   tls:
   - hosts:
     - escrow-grpc.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: escrow-grpc.korenet.cloud
     http:
