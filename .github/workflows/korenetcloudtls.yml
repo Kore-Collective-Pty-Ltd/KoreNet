@@ -18,7 +18,7 @@ on:
       certificateSecretName:
         description: "Key Vault certificate (secret or certificate) name"
         required: true
-        default: "korenetcloud2a355947-4abf-421a-88e0-80df83a72a94"
+        default: "wildcardcloudcert4f0cf0a3-e0bb-478b-9662-f57498140f54"
       k8sTlsSecretName:
         description: "K8s TLS secret name to create/update in each namespace"
         required: true
