@@ -33,5 +33,12 @@
     "dockerfile": "KoreCardOrchestrator.Module/Dockerfile",
     "image": "korenetsacr.azurecr.io/korecardorchestrator",
     "version": "7.7.7"
+  },
+  {
+    "name": "sentinel-persona",
+    "path": "Sentinel.Persona.Module",
+    "dockerfile": "Sentinel.Persona.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/sentinel-persona",
+    "version": "7.7.7"
   }
 ]
