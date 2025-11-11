@@ -4,7 +4,7 @@ location    = "eastus"
 resource_group_name = "korenet-rg"
 
 aks_name    = "korenet-aks"
-dns_zone_name = "korenetcloud"
+dns_zone_name = "wildcardcloudcert"
 
 admin_authorized_ip_ranges = [
   "192.168.1.100/32",  # Operator IP 1

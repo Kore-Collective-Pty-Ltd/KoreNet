@@ -217,11 +217,11 @@ jobs:
         run: |
           echo "🔒 Setting up TLS secrets for instance ${INSTANCE}..."
           
-          # Copy korenetcloud TLS secret if it exists
-          if kubectl get secret korenetcloud -n korenet >/dev/null 2>&1; then
-            kubectl get secret korenetcloud -n korenet -o json | \
-              jq --arg ns "${NS}" --arg inst "${INSTANCE}" '.metadata |= (.namespace=$ns | .name="korenetcloud-instance-"+$inst) | del(.metadata.resourceVersion,.metadata.uid,.metadata.selfLink,.metadata.creationTimestamp,.metadata.managedFields,.metadata.annotations."kubectl.kubernetes.io/last-applied-configuration")' | \
-              kubectl -n "${NS}" apply -f - || echo "⚠️ Failed to copy korenetcloud secret"
+          # Copy wildcardcloudcert TLS secret if it exists
+          if kubectl get secret wildcardcloudcert -n korenet >/dev/null 2>&1; then
+            kubectl get secret wildcardcloudcert -n korenet -o json | \
+              jq --arg ns "${NS}" --arg inst "${INSTANCE}" '.metadata |= (.namespace=$ns | .name="wildcardcloudcert-instance-"+$inst) | del(.metadata.resourceVersion,.metadata.uid,.metadata.selfLink,.metadata.creationTimestamp,.metadata.managedFields,.metadata.annotations."kubectl.kubernetes.io/last-applied-configuration")' | \
+              kubectl -n "${NS}" apply -f - || echo "⚠️ Failed to copy wildcardcloudcert secret"
           fi
           
           # Copy korenetvip TLS secret if it exists

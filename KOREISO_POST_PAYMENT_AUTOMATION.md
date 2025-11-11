@@ -374,7 +374,7 @@ spec:
   tls:
   - hosts:
     - postpaymentreport.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: postpaymentreport.korenet.cloud
     http:

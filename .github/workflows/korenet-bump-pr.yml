@@ -10,7 +10,7 @@ on:
       tlsSecret:
         description: "Ingress TLS secret name"
         required: true
-        default: "korenetcloud2a355947-4abf-421a-88e0-80df83a72a94"
+        default: "wildcardcloudcert2a355947-4abf-421a-88e0-80df83a72a94"
       mtlsCaSecret:
         description: "mTLS CA secret (namespace/name)"
         required: true

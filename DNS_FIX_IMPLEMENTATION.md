@@ -91,7 +91,7 @@ spec:
                 port:
                   number: 50051
   tls:
-    - secretName: korenetcloud
+    - secretName: wildcardcloudcert
       hosts:
         - fabric.korenet.cloud
 ```
@@ -206,7 +206,7 @@ python3 scripts/verify_grpc_fabric_connectivity.py
 - [x] DNS A records configured for all korenet.cloud subdomains
 - [x] Kubernetes pods running (fabric.data, korenet-api)
 - [x] Ingress controller operational with HTTP/2 support
-- [x] TLS certificates valid (korenetcloud secret)
+- [x] TLS certificates valid (wildcardcloudcert secret)
 - [x] DNS resolution working externally
 - [x] API health endpoint responding
 - [ ] gRPC connectivity fully operational (channels connect, calls timeout)
