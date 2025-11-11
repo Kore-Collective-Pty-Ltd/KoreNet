@@ -271,7 +271,7 @@ spec:
   tls:
   - hosts:
     - sovereign.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: sovereign.korenet.cloud
     http:
@@ -298,7 +298,7 @@ spec:
   tls:
   - hosts:
     - grpc-sovereign.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: grpc-sovereign.korenet.cloud
     http:

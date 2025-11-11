@@ -106,7 +106,7 @@ namespace Common.Fabric.Configuration
         public string CertificatePath { get; set; } = "/etc/certs/tls.crt";
         public string KeyPath { get; set; } = "/etc/certs/tls.key";
         public string CaCertPath { get; set; } = "/etc/certs/ca.crt";
-        public string TlsSecretName { get; set; } = "korenetcloud";
+        public string TlsSecretName { get; set; } = "wildcardcloudcert";
         public List<string> AllowedProtocols { get; set; } = new List<string> { "TLSv1.2", "TLSv1.3" };
     }
     

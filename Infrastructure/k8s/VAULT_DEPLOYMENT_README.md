@@ -354,7 +354,7 @@ Benefits:
 - Uses ServiceAccount: `Korenet-deploy`
 - Communicates with Fabric via internal cluster DNS
 - No external API calls or authentication required
-- TLS certificates mounted from `korenetcloud` secret
+- TLS certificates mounted from `wildcardcloudcert` secret
 - All operations logged for audit trail
 
 ## Support

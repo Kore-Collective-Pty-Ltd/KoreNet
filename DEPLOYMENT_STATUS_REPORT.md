@@ -29,7 +29,7 @@ Successfully deployed comprehensive KoreNet infrastructure to production with 31
 - **Replicas:** 1
 - **Resources:** 512Mi-1Gi memory, 250m-500m CPU
 - **Ingress:** absa-vault.korenet.cloud
-- **TLS:** korenetcloud wildcard certificate
+- **TLS:** wildcardcloudcert wildcard certificate
 - **HTTP/2:** Enabled
 
 ### Features
@@ -184,7 +184,7 @@ Successfully deployed comprehensive KoreNet infrastructure to production with 31
 ### TLS Certificates
 - **Source:** Azure Key Vault (korenet-kv)
 - **Wildcard Certs:**
-  - korenetcloud (*.korenet.cloud)
+  - wildcardcloudcert (*.korenet.cloud)
   - korenetvip (*.korenet.vip)
 - **Protocol:** HTTP/2 enabled
 - **SSL Redirect:** Enforced

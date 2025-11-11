@@ -47,7 +47,7 @@ def get_certificates_from_keyvault():
 
     # Certificate names in korenet-kv
     certs = {
-        "korenetcloud": "korenetcloud",  # *.korenet.cloud wildcard
+        "wildcardcloudcert": "wildcardcloudcert",  # *.korenet.cloud wildcard
         "korenetvip": "korenetvip",  # *.korenet.vip wildcard
     }
 
@@ -188,8 +188,8 @@ def execute_transfer_with_mtls(transfer_name, transfer_data, cert_files):
     }
 
     # Try with mTLS certificates
-    cert_path = cert_files.get("korenetcloud", None)
-    key_path = cert_files.get("korenetcloud_key", None)
+    cert_path = cert_files.get("wildcardcloudcert", None)
+    key_path = cert_files.get("wildcardcloudcert_key", None)
 
     try:
         if (

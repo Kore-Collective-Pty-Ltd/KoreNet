@@ -105,7 +105,7 @@ CORE_INFRASTRUCTURE = [
 VERSION = "7.7.7"
 NAMESPACE = "default"
 REGISTRY = "korenetsacr.azurecr.io"
-CERT_SECRET = "korenetcloud"
+CERT_SECRET = "wildcardcloudcert"
 CERT_KEYVAULT = "korenet-kv"
 
 
