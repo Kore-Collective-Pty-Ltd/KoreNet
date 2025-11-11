@@ -119,7 +119,7 @@ spec:
   tls:
   - hosts:
     - btc-validator.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: btc-validator.korenet.cloud
     http:

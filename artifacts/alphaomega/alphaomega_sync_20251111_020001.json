@@ -1,0 +1,13 @@
+{
+  "timestamp": "2025-11-11T02:00:01.356540",
+  "version": "7.7.7",
+  "feature_enabled": false,
+  "summary": {
+    "total_vaults": 0,
+    "synchronized": 0,
+    "feature_disabled": 0,
+    "errors": 0,
+    "endpoint_unavailable": 0
+  },
+  "results": []
+}
