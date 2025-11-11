@@ -108,7 +108,7 @@ Verification Checklist
 
 Operational Notes
 - No mocks/stubs in production; ensure real providers are active
-- Ingress requires TLS and HTTP2/gRPC annotations; bind to korenetcloud/korenetvip secrets
+- Ingress requires TLS and HTTP2/gRPC annotations; bind to wildcardcloudcert/korenetvip secrets
 - Image tag policy: 7.7.7 for production across all services
 - Deploy with Helm umbrella release “korenet” into namespace “default” on cluster akskoreneet
 
