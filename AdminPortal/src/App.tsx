@@ -10,6 +10,7 @@ import { EmbeddedAIAssistant } from './components/EmbeddedAIAssistant';
 import { Navigation } from './components/Navigation';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { DashboardEmbed } from './components/DashboardEmbed';
+import { PaymentsHub } from './components/PaymentsHub';
 import { dashboards } from './dashboards';
 import './App.css';
 
@@ -174,11 +175,15 @@ const App: React.FC = () => {
                 path={dashboard.path}
                 element={
                   <ErrorBoundary>
-                    <DashboardEmbed 
-                      url={dashboard.url} 
-                      title={`${dashboard.label} Dashboard`}
-                      dashboardId={dashboard.id}
-                    />
+                    {dashboard.useHub ? (
+                      <PaymentsHub user={authState.user!} />
+                    ) : (
+                      <DashboardEmbed 
+                        url={dashboard.url} 
+                        title={`${dashboard.label} Dashboard`}
+                        dashboardId={dashboard.id}
+                      />
+                    )}
                   </ErrorBoundary>
                 }
               />

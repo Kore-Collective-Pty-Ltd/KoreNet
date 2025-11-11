@@ -122,7 +122,7 @@ class AIClient {
             'kore-settlement', 'kore-treasury', 'stripe-webhook', 'wise-webhook',
             'kore-chain', 'kore-vault', 'kore-now', 'kore-orchestrator',
             'approvals', 'krpt', 'sentinel', 'benjii', 'koredex', 'koreup', 'koreexchange', 'foundry',
-            'koreid', 'korepulse', 'korevalues', 'korecard'
+            'koreid', 'korepulse', 'korevalues', 'korecard', 'swift', 'onekore'
           ],
           features: {
             symbolic: true,
