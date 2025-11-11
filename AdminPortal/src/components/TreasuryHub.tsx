@@ -11,7 +11,7 @@ interface TreasuryHubProps {
   };
 }
 
-export const TreasuryHub: React.FC<TreasuryHubProps> = ({ user }) => {
+export const TreasuryHub: React.FC<TreasuryHubProps> = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [showInsights, setShowInsights] = useState(false);
   const [mlPredictions, setMlPredictions] = useState<any>(null);
