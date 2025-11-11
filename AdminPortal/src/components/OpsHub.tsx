@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Activity, AlertTriangle, BarChart3, Database, GitBranch, Server, Shield, Terminal, TrendingUp, Zap, Brain, Cpu } from 'lucide-react';
 import { DashboardHealthMonitor } from './DashboardHealthMonitor';
 import { InsightsPanel } from './InsightsPanel';
+import { mlApiClient, AITriage } from '../services/mlApiClient';
+import { configService } from '../services/configService';
 
 interface OpsHubProps {
   user: {
@@ -14,43 +16,51 @@ interface OpsHubProps {
 export const OpsHub: React.FC<OpsHubProps> = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [showInsights, setShowInsights] = useState(false);
-  const [aiTriage, setAiTriage] = useState<any>(null);
-  const [nvidiaStatus, setNvidiaStatus] = useState<'online' | 'offline'>('online');
+  const [aiTriage, setAiTriage] = useState<AITriage | null>(null);
+  const [nvidiaStatus, setNvidiaStatus] = useState<'online' | 'offline'>('offline');
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [runbookStatus, setRunbookStatus] = useState<string | null>(null);
 
   useEffect(() => {
     loadAITriage();
-    const interval = setInterval(loadAITriage, 30000);
-    return () => clearInterval(interval);
+    
+    configService.loadConfig().then(config => {
+      const interval = setInterval(loadAITriage, config.healthCheckInterval || 30000);
+      return () => clearInterval(interval);
+    });
   }, []);
 
   const loadAITriage = async () => {
+    setIsLoading(true);
+    setError(null);
+    
     try {
-      setAiTriage({
-        incidentPrediction: {
-          next1h: 'No incidents predicted',
-          confidence: 96.7,
-          leadingIndicators: []
-        },
-        anomalyDetection: {
-          detected: 0,
-          status: 'Normal',
-          confidence: 98.3
-        },
-        capacityForecast: {
-          status: 'Healthy',
-          utilizationTrend: 'Stable',
-          confidence: 94.1
-        },
-        autoRemediation: {
-          enabled: true,
-          actionsAvailable: 12,
-          lastAction: 'None'
-        }
-      });
+      const triage = await mlApiClient.getAITriage();
+      setAiTriage(triage);
       setNvidiaStatus('online');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to load AI triage:', error);
+      setError(error.message || 'Failed to load AI triage');
       setNvidiaStatus('offline');
+      
+      if (!aiTriage) {
+        setAiTriage(null);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleRunbook = async (action: string) => {
+    setRunbookStatus(`Executing ${action}...`);
+    try {
+      const result = await mlApiClient.executeRunbook(action);
+      setRunbookStatus(result.success ? `✓ ${result.message}` : `✗ ${result.message}`);
+      setTimeout(() => setRunbookStatus(null), 5000);
+    } catch (error: any) {
+      setRunbookStatus(`✗ Failed: ${error.message}`);
+      setTimeout(() => setRunbookStatus(null), 5000);
     }
   };
 
@@ -114,6 +124,24 @@ export const OpsHub: React.FC<OpsHubProps> = () => {
         </div>
       </div>
 
+      {error && (
+        <div className="ai-triage-bar error">
+          <div className="triage-item">
+            <span className="triage-label">⚠️ AI Service Status:</span>
+            <span className="triage-value error">{error}</span>
+          </div>
+        </div>
+      )}
+
+      {runbookStatus && (
+        <div className="ai-triage-bar runbook-status">
+          <div className="triage-item">
+            <span className="triage-label">Runbook Status:</span>
+            <span className="triage-value">{runbookStatus}</span>
+          </div>
+        </div>
+      )}
+
       {aiTriage && (
         <div className="ai-triage-bar">
           <div className="triage-item">
@@ -135,6 +163,14 @@ export const OpsHub: React.FC<OpsHubProps> = () => {
             <span className="triage-label">Auto-Remediation:</span>
             <span className="triage-value">{aiTriage.autoRemediation.enabled ? 'Enabled' : 'Disabled'}</span>
             <span className="triage-confidence">{aiTriage.autoRemediation.actionsAvailable} actions</span>
+          </div>
+        </div>
+      )}
+
+      {isLoading && !aiTriage && (
+        <div className="ai-triage-bar loading">
+          <div className="triage-item">
+            <span className="triage-label">Loading AI triage...</span>
           </div>
         </div>
       )}
@@ -179,7 +215,12 @@ export const OpsHub: React.FC<OpsHubProps> = () => {
         <h3>📖 AI-Powered Runbooks</h3>
         <div className="runbook-links">
           {runbooks.map(runbook => (
-            <button key={runbook.id} className="runbook-btn" title={runbook.action}>
+            <button 
+              key={runbook.id} 
+              className="runbook-btn" 
+              title={runbook.action}
+              onClick={() => handleRunbook(runbook.id)}
+            >
               {runbook.label}
             </button>
           ))}

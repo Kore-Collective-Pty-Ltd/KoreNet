@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { DollarSign, TrendingUp, BarChart3, Shield, Globe, Activity, FileText, AlertTriangle, Zap, Route as RouteIcon, Brain, Cpu } from 'lucide-react';
 import { DashboardHealthMonitor } from './DashboardHealthMonitor';
 import { InsightsPanel } from './InsightsPanel';
+import { mlApiClient, MLPredictions } from '../services/mlApiClient';
+import { configService } from '../services/configService';
 
 interface TreasuryHubProps {
   user: {
@@ -14,38 +16,38 @@ interface TreasuryHubProps {
 export const TreasuryHub: React.FC<TreasuryHubProps> = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [showInsights, setShowInsights] = useState(false);
-  const [mlPredictions, setMlPredictions] = useState<any>(null);
-  const [nvidiaStatus, setNvidiaStatus] = useState<'online' | 'offline'>('online');
+  const [mlPredictions, setMlPredictions] = useState<MLPredictions | null>(null);
+  const [nvidiaStatus, setNvidiaStatus] = useState<'online' | 'offline'>('offline');
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     loadMLPredictions();
-    const interval = setInterval(loadMLPredictions, 60000);
-    return () => clearInterval(interval);
+    
+    configService.loadConfig().then(config => {
+      const interval = setInterval(loadMLPredictions, config.healthCheckInterval || 60000);
+      return () => clearInterval(interval);
+    });
   }, []);
 
   const loadMLPredictions = async () => {
+    setIsLoading(true);
+    setError(null);
+    
     try {
-      setMlPredictions({
-        liquidityForecast: {
-          next24h: 'Stable',
-          confidence: 94.2,
-          trend: 'positive'
-        },
-        fxExposure: {
-          risk: 'Low',
-          hedgeRecommendation: 'Maintain current positions',
-          confidence: 91.8
-        },
-        settlementReadiness: {
-          status: 'Ready',
-          predictedDelays: 0,
-          confidence: 97.5
-        }
-      });
+      const predictions = await mlApiClient.getMLPredictions();
+      setMlPredictions(predictions);
       setNvidiaStatus('online');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to load ML predictions:', error);
+      setError(error.message || 'Failed to load ML predictions');
       setNvidiaStatus('offline');
+      
+      if (!mlPredictions) {
+        setMlPredictions(null);
+      }
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -100,6 +102,15 @@ export const TreasuryHub: React.FC<TreasuryHubProps> = () => {
         </div>
       </div>
 
+      {error && (
+        <div className="ml-predictions-bar error">
+          <div className="prediction-item">
+            <span className="prediction-label">⚠️ ML Service Status:</span>
+            <span className="prediction-value error">{error}</span>
+          </div>
+        </div>
+      )}
+
       {mlPredictions && (
         <div className="ml-predictions-bar">
           <div className="prediction-item">
@@ -116,6 +127,14 @@ export const TreasuryHub: React.FC<TreasuryHubProps> = () => {
             <span className="prediction-label">Settlement:</span>
             <span className="prediction-value">{mlPredictions.settlementReadiness.status}</span>
             <span className="prediction-confidence">{mlPredictions.settlementReadiness.confidence}%</span>
+          </div>
+        </div>
+      )}
+
+      {isLoading && !mlPredictions && (
+        <div className="ml-predictions-bar loading">
+          <div className="prediction-item">
+            <span className="prediction-label">Loading ML predictions...</span>
           </div>
         </div>
       )}
