@@ -25,7 +25,7 @@ service:
   type: ClusterIP
   http:
     port: 80
-    targetPort: 80
+    targetPort: 8080
 ingress:
   enabled: true
   className: nginx
@@ -86,20 +86,20 @@ env:
   value: https://cryptohost.korenet.cloud,https://korenet.cloud,https://devinapps.com
 livenessProbe:
   httpGet:
-    path: /health
+    path: /healthz
     port: 8080
-  initialDelaySeconds: 30
-  periodSeconds: 10
+  initialDelaySeconds: 60
+  periodSeconds: 30
   timeoutSeconds: 5
-  failureThreshold: 3
+  failureThreshold: 10
 readinessProbe:
   httpGet:
-    path: /health
+    path: /healthz
     port: 8080
-  initialDelaySeconds: 5
-  periodSeconds: 5
+  initialDelaySeconds: 15
+  periodSeconds: 30
   timeoutSeconds: 3
-  failureThreshold: 3
+  failureThreshold: 10
 networkPolicy:
   enabled: true
   ingress:
