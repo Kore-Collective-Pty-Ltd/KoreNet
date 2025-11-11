@@ -234,9 +234,9 @@ spec:
               name: korepulse-db-credentials
               key: connection-string
         - name: AZURE_KEY_VAULT_URI
-          value: "https://korenetcloud.vault.azure.net/"
+          value: "https://wildcardcloudcert.vault.azure.net/"
         - name: TLS_CERT_SECRET_NAME
-          value: "korenetcloud-tls"
+          value: "wildcardcloudcert-tls"
         - name: ENABLE_REAL_TIME_ANALYTICS
           value: "true"
         - name: ENABLE_PREDICTIVE_ANALYTICS
@@ -312,7 +312,7 @@ spec:
           name: korepulse-config
       - name: tls-certs
         secret:
-          secretName: korenetcloud
+          secretName: wildcardcloudcert
       - name: cache
         emptyDir:
           sizeLimit: 5Gi
@@ -366,7 +366,7 @@ spec:
   tls:
   - hosts:
     - pulse.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: pulse.korenet.cloud
     http:

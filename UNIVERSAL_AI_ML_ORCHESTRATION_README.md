@@ -561,7 +561,7 @@ enterpriseOrchestration:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - orchestration.korenet.cloud
 ```
