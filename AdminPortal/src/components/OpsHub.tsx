@@ -11,7 +11,7 @@ interface OpsHubProps {
   };
 }
 
-export const OpsHub: React.FC<OpsHubProps> = ({ user }) => {
+export const OpsHub: React.FC<OpsHubProps> = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [showInsights, setShowInsights] = useState(false);
   const [aiTriage, setAiTriage] = useState<any>(null);
