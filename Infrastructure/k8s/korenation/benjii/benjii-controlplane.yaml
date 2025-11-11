@@ -124,7 +124,7 @@ spec:
   tls:
   - hosts:
     - benjii.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: benjii.korenet.cloud
     http:

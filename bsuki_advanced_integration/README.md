@@ -164,7 +164,7 @@ global:
   version: "7.7.77.7.7"
   namespace: korenet
   securityLevel: COSMIC_TOP_SECRET
-  tlsSecret: korenetcloud
+  tlsSecret: wildcardcloudcert
   azureKeyVault: korenet-kv
 
 bsukiVault:
@@ -178,7 +178,7 @@ bsukiVault:
 
 Secrets are synced from Azure Key Vault:
 
-- **korenet-kv**: TLS certificates (korenetcloud, korenetvip)
+- **korenet-kv**: TLS certificates (wildcardcloudcert, korenetvip)
 - **koreconfigsa**: Application secrets (LICK keys, JWT secrets, DB credentials)
 
 ## Monitoring

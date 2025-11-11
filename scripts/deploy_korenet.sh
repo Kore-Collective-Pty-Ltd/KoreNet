@@ -40,7 +40,7 @@ HELM_CHART_PATH="${HELM_CHART_PATH:-Infrastructure/helm/korenet-umbrella}"
 HELM_VALUES="${HELM_VALUES:-config/values.production.yaml}"
 IMAGE_TAG="${IMAGE_TAG:-7.7.7}"
 
-TLS_SECRET_CLOUD="${TLS_SECRET_CLOUD:-korenetcloud}"
+TLS_SECRET_CLOUD="${TLS_SECRET_CLOUD:-wildcardcloudcert}"
 TLS_SECRET_VIP="${TLS_SECRET_VIP:-korenetvip}"
 
 cd "$(dirname "$0")/.."

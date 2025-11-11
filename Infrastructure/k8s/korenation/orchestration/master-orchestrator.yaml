@@ -341,9 +341,9 @@ spec:
         - name: INVISIBLE_HAND_ENDPOINT
           value: "invisible-hand.korenation:8080"
         - name: AZURE_KEY_VAULT_URI
-          value: "https://korenetcloud.vault.azure.net/"
+          value: "https://wildcardcloudcert.vault.azure.net/"
         - name: TLS_CERT_SECRET_NAME
-          value: "korenetcloud-tls"
+          value: "wildcardcloudcert-tls"
         - name: MILITARY_GRADE_SECURITY
           value: "enabled"
         - name: CROSS_LEVEL_INTEGRATION
@@ -398,7 +398,7 @@ spec:
           name: orchestrator-config
       - name: tls-certs
         secret:
-          secretName: korenetcloud-tls
+          secretName: wildcardcloudcert-tls
       - name: cache
         emptyDir:
           sizeLimit: 10Gi

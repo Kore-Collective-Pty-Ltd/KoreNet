@@ -42,7 +42,7 @@ korenet-api:
     - name: ASPNETCORE_URLS
       value: "http://0.0.0.0:8080"
     - name: ConnectionStrings__DefaultConnection
-      value: "Host=postgresql;Port=5432;Database=korenet_fabric;Username=postgres;Password=AT8rjmsuJI"
+      value: "Host=postgresql;Port=5432;Database=korenet;Username=postgres;Password=AT8rjmsuJI"
     - name: GrpcServices__FabricData
       value: "http://fabric-data.default.svc.cluster.local:5001"
     - name: MessageBus__Host

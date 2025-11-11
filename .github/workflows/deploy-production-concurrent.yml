@@ -183,7 +183,7 @@ jobs:
             --set global.ingress.annotations."nginx\.ingress\.kubernetes\.io/ssl-redirect"="true" \
             --set global.ingress.annotations."nginx\.ingress\.kubernetes\.io/enable-http2"="true" \
             --set global.ingress.annotations."nginx\.ingress\.kubernetes\.io/backend-protocol"="GRPC" \
-            --set ingress.tls[0].secretName=korenetcloud \
+            --set ingress.tls[0].secretName=wildcardcloudcert \
             --timeout 15m \
             --wait \
             --atomic || {
