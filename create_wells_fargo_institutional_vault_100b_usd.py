@@ -178,22 +178,24 @@ class WellsFargoVaultOrchestrator:
             print(f"⚠️  Could not retrieve LICK HMAC key: {e}")
             return None
     
-    def _generate_lick_signature(self, body_str: str, timestamp: str, encoding: str = "hex") -> Optional[str]:
-        """Generate LICK HMAC signature matching working examples (NO newline separator)"""
+    def _generate_lick_signature(self, body_str: str, timestamp: str) -> Optional[str]:
+        """Generate LICK HMAC signature matching server format: timestamp:payload with base64 encoding"""
         if not self.lick_hmac_key:
             return None
             
         try:
-            message = f"{body_str}{timestamp}".encode('utf-8')
+            message = f"{timestamp}:{body_str}".encode('utf-8')
             
-            key = self.lick_hmac_key.encode('utf-8') if isinstance(self.lick_hmac_key, str) else self.lick_hmac_key
+            try:
+                key_bytes = base64.b64decode(self.lick_hmac_key, validate=True)
+                if len(key_bytes) < 16:  # Too short, use raw string
+                    key_bytes = self.lick_hmac_key.encode('utf-8') if isinstance(self.lick_hmac_key, str) else self.lick_hmac_key
+            except Exception:
+                key_bytes = self.lick_hmac_key.encode('utf-8') if isinstance(self.lick_hmac_key, str) else self.lick_hmac_key
             
-            sig_bytes = hmac.new(key, message, hashlib.sha256).digest()
+            sig_bytes = hmac.new(key_bytes, message, hashlib.sha256).digest()
             
-            if encoding == "base64":
-                return base64.b64encode(sig_bytes).decode('utf-8')
-            else:
-                return sig_bytes.hex()
+            return base64.b64encode(sig_bytes).decode('utf-8')
             
         except Exception as e:
             print(f"⚠️  Could not generate LICK signature: {e}")
