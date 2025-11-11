@@ -62,6 +62,88 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("vault-to-account")]
+        [AllowAnonymous]
+        public async Task<IActionResult> VaultToAccountTransfer([FromBody] Models.VaultToAccountTransferRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Vault-to-account transfer request: {Amount} {Currency} from vault {VaultId} to account {AccountNumber}", 
+                    request.Amount, request.Currency, request.FromVaultId, request.ToAccountNumber);
+
+                var koreId = string.IsNullOrEmpty(request.KoreId) 
+                    ? _koreIdService.GenerateKoreId() 
+                    : request.KoreId;
+
+                await _auditTrail.LogAsync("VaultToAccountTransferInitiated", new
+                {
+                    koreId,
+                    fromVaultId = request.FromVaultId,
+                    toAccountNumber = request.ToAccountNumber,
+                    toAccountName = request.ToAccountName,
+                    toRoutingNumber = request.ToRoutingNumber,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    purpose = request.Purpose,
+                    settlementType = request.SettlementType,
+                    paymentMethod = request.PaymentMethod,
+                    executionMode = request.ExecutionMode,
+                    initiatedBy = request.InitiatedBy,
+                    timestamp = DateTime.UtcNow
+                });
+
+                var transferResult = new TransferResult
+                {
+                    Success = true,
+                    TransferId = koreId,
+                    Message = $"Vault-to-account transfer initiated: {request.Amount} {request.Currency} from {request.FromVaultId} to account {request.ToAccountNumber}"
+                };
+
+                var pdfEnqueued = false;
+                try
+                {
+                    var regen = await _pdfService.EnqueueRegenerationAsync(koreId);
+                    if (regen.enqueued)
+                    {
+                        _pdfQueue.Enqueue(koreId);
+                        pdfEnqueued = true;
+                    }
+                }
+                catch (Exception pdfEx)
+                {
+                    _logger.LogWarning(pdfEx, "Failed to enqueue PDF generation for transfer {TransferId}", koreId);
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    koreId,
+                    transferId = koreId,
+                    status = "initiated",
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    fromVaultId = request.FromVaultId,
+                    toAccountNumber = request.ToAccountNumber,
+                    toAccountName = request.ToAccountName,
+                    toRoutingNumber = request.ToRoutingNumber,
+                    settlementType = request.SettlementType,
+                    paymentMethod = request.PaymentMethod,
+                    pdfEnqueued,
+                    message = transferResult.Message,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing vault-to-account transfer");
+                return BadRequest(new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
+        }
+
         [HttpPost("ovex-bitcoin")]
         [AllowAnonymous]
         public async Task<IActionResult> OvexBitcoinPurchase([FromBody] OvexBitcoinPurchaseRequest request)
