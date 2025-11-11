@@ -20,7 +20,6 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api")]
-    [Authorize]
     public class VisaDirectCardFundingController : ControllerBase
     {
         private readonly IVaultHandler _vaultHandler;
