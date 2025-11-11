@@ -44,10 +44,6 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
-  - host: payments.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   - host: control.korenet.cloud
     paths:
     - path: /
@@ -64,7 +60,6 @@ ingress:
   - secretName: wildcardcloudcert
     hosts:
     - admin.korenet.cloud
-    - payments.korenet.cloud
     - control.korenet.cloud
     - command.korenet.cloud
     - ops.korenet.cloud
