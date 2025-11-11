@@ -3,7 +3,8 @@ import {
   DollarSign, CreditCard, TrendingUp, FileText, Lock, Landmark, Wallet, Package, Settings,
   Activity, Server, Layers, Target, BookOpen, BarChart3, Network, Globe,
   Clock, Route as RouteIcon, Hexagon, Link2 as LinkIcon, Key, CheckCircle, Zap, Award,
-  Shield, TrendingDown, ArrowUpDown, Coins, User, Heart, DollarSign as ValueIcon, Smartphone
+  Shield, TrendingDown, ArrowUpDown, Coins, User, Heart, DollarSign as ValueIcon, Smartphone,
+  Zap as SwiftIcon, Circle as OneIcon
 } from 'lucide-react';
 
 export type Dashboard = {
@@ -16,11 +17,12 @@ export type Dashboard = {
   healthCheck?: boolean;
   requiresAuth?: boolean;
   orchestrationLinks?: string[];
+  useHub?: boolean;
 };
 
 export const dashboards: Dashboard[] = [
   { id: 'treasury', label: 'Treasury', category: 'Finance', path: '/dash/treasury', url: 'https://treasury.korenet.cloud', icon: React.createElement(DollarSign, { size: 18 }) },
-  { id: 'payments', label: 'Payments', category: 'Finance', path: '/dash/payments', url: 'https://payments.korenet.cloud', icon: React.createElement(CreditCard, { size: 18 }) },
+  { id: 'payments', label: 'Payments', category: 'Finance', path: '/dash/payments', url: 'https://payments.korenet.cloud', icon: React.createElement(CreditCard, { size: 18 }), useHub: true, healthCheck: true, requiresAuth: true, orchestrationLinks: ['treasury', 'settlement', 'ledger', 'korepayx', 'stripe', 'wise', 'korecard', 'korerouter'] },
   { id: 'settlement', label: 'Settlement', category: 'Finance', path: '/dash/settlement', url: 'https://settlement.korenet.cloud', icon: React.createElement(TrendingUp, { size: 18 }) },
   { id: 'ledger', label: 'Ledger', category: 'Finance', path: '/dash/ledger', url: 'https://ledger.korenet.cloud', icon: React.createElement(FileText, { size: 18 }) },
   { id: 'bonds', label: 'Bonds', category: 'Finance', path: '/dash/bonds', url: 'https://bonds.korenet.cloud', icon: React.createElement(FileText, { size: 18 }) },
@@ -71,4 +73,7 @@ export const dashboards: Dashboard[] = [
   { id: 'korepulse', label: 'KorePulse', category: 'Operations', path: '/dash/korepulse', url: 'https://korepulse.korenet.cloud', icon: React.createElement(Heart, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['monitoring', 'ops', 'korehq', 'korenow'] },
   { id: 'korevalues', label: 'KoreValues', category: 'Finance', path: '/dash/korevalues', url: 'https://korevalues.korenet.cloud', icon: React.createElement(ValueIcon, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['treasury', 'ledger', 'bonds', 'koreexchange'] },
   { id: 'korecard', label: 'KoreCard', category: 'Finance', path: '/dash/korecard', url: 'https://korecard.korenet.cloud', icon: React.createElement(Smartphone, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['korepayx', 'payments', 'security', 'korerouter'] },
+  
+  { id: 'swift', label: 'SWIFT Network', category: 'Finance', path: '/dash/swift', url: 'https://swiftnet.korenet.cloud', icon: React.createElement(SwiftIcon, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['payments', 'settlement', 'treasury', 'korerouter'] },
+  { id: 'onekore', label: 'OneKore', category: 'Operations', path: '/dash/onekore', url: 'https://one.korenet.cloud', icon: React.createElement(OneIcon, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['korehq', 'orchestration', 'monitoring', 'korenow'] },
 ];
