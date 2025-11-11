@@ -67,7 +67,15 @@ class AIClient {
             'kore-chain',       // Blockchain operations
             'kore-vault',       // Vault operations
             'kore-now',         // Real-time processing
-            'kore-orchestrator' // Cross-service orchestration
+            'kore-orchestrator', // Cross-service orchestration
+            'approvals',        // Approval workflows
+            'krpt',             // KRPT token operations
+            'sentinel',         // Security monitoring
+            'benjii',           // Benjii command center
+            'koredex',          // Decentralized exchange
+            'koreup',           // KoreUp operations
+            'koreexchange',     // Exchange operations
+            'foundry'           // Foundry integration
           ],
           features: {
             symbolic: true,           // Symbolic AI reasoning
@@ -108,7 +116,8 @@ class AIClient {
           tools: request.tools || [
             'kore-oracle', 'kore-router', 'kore-escrow', 'kore-ledger',
             'kore-settlement', 'kore-treasury', 'stripe-webhook', 'wise-webhook',
-            'kore-chain', 'kore-vault', 'kore-now', 'kore-orchestrator'
+            'kore-chain', 'kore-vault', 'kore-now', 'kore-orchestrator',
+            'approvals', 'krpt', 'sentinel', 'benjii', 'koredex', 'koreup', 'koreexchange', 'foundry'
           ],
           features: {
             symbolic: true,
