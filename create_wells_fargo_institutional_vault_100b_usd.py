@@ -220,20 +220,20 @@ class WellsFargoVaultOrchestrator:
             if not route_path.startswith('api/'):
                 route_path = f"api/{route_path}"
             
-            for encoding in ["hex", "base64"]:
-                lick_sig = self._generate_lick_signature(body_str, timestamp, encoding)
-                if not lick_sig:
-                    continue
-                    
-                headers["x-lick-ts"] = timestamp
-                headers["x-lick-sig"] = lick_sig
-                headers["x-sentinel-trace"] = str(uuid.uuid4())
-                headers["x-krpt-route"] = route_path
-                headers["idempotency_key"] = str(uuid.uuid4())
-                headers["audit_tags"] = "org=KORE,env=prod,team=institutional-banking"
-                print(f"✅ Added LICK HMAC signature ({encoding}, seconds timestamp, no newline)")
-                
-                for attempt in range(3):
+            lick_sig = self._generate_lick_signature(body_str, timestamp)
+            if not lick_sig:
+                print("❌ Failed to generate LICK signature")
+                return None
+            
+            headers["x-lick-ts"] = timestamp
+            headers["x-lick-sig"] = lick_sig
+            headers["x-sentinel-trace"] = str(uuid.uuid4())
+            headers["x-krpt-route"] = route_path
+            headers["idempotency_key"] = str(uuid.uuid4())
+            headers["audit_tags"] = "org=KORE,env=prod,team=institutional-banking"
+            print(f"✅ Added LICK HMAC signature (format: timestamp:payload, base64, seconds)")
+            
+            for attempt in range(3):
                     try:
                         url = f"{API_BASE_URL}{endpoint}"
                         print(f"🔄 Attempt {attempt + 1}/3 ({encoding}): {method} {url}")
