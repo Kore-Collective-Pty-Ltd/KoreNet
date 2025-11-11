@@ -20,7 +20,7 @@ The KoreISO SuperPak is a comprehensive 6-layer financial infrastructure platfor
    - Python 3.8+
 
 3. **Certificates**:
-   - `korenetcloud` certificate in korenet-kv (*.korenet.cloud)
+   - `wildcardcloudcert` certificate in korenet-kv (*.korenet.cloud)
    - `korenetvip` certificate in korenet-kv (*.korenet.vip)
 
 ### Authentication Setup
@@ -199,10 +199,10 @@ kubectl describe ingress api -n default
 
 ```bash
 # Verify TLS certificates
-kubectl get secrets -n default | grep korenetcloud
+kubectl get secrets -n default | grep wildcardcloudcert
 
 # Check certificate details
-kubectl describe secret korenetcloud -n default
+kubectl describe secret wildcardcloudcert -n default
 ```
 
 ## Troubleshooting

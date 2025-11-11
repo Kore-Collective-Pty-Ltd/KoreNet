@@ -213,14 +213,14 @@ spec:
         - name: RABBITMQ_ENDPOINT
           value: "rabbitmq.korenet:5672"
         - name: AZURE_KEY_VAULT_URI
-          value: "https://korenetcloud.vault.azure.net/"
+          value: "https://wildcardcloudcert.vault.azure.net/"
         - name: LICK_HMAC_SECRET
           valueFrom:
             secretKeyRef:
               name: lick-credentials
               key: hmac-secret
         - name: TLS_CERT_SECRET_NAME
-          value: "korenetcloud"
+          value: "wildcardcloudcert"
         volumeMounts:
         - name: config
           mountPath: /app/config
@@ -257,7 +257,7 @@ spec:
           name: escrow-config
       - name: tls-certs
         secret:
-          secretName: korenetcloud
+          secretName: wildcardcloudcert
 ---
 apiVersion: v1
 kind: Service
@@ -299,7 +299,7 @@ spec:
   tls:
   - hosts:
     - escrow.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: escrow.korenet.cloud
     http:

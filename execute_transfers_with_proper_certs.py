@@ -94,12 +94,12 @@ def execute_transfer_with_mtls(transfer_name, transfer_data):
 
     try:
         # Use properly extracted certificate and key
-        print(f"  Using mTLS: korenetcloud-cert.pem + korenetcloud-key.pem")
+        print(f"  Using mTLS: wildcardcloudcert-cert.pem + wildcardcloudcert-key.pem")
         response = requests.post(
             "https://api.korenet.cloud/api/transfer/vault-to-vault",
             headers=headers,
             json=payload,
-            cert=("korenetcloud-cert.pem", "korenetcloud-key.pem"),
+            cert=("wildcardcloudcert-cert.pem", "wildcardcloudcert-key.pem"),
             timeout=30,
         )
 

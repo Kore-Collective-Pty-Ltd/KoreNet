@@ -282,7 +282,7 @@ spec:
   tls:
   - hosts:
     - core.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: core.korenet.cloud
     http:
