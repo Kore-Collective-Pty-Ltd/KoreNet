@@ -28,11 +28,11 @@ namespace KoreNet.API.Services
         private readonly string _bitcoinRpcPassword;
 
         public OvexBitcoinService(
-            IHttpClientFactory httpClientFactory,
+            HttpClient httpClient,
             ILogger<OvexBitcoinService> logger,
             IConfiguration configuration)
         {
-            _httpClient = httpClientFactory.CreateClient();
+            _httpClient = httpClient;
             _logger = logger;
             _configuration = configuration;
             
