@@ -174,7 +174,11 @@ const App: React.FC = () => {
                 path={dashboard.path}
                 element={
                   <ErrorBoundary>
-                    <DashboardEmbed url={dashboard.url} title={`${dashboard.label} Dashboard`} />
+                    <DashboardEmbed 
+                      url={dashboard.url} 
+                      title={`${dashboard.label} Dashboard`}
+                      dashboardId={dashboard.id}
+                    />
                   </ErrorBoundary>
                 }
               />
