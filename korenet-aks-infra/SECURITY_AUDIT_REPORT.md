@@ -289,7 +289,7 @@ korenet-prod,wise (NO TLS)
 ```bash
 # Add TLS to all ingresses
 kubectl patch ingress sentinel-web -n default --type=json \
-  -p='[{"op": "add", "path": "/spec/tls", "value": [{"hosts": ["sentinel-web.korenet.cloud"], "secretName": "korenetcloud"}]}]'
+  -p='[{"op": "add", "path": "/spec/tls", "value": [{"hosts": ["sentinel-web.korenet.cloud"], "secretName": "wildcardcloudcert"}]}]'
 ```
 
 **Priority:** 🟠 **HIGH** (within 1 week)

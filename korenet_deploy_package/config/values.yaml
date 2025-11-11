@@ -144,7 +144,7 @@ global:
 
     port: 5432
 
-    name: "korenet_fabric"
+    name: "korenet"
 
     username: "korenet"
 
@@ -1182,7 +1182,7 @@ postgresql:
 
     password: ""  # Set via environment variable POSTGRES_USER_PASSWORD
 
-    database: "korenet_fabric"
+    database: "korenet"
 
   primary:
 

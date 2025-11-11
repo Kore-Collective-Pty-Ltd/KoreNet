@@ -303,7 +303,7 @@ globalmeshDashboard:
     tls:
     - hosts:
       - globalmesh.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
 kores2siban:
   enabled: true
   replicaCount: 2
@@ -321,7 +321,7 @@ kores2siban:
     tls:
     - hosts:
       - s2siban.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   env:
     - name: JWT__Issuer
       value: "sovereign-gateway"

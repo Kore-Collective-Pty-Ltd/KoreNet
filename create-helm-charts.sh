@@ -85,7 +85,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenetcloud
+    - secretName: wildcardcloudcert
       hosts:
         - ${SERVICE_NAME}.korenet.cloud
 
@@ -380,7 +380,7 @@ echo ""
 echo "All charts configured with:"
 echo "  ✓ gRPC backend protocol"
 echo "  ✓ HTTP/2 enabled"
-echo "  ✓ TLS with korenetcloud secret"
+echo "  ✓ TLS with wildcardcloudcert secret"
 echo "  ✓ Health checks (liveness + readiness)"
 echo "  ✓ Resource limits"
 echo "  ✓ Security context"

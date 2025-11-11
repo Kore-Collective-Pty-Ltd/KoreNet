@@ -213,7 +213,7 @@ spec:
   tls:
   - hosts:
     - polygon-supersonic.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: polygon-supersonic.korenet.cloud
     http:
