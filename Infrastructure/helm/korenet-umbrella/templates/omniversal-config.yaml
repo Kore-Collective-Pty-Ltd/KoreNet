@@ -67,7 +67,7 @@ data:
         "CertificatePath": "/etc/certs/tls.crt",
         "KeyPath": "/etc/certs/tls.key",
         "CaCertPath": "/etc/certs/ca.crt",
-        "TlsSecretName": "korenetcloud",
+        "TlsSecretName": "wildcardcloudcert",
         "AllowedProtocols": ["TLSv1.2", "TLSv1.3"]
       },
       "ZeroTrust": {

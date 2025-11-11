@@ -32,7 +32,7 @@ ingress:
   hosts:
     - host: gadget.korenet.cloud
   tls:
-    - secretName: korenetcloud
+    - secretName: wildcardcloudcert
       hosts:
         - gadget.korenet.cloud
 
