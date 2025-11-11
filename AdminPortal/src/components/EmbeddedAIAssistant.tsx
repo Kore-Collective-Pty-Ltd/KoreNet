@@ -124,12 +124,14 @@ export const EmbeddedAIAssistant: React.FC<EmbeddedAIAssistantProps> = ({
               role: user.role,
               koreId: user.koreId
             },
-            dashboards: ['treasury', 'settlement', 'payments', 'ledger', 'bonds', 'vaults', 'escrow', 'stripe', 'wise', 'paylockx', 'korepayx', 'crypto', 'payblockx', 'korechain', 'security', 'keys', 'verify', 'lick', 'certification', 'orchestration', 'ops', 'monitoring', 'korehq', 'korenow', 'korerouter', 'koreoracle', 'quest', 'config', 'remember', 'globalmesh', 'korenation', 'docs', 'charts', 'rrr', 'saharasands', 'approvals', 'krpt', 'sentinel', 'benjii', 'koredex', 'koreup', 'koreexchange'],
-            services: ['KoreOracle', 'KoreRouter', 'KoreEscrow', 'KoreLedger', 'KoreSettlement', 'KoreTreasury', 'Stripe', 'Wise', 'KoreChain', 'KoreVault', 'KoreNow', 'KoreOrchestrator', 'Approvals', 'KRPT', 'Sentinel', 'Benjii', 'KoreDex', 'KoreUp', 'KoreExchange', 'Foundry']
+            dashboards: ['treasury', 'settlement', 'payments', 'ledger', 'bonds', 'vaults', 'escrow', 'stripe', 'wise', 'paylockx', 'korepayx', 'crypto', 'payblockx', 'korechain', 'security', 'keys', 'verify', 'lick', 'certification', 'orchestration', 'ops', 'monitoring', 'korehq', 'korenow', 'korerouter', 'koreoracle', 'quest', 'config', 'remember', 'globalmesh', 'korenation', 'docs', 'charts', 'rrr', 'saharasands', 'approvals', 'krpt', 'sentinel', 'benjii', 'koredex', 'koreup', 'koreexchange', 'koreid', 'korepulse', 'korevalues', 'korecard', 'swift', 'onekore'],
+            services: ['KoreOracle', 'KoreRouter', 'KoreEscrow', 'KoreLedger', 'KoreSettlement', 'KoreTreasury', 'Stripe', 'Wise', 'KoreChain', 'KoreVault', 'KoreNow', 'KoreOrchestrator', 'Approvals', 'KRPT', 'Sentinel', 'Benjii', 'KoreDex', 'KoreUp', 'KoreExchange', 'Foundry', 'KoreID', 'KorePulse', 'KoreValues', 'KoreCard', 'SWIFT', 'OneKore']
           },
-          tools: ['kore-oracle', 'kore-router', 'kore-escrow', 'kore-ledger', 'kore-settlement', 'kore-treasury', 'stripe-webhook', 'wise-webhook', 'kore-chain', 'kore-vault', 'kore-now', 'kore-orchestrator'],
+          tools: ['kore-oracle', 'kore-router', 'kore-escrow', 'kore-ledger', 'kore-settlement', 'kore-treasury', 'stripe-webhook', 'wise-webhook', 'kore-chain', 'kore-vault', 'kore-now', 'kore-orchestrator', 'treasury-ml', 'ops-ai-triage', 'korerouter-ai', 'nvidia-nim', 'persona-engine'],
           features: {
             symbolic: true,
+            sovereign: true,
+            universal: true,
             orchestration: true,
             security: 'military',
             integration: 'omniversal',
