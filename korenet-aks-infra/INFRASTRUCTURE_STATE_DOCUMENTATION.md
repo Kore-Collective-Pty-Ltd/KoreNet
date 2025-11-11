@@ -183,7 +183,7 @@ The KoreNet production environment consists of a multi-region Azure Kubernetes S
 **Key Vaults:**
 1. **korenet-kv** (southafricanorth)
    - Purpose: TLS/SSL certificates, mTLS client certificates
-   - Contains: wildcardcloudcert, wildcardvipcert, korenetcloud, korenetvip
+   - Contains: wildcardcloudcert, wildcardvipcert, wildcardcloudcert, korenetvip
 
 2. **koreconfigsa** (southafricanorth)
    - Purpose: Application secrets, API keys, database credentials
@@ -192,7 +192,7 @@ The KoreNet production environment consists of a multi-region Azure Kubernetes S
 **Certificate Orders (Azure App Service Certificates):**
 - wildcardcloudcert (*.korenet.cloud)
 - wildcardvipcert (*.korenet.vip)
-- korenetcloud (korenet.cloud)
+- wildcardcloudcert (korenet.cloud)
 - korenetvip (korenet.vip)
 
 ### 4.3 Monitoring & Observability

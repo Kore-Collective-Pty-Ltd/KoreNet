@@ -1,0 +1,88 @@
+{
+  "vault_id": "GCB-INSTITUTIONAL-VAULT-2256A109",
+  "local_bank_id": "GCB-20251111-BA98E235",
+  "kore_id": "d89c14a8-48bf-4b37-a3ac-e6c5a7e8c8eb",
+  "created_at": "2025-11-11T00:14:37.311030",
+  "bank_details": {
+    "bank_name": "Ghana Commercial Bank Limited",
+    "swift_code": "GCBLGHACXXX",
+    "country": "Ghana",
+    "branch_code": "GCB-MAIN-ACCRA",
+    "account_number": "GHA689944640314F2B824C",
+    "account_holder": "KoreNet Institutional Vault - Ghana Commercial Bank"
+  },
+  "financial_configuration": {
+    "reserve_amount": 5000000000.0,
+    "callable_limit": 15000000000.0,
+    "total_capacity": 20000000000.0,
+    "weekly_limit": 5000000000.0,
+    "currency": "USD"
+  },
+  "services_enabled": {
+    "stp": true,
+    "ledger_sync": true,
+    "nostro": true,
+    "escrow": true,
+    "real_time_settlement": true,
+    "swift_mt103": true,
+    "iso20022_pacs008": true,
+    "compliance_broadcasting": true,
+    "aml_kyc": true,
+    "ofac_screening": true
+  },
+  "authorization": {
+    "authorized_signers": [
+      "Bryan Maiden",
+      "General Benjii",
+      "BW Maiden",
+      "settlement.executor@korenet.vip"
+    ],
+    "multi_sig_threshold": 2
+  },
+  "pairings": {
+    "pairing_id": "PAIR-422778C7",
+    "paired_bank": "Ghana Commercial Bank Limited",
+    "account_type": "NOSTRO",
+    "status": "ACTIVE"
+  },
+  "compliance": {
+    "jurisdiction": "GHANA",
+    "regulatory_framework": "Bank of Ghana Regulations",
+    "compliance_standards": [
+      "Basel III",
+      "FATF",
+      "AML/CFT"
+    ],
+    "kyc_status": "VERIFIED",
+    "aml_screening": "PASSED",
+    "ofac_screening": "CLEARED"
+  },
+  "system_integration": {
+    "ull_broadcasting": "COMPLETED",
+    "ledger_synchronization": "COMPLETED",
+    "master_vault_sync": "COMPLETED",
+    "integrated_systems": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "KoreVault",
+      "ULL Global Network",
+      "Validator Network",
+      "Compliance Monitoring"
+    ]
+  },
+  "military_grade_enhancements": {
+    "production_mode": true,
+    "validators_active": true,
+    "bridges_live": true,
+    "oracles_active": true,
+    "routers_operational": true,
+    "mesh_networking": true,
+    "smart_contracts_deployed": true,
+    "atomic_swaps_enabled": true,
+    "explorers_active": true,
+    "governance_live": true
+  }
+}
