@@ -400,6 +400,9 @@ builder.Services.AddScoped<INotificationOrchestrationService, NotificationOrches
 builder.Services.AddScoped<ICrossModuleValidationService, CrossModuleValidationService>();
 builder.Services.AddScoped<IMonitoringIntegrationService, MonitoringIntegrationService>();
 
+builder.Services.Configure<KoreCardGateway.Module.Configuration.CardNetworkOptions>(
+    builder.Configuration.GetSection("CardNetworks"));
+
 builder.Services.AddScoped<KoreCardGateway.Module.Services.ICardNetworkService, KoreCardGateway.Module.Services.Production.VisaDirectService>();
 builder.Services.AddScoped<KoreRouter.Module.Services.IKoreRouterService, KoreRouter.Module.Services.KoreRouterService>();
 builder.Services.AddScoped<KoreLedger.Module.Services.IKoreLedgerService, KoreLedger.Module.Services.KoreLedgerService>();
