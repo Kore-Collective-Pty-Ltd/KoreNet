@@ -499,3 +499,504 @@
   border-color: #00ff88;
   transform: translateY(-2px);
 }
+
+/* Treasury Hub Styles - Military-Grade Omniversal Design */
+.treasury-hub {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+}
+
+.treasury-hub-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 30px;
+  background: linear-gradient(135deg, #1e2a4a 0%, #0f1729 100%);
+  border-bottom: 2px solid #ffd700;
+}
+
+.treasury-hub-header .header-content h1 {
+  color: #ffd700;
+  font-size: 1.8em;
+  margin: 0 0 8px 0;
+  font-weight: 700;
+}
+
+.treasury-hub-header .header-content p {
+  color: #8b9dc3;
+  margin: 0;
+  font-size: 14px;
+}
+
+.treasury-hub-header .header-badges {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.treasury-hub-header .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.treasury-hub-header .badge.sovereign {
+  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+  color: white;
+}
+
+.treasury-hub-header .badge.universal {
+  background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%);
+  color: white;
+}
+
+.treasury-hub-header .badge.symbolic {
+  background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%);
+  color: white;
+}
+
+.treasury-hub-header .badge.nvidia {
+  background: linear-gradient(135deg, #76b900 0%, #5a8c00 100%);
+  color: white;
+}
+
+.treasury-hub-header .badge.nvidia.offline {
+  background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+  opacity: 0.6;
+}
+
+.treasury-hub-header .header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.treasury-hub-header .insights-toggle,
+.treasury-hub-header .refresh-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+  color: #1f2937;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.3s;
+}
+
+.treasury-hub-header .insights-toggle:hover,
+.treasury-hub-header .refresh-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+}
+
+.ml-predictions-bar {
+  display: flex;
+  gap: 20px;
+  padding: 15px 30px;
+  background: rgba(30, 42, 74, 0.5);
+  border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+  overflow-x: auto;
+}
+
+.prediction-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.prediction-label {
+  color: #8b9dc3;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.prediction-value {
+  color: #ffd700;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.prediction-confidence {
+  color: #00ff88;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  background: rgba(0, 255, 136, 0.1);
+  border-radius: 10px;
+}
+
+.treasury-hub-tabs {
+  display: flex;
+  gap: 5px;
+  padding: 10px 20px;
+  background: #0f1729;
+  border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+  overflow-x: auto;
+}
+
+.treasury-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: rgba(30, 42, 74, 0.5);
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  border-radius: 8px 8px 0 0;
+  color: #8b9dc3;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.treasury-tab:hover {
+  background: rgba(30, 42, 74, 0.8);
+  color: #ffd700;
+}
+
+.treasury-tab.active {
+  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+  color: #1f2937;
+  border-color: #ffd700;
+  box-shadow: 0 -2px 8px rgba(255, 215, 0, 0.3);
+}
+
+.treasury-content {
+  flex: 1;
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+  overflow: hidden;
+}
+
+.treasury-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  overflow: hidden;
+}
+
+.treasury-iframe {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.treasury-orchestration {
+  padding: 15px 20px;
+  background: #0f1729;
+  border-top: 1px solid rgba(255, 215, 0, 0.2);
+}
+
+.treasury-orchestration h3 {
+  color: #ffd700;
+  font-size: 14px;
+  margin: 0 0 10px 0;
+  font-weight: 600;
+}
+
+.treasury-footer {
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #1e2a4a 0%, #0f1729 100%);
+  border-top: 2px solid #ffd700;
+}
+
+.treasury-footer .footer-info {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.treasury-footer .footer-info span {
+  color: #8b9dc3;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Ops Hub Styles - Military-Grade Omniversal Design */
+.ops-hub {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+}
+
+.ops-hub-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 30px;
+  background: linear-gradient(135deg, #1e2a4a 0%, #0f1729 100%);
+  border-bottom: 2px solid #00ff88;
+}
+
+.ops-hub-header .header-content h1 {
+  color: #00ff88;
+  font-size: 1.8em;
+  margin: 0 0 8px 0;
+  font-weight: 700;
+}
+
+.ops-hub-header .header-content p {
+  color: #8b9dc3;
+  margin: 0;
+  font-size: 14px;
+}
+
+.ops-hub-header .header-badges {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.ops-hub-header .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.ops-hub-header .badge.sovereign {
+  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+  color: white;
+}
+
+.ops-hub-header .badge.universal {
+  background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%);
+  color: white;
+}
+
+.ops-hub-header .badge.symbolic {
+  background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%);
+  color: white;
+}
+
+.ops-hub-header .badge.nvidia {
+  background: linear-gradient(135deg, #76b900 0%, #5a8c00 100%);
+  color: white;
+}
+
+.ops-hub-header .badge.nvidia.offline {
+  background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+  opacity: 0.6;
+}
+
+.ops-hub-header .header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.ops-hub-header .insights-toggle,
+.ops-hub-header .refresh-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #00ff88 0%, #0099cc 100%);
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.3s;
+}
+
+.ops-hub-header .insights-toggle:hover,
+.ops-hub-header .refresh-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 255, 136, 0.4);
+}
+
+.ai-triage-bar {
+  display: flex;
+  gap: 20px;
+  padding: 15px 30px;
+  background: rgba(30, 42, 74, 0.5);
+  border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+  overflow-x: auto;
+}
+
+.triage-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.triage-label {
+  color: #8b9dc3;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.triage-value {
+  color: #00ff88;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.triage-confidence {
+  color: #ffd700;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  background: rgba(255, 215, 0, 0.1);
+  border-radius: 10px;
+}
+
+.ops-hub-tabs {
+  display: flex;
+  gap: 5px;
+  padding: 10px 20px;
+  background: #0f1729;
+  border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+  overflow-x: auto;
+}
+
+.ops-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: rgba(30, 42, 74, 0.5);
+  border: 1px solid rgba(0, 255, 136, 0.2);
+  border-radius: 8px 8px 0 0;
+  color: #8b9dc3;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ops-tab:hover {
+  background: rgba(30, 42, 74, 0.8);
+  color: #00ff88;
+}
+
+.ops-tab.active {
+  background: linear-gradient(135deg, #00ff88 0%, #0099cc 100%);
+  color: white;
+  border-color: #00ff88;
+  box-shadow: 0 -2px 8px rgba(0, 255, 136, 0.3);
+}
+
+.ops-content {
+  flex: 1;
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+  overflow: hidden;
+}
+
+.ops-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  overflow: hidden;
+}
+
+.ops-iframe {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.ops-runbooks {
+  padding: 15px 20px;
+  background: rgba(30, 42, 74, 0.3);
+  border-top: 1px solid rgba(0, 255, 136, 0.2);
+}
+
+.ops-runbooks h3 {
+  color: #00ff88;
+  font-size: 14px;
+  margin: 0 0 10px 0;
+  font-weight: 600;
+}
+
+.runbook-links {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.runbook-btn {
+  padding: 8px 14px;
+  background: rgba(0, 255, 136, 0.1);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  border-radius: 6px;
+  color: #00ff88;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.runbook-btn:hover {
+  background: rgba(0, 255, 136, 0.2);
+  border-color: #00ff88;
+  transform: translateY(-2px);
+}
+
+.ops-orchestration {
+  padding: 15px 20px;
+  background: #0f1729;
+  border-top: 1px solid rgba(0, 255, 136, 0.2);
+}
+
+.ops-orchestration h3 {
+  color: #00ff88;
+  font-size: 14px;
+  margin: 0 0 10px 0;
+  font-weight: 600;
+}
+
+.ops-footer {
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #1e2a4a 0%, #0f1729 100%);
+  border-top: 2px solid #00ff88;
+}
+
+.ops-footer .footer-info {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.ops-footer .footer-info span {
+  color: #8b9dc3;
+  font-size: 12px;
+  font-weight: 600;
+}
