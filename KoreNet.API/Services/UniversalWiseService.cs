@@ -527,6 +527,18 @@ namespace KoreNet.API.Services
         public DateTimeOffset Timestamp { get; set; }
     }
 
+    public class WiseTransferRequest
+    {
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string RecipientName { get; set; } = string.Empty;
+        public string RecipientAccount { get; set; } = string.Empty;
+        public string? Reference { get; set; }
+        public string? VaultId { get; set; }
+        public string? RecipientType { get; set; }
+        public string? SwiftBic { get; set; }
+    }
+
     public class WiseQuoteRequest
     {
         public string SourceCurrency { get; set; } = string.Empty;
