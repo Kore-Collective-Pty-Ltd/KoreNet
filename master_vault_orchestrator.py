@@ -30,8 +30,8 @@ class MasterVaultOrchestrator:
         self.phases = [
             {
                 "name": "Phase 1: Vault Inventory",
-                "script": "global_vault_inventory.py",
-                "description": "Fetch authoritative vault inventory via gRPC Fabric.Data",
+                "script": "global_vault_inventory_db.py",
+                "description": "Fetch authoritative vault inventory from PostgreSQL database",
                 "required": True,
             },
             {
