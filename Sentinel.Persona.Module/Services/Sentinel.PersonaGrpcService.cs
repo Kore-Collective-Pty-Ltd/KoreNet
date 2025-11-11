@@ -3,23 +3,24 @@ using Sentinel.Persona.Module;
 
 namespace Sentinel.Persona.Module.Services;
 
-public class SentinelPersonaGrpcService : global::Sentinel.Persona.Module.SentinelPersonaService.SentinelPersonaServiceBase
+public class SentinelPersonaGrpcService : SentinelPersonaService.SentinelPersonaServiceBase
 {
-    private readonly ISentinelPersonaService _service;
+    private readonly ISentinelPersonaService _personaService;
 
-    public SentinelPersonaGrpcService(ISentinelPersonaService service)
+    public SentinelPersonaGrpcService(ISentinelPersonaService personaService)
     {
-        _service = service;
+        _personaService = personaService;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)
     {
-        var health = await _service.GetHealthAsync();
+        var health = await _personaService.GetHealthAsync();
+        
         return new HealthResponse
         {
             IsHealthy = health.IsHealthy,
             Version = health.Version,
-            Timestamp = health.Timestamp.ToString("O")
+            Timestamp = health.Timestamp.ToString("o")
         };
     }
 }
