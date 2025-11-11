@@ -178,21 +178,25 @@ class WellsFargoVaultOrchestrator:
             print(f"⚠️  Could not retrieve LICK HMAC key: {e}")
             return None
     
-    def _generate_lick_signature(self, payload: Dict[str, Any], timestamp: str) -> Optional[str]:
-        """Generate LICK HMAC signature matching execute_payments_simple.py pattern"""
+    def _generate_lick_signature(self, body_str: str, timestamp: str) -> Optional[str]:
+        """Generate LICK HMAC signature matching server format: timestamp:payload with base64 encoding"""
         if not self.lick_hmac_key:
             return None
             
         try:
-            body_str = json.dumps(payload, separators=(',', ':'))
+            message = f"{timestamp}:{body_str}".encode('utf-8')
             
-            message = f"{body_str}\n{timestamp}".encode('utf-8')
+            try:
+                key_bytes = base64.b64decode(self.lick_hmac_key, validate=True)
+                if len(key_bytes) < 16:  # Too short, use raw string
+                    key_bytes = self.lick_hmac_key.encode('utf-8') if isinstance(self.lick_hmac_key, str) else self.lick_hmac_key
+            except Exception:
+                key_bytes = self.lick_hmac_key.encode('utf-8') if isinstance(self.lick_hmac_key, str) else self.lick_hmac_key
             
-            key = self.lick_hmac_key.encode('utf-8') if isinstance(self.lick_hmac_key, str) else self.lick_hmac_key
+            sig_bytes = hmac.new(key_bytes, message, hashlib.sha256).digest()
             
-            signature = hmac.new(key, message, hashlib.sha256).hexdigest()
+            return base64.b64encode(sig_bytes).decode('utf-8')
             
-            return signature
         except Exception as e:
             print(f"⚠️  Could not generate LICK signature: {e}")
             import traceback
@@ -207,47 +211,86 @@ class WellsFargoVaultOrchestrator:
             "Authorization": f"Bearer {self.jwt_token}"
         }
         
-        if use_lick:
-            timestamp = str(int(time.time() * 1000))
-            lick_sig = self._generate_lick_signature(payload, timestamp)
-            if lick_sig:
-                headers["x-lick-ts"] = timestamp
-                headers["x-lick-sig"] = lick_sig
-                headers["x-sentinel-trace"] = str(uuid.uuid4())
-                headers["x-krpt-route"] = "bankregistration/institutional-vault"
-                headers["idempotency_key"] = str(uuid.uuid4())
-                headers["audit_tags"] = "org=KORE,env=prod,team=institutional-banking"
-                print("✅ Added LICK HMAC signature to request (milliseconds + hexdigest)")
+        body_str = json.dumps(payload, separators=(',', ':'), ensure_ascii=False)
         
-        for attempt in range(5):
-            try:
-                url = f"{API_BASE_URL}{endpoint}"
-                print(f"🔄 Attempt {attempt + 1}/5: {method} {url}")
-                
-                if method == "POST":
-                    response = self.session.post(url, json=payload, headers=headers, timeout=60)
-                elif method == "GET":
-                    response = self.session.get(url, headers=headers, timeout=60)
-                else:
-                    raise ValueError(f"Unsupported method: {method}")
-                
-                print(f"📊 Response Status: {response.status_code}")
-                
-                if response.status_code in [200, 201]:
-                    return response.json()
-                elif response.status_code in [401, 403]:
-                    print(f"❌ Authentication failed: {response.text}")
-                    return None
-                else:
-                    print(f"⚠️  Request failed: {response.text}")
+        if use_lick:
+            timestamp = str(int(time.time()))
+            
+            route_path = endpoint.lstrip('/')
+            if not route_path.startswith('api/'):
+                route_path = f"api/{route_path}"
+            
+            lick_sig = self._generate_lick_signature(body_str, timestamp)
+            if not lick_sig:
+                print("❌ Failed to generate LICK signature")
+                return None
+            
+            headers["x-lick-ts"] = timestamp
+            headers["x-lick-sig"] = lick_sig
+            headers["x-sentinel-trace"] = str(uuid.uuid4())
+            headers["x-krpt-route"] = route_path
+            headers["idempotency_key"] = str(uuid.uuid4())
+            headers["audit_tags"] = "org=KORE,env=prod,team=institutional-banking"
+            print(f"✅ Added LICK HMAC signature (format: timestamp:payload, base64, seconds)")
+            
+            for attempt in range(3):
+                    try:
+                        url = f"{API_BASE_URL}{endpoint}"
+                        print(f"🔄 Attempt {attempt + 1}/3 : {method} {url}")
+                        print(f"   Route: {route_path}, Timestamp: {timestamp}")
+                        
+                        if method == "POST":
+                            response = self.session.post(url, data=body_str, headers=headers, timeout=60)
+                        elif method == "GET":
+                            response = self.session.get(url, headers=headers, timeout=60)
+                        else:
+                            raise ValueError(f"Unsupported method: {method}")
+                        
+                        print(f"📊 Response Status: {response.status_code}")
+                        
+                        if response.status_code in [200, 201]:
+                            print(f"✅ SUCCESS!")
+                            return response.json()
+                        elif response.status_code in [401, 403]:
+                            print(f"❌ Authentication failed {response.text[:200]}")
+                            return None
+                        else:
+                            print(f"⚠️  Request failed: {response.text[:200]}")
+                            
+                    except requests.exceptions.RequestException as e:
+                        print(f"⚠️  Request error: {e}")
+                        
+                    if attempt < 2:
+                        wait_time = 2 ** attempt
+                        print(f"⏳ Waiting {wait_time}s before retry...")
+                        time.sleep(wait_time)
+        else:
+            for attempt in range(5):
+                try:
+                    url = f"{API_BASE_URL}{endpoint}"
+                    print(f"🔄 Attempt {attempt + 1}/5: {method} {url}")
                     
-            except requests.exceptions.RequestException as e:
-                print(f"⚠️  Request error: {e}")
-                
-            if attempt < 4:
-                wait_time = 2 ** attempt
-                print(f"⏳ Waiting {wait_time}s before retry...")
-                time.sleep(wait_time)
+                    if method == "POST":
+                        response = self.session.post(url, json=payload, headers=headers, timeout=60)
+                    elif method == "GET":
+                        response = self.session.get(url, headers=headers, timeout=60)
+                    else:
+                        raise ValueError(f"Unsupported method: {method}")
+                    
+                    print(f"📊 Response Status: {response.status_code}")
+                    
+                    if response.status_code in [200, 201]:
+                        return response.json()
+                    else:
+                        print(f"⚠️  Request failed: {response.text[:200]}")
+                        
+                except requests.exceptions.RequestException as e:
+                    print(f"⚠️  Request error: {e}")
+                    
+                if attempt < 4:
+                    wait_time = 2 ** attempt
+                    print(f"⏳ Waiting {wait_time}s before retry...")
+                    time.sleep(wait_time)
         
         return None
     
