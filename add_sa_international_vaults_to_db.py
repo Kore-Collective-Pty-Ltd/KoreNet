@@ -181,8 +181,8 @@ def insert_vault_to_db(vault: Dict[str, Any]) -> bool:
     
     try:
         cmd = [
-            'kubectl', 'exec', '-n', 'korenet', 'postgres-0', '--',
-            'psql', '-U', 'korenet', '-d', 'korenet_fabric', '-c', sql
+            'kubectl', 'exec', '-n', 'korenet', 'postgresql-0', '--',
+            'bash', '-c', f'PGPASSWORD=korenet-postgres-password-2024 psql -U korenet -d lickdb -c "{sql}"'
         ]
         
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
