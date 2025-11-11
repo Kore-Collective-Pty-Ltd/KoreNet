@@ -124,8 +124,8 @@ export const EmbeddedAIAssistant: React.FC<EmbeddedAIAssistantProps> = ({
               role: user.role,
               koreId: user.koreId
             },
-            dashboards: ['treasury', 'settlement', 'payments', 'ledger', 'bonds', 'vaults', 'escrow', 'stripe', 'wise', 'paylockx', 'korepayx', 'crypto', 'payblockx', 'korechain', 'security', 'keys', 'verify', 'lick', 'certification', 'orchestration', 'ops', 'monitoring', 'korehq', 'korenow', 'korerouter', 'koreoracle', 'quest', 'config', 'remember', 'globalmesh', 'korenation', 'docs', 'charts', 'rrr', 'saharasands'],
-            services: ['KoreOracle', 'KoreRouter', 'KoreEscrow', 'KoreLedger', 'KoreSettlement', 'KoreTreasury', 'Stripe', 'Wise', 'KoreChain', 'KoreVault', 'KoreNow', 'KoreOrchestrator']
+            dashboards: ['treasury', 'settlement', 'payments', 'ledger', 'bonds', 'vaults', 'escrow', 'stripe', 'wise', 'paylockx', 'korepayx', 'crypto', 'payblockx', 'korechain', 'security', 'keys', 'verify', 'lick', 'certification', 'orchestration', 'ops', 'monitoring', 'korehq', 'korenow', 'korerouter', 'koreoracle', 'quest', 'config', 'remember', 'globalmesh', 'korenation', 'docs', 'charts', 'rrr', 'saharasands', 'approvals', 'krpt', 'sentinel', 'benjii', 'koredex', 'koreup', 'koreexchange'],
+            services: ['KoreOracle', 'KoreRouter', 'KoreEscrow', 'KoreLedger', 'KoreSettlement', 'KoreTreasury', 'Stripe', 'Wise', 'KoreChain', 'KoreVault', 'KoreNow', 'KoreOrchestrator', 'Approvals', 'KRPT', 'Sentinel', 'Benjii', 'KoreDex', 'KoreUp', 'KoreExchange', 'Foundry']
           },
           tools: ['kore-oracle', 'kore-router', 'kore-escrow', 'kore-ledger', 'kore-settlement', 'kore-treasury', 'stripe-webhook', 'wise-webhook', 'kore-chain', 'kore-vault', 'kore-now', 'kore-orchestrator'],
           features: {
