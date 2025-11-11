@@ -21,7 +21,7 @@ export type Dashboard = {
 };
 
 export const dashboards: Dashboard[] = [
-  { id: 'treasury', label: 'Treasury', category: 'Finance', path: '/dash/treasury', url: 'https://treasury.korenet.cloud', icon: React.createElement(DollarSign, { size: 18 }) },
+  { id: 'treasury', label: 'Treasury', category: 'Finance', path: '/dash/treasury', url: 'https://treasury.korenet.cloud', icon: React.createElement(DollarSign, { size: 18 }), useHub: true, healthCheck: true, requiresAuth: true, orchestrationLinks: ['settlement', 'ledger', 'korepayx', 'korerouter', 'bonds', 'vaults', 'korevalues', 'koreexchange'] },
   { id: 'payments', label: 'Payments', category: 'Finance', path: '/dash/payments', url: 'https://payments.korenet.cloud', icon: React.createElement(CreditCard, { size: 18 }), useHub: true, healthCheck: true, requiresAuth: true, orchestrationLinks: ['treasury', 'settlement', 'ledger', 'korepayx', 'stripe', 'wise', 'korecard', 'korerouter'] },
   { id: 'settlement', label: 'Settlement', category: 'Finance', path: '/dash/settlement', url: 'https://settlement.korenet.cloud', icon: React.createElement(TrendingUp, { size: 18 }) },
   { id: 'ledger', label: 'Ledger', category: 'Finance', path: '/dash/ledger', url: 'https://ledger.korenet.cloud', icon: React.createElement(FileText, { size: 18 }) },
@@ -44,7 +44,7 @@ export const dashboards: Dashboard[] = [
   { id: 'certification', label: 'Certification', category: 'Security & Compliance', path: '/dash/certification', url: 'https://certification.korenet.cloud', icon: React.createElement(Award, { size: 18 }) },
 
   { id: 'orchestration', label: 'Orchestration', category: 'Operations', path: '/dash/orchestration', url: 'https://orchestration.korenet.cloud', icon: React.createElement(Layers, { size: 18 }) },
-  { id: 'ops', label: 'KoreOps', category: 'Operations', path: '/dash/ops', url: 'https://ops.korenet.cloud', icon: React.createElement(Settings, { size: 18 }) },
+  { id: 'ops', label: 'KoreOps', category: 'Operations', path: '/dash/ops', url: 'https://ops.korenet.cloud', icon: React.createElement(Settings, { size: 18 }), useHub: true, healthCheck: true, requiresAuth: true, orchestrationLinks: ['korehq', 'orchestration', 'korenow', 'korepulse', 'sentinel', 'benjii', 'koreup', 'onekore'] },
   { id: 'monitoring', label: 'Monitoring', category: 'Operations', path: '/dash/monitoring', url: 'https://monitoring.korenet.cloud', icon: React.createElement(Activity, { size: 18 }) },
   { id: 'korehq', label: 'KoreHQ', category: 'Operations', path: '/dash/korehq', url: 'https://korehq.korenet.cloud', icon: React.createElement(Server, { size: 18 }) },
   { id: 'korenow', label: 'KoreNow', category: 'Operations', path: '/dash/korenow', url: 'https://korenow.korenet.cloud', icon: React.createElement(Clock, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['orchestration', 'monitoring', 'korerouter', 'korepulse'] },
