@@ -1,4 +1,4 @@
-name: Configure Ingress TLS (Wildcard korenetcloud)
+name: Configure Ingress TLS (Wildcard wildcardcloudcert)
 
 on:
   workflow_dispatch:

@@ -941,7 +941,7 @@ global:
   version: "7.7.77.7.7"
   namespace: korenet
   securityLevel: COSMIC_TOP_SECRET
-  tlsSecret: korenetcloud
+  tlsSecret: wildcardcloudcert
   azureKeyVault: korenet-kv
 
 bsukiVault:

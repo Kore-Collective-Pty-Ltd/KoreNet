@@ -221,7 +221,7 @@ class CertificateAuthenticationFixer:
                     "bash",
                     script_path,
                     self.vault_name,
-                    "korenetcloud2a355947-4abf-421a-88e0-80df83a72a94",
+                    "wildcardcloudcert2a355947-4abf-421a-88e0-80df83a72a94",
                     "korenetvipe7163959-e107-4c59-a9bb-34d9ee14705c",
                     "",
                     self.namespace,

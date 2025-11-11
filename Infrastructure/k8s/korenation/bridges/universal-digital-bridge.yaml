@@ -306,7 +306,7 @@ spec:
   tls:
   - hosts:
     - digital.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: digital.korenet.cloud
     http:
@@ -333,7 +333,7 @@ spec:
   tls:
   - hosts:
     - grpc-digital.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: grpc-digital.korenet.cloud
     http:

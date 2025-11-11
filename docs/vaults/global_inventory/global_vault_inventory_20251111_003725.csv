@@ -1,0 +1,3 @@
+vaultId,vaultName,vaultType,balance,currency,ownerId,createdAt
+INFINITY_MASTER_VAULT,Infinity Master Vault - System Funding Source,institutional,100000000000.0,ZAR,korenet-system,2025-10-08 12:40:55.836989+00
+1560706447,Capitec Vault 1560706447,standard,1004997000.0,ZAR,bryan@korenet.cloud,2025-10-08 11:33:25.518959+00
