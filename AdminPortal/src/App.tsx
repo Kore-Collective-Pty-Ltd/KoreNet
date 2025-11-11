@@ -11,6 +11,8 @@ import { Navigation } from './components/Navigation';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { DashboardEmbed } from './components/DashboardEmbed';
 import { PaymentsHub } from './components/PaymentsHub';
+import { TreasuryHub } from './components/TreasuryHub';
+import { OpsHub } from './components/OpsHub';
 import { dashboards } from './dashboards';
 import './App.css';
 
@@ -176,7 +178,19 @@ const App: React.FC = () => {
                 element={
                   <ErrorBoundary>
                     {dashboard.useHub ? (
-                      <PaymentsHub user={authState.user!} />
+                      dashboard.id === 'payments' ? (
+                        <PaymentsHub user={authState.user!} />
+                      ) : dashboard.id === 'treasury' ? (
+                        <TreasuryHub user={authState.user!} />
+                      ) : dashboard.id === 'ops' ? (
+                        <OpsHub user={authState.user!} />
+                      ) : (
+                        <DashboardEmbed 
+                          url={dashboard.url} 
+                          title={`${dashboard.label} Dashboard`}
+                          dashboardId={dashboard.id}
+                        />
+                      )
                     ) : (
                       <DashboardEmbed 
                         url={dashboard.url} 
