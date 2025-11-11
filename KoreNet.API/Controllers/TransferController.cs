@@ -72,7 +72,7 @@ namespace KoreNet.API.Controllers
                     request.Amount, request.Currency, request.FromVaultId, request.ToAccountNumber);
 
                 var koreId = string.IsNullOrEmpty(request.KoreId) 
-                    ? _koreIdService.GenerateKoreId() 
+                    ? _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Transaction) 
                     : request.KoreId;
 
                 await _auditTrail.LogAsync("VaultToAccountTransferInitiated", new
@@ -92,7 +92,7 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow
                 });
 
-                var transferResult = new TransferResult
+                var transferResult = new Models.TransferResult
                 {
                     Success = true,
                     TransferId = koreId,
