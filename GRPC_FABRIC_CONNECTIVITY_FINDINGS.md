@@ -37,7 +37,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenetcloud
+    - secretName: wildcardcloudcert
       hosts:
         - fabric.data.korenet.cloud
 ```
@@ -259,7 +259,7 @@ ingress:
 - [ ] DNS A records configured for all korenet.cloud subdomains
 - [ ] Kubernetes pods running (fabric.data, korenet-api)
 - [ ] Ingress controller operational with HTTP/2 support
-- [ ] TLS certificates valid (korenetcloud secret)
+- [ ] TLS certificates valid (wildcardcloudcert secret)
 - [ ] gRPC connectivity test passes
 - [ ] Fabric.Data database connection working
 - [ ] RabbitMQ/Redis messaging operational
