@@ -75,7 +75,11 @@ class AIClient {
             'koredex',          // Decentralized exchange
             'koreup',           // KoreUp operations
             'koreexchange',     // Exchange operations
-            'foundry'           // Foundry integration
+            'foundry',          // Foundry integration
+            'koreid',           // KoreID identity management
+            'korepulse',        // KorePulse health monitoring
+            'korevalues',       // KoreValues valuation
+            'korecard'          // KoreCard operations
           ],
           features: {
             symbolic: true,           // Symbolic AI reasoning
@@ -117,7 +121,8 @@ class AIClient {
             'kore-oracle', 'kore-router', 'kore-escrow', 'kore-ledger',
             'kore-settlement', 'kore-treasury', 'stripe-webhook', 'wise-webhook',
             'kore-chain', 'kore-vault', 'kore-now', 'kore-orchestrator',
-            'approvals', 'krpt', 'sentinel', 'benjii', 'koredex', 'koreup', 'koreexchange', 'foundry'
+            'approvals', 'krpt', 'sentinel', 'benjii', 'koredex', 'koreup', 'koreexchange', 'foundry',
+            'koreid', 'korepulse', 'korevalues', 'korecard'
           ],
           features: {
             symbolic: true,
