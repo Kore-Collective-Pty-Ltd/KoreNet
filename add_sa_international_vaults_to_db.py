@@ -173,19 +173,33 @@ def insert_vault_to_db(vault: Dict[str, Any]) -> bool:
     
     sql = f"""
     INSERT INTO "Vaults" 
-    ("Id", "VaultType", "Balance", "Currency", "EncryptedOwnerId", "VaultName", "CreatedAt", "UpdatedAt")
+    ("Id", "VaultType", "Balance", "Currency", "EncryptedOwnerId", "VaultName", 
+     "WeeklyLimit", "DailyLimit", "PerTxLimit", "CreatedAt", "LastModified")
     VALUES 
-    ('{vault_id}', {vault['vault_type']}, {vault['balance']}, '{vault['currency']}', '{owner_id}', '{vault_name}', NOW(), NOW())
+    ('{vault_id}', {vault['vault_type']}, {vault['balance']}, '{vault['currency']}', '{owner_id}', '{vault_name}',
+     1000000000, 200000000, 100000000, NOW(), NOW())
     ON CONFLICT ("Id") DO NOTHING;
     """
     
     try:
+        get_password_cmd = [
+            'kubectl', 'get', 'secret', '-n', 'korenet-prod', 'postgresql-credentials',
+            '-o', 'jsonpath={.data.password}'
+        ]
+        password_result = subprocess.run(get_password_cmd, capture_output=True, text=True, timeout=10)
+        if password_result.returncode != 0:
+            print(f"❌ Failed to get PostgreSQL password: {password_result.stderr}")
+            return False
+        
+        import base64
+        password = base64.b64decode(password_result.stdout).decode('utf-8')
+        
         cmd = [
-            'kubectl', 'exec', '-n', 'korenet', 'postgresql-0', '--',
-            'bash', '-c', f'PGPASSWORD=korenet-postgres-password-2024 psql -U korenet -d lickdb -c "{sql}"'
+            'kubectl', 'exec', '-i', '-n', 'korenet-prod', 'postgres-0', '--',
+            'bash', '-c', f'PGPASSWORD={password} psql -U korenet -d korenet'
         ]
         
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+        result = subprocess.run(cmd, input=sql, capture_output=True, text=True, timeout=30)
         
         if result.returncode == 0:
             if "INSERT 0 1" in result.stdout:
