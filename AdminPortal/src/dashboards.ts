@@ -2,7 +2,8 @@ import React from 'react';
 import {
   DollarSign, CreditCard, TrendingUp, FileText, Lock, Landmark, Wallet, Package, Settings,
   Activity, Server, Layers, Target, BookOpen, BarChart3, Network, Globe,
-  Clock, Route as RouteIcon, Hexagon, Link2 as LinkIcon, Key, CheckCircle, Zap, Award
+  Clock, Route as RouteIcon, Hexagon, Link2 as LinkIcon, Key, CheckCircle, Zap, Award,
+  Shield, TrendingDown, ArrowUpDown, Coins
 } from 'lucide-react';
 
 export type Dashboard = {
@@ -12,6 +13,9 @@ export type Dashboard = {
   path: string;
   url: string;
   icon: React.ReactNode;
+  healthCheck?: boolean;
+  requiresAuth?: boolean;
+  orchestrationLinks?: string[];
 };
 
 export const dashboards: Dashboard[] = [
@@ -54,4 +58,12 @@ export const dashboards: Dashboard[] = [
   { id: 'charts', label: 'Charts', category: 'Data & Infrastructure', path: '/dash/charts', url: 'https://charts.korenet.cloud', icon: React.createElement(BarChart3, { size: 18 }) },
   { id: 'rrr', label: 'RRR', category: 'Data & Infrastructure', path: '/dash/rrr', url: 'https://rrr.korenet.cloud', icon: React.createElement(Server, { size: 18 }) },
   { id: 'saharasands', label: 'Sahara Sands', category: 'Data & Infrastructure', path: '/dash/saharasands', url: 'https://saharasands.korenet.cloud', icon: React.createElement(Server, { size: 18 }) },
+
+  { id: 'approvals', label: 'Approvals', category: 'Operations', path: '/dash/approvals', url: 'https://approvals.korenet.cloud', icon: React.createElement(CheckCircle, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['ledger', 'settlement', 'treasury'] },
+  { id: 'krpt', label: 'KRPT', category: 'Blockchain', path: '/dash/krpt', url: 'https://krpt.korenet.cloud', icon: React.createElement(Coins, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['crypto', 'korechain', 'payblockx'] },
+  { id: 'sentinel', label: 'Sentinel', category: 'Security & Compliance', path: '/dash/sentinel', url: 'https://sentinel.korenet.cloud', icon: React.createElement(Shield, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['security', 'monitoring', 'verify'] },
+  { id: 'benjii', label: 'Benjii', category: 'Operations', path: '/dash/benjii', url: 'https://benjii.korenet.cloud', icon: React.createElement(Server, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['korehq', 'orchestration', 'monitoring'] },
+  { id: 'koredex', label: 'KoreDex', category: 'Blockchain', path: '/dash/koredex', url: 'https://koredex.korenet.cloud', icon: React.createElement(ArrowUpDown, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['crypto', 'korechain', 'koreexchange'] },
+  { id: 'koreup', label: 'KoreUp', category: 'Operations', path: '/dash/koreup', url: 'https://koreup.korenet.cloud', icon: React.createElement(TrendingDown, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['monitoring', 'ops', 'korehq'] },
+  { id: 'koreexchange', label: 'KoreExchange', category: 'Finance', path: '/dash/koreexchange', url: 'https://koreexchange.korenet.cloud', icon: React.createElement(ArrowUpDown, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['crypto', 'koredex', 'treasury'] },
 ];
