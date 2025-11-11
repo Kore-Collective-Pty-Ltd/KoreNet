@@ -429,7 +429,6 @@ builder.Services.AddScoped<KoreNet.API.Services.IApprovalWorkflowService, KoreNe
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
-builder.Services.AddScoped<KoreNet.API.Services.IOvexBitcoinService, KoreNet.API.Services.OvexBitcoinService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.IOvexBitcoinService, KoreNet.API.Services.OvexBitcoinService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBitcoinWalletSyncService, KoreNet.API.Services.BitcoinWalletSyncService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBitcoinTransferReleaseService, KoreNet.API.Services.BitcoinTransferReleaseService>();
