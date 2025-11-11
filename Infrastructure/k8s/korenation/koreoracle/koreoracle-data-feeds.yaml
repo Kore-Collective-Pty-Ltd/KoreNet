@@ -226,9 +226,9 @@ spec:
         - name: RABBITMQ_ENDPOINT
           value: "rabbitmq.korenet:5672"
         - name: AZURE_KEY_VAULT_URI
-          value: "https://korenetcloud.vault.azure.net/"
+          value: "https://wildcardcloudcert.vault.azure.net/"
         - name: TLS_CERT_SECRET_NAME
-          value: "korenetcloud"
+          value: "wildcardcloudcert"
         volumeMounts:
         - name: config
           mountPath: /app/config
@@ -265,7 +265,7 @@ spec:
           name: koreoracle-config
       - name: tls-certs
         secret:
-          secretName: korenetcloud
+          secretName: wildcardcloudcert
 ---
 apiVersion: v1
 kind: Service
@@ -307,7 +307,7 @@ spec:
   tls:
   - hosts:
     - oracle.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: oracle.korenet.cloud
     http:

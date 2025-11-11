@@ -205,7 +205,7 @@ Per validator pod:
 - Storage: 42 TiB total
 
 ### Ingress Configuration
-- TLS: korenetcloud secret from Azure Key Vault
+- TLS: wildcardcloudcert secret from Azure Key Vault
 - HTTP/2 enabled
 - gRPC backend protocol support
 - SSL redirect enforced

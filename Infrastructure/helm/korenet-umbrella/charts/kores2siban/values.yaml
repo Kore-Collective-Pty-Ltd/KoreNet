@@ -36,7 +36,7 @@ ingress:
               port:
                 number: 8080
   tls:
-    - secretName: korenetcloud
+    - secretName: wildcardcloudcert
       hosts:
         - s2siban.korenet.cloud
 

@@ -15,7 +15,7 @@ grafana:
     hosts:
       - grafana.korenet.cloud
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - grafana.korenet.cloud
   datasources:
@@ -71,7 +71,7 @@ prometheus:
       hosts:
         - prometheus.korenet.cloud
       tls:
-        - secretName: korenetcloud
+        - secretName: wildcardcloudcert
           hosts:
             - prometheus.korenet.cloud
     extraScrapeConfigs: |
@@ -194,6 +194,6 @@ jaeger:
       hosts:
         - jaeger.korenet.cloud
       tls:
-        - secretName: korenetcloud
+        - secretName: wildcardcloudcert
           hosts:
             - jaeger.korenet.cloud

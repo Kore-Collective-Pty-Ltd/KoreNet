@@ -1,0 +1,149 @@
+================================================================================
+KORENET ULL BROADCAST AND LEDGER SYNC REPORT
+================================================================================
+
+Timestamp: 2025-11-11T01:59:55.305574
+
+SUMMARY
+--------------------------------------------------------------------------------
+Total Vaults: 20
+Completed: 0
+Broadcast Sent: 0
+Errors: 0
+
+TARGET SYSTEMS
+--------------------------------------------------------------------------------
+  - ULL-GLOBAL-NETWORK
+  - VALIDATOR-NETWORK
+  - COMPLIANCE-MONITORING
+  - REGULATORY-AUTHORITIES
+  - BANKING-PARTNERS
+  - CBDC-INTEGRATIONS
+  - KoreNetwork
+  - KorePulse
+  - KoreGuard
+  - KoreRouter
+  - KoreSettlement
+
+BROADCAST DETAILS
+--------------------------------------------------------------------------------
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status
+
+Vault ID: 
+Type: unknown
+Status: broadcast_failed
+Errors:
+  - Failed to broadcast compliance status

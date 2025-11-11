@@ -217,7 +217,7 @@ spec:
   tls:
   - hosts:
     - bsc-supersonic.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: bsc-supersonic.korenet.cloud
     http:

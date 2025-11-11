@@ -100,12 +100,12 @@ az aks update --resource-group korenetprod --name akskoreneet --disable-local-ac
 
 **Issue:** 12 ingresses lacked TLS encryption, exposing traffic to man-in-the-middle attacks.
 
-**Fix Applied:** Added TLS configuration with `korenetcloud` wildcard certificate to 4 production ingresses:
+**Fix Applied:** Added TLS configuration with `wildcardcloudcert` wildcard certificate to 4 production ingresses:
 
 1. **default/sentinel-web** (sentinel-web-v7.korenet.cloud)
    ```bash
    kubectl patch ingress sentinel-web -n default --type='json' \
-     -p='[{"op": "add", "path": "/spec/tls", "value": [{"hosts": ["sentinel-web-v7.korenet.cloud"], "secretName": "korenetcloud"}]}]'
+     -p='[{"op": "add", "path": "/spec/tls", "value": [{"hosts": ["sentinel-web-v7.korenet.cloud"], "secretName": "wildcardcloudcert"}]}]'
    kubectl annotate ingress sentinel-web -n default \
      nginx.ingress.kubernetes.io/enable-http2="true" \
      nginx.ingress.kubernetes.io/ssl-redirect="true" --overwrite
@@ -114,7 +114,7 @@ az aks update --resource-group korenetprod --name akskoreneet --disable-local-ac
 2. **korenet-prod/forumpay** (forumpay.korenet.cloud)
    ```bash
    kubectl patch ingress forumpay -n korenet-prod --type='json' \
-     -p='[{"op": "add", "path": "/spec/tls", "value": [{"hosts": ["forumpay.korenet.cloud"], "secretName": "korenetcloud"}]}]'
+     -p='[{"op": "add", "path": "/spec/tls", "value": [{"hosts": ["forumpay.korenet.cloud"], "secretName": "wildcardcloudcert"}]}]'
    kubectl annotate ingress forumpay -n korenet-prod \
      nginx.ingress.kubernetes.io/enable-http2="true" \
      nginx.ingress.kubernetes.io/ssl-redirect="true" --overwrite
@@ -123,7 +123,7 @@ az aks update --resource-group korenetprod --name akskoreneet --disable-local-ac
 3. **korenet-prod/stripe** (stripe.korenet.cloud)
    ```bash
    kubectl patch ingress stripe -n korenet-prod --type='json' \
-     -p='[{"op": "add", "path": "/spec/tls", "value": [{"hosts": ["stripe.korenet.cloud"], "secretName": "korenetcloud"}]}]'
+     -p='[{"op": "add", "path": "/spec/tls", "value": [{"hosts": ["stripe.korenet.cloud"], "secretName": "wildcardcloudcert"}]}]'
    kubectl annotate ingress stripe -n korenet-prod \
      nginx.ingress.kubernetes.io/enable-http2="true" \
      nginx.ingress.kubernetes.io/ssl-redirect="true" --overwrite
@@ -132,7 +132,7 @@ az aks update --resource-group korenetprod --name akskoreneet --disable-local-ac
 4. **korenet-prod/wise** (wise.korenet.cloud)
    ```bash
    kubectl patch ingress wise -n korenet-prod --type='json' \
-     -p='[{"op": "add", "path": "/spec/tls", "value": [{"hosts": ["wise.korenet.cloud"], "secretName": "korenetcloud"}]}]'
+     -p='[{"op": "add", "path": "/spec/tls", "value": [{"hosts": ["wise.korenet.cloud"], "secretName": "wildcardcloudcert"}]}]'
    kubectl annotate ingress wise -n korenet-prod \
      nginx.ingress.kubernetes.io/enable-http2="true" \
      nginx.ingress.kubernetes.io/ssl-redirect="true" --overwrite
@@ -141,7 +141,7 @@ az aks update --resource-group korenetprod --name akskoreneet --disable-local-ac
 **Additional Enhancements:**
 - Enabled HTTP/2 support on all 4 ingresses
 - Enabled SSL redirect (force HTTPS)
-- Used Azure Key Vault wildcard certificate (`korenetcloud` from `korenet-kv`)
+- Used Azure Key Vault wildcard certificate (`wildcardcloudcert` from `korenet-kv`)
 
 **Note:** 8 remaining ingresses without TLS are temporary ACME HTTP-01 challenge solvers (cert-manager), which are expected to be without TLS.
 
