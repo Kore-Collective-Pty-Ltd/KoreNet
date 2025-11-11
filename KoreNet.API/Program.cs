@@ -400,6 +400,10 @@ builder.Services.AddScoped<INotificationOrchestrationService, NotificationOrches
 builder.Services.AddScoped<ICrossModuleValidationService, CrossModuleValidationService>();
 builder.Services.AddScoped<IMonitoringIntegrationService, MonitoringIntegrationService>();
 
+builder.Services.AddScoped<KoreCardGateway.Module.Services.ICardNetworkService, KoreCardGateway.Module.Services.Production.VisaDirectService>();
+builder.Services.AddScoped<KoreRouter.Module.Services.IKoreRouterService, KoreRouter.Module.Services.KoreRouterService>();
+builder.Services.AddScoped<KoreLedger.Module.Services.IKoreLedgerService, KoreLedger.Module.Services.KoreLedgerService>();
+
 builder.Services.AddScoped<IAITransactionIntelligenceService, AITransactionIntelligenceService>();
 builder.Services.AddScoped<ISystemHealthMonitoringService, SystemHealthMonitoringService>();
 builder.Services.AddScoped<IWebSocketIntegrationService, WebSocketIntegrationService>();
