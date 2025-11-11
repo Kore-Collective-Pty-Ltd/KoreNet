@@ -86,7 +86,7 @@ spec:
           name: rate-limit-config
       - name: tls-certs
         secret:
-          secretName: korenetcloud
+          secretName: wildcardcloudcert
 ---
 apiVersion: v1
 kind: Service
@@ -318,7 +318,7 @@ spec:
   tls:
   - hosts:
     - gateway.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: gateway.korenet.cloud
     http:
