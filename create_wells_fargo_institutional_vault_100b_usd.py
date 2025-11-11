@@ -236,7 +236,7 @@ class WellsFargoVaultOrchestrator:
             for attempt in range(3):
                     try:
                         url = f"{API_BASE_URL}{endpoint}"
-                        print(f"🔄 Attempt {attempt + 1}/3 ({encoding}): {method} {url}")
+                        print(f"🔄 Attempt {attempt + 1}/3 : {method} {url}")
                         print(f"   Route: {route_path}, Timestamp: {timestamp}")
                         
                         if method == "POST":
@@ -249,11 +249,11 @@ class WellsFargoVaultOrchestrator:
                         print(f"📊 Response Status: {response.status_code}")
                         
                         if response.status_code in [200, 201]:
-                            print(f"✅ SUCCESS with {encoding} encoding!")
+                            print(f"✅ SUCCESS!")
                             return response.json()
                         elif response.status_code in [401, 403]:
-                            print(f"❌ Authentication failed with {encoding}: {response.text[:200]}")
-                            break  # Try next encoding
+                            print(f"❌ Authentication failed {response.text[:200]}")
+                            return None
                         else:
                             print(f"⚠️  Request failed: {response.text[:200]}")
                             
