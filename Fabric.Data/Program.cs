@@ -62,7 +62,7 @@ else
     {
         options.ConfigureEndpointDefaults(listenOptions =>
         {
-            listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+            listenOptions.Protocols = HttpProtocols.Http2;
         });
         
         options.Limits.MinRequestBodyDataRate = null;
