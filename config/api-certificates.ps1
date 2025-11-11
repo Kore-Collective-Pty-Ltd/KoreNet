@@ -7,7 +7,7 @@ param(
 )
 
 # Certificate Names from Key Vault
-$PrimaryCert = "korenetcloud2a355947-4abf-421a-88e0-80df83a72a94"
+$PrimaryCert = "wildcardcloudcert2a355947-4abf-421a-88e0-80df83a72a94"
 $VIPCert = "korenetvipe7163959-e107-4c59-a9bb-34d9ee14705c"
 
 Write-Host "KoreNet Production API Certificate Configuration" -ForegroundColor Green

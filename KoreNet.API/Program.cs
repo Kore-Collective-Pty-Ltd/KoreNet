@@ -400,6 +400,10 @@ builder.Services.AddScoped<INotificationOrchestrationService, NotificationOrches
 builder.Services.AddScoped<ICrossModuleValidationService, CrossModuleValidationService>();
 builder.Services.AddScoped<IMonitoringIntegrationService, MonitoringIntegrationService>();
 
+builder.Services.AddScoped<KoreCardGateway.Module.Services.ICardNetworkService, KoreCardGateway.Module.Services.Production.VisaDirectService>();
+builder.Services.AddScoped<KoreRouter.Module.Services.IKoreRouterService, KoreRouter.Module.Services.KoreRouterService>();
+builder.Services.AddScoped<KoreLedger.Module.Services.IKoreLedgerService, KoreLedger.Module.Services.KoreLedgerService>();
+
 builder.Services.AddScoped<IAITransactionIntelligenceService, AITransactionIntelligenceService>();
 builder.Services.AddScoped<ISystemHealthMonitoringService, SystemHealthMonitoringService>();
 builder.Services.AddScoped<IWebSocketIntegrationService, WebSocketIntegrationService>();
@@ -429,7 +433,12 @@ builder.Services.AddScoped<KoreNet.API.Services.IApprovalWorkflowService, KoreNe
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.IOvexBitcoinService, KoreNet.API.Services.OvexBitcoinService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.IOvexBitcoinService, KoreNet.API.Services.OvexBitcoinService>(client =>
+{
+    var ovexApiUrl = builder.Configuration["OVEX_API_URL"] ?? "https://www.ovex.io/api/v2";
+    client.BaseAddress = new Uri(ovexApiUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
 builder.Services.AddScoped<KoreNet.API.Services.IBitcoinWalletSyncService, KoreNet.API.Services.BitcoinWalletSyncService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBitcoinTransferReleaseService, KoreNet.API.Services.BitcoinTransferReleaseService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BitcoinTransferReleaseService>();

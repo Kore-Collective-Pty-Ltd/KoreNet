@@ -8,7 +8,7 @@ Prereqs
 - Namespace: default
 - Helm release: korenet
 - ACR: korenetsacr.azurecr.io with images tagged 7.7.7
-- TLS secrets: korenetcloud (*.korenet.cloud), korenetvip (*.korenet.vip)
+- TLS secrets: wildcardcloudcert (*.korenet.cloud), korenetvip (*.korenet.vip)
 
 Values override
 - config/values.production.yaml pins image tag 7.7.7:
@@ -24,7 +24,7 @@ Deploy
    export AKS_RG=korenetprod
    export AKS_CLUSTER=akskoreneet
    export KUBE_CONTEXT=akskoreneet
-   export TLS_SECRET_CLOUD=korenetcloud
+   export TLS_SECRET_CLOUD=wildcardcloudcert
    export TLS_SECRET_VIP=korenetvip
 
 2) Run deployment script
@@ -32,7 +32,7 @@ Deploy
 
 Verification checklist
 - kubectl get pods -n default -> all Ready
-- kubectl get ing -n default -> ingresses created; TLS secrets bound (korenetcloud/korenetvip)
+- kubectl get ing -n default -> ingresses created; TLS secrets bound (wildcardcloudcert/korenetvip)
 - kubectl get deployments --all-namespaces -> counts across ALL namespaces
 - No ImagePullBackOff; if seen, ensure images exist at 7.7.7 in korenetsacr
 

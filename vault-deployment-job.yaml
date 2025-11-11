@@ -88,7 +88,7 @@ spec:
           name: vault-deployment-config
       - name: tls-certs
         secret:
-          secretName: korenetcloud
+          secretName: wildcardcloudcert
 ---
 apiVersion: v1
 kind: ConfigMap

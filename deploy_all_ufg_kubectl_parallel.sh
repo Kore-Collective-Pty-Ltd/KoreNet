@@ -53,7 +53,7 @@ for module in "${MODULES[@]}"; do
       --namespace ${NAMESPACE} \
       --set image.repository=${REGISTRY}/${module} \
       --set image.tag=${VERSION} \
-      --set ingress.tls[0].secretName=korenetcloud \
+      --set ingress.tls[0].secretName=wildcardcloudcert \
       --set serviceAccount.create=false \
       --set serviceAccount.name=Korenet-deploy > /tmp/${module}_manifest.yaml 2>/dev/null
     
