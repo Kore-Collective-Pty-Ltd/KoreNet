@@ -296,6 +296,7 @@ BOND ID: {bond_id}
             ('RIGHTPADDING', (0, 0), (-1, -1), 8),
             ('TOPPADDING', (0, 0), (-1, -1), 6),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+            ('WORDWRAP', (0, 0), (-1, -1), True),
         ]))
         story.append(summary_table)
         story.append(PageBreak())
@@ -360,6 +361,7 @@ BOND ID: {bond_id}
             ('FONTSIZE', (0, 0), (-1, -1), 9),
             ('LEFTPADDING', (0, 0), (-1, -1), 6),
             ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+            ('WORDWRAP', (0, 0), (-1, -1), True),
         ]))
         story.append(vault_table)
         story.append(PageBreak())
@@ -406,6 +408,7 @@ BOND ID: {bond_id}
             ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
             ('FONTSIZE', (0, 1), (-1, -1), 9),
+            ('WORDWRAP', (0, 0), (-1, -1), True),
         ]))
         story.append(auth_table)
         story.append(PageBreak())
@@ -434,6 +437,7 @@ BOND ID: {bond_id}
             ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, -1), 9),
             ('LEFTPADDING', (0, 0), (-1, -1), 6),
+            ('WORDWRAP', (0, 0), (-1, -1), True),
         ]))
         story.append(lloyd_table)
         story.append(PageBreak())
@@ -460,6 +464,7 @@ BOND ID: {bond_id}
             ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, -1), 9),
             ('LEFTPADDING', (0, 0), (-1, -1), 6),
+            ('WORDWRAP', (0, 0), (-1, -1), True),
         ]))
         story.append(bsc_table)
         story.append(PageBreak())
@@ -484,6 +489,7 @@ BOND ID: {bond_id}
             ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, -1), 9),
             ('LEFTPADDING', (0, 0), (-1, -1), 6),
+            ('WORDWRAP', (0, 0), (-1, -1), True),
         ]))
         story.append(escrow_table)
         story.append(Spacer(1, 0.2*inch))
@@ -519,6 +525,7 @@ BOND ID: {bond_id}
             ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, -1), 8),
             ('LEFTPADDING', (0, 0), (-1, -1), 6),
+            ('WORDWRAP', (0, 0), (-1, -1), True),
         ]))
         story.append(release_table)
         story.append(PageBreak())
@@ -587,6 +594,7 @@ KoreNet Sovereign Treasury protocols and South African Reserve Bank (SARB) regul
             ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#E6F2FF')),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
             ('FONTSIZE', (0, 1), (-1, -1), 8),
+            ('WORDWRAP', (0, 0), (-1, -1), True),
         ]))
         story.append(sig_table)
         story.append(Spacer(1, 0.3*inch))
