@@ -99,3 +99,4 @@ sdist/
 secrets/
 var/
 wheels/
+*.tgz
