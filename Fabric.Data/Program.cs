@@ -36,41 +36,25 @@ builder.Services.AddCommonFabric(builder.Configuration);
 
 builder.Services.AddKoreCardGateway(builder.Configuration);
 
-if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
+builder.WebHost.UseUrls("http://+:8080", "http://+:50051");
+
+builder.Services.Configure<KestrelServerOptions>(options =>
 {
-    builder.Services.Configure<KestrelServerOptions>(options =>
+    options.ListenAnyIP(8080, listenOptions =>
     {
-        options.ListenAnyIP(50051, listenOptions =>
-        {
-            listenOptions.Protocols = HttpProtocols.Http2;
-        });
-        
-        options.ListenAnyIP(8080, listenOptions =>
-        {
-            listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
-        });
-        
-        options.Limits.MinRequestBodyDataRate = null;
-        options.Limits.MinResponseDataRate = null;
-        options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(2);
-        options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+        listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
     });
-}
-else
-{
-    builder.Services.Configure<KestrelServerOptions>(options =>
+    
+    options.ListenAnyIP(50051, listenOptions =>
     {
-        options.ConfigureEndpointDefaults(listenOptions =>
-        {
-            listenOptions.Protocols = HttpProtocols.Http2;
-        });
-        
-        options.Limits.MinRequestBodyDataRate = null;
-        options.Limits.MinResponseDataRate = null;
-        options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(2);
-        options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+        listenOptions.Protocols = HttpProtocols.Http2;
     });
-}
+    
+    options.Limits.MinRequestBodyDataRate = null;
+    options.Limits.MinResponseDataRate = null;
+    options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(2);
+    options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+})
 
 var app = builder.Build();
 
