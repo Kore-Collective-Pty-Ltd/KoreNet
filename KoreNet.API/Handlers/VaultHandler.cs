@@ -2213,7 +2213,7 @@ namespace KoreNet.API.Handlers
                     SARBCompliant = true
                 };
 
-                var createRequest = new CreateInstitutionalVaultRequest
+                var createRequest = new Fabric.Data.Protos.CreateInstitutionalVaultRequest
                 {
                     OwnerId = vaultConfig.CustodianId,
                     InitialBalance = vaultConfig.VaultAmount,
