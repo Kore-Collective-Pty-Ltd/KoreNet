@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1", tags=["Transactions"])
 
+execution_intents_db = {}
 transactions_db = {}
 orchestrations_db = {}
 ull_broadcasts_db = {}
@@ -53,6 +54,49 @@ class ULLBroadcast(BaseModel):
     failedTargets: List[str]
     anchorHash: Optional[str] = None
     createdAt: datetime
+
+
+class ExecutionIntentRequest(BaseModel):
+    mode: str
+    operation_type: str
+    amount: Optional[float] = None
+    currency: Optional[str] = None
+    timestamp: str
+    client: str
+
+
+@router.post("/exec-intents")
+async def create_execution_intent(request: ExecutionIntentRequest):
+    """
+    Create execution intent for simulation gating.
+    Validates execution mode and returns intent_id for tracking.
+    """
+    if request.mode not in ["simulate", "execute"]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid execution mode: {request.mode}. Must be 'simulate' or 'execute'"
+        )
+    
+    intent_id = f"INTENT-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"
+    
+    intent_record = {
+        "intent_id": intent_id,
+        "mode": request.mode,
+        "operation_type": request.operation_type,
+        "amount": request.amount,
+        "currency": request.currency,
+        "client": request.client,
+        "timestamp": request.timestamp,
+        "created_at": datetime.utcnow().isoformat(),
+        "status": "ACTIVE",
+        "allowed_actions": ["create_transaction", "execute_payment"] if request.mode == "execute" else ["simulate_transaction"]
+    }
+    
+    execution_intents_db[intent_id] = intent_record
+    
+    logger.info(f"Created execution intent {intent_id} with mode {request.mode}")
+    
+    return intent_record
 
 
 @router.get("/transactions/{kore_id}")
