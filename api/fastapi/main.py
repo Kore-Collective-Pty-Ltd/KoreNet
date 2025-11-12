@@ -23,11 +23,18 @@ logger = logging.getLogger(__name__)
 app = FastAPI(
     title="KoreNet API Gateway",
     description="KoreNet PASSPORT Financial Settlement System - Main API Gateway",
-    version="2024.1",
+    version="7.7.7",
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url="/openapi.json",
 )
+
+try:
+    from escrow_endpoints import router as escrow_router
+    app.include_router(escrow_router)
+    logger.info("✅ Escrow settlement endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load escrow endpoints: {e}")
 
 # Security
 security = HTTPBearer()
