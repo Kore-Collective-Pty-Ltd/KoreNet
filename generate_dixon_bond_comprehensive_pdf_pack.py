@@ -60,6 +60,20 @@ class DixonBondComprehensivePDFGenerator:
                                width=page_width, height=page_height,
                                preserveAspectRatio=True, mask='auto')
         
+        page_width, page_height = doc.pagesize
+        x_left = doc.leftMargin
+        x_right = page_width - doc.rightMargin
+        y_header = page_height - doc.topMargin
+        
+        canvas_obj.setStrokeColor(colors.HexColor('#003366'))
+        canvas_obj.setLineWidth(1.2)
+        y1 = y_header + 0.10*inch
+        canvas_obj.line(x_left, y1, x_right, y1)
+        
+        canvas_obj.setLineWidth(0.6)
+        y2 = y_header + 0.16*inch
+        canvas_obj.line(x_left, y2, x_right, y2)
+        
         page_num = canvas_obj.getPageNumber()
         canvas_obj.setFont('Helvetica', 8)
         canvas_obj.setFillColor(colors.white)
