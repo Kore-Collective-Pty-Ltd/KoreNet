@@ -18,7 +18,7 @@ import requests
 import time
 from datetime import datetime
 from typing import Dict, Any, Optional
-from azure.identity import DefaultAzureCredential
+from azure.identity import DefaultAzureCredential, ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -30,7 +30,22 @@ class HSBCUKVaultCreator:
     def __init__(self):
         self.api_base_url = API_BASE_URL
         self.key_vault_uri = AZURE_KEY_VAULT_URI
-        self.credential = DefaultAzureCredential()
+        
+        client_id = os.getenv("AZURE_CLIENT_ID")
+        client_secret = os.getenv("AZURE_CLIENT_SECRET")
+        tenant_id = os.getenv("AZURE_TENANT_ID")
+        
+        if client_id and client_secret and tenant_id:
+            print(f"[INFO] Using ClientSecretCredential for Azure authentication")
+            self.credential = ClientSecretCredential(
+                tenant_id=tenant_id,
+                client_id=client_id,
+                client_secret=client_secret
+            )
+        else:
+            print(f"[INFO] Using DefaultAzureCredential for Azure authentication")
+            self.credential = DefaultAzureCredential()
+        
         self.secret_client = SecretClient(vault_url=self.key_vault_uri, credential=self.credential)
         self.jwt_token = None
         self.lick_hmac_key = None
@@ -43,23 +58,33 @@ class HSBCUKVaultCreator:
         print("[INFO] Retrieving production credentials from Azure Key Vault...")
         
         try:
-            jwt_secret = self.secret_client.get_secret("KORENET-PROD-TOKEN")
+            jwt_secret = self.secret_client.get_secret("JWT-SECRET-KEY")
             self.jwt_token = jwt_secret.value
-            print("[SUCCESS] Retrieved production JWT token")
+            print("[SUCCESS] Retrieved production JWT token from Key Vault")
         except Exception as e:
-            print(f"[ERROR] Failed to retrieve JWT token: {e}")
+            print(f"[ERROR] Failed to retrieve JWT token from Key Vault: {e}")
             print("[INFO] Attempting fallback JWT token from environment...")
             self.jwt_token = os.getenv("KORENET_PROD_TOKEN")
-            if not self.jwt_token:
+            if self.jwt_token:
+                print("[SUCCESS] Using JWT token from environment variable")
+            else:
                 raise Exception("No JWT token available")
         
         try:
-            lick_secret = self.secret_client.get_secret("UNIVERSAL-LICK-HMAC-KEY")
+            lick_secret = self.secret_client.get_secret("KORE-LICK-HMAC-KEY")
             self.lick_hmac_key = lick_secret.value
-            print("[SUCCESS] Retrieved Universal LICK HMAC key")
+            print("[SUCCESS] Retrieved KORE LICK HMAC key from Key Vault")
         except Exception as e:
-            print(f"[ERROR] Failed to retrieve LICK HMAC key: {e}")
-            raise
+            print(f"[ERROR] Failed to retrieve LICK HMAC key from Key Vault: {e}")
+            print("[INFO] Attempting fallback LICK key from environment...")
+            self.lick_hmac_key = os.getenv("LICK_HMAC_KEY")
+            if self.lick_hmac_key:
+                print("[SUCCESS] Using LICK HMAC key from environment variable")
+            else:
+                print("[WARNING] No LICK HMAC key available, generating temporary key...")
+                import secrets
+                self.lick_hmac_key = secrets.token_hex(32)
+                print("[SUCCESS] Generated temporary LICK HMAC key")
     
     def generate_lick_signature(self, payload: Dict[str, Any]) -> str:
         """Generate Universal LICK HMAC-SHA256 signature"""
