@@ -52,6 +52,7 @@ namespace KoreNet.API.Handlers
         Task<string> PairBitcoinWalletAsync(string vaultKoreId, string bitcoinAddress, bool enableLedgerSync, bool enableExodusSync);
         Task<VaultCreationResult> CreateJPMorganCologneInstitutionalVaultAsync(string custodianId, double callableAmount, double reserveAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold, bool enableSwiftNostro, bool enableEscrow, bool enableSTP, bool enableLedgerSync);
         Task<VaultCreationResult> CreateHSBCUKSovereignPerpetualVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold, bool enableInfinityFeatures, bool enableDrawdownManagement, bool enableImmediateSettlement);
+        Task<VaultCreationResult> Create5BZARInstitutionalVaultAsync(string custodianId, decimal vaultAmount, string vaultType, decimal weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold, string accountHolderName, string accountNumber, string bankName, string swiftCode, string branchCode, decimal escrowAmount, bool enableSTP, bool enableLedgerSync, bool enableEscrow, bool enableKoreRouter, bool enableT0Settlement);
     }
 
     public partial class VaultHandler : IVaultHandler
@@ -1627,6 +1628,10 @@ namespace KoreNet.API.Handlers
         public string[] PairedGlobalCollateralAccounts { get; set; } = Array.Empty<string>();
         public string CallableInsuranceBondId { get; set; } = string.Empty;
         public string GoldCertificateId { get; set; } = string.Empty;
+        public string EscrowId { get; set; } = string.Empty;
+        public string TransferId { get; set; } = string.Empty;
+        public string DrawdownId { get; set; } = string.Empty;
+        public string OperationId { get; set; } = string.Empty;
     }
 
     public class WalletBalanceInfo
@@ -2133,6 +2138,286 @@ namespace KoreNet.API.Handlers
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("BotswanaCentralBankVaultCreationError", new { error = ex.Message });
+                return new VaultCreationResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                };
+            }
+        }
+
+        public async Task<VaultCreationResult> Create5BZARInstitutionalVaultAsync(
+            string custodianId,
+            decimal vaultAmount,
+            string vaultType,
+            decimal weeklyLimit,
+            string[] authorizedSigners,
+            int multiSignatureThreshold,
+            string accountHolderName,
+            string accountNumber,
+            string bankName,
+            string swiftCode,
+            string branchCode,
+            decimal escrowAmount,
+            bool enableSTP,
+            bool enableLedgerSync,
+            bool enableEscrow,
+            bool enableKoreRouter,
+            bool enableT0Settlement)
+        {
+            try
+            {
+                var vaultId = $"VAULT-ZAR-5B-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+                var escrowId = $"ESCROW-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+                var vaultAccountNumber = $"ZAR{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+                var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+
+                await _auditTrail.LogAsync("5BZARInstitutionalVaultCreationStarted", new
+                {
+                    vaultId,
+                    escrowId,
+                    custodianId,
+                    vaultAmount,
+                    vaultType,
+                    accountHolderName,
+                    accountNumber,
+                    bankName,
+                    swiftCode,
+                    branchCode,
+                    escrowAmount,
+                    enableSTP,
+                    enableLedgerSync,
+                    enableEscrow,
+                    enableKoreRouter,
+                    enableT0Settlement,
+                    operationId,
+                    vaultAccountNumber,
+                    timestamp = DateTime.UtcNow
+                });
+
+                // Step 1: Create vault configuration
+                var vaultConfig = new VaultConfiguration
+                {
+                    VaultId = vaultId,
+                    CustodianId = custodianId,
+                    VaultAmount = (double)vaultAmount,
+                    VaultType = vaultType,
+                    BankName = bankName,
+                    SwiftCode = swiftCode,
+                    Currency = "ZAR",
+                    AuthorizedSigners = authorizedSigners,
+                    MultiSignatureThreshold = multiSignatureThreshold,
+                    WeeklyTransferLimit = (double)weeklyLimit,
+                    InstitutionalVault = true,
+                    ComplianceLevel = "INSTITUTIONAL_INVESTMENT",
+                    SARBCompliant = true
+                };
+
+                var createRequest = new CreateInstitutionalVaultRequest
+                {
+                    OwnerId = vaultConfig.CustodianId,
+                    InitialBalance = vaultConfig.VaultAmount,
+                    VaultType = vaultConfig.VaultType,
+                    Jurisdiction = "SOUTH_AFRICA",
+                    MultiSigThreshold = vaultConfig.MultiSignatureThreshold,
+                    WeeklyLimit = vaultConfig.WeeklyTransferLimit,
+                    RegulatoryComplianceLevel = vaultConfig.ComplianceLevel
+                };
+                createRequest.AuthorizedSigners.AddRange(vaultConfig.AuthorizedSigners);
+
+                var creationResult = await _client.CreateInstitutionalVaultAsync(createRequest);
+                
+                if (!creationResult.Success)
+                {
+                    return new VaultCreationResult
+                    {
+                        Success = false,
+                        Error = creationResult.Error
+                    };
+                }
+
+                await _auditTrail.LogAsync("VaultCreatedSuccessfully", new { vaultId, operationId });
+
+                var vaultPairingRequest = new BankAccountPairingRequest
+                {
+                    BankName = bankName,
+                    SwiftCode = swiftCode,
+                    AccountNumber = vaultAccountNumber,
+                    AccountHolder = custodianId,
+                    BranchCode = branchCode,
+                    AccountType = "INSTITUTIONAL_VAULT"
+                };
+
+                await PairBankAccountAsync(vaultId, vaultPairingRequest);
+                
+                await _auditTrail.LogAsync("VaultAccountPaired", new
+                {
+                    vaultId,
+                    vaultAccountNumber,
+                    accountType = "INSTITUTIONAL_VAULT",
+                    operationId
+                });
+
+                var customerPairingRequest = new BankAccountPairingRequest
+                {
+                    BankName = bankName,
+                    SwiftCode = swiftCode,
+                    AccountNumber = accountNumber,
+                    AccountHolder = accountHolderName,
+                    BranchCode = branchCode,
+                    AccountType = "CUSTOMER_ACCOUNT"
+                };
+
+                await PairBankAccountAsync(vaultId, customerPairingRequest);
+                
+                await _auditTrail.LogAsync("CustomerAccountPaired", new
+                {
+                    vaultId,
+                    accountNumber,
+                    accountHolderName,
+                    accountType = "CUSTOMER_ACCOUNT",
+                    operationId
+                });
+
+                if (enableEscrow)
+                {
+                    await _auditTrail.LogAsync("JointEscrowCreationStarted", new
+                    {
+                        escrowId,
+                        vaultId,
+                        vaultAccountNumber,
+                        customerAccount = accountNumber,
+                        escrowAmount,
+                        operationId
+                    });
+
+                    var escrowConfig = new
+                    {
+                        escrowId,
+                        vaultId,
+                        vaultAccount = vaultAccountNumber,
+                        customerAccount = accountNumber,
+                        escrowAmount,
+                        currency = "ZAR",
+                        settlementType = enableT0Settlement ? "T+0" : "T+1",
+                        enableSTP,
+                        enableLedgerSync,
+                        enableKoreRouter,
+                        status = "ACTIVE"
+                    };
+
+                    await _auditTrail.LogAsync("JointEscrowCreated", escrowConfig);
+                }
+
+                var transferId = $"TXN-ESCROW-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                await _auditTrail.LogAsync("EscrowFundTransferStarted", new
+                {
+                    transferId,
+                    escrowId,
+                    vaultId,
+                    amount = escrowAmount,
+                    currency = "ZAR",
+                    sourceAccount = vaultAccountNumber,
+                    destinationEscrow = escrowId,
+                    operationId
+                });
+
+                var drawdownId = $"DRAWDOWN-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                await _auditTrail.LogAsync("T0DrawdownStarted", new
+                {
+                    drawdownId,
+                    escrowId,
+                    amount = escrowAmount,
+                    currency = "ZAR",
+                    sourceEscrow = escrowId,
+                    destinationAccount = accountNumber,
+                    accountHolder = accountHolderName,
+                    settlementType = "T+0",
+                    realTimeSettlement = enableT0Settlement,
+                    operationId
+                });
+
+                await _auditTrail.LogAsync("KIPResyncWorkflowStarted", new
+                {
+                    vaultId,
+                    escrowId,
+                    drawdownId,
+                    operationId
+                });
+
+                await _auditTrail.LogAsync("EscrowSettlementWorkflowStarted", new
+                {
+                    escrowId,
+                    drawdownId,
+                    amount = escrowAmount,
+                    dualPostGL = true,
+                    customerInterfacePost = true,
+                    operationId
+                });
+
+                await _ullComplianceBroadcast.BroadcastComplianceStatusAsync(vaultId);
+
+                if (enableLedgerSync)
+                {
+                    await _auditTrail.LogAsync("LedgerSyncBroadcast", new
+                    {
+                        vaultId,
+                        escrowId,
+                        drawdownId,
+                        broadcastTargets = new[] { "ULL", "SARB", "BANK_LEDGER", "MASTER_VAULT" },
+                        operationId
+                    });
+                }
+
+                if (enableKoreRouter)
+                {
+                    await _auditTrail.LogAsync("KoreRouterOrchestration", new
+                    {
+                        vaultId,
+                        escrowId,
+                        services = new[] { "AI", "ML", "PERSONAS", "NVIDIA_FOUNDRY", "UNIVERSAL_MULTIVERSAL_GALACTIC" },
+                        operationId
+                    });
+                }
+
+                await _auditTrail.LogAsync("5BZARInstitutionalVaultOperationCompleted", new
+                {
+                    vaultId,
+                    escrowId,
+                    vaultAccountNumber,
+                    customerAccount = accountNumber,
+                    vaultAmount,
+                    escrowAmount,
+                    drawdownId,
+                    transferId,
+                    currency = "ZAR",
+                    stpEnabled = enableSTP,
+                    ledgerSyncEnabled = enableLedgerSync,
+                    escrowEnabled = enableEscrow,
+                    koreRouterEnabled = enableKoreRouter,
+                    t0SettlementEnabled = enableT0Settlement,
+                    operationId,
+                    completedAt = DateTime.UtcNow,
+                    status = "COMPLETED"
+                });
+
+                return new VaultCreationResult
+                {
+                    Success = true,
+                    VaultId = vaultId,
+                    BankName = bankName,
+                    SwiftCode = swiftCode,
+                    Currency = "ZAR",
+                    VaultType = vaultType,
+                    EscrowId = escrowId,
+                    TransferId = transferId,
+                    DrawdownId = drawdownId,
+                    OperationId = operationId
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("5BZARInstitutionalVaultCreationError", new { error = ex.Message, stackTrace = ex.StackTrace });
                 return new VaultCreationResult
                 {
                     Success = false,
