@@ -60,15 +60,21 @@ namespace Fabric.Data.Data
 
             model.Entity<VaultRecord>()
                 .Property(e => e.AuthorizedSigners)
-                .HasColumnType("text[]");
+                .HasConversion(
+                    v => string.Join(",", v),
+                    v => string.IsNullOrEmpty(v) ? Array.Empty<string>() : v.Split(',', StringSplitOptions.RemoveEmptyEntries));
 
             model.Entity<VaultRecord>()
                 .Property(e => e.PairedWallets)
-                .HasColumnType("text[]");
+                .HasConversion(
+                    v => string.Join(",", v),
+                    v => string.IsNullOrEmpty(v) ? Array.Empty<string>() : v.Split(',', StringSplitOptions.RemoveEmptyEntries));
 
             model.Entity<VaultRecord>()
                 .Property(e => e.IssuedCards)
-                .HasColumnType("text[]");
+                .HasConversion(
+                    v => string.Join(",", v),
+                    v => string.IsNullOrEmpty(v) ? Array.Empty<string>() : v.Split(',', StringSplitOptions.RemoveEmptyEntries));
 
             model.Entity<VaultRecord>()
                 .Property(e => e.Jurisdiction)
@@ -91,7 +97,9 @@ namespace Fabric.Data.Data
 
             model.Entity<BankAccountPairing>()
                 .Property(e => e.AuthorizedSigners)
-                .HasColumnType("text[]");
+                .HasConversion(
+                    v => string.Join(",", v),
+                    v => string.IsNullOrEmpty(v) ? Array.Empty<string>() : v.Split(',', StringSplitOptions.RemoveEmptyEntries));
 
             model.Entity<BankAccountPairing>()
                 .HasOne(b => b.Vault)
