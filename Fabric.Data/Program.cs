@@ -54,7 +54,7 @@ builder.Services.Configure<KestrelServerOptions>(options =>
     options.Limits.MinResponseDataRate = null;
     options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(2);
     options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
-})
+});
 
 var app = builder.Build();
 
