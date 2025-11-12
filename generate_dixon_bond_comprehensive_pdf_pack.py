@@ -42,30 +42,30 @@ class DixonBondComprehensivePDFGenerator:
         self.timestamp = datetime.datetime.utcnow()
         
     def create_kore_letterhead(self, canvas_obj, doc):
-        """Create Kore Collective letterhead on each page"""
+        """Create Kore Collective letterhead on each page using template images"""
         canvas_obj.saveState()
         
-        canvas_obj.setFont('Helvetica-Bold', 16)
-        canvas_obj.drawCentredString(letter[0] / 2, letter[1] - 0.5*inch, 
-                                     "KORE COLLECTIVE PTY LTD")
-        canvas_obj.setFont('Helvetica', 10)
-        canvas_obj.drawCentredString(letter[0] / 2, letter[1] - 0.7*inch,
-                                     "Registration Number: 2020/118214/07")
-        canvas_obj.drawCentredString(letter[0] / 2, letter[1] - 0.85*inch,
-                                     "KoreNet Sovereign Treasury")
-        
-        canvas_obj.setStrokeColor(colors.HexColor('#003366'))
-        canvas_obj.setLineWidth(2)
-        canvas_obj.line(0.5*inch, letter[1] - 1*inch, letter[0] - 0.5*inch, letter[1] - 1*inch)
-        
-        canvas_obj.setFont('Helvetica', 8)
-        canvas_obj.drawCentredString(letter[0] / 2, 0.5*inch,
-                                     "This document is confidential and intended solely for the addressee.")
-        canvas_obj.drawCentredString(letter[0] / 2, 0.35*inch,
-                                     f"Generated: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}")
+        letterhead_path = os.path.join(os.path.dirname(__file__), 'image2.png')
+        if os.path.exists(letterhead_path):
+            page_width = letter[0]
+            page_height = letter[1]
+            img_width = 1869
+            img_height = 2419
+            
+            scale = page_width / img_width
+            scaled_height = img_height * scale
+            
+            canvas_obj.drawImage(letterhead_path, 0, 0, 
+                               width=page_width, height=page_height,
+                               preserveAspectRatio=True, mask='auto')
         
         page_num = canvas_obj.getPageNumber()
-        canvas_obj.drawRightString(letter[0] - 0.5*inch, 0.5*inch, f"Page {page_num}")
+        canvas_obj.setFont('Helvetica', 8)
+        canvas_obj.setFillColor(colors.white)
+        canvas_obj.drawRightString(letter[0] - 0.5*inch, 0.3*inch, f"Page {page_num}")
+        
+        canvas_obj.drawCentredString(letter[0] / 2, 0.3*inch,
+                                     f"Generated: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}")
         
         canvas_obj.restoreState()
     
