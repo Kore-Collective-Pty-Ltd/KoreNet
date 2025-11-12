@@ -2051,14 +2051,14 @@ namespace KoreNet.API.Handlers
                 {
                     VaultId = vaultId,
                     CustodianId = custodianId,
-                    VaultAmount = vaultAmount + reserveAmount, // Total capacity
+                    VaultAmount = (double)(vaultAmount + reserveAmount), // Total capacity
                     VaultType = vaultType,
                     BankName = "Bank of Botswana",
                     SwiftCode = "BWBCBWGB",
                     Currency = "USD",
-                    AuthorizedSigners = authorizedSigners,
+                    AuthorizedSigners = authorizedSigners.ToArray(),
                     MultiSignatureThreshold = multiSignatureThreshold,
-                    WeeklyTransferLimit = weeklyLimit,
+                    WeeklyTransferLimit = (double)weeklyLimit,
                     InstitutionalVault = true,
                     ComplianceLevel = "SOVEREIGN_PERPETUAL",
                     SARBCompliant = false
