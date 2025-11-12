@@ -3,6 +3,7 @@ using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
 using Common.Fabric.Utilities;
+using Common.Fabric.ULL;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 
@@ -50,6 +51,7 @@ namespace KoreNet.API.Handlers
         Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request);
         Task<string> PairBitcoinWalletAsync(string vaultKoreId, string bitcoinAddress, bool enableLedgerSync, bool enableExodusSync);
         Task<VaultCreationResult> CreateJPMorganCologneInstitutionalVaultAsync(string custodianId, double callableAmount, double reserveAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold, bool enableSwiftNostro, bool enableEscrow, bool enableSTP, bool enableLedgerSync);
+        Task<VaultCreationResult> CreateHSBCUKSovereignPerpetualVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold, bool enableInfinityFeatures, bool enableDrawdownManagement, bool enableImmediateSettlement);
     }
 
     public partial class VaultHandler : IVaultHandler
@@ -61,8 +63,9 @@ namespace KoreNet.API.Handlers
         private readonly IServiceProvider _serviceProvider;
         private readonly IPdfConfirmationService _pdf;
         private readonly Common.Fabric.Compliance.IRegulatoryComplianceService _complianceService;
+        private readonly IULLComplianceBroadcastService _ullComplianceBroadcast;
 
-        public VaultHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail, IKoreIdService koreIdService, IServiceProvider serviceProvider, IPdfConfirmationService pdf, Common.Fabric.Compliance.IRegulatoryComplianceService complianceService)
+        public VaultHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail, IKoreIdService koreIdService, IServiceProvider serviceProvider, IPdfConfirmationService pdf, Common.Fabric.Compliance.IRegulatoryComplianceService complianceService, IULLComplianceBroadcastService ullComplianceBroadcast)
         {
             _client = client;
             _encryption = encryption;
@@ -71,6 +74,7 @@ namespace KoreNet.API.Handlers
             _serviceProvider = serviceProvider;
             _pdf = pdf;
             _complianceService = complianceService;
+            _ullComplianceBroadcast = ullComplianceBroadcast;
         }
 
         public async Task<List<VaultSummary>> GetAllVaultsAsync()
@@ -1857,6 +1861,151 @@ namespace KoreNet.API.Handlers
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("JPMorganCologneVaultCreationError", new { error = ex.Message });
+                return new VaultCreationResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                };
+            }
+        }
+
+        public async Task<VaultCreationResult> CreateHSBCUKSovereignPerpetualVaultAsync(
+            string custodianId,
+            double vaultAmount,
+            string vaultType,
+            double weeklyLimit,
+            string[] authorizedSigners,
+            int multiSignatureThreshold,
+            bool enableInfinityFeatures,
+            bool enableDrawdownManagement,
+            bool enableImmediateSettlement)
+        {
+            try
+            {
+                var vaultId = $"HSBC-UK-SOVEREIGN-PERPETUAL-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                var localBankId = $"HSBC-UK-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                var vaultAccountNumber = $"GB{new Random().Next(10, 99)}HBUK{new Random().Next(10000000, 99999999)}{new Random().Next(100000, 999999)}";
+                var premiereAccountNumber = $"GB{new Random().Next(10, 99)}HBUK{new Random().Next(10000000, 99999999)}{new Random().Next(100000, 999999)}";
+                
+                await _auditTrail.LogAsync("CreateHSBCUKSovereignPerpetualVault", new
+                {
+                    vaultId,
+                    localBankId,
+                    custodianId,
+                    vaultAmount,
+                    vaultType,
+                    weeklyLimit,
+                    enableInfinityFeatures,
+                    enableDrawdownManagement,
+                    enableImmediateSettlement,
+                    vaultAccountNumber,
+                    premiereAccountNumber
+                });
+
+                var vaultConfig = new VaultConfiguration
+                {
+                    VaultId = vaultId,
+                    CustodianId = custodianId,
+                    VaultAmount = vaultAmount,
+                    VaultType = vaultType,
+                    BankName = "HSBC UK Bank plc",
+                    SwiftCode = "HBUKGB4B",
+                    Currency = "USD",
+                    AuthorizedSigners = authorizedSigners,
+                    MultiSignatureThreshold = multiSignatureThreshold,
+                    WeeklyTransferLimit = weeklyLimit,
+                    InstitutionalVault = true,
+                    ComplianceLevel = "SOVEREIGN_PERPETUAL",
+                    SARBCompliant = false
+                };
+
+                var createRequest = new CreateSovereignVaultRequest
+                {
+                    OwnerId = vaultConfig.CustodianId,
+                    InitialBalance = vaultConfig.VaultAmount,
+                    Jurisdiction = "UNITED_KINGDOM",
+                    MultiSigThreshold = vaultConfig.MultiSignatureThreshold,
+                    WeeklyLimit = vaultConfig.WeeklyTransferLimit
+                };
+                createRequest.AuthorizedSigners.AddRange(vaultConfig.AuthorizedSigners);
+
+                var creationResult = await _client.CreateSovereignVaultAsync(createRequest);
+                
+                if (!creationResult.Success)
+                {
+                    return new VaultCreationResult
+                    {
+                        Success = false,
+                        Error = creationResult.Error
+                    };
+                }
+
+                var vaultPairingRequest = new BankAccountPairingRequest
+                {
+                    BankName = "HSBC UK Bank plc",
+                    SwiftCode = "HBUKGB4B",
+                    AccountNumber = vaultAccountNumber,
+                    AccountHolder = custodianId,
+                    BranchCode = "LONDON-MAIN",
+                    AccountType = "SOVEREIGN_VAULT"
+                };
+
+                await PairBankAccountAsync(vaultId, vaultPairingRequest);
+                
+                await _auditTrail.LogAsync("HSBCUKVaultAccountPaired", new
+                {
+                    vaultId,
+                    vaultAccountNumber,
+                    accountType = "SOVEREIGN_VAULT"
+                });
+
+                var premierePairingRequest = new BankAccountPairingRequest
+                {
+                    BankName = "HSBC UK Bank plc",
+                    SwiftCode = "HBUKGB4B",
+                    AccountNumber = premiereAccountNumber,
+                    AccountHolder = custodianId,
+                    BranchCode = "LONDON-MAIN",
+                    AccountType = "PREMIERE_CORPORATE"
+                };
+
+                await PairBankAccountAsync(vaultId, premierePairingRequest);
+                
+                await _auditTrail.LogAsync("HSBCUKPremiereAccountPaired", new
+                {
+                    vaultId,
+                    premiereAccountNumber,
+                    accountType = "PREMIERE_CORPORATE"
+                });
+
+                await _ullComplianceBroadcast.BroadcastComplianceStatusAsync(vaultId);
+
+                await _auditTrail.LogAsync("HSBCUKSovereignPerpetualVaultCreated", new
+                {
+                    vaultId,
+                    localBankId,
+                    vaultAccountNumber,
+                    premiereAccountNumber,
+                    vaultAmount,
+                    currency = "USD",
+                    infinityFeatures = enableInfinityFeatures,
+                    drawdownManagement = enableDrawdownManagement,
+                    immediateSettlement = enableImmediateSettlement
+                });
+
+                return new VaultCreationResult
+                {
+                    Success = true,
+                    VaultId = vaultId,
+                    BankName = "HSBC UK Bank plc",
+                    SwiftCode = "HBUKGB4B",
+                    Currency = "USD",
+                    VaultType = "SOVEREIGN_PERPETUAL"
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("HSBCUKSovereignPerpetualVaultCreationError", new { error = ex.Message });
                 return new VaultCreationResult
                 {
                     Success = false,
