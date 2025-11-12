@@ -695,11 +695,11 @@ def generate_account_confirmation_letters(vault, styles):
         
         story2.append(Paragraph("Yours sincerely,", styles['body']))
         story2.append(Spacer(1, 0.1*inch))
-        story2.append(Paragraph("<b>Kore Collective (Pty) Ltd</b><br/>Treasury Operations", styles['body']))
+        story2.append(Paragraph("<b>HSBC UK Bank plc</b><br/>Corporate Banking Division", styles['body']))
         
         doc2.build(story2,
-                  onFirstPage=lambda c, d: create_kore_header_footer(c, d, vault),
-                  onLaterPages=lambda c, d: create_kore_header_footer(c, d, vault))
+                  onFirstPage=lambda c, d: create_hsbc_header_footer(c, d, vault),
+                  onLaterPages=lambda c, d: create_hsbc_header_footer(c, d, vault))
         
         print(f"[SUCCESS] Generated: {filename2}")
         filenames.append(filename2)
