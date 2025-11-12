@@ -2013,5 +2013,132 @@ namespace KoreNet.API.Handlers
                 };
             }
         }
+
+        public async Task<VaultCreationResult> CreateBotswanaCentralBankVaultAsync(
+            string custodianId,
+            decimal vaultAmount,
+            decimal reserveAmount,
+            string vaultType,
+            List<string> authorizedSigners,
+            int multiSignatureThreshold,
+            decimal weeklyLimit,
+            bool enableInfinityFeatures,
+            bool enableDrawdownManagement,
+            bool enableImmediateSettlement)
+        {
+            try
+            {
+                var vaultId = $"VAULT-BOB-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+                var localBankId = $"BWD{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+                var vaultAccountNumber = $"BWD{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+
+                await _auditTrail.LogAsync("BotswanaCentralBankVaultCreationStarted", new
+                {
+                    vaultId,
+                    localBankId,
+                    custodianId,
+                    vaultAmount,
+                    reserveAmount,
+                    totalCapacity = vaultAmount + reserveAmount,
+                    vaultType,
+                    enableInfinityFeatures,
+                    enableDrawdownManagement,
+                    enableImmediateSettlement,
+                    vaultAccountNumber
+                });
+
+                var vaultConfig = new VaultConfiguration
+                {
+                    VaultId = vaultId,
+                    CustodianId = custodianId,
+                    VaultAmount = vaultAmount + reserveAmount, // Total capacity
+                    VaultType = vaultType,
+                    BankName = "Bank of Botswana",
+                    SwiftCode = "BWBCBWGB",
+                    Currency = "USD",
+                    AuthorizedSigners = authorizedSigners,
+                    MultiSignatureThreshold = multiSignatureThreshold,
+                    WeeklyTransferLimit = weeklyLimit,
+                    InstitutionalVault = true,
+                    ComplianceLevel = "SOVEREIGN_PERPETUAL",
+                    SARBCompliant = false
+                };
+
+                var createRequest = new CreateSovereignVaultRequest
+                {
+                    OwnerId = vaultConfig.CustodianId,
+                    InitialBalance = vaultConfig.VaultAmount,
+                    Jurisdiction = "BOTSWANA",
+                    MultiSigThreshold = vaultConfig.MultiSignatureThreshold,
+                    WeeklyLimit = vaultConfig.WeeklyTransferLimit
+                };
+                createRequest.AuthorizedSigners.AddRange(vaultConfig.AuthorizedSigners);
+
+                var creationResult = await _client.CreateSovereignVaultAsync(createRequest);
+                
+                if (!creationResult.Success)
+                {
+                    return new VaultCreationResult
+                    {
+                        Success = false,
+                        Error = creationResult.Error
+                    };
+                }
+
+                var vaultPairingRequest = new BankAccountPairingRequest
+                {
+                    BankName = "Bank of Botswana",
+                    SwiftCode = "BWBCBWGB",
+                    AccountNumber = vaultAccountNumber,
+                    AccountHolder = custodianId,
+                    BranchCode = "GABORONE-MAIN",
+                    AccountType = "SOVEREIGN_VAULT"
+                };
+
+                await PairBankAccountAsync(vaultId, vaultPairingRequest);
+                
+                await _auditTrail.LogAsync("BotswanaVaultAccountPaired", new
+                {
+                    vaultId,
+                    vaultAccountNumber,
+                    accountType = "SOVEREIGN_VAULT"
+                });
+
+                await _ullComplianceBroadcast.BroadcastComplianceStatusAsync(vaultId);
+
+                await _auditTrail.LogAsync("BotswanaCentralBankVaultCreated", new
+                {
+                    vaultId,
+                    localBankId,
+                    vaultAccountNumber,
+                    vaultAmount,
+                    reserveAmount,
+                    totalCapacity = vaultAmount + reserveAmount,
+                    currency = "USD",
+                    infinityFeatures = enableInfinityFeatures,
+                    drawdownManagement = enableDrawdownManagement,
+                    immediateSettlement = enableImmediateSettlement
+                });
+
+                return new VaultCreationResult
+                {
+                    Success = true,
+                    VaultId = vaultId,
+                    BankName = "Bank of Botswana",
+                    SwiftCode = "BWBCBWGB",
+                    Currency = "USD",
+                    VaultType = "SOVEREIGN_PERPETUAL"
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BotswanaCentralBankVaultCreationError", new { error = ex.Message });
+                return new VaultCreationResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                };
+            }
+        }
     }
 }
