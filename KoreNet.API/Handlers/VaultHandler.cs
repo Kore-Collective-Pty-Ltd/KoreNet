@@ -3,6 +3,7 @@ using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
 using Common.Fabric.Utilities;
+using Common.Fabric.ULL;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 
@@ -62,8 +63,9 @@ namespace KoreNet.API.Handlers
         private readonly IServiceProvider _serviceProvider;
         private readonly IPdfConfirmationService _pdf;
         private readonly Common.Fabric.Compliance.IRegulatoryComplianceService _complianceService;
+        private readonly IULLComplianceBroadcastService _ullComplianceBroadcast;
 
-        public VaultHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail, IKoreIdService koreIdService, IServiceProvider serviceProvider, IPdfConfirmationService pdf, Common.Fabric.Compliance.IRegulatoryComplianceService complianceService)
+        public VaultHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail, IKoreIdService koreIdService, IServiceProvider serviceProvider, IPdfConfirmationService pdf, Common.Fabric.Compliance.IRegulatoryComplianceService complianceService, IULLComplianceBroadcastService ullComplianceBroadcast)
         {
             _client = client;
             _encryption = encryption;
@@ -72,6 +74,7 @@ namespace KoreNet.API.Handlers
             _serviceProvider = serviceProvider;
             _pdf = pdf;
             _complianceService = complianceService;
+            _ullComplianceBroadcast = ullComplianceBroadcast;
         }
 
         public async Task<List<VaultSummary>> GetAllVaultsAsync()
@@ -1975,20 +1978,7 @@ namespace KoreNet.API.Handlers
                     accountType = "PREMIERE_CORPORATE"
                 });
 
-                await _complianceService.BroadcastComplianceStatusAsync(vaultId, new Dictionary<string, object>
-                {
-                    ["vaultId"] = vaultId,
-                    ["custodianId"] = custodianId,
-                    ["vaultAmount"] = vaultAmount,
-                    ["currency"] = "USD",
-                    ["jurisdiction"] = "UNITED_KINGDOM",
-                    ["complianceLevel"] = "SOVEREIGN_PERPETUAL",
-                    ["kycStatus"] = "VERIFIED",
-                    ["amlStatus"] = "CLEARED",
-                    ["ofacStatus"] = "CLEARED",
-                    ["ficaStatus"] = "SUPPLIED_VIA_ULL",
-                    ["universalLICK"] = "SIGNED"
-                });
+                await _ullComplianceBroadcast.BroadcastComplianceStatusAsync(vaultId);
 
                 await _auditTrail.LogAsync("HSBCUKSovereignPerpetualVaultCreated", new
                 {
