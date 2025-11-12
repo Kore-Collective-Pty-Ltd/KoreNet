@@ -1,0 +1,356 @@
+"""
+KoreNet Transaction Management API Endpoints
+Implements transaction, orchestration, and ULL broadcast endpoints
+"""
+
+from fastapi import APIRouter, HTTPException, Header, status, Depends
+from pydantic import BaseModel, Field
+from typing import Dict, Any, Optional, List
+from datetime import datetime, timedelta
+from uuid import UUID, uuid4
+import logging
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/api/v1", tags=["Transactions"])
+
+transactions_db = {}
+orchestrations_db = {}
+ull_broadcasts_db = {}
+
+
+class Transaction(BaseModel):
+    koreId: str
+    uetr: str
+    trn: str
+    paymentReference: str
+    amount: float
+    currency: str
+    sourceVault: str
+    beneficiary: Dict[str, Any]
+    status: str
+    createdAt: datetime
+    updatedAt: Optional[datetime] = None
+    completedAt: Optional[datetime] = None
+
+
+class OrchestrationStatus(BaseModel):
+    koreId: str
+    status: str
+    currentStep: str
+    completedSteps: List[str]
+    events: List[Dict[str, Any]]
+    createdAt: datetime
+    updatedAt: datetime
+
+
+class ULLBroadcast(BaseModel):
+    koreId: str
+    broadcastId: str
+    targets: List[str]
+    status: str
+    completedTargets: List[str]
+    failedTargets: List[str]
+    anchorHash: Optional[str] = None
+    createdAt: datetime
+
+
+@router.get("/transactions/{kore_id}")
+async def get_transaction(kore_id: str):
+    """Get transaction by KoreID"""
+    
+    if kore_id in transactions_db:
+        return transactions_db[kore_id]
+    
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Transaction {kore_id} not found"
+    )
+
+
+@router.get("/transactions/uetr/{uetr}")
+async def get_transaction_by_uetr(uetr: str):
+    """Get transaction by UETR"""
+    
+    for tx in transactions_db.values():
+        if tx.get("uetr") == uetr:
+            return tx
+    
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Transaction with UETR {uetr} not found"
+    )
+
+
+@router.get("/payments/{payment_ref}")
+async def get_payment(payment_ref: str):
+    """Get payment by payment reference"""
+    
+    for tx in transactions_db.values():
+        if tx.get("paymentReference") == payment_ref:
+            return tx
+    
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Payment {payment_ref} not found"
+    )
+
+
+@router.post("/transactions")
+async def create_transaction(transaction: Dict[str, Any]):
+    """Create a new transaction"""
+    
+    kore_id = transaction.get("koreId", f"KORE-TXN-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}")
+    
+    tx_record = {
+        "koreId": kore_id,
+        "uetr": transaction.get("uetr", str(uuid4())),
+        "trn": transaction.get("trn", f"TRN-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"),
+        "paymentReference": transaction.get("paymentReference", f"PAY-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"),
+        "amount": transaction.get("amount"),
+        "currency": transaction.get("currency"),
+        "sourceVault": transaction.get("sourceVault"),
+        "beneficiary": transaction.get("beneficiary", {}),
+        "status": "INITIATED",
+        "createdAt": datetime.utcnow().isoformat(),
+        "updatedAt": datetime.utcnow().isoformat()
+    }
+    
+    transactions_db[kore_id] = tx_record
+    
+    orchestrations_db[kore_id] = {
+        "koreId": kore_id,
+        "status": "IN_PROGRESS",
+        "currentStep": "compliance_validation",
+        "completedSteps": [],
+        "events": [
+            {
+                "type": "TransactionInitiated",
+                "timestamp": datetime.utcnow().isoformat(),
+                "data": {"koreId": kore_id}
+            }
+        ],
+        "createdAt": datetime.utcnow().isoformat(),
+        "updatedAt": datetime.utcnow().isoformat()
+    }
+    
+    logger.info(f"Created transaction {kore_id}")
+    
+    return tx_record
+
+
+@router.get("/orchestrations/{kore_id}/status")
+async def get_orchestration_status(kore_id: str):
+    """Get orchestration status"""
+    
+    if kore_id in orchestrations_db:
+        return orchestrations_db[kore_id]
+    
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Orchestration for {kore_id} not found"
+    )
+
+
+@router.get("/orchestrations/{kore_id}/events")
+async def get_orchestration_events(kore_id: str):
+    """Get orchestration events"""
+    
+    if kore_id in orchestrations_db:
+        return {
+            "koreId": kore_id,
+            "events": orchestrations_db[kore_id].get("events", [])
+        }
+    
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Orchestration events for {kore_id} not found"
+    )
+
+
+@router.get("/events/search")
+async def search_events(
+    kore_id: Optional[str] = None,
+    types: Optional[str] = None
+):
+    """Search events by KoreID and types"""
+    
+    if not kore_id:
+        return {"events": []}
+    
+    if kore_id not in orchestrations_db:
+        return {"events": []}
+    
+    events = orchestrations_db[kore_id].get("events", [])
+    
+    if types:
+        event_types = [t.strip() for t in types.split(",")]
+        events = [e for e in events if e.get("type") in event_types]
+    
+    return {"events": events}
+
+
+@router.get("/escrow/contracts/{escrow_id}")
+async def get_escrow_contract(escrow_id: str):
+    """Get escrow contract details"""
+    
+    for tx in transactions_db.values():
+        if tx.get("escrowId") == escrow_id:
+            return {
+                "escrowId": escrow_id,
+                "koreId": tx.get("koreId"),
+                "amount": tx.get("amount"),
+                "currency": tx.get("currency"),
+                "status": "ACTIVE",
+                "createdAt": tx.get("createdAt"),
+                "releaseConditions": ["BANK_CONFIRMATION", "MULTISIG_APPROVAL"],
+                "signers": ["Treasury", "Legal"],
+                "clientPortalVisibilityFlag": True
+            }
+    
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Escrow contract {escrow_id} not found"
+    )
+
+
+@router.get("/escrow/contracts/{escrow_id}/audit")
+async def get_escrow_audit(escrow_id: str):
+    """Get escrow audit trail"""
+    
+    return {
+        "escrowId": escrow_id,
+        "auditTrail": [
+            {
+                "event": "ESCROW_CREATED",
+                "timestamp": datetime.utcnow().isoformat(),
+                "actor": "System"
+            },
+            {
+                "event": "FUNDS_RESERVED",
+                "timestamp": datetime.utcnow().isoformat(),
+                "actor": "Treasury"
+            }
+        ]
+    }
+
+
+@router.get("/escrow/contracts/{escrow_id}/status")
+async def get_escrow_status(escrow_id: str):
+    """Get escrow status"""
+    
+    return {
+        "escrowId": escrow_id,
+        "status": "ACTIVE",
+        "fundsReserved": True,
+        "releaseApproved": False
+    }
+
+
+@router.get("/ull/v1/broadcasts/{kore_id}")
+async def get_ull_broadcast(kore_id: str):
+    """Get ULL broadcast status"""
+    
+    if kore_id in ull_broadcasts_db:
+        return ull_broadcasts_db[kore_id]
+    
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"ULL broadcast for {kore_id} not found"
+    )
+
+
+@router.get("/ull/v1/anchors/{kore_id}")
+async def get_ull_anchors(kore_id: str):
+    """Get ULL blockchain anchors"""
+    
+    if kore_id in ull_broadcasts_db:
+        broadcast = ull_broadcasts_db[kore_id]
+        return {
+            "koreId": kore_id,
+            "anchorHash": broadcast.get("anchorHash"),
+            "blockchainNetwork": "Ethereum",
+            "confirmations": 24,
+            "timestamp": broadcast.get("createdAt")
+        }
+    
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"ULL anchors for {kore_id} not found"
+    )
+
+
+@router.get("/ull/v1/transactions/{kore_id}")
+async def get_ull_transaction(kore_id: str):
+    """Get ULL transaction record"""
+    
+    if kore_id in transactions_db:
+        tx = transactions_db[kore_id]
+        return {
+            "koreId": kore_id,
+            "status": tx.get("status"),
+            "amount": tx.get("amount"),
+            "currency": tx.get("currency"),
+            "ullSyncStatus": "SYNCED",
+            "lastSyncTimestamp": datetime.utcnow().isoformat()
+        }
+    
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"ULL transaction record for {kore_id} not found"
+    )
+
+
+@router.get("/vaults/{vault_id}/status")
+async def get_vault_status(vault_id: str):
+    """Get vault status"""
+    
+    return {
+        "vaultId": vault_id,
+        "status": "ACTIVE",
+        "balance": 1000000000.00,
+        "currency": "USD",
+        "lastUpdated": datetime.utcnow().isoformat()
+    }
+
+
+@router.get("/settlements/{kore_id}")
+async def get_settlement(kore_id: str):
+    """Get settlement record"""
+    
+    if kore_id in transactions_db:
+        tx = transactions_db[kore_id]
+        return {
+            "koreId": kore_id,
+            "settlementType": "T+0",
+            "status": "COMPLETED",
+            "amount": tx.get("amount"),
+            "currency": tx.get("currency"),
+            "settledAt": datetime.utcnow().isoformat()
+        }
+    
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Settlement record for {kore_id} not found"
+    )
+
+
+@router.get("/settlements/{kore_id}/confirmations")
+async def get_settlement_confirmations(kore_id: str):
+    """Get settlement confirmations"""
+    
+    return {
+        "koreId": kore_id,
+        "confirmations": [
+            {
+                "type": "BANK_CONFIRMATION",
+                "status": "RECEIVED",
+                "timestamp": datetime.utcnow().isoformat()
+            },
+            {
+                "type": "MULTISIG_RELEASE",
+                "status": "EXECUTED",
+                "timestamp": datetime.utcnow().isoformat()
+            }
+        ]
+    }
