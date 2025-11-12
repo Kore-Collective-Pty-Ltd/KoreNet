@@ -1,5 +1,5 @@
 Sarah Thompson - KoreNet Welcome Pack
-======================================
+--------------------------------------
 
 This welcome pack contains all the information you need to get started with KoreNet.
 
