@@ -21,6 +21,7 @@ import json
 import hmac
 import hashlib
 import uuid
+import secrets
 import time
 import asyncio
 from datetime import datetime, timezone
@@ -246,17 +247,20 @@ class E2EPaymentOrchestrator:
         self.payment_number = payment_config["payment_number"]
         
         beneficiary_short = payment_config["beneficiary"]["account_name"].replace(" ", "-")[:20]
-        self.transaction_id = f"TXN-{beneficiary_short}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-        self.escrow_id = f"ESC-{beneficiary_short}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        self.transaction_id = f"TXN-{beneficiary_short}-{datetime.now().strftime('%Y%m%d')}-{secrets.token_hex(4).upper()}"
+        self.escrow_id = f"ESC-{beneficiary_short}-{datetime.now().strftime('%Y%m%d')}-{secrets.token_hex(4).upper()}"
         self.kore_id = self.generate_kore_id()
         self.uetr = str(uuid.uuid4())
-        self.transaction_ref = f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+        self.transaction_ref = f"PAY-{datetime.now().strftime('%Y%m%d')}-{secrets.token_hex(2).upper()}"
         self.escrow_contract_hash = None
         self.treasury_hold_id = None
         self.release_id = None
         
-        self.jwt_secret = os.getenv("JWT_SECRET", "KORE-JWT-SECRET-2024")
-        self.lick_hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "KORE-LICK-HMAC-KEY-2024-PRODUCTION-GRADE-256-BIT-MINIMUM-LENGTH-REQUIRED")
+        self.lick_hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not self.lick_hmac_key:
+            print("⚠️  WARNING: KORE_LICK_HMAC_KEY environment variable not set")
+            print("⚠️  Using demo mode with generated key for simulation purposes only")
+            self.lick_hmac_key = secrets.token_hex(32)
         
         self.results = {}
         self.timestamp = datetime.now(timezone.utc)
@@ -303,7 +307,7 @@ class E2EPaymentOrchestrator:
             "kyc_aml_clearance": {
                 "status": "CLEARED",
                 "entity": self.config["beneficiary"]["account_name"],
-                "doc_id": f"KYC-{uuid.uuid4().hex[:8].upper()}",
+                "doc_id": f"KYC-{secrets.token_hex(4).upper()}",
                 "verified_by": "compliance@korenet.cloud",
                 "checks": ["Identity Verification", "Business Registration", "Beneficial Ownership"],
                 "timestamp": self.timestamp.isoformat(),
@@ -318,7 +322,7 @@ class E2EPaymentOrchestrator:
             "source_of_funds": {
                 "status": "VERIFIED",
                 "source": self.config["source_vault"]["vault_id"],
-                "doc_id": f"SOF-{uuid.uuid4().hex[:8].upper()}",
+                "doc_id": f"SOF-{secrets.token_hex(4).upper()}",
                 "verified_by": "treasury@korenet.cloud",
                 "timestamp": self.timestamp.isoformat(),
             },
@@ -332,7 +336,7 @@ class E2EPaymentOrchestrator:
             "board_sign_off": {
                 "status": "APPROVED",
                 "approvers": self.config["signers"],
-                "approval_id": f"BOARD-{uuid.uuid4().hex[:8].upper()}",
+                "approval_id": f"BOARD-{secrets.token_hex(4).upper()}",
                 "timestamp": self.timestamp.isoformat(),
             },
             "correspondent_bank_confirmation": {
@@ -361,7 +365,7 @@ class E2EPaymentOrchestrator:
         print(f"[STEP 2/12] GENERATE ESCROW SMART CONTRACT - Payment #{self.payment_number}")
         print("=" * 100)
         
-        escrow_address = f"0x{uuid.uuid4().hex}"
+        escrow_address = f"0x{secrets.token_hex(16)}"
         self.escrow_contract_hash = hashlib.sha256(
             f"{self.escrow_id}{self.transaction_id}{self.config['amount']}".encode()
         ).hexdigest()
@@ -390,7 +394,7 @@ class E2EPaymentOrchestrator:
             "dispute_window": "24 hours",
             "audit_trail": "always-on, immutable, LICK signature",
             "created_at": self.timestamp.isoformat(),
-            "blockchain_anchor": f"0x{uuid.uuid4().hex}",
+            "blockchain_anchor": f"0x{secrets.token_hex(16)}",
         }
         
         print(f"✅ Escrow Contract Generated")
@@ -410,7 +414,7 @@ class E2EPaymentOrchestrator:
         print(f"[STEP 3/12] RESERVE FUNDS IN TREASURY LEDGER - Payment #{self.payment_number}")
         print("=" * 100)
         
-        self.treasury_hold_id = f"HOLD-{uuid.uuid4().hex[:12].upper()}"
+        self.treasury_hold_id = f"HOLD-{secrets.token_hex(6).upper()}"
         
         reservation = {
             "treasury_hold_id": self.treasury_hold_id,
@@ -420,7 +424,7 @@ class E2EPaymentOrchestrator:
             "escrow_id": self.escrow_id,
             "status": "Escrow-Pending",
             "hold_type": "PAYMENT_ESCROW",
-            "ledger_entry": f"LEDGER-{uuid.uuid4().hex[:12].upper()}",
+            "ledger_entry": f"LEDGER-{secrets.token_hex(6).upper()}",
             "timestamp": self.timestamp.isoformat(),
         }
         
@@ -445,7 +449,7 @@ class E2EPaymentOrchestrator:
         payment_rail = "SOUTH_AFRICAN_RTGS" if is_domestic else "SWIFT_MT103"
         
         instruction = {
-            "instruction_id": f"INST-{uuid.uuid4().hex[:12].upper()}",
+            "instruction_id": f"INST-{secrets.token_hex(6).upper()}",
             "payment_type": payment_type,
             "payment_rail": payment_rail,
             "amount": self.config["amount"],
@@ -511,7 +515,7 @@ class E2EPaymentOrchestrator:
             settlement_time = "< 24 hours"
         
         routing = {
-            "router_id": f"ROUTE-{uuid.uuid4().hex[:8].upper()}",
+            "router_id": f"ROUTE-{secrets.token_hex(4).upper()}",
             "transaction_id": self.transaction_id,
             "amount": self.config["amount"],
             "currency": self.config["currency"],
@@ -548,7 +552,7 @@ class E2EPaymentOrchestrator:
         print("=" * 100)
         
         workflow = {
-            "orchestration_id": f"ORCH-{uuid.uuid4().hex[:8].upper()}",
+            "orchestration_id": f"ORCH-{secrets.token_hex(4).upper()}",
             "transaction_id": self.transaction_id,
             "workflow_type": "E2E_PAYMENT_WITH_ESCROW",
             "phases": {
@@ -623,7 +627,7 @@ class E2EPaymentOrchestrator:
         print("=" * 100)
         
         dispatch = {
-            "dispatch_id": f"DISP-{uuid.uuid4().hex[:8].upper()}",
+            "dispatch_id": f"DISP-{secrets.token_hex(4).upper()}",
             "transaction_id": self.transaction_id,
             "escrow_id": self.escrow_id,
             "queue": "treasury_operator_queue",
@@ -669,12 +673,12 @@ class E2EPaymentOrchestrator:
         lick_signature = self.generate_lick_signature(audit_data)
         
         audit = {
-            "audit_id": f"AUDIT-{uuid.uuid4().hex[:8].upper()}",
+            "audit_id": f"AUDIT-{secrets.token_hex(4).upper()}",
             "escrow_id": self.escrow_id,
             "uetr": self.uetr,
             "transaction_id": self.transaction_id,
             "lick_signature": lick_signature,
-            "blockchain_anchor": f"0x{uuid.uuid4().hex}",
+            "blockchain_anchor": f"0x{secrets.token_hex(16)}",
             "audit_trail": {
                 "action": "UETR_ATTACHED",
                 "timestamp": self.timestamp.isoformat(),
@@ -702,7 +706,7 @@ class E2EPaymentOrchestrator:
         confirmation_time = random.randint(30, 90)
         
         confirmation = {
-            "confirmation_id": f"CONF-{uuid.uuid4().hex[:8].upper()}",
+            "confirmation_id": f"CONF-{secrets.token_hex(4).upper()}",
             "transaction_id": self.transaction_id,
             "uetr": self.uetr,
             "status": "CONFIRMED",
@@ -740,7 +744,7 @@ class E2EPaymentOrchestrator:
             })
         
         release = {
-            "release_id": f"REL-{uuid.uuid4().hex[:8].upper()}",
+            "release_id": f"REL-{secrets.token_hex(4).upper()}",
             "escrow_id": self.escrow_id,
             "transaction_id": self.transaction_id,
             "required_signatures": len(self.config["signers"]),
@@ -773,7 +777,7 @@ class E2EPaymentOrchestrator:
         print("=" * 100)
         
         workflow = {
-            "workflow_id": f"RELWF-{uuid.uuid4().hex[:8].upper()}",
+            "workflow_id": f"RELWF-{secrets.token_hex(4).upper()}",
             "transaction_id": self.transaction_id,
             "escrow_id": self.escrow_id,
             "steps": {
@@ -796,7 +800,7 @@ class E2EPaymentOrchestrator:
                 "step_4_ull_broadcast": {
                     "status": "COMPLETED",
                     "broadcast_targets": ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement"],
-                    "transaction_hash": f"0x{uuid.uuid4().hex}",
+                    "transaction_hash": f"0x{secrets.token_hex(32)}",
                     "timestamp": self.timestamp.isoformat(),
                 },
                 "step_5_pairing_reinstatement": {
