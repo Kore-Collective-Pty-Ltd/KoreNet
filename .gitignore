@@ -87,6 +87,8 @@ escrow_settlement_*.json
 frontend/build/
 kip_out/
 kip_out_*/
+unified_global_release_resync_*/
+global_comprehensive_release_*/
 kubeconfig-*.yaml
 kubectl
 lib/
