@@ -3,7 +3,7 @@ KoreNet E2E Escrow Settlement API Endpoints
 Implements the 8-step escrow workflow for comprehensive payment orchestration
 """
 
-from fastapi import APIRouter, HTTPException, Header, status
+from fastapi import APIRouter, HTTPException, Header, status, Depends
 from pydantic import BaseModel, Field
 from typing import Dict, Any, Optional, List
 from datetime import datetime, timedelta
@@ -12,12 +12,16 @@ import hashlib
 import hmac
 import os
 import logging
+import json
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1", tags=["Escrow Settlement"])
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+if not LICK_HMAC_KEY:
+    logger.error("KORE_LICK_HMAC_KEY environment variable is required but not set")
+    raise ValueError("KORE_LICK_HMAC_KEY environment variable must be set")
 
 
 class ComplianceValidationRequest(BaseModel):
@@ -141,7 +145,6 @@ def verify_lick_signature(
 ) -> bool:
     """Verify LICK HMAC-SHA256 signature"""
     try:
-        import json
         payload_str = json.dumps(payload, separators=(',', ':'), sort_keys=True)
         canonical_string = f"{payload_str}\n{timestamp}"
         
@@ -157,11 +160,24 @@ def verify_lick_signature(
         return False
 
 
+async def verify_lick_auth(
+    x_lick_ts: Optional[str] = Header(None),
+    x_lick_sig: Optional[str] = Header(None)
+) -> Dict[str, str]:
+    """FastAPI dependency for LICK authentication verification"""
+    if not x_lick_sig or not x_lick_ts:
+        logger.error("Missing LICK authentication headers")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="LICK authentication required: missing x-lick-ts or x-lick-sig headers"
+        )
+    return {"timestamp": x_lick_ts, "signature": x_lick_sig}
+
+
 @router.post("/compliance/validate-transaction")
 async def validate_transaction(
     request: ComplianceValidationRequest,
-    x_lick_ts: Optional[str] = Header(None),
-    x_lick_sig: Optional[str] = Header(None),
+    lick_auth: Dict[str, str] = Depends(verify_lick_auth),
     authorization: Optional[str] = Header(None)
 ):
     """
@@ -169,9 +185,12 @@ async def validate_transaction(
     Validates KYC/AML, OFAC, source of funds, treasury balance, board sign-off
     """
     
-    if x_lick_sig and x_lick_ts:
-        if not verify_lick_signature(request.dict(), x_lick_ts, x_lick_sig):
-            logger.warning(f"LICK signature verification failed for {request.koreId}")
+    if not verify_lick_signature(request.dict(), lick_auth["timestamp"], lick_auth["signature"]):
+        logger.error(f"LICK signature verification failed for {request.koreId}")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="LICK authentication failed: invalid signature"
+        )
     
     logger.info(f"Validating transaction {request.koreId} for {request.amount} {request.currency}")
     
@@ -197,8 +216,7 @@ async def validate_transaction(
 @router.post("/router/find-optimal-route")
 async def find_optimal_route(
     request: RouterOptimalRouteRequest,
-    x_lick_ts: Optional[str] = Header(None),
-    x_lick_sig: Optional[str] = Header(None),
+    lick_auth: Dict[str, str] = Depends(verify_lick_auth),
     authorization: Optional[str] = Header(None)
 ):
     """
@@ -262,8 +280,7 @@ async def find_optimal_route(
 @router.post("/escrow/create-contract")
 async def create_escrow_contract(
     request: EscrowContractRequest,
-    x_lick_ts: Optional[str] = Header(None),
-    x_lick_sig: Optional[str] = Header(None),
+    lick_auth: Dict[str, str] = Depends(verify_lick_auth),
     authorization: Optional[str] = Header(None)
 ):
     """
@@ -294,8 +311,7 @@ async def create_escrow_contract(
 @router.post("/treasury/reserve-funds")
 async def reserve_treasury_funds(
     request: TreasuryReserveRequest,
-    x_lick_ts: Optional[str] = Header(None),
-    x_lick_sig: Optional[str] = Header(None),
+    lick_auth: Dict[str, str] = Depends(verify_lick_auth),
     authorization: Optional[str] = Header(None)
 ):
     """
@@ -325,8 +341,7 @@ async def reserve_treasury_funds(
 @router.post("/payment/compose-instruction")
 async def compose_payment_instruction(
     request: PaymentInstructionRequest,
-    x_lick_ts: Optional[str] = Header(None),
-    x_lick_sig: Optional[str] = Header(None),
+    lick_auth: Dict[str, str] = Depends(verify_lick_auth),
     authorization: Optional[str] = Header(None)
 ):
     """
@@ -359,8 +374,7 @@ async def compose_payment_instruction(
 @router.post("/payment/swift-dispatch")
 async def swift_dispatch(
     request: SwiftDispatchRequest,
-    x_lick_ts: Optional[str] = Header(None),
-    x_lick_sig: Optional[str] = Header(None),
+    lick_auth: Dict[str, str] = Depends(verify_lick_auth),
     authorization: Optional[str] = Header(None)
 ):
     """
@@ -390,8 +404,7 @@ async def swift_dispatch(
 @router.post("/monitoring/track-settlement")
 async def track_settlement(
     request: MonitoringRequest,
-    x_lick_ts: Optional[str] = Header(None),
-    x_lick_sig: Optional[str] = Header(None),
+    lick_auth: Dict[str, str] = Depends(verify_lick_auth),
     authorization: Optional[str] = Header(None)
 ):
     """
@@ -423,8 +436,7 @@ async def track_settlement(
 @router.post("/escrow/multisig-release")
 async def multisig_release(
     request: MultisigReleaseRequest,
-    x_lick_ts: Optional[str] = Header(None),
-    x_lick_sig: Optional[str] = Header(None),
+    lick_auth: Dict[str, str] = Depends(verify_lick_auth),
     authorization: Optional[str] = Header(None)
 ):
     """
@@ -454,8 +466,7 @@ async def multisig_release(
 @router.post("/vault/release-workflow")
 async def vault_release_workflow(
     request: VaultReleaseWorkflowRequest,
-    x_lick_ts: Optional[str] = Header(None),
-    x_lick_sig: Optional[str] = Header(None),
+    lick_auth: Dict[str, str] = Depends(verify_lick_auth),
     authorization: Optional[str] = Header(None)
 ):
     """
@@ -489,8 +500,7 @@ async def vault_release_workflow(
 @router.post("/kip/resync")
 async def kip_resync(
     request: KIPResyncRequest,
-    x_lick_ts: Optional[str] = Header(None),
-    x_lick_sig: Optional[str] = Header(None),
+    lick_auth: Dict[str, str] = Depends(verify_lick_auth),
     authorization: Optional[str] = Header(None)
 ):
     """
