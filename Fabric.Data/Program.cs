@@ -36,9 +36,7 @@ builder.Services.AddCommonFabric(builder.Configuration);
 
 builder.Services.AddKoreCardGateway(builder.Configuration);
 
-builder.WebHost.UseUrls("http://+:8080", "http://+:50051");
-
-builder.Services.Configure<KestrelServerOptions>(options =>
+builder.WebHost.ConfigureKestrel(options =>
 {
     options.ListenAnyIP(8080, listenOptions =>
     {
