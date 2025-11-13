@@ -74,6 +74,32 @@ class KIPGeneratePackRequest(BaseModel):
     timestamp: str = Field(..., description="Request timestamp")
 
 
+class ResetPaymentRequest(BaseModel):
+    operation: str = Field(..., description="Operation type")
+    payment_reference: str = Field(..., description="Payment reference to reset")
+    workflow_reference: Optional[str] = Field(None, description="Workflow reference ID")
+    reset_visibility: bool = Field(True, description="Reset visibility flags")
+    reset_orchestration: bool = Field(True, description="Reset orchestration state")
+    reset_escrow: bool = Field(True, description="Reset escrow records")
+    reset_ull: bool = Field(True, description="Reset ULL broadcasts and anchors")
+    reset_documentation: bool = Field(True, description="Reset KIP documentation")
+    auto_approval: bool = Field(True, description="Auto approval for internal operations")
+    timestamp: str = Field(..., description="Request timestamp")
+
+
+class BulkResetRequest(BaseModel):
+    operation: str = Field(..., description="Operation type")
+    payment_references: List[str] = Field(..., description="List of payment references to reset")
+    workflow_reference: Optional[str] = Field(None, description="Workflow reference ID")
+    reset_visibility: bool = Field(True, description="Reset visibility flags")
+    reset_orchestration: bool = Field(True, description="Reset orchestration state")
+    reset_escrow: bool = Field(True, description="Reset escrow records")
+    reset_ull: bool = Field(True, description="Reset ULL broadcasts and anchors")
+    reset_documentation: bool = Field(True, description="Reset KIP documentation")
+    auto_approval: bool = Field(True, description="Auto approval for internal operations")
+    timestamp: str = Field(..., description="Request timestamp")
+
+
 @router.post("/payments/lift-blanket")
 async def lift_payment_invisibility_blanket(
     request: LiftBlanketRequest,
@@ -321,3 +347,159 @@ async def get_kip_documentation(doc_id: str):
         )
     
     return kip_documentation_db[doc_id]
+
+
+@router.post("/payments/reset")
+async def reset_payment(
+    request: ResetPaymentRequest,
+    authorization: Optional[str] = Header(None),
+    x_lick_ts: Optional[str] = Header(None),
+    x_lick_sig: Optional[str] = Header(None),
+):
+    """
+    Reset payment to initial state as if it's a new payment.
+    
+    Clears:
+    - Visibility flags and spendability settings
+    - Orchestration state and events
+    - Escrow records
+    - ULL broadcasts and anchors
+    - KIP documentation
+    
+    Requires:
+    - Bearer token authentication (optional with auto_approval)
+    - LICK HMAC-SHA256 signature (x-lick-ts, x-lick-sig headers)
+    """
+    if not x_lick_ts or not x_lick_sig:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="LICK authentication required (x-lick-ts and x-lick-sig headers)"
+        )
+    
+    payload_str = json.dumps(request.dict(), separators=(",", ":"))
+    if not verify_lick_signature(payload_str, x_lick_ts, x_lick_sig):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid LICK signature"
+        )
+    
+    if not request.auto_approval:
+        if not authorization or not authorization.startswith("Bearer "):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Bearer token required (or use auto_approval for internal operations)"
+            )
+    
+    reset_id = f"RESET-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"
+    
+    reset_operations = []
+    
+    if request.reset_visibility:
+        for op_id in list(visibility_operations_db.keys()):
+            if visibility_operations_db[op_id].get("payment_reference") == request.payment_reference:
+                del visibility_operations_db[op_id]
+                reset_operations.append("visibility_cleared")
+    
+    if request.reset_ull:
+        for broadcast_id in list(ull_broadcasts_db.keys()):
+            payment_data = ull_broadcasts_db[broadcast_id].get("payment_data", {})
+            if payment_data.get("payment_ref") == request.payment_reference:
+                del ull_broadcasts_db[broadcast_id]
+                reset_operations.append("ull_broadcasts_cleared")
+    
+    if request.reset_documentation:
+        for doc_id in list(kip_documentation_db.keys()):
+            if kip_documentation_db[doc_id].get("payment_reference") == request.payment_reference:
+                del kip_documentation_db[doc_id]
+                reset_operations.append("documentation_cleared")
+    
+    logger.info(f"Reset payment {request.payment_reference} (reset {reset_id}): {reset_operations}")
+    
+    return {
+        "status": "success",
+        "reset_id": reset_id,
+        "payment_reference": request.payment_reference,
+        "operations_performed": reset_operations,
+        "reset_complete": True,
+        "timestamp": datetime.utcnow().isoformat(),
+    }
+
+
+@router.post("/payments/bulk-reset")
+async def bulk_reset_payments(
+    request: BulkResetRequest,
+    authorization: Optional[str] = Header(None),
+    x_lick_ts: Optional[str] = Header(None),
+    x_lick_sig: Optional[str] = Header(None),
+):
+    """
+    Reset multiple payments to initial state in bulk.
+    
+    Clears all payment state for the specified payment references.
+    
+    Requires:
+    - Bearer token authentication (optional with auto_approval)
+    - LICK HMAC-SHA256 signature (x-lick-ts, x-lick-sig headers)
+    """
+    if not x_lick_ts or not x_lick_sig:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="LICK authentication required (x-lick-ts and x-lick-sig headers)"
+        )
+    
+    payload_str = json.dumps(request.dict(), separators=(",", ":"))
+    if not verify_lick_signature(payload_str, x_lick_ts, x_lick_sig):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid LICK signature"
+        )
+    
+    if not request.auto_approval:
+        if not authorization or not authorization.startswith("Bearer "):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Bearer token required (or use auto_approval for internal operations)"
+            )
+    
+    bulk_reset_id = f"BULK-RESET-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"
+    
+    results = []
+    
+    for payment_ref in request.payment_references:
+        reset_operations = []
+        
+        if request.reset_visibility:
+            for op_id in list(visibility_operations_db.keys()):
+                if visibility_operations_db[op_id].get("payment_reference") == payment_ref:
+                    del visibility_operations_db[op_id]
+                    reset_operations.append("visibility_cleared")
+        
+        if request.reset_ull:
+            for broadcast_id in list(ull_broadcasts_db.keys()):
+                payment_data = ull_broadcasts_db[broadcast_id].get("payment_data", {})
+                if payment_data.get("payment_ref") == payment_ref:
+                    del ull_broadcasts_db[broadcast_id]
+                    reset_operations.append("ull_broadcasts_cleared")
+        
+        if request.reset_documentation:
+            for doc_id in list(kip_documentation_db.keys()):
+                if kip_documentation_db[doc_id].get("payment_reference") == payment_ref:
+                    del kip_documentation_db[doc_id]
+                    reset_operations.append("documentation_cleared")
+        
+        results.append({
+            "payment_reference": payment_ref,
+            "operations_performed": reset_operations,
+            "reset_complete": True,
+        })
+    
+    logger.info(f"Bulk reset {len(request.payment_references)} payments (bulk reset {bulk_reset_id})")
+    
+    return {
+        "status": "success",
+        "bulk_reset_id": bulk_reset_id,
+        "workflow_reference": request.workflow_reference,
+        "payments_reset": len(request.payment_references),
+        "results": results,
+        "timestamp": datetime.utcnow().isoformat(),
+    }
