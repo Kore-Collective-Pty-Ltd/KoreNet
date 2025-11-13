@@ -9,7 +9,6 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/payment")]
-    [Authorize]
     public class MT199NudgeController : ControllerBase
     {
         private readonly ILogger<MT199NudgeController> _logger;
@@ -22,6 +21,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// </summary>
         [HttpPost("mt199-nudge")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(MT199NudgeResponse), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(401)]
