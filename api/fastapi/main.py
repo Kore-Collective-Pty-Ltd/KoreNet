@@ -36,6 +36,20 @@ try:
 except Exception as e:
     logger.warning(f"⚠️ Could not load escrow endpoints: {e}")
 
+try:
+    from transaction_endpoints import router as transaction_router
+    app.include_router(transaction_router)
+    logger.info("✅ Transaction management endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load transaction endpoints: {e}")
+
+try:
+    from visibility_endpoints import router as visibility_router
+    app.include_router(visibility_router)
+    logger.info("✅ Visibility management endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load visibility endpoints: {e}")
+
 # Security
 security = HTTPBearer()
 
@@ -50,7 +64,7 @@ app.add_middleware(
 
 app.add_middleware(
     TrustedHostMiddleware,
-    allowed_hosts=["api.korenet.com", "*.korenet.com", "localhost", "127.0.0.1"],
+    allowed_hosts=["api.korenet.cloud", "*.korenet.cloud", "api.korenet.com", "*.korenet.com", "localhost", "127.0.0.1"],
 )
 
 
@@ -76,7 +90,7 @@ class AuthResponse(BaseModel):
 
 class PaymentRequest(BaseModel):
     amount: float = Field(..., gt=0, description="Payment amount")
-    currency: str = Field(..., regex="^[A-Z]{3}$", description="ISO 4217 currency code")
+    currency: str = Field(..., pattern="^[A-Z]{3}$", description="ISO 4217 currency code")
     from_account: str = Field(..., min_length=1, max_length=50)
     to_account: str = Field(..., min_length=1, max_length=50)
     reference: Optional[str] = Field(None, max_length=255)
@@ -119,8 +133,8 @@ class Payment(BaseModel):
 
 class VaultCreateRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
-    currency: str = Field(..., regex="^[A-Z]{3}$")
-    vault_type: str = Field(..., regex="^(OPERATIONAL|SETTLEMENT|RESERVE)$")
+    currency: str = Field(..., pattern="^[A-Z]{3}$")
+    vault_type: str = Field(..., pattern="^(OPERATIONAL|SETTLEMENT|RESERVE)$")
     metadata: Optional[Dict[str, Any]] = None
 
 
@@ -138,6 +152,11 @@ class HealthResponse(BaseModel):
     version: str
     timestamp: datetime
     services: Dict[str, str]
+    
+    class Config:
+        json_encoders = {
+            datetime: lambda v: v.isoformat()
+        }
 
 
 class ErrorResponse(BaseModel):
@@ -603,21 +622,76 @@ async def sanctions_check(request: dict, user: dict = Depends(verify_token)):
 
 
 # Monitoring Endpoints
-@app.get("/health", response_model=HealthResponse, tags=["Monitoring"])
+@app.get("/health", tags=["Monitoring"])
 async def health_check():
     """Check system health status"""
+    
+    services = {}
+    
+    try:
+        import redis
+        redis_host = os.getenv("REDIS_HOST", "localhost")
+        redis_port = int(os.getenv("REDIS_PORT", "6379"))
+        r = redis.Redis(host=redis_host, port=redis_port, socket_connect_timeout=2)
+        r.ping()
+        services["redis"] = "UP"
+    except Exception as e:
+        logger.warning(f"Redis health check failed: {e}")
+        services["redis"] = "DOWN"
+    
+    try:
+        import pika
+        rabbitmq_host = os.getenv("RABBITMQ_HOST", "localhost")
+        rabbitmq_port = int(os.getenv("RABBITMQ_PORT", "5672"))
+        rabbitmq_user = os.getenv("RABBITMQ_USER", "guest")
+        rabbitmq_pass = os.getenv("RABBITMQ_PASS", "guest")
+        credentials = pika.PlainCredentials(rabbitmq_user, rabbitmq_pass)
+        parameters = pika.ConnectionParameters(
+            host=rabbitmq_host,
+            port=rabbitmq_port,
+            credentials=credentials,
+            connection_attempts=1,
+            socket_timeout=2
+        )
+        connection = pika.BlockingConnection(parameters)
+        connection.close()
+        services["rabbitmq"] = "UP"
+    except Exception as e:
+        logger.warning(f"RabbitMQ health check failed: {e}")
+        services["rabbitmq"] = "DOWN"
+    
+    try:
+        import psycopg2
+        db_host = os.getenv("POSTGRES_HOST", "localhost")
+        db_port = int(os.getenv("POSTGRES_PORT", "5432"))
+        db_name = os.getenv("POSTGRES_DB", "korenet")
+        db_user = os.getenv("POSTGRES_USER", "postgres")
+        db_pass = os.getenv("POSTGRES_PASSWORD", "")
+        conn = psycopg2.connect(
+            host=db_host,
+            port=db_port,
+            database=db_name,
+            user=db_user,
+            password=db_pass,
+            connect_timeout=2
+        )
+        cur = conn.cursor()
+        cur.execute("SELECT 1")
+        cur.close()
+        conn.close()
+        services["postgres"] = "UP"
+    except Exception as e:
+        logger.warning(f"PostgreSQL health check failed: {e}")
+        services["postgres"] = "DOWN"
+    
+    overall_status = "healthy" if all(s == "UP" for s in services.values()) else "degraded"
 
-    return HealthResponse(
-        status="UP",
-        version="2024.1",
-        timestamp=datetime.utcnow(),
-        services={
-            "database": "UP",
-            "redis": "UP",
-            "blockchain": "UP",
-            "payment_processor": "UP",
-        },
-    )
+    return {
+        "status": overall_status,
+        "version": "7.7.7",
+        "timestamp": datetime.utcnow().isoformat(),
+        "services": services
+    }
 
 
 @app.get("/metrics", tags=["Monitoring"])
