@@ -33,16 +33,25 @@ spec:
               name: korenet-secrets
               key: jwt-secret
               optional: true
+        - name: KORE_LICK_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORE_LICK_HMAC_KEY
         - name: REDIS_HOST
-          value: "redis-master"
+          value: "korenet-redis-master.korenet-prod.svc.cluster.local"
         - name: REDIS_PORT
           value: "6379"
         - name: RABBITMQ_HOST
-          value: "rabbitmq"
+          value: "korenet-rabbitmq.korenet-prod.svc.cluster.local"
         - name: RABBITMQ_PORT
           value: "5672"
+        - name: RABBITMQ_USER
+          value: "user"
+        - name: RABBITMQ_PASS
+          value: "guest"
         - name: POSTGRES_HOST
-          value: "postgresql"
+          value: "korenet-postgresql.korenet-prod.svc.cluster.local"
         - name: POSTGRES_PORT
           value: "5432"
         - name: POSTGRES_DB
