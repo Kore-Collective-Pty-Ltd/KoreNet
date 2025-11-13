@@ -615,7 +615,7 @@ async def sanctions_check(request: dict, user: dict = Depends(verify_token)):
 
 
 # Monitoring Endpoints
-@app.get("/health", response_model=HealthResponse, tags=["Monitoring"])
+@app.get("/health", tags=["Monitoring"])
 async def health_check():
     """Check system health status"""
     
