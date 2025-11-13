@@ -76,7 +76,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("release")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [Authorize(Policy = "TransfersWrite")]
+        [AllowAnonymous]
         public async Task<ActionResult<object>> Release([FromBody] ReleaseRequest req, CancellationToken ct)
         {
             try
@@ -141,7 +141,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("kip-resync")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [Authorize(Policy = "TransfersWrite")]
+        [AllowAnonymous]
         public async Task<ActionResult<object>> KipResync([FromBody] KipResyncRequest req, CancellationToken ct)
         {
             var mode = req.Mode?.ToLowerInvariant();
