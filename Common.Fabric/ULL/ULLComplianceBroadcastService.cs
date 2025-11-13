@@ -24,17 +24,20 @@ namespace Common.Fabric.ULL
         private readonly ICISVerificationService _cisService;
         private readonly IRegulatoryComplianceService _complianceService;
         private readonly IAuditTrail _auditTrail;
+        private readonly IUccFilingVerificationService _uccFilingService;
 
         public ULLComplianceBroadcastService(
             ILogger<ULLComplianceBroadcastService> logger,
             ICISVerificationService cisService,
             IRegulatoryComplianceService complianceService,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            IUccFilingVerificationService uccFilingService)
         {
             _logger = logger;
             _cisService = cisService;
             _complianceService = complianceService;
             _auditTrail = auditTrail;
+            _uccFilingService = uccFilingService;
         }
 
         public async Task<ULLComplianceBroadcast> BroadcastComplianceStatusAsync(string entityId, CancellationToken ct = default)
@@ -63,6 +66,7 @@ namespace Common.Fabric.ULL
                 var sanctionsList = await GatherSanctionsListDataAsync(entityId, ct);
                 var beneficialOwnership = await GatherBeneficialOwnershipDataAsync(entityId, ct);
                 var antiFraudSecurity = await GatherAntiFraudSecurityDataAsync(entityId, ct);
+                var uccFilings = await GatherUccFilingDataAsync(entityId, ct);
 
                 var broadcast = new ULLComplianceBroadcast
                 {
@@ -82,6 +86,7 @@ namespace Common.Fabric.ULL
                     SanctionsList = sanctionsList,
                     BeneficialOwnership = beneficialOwnership,
                     AntiFraudSecurity = antiFraudSecurity,
+                    UccFilings = uccFilings,
                     BroadcastStatus = "ACTIVE",
                     Recipients = new List<string>
                     {
@@ -117,6 +122,12 @@ namespace Common.Fabric.ULL
                     sanctionsMonitoringActive = sanctionsList.SanctionsMonitoringActive,
                     beneficialOwnershipTransparent = beneficialOwnership.TransparencyCompliant,
                     fraudDetectionActive = antiFraudSecurity.FraudDetectionActive,
+                    uccFilingsPresent = uccFilings.UccFilingsPresent,
+                    uccValidationStatus = uccFilings.ValidationStatus,
+                    uccTotalFilings = uccFilings.TotalFilingsCount,
+                    uccActiveFilings = uccFilings.ActiveFilingsCount,
+                    uccTotalCollateralValue = uccFilings.TotalCollateralValue,
+                    uccAllFilingsVerified = uccFilings.AllFilingsVerified,
                     recipients = broadcast.Recipients.Count
                 });
 
@@ -1094,6 +1105,132 @@ namespace Common.Fabric.ULL
                 {
                     FraudDetectionActive = false,
                     SecurityStatus = "ERROR"
+                };
+            }
+        }
+
+        private async Task<UccFilingComplianceData> GatherUccFilingDataAsync(string entityId, CancellationToken ct)
+        {
+            try
+            {
+                var filings = await _uccFilingService.GetUccFilingsByVaultIdAsync(entityId);
+
+                if (filings == null || !filings.Any())
+                {
+                    return new UccFilingComplianceData
+                    {
+                        UccFilingsPresent = false,
+                        ValidationStatus = "NO_FILINGS",
+                        TotalFilingsCount = 0,
+                        ActiveFilingsCount = 0,
+                        TotalCollateralValue = 0,
+                        TotalCollateralCurrency = "USD",
+                        AllFilingsVerified = false,
+                        FilingsRequiringReview = 0,
+                        CollateralCoverageStatus = "NO_COVERAGE"
+                    };
+                }
+
+                var activeFilings = filings.Where(f => f.Status == "ACTIVE").ToList();
+                var verifiedFilings = filings.Where(f => f.VerificationStatus == "EXTERNALLY_VERIFIED").ToList();
+                var reviewFilings = filings.Where(f => f.VerificationStatus == "MANUAL_REVIEW").ToList();
+
+                var totalCollateralValue = activeFilings.Sum(f => f.CollateralValue);
+                var averageNameMatchScore = filings.Any() ? filings.Average(f => f.CisNameMatchScore) : 0.0;
+
+                var filingSummaries = filings.Select(f => new UccFilingSummary
+                {
+                    FilingId = f.Id.ToString(),
+                    FilingNumber = f.FilingNumber,
+                    FilingDate = f.FilingDate,
+                    Jurisdiction = f.Jurisdiction,
+                    StateCode = f.StateCode,
+                    DebtorName = f.DebtorName,
+                    AssigneeName = f.AssigneeName,
+                    CollateralValue = f.CollateralValue,
+                    Currency = f.Currency,
+                    Status = f.Status,
+                    VerificationStatus = f.VerificationStatus,
+                    CisNameMatchScore = f.CisNameMatchScore,
+                    ExpiryDate = f.ExpiryDate ?? DateTime.MaxValue,
+                    DaysUntilExpiry = f.ExpiryDate.HasValue ? (int)(f.ExpiryDate.Value - DateTime.UtcNow).TotalDays : int.MaxValue,
+                    IsActive = f.Status == "ACTIVE",
+                    RequiresManualReview = f.VerificationStatus == "MANUAL_REVIEW"
+                }).ToList();
+
+                var supportedJurisdictions = filings.Select(f => f.Jurisdiction).Distinct().ToList();
+
+                string validationStatus;
+                if (verifiedFilings.Count == filings.Count)
+                {
+                    validationStatus = "ALL_VERIFIED";
+                }
+                else if (reviewFilings.Any())
+                {
+                    validationStatus = "PENDING_REVIEW";
+                }
+                else if (activeFilings.Any())
+                {
+                    validationStatus = "ACTIVE";
+                }
+                else
+                {
+                    validationStatus = "INACTIVE";
+                }
+
+                string coverageStatus;
+                if (totalCollateralValue >= 1000000000m)
+                {
+                    coverageStatus = "EXCELLENT";
+                }
+                else if (totalCollateralValue >= 100000000m)
+                {
+                    coverageStatus = "GOOD";
+                }
+                else if (totalCollateralValue >= 10000000m)
+                {
+                    coverageStatus = "ADEQUATE";
+                }
+                else if (totalCollateralValue > 0)
+                {
+                    coverageStatus = "LIMITED";
+                }
+                else
+                {
+                    coverageStatus = "NO_COVERAGE";
+                }
+
+                return new UccFilingComplianceData
+                {
+                    UccFilingsPresent = true,
+                    ValidationStatus = validationStatus,
+                    TotalFilingsCount = filings.Count,
+                    ActiveFilingsCount = activeFilings.Count,
+                    Filings = filingSummaries,
+                    TotalCollateralValue = totalCollateralValue,
+                    TotalCollateralCurrency = filings.FirstOrDefault()?.Currency ?? "USD",
+                    LastValidationDate = DateTime.UtcNow,
+                    AverageNameMatchScore = averageNameMatchScore,
+                    AllFilingsVerified = verifiedFilings.Count == filings.Count,
+                    FilingsRequiringReview = reviewFilings.Count,
+                    SupportedJurisdictions = supportedJurisdictions,
+                    CollateralCoverageStatus = coverageStatus
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to gather UCC filing data for entity {EntityId}", entityId);
+                return new UccFilingComplianceData
+                {
+                    UccFilingsPresent = false,
+                    ValidationStatus = "ERROR",
+                    TotalFilingsCount = 0,
+                    ActiveFilingsCount = 0,
+                    TotalCollateralValue = 0,
+                    TotalCollateralCurrency = "USD",
+                    AllFilingsVerified = false,
+                    FilingsRequiringReview = 0,
+                    CollateralCoverageStatus = "ERROR"
                 };
             }
         }
