@@ -53,6 +53,7 @@ namespace Common.Fabric.ULL
         public SanctionsListData SanctionsList { get; set; } = new();
         public BeneficialOwnershipData BeneficialOwnership { get; set; } = new();
         public AntiFraudSecurityData AntiFraudSecurity { get; set; } = new();
+        public UccFilingComplianceData UccFilings { get; set; } = new();
         public string BroadcastStatus { get; set; } = string.Empty;
         public List<string> Recipients { get; set; } = new();
     }
@@ -428,5 +429,42 @@ namespace Common.Fabric.ULL
         public string Description { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
         public bool RequiresInvestigation { get; set; }
+    }
+
+    public class UccFilingComplianceData
+    {
+        public bool UccFilingsPresent { get; set; }
+        public string ValidationStatus { get; set; } = string.Empty;
+        public int TotalFilingsCount { get; set; }
+        public int ActiveFilingsCount { get; set; }
+        public List<UccFilingSummary> Filings { get; set; } = new();
+        public decimal TotalCollateralValue { get; set; }
+        public string TotalCollateralCurrency { get; set; } = string.Empty;
+        public DateTime LastValidationDate { get; set; }
+        public double AverageNameMatchScore { get; set; }
+        public bool AllFilingsVerified { get; set; }
+        public int FilingsRequiringReview { get; set; }
+        public List<string> SupportedJurisdictions { get; set; } = new();
+        public string CollateralCoverageStatus { get; set; } = string.Empty;
+    }
+
+    public class UccFilingSummary
+    {
+        public string FilingId { get; set; } = string.Empty;
+        public string FilingNumber { get; set; } = string.Empty;
+        public DateTime FilingDate { get; set; }
+        public string Jurisdiction { get; set; } = string.Empty;
+        public string StateCode { get; set; } = string.Empty;
+        public string DebtorName { get; set; } = string.Empty;
+        public string AssigneeName { get; set; } = string.Empty;
+        public decimal CollateralValue { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string VerificationStatus { get; set; } = string.Empty;
+        public double CisNameMatchScore { get; set; }
+        public DateTime ExpiryDate { get; set; }
+        public int DaysUntilExpiry { get; set; }
+        public bool IsActive { get; set; }
+        public bool RequiresManualReview { get; set; }
     }
 }
