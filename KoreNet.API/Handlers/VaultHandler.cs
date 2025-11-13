@@ -1574,6 +1574,50 @@ namespace KoreNet.API.Handlers
             }
         }
 
+        private string CalculateIBANCheckDigits(string countryCode, string bankCode, string sortCode, string accountNumber)
+        {
+            var bban = $"{bankCode}{sortCode}{accountNumber}";
+            
+            var rearranged = $"{bban}{countryCode}00";
+            
+            var numericString = "";
+            foreach (char c in rearranged)
+            {
+                if (char.IsLetter(c))
+                {
+                    numericString += (c - 'A' + 10).ToString();
+                }
+                else
+                {
+                    numericString += c;
+                }
+            }
+            
+            var remainder = 0;
+            foreach (char digit in numericString)
+            {
+                remainder = (remainder * 10 + (digit - '0')) % 97;
+            }
+            
+            var checkDigits = 98 - remainder;
+            return checkDigits.ToString("D2");
+        }
+
+        private (string sortCode, string accountNumber, string iban) GenerateValidUKAccountNumber(string bankCode)
+        {
+            var random = new Random();
+            
+            var sortCode = "400516"; // HSBC UK London Main Branch
+            
+            var accountNumber = random.Next(10000000, 99999999).ToString("D8");
+            
+            var checkDigits = CalculateIBANCheckDigits("GB", bankCode, sortCode, accountNumber);
+            
+            var iban = $"GB{checkDigits}{bankCode}{sortCode}{accountNumber}";
+            
+            return (sortCode, accountNumber, iban);
+        }
+
     }
 
     public class VaultSummary
@@ -1899,9 +1943,12 @@ namespace KoreNet.API.Handlers
             {
                 var vaultId = $"HSBC-UK-SOVEREIGN-PERPETUAL-{Guid.NewGuid().ToString()[..8].ToUpper()}";
                 var localBankId = $"HSBC-UK-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                var vaultAccountNumber = $"GB{new Random().Next(10, 99)}HBUK{new Random().Next(10000000, 99999999)}{new Random().Next(100000, 999999)}";
-                var premiereAccountNumber = $"GB{new Random().Next(10, 99)}HBUK{new Random().Next(10000000, 99999999)}{new Random().Next(100000, 999999)}";
-                var premiereIBAN = $"GB{new Random().Next(10, 99):D2}HBUK{new Random().Next(10000000, 99999999):D8}{new Random().Next(100000, 999999):D6}";
+                
+                var (vaultSortCode, vaultAccountNum, vaultIBAN) = GenerateValidUKAccountNumber("HBUK");
+                var (premiereSortCode, premiereAccountNum, premiereIBAN) = GenerateValidUKAccountNumber("HBUK");
+                
+                var vaultAccountNumber = $"{vaultSortCode}-{vaultAccountNum}";
+                var premiereAccountNumber = $"{premiereSortCode}-{premiereAccountNum}";
                 
                 await _auditTrail.LogAsync("CreateHSBCUKSovereignPerpetualVault", new
                 {
@@ -1915,7 +1962,11 @@ namespace KoreNet.API.Handlers
                     enableDrawdownManagement,
                     enableImmediateSettlement,
                     vaultAccountNumber,
-                    premiereAccountNumber
+                    vaultIBAN,
+                    vaultSortCode,
+                    premiereAccountNumber,
+                    premiereIBAN,
+                    premiereSortCode
                 });
 
                 var vaultConfig = new VaultConfiguration
@@ -1989,7 +2040,8 @@ namespace KoreNet.API.Handlers
                 
                 var frontOfficeRegistrationPayload = new
                 {
-                    accountNumber = premiereAccountNumber,
+                    accountNumber = premiereAccountNum,
+                    sortCode = premiereSortCode,
                     iban = premiereIBAN,
                     accountHolder = custodianId,
                     accountType = "PREMIERE_CORPORATE",
@@ -2006,7 +2058,8 @@ namespace KoreNet.API.Handlers
                 await _auditTrail.LogAsync("HSBCUKPremiereAccountFrontOfficeRegistration", new
                 {
                     vaultId,
-                    premiereAccountNumber,
+                    premiereAccountNumber = premiereAccountNum,
+                    premiereSortCode,
                     premiereIBAN,
                     accountType = "PREMIERE_CORPORATE",
                     lickSignature,
@@ -2016,7 +2069,8 @@ namespace KoreNet.API.Handlers
                 await _auditTrail.LogAsync("HSBCUKPremiereAccountPaired", new
                 {
                     vaultId,
-                    premiereAccountNumber,
+                    premiereAccountNumber = premiereAccountNum,
+                    premiereSortCode,
                     premiereIBAN,
                     accountType = "PREMIERE_CORPORATE",
                     frontOfficeRegistered = true
