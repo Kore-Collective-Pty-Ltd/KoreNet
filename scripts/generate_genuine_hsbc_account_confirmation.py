@@ -123,7 +123,11 @@ def generate_genuine_hsbc_account_confirmation(
     account_number_numeric="12345678",
     account_holder="Kore Collective Pty Ltd",
     registration_number="2020/118214/07",
-    lick_key=None
+    lick_key=None,
+    account_limit="$2,000,000,000,000.00 USD (2 Trillion)",
+    credit_line_amount="£1,000,000,000.00 GBP",
+    credit_line_status="Active",
+    current_balance="£500,000.00 GBP"
 ):
     """Generate HSBC UK Premiere Account Confirmation Letter with genuine branding and bank stamp"""
     
@@ -291,6 +295,9 @@ def generate_genuine_hsbc_account_confirmation(
         ['Branch Address:', '8 Canada Square, London E14 5HQ'],
         ['Account Type:', 'Premiere Corporate'],
         ['Currency:', 'Multi-Currency (GBP, USD, EUR)'],
+        ['Account Limit:', account_limit],
+        ['Credit Line:', f'{credit_line_amount} ({credit_line_status})'],
+        ['Current Balance:', current_balance],
         ['Status:', 'Active'],
         ['Vault Reference:', vault_id]
     ]
