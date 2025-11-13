@@ -449,7 +449,7 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        [HttpPost("ull/broadcast")]
+        [HttpPost("visa-direct/ull/broadcast")]
         [ProducesResponseType(200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
