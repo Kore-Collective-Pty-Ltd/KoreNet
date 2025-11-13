@@ -22,9 +22,9 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// </summary>
         [HttpPost("mt199-nudge")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(MT199NudgeResponse), 200)]
         [ProducesResponseType(400)]
+        [ProducesResponseType(401)]
         public async Task<IActionResult> SendMT199Nudge(
             [FromBody] MT199NudgeRequest request,
             CancellationToken ct = default)
