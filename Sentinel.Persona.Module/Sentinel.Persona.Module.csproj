@@ -31,6 +31,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Protobuf Include="Protos/sentinel-persona.proto" GrpcServices="Both" ProtoRoot="Protos" />
+    <Protobuf Include="Protos/sentinelpersona.proto" GrpcServices="Both" ProtoRoot="Protos" />
   </ItemGroup>
 </Project>
