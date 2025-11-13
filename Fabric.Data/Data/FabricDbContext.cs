@@ -45,6 +45,7 @@ namespace Fabric.Data.Data
         public DbSet<CISDocumentRecord> CISDocuments { get; set; }
         public DbSet<CISBiometricRecord> CISBiometrics { get; set; }
         public DbSet<ULLComplianceBroadcastEntity> ULLComplianceBroadcasts { get; set; }
+        public DbSet<UccFilingRecord> UccFilings { get; set; }
 
         protected override void OnModelCreating(ModelBuilder model)
         {
@@ -263,6 +264,46 @@ namespace Fabric.Data.Data
 
             model.Entity<ULLComplianceBroadcastEntity>()
                 .HasIndex(b => b.OFACScreeningStatus);
+
+            model.Entity<UccFilingRecord>()
+                .HasKey(u => u.Id);
+
+            model.Entity<UccFilingRecord>()
+                .HasIndex(u => u.VaultId);
+
+            model.Entity<UccFilingRecord>()
+                .HasIndex(u => u.FilingNumber);
+
+            model.Entity<UccFilingRecord>()
+                .HasIndex(u => u.Status);
+
+            model.Entity<UccFilingRecord>()
+                .HasIndex(u => u.VerificationStatus);
+
+            model.Entity<UccFilingRecord>()
+                .HasIndex(u => new { u.VaultId, u.Status });
+
+            model.Entity<UccFilingRecord>()
+                .HasOne(u => u.Vault)
+                .WithMany()
+                .HasForeignKey(u => u.VaultId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            model.Entity<UccFilingRecord>()
+                .Property(u => u.CollateralValue)
+                .HasPrecision(38, 2);
+
+            model.Entity<UccFilingRecord>()
+                .Property(u => u.M1Value)
+                .HasPrecision(38, 2);
+
+            model.Entity<UccFilingRecord>()
+                .Property(u => u.M0Value)
+                .HasPrecision(38, 2);
+
+            model.Entity<UccFilingRecord>()
+                .Property(u => u.M00Value)
+                .HasPrecision(38, 2);
         }
     }
 }

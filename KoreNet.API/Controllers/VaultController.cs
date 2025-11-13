@@ -4,7 +4,9 @@ using KoreNet.API.Handlers;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
 using Common.Fabric.Services;
+using Common.Fabric.Compliance;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
@@ -17,15 +19,18 @@ namespace KoreNet.API.Controllers
         private readonly IVaultHandler _vaultHandler;
         private readonly IVaultSetupIntegrationService _vaultSetupIntegrationService;
         private readonly IDeploymentConfigurationService _deploymentConfigService;
+        private readonly IUccFilingVerificationService _uccFilingService;
 
         public VaultController(
             IVaultHandler vaultHandler,
             IVaultSetupIntegrationService vaultSetupIntegrationService,
-            IDeploymentConfigurationService deploymentConfigService)
+            IDeploymentConfigurationService deploymentConfigService,
+            IUccFilingVerificationService uccFilingService)
         {
             _vaultHandler = vaultHandler;
             _vaultSetupIntegrationService = vaultSetupIntegrationService;
             _deploymentConfigService = deploymentConfigService;
+            _uccFilingService = uccFilingService;
         }
 
         [HttpGet("balance")]
@@ -746,6 +751,196 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
+
+        [HttpPost("{vaultId}/compliance/ucc-filing")]
+        public async Task<IActionResult> AttachUccFiling(string vaultId, [FromForm] AttachUccFilingRequest request)
+        {
+            try
+            {
+                if (request.PdfFile == null || request.PdfFile.Length == 0)
+                {
+                    return BadRequest(new { error = "PDF file is required" });
+                }
+
+                byte[] pdfContent;
+                using (var memoryStream = new System.IO.MemoryStream())
+                {
+                    await request.PdfFile.CopyToAsync(memoryStream);
+                    pdfContent = memoryStream.ToArray();
+                }
+
+                var metadata = new UccFilingMetadata
+                {
+                    FilingNumber = request.FilingNumber,
+                    FilingDate = request.FilingDate,
+                    Jurisdiction = request.Jurisdiction,
+                    StateCode = request.StateCode,
+                    DebtorName = request.DebtorName,
+                    DebtorAddress = request.DebtorAddress ?? string.Empty,
+                    SecuredPartyName = request.SecuredPartyName,
+                    SecuredPartyAddress = request.SecuredPartyAddress ?? string.Empty,
+                    AssigneeName = request.AssigneeName ?? string.Empty,
+                    CollateralDescription = request.CollateralDescription,
+                    CollateralValue = request.CollateralValue,
+                    Currency = request.Currency ?? "EUR",
+                    M1Value = request.M1Value,
+                    M0Value = request.M0Value,
+                    M00Value = request.M00Value,
+                    ExpiryDate = request.ExpiryDate,
+                    VerificationUrl = request.VerificationUrl ?? string.Empty,
+                    ContactName = request.ContactName ?? string.Empty,
+                    ContactEmail = request.ContactEmail ?? string.Empty,
+                    ContactPhone = request.ContactPhone ?? string.Empty,
+                    Purpose = request.Purpose ?? string.Empty,
+                    FilingType = request.FilingType ?? string.Empty
+                };
+
+                var userEmail = User.FindFirst("email")?.Value ?? "system";
+                var filing = await _uccFilingService.AttachUccFilingToVaultAsync(vaultId, metadata, pdfContent, userEmail);
+
+                return Ok(new
+                {
+                    success = true,
+                    filingId = filing.Id,
+                    filingNumber = filing.FilingNumber,
+                    vaultId = filing.VaultId,
+                    status = filing.Status,
+                    verificationStatus = filing.VerificationStatus,
+                    message = "UCC filing attached successfully"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("{vaultId}/compliance/ucc-filings")]
+        public async Task<IActionResult> GetUccFilings(string vaultId)
+        {
+            try
+            {
+                var filings = await _uccFilingService.GetUccFilingsByVaultIdAsync(vaultId);
+                
+                var filingSummaries = filings.Select(f => new
+                {
+                    filingId = f.Id,
+                    filingNumber = f.FilingNumber,
+                    filingDate = f.FilingDate,
+                    jurisdiction = f.Jurisdiction,
+                    assigneeName = f.AssigneeName,
+                    collateralValue = f.CollateralValue,
+                    currency = f.Currency,
+                    status = f.Status,
+                    verificationStatus = f.VerificationStatus,
+                    expiryDate = f.ExpiryDate,
+                    createdAt = f.CreatedAt
+                }).ToList();
+
+                return Ok(new
+                {
+                    success = true,
+                    vaultId,
+                    filings = filingSummaries,
+                    totalCount = filingSummaries.Count
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("{vaultId}/compliance/ucc-filing/{filingId}")]
+        public async Task<IActionResult> GetUccFiling(string vaultId, string filingId)
+        {
+            try
+            {
+                var filing = await _uccFilingService.GetUccFilingByIdAsync(filingId);
+                
+                if (filing == null || filing.VaultId != vaultId)
+                {
+                    return NotFound(new { error = "UCC filing not found" });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    filing = new
+                    {
+                        filingId = filing.Id,
+                        vaultId = filing.VaultId,
+                        filingNumber = filing.FilingNumber,
+                        filingDate = filing.FilingDate,
+                        jurisdiction = filing.Jurisdiction,
+                        stateCode = filing.StateCode,
+                        debtorName = filing.DebtorName,
+                        debtorAddress = filing.DebtorAddress,
+                        securedPartyName = filing.SecuredPartyName,
+                        securedPartyAddress = filing.SecuredPartyAddress,
+                        assigneeName = filing.AssigneeName,
+                        collateralDescription = filing.CollateralDescription,
+                        collateralValue = filing.CollateralValue,
+                        currency = filing.Currency,
+                        m1Value = filing.M1Value,
+                        m0Value = filing.M0Value,
+                        m00Value = filing.M00Value,
+                        status = filing.Status,
+                        expiryDate = filing.ExpiryDate,
+                        verificationStatus = filing.VerificationStatus,
+                        cisNameMatchScore = filing.CisNameMatchScore,
+                        contactName = filing.ContactName,
+                        contactEmail = filing.ContactEmail,
+                        purpose = filing.Purpose,
+                        filingType = filing.FilingType,
+                        createdAt = filing.CreatedAt,
+                        createdBy = filing.CreatedBy
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("{vaultId}/compliance/ucc-filing/{filingId}/validate")]
+        public async Task<IActionResult> ValidateUccFiling(string vaultId, string filingId)
+        {
+            try
+            {
+                var filing = await _uccFilingService.GetUccFilingByIdAsync(filingId);
+                
+                if (filing == null || filing.VaultId != vaultId)
+                {
+                    return NotFound(new { error = "UCC filing not found" });
+                }
+
+                var validationResult = await _uccFilingService.ValidateUccFilingAsync(filingId);
+
+                return Ok(new
+                {
+                    success = true,
+                    filingId,
+                    validation = new
+                    {
+                        isValid = validationResult.IsValid,
+                        validationStatus = validationResult.ValidationStatus,
+                        validationIssues = validationResult.ValidationIssues,
+                        isActive = validationResult.IsActive,
+                        isExpired = validationResult.IsExpired,
+                        cisNameMatched = validationResult.CisNameMatched,
+                        cisNameMatchScore = validationResult.CisNameMatchScore,
+                        recommendedAction = validationResult.RecommendedAction,
+                        validationTimestamp = validationResult.ValidationTimestamp
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
     }
 
     public class UpdateBalanceRequest
@@ -904,5 +1099,32 @@ namespace KoreNet.API.Controllers
         public bool Unlimited { get; set; } = true;
         public bool NoLimit { get; set; } = true;
         public bool AutoApprove { get; set; } = true;
+    }
+
+    public class AttachUccFilingRequest
+    {
+        public Microsoft.AspNetCore.Http.IFormFile? PdfFile { get; set; }
+        public string FilingNumber { get; set; } = string.Empty;
+        public DateTime FilingDate { get; set; }
+        public string Jurisdiction { get; set; } = string.Empty;
+        public string StateCode { get; set; } = string.Empty;
+        public string DebtorName { get; set; } = string.Empty;
+        public string? DebtorAddress { get; set; }
+        public string SecuredPartyName { get; set; } = string.Empty;
+        public string? SecuredPartyAddress { get; set; }
+        public string? AssigneeName { get; set; }
+        public string CollateralDescription { get; set; } = string.Empty;
+        public decimal CollateralValue { get; set; }
+        public string? Currency { get; set; }
+        public decimal? M1Value { get; set; }
+        public decimal? M0Value { get; set; }
+        public decimal? M00Value { get; set; }
+        public DateTime? ExpiryDate { get; set; }
+        public string? VerificationUrl { get; set; }
+        public string? ContactName { get; set; }
+        public string? ContactEmail { get; set; }
+        public string? ContactPhone { get; set; }
+        public string? Purpose { get; set; }
+        public string? FilingType { get; set; }
     }
 }
