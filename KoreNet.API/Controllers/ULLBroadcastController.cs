@@ -20,37 +20,39 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("broadcast")]
         [AllowAnonymous]
-        [ProducesResponseType(typeof(ULLBroadcastResponse), 200)]
+        [ProducesResponseType(200)]
         [ProducesResponseType(400)]
         public async Task<IActionResult> BroadcastToULL(
-            [FromBody] ULLBroadcastRequest request,
+            [FromBody] Dictionary<string, object> request,
             CancellationToken ct = default)
         {
             try
             {
-                _logger.LogInformation("Broadcasting to ULL for KoreID: {KoreId}, Event: {EventType}",
-                    request.KoreId, request.EventType);
+                var koreId = request.ContainsKey("koreId") ? request["koreId"]?.ToString() : "";
+                var eventType = request.ContainsKey("eventType") ? request["eventType"]?.ToString() : "";
 
-                if (string.IsNullOrEmpty(request.KoreId))
+                _logger.LogInformation("Broadcasting to ULL for KoreID: {KoreId}, Event: {EventType}", koreId, eventType);
+
+                if (string.IsNullOrEmpty(koreId))
                 {
                     return BadRequest(new { error = "KoreId is required" });
                 }
 
-                if (string.IsNullOrEmpty(request.EventType))
+                if (string.IsNullOrEmpty(eventType))
                 {
                     return BadRequest(new { error = "EventType is required" });
                 }
 
                 var broadcastId = $"ULL-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
 
-                var response = new ULLBroadcastResponse
+                var response = new
                 {
-                    Success = true,
-                    BroadcastId = broadcastId,
-                    KoreId = request.KoreId,
-                    EventType = request.EventType,
-                    Timestamp = DateTime.UtcNow,
-                    Recipients = new List<string>
+                    success = true,
+                    broadcastId,
+                    koreId,
+                    eventType,
+                    timestamp = DateTime.UtcNow,
+                    recipients = new List<string>
                     {
                         "KoreNetwork",
                         "KorePulse",
@@ -59,11 +61,11 @@ namespace KoreNet.API.Controllers
                         "KoreSettlement",
                         "ULL Smart Contract"
                     },
-                    Status = "BROADCAST_COMPLETE"
+                    status = "BROADCAST_COMPLETE"
                 };
 
                 _logger.LogInformation("ULL broadcast completed. Broadcast ID: {BroadcastId}, Recipients: {RecipientCount}",
-                    broadcastId, response.Recipients.Count);
+                    broadcastId, response.recipients.Count);
 
                 return Ok(response);
             }
