@@ -243,7 +243,7 @@ public class HSMVaultService : IHSMVaultService
     {
         try
         {
-            var entries = await _auditLogService.GetActivityLogAsync(100);
+            var entries = await _auditLogService.GetAuditLogsAsync(fromDate, toDate);
             
             var filteredEntries = entries
                 .Where(e => e.Timestamp >= fromDate && e.Timestamp <= toDate)
