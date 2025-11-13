@@ -165,11 +165,6 @@ class UnifiedGlobalReleaseAndResync:
         """Get request headers with optional LICK authentication and optional JWT bearer token"""
         headers = {
             "Content-Type": "application/json",
-            "X-KoreNet-Client": "unified-global-release-resync/v1.0",
-            "X-Auto-Approval": "true",
-            "X-Internal-Operation": "true",
-            "X-Server-Side-Execution": "true",
-            "X-Bypass-Signature-Validation": "true",
             "x-sentinel-trace": str(uuid.uuid4()),
             "idempotency-key": str(uuid.uuid4()),
         }
