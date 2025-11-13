@@ -674,13 +674,12 @@ async def health_check():
     
     overall_status = "healthy" if all(s == "UP" for s in services.values()) else "degraded"
 
-    return {
-        "status": overall_status,
-        "version": "7.7.7",
-        "timestamp": datetime.utcnow().isoformat(),
-        "environment": "Production",
-        "services": services
-    }
+    return HealthResponse(
+        status=overall_status,
+        version="7.7.7",
+        timestamp=datetime.utcnow(),
+        services=services
+    )
 
 
 @app.get("/metrics", tags=["Monitoring"])
