@@ -161,10 +161,9 @@ class UnifiedGlobalReleaseAndResync:
             logger.error(f"❌ Error generating LICK signature: {e}")
             return None
 
-    def get_headers(self, with_lick: bool = False, payload: Dict = None) -> Dict[str, str]:
-        """Get request headers with optional LICK authentication"""
+    def get_headers(self, with_lick: bool = False, payload: Dict = None, with_auth: bool = True) -> Dict[str, str]:
+        """Get request headers with optional LICK authentication and optional JWT bearer token"""
         headers = {
-            "Authorization": f"Bearer {self.production_token}",
             "Content-Type": "application/json",
             "X-KoreNet-Client": "unified-global-release-resync/v1.0",
             "X-Auto-Approval": "true",
@@ -174,6 +173,9 @@ class UnifiedGlobalReleaseAndResync:
             "x-sentinel-trace": str(uuid.uuid4()),
             "idempotency-key": str(uuid.uuid4()),
         }
+
+        if with_auth and self.production_token:
+            headers["Authorization"] = f"Bearer {self.production_token}"
 
         if with_lick and payload:
             timestamp = str(int(time.time()))
@@ -278,7 +280,7 @@ class UnifiedGlobalReleaseAndResync:
                 "TargetBlockHeight": 1000000,
             }
 
-            headers = self.get_headers(with_lick=True, payload=payload)
+            headers = self.get_headers(with_lick=True, payload=payload, with_auth=False)
 
             response = requests.post(
                 f"{self.api_base}/api/koretunnel/distributed-ledger-sync",
@@ -337,7 +339,7 @@ class UnifiedGlobalReleaseAndResync:
                 "TargetBlockHeight": 1000000,
             }
 
-            headers = self.get_headers(with_lick=True, payload=payload)
+            headers = self.get_headers(with_lick=True, payload=payload, with_auth=False)
 
             response = requests.post(
                 f"{self.api_base}/api/koretunnel/distributed-ledger-sync",
@@ -379,7 +381,7 @@ class UnifiedGlobalReleaseAndResync:
                 "InternalOperation": True,
             }
 
-            headers = self.get_headers(with_lick=True, payload=payload)
+            headers = self.get_headers(with_lick=True, payload=payload, with_auth=False)
 
             response = requests.post(
                 f"{self.api_base}/api/koretunnel/distributed-ledger-sync",
@@ -540,7 +542,7 @@ class UnifiedGlobalReleaseAndResync:
                 "TargetBlockHeight": 1000000,
             }
 
-            headers = self.get_headers(with_lick=True, payload=payload)
+            headers = self.get_headers(with_lick=True, payload=payload, with_auth=False)
 
             response = requests.post(
                 f"{self.api_base}/api/koretunnel/distributed-ledger-sync",
