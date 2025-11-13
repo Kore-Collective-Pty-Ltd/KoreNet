@@ -75,21 +75,5 @@ namespace KoreNet.API.Controllers
         }
     }
 
-    public class ULLBroadcastRequest
-    {
-        public string KoreId { get; set; } = string.Empty;
-        public string EventType { get; set; } = string.Empty;
-        public Dictionary<string, object>? EventData { get; set; }
-    }
-
-    public class ULLBroadcastResponse
-    {
-        public bool Success { get; set; }
-        public string BroadcastId { get; set; } = string.Empty;
-        public string KoreId { get; set; } = string.Empty;
-        public string EventType { get; set; } = string.Empty;
-        public DateTime Timestamp { get; set; }
-        public List<string> Recipients { get; set; } = new();
-        public string Status { get; set; } = string.Empty;
     }
 }
