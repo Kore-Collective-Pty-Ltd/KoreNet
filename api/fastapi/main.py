@@ -43,6 +43,13 @@ try:
 except Exception as e:
     logger.warning(f"⚠️ Could not load transaction endpoints: {e}")
 
+try:
+    from visibility_endpoints import router as visibility_router
+    app.include_router(visibility_router)
+    logger.info("✅ Visibility management endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load visibility endpoints: {e}")
+
 # Security
 security = HTTPBearer()
 
