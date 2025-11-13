@@ -127,7 +127,9 @@ def generate_genuine_hsbc_account_confirmation(
     account_limit="$2,000,000,000,000.00 USD (2 Trillion)",
     credit_line_amount="£1,000,000,000.00 GBP",
     credit_line_status="Active",
-    current_balance="£500,000.00 GBP"
+    current_balance="£500,000.00 GBP",
+    relationship_manager=None,
+    bank_officer=None
 ):
     """Generate HSBC UK Premiere Account Confirmation Letter with genuine branding and bank stamp"""
     
@@ -358,6 +360,57 @@ def generate_genuine_hsbc_account_confirmation(
     
     story.append(lick_table)
     story.append(Spacer(1, 0.2*inch))
+    
+    if relationship_manager or bank_officer:
+        story.append(Spacer(1, 0.1*inch))
+        story.append(Spacer(1, 0.1*inch))
+        
+        story.append(Paragraph("<b>Assigned Banking Contacts</b>", bold_style))
+        story.append(Spacer(1, 0.1*inch))
+        
+        contacts_data = []
+        
+        if relationship_manager:
+            contacts_data.extend([
+                ['Relationship Manager:', relationship_manager.get('name', 'N/A')],
+                ['Title:', relationship_manager.get('title', 'N/A')],
+                ['Email:', relationship_manager.get('email', 'N/A')],
+                ['Phone:', relationship_manager.get('phone', 'N/A')],
+                ['Office:', relationship_manager.get('office', 'N/A')],
+                ['', '']  # Spacer row
+            ])
+        
+        if bank_officer:
+            permissions_str = ', '.join(bank_officer.get('permissions', [])[:3])
+            if len(bank_officer.get('permissions', [])) > 3:
+                permissions_str += '...'
+            
+            contacts_data.extend([
+                ['Bank Officer:', bank_officer.get('name', 'N/A')],
+                ['Level:', f"Level {bank_officer.get('level', 'N/A')} Authorization"],
+                ['Division:', bank_officer.get('division', 'Corporate Banking Division')],
+                ['Permissions:', permissions_str],
+                ['Email:', bank_officer.get('email', 'N/A')],
+                ['Phone:', bank_officer.get('phone', 'N/A')],
+                ['Office:', bank_officer.get('office', 'N/A')]
+            ])
+        
+        contacts_table = Table(contacts_data, colWidths=[2.5*inch, 3.5*inch])
+        contacts_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#F5F5F5')),
+            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+            ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
+            ('FONTSIZE', (0, 0), (-1, -1), 10),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('LEFTPADDING', (0, 0), (-1, -1), 8),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+            ('TOPPADDING', (0, 0), (-1, -1), 6),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+        ]))
+        
+        story.append(contacts_table)
+        story.append(Spacer(1, 0.3*inch))
     
     qr_img = RLImage(qr_path, width=1.2*inch, height=1.2*inch)
     qr_caption = Paragraph("<i>Scan to verify account details</i>", 
