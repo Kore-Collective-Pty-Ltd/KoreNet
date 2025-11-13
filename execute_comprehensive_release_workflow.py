@@ -13,6 +13,10 @@ from datetime import datetime
 from requests.exceptions import RequestException
 from typing import Dict, Any, List
 import concurrent.futures
+from master_vault_blackscreen_capture import (
+    MasterVaultBlackscreenCapture,
+    integrate_blackscreen_with_master_vault_sync,
+)
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
