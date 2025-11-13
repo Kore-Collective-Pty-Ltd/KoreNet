@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
       - name: korenet-fastapi
-        image: korenetsacr.azurecr.io/korenet-fastapi:7.7.8
+        image: korenetsacr.azurecr.io/korenet-fastapi:7.7.9
         ports:
         - containerPort: 8080
           name: http
