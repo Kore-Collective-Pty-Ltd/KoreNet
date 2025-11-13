@@ -184,8 +184,8 @@ class ErrorResponse(BaseModel):
     error: str
     message: str
     code: int
-    timestamp: datetime
-    request_id: UUID
+    timestamp: str
+    request_id: str
 
 
 # Global variables for demo purposes
@@ -220,8 +220,8 @@ def create_error_response(error: str, message: str, code: int) -> JSONResponse:
             error=error,
             message=message,
             code=code,
-            timestamp=datetime.utcnow(),
-            request_id=uuid4(),
+            timestamp=datetime.utcnow().isoformat(),
+            request_id=str(uuid4()),
         ).dict(),
     )
 
