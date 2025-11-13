@@ -1609,6 +1609,7 @@ namespace KoreNet.API.Handlers
             
             var sortCode = "400516"; // HSBC UK London Main Branch
             
+            
             var accountNumber = random.Next(10000000, 99999999).ToString("D8");
             
             var checkDigits = CalculateIBANCheckDigits("GB", bankCode, sortCode, accountNumber);

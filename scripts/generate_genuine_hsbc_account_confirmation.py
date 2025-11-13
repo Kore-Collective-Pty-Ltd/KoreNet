@@ -42,13 +42,30 @@ def calculate_iban_check_digits(country_code, bank_code, sort_code, account_numb
     return f"{check_digits:02d}"
 
 def generate_valid_uk_account_number(bank_code="HBUK"):
-    """Generate a valid UK account number with sort code and MOD97-validated IBAN"""
+    """Generate a valid UK account number with sort code, UK modulus checking, and MOD97-validated IBAN"""
     import random
+    try:
+        import ukmodulus
+        has_ukmodulus = True
+    except ImportError:
+        has_ukmodulus = False
+        print("[WARNING] ukmodulus library not available. Skipping UK modulus checking.")
+    
     sort_code = "400516"
-    account_number = f"{random.randint(10000000, 99999999):08d}"
-    check_digits = calculate_iban_check_digits("GB", bank_code, sort_code, account_number)
-    iban = f"GB{check_digits}{bank_code}{sort_code}{account_number}"
-    return sort_code, account_number, iban
+    max_attempts = 10000
+    
+    for attempt in range(max_attempts):
+        account_number = f"{random.randint(10000000, 99999999):08d}"
+        
+        if has_ukmodulus:
+            if not ukmodulus.validate_number(sort_code, account_number):
+                continue
+        
+        check_digits = calculate_iban_check_digits("GB", bank_code, sort_code, account_number)
+        iban = f"GB{check_digits}{bank_code}{sort_code}{account_number}"
+        return sort_code, account_number, iban
+    
+    raise Exception(f"Failed to generate valid UK account number after {max_attempts} attempts")
 
 def generate_bank_stamp_image(output_path="/tmp/hsbc_bank_stamp.png"):
     """Generate a visual bank stamp image"""
