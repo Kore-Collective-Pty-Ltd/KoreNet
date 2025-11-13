@@ -83,7 +83,7 @@ class AuthResponse(BaseModel):
 
 class PaymentRequest(BaseModel):
     amount: float = Field(..., gt=0, description="Payment amount")
-    currency: str = Field(..., regex="^[A-Z]{3}$", description="ISO 4217 currency code")
+    currency: str = Field(..., pattern="^[A-Z]{3}$", description="ISO 4217 currency code")
     from_account: str = Field(..., min_length=1, max_length=50)
     to_account: str = Field(..., min_length=1, max_length=50)
     reference: Optional[str] = Field(None, max_length=255)
@@ -126,8 +126,8 @@ class Payment(BaseModel):
 
 class VaultCreateRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
-    currency: str = Field(..., regex="^[A-Z]{3}$")
-    vault_type: str = Field(..., regex="^(OPERATIONAL|SETTLEMENT|RESERVE)$")
+    currency: str = Field(..., pattern="^[A-Z]{3}$")
+    vault_type: str = Field(..., pattern="^(OPERATIONAL|SETTLEMENT|RESERVE)$")
     metadata: Optional[Dict[str, Any]] = None
 
 
