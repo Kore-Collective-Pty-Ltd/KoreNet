@@ -66,12 +66,18 @@ spec:
           httpGet:
             path: /health
             port: 8080
+            httpHeaders:
+            - name: Host
+              value: api.korenet.cloud
           initialDelaySeconds: 30
           periodSeconds: 10
         readinessProbe:
           httpGet:
             path: /health
             port: 8080
+            httpHeaders:
+            - name: Host
+              value: api.korenet.cloud
           initialDelaySeconds: 10
           periodSeconds: 5
 ---
