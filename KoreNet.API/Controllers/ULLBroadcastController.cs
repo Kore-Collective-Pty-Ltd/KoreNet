@@ -74,6 +74,4 @@ namespace KoreNet.API.Controllers
             }
         }
     }
-
-    }
 }
