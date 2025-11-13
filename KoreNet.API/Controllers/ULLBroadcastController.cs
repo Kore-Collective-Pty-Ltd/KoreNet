@@ -22,7 +22,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         [ProducesResponseType(200)]
         [ProducesResponseType(400)]
-        public async Task<IActionResult> BroadcastToULL(
+        public Task<IActionResult> BroadcastToULL(
             [FromBody] Dictionary<string, object> request,
             CancellationToken ct = default)
         {
@@ -35,12 +35,12 @@ namespace KoreNet.API.Controllers
 
                 if (string.IsNullOrEmpty(koreId))
                 {
-                    return BadRequest(new { error = "KoreId is required" });
+                    return Task.FromResult<IActionResult>(BadRequest(new { error = "KoreId is required" }));
                 }
 
                 if (string.IsNullOrEmpty(eventType))
                 {
-                    return BadRequest(new { error = "EventType is required" });
+                    return Task.FromResult<IActionResult>(BadRequest(new { error = "EventType is required" }));
                 }
 
                 var broadcastId = $"ULL-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
@@ -67,12 +67,12 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation("ULL broadcast completed. Broadcast ID: {BroadcastId}, Recipients: {RecipientCount}",
                     broadcastId, response.recipients.Count);
 
-                return Ok(response);
+                return Task.FromResult<IActionResult>(Ok(response));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error broadcasting to ULL");
-                return StatusCode(500, new { error = ex.Message });
+                return Task.FromResult<IActionResult>(StatusCode(500, new { error = ex.Message }));
             }
         }
     }
