@@ -129,7 +129,8 @@ def generate_genuine_hsbc_account_confirmation(
     credit_line_status="Active",
     current_balance="£500,000.00 GBP",
     relationship_manager=None,
-    bank_officer=None
+    bank_officer=None,
+    virtual_cards=None
 ):
     """Generate HSBC UK Premiere Account Confirmation Letter with genuine branding and bank stamp"""
     
@@ -410,6 +411,45 @@ def generate_genuine_hsbc_account_confirmation(
         ]))
         
         story.append(contacts_table)
+        story.append(Spacer(1, 0.3*inch))
+    
+    if virtual_cards and len(virtual_cards) > 0:
+        story.append(Spacer(1, 0.1*inch))
+        story.append(Spacer(1, 0.1*inch))
+        
+        story.append(Paragraph("<b>Virtual Cards</b>", bold_style))
+        story.append(Spacer(1, 0.1*inch))
+        
+        for idx, card in enumerate(virtual_cards, 1):
+            card_data = [
+                [f'Card {idx} - Cardholder:', card.get('cardholderName', 'N/A')],
+                ['Card Number:', f"{card.get('cardNumber', 'N/A')[:6]}******{card.get('cardNumber', 'N/A')[-4:]}"],
+                ['Card Type:', card.get('cardType', 'VIRTUAL_DEBIT').replace('_', ' ').title()],
+                ['Expiry Date:', card.get('expiryDate', 'N/A')],
+                ['Status:', card.get('status', 'ACTIVE')],
+                ['Daily Limit:', f"£{card.get('limits', {}).get('dailyLimit', 0):,.2f} {card.get('limits', {}).get('currency', 'GBP')}"],
+                ['Monthly Limit:', f"£{card.get('limits', {}).get('monthlyLimit', 0):,.2f} {card.get('limits', {}).get('currency', 'GBP')}"],
+                ['Features:', ', '.join(card.get('features', []))[:50] + '...' if len(', '.join(card.get('features', []))) > 50 else ', '.join(card.get('features', []))]
+            ]
+            
+            card_table = Table(card_data, colWidths=[2.5*inch, 3.5*inch])
+            card_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#F5F5F5')),
+                ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+                ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
+                ('FONTSIZE', (0, 0), (-1, -1), 10),
+                ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                ('LEFTPADDING', (0, 0), (-1, -1), 8),
+                ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+                ('TOPPADDING', (0, 0), (-1, -1), 6),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+            ]))
+            
+            story.append(card_table)
+            if idx < len(virtual_cards):
+                story.append(Spacer(1, 0.2*inch))
+        
         story.append(Spacer(1, 0.3*inch))
     
     qr_img = RLImage(qr_path, width=1.2*inch, height=1.2*inch)
