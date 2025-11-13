@@ -682,6 +682,7 @@ builder.Services.AddScoped<Common.Fabric.Compliance.IRegulatoryComplianceEngine,
 builder.Services.AddScoped<Common.Fabric.Compliance.IBaselCalculationService, Common.Fabric.Compliance.BaselCalculationService>();
 builder.Services.AddScoped<Common.Fabric.Compliance.IFatfValidationService, Common.Fabric.Compliance.FatfValidationService>();
 builder.Services.AddScoped<Common.Fabric.Compliance.IOfacScreeningService, Common.Fabric.Compliance.OfacScreeningService>();
+builder.Services.AddScoped<Common.Fabric.Compliance.IUccFilingVerificationService, KoreNet.API.Services.Compliance.UccFilingVerificationService>();
 builder.Services.AddScoped<Common.Fabric.Validators.IAzureGlobalValidatorNetwork, Common.Fabric.Validators.AzureGlobalValidatorNetwork>();
 builder.Services.AddScoped<Common.Fabric.CBDC.ICBDCIntegrationService, Common.Fabric.CBDC.CBDCIntegrationService>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
