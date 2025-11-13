@@ -58,7 +58,10 @@ class LiftBlanketRequest(BaseModel):
 
 class ULLBroadcastRequest(BaseModel):
     operation: str = Field(..., description="Operation type")
-    payment_data: Dict[str, Any] = Field(..., description="Payment data to broadcast")
+    kore_id: str = Field(..., description="KoreID of the transaction")
+    payment_reference: str = Field(..., description="Payment reference")
+    payment_data: Optional[Dict[str, Any]] = Field(None, description="Additional payment data to broadcast")
+    validation_data: Optional[Dict[str, Any]] = Field(None, description="Transaction validation data and status")
     workflow_reference: Optional[str] = Field(None, description="Workflow reference ID")
     target_systems: List[str] = Field(..., description="Target ULL systems")
     sync_mode: str = Field("immediate", description="Sync mode (immediate/deferred)")
@@ -67,8 +70,12 @@ class ULLBroadcastRequest(BaseModel):
 
 class KIPGeneratePackRequest(BaseModel):
     operation: str = Field(..., description="Operation type")
+    kore_id: str = Field(..., description="KoreID of the transaction")
     payment_reference: str = Field(..., description="Payment reference")
+    amount: float = Field(..., description="Payment amount")
+    currency: str = Field(..., description="Payment currency")
     workflow_reference: Optional[str] = Field(None, description="Workflow reference ID")
+    include_sections: Optional[List[str]] = Field(None, description="Sections to include in documentation")
     include_all_documents: bool = Field(True, description="Include all documents flag")
     format: str = Field("PDF", description="Output format")
     timestamp: str = Field(..., description="Request timestamp")
@@ -208,7 +215,10 @@ async def broadcast_to_ull_systems(
     broadcast_operation = {
         "broadcast_id": broadcast_id,
         "operation": request.operation,
-        "payment_data": request.payment_data,
+        "kore_id": request.kore_id,
+        "payment_reference": request.payment_reference,
+        "payment_data": request.payment_data or {},
+        "validation_data": request.validation_data or {},
         "workflow_reference": request.workflow_reference,
         "target_systems": request.target_systems,
         "sync_mode": request.sync_mode,
@@ -221,14 +231,23 @@ async def broadcast_to_ull_systems(
     
     ull_broadcasts_db[broadcast_id] = broadcast_operation
     
-    logger.info(f"Broadcast to ULL systems completed (broadcast {broadcast_id})")
+    logger.info(
+        f"Broadcast to ULL systems completed (broadcast {broadcast_id}) | "
+        f"KoreID: {request.kore_id} | "
+        f"Payment: {request.payment_reference} | "
+        f"Systems: {len(request.target_systems)} | "
+        f"Validation: {bool(request.validation_data)}"
+    )
     
     return {
         "status": "success",
         "broadcast_id": broadcast_id,
+        "kore_id": request.kore_id,
+        "payment_reference": request.payment_reference,
         "systems_notified": request.target_systems,
         "sync_status": "completed",
         "sync_mode": request.sync_mode,
+        "validation_included": bool(request.validation_data),
         "timestamp": datetime.utcnow().isoformat(),
     }
 
@@ -276,10 +295,25 @@ async def generate_kip_documentation_pack(
     
     doc_id = f"KIP-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"
     
+    sections_to_include = request.include_sections or [
+        "transaction_core",
+        "messaging_evidence",
+        "vault_evidence",
+        "compliance_approvals",
+        "ledger_notifications",
+        "traces",
+        "confirmations",
+        "assurance_anchors",
+    ]
+    
     documentation_operation = {
         "documentation_id": doc_id,
+        "kore_id": request.kore_id,
         "payment_reference": request.payment_reference,
+        "amount": request.amount,
+        "currency": request.currency,
         "workflow_reference": request.workflow_reference,
+        "include_sections": sections_to_include,
         "include_all_documents": request.include_all_documents,
         "format": request.format,
         "status": "COMPLETED",
@@ -300,14 +334,24 @@ async def generate_kip_documentation_pack(
     
     kip_documentation_db[doc_id] = documentation_operation
     
-    logger.info(f"Generated KIP documentation pack for payment {request.payment_reference} (doc {doc_id})")
+    logger.info(
+        f"Generated KIP documentation pack for payment {request.payment_reference} (doc {doc_id}) | "
+        f"KoreID: {request.kore_id} | "
+        f"Amount: {request.amount} {request.currency} | "
+        f"Sections: {len(sections_to_include)} | "
+        f"Format: {request.format}"
+    )
     
     return {
         "status": "success",
         "documentation_id": doc_id,
+        "kore_id": request.kore_id,
         "payment_reference": request.payment_reference,
+        "amount": request.amount,
+        "currency": request.currency,
         "documentation": "generated",
         "format": request.format,
+        "sections_included": sections_to_include,
         "documents_included": documentation_operation["documents_included"],
         "timestamp": datetime.utcnow().isoformat(),
     }
