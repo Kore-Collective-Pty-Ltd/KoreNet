@@ -75,6 +75,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// </summary>
         [HttpGet("settlement/monitor/{uetr}")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(BankCreditConfirmation), 200)]
         [ProducesResponseType(404)]
         public async Task<IActionResult> MonitorBankCreditConfirmation(
