@@ -28,6 +28,7 @@ namespace Common.Fabric
             services.AddScoped<ICISVerificationService, CISVerificationService>();
             services.AddScoped<IRegulatoryComplianceService, RegulatoryComplianceService>();
             services.AddScoped<IULLComplianceBroadcastService, ULLComplianceBroadcastService>();
+            services.AddScoped<IUccFilingVerificationService, UccFilingVerificationService>();
             services.AddScoped<IStructuredLogger, StructuredLogger>();
             services.AddScoped<IMessageBus, MessageBus>();
             services.AddScoped<IAuditTrail, AuditTrail>();
