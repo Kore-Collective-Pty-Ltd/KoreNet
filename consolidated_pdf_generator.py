@@ -67,9 +67,9 @@ class ConsolidatedPDFGenerator:
         )
 
     def generate_consolidated_pdf(
-        self, transfer_data: Dict[str, Any], supporting_docs: Optional[List[str]] = None
+        self, transfer_data: Dict[str, Any], supporting_docs: Optional[List[str]] = None, blackscreen_data: Optional[Dict[str, Any]] = None
     ) -> str:
-        """Generate single consolidated PDF with all transfer documents"""
+        """Generate single consolidated PDF with all transfer documents including blackscreen"""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         kore_id = transfer_data.get("kore_id", "UNKNOWN")
         filename = f"TRANSFER_CONSOLIDATED_{kore_id}_{timestamp}.pdf"
@@ -93,6 +93,10 @@ class ConsolidatedPDFGenerator:
         story.extend(self._create_transfer_summary(transfer_data))
         story.append(PageBreak())
 
+        if blackscreen_data:
+            story.extend(self._create_blackscreen_proof_section(blackscreen_data))
+            story.append(PageBreak())
+
         story.extend(self._create_mt103_confirmation(transfer_data))
         story.append(PageBreak())
 
@@ -110,6 +114,8 @@ class ConsolidatedPDFGenerator:
         doc.build(story)
 
         logger.info(f"✅ Consolidated PDF generated: {filepath}")
+        if blackscreen_data:
+            logger.info(f"📸 Blackscreen source/proof of funds included")
         return filepath
 
     def _create_cover_page(self, transfer_data: Dict[str, Any]) -> List:
@@ -479,6 +485,116 @@ class ConsolidatedPDFGenerator:
         • Cross-border transaction compliance certificates
         """
         story.append(Paragraph(supporting_docs_text, self.styles["CustomBody"]))
+
+        return story
+
+    def _create_blackscreen_proof_section(self, blackscreen_data: Dict[str, Any]) -> List:
+        """Create blackscreen source and proof of funds section"""
+        story = []
+
+        story.append(
+            Paragraph("Master Vault Blackscreen - Source & Proof of Funds", self.styles["CustomTitle"])
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
+        vault_id = blackscreen_data.get("vault_id", "N/A")
+        timestamp = blackscreen_data.get("capture_timestamp", "N/A")
+        operation_type = blackscreen_data.get("operation_type", "N/A")
+
+        blackscreen_info = [
+            ["Field", "Value"],
+            ["Vault ID", vault_id],
+            ["Operation Type", operation_type],
+            ["Capture Timestamp", timestamp],
+            ["Blackscreen Hash", blackscreen_data.get("blackscreen_hash", "N/A")[:32] + "..."],
+        ]
+
+        info_table = Table(blackscreen_info, colWidths=[2.5 * inch, 3.5 * inch])
+        info_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+        story.append(info_table)
+
+        story.append(Spacer(1, 0.3 * inch))
+        story.append(Paragraph("Proof of Funds", self.styles["CustomHeading"]))
+
+        proof_of_funds = blackscreen_data.get("proof_of_funds", {})
+        pof_verification = proof_of_funds.get("verification", {})
+
+        pof_data = [
+            ["Verification Field", "Status"],
+            ["Verification ID", pof_verification.get("verification_id", "N/A")],
+            ["Verification Status", pof_verification.get("status", "N/A")],
+            ["Verification Method", pof_verification.get("method", "N/A")],
+            ["Blockchain Anchor", pof_verification.get("blockchain_anchor", "N/A")[:40] + "..."],
+        ]
+
+        pof_table = Table(pof_data, colWidths=[2.5 * inch, 3.5 * inch])
+        pof_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.darkgreen),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+        story.append(pof_table)
+
+        story.append(Spacer(1, 0.3 * inch))
+        story.append(Paragraph("Source of Funds", self.styles["CustomHeading"]))
+
+        source_of_funds = blackscreen_data.get("source_of_funds", {})
+        sof_verification = source_of_funds.get("verification", {})
+
+        sof_data = [
+            ["Source Field", "Details"],
+            ["Source Type", source_of_funds.get("source_type", "N/A")],
+            ["Primary Source", source_of_funds.get("primary_source", {}).get("source_category", "N/A")],
+            ["Verification ID", sof_verification.get("verification_id", "N/A")],
+            ["Verification Method", sof_verification.get("verification_method", "N/A")],
+            ["Compliance Status", source_of_funds.get("compliance", {}).get("regulatory_compliance", "N/A")],
+        ]
+
+        sof_table = Table(sof_data, colWidths=[2.5 * inch, 3.5 * inch])
+        sof_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.darkgreen),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+        story.append(sof_table)
+
+        story.append(Spacer(1, 0.2 * inch))
+        signatories_text = """
+        <b>Authorized Signatories:</b><br/>
+        ✓ General Benjii<br/>
+        ✓ BW Maiden<br/>
+        ✓ Kore Society Sovereign DAO Cooperative<br/>
+        ✓ Notary Public
+        """
+        story.append(Paragraph(signatories_text, self.styles["CustomBody"]))
 
         return story
 
