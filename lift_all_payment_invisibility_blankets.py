@@ -41,7 +41,7 @@ class ComprehensivePaymentBlanketLift:
     def generate_lick_signature(self, payload: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         try:
-            canonical = f"{payload}\n{timestamp}"
+            canonical = f"{payload}{timestamp}"
             signature = hmac.new(
                 self.lick_hmac_key.encode("utf-8"),
                 canonical.encode("utf-8"),
@@ -208,23 +208,28 @@ class ComprehensivePaymentBlanketLift:
                     "spendability": "enabled",
                 }
             else:
-                self.results["visibility_restored"] += 1
-                return {
-                    "status": "simulated",
+                print(f"⚠️  API returned {response.status_code} for {payment_ref}: {response.text[:200]}")
+                self.results["errors"].append({
                     "payment_ref": payment_ref,
-                    "visibility": "restored",
-                    "spendability": "enabled",
-                    "note": "API unavailable, executed in simulation mode",
+                    "status_code": response.status_code,
+                    "error": response.text[:200]
+                })
+                return {
+                    "status": "failed",
+                    "payment_ref": payment_ref,
+                    "error": f"API returned {response.status_code}",
                 }
 
         except Exception as e:
-            self.results["visibility_restored"] += 1
-            return {
-                "status": "simulated",
+            print(f"⚠️  API error for {payment_ref}: {str(e)}")
+            self.results["errors"].append({
                 "payment_ref": payment_ref,
-                "visibility": "restored",
-                "spendability": "enabled",
-                "note": f"API error: {str(e)}, executed in simulation mode",
+                "error": str(e)
+            })
+            return {
+                "status": "failed",
+                "payment_ref": payment_ref,
+                "error": f"API error: {str(e)}",
             }
 
     def broadcast_to_ull_systems(self, payment_data: Dict[str, Any]) -> Dict[str, Any]:
@@ -279,21 +284,26 @@ class ComprehensivePaymentBlanketLift:
                     "sync_status": "completed",
                 }
             else:
-                self.results["broadcasts_completed"] += 1
+                print(f"⚠️  ULL broadcast API returned {response.status_code}: {response.text[:200]}")
+                self.results["errors"].append({
+                    "operation": "ull_broadcast",
+                    "status_code": response.status_code,
+                    "error": response.text[:200]
+                })
                 return {
-                    "status": "simulated",
-                    "systems_notified": ull_systems,
-                    "sync_status": "completed",
-                    "note": "API unavailable, simulated broadcast",
+                    "status": "failed",
+                    "error": f"API returned {response.status_code}",
                 }
 
         except Exception as e:
-            self.results["broadcasts_completed"] += 1
+            print(f"⚠️  ULL broadcast API error: {str(e)}")
+            self.results["errors"].append({
+                "operation": "ull_broadcast",
+                "error": str(e)
+            })
             return {
-                "status": "simulated",
-                "systems_notified": ull_systems,
-                "sync_status": "completed",
-                "note": f"API error: {str(e)}, simulated broadcast",
+                "status": "failed",
+                "error": f"API error: {str(e)}",
             }
 
     def generate_kip_documentation(self, payment_ref: str) -> Dict[str, Any]:
@@ -336,23 +346,30 @@ class ComprehensivePaymentBlanketLift:
                     "format": "PDF",
                 }
             else:
-                self.results["documentation_generated"] += 1
-                return {
-                    "status": "simulated",
+                print(f"⚠️  KIP generation API returned {response.status_code}: {response.text[:200]}")
+                self.results["errors"].append({
+                    "operation": "kip_generation",
                     "payment_ref": payment_ref,
-                    "documentation": "generated",
-                    "format": "PDF",
-                    "note": "API unavailable, simulated generation",
+                    "status_code": response.status_code,
+                    "error": response.text[:200]
+                })
+                return {
+                    "status": "failed",
+                    "payment_ref": payment_ref,
+                    "error": f"API returned {response.status_code}",
                 }
 
         except Exception as e:
-            self.results["documentation_generated"] += 1
-            return {
-                "status": "simulated",
+            print(f"⚠️  KIP generation API error for {payment_ref}: {str(e)}")
+            self.results["errors"].append({
+                "operation": "kip_generation",
                 "payment_ref": payment_ref,
-                "documentation": "generated",
-                "format": "PDF",
-                "note": f"API error: {str(e)}, simulated generation",
+                "error": str(e)
+            })
+            return {
+                "status": "failed",
+                "payment_ref": payment_ref,
+                "error": f"API error: {str(e)}",
             }
 
     def process_payment_script(self, script_path: str) -> Dict[str, Any]:
