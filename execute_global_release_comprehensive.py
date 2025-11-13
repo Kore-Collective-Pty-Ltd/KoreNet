@@ -196,12 +196,12 @@ class GlobalReleaseOrchestrator:
     
     def execute_vault_release_workflow(self, vault: Dict) -> Dict:
         """Execute complete release workflow for a single vault - orchestrated by global-release API"""
-        vault_id = vault.get("vault_id")
+        vault_id = vault.get("vaultId")
         
         logger.info(f"✅ Vault {vault_id} included in global release batch")
         
         return {
-            "vault_id": vault_id,
+            "vaultId": vault_id,
             "operation_id": f"{self.operation_id}-{vault_id}",
             "success": True,
             "note": "Orchestrated by global-release workflow API"
@@ -227,9 +227,9 @@ class GlobalReleaseOrchestrator:
                     result = future.result()
                     results.append(result)
                 except Exception as e:
-                    logger.error(f"Exception for vault {vault.get('vault_id')}: {e}")
+                    logger.error(f"Exception for vault {vault.get('vaultId')}: {e}")
                     results.append({
-                        "vault_id": vault.get("vault_id"),
+                        "vaultId": vault.get("vaultId"),
                         "success": False,
                         "error": str(e)
                     })
@@ -429,6 +429,10 @@ class GlobalReleaseOrchestrator:
         logger.info(f"Operation ID: {self.operation_id}")
         logger.info(f"Timestamp: {self.timestamp.isoformat()}")
         logger.info("="*100)
+        
+        if not self.preflight_check():
+            logger.error("❌ Preflight check failed - aborting workflow")
+            return {"error": "Preflight check failed", "success": False}
         
         vaults = self.discover_all_vaults()
         if not vaults:
