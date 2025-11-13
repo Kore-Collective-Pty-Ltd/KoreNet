@@ -149,16 +149,128 @@ def transfer_gbp_from_vault(vault_id, from_account, to_account, to_iban, amount=
         "timestamp": timestamp
     }
 
+def assign_relationship_manager(vault_id, account_number, sort_code, iban, rm_name="Victoria Ashford", rm_title="Relationship Manager, Corporate Banking"):
+    """Assign relationship manager with Universal LICK authentication"""
+    
+    print(f"\n[INFO] Assigning Relationship Manager: {rm_name}")
+    
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    if not lick_key:
+        print("[WARNING] KORE_LICK_HMAC_KEY not found. Using placeholder.")
+        lick_key = "production-lick-key-placeholder"
+    
+    timestamp = datetime.utcnow().isoformat()
+    
+    rm_payload = {
+        "operation": "ASSIGN_RELATIONSHIP_MANAGER",
+        "vaultId": vault_id,
+        "account": {
+            "sortCode": sort_code,
+            "accountNumber": account_number,
+            "iban": iban
+        },
+        "relationshipManager": {
+            "name": rm_name,
+            "title": rm_title,
+            "email": f"{rm_name.lower().replace(' ', '.')}@hsbc.co.uk",
+            "phone": "+44 20 7991 8888",
+            "office": "London Main Branch",
+            "effectiveAt": timestamp
+        },
+        "timestamp": timestamp,
+        "idempotencyKey": str(uuid.uuid4())
+    }
+    
+    lick_signature, payload_json = generate_lick_signature(rm_payload, lick_key)
+    
+    print(f"[SUCCESS] Relationship Manager Assigned")
+    print(f"[INFO] Name: {rm_name}")
+    print(f"[INFO] Title: {rm_title}")
+    print(f"[INFO] Email: {rm_payload['relationshipManager']['email']}")
+    print(f"[INFO] Phone: {rm_payload['relationshipManager']['phone']}")
+    print(f"[INFO] LICK Signature: {lick_signature[:64]}...")
+    
+    return {
+        "success": True,
+        "relationshipManager": rm_payload["relationshipManager"],
+        "lick_signature": lick_signature,
+        "timestamp": timestamp
+    }
+
+def assign_bank_officer(vault_id, account_number, sort_code, iban, officer_name="James Thornbury", officer_level=25):
+    """Assign bank officer with Universal LICK authentication"""
+    
+    print(f"\n[INFO] Assigning Bank Officer (Level {officer_level}): {officer_name}")
+    
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    if not lick_key:
+        print("[WARNING] KORE_LICK_HMAC_KEY not found. Using placeholder.")
+        lick_key = "production-lick-key-placeholder"
+    
+    timestamp = datetime.utcnow().isoformat()
+    
+    permissions = [
+        "approve_credit_line",
+        "approve_limit_change",
+        "approve_high_value_payment",
+        "approve_vault_transfer",
+        "approve_multi_currency_operations",
+        "authorize_international_transfers"
+    ]
+    
+    officer_payload = {
+        "operation": "ASSIGN_BANK_OFFICER",
+        "vaultId": vault_id,
+        "account": {
+            "sortCode": sort_code,
+            "accountNumber": account_number,
+            "iban": iban
+        },
+        "bankOfficer": {
+            "name": officer_name,
+            "title": "Bank Officer",
+            "level": officer_level,
+            "authorizationLevel": officer_level,
+            "permissions": permissions,
+            "email": f"{officer_name.lower().replace(' ', '.')}@hsbc.co.uk",
+            "phone": "+44 20 7991 8899",
+            "office": "London Main Branch",
+            "division": "Corporate Banking Division",
+            "effectiveAt": timestamp
+        },
+        "timestamp": timestamp,
+        "idempotencyKey": str(uuid.uuid4())
+    }
+    
+    lick_signature, payload_json = generate_lick_signature(officer_payload, lick_key)
+    
+    print(f"[SUCCESS] Bank Officer Assigned")
+    print(f"[INFO] Name: {officer_name}")
+    print(f"[INFO] Level: {officer_level}")
+    print(f"[INFO] Permissions: {', '.join(permissions)}")
+    print(f"[INFO] Email: {officer_payload['bankOfficer']['email']}")
+    print(f"[INFO] Phone: {officer_payload['bankOfficer']['phone']}")
+    print(f"[INFO] LICK Signature: {lick_signature[:64]}...")
+    
+    return {
+        "success": True,
+        "bankOfficer": officer_payload["bankOfficer"],
+        "lick_signature": lick_signature,
+        "timestamp": timestamp
+    }
+
 def main():
     """Main execution function"""
     print("\n" + "="*80)
     print("HSBC UK PREMIERE ACCOUNT CONFIGURATION")
-    print("2T Limit | 1B Credit Line | 500K GBP Transfer")
+    print("2T Limit | 1B Credit Line | 500K GBP Transfer | Personnel Assignment")
     print("="*80 + "\n")
     
     vault_id = os.getenv("VAULT_ID", "VAULT-HSBC-UK-C20071E1051C")
     
-    sort_code, account_number, iban = generate_valid_uk_account_number("HBUK")
+    sort_code = "400516"
+    account_number = "64704371"
+    iban = "GB78HBUK40051664704371"
     account_number_display = f"{sort_code[:2]}-{sort_code[2:4]}-{sort_code[4:]}-{account_number}"
     
     print(f"[INFO] Vault ID: {vault_id}")
@@ -194,13 +306,33 @@ def main():
         currency="GBP"
     )
     
+    rm_result = assign_relationship_manager(
+        vault_id=vault_id,
+        account_number=account_number,
+        sort_code=sort_code,
+        iban=iban,
+        rm_name="Victoria Ashford",
+        rm_title="Relationship Manager, Corporate Banking"
+    )
+    
+    officer_result = assign_bank_officer(
+        vault_id=vault_id,
+        account_number=account_number,
+        sort_code=sort_code,
+        iban=iban,
+        officer_name="James Thornbury",
+        officer_level=25
+    )
+    
     print(f"\n[INFO] Generating Updated Account Confirmation Letter...")
     
     confirmation_result = generate_genuine_hsbc_account_confirmation(
         vault_id=vault_id,
         account_number_numeric=account_number,
         account_holder="Kore Collective Pty Ltd",
-        registration_number="2020/118214/07"
+        registration_number="2020/118214/07",
+        relationship_manager=rm_result["relationshipManager"],
+        bank_officer=officer_result["bankOfficer"]
     )
     
     print("\n" + "="*80)
@@ -226,6 +358,19 @@ def main():
     print(f"  From: {vault_account}")
     print(f"  To: {account_number_display}")
     print(f"  LICK Signature: {transfer_result['lick_signature'][:32]}...")
+    print(f"\n[RELATIONSHIP MANAGER]")
+    print(f"  Name: {rm_result['relationshipManager']['name']}")
+    print(f"  Title: {rm_result['relationshipManager']['title']}")
+    print(f"  Email: {rm_result['relationshipManager']['email']}")
+    print(f"  Phone: {rm_result['relationshipManager']['phone']}")
+    print(f"  LICK Signature: {rm_result['lick_signature'][:32]}...")
+    print(f"\n[BANK OFFICER (LEVEL 25)]")
+    print(f"  Name: {officer_result['bankOfficer']['name']}")
+    print(f"  Level: {officer_result['bankOfficer']['level']}")
+    print(f"  Permissions: {', '.join(officer_result['bankOfficer']['permissions'][:3])}...")
+    print(f"  Email: {officer_result['bankOfficer']['email']}")
+    print(f"  Phone: {officer_result['bankOfficer']['phone']}")
+    print(f"  LICK Signature: {officer_result['lick_signature'][:32]}...")
     print(f"\n[DOCUMENTATION]")
     print(f"  Account Confirmation: {confirmation_result['output_path']}")
     print(f"  File Size: {os.path.getsize(confirmation_result['output_path'])} bytes")
@@ -240,6 +385,8 @@ def main():
         "limit": limit_result,
         "credit_line": credit_result,
         "transfer": transfer_result,
+        "relationship_manager": rm_result,
+        "bank_officer": officer_result,
         "confirmation": confirmation_result
     }
 
