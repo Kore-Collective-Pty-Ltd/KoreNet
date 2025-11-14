@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Grpc.Core;
@@ -6,7 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data;
-using Fabric.Data.Protos.Database;
+using Korenet.Database;
 
 namespace Fabric.Data.Services
 {
@@ -74,14 +75,14 @@ namespace Fabric.Data.Services
                 {
                     var txResponse = new TransactionResponse
                     {
-                        TransactionId = tx.TransactionId ?? "",
+                        TransactionId = tx.PaymentId ?? "",
                         Status = tx.Status ?? "",
-                        Amount = tx.Amount?.ToString() ?? "0",
+                        Amount = tx.Amount.ToString(CultureInfo.InvariantCulture),
                         Currency = tx.Currency ?? "",
-                        Sender = tx.SenderId ?? "",
-                        Receiver = tx.ReceiverId ?? "",
+                        Sender = tx.CustomerId ?? "",
+                        Receiver = tx.CustomerName ?? "",
                         CreatedAt = tx.CreatedAt.ToString("o"),
-                        UpdatedAt = tx.UpdatedAt?.ToString("o") ?? "",
+                        UpdatedAt = (tx.PostedAt ?? tx.SettledAt ?? tx.ReconciledAt ?? tx.CreatedAt).ToString("o"),
                         Message = ""
                     };
 
@@ -136,14 +137,14 @@ namespace Fabric.Data.Services
 
                 var response = new TransactionResponse
                 {
-                    TransactionId = tx.TransactionId ?? "",
+                    TransactionId = tx.PaymentId ?? "",
                     Status = tx.Status ?? "",
-                    Amount = tx.Amount?.ToString() ?? "0",
+                    Amount = tx.Amount.ToString(CultureInfo.InvariantCulture),
                     Currency = tx.Currency ?? "",
-                    Sender = tx.SenderId ?? "",
-                    Receiver = tx.ReceiverId ?? "",
+                    Sender = tx.CustomerId ?? "",
+                    Receiver = tx.CustomerName ?? "",
                     CreatedAt = tx.CreatedAt.ToString("o"),
-                    UpdatedAt = tx.UpdatedAt?.ToString("o") ?? "",
+                    UpdatedAt = (tx.PostedAt ?? tx.SettledAt ?? tx.ReconciledAt ?? tx.CreatedAt).ToString("o"),
                     Message = "Transaction found"
                 };
 
