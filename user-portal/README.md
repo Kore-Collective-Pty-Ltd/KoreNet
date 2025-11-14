@@ -71,21 +71,36 @@ Create a `.env` file in the `backend` directory:
 
 ```
 PORT=3001
-JWT_SECRET=korenet-JWT-Secret-Key-2024-Production-Grade
+JWT_SECRET=your-secure-random-jwt-secret-here-min-32-chars
 NODE_ENV=production
+ALLOW_DEMO_USERS=true
+ADMIN_PASSWORD_HASH=$2a$10$... (optional, bcrypt hash)
+CAPITEC_PASSWORD_HASH=$2a$10$... (optional, bcrypt hash)
 ```
+
+**Required Environment Variables:**
+- `JWT_SECRET` - **REQUIRED**. Secure random string for JWT signing (minimum 32 characters recommended)
+- `ALLOW_DEMO_USERS` - Set to `true` to enable demo users for development (default: false)
+- `ADMIN_PASSWORD_HASH` - Optional bcrypt hash for admin user (defaults to 'admin123' if ALLOW_DEMO_USERS=true)
+- `CAPITEC_PASSWORD_HASH` - Optional bcrypt hash for Capitec user (defaults to 'capitec123' if ALLOW_DEMO_USERS=true)
+
+**Security Note:** The server will refuse to start without JWT_SECRET set. Demo users are disabled by default for security.
 
 ## Default Users
 
-### Superadmin
+**Note:** Demo users are only available when `ALLOW_DEMO_USERS=true` is set in the environment.
+
+### Superadmin (Demo)
 - Email: admin@korenet.cloud
-- Password: admin123
+- Password: admin123 (default, can be overridden with ADMIN_PASSWORD_HASH)
 - Access: All welcome packs and admin panel
 
-### Bank User (Capitec)
+### Bank User - Capitec (Demo)
 - Email: capitec@korenet.cloud
-- Password: capitec123
+- Password: capitec123 (default, can be overridden with CAPITEC_PASSWORD_HASH)
 - Access: Capitec and SARB welcome packs only
+
+For production use, disable demo users and implement proper user management with a database.
 
 ## API Endpoints
 
