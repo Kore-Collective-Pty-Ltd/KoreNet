@@ -25,6 +25,8 @@ import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import grpc
+import database_service_pb2
+import database_service_pb2_grpc
 
 logging.basicConfig(
     level=logging.INFO,
@@ -159,14 +161,49 @@ class KoreNetAPIClient:
                 ('x-sentinel-trace', str(uuid.uuid4())),
             ]
             
+            stub = database_service_pb2_grpc.DatabaseServiceStub(channel)
             
             cutoff = datetime.utcnow() - timedelta(hours=time_window_hours)
             
+            request = database_service_pb2.ListTransactionsRequest(
+                page=1,
+                limit=1000,
+                status_filter="",
+                date_from=cutoff.isoformat(),
+                date_to=datetime.utcnow().isoformat()
+            )
             
-            logger.warning("gRPC discovery requires compiled proto stubs - falling back to REST")
+            logger.info(f"Calling DatabaseService.ListTransactions with time window: {time_window_hours}h")
+            response = stub.ListTransactions(request, metadata=metadata, timeout=30)
+            
+            logger.info(f"gRPC discovery successful: {response.total_count} total transactions, {len(response.transactions)} in page")
+            
+            transactions = []
+            for tx in response.transactions:
+                tx_dict = {
+                    'id': tx.transaction_id,
+                    'transaction_id': tx.transaction_id,
+                    'payment_id': tx.transaction_id,
+                    'status': tx.status,
+                    'amount': float(tx.amount) if tx.amount else 0.0,
+                    'currency': tx.currency,
+                    'sender': tx.sender,
+                    'receiver': tx.receiver,
+                    'created_at': tx.created_at,
+                    'updated_at': tx.updated_at,
+                    'metadata': dict(tx.metadata) if tx.metadata else {},
+                    'settled': tx.status.lower() in ['settled', 'completed', 'success'],
+                    'gl_posted': False,
+                    'bank_visible': False,
+                }
+                transactions.append(tx_dict)
+            
             channel.close()
-            return []
+            return transactions
             
+        except grpc.RpcError as e:
+            logger.error(f"gRPC RPC error: {e.code()} - {e.details()}")
+            return []
         except Exception as e:
             logger.error(f"gRPC transaction discovery failed: {e}")
             return []
