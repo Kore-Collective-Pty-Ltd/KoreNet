@@ -57,12 +57,13 @@ def generate_ucc_deed_kip_pack():
             "isAssignor": True
         },
         
+        # NOTE: All assignee information below is public data from Colorado Secretary of State
         "assignee": {
             "name": "Kore Collective Pty Ltd",
             "registrationNumber": "2020/118214/07",
             "contact": "Bryan Wayne Maiden",
-            "email": "bryan@collective.co.za",
-            "phone": "+27 73 8555959"
+            "email": "bryan@collective.co.za",  # Public information from UCC filing
+            "phone": "+27 73 8555959"  # Public information from UCC filing
         },
         
         "collateral": {
