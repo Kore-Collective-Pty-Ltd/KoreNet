@@ -10,12 +10,19 @@ from datetime import datetime
 from pathlib import Path
 
 def generate_ucc_deed_kip_pack():
-    """Generate comprehensive KIP documentation for UCC Deed DA-LPBC-000019"""
+    """Generate comprehensive KIP documentation for UCC Deed DA-LPBC-000019
+    
+    NOTE: This script uses real data from Colorado Secretary of State UCC Filing #20242067079.
+    All contact information (email, phone) is PUBLIC INFORMATION from government records.
+    For production use, load deed data from the UCC service API instead of hardcoding.
+    """
     
     timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
-    output_dir = Path(f"/home/ubuntu/repos/KoreNet/ucc_deed_kip_pack_{timestamp}")
-    output_dir.mkdir(exist_ok=True)
+    output_base = os.getenv("UCC_OUTPUT_DIR", ".")
+    output_dir = Path(output_base) / f"ucc_deed_kip_pack_{timestamp}"
+    output_dir.mkdir(exist_ok=True, parents=True)
     
+    # NOTE: In production, fetch this data from GET /api/v1/deeds/DA-LPBC-000019
     deed_data = {
         "deedId": "DA-LPBC-000019",
         "uccFilingNumber": "20242067079",
