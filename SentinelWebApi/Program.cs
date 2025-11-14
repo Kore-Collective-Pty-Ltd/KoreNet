@@ -122,9 +122,6 @@ builder.Services.AddDbContext<SentinelDbContext>(options =>
             sqlOptions.MigrationsAssembly("SentinelWebApi");
         }));
 
-builder.Services.AddDbContext<KorePulse.Data.KorePulseDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
-builder.Services.AddScoped<KorePulse.Services.IFinancialMessageIngestor, KorePulse.Services.FinancialMessageIngestor>();
 builder.Services.AddScoped<IVideoGenerationService, VideoGenerationService>();
 builder.Services.AddScoped<IPersonaAlertService, PersonaAlertService>();
 builder.Services.AddHostedService<PersonaAlertService>();
