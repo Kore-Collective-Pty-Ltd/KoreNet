@@ -203,10 +203,10 @@ class KoreNetAPIClient:
             
         except grpc.RpcError as e:
             logger.error(f"gRPC RPC error: {e.code()} - {e.details()}")
-            return []
+            raise RuntimeError(f"gRPC discovery failed: {e.code()} - {e.details()}")
         except Exception as e:
             logger.error(f"gRPC transaction discovery failed: {e}")
-            return []
+            raise RuntimeError(f"gRPC discovery failed: {e}")
     
     def get_transactions(self, time_window_hours: int) -> List[Dict[str, Any]]:
         """Fetch transactions from KoreLedger within time window (REST with gRPC fallback)"""
@@ -224,14 +224,23 @@ class KoreNetAPIClient:
         except requests.exceptions.HTTPError as e:
             if e.response.status_code == 404:
                 logger.warning(f"REST API endpoint not found (404), attempting gRPC fallback...")
-                return self.get_transactions_grpc(time_window_hours)
+                try:
+                    return self.get_transactions_grpc(time_window_hours)
+                except RuntimeError as grpc_err:
+                    raise RuntimeError(f"Both REST (404) and gRPC discovery failed: {grpc_err}")
             else:
                 logger.error(f"REST API error: {e}")
-                return self.get_transactions_grpc(time_window_hours)
+                try:
+                    return self.get_transactions_grpc(time_window_hours)
+                except RuntimeError as grpc_err:
+                    raise RuntimeError(f"Both REST ({e}) and gRPC discovery failed: {grpc_err}")
         except Exception as e:
             logger.error(f"Failed to fetch transactions via REST: {e}")
             logger.info("Attempting gRPC fallback...")
-            return self.get_transactions_grpc(time_window_hours)
+            try:
+                return self.get_transactions_grpc(time_window_hours)
+            except RuntimeError as grpc_err:
+                raise RuntimeError(f"Both REST ({e}) and gRPC discovery failed: {grpc_err}")
     
     def get_settlement_status(self, transaction_id: str) -> Dict[str, Any]:
         """Get settlement status for a transaction"""
@@ -433,7 +442,13 @@ class GlobalTransactionRepairSystem:
     
     def auto_discover(self) -> List[TransactionRecord]:
         """Step 1: Auto-discover transactions requiring repair"""
-        raw_transactions = self.api.get_transactions(self.params.time_window_hours)
+        try:
+            raw_transactions = self.api.get_transactions(self.params.time_window_hours)
+        except RuntimeError as e:
+            logger.error(f"FATAL: Transaction discovery failed - {e}")
+            logger.error("Cannot proceed with repair operation without transaction data")
+            raise
+        
         self.stats['total_scanned'] = len(raw_transactions)
         
         logger.info(f"Fetched {len(raw_transactions)} transactions from KoreLedger")
