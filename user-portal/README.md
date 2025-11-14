@@ -1,0 +1,205 @@
+# KoreNet Welcome Pack User Portal
+
+## Overview
+
+The KoreNet Welcome Pack User Portal is a comprehensive web application that provides authenticated access to integration packages for South African banks and SARB regulatory compliance.
+
+## Features
+
+- **Role-Based Access Control**: Regular users can only view their own bank's welcome packs, while superadmin users have access to all packs
+- **Secure Authentication**: JWT-based authentication with bcrypt password hashing
+- **Download Management**: Secure download of welcome pack ZIP files
+- **Admin Panel**: Superadmin users can manage users and view system statistics
+- **Responsive Design**: Material-UI based responsive interface
+
+## Architecture
+
+### Frontend
+- React 18.2.0
+- Material-UI 5.14.20
+- React Router 6.20.0
+- JWT authentication
+- Axios for API calls
+
+### Backend
+- Node.js/Express
+- JWT authentication
+- Bcrypt password hashing
+- Archiver for ZIP file generation
+- CORS enabled
+
+## Installation
+
+### Prerequisites
+
+- Node.js 18.x or higher
+- npm or yarn
+
+### Frontend Setup
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+The frontend will run on http://localhost:3000
+
+### Backend Setup
+
+```bash
+cd backend
+npm install
+npm start
+```
+
+The backend API will run on http://localhost:3001
+
+## Environment Variables
+
+### Frontend
+
+Create a `.env` file in the `frontend` directory:
+
+```
+REACT_APP_API_URL=https://api.korenet.cloud
+```
+
+### Backend
+
+Create a `.env` file in the `backend` directory:
+
+```
+PORT=3001
+JWT_SECRET=korenet-JWT-Secret-Key-2024-Production-Grade
+NODE_ENV=production
+```
+
+## Default Users
+
+### Superadmin
+- Email: admin@korenet.cloud
+- Password: admin123
+- Access: All welcome packs and admin panel
+
+### Bank User (Capitec)
+- Email: capitec@korenet.cloud
+- Password: capitec123
+- Access: Capitec and SARB welcome packs only
+
+## API Endpoints
+
+### Authentication
+
+- `POST /api/auth/login` - User login
+- `GET /api/auth/profile` - Get user profile (authenticated)
+
+### Welcome Packs
+
+- `GET /api/welcome-packs/:packId/download` - Download welcome pack ZIP (authenticated)
+
+### Admin (Superadmin only)
+
+- `GET /api/admin/users` - Get all users
+- `GET /api/admin/stats` - Get system statistics
+
+### Health Check
+
+- `GET /health` - API health check
+
+## Role-Based Access
+
+### Regular Users
+- Can view and download their own bank's welcome pack
+- Can view and download SARB regulatory pack
+- Cannot access other banks' packs
+- Cannot access admin panel
+
+### Superadmin Users
+- Can view and download all welcome packs
+- Can access admin panel
+- Can view all users
+- Can view system statistics
+
+## Available Welcome Packs
+
+1. **SARB** - South African Reserve Bank regulatory integration
+2. **Capitec Bank** - Vault pairing and card issuance
+3. **Standard Bank** - Payment rails and settlement
+4. **First National Bank** - Real-time payments integration
+5. **Nedbank** - Corporate banking integration
+6. **Absa Bank** - Multi-currency settlement
+7. **Investec Bank** - Treasury and nostro accounts
+
+## Security Features
+
+- JWT token-based authentication
+- Bcrypt password hashing
+- Role-based access control
+- Secure file download with access validation
+- CORS protection
+- Token expiration (24 hours)
+
+## Production Deployment
+
+### Frontend
+
+```bash
+cd frontend
+npm run build
+```
+
+Deploy the `build` directory to your web server or CDN.
+
+### Backend
+
+```bash
+cd backend
+npm start
+```
+
+Deploy to your Node.js hosting platform (Azure App Service, AWS, etc.).
+
+## Docker Deployment
+
+### Frontend Dockerfile
+
+```dockerfile
+FROM node:18-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+RUN npm run build
+EXPOSE 3000
+CMD ["npx", "serve", "-s", "build", "-l", "3000"]
+```
+
+### Backend Dockerfile
+
+```dockerfile
+FROM node:18-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm install --production
+COPY . .
+EXPOSE 3001
+CMD ["node", "server.js"]
+```
+
+## Support
+
+For technical support:
+- Email: support@korenet.cloud
+- Documentation: https://docs.korenet.cloud
+
+## Version
+
+- v7.7.7 - Current production version
+- Released: November 2025
+- Maintained by: Kore Collective Pty Ltd
+
+## License
+
+Proprietary - Kore Collective Pty Ltd
+All rights reserved.
