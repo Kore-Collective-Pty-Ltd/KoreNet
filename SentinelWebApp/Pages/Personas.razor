@@ -824,6 +824,17 @@
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string Difficulty { get; set; } = string.Empty;
+        
+        public TrainingModuleInfo()
+        {
+        }
+        
+        public TrainingModuleInfo(string name, string description, TimeSpan duration)
+        {
+            Name = name;
+            Description = description;
+            Difficulty = duration.TotalMinutes < 40 ? "Beginner" : duration.TotalMinutes < 60 ? "Intermediate" : "Advanced";
+        }
     }
 
     public class ActionLog
