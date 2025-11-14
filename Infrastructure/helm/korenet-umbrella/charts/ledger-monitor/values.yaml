@@ -3,7 +3,7 @@ replicaCount: 1
 
 image:
   repository: korenetsacr.azurecr.io/ledger-monitor
-  tag: 7.7.8
+  tag: 7.7.9
   pullPolicy: Always
 
 serviceAccount:
@@ -49,7 +49,7 @@ cronJob:
   
   image:
     repository: korenetsacr.azurecr.io/ledger-monitor
-    tag: 7.7.8
+    tag: 7.7.9
   
   command:
   - python
@@ -140,6 +140,10 @@ env:
   value: sentinel.korenet.cloud:443
 - name: CORRELATION_TTL_SECONDS
   value: '3600'
+- name: UCC_INTEGRATION_ENABLED
+  value: 'true'
+- name: UCC_ENDPOINT
+  value: korenet-ucc.korenet.svc.cluster.local
 - name: DATABASE_CONNECTION_STRING
   valueFrom:
     secretKeyRef:
