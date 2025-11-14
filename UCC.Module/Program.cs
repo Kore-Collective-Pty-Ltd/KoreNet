@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using UCC.Module.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +10,9 @@ builder.Services.AddControllers();
 builder.Services.AddGrpc();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+builder.Services.AddSingleton<IUCCDeedService, UCCDeedService>();
+builder.Services.AddSingleton<IUCCService, UCCService>();
 
 // JWT Authentication
 var jwtSecret = builder.Configuration["JWT:SecretKey"] ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
@@ -45,20 +49,5 @@ app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<HealthService>();
 
 app.Run();
-
-// Health check service
-public class HealthService : Grpc.Health.V1.Health.HealthBase
-{
-    public override Task<Grpc.Health.V1.HealthCheckResponse> Check(
-        Grpc.Health.V1.HealthCheckRequest request,
-        Grpc.Core.ServerCallContext context)
-    {
-        return Task.FromResult(new Grpc.Health.V1.HealthCheckResponse
-        {
-            Status = Grpc.Health.V1.HealthCheckResponse.Types.ServingStatus.Serving
-        });
-    }
-}
