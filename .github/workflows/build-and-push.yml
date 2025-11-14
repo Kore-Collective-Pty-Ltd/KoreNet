@@ -331,12 +331,25 @@ jobs:
           set -euo pipefail
           curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin || true
           curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin || true
-          IMAGE="${{ env.REGISTRY }}/korenet/${{ matrix.service }}:${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}"
-          if command -v syft >/dev/null 2>&1; then
-            syft packages "$IMAGE" -o spdx-json > "sbom-${{ matrix.service }}.spdx.json" || true
+          # Use image path from modules.json if available, otherwise use korenet/ prefix
+          IMAGE_FROM_MODULES=$(jq -r ".[] | select(.name==\"${{ matrix.service }}\") | .image" modules.json 2>/dev/null || echo "")
+          if [[ -n "$IMAGE_FROM_MODULES" ]]; then
+            IMAGE="${IMAGE_FROM_MODULES}:${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}"
+          else
+            IMAGE="${{ env.REGISTRY }}/korenet/${{ matrix.service }}:${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}"
           fi
-          if command -v grype >/dev/null 2>&1; then
-            grype "$IMAGE" -o json > "vuln-${{ matrix.service }}.json" || true
+          # Check if image exists before scanning
+          if docker manifest inspect "$IMAGE" >/dev/null 2>&1; then
+            if command -v syft >/dev/null 2>&1; then
+              syft packages "$IMAGE" -o spdx-json > "sbom-${{ matrix.service }}.spdx.json" || true
+            fi
+            if command -v grype >/dev/null 2>&1; then
+              grype "$IMAGE" -o json > "vuln-${{ matrix.service }}.json" || true
+            fi
+          else
+            echo "Image $IMAGE not found, skipping security scan"
+            echo "{}" > "sbom-${{ matrix.service }}.spdx.json"
+            echo "{}" > "vuln-${{ matrix.service }}.json"
           fi
 
       - name: Notify Slack (non-blocking)
