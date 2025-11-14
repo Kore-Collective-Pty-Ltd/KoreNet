@@ -41,15 +41,15 @@ from reportlab.platypus import (
 from reportlab.pdfgen import canvas
 import logging
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
 try:
     from korenet_api_client import KoreNetApiClient, redact_sensitive
 except ImportError:
     logger.warning("korenet_api_client not available, using offline mode")
     KoreNetApiClient = None
     redact_sensitive = lambda x: "****" + x[-4:] if len(x) > 4 else "****"
-
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
 
 
 class ComprehensiveKIPPDFGenerator:
