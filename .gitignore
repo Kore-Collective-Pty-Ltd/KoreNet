@@ -103,3 +103,5 @@ var/
 wheels/
 *.tgz
 *.tgz
+transaction_repair_summary_*.json
+live_repair_execution.log
