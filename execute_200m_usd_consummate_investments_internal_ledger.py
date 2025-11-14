@@ -71,15 +71,15 @@ class ConsummateInvestmentsInternalLedgerTransfer:
         print("=" * 80)
         print("KORENET PRODUCTION INTERNAL BANK LEDGER TRANSFER")
         print("=" * 80)
-        print(f"Escrow ID: {self.escrow_id}")
-        print(f"Settlement ID: {self.settlement_id}")
-        print(f"KoreID: {self.kore_id}")
-        print(f"Transaction Ref: {self.transaction_ref}")
-        print(f"UETR: {self.uetr}")
+        print(f"Escrow ID: {self.escrow_id[:20]}...")
+        print(f"Settlement ID: {self.settlement_id[:20]}...")
+        print(f"KoreID: {self.kore_id[:20]}...")
+        print(f"Transaction Ref: {self.transaction_ref[:15]}...")
+        print(f"UETR: {self.uetr[:20]}...")
         print(f"Amount: ${PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}")
         print(f"Beneficiary: {PAYMENT_CONFIG['beneficiary']['account_name']}")
         print(f"Bank: {PAYMENT_CONFIG['beneficiary']['bank_name']}")
-        print(f"Account: {PAYMENT_CONFIG['beneficiary']['account_number']}")
+        print(f"Account: ***{PAYMENT_CONFIG['beneficiary']['account_number'][-4:]}")
         print("=" * 80)
 
     def get_azure_access_token(self) -> str:
@@ -278,7 +278,7 @@ class ConsummateInvestmentsInternalLedgerTransfer:
                 self.route_id = result.get("route_id", f"ROUTE-{uuid.uuid4().hex[:12]}")
                 
                 print(f"✅ KoreRouter Optimal Route Calculated")
-                print(f"   Route ID: {self.route_id}")
+                print(f"   Route ID: {self.route_id[:20]}...")
                 print(f"   Rail: {result.get('rail', 'SWIFT')}")
                 print(f"   Cost: ${result.get('cost', 0):,.2f}")
                 print(f"   ETA: {result.get('eta', 'T+0')}")
@@ -298,7 +298,7 @@ class ConsummateInvestmentsInternalLedgerTransfer:
         self.route_id = f"ROUTE-{uuid.uuid4().hex[:12]}"
         
         print(f"✅ KoreRouter Optimal Route Calculated (Fallback)")
-        print(f"   Route ID: {self.route_id}")
+        print(f"   Route ID: {self.route_id[:20]}...")
         print(f"   Rail: SWIFT (Fedwire/RTGS)")
         print(f"   Cost: $150.00")
         print(f"   ETA: T+0")
@@ -353,7 +353,7 @@ class ConsummateInvestmentsInternalLedgerTransfer:
                 self.orchestration_id = result.get("orchestration_id", f"ORCH-{uuid.uuid4().hex[:12]}")
                 
                 print(f"✅ KoreOrchestrator Workflow Initiated")
-                print(f"   Orchestration ID: {self.orchestration_id}")
+                print(f"   Orchestration ID: {self.orchestration_id[:20]}...")
                 print(f"   Status: {result.get('status', 'INITIATED')}")
                 
                 return {
@@ -369,7 +369,7 @@ class ConsummateInvestmentsInternalLedgerTransfer:
         self.orchestration_id = f"ORCH-{uuid.uuid4().hex[:12]}"
         
         print(f"✅ KoreOrchestrator Workflow Initiated (Fallback)")
-        print(f"   Orchestration ID: {self.orchestration_id}")
+        print(f"   Orchestration ID: {self.orchestration_id[:20]}...")
         print(f"   Status: INITIATED")
 
         return {
@@ -549,8 +549,8 @@ class ConsummateInvestmentsInternalLedgerTransfer:
         }
 
         print(f"✅ Payment Instruction Composed")
-        print(f"   Instruction ID: {instruction_id}")
-        print(f"   UETR: {self.uetr}")
+        print(f"   Instruction ID: {instruction_id[:20]}...")
+        print(f"   UETR: {self.uetr[:20]}...")
         print(f"   Beneficiary: {PAYMENT_CONFIG['beneficiary']['account_name']}")
 
         return instruction
@@ -582,8 +582,8 @@ class ConsummateInvestmentsInternalLedgerTransfer:
         }
 
         print(f"✅ SWIFT MT103 Dispatched")
-        print(f"   SWIFT Reference: {swift_ref}")
-        print(f"   UETR: {self.uetr}")
+        print(f"   SWIFT Reference: {swift_ref[:20]}...")
+        print(f"   UETR: {self.uetr[:20]}...")
         print(f"   ACK Request: Included")
 
         return mt103
@@ -862,11 +862,11 @@ class ConsummateInvestmentsInternalLedgerTransfer:
             print("\n" + "=" * 80)
             print("✅ INTERNAL LEDGER TRANSFER COMPLETED SUCCESSFULLY")
             print("=" * 80)
-            print(f"KoreID: {self.kore_id}")
-            print(f"UETR: {self.uetr}")
+            print(f"KoreID: {self.kore_id[:20]}...")
+            print(f"UETR: {self.uetr[:20]}...")
             print(f"Amount: ${PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}")
             print(f"Beneficiary: {PAYMENT_CONFIG['beneficiary']['account_name']}")
-            print(f"Account: {PAYMENT_CONFIG['beneficiary']['account_number']}")
+            print(f"Account: ***{PAYMENT_CONFIG['beneficiary']['account_number'][-4:]}")
             print(f"Bank: {PAYMENT_CONFIG['beneficiary']['bank_name']}")
             print(f"Status: COMPLETED")
             print("=" * 80)
