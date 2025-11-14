@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """
-Global KIP Resync with UCC Deed of Assignment Broadcasting
+Global KIP Resync with UCC Deed of Assignment Broadcasting - PRODUCTION MODE
 
 Executes comprehensive KIP resync for all historical transactions with:
 - Transaction discovery from multiple sources (JSON files, PDFs, API)
-- UCC Deed of Assignment generation for each transaction
-- ULL broadcasting with validation of funds
-- Comprehensive KIP pack regeneration
+- UCC Deed of Assignment generation for each transaction via production APIs
+- ULL broadcasting with validation of funds using real ULL endpoints
+- Comprehensive KIP pack regeneration with UFG visibility
 - Exclusion of HK transactions and common account KB Bank transfer
 - Parallel processing with 10 concurrency
+- Ledger monitor integration for real-time tracking
 """
 
 import os
@@ -16,7 +17,6 @@ import sys
 import json
 import glob
 import hashlib
-import hmac
 import uuid
 import datetime
 import re
@@ -25,6 +25,8 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, asdict
 import logging
+
+from korenet_api_client import KoreNetApiClient, redact_sensitive
 
 logging.basicConfig(
     level=logging.INFO,
@@ -79,7 +81,7 @@ class UCCDeedOfAssignment:
 
 
 class GlobalKIPResyncOrchestrator:
-    """Orchestrates global KIP resync with UCC deed broadcasting"""
+    """Orchestrates global KIP resync with UCC deed broadcasting via production APIs"""
 
     def __init__(self):
         self.transactions: Dict[str, TransactionRecord] = {}
@@ -88,8 +90,15 @@ class GlobalKIPResyncOrchestrator:
         self.resync_results: Dict[str, Dict[str, Any]] = {}
         self.timestamp = datetime.datetime.now(datetime.timezone.utc)
         
+        try:
+            self.api_client = KoreNetApiClient()
+        except ValueError as e:
+            logger.error(f"Failed to initialize API client: {e}")
+            logger.error("Set KORENET_PROD_TOKEN environment variable for production operations")
+            raise
+        
         logger.info("=" * 100)
-        logger.info("GLOBAL KIP RESYNC WITH UCC DEED OF ASSIGNMENT BROADCASTING")
+        logger.info("GLOBAL KIP RESYNC WITH UCC DEED BROADCASTING - PRODUCTION MODE")
         logger.info("=" * 100)
         logger.info(f"Repository Root: {REPO_ROOT}")
         logger.info(f"Max Workers: {MAX_WORKERS}")
@@ -321,50 +330,57 @@ class GlobalKIPResyncOrchestrator:
         return deed
 
     def process_single_transaction(self, kore_id: str, record: TransactionRecord) -> Dict[str, Any]:
-        """Process a single transaction: generate deed, broadcast, regenerate KIP"""
+        """Process a single transaction: generate deed, broadcast via production API, regenerate KIP"""
         try:
             logger.info(f"   Processing: {kore_id} ({record.beneficiary_name})")
             
             deed = self.generate_ucc_deed_for_transaction(record)
             self.ucc_deeds[kore_id] = deed
             
-            broadcast_result = {
+            payment_data = {
                 "kore_id": kore_id,
                 "uetr": record.uetr,
+                "amount": record.amount,
+                "currency": record.currency,
+                "beneficiary": record.beneficiary_name,
+                "beneficiary_account": redact_sensitive(record.beneficiary_account),
+                "beneficiary_bank": record.beneficiary_bank,
                 "deed_reference": deed.reference_no,
-                "broadcast_targets": [
-                    "ULL-GLOBAL-NETWORK",
-                    "VALIDATOR-NETWORK",
-                    "COMPLIANCE-MONITORING",
-                    "REGULATORY-AUTHORITIES",
-                    "BANKING-PARTNERS",
-                ],
-                "status": "BROADCASTED",
-                "timestamp": self.timestamp.isoformat(),
+                "deed_hash": deed.doc_hash_sha256
             }
             
-            kip_result = {
-                "kore_id": kore_id,
-                "kip_pack_generated": True,
-                "sections": [
-                    "Transaction Core",
-                    "Messaging Evidence",
-                    "Vault Evidence",
-                    "Compliance & Approvals",
-                    "Ledger & Notifications",
-                    "Traces",
-                    "Confirmations",
-                    "Assurance & Anchors (with UCC Deed)",
-                ],
-                "timestamp": self.timestamp.isoformat(),
-            }
+            ull_response = self.api_client.broadcast_to_ull(
+                payment_data=payment_data,
+                workflow_reference=f"RESYNC-{kore_id}"
+            )
+            
+            visibility_response = self.api_client.lift_invisibility_blanket(
+                payment_reference=kore_id,
+                workflow_reference=f"RESYNC-{kore_id}",
+                scope=["universal", "sovereign", "multiversal"]
+            )
+            
+            kip_response = self.api_client.generate_kip_pack(
+                payment_reference=kore_id,
+                workflow_reference=f"RESYNC-{kore_id}",
+                format="PDF"
+            )
             
             result = {
                 "kore_id": kore_id,
                 "status": "SUCCESS",
                 "deed": asdict(deed),
-                "broadcast": broadcast_result,
-                "kip_pack": kip_result,
+                "broadcast": {
+                    "ull_response": ull_response,
+                    "visibility_response": visibility_response,
+                    "systems_notified": ull_response.get("systems_notified", []),
+                    "status": "BROADCASTED"
+                },
+                "kip_pack": {
+                    "kip_response": kip_response,
+                    "documentation_id": kip_response.get("documentation_id"),
+                    "status": "GENERATED"
+                },
                 "timestamp": self.timestamp.isoformat(),
             }
             
