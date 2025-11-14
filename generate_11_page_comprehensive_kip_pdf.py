@@ -271,9 +271,17 @@ class ComprehensiveKIPPDFGenerator:
         
         elements.append(Paragraph("2.1 SWIFT MT103 Message", self.subheader_style))
         
+        beneficiary_swift = self.transaction_data.get('beneficiary_swift', 'BNINIDJAXXX')
+        if len(beneficiary_swift) == 8:
+            destination_address = beneficiary_swift + "XXXX"
+        elif len(beneficiary_swift) == 11:
+            destination_address = beneficiary_swift + "X"
+        else:
+            destination_address = beneficiary_swift[:12].ljust(12, 'X')
+        
         mt103_text = f"""
 {{1:F01KORENETVAXXX0000000000}}
-{{2:I103BNINIDJAXXXXXN}}
+{{2:I103{destination_address}N}}
 {{3:{{108:{self.uetr}}}}}
 {{4:
 :20:{self.transaction_data.get('transaction_ref', 'PAY-20250114-0001')}
@@ -530,7 +538,7 @@ def main():
         "beneficiary_name": "PT. IWAVE TECHNOLOGY INNOVATION",
         "beneficiary_account": "1560706447",
         "beneficiary_bank": "Bank KB Bukopin",
-        "beneficiary_swift": "BNINIDJAXXX",
+        "beneficiary_swift": "BBUKIDJAXXX",
         "beneficiary_address": "Jakarta, Indonesia",
         "timestamp": datetime.datetime.now().isoformat(),
         "purpose": "Escrow settlement — client funds deposit",
