@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.ULL;
+using Common.Fabric.Audit;
 using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers
