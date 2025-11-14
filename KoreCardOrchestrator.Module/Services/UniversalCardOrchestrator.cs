@@ -266,24 +266,50 @@ public class UniversalCardOrchestrator : IUniversalCardOrchestrator
 
         if (transaction != null)
         {
-            var baselResult = await _complianceEngine.ValidateBaselIIIComplianceAsync(
-                (double)transaction.Amount, "RETAIL");
-            validation.ComplianceChecks.Add($"BASEL_III:{baselResult.ComplianceStatus}");
+            var baselRequest = new Common.Fabric.Compliance.BaselComplianceRequest
+            {
+                InstitutionId = context.ComplianceMetadata.GetValueOrDefault("institutionId", "DEFAULT_INSTITUTION")
+            };
+            var baselResult = await _complianceEngine.ValidateBaselIIIComplianceAsync(baselRequest, cancellationToken);
+            validation.ComplianceChecks.Add($"BASEL_III:{(baselResult.IsCompliant ? "COMPLIANT" : "NON_COMPLIANT")}");
 
             if (transaction.Amount > 1000)
             {
-                var fatfResult = await _complianceEngine.ValidateFATFTravelRuleAsync(
-                    context.ComplianceMetadata.GetValueOrDefault("originatorData", ""),
-                    context.ComplianceMetadata.GetValueOrDefault("beneficiaryData", ""),
-                    (double)transaction.Amount);
-                validation.ComplianceChecks.Add($"FATF:{fatfResult.ComplianceStatus}");
+                var fatfRequest = new Common.Fabric.Compliance.FatfTravelRuleRequest
+                {
+                    TransactionId = Guid.NewGuid().ToString(),
+                    TransactionAmount = transaction.Amount,
+                    Currency = transaction.Currency,
+                    OriginatorInfo = new Common.Fabric.Compliance.OriginatorInfo
+                    {
+                        Name = context.ComplianceMetadata.GetValueOrDefault("originatorName", ""),
+                        AccountNumber = context.ComplianceMetadata.GetValueOrDefault("originatorAccount", "")
+                    },
+                    BeneficiaryInfo = new Common.Fabric.Compliance.BeneficiaryInfo
+                    {
+                        Name = context.ComplianceMetadata.GetValueOrDefault("beneficiaryName", ""),
+                        AccountNumber = context.ComplianceMetadata.GetValueOrDefault("beneficiaryAccount", "")
+                    }
+                };
+                var fatfResult = await _complianceEngine.ValidateFATFTravelRuleAsync(fatfRequest, cancellationToken);
+                validation.ComplianceChecks.Add($"FATF:{(fatfResult.IsCompliant ? "COMPLIANT" : "NON_COMPLIANT")}");
             }
 
-            var ofacResult = await _complianceEngine.ValidateOFACSanctionsAsync(
-                context.ComplianceMetadata.GetValueOrDefault("accountId", ""),
-                transaction.IpAddress,
-                transaction.CountryCode);
-            validation.ComplianceChecks.Add($"OFAC:{ofacResult.ComplianceStatus}");
+            var ofacRequest = new Common.Fabric.Compliance.OfacSanctionsRequest
+            {
+                RequestId = Guid.NewGuid().ToString(),
+                Entities = new List<Common.Fabric.Compliance.EntityInfo>
+                {
+                    new Common.Fabric.Compliance.EntityInfo
+                    {
+                        Id = context.ComplianceMetadata.GetValueOrDefault("accountId", ""),
+                        Name = context.ComplianceMetadata.GetValueOrDefault("accountName", ""),
+                        Country = transaction.CountryCode
+                    }
+                }
+            };
+            var ofacResult = await _complianceEngine.ValidateOFACSanctionsAsync(ofacRequest, cancellationToken);
+            validation.ComplianceChecks.Add($"OFAC:{(ofacResult.IsCompliant ? "COMPLIANT" : "NON_COMPLIANT")}");
 
             if (!ofacResult.IsCompliant)
             {
