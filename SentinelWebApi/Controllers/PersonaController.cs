@@ -18,7 +18,7 @@ public class PersonaController : ControllerBase
         _personas = new List<Persona>
         {
             new BryanFuryPersona(),
-            new TheTricksterPersona(),
+            // new TheTricksterPersona(), // Commented out - class not available
             new LexPersona(),
             new InspectorGadgetPersona()
         };
