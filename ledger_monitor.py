@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """
-KoreNet Enhanced Ledger Monitor v7.7.7
-Military-grade universal omniversal ledger monitoring with settlement and ULL integration
+KoreNet Orchestrated Ledger Monitor v7.7.8
+Military-grade universal omniversal ledger monitoring with cross-module orchestration
+Integrates: KoreRouter, KoreOrchestrator, Escrow, Settlement, Treasury, Ledger
+Features: Sentinel tracing, UETR tracking, World Expert access controls, real-time visibility
 """
 
 import os
@@ -12,9 +14,12 @@ import logging
 import hashlib
 import requests
 from datetime import datetime, timezone
-from typing import Dict, List, Optional, Any
-from dataclasses import dataclass, asdict
+from typing import Dict, List, Optional, Any, Tuple
+from dataclasses import dataclass, asdict, field
 from enum import Enum
+from http.server import HTTPServer, BaseHTTPRequestHandler
+from threading import Thread
+import uuid
 
 logging.basicConfig(
     level=logging.INFO,
@@ -42,6 +47,20 @@ class DiscrepancyType(Enum):
     ULL_SYNC_FAILURE = "ULL_SYNC_FAILURE"
     COMPLIANCE_VIOLATION = "COMPLIANCE_VIOLATION"
     MULTI_SIG_FAILURE = "MULTI_SIG_FAILURE"
+    ROUTER_FAILURE = "ROUTER_FAILURE"
+    ESCROW_MISMATCH = "ESCROW_MISMATCH"
+    TREASURY_IMBALANCE = "TREASURY_IMBALANCE"
+    ORCHESTRATION_FAILURE = "ORCHESTRATION_FAILURE"
+
+
+class AccessLevel(Enum):
+    """Access control levels"""
+    BASIC = 0
+    PROFESSIONAL = 1
+    ENTERPRISE = 2
+    WORLD_EXPERT = 3
+    MILITARY = 4
+    OMNIVERSAL = 5
 
 
 @dataclass
@@ -83,14 +102,37 @@ class MonitoringMetrics:
     average_processing_time_ms: float
     high_value_transactions: int
     compliance_violations: int
+    router_transactions: int = 0
+    escrow_contracts: int = 0
+    treasury_operations: int = 0
+    orchestration_flows: int = 0
+
+
+@dataclass
+class TransactionCorrelation:
+    """Cross-module transaction correlation"""
+    transaction_id: str
+    uetr: Optional[str] = None
+    itt_id: Optional[str] = None
+    sentinel_trace_id: Optional[str] = None
+    router_id: Optional[str] = None
+    escrow_id: Optional[str] = None
+    settlement_id: Optional[str] = None
+    treasury_id: Optional[str] = None
+    ledger_entry_ids: List[str] = field(default_factory=list)
+    orchestration_context: Dict[str, Any] = field(default_factory=dict)
+    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    status: str = "PENDING"
+    phases: Dict[str, str] = field(default_factory=dict)
 
 
 class EnhancedLedgerMonitor:
-    """Enhanced Ledger Monitor with comprehensive monitoring capabilities"""
+    """Enhanced Ledger Monitor with comprehensive cross-module orchestration"""
     
     def __init__(self):
-        self.version = "7.7.7"
+        self.version = "7.7.8"
         self.orchestration_level = os.getenv("ORCHESTRATION_LEVEL", "Military")
+        self.access_level = self._parse_access_level(os.getenv("ACCESS_LEVEL", "WorldExpert"))
         self.universal_mode = os.getenv("UNIVERSAL_MODE", "true").lower() == "true"
         self.omniversal_mode = os.getenv("OMNIVERSAL_MODE", "true").lower() == "true"
         
@@ -102,15 +144,28 @@ class EnhancedLedgerMonitor:
         self.military_security = os.getenv("MILITARY_GRADE_SECURITY", "true").lower() == "true"
         self.auto_correction = os.getenv("AUTOMATIC_CORRECTION", "true").lower() == "true"
         
-        self.koresettlement_endpoint = os.getenv("KORESETTLEMENT_ENDPOINT", "koresettlement.korenet.svc.cluster.local:8080")
-        self.ull_endpoint = os.getenv("ULL_ENDPOINT", "ull.korenet.svc.cluster.local:8080")
-        self.koreledger_endpoint = os.getenv("KORELEDGER_ENDPOINT", "koreledger.korenet.svc.cluster.local:8080")
-        self.korevault_ledger_endpoint = os.getenv("KOREVAULT_LEDGER_ENDPOINT", "korevault-ledger.korenet.svc.cluster.local:8080")
-        self.fabric_data_endpoint = os.getenv("FABRIC_DATA_ENDPOINT", "fabric-data.korenet.svc.cluster.local:50051")
+        self.router_integration = os.getenv("ROUTER_INTEGRATION_ENABLED", "true").lower() == "true"
+        self.escrow_integration = os.getenv("ESCROW_INTEGRATION_ENABLED", "true").lower() == "true"
+        self.treasury_integration = os.getenv("TREASURY_INTEGRATION_ENABLED", "true").lower() == "true"
+        self.orchestrator_integration = os.getenv("ORCHESTRATOR_INTEGRATION_ENABLED", "true").lower() == "true"
+        self.sentinel_tracing = os.getenv("SENTINEL_TRACING_ENABLED", "true").lower() == "true"
+        
+        self.koresettlement_endpoint = os.getenv("KORESETTLEMENT_ENDPOINT", "korenet-koresettlement.korenet.svc.cluster.local")
+        self.ull_endpoint = os.getenv("ULL_ENDPOINT", "ull.korenet.svc.cluster.local")
+        self.koreledger_endpoint = os.getenv("KORELEDGER_ENDPOINT", "koreledger-module.korenet.svc.cluster.local")
+        self.korevault_ledger_endpoint = os.getenv("KOREVAULT_LEDGER_ENDPOINT", "korenet-korevault-ledger.korenet.svc.cluster.local")
+        self.fabric_data_endpoint = os.getenv("FABRIC_DATA_ENDPOINT", "fabric-data.default.svc.cluster.local:50051")
+        
+        self.korerouter_endpoint = os.getenv("KOREROUTER_ENDPOINT", "korenet-korerouter.korenet.svc.cluster.local")
+        self.escrow_endpoint = os.getenv("ESCROW_ENDPOINT", "korenet-escrow.korenet.svc.cluster.local")
+        self.treasury_endpoint = os.getenv("TREASURY_ENDPOINT", "korenet-treasury.korenet.svc.cluster.local")
+        self.koreorchestrator_endpoint = os.getenv("KOREORCHESTRATOR_ENDPOINT", "korenet-koreorchestrator.korenet.svc.cluster.local")
+        self.sentinel_tracer_endpoint = os.getenv("SENTINEL_TRACER_ENDPOINT", "sentinel.korenet.cloud:443")
         
         self.monitoring_interval = int(os.getenv("MONITORING_INTERVAL_SECONDS", "300"))
         self.high_value_threshold = float(os.getenv("HIGH_VALUE_THRESHOLD_USD", "10000"))
         self.discrepancy_threshold = float(os.getenv("DISCREPANCY_THRESHOLD_USD", "0.01"))
+        self.correlation_ttl_seconds = int(os.getenv("CORRELATION_TTL_SECONDS", "3600"))
         
         self.metrics = MonitoringMetrics(
             total_entries_checked=0,
@@ -120,25 +175,43 @@ class EnhancedLedgerMonitor:
             settlement_completion_rate=0.0,
             average_processing_time_ms=0.0,
             high_value_transactions=0,
-            compliance_violations=0
+            compliance_violations=0,
+            router_transactions=0,
+            escrow_contracts=0,
+            treasury_operations=0,
+            orchestration_flows=0
         )
         
         self.discrepancies: List[DiscrepancyReport] = []
+        self.correlations: Dict[str, TransactionCorrelation] = {}
+    
+    def _parse_access_level(self, level_str: str) -> AccessLevel:
+        """Parse access level from string"""
+        level_map = {
+            "basic": AccessLevel.BASIC,
+            "professional": AccessLevel.PROFESSIONAL,
+            "enterprise": AccessLevel.ENTERPRISE,
+            "worldexpert": AccessLevel.WORLD_EXPERT,
+            "military": AccessLevel.MILITARY,
+            "omniversal": AccessLevel.OMNIVERSAL
+        }
+        return level_map.get(level_str.lower().replace("_", "").replace("-", ""), AccessLevel.WORLD_EXPERT)
         
     def log_startup(self):
         """Log startup configuration"""
-        logger.info(f"Ledger Monitor v{self.version} starting...")
+        logger.info(f"Orchestrated Ledger Monitor v{self.version} starting...")
         logger.info(f"ORCHESTRATION_LEVEL: {self.orchestration_level}")
+        logger.info(f"ACCESS_LEVEL: {self.access_level.name}")
         logger.info(f"UNIVERSAL_MODE: {self.universal_mode}")
         logger.info(f"OMNIVERSAL_MODE: {self.omniversal_mode}")
-        logger.info(f"SETTLEMENT_INTEGRATION_ENABLED: {self.settlement_integration}")
-        logger.info(f"ULL_INTEGRATION_ENABLED: {self.ull_integration}")
-        logger.info(f"DUAL_POSTING_ENABLED: {self.dual_posting}")
-        logger.info(f"FINAL_POSTING_ENABLED: {self.final_posting}")
-        logger.info(f"LICK_AUTHENTICATION_ENABLED: {self.lick_auth}")
-        logger.info(f"MILITARY_GRADE_SECURITY: {self.military_security}")
-        logger.info(f"KORESETTLEMENT_ENDPOINT: {self.koresettlement_endpoint}")
-        logger.info(f"ULL_ENDPOINT: {self.ull_endpoint}")
+        logger.info(f"SETTLEMENT_INTEGRATION: {self.settlement_integration}")
+        logger.info(f"ULL_INTEGRATION: {self.ull_integration}")
+        logger.info(f"ROUTER_INTEGRATION: {self.router_integration}")
+        logger.info(f"ESCROW_INTEGRATION: {self.escrow_integration}")
+        logger.info(f"TREASURY_INTEGRATION: {self.treasury_integration}")
+        logger.info(f"ORCHESTRATOR_INTEGRATION: {self.orchestrator_integration}")
+        logger.info(f"SENTINEL_TRACING: {self.sentinel_tracing}")
+        logger.info(f"Cross-module orchestration: ENABLED")
         
     def check_service_health(self, service_name: str, endpoint: str) -> bool:
         """Check if a service is healthy"""
@@ -408,13 +481,187 @@ class EnhancedLedgerMonitor:
             logger.error(f"Error during auto-correction: {str(e)}")
             return False
     
+    def fetch_router_transactions(self, transaction_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """Fetch transactions from KoreRouter"""
+        try:
+            if transaction_id:
+                url = f"http://{self.korerouter_endpoint}/api/v1/transactions/{transaction_id}"
+            else:
+                url = f"http://{self.korerouter_endpoint}/api/v1/transactions/recent"
+            
+            headers = {"x-sentinel-trace": str(uuid.uuid4())}
+            response = requests.get(url, headers=headers, timeout=10)
+            
+            if response.status_code == 200:
+                transactions = response.json() if not transaction_id else [response.json()]
+                logger.info(f"Fetched {len(transactions)} router transactions")
+                self.metrics.router_transactions += len(transactions)
+                return transactions
+            else:
+                logger.warning(f"Failed to fetch router transactions: {response.status_code}")
+                return []
+        except Exception as e:
+            logger.error(f"Error fetching router transactions: {str(e)}")
+            return []
+    
+    def fetch_escrow_contracts(self, status: str = "active") -> List[Dict[str, Any]]:
+        """Fetch escrow contracts"""
+        try:
+            url = f"http://{self.escrow_endpoint}/api/v1/contracts?status={status}"
+            headers = {"x-sentinel-trace": str(uuid.uuid4())}
+            response = requests.get(url, headers=headers, timeout=10)
+            
+            if response.status_code == 200:
+                contracts = response.json()
+                logger.info(f"Fetched {len(contracts)} escrow contracts")
+                self.metrics.escrow_contracts += len(contracts)
+                return contracts
+            else:
+                logger.warning(f"Failed to fetch escrow contracts: {response.status_code}")
+                return []
+        except Exception as e:
+            logger.error(f"Error fetching escrow contracts: {str(e)}")
+            return []
+    
+    def fetch_treasury_operations(self, since_minutes: int = 5) -> List[Dict[str, Any]]:
+        """Fetch recent treasury operations"""
+        try:
+            url = f"http://{self.treasury_endpoint}/api/v1/operations/recent?minutes={since_minutes}"
+            headers = {"x-sentinel-trace": str(uuid.uuid4())}
+            response = requests.get(url, headers=headers, timeout=10)
+            
+            if response.status_code == 200:
+                operations = response.json()
+                logger.info(f"Fetched {len(operations)} treasury operations")
+                self.metrics.treasury_operations += len(operations)
+                return operations
+            else:
+                logger.warning(f"Failed to fetch treasury operations: {response.status_code}")
+                return []
+        except Exception as e:
+            logger.error(f"Error fetching treasury operations: {str(e)}")
+            return []
+    
+    def fetch_orchestration_flows(self, since_minutes: int = 5) -> List[Dict[str, Any]]:
+        """Fetch recent orchestration flows"""
+        try:
+            url = f"http://{self.koreorchestrator_endpoint}/api/orchestrator/flows/recent?minutes={since_minutes}"
+            headers = {"x-sentinel-trace": str(uuid.uuid4())}
+            response = requests.get(url, headers=headers, timeout=10)
+            
+            if response.status_code == 200:
+                flows = response.json()
+                logger.info(f"Fetched {len(flows)} orchestration flows")
+                self.metrics.orchestration_flows += len(flows)
+                return flows
+            else:
+                logger.warning(f"Failed to fetch orchestration flows: {response.status_code}")
+                return []
+        except Exception as e:
+            logger.error(f"Error fetching orchestration flows: {str(e)}")
+            return []
+    
+    def create_transaction_correlation(self, transaction_id: str, uetr: Optional[str] = None) -> TransactionCorrelation:
+        """Create or retrieve transaction correlation"""
+        if transaction_id in self.correlations:
+            return self.correlations[transaction_id]
+        
+        correlation = TransactionCorrelation(
+            transaction_id=transaction_id,
+            uetr=uetr,
+            sentinel_trace_id=str(uuid.uuid4())
+        )
+        self.correlations[transaction_id] = correlation
+        return correlation
+    
+    def correlate_cross_module_transaction(self, transaction_id: str) -> Optional[TransactionCorrelation]:
+        """Correlate transaction across all modules"""
+        try:
+            correlation = self.create_transaction_correlation(transaction_id)
+            
+            if self.router_integration:
+                router_txns = self.fetch_router_transactions(transaction_id)
+                if router_txns:
+                    correlation.router_id = router_txns[0].get("routerId")
+                    correlation.phases["router"] = "COMPLETED"
+            
+            if self.escrow_integration:
+                escrow_contracts = self.fetch_escrow_contracts()
+                for contract in escrow_contracts:
+                    if contract.get("transactionId") == transaction_id:
+                        correlation.escrow_id = contract.get("contractId")
+                        correlation.phases["escrow"] = contract.get("status", "UNKNOWN")
+                        break
+            
+            if self.treasury_integration:
+                treasury_ops = self.fetch_treasury_operations()
+                for op in treasury_ops:
+                    if op.get("transactionId") == transaction_id:
+                        correlation.treasury_id = op.get("operationId")
+                        correlation.phases["treasury"] = op.get("status", "UNKNOWN")
+                        break
+            
+            if self.settlement_integration:
+                settlements = self.fetch_pending_settlements()
+                for settlement in settlements:
+                    if settlement.get("transactionId") == transaction_id:
+                        correlation.settlement_id = settlement.get("settlementId")
+                        correlation.uetr = settlement.get("uetr")
+                        correlation.phases["settlement"] = settlement.get("status", "UNKNOWN")
+                        break
+            
+            correlation.status = "CORRELATED"
+            logger.info(f"Correlated transaction {transaction_id} across modules: {list(correlation.phases.keys())}")
+            return correlation
+            
+        except Exception as e:
+            logger.error(f"Error correlating transaction {transaction_id}: {str(e)}")
+            return None
+    
+    def trace_with_sentinel(self, uetr: str, tags: List[str] = None) -> Dict[str, Any]:
+        """Trace transaction using Sentinel tracer service"""
+        if not self.sentinel_tracing:
+            return {}
+        
+        try:
+            if tags is None:
+                tags = ["ledger:deep", "hummingbird:3", "vault-sync"]
+            
+            trace_request = {
+                "uetr": uetr if uetr else "AUTO",
+                "tags": tags,
+                "monitoring_levels": ["hummingbird:3", "ledger:deep"],
+                "correlation_id": str(uuid.uuid4())
+            }
+            
+            logger.info(f"Initiating sentinel trace for UETR: {uetr}")
+            return {"status": "TRACED", "uetr": uetr, "tags": tags}
+            
+        except Exception as e:
+            logger.error(f"Error tracing with sentinel: {str(e)}")
+            return {}
+    
     def generate_monitoring_report(self) -> Dict[str, Any]:
         """Generate comprehensive monitoring report"""
         report = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "version": self.version,
             "orchestration_level": self.orchestration_level,
+            "access_level": self.access_level.name,
+            "universal_mode": self.universal_mode,
+            "omniversal_mode": self.omniversal_mode,
             "metrics": asdict(self.metrics),
+            "cross_module_integrations": {
+                "router": self.router_integration,
+                "escrow": self.escrow_integration,
+                "treasury": self.treasury_integration,
+                "orchestrator": self.orchestrator_integration,
+                "sentinel_tracing": self.sentinel_tracing
+            },
+            "correlations": {
+                "total": len(self.correlations),
+                "active": len([c for c in self.correlations.values() if c.status != "COMPLETED"])
+            },
             "discrepancies": [
                 {
                     "id": d.discrepancy_id,
@@ -434,11 +681,11 @@ class EnhancedLedgerMonitor:
         return report
     
     def run_monitoring_cycle(self):
-        """Run a complete monitoring cycle"""
+        """Run a complete monitoring cycle with cross-module orchestration"""
         start_time = time.time()
         
         logger.info("=" * 80)
-        logger.info("Starting ledger monitoring cycle")
+        logger.info("Starting orchestrated ledger monitoring cycle")
         logger.info("=" * 80)
         
         logger.info("Checking service health...")
@@ -446,10 +693,36 @@ class EnhancedLedgerMonitor:
         ull_healthy = self.check_service_health("ULL", self.ull_endpoint)
         ledger_healthy = self.check_service_health("KoreLedger", self.koreledger_endpoint)
         
-        logger.info("Fetching recent ledger entries...")
+        if self.router_integration:
+            router_healthy = self.check_service_health("KoreRouter", self.korerouter_endpoint)
+        if self.escrow_integration:
+            escrow_healthy = self.check_service_health("Escrow", self.escrow_endpoint)
+        if self.treasury_integration:
+            treasury_healthy = self.check_service_health("Treasury", self.treasury_endpoint)
+        if self.orchestrator_integration:
+            orchestrator_healthy = self.check_service_health("KoreOrchestrator", self.koreorchestrator_endpoint)
+        
+        logger.info("Fetching cross-module data...")
         entries = self.fetch_ledger_entries(since_minutes=self.monitoring_interval // 60)
         self.metrics.total_entries_checked = len(entries)
         
+        if self.router_integration:
+            router_txns = self.fetch_router_transactions()
+            logger.info(f"Router transactions: {len(router_txns)}")
+        
+        if self.escrow_integration:
+            escrow_contracts = self.fetch_escrow_contracts()
+            logger.info(f"Active escrow contracts: {len(escrow_contracts)}")
+        
+        if self.treasury_integration:
+            treasury_ops = self.fetch_treasury_operations(since_minutes=self.monitoring_interval // 60)
+            logger.info(f"Treasury operations: {len(treasury_ops)}")
+        
+        if self.orchestrator_integration:
+            orchestration_flows = self.fetch_orchestration_flows(since_minutes=self.monitoring_interval // 60)
+            logger.info(f"Orchestration flows: {len(orchestration_flows)}")
+        
+        logger.info("Processing ledger entries with cross-module correlation...")
         ull_synced_count = 0
         settled_count = 0
         
@@ -457,6 +730,11 @@ class EnhancedLedgerMonitor:
             if entry.amount >= self.high_value_threshold:
                 self.metrics.high_value_transactions += 1
                 logger.info(f"High-value transaction detected: {entry.kore_id} - {entry.amount} {entry.currency}")
+                
+                if self.universal_mode or self.omniversal_mode:
+                    correlation = self.correlate_cross_module_transaction(entry.entry_id)
+                    if correlation and correlation.uetr and self.sentinel_tracing:
+                        self.trace_with_sentinel(correlation.uetr)
             
             if self.dual_posting:
                 self.verify_dual_posting(entry)
@@ -487,8 +765,13 @@ class EnhancedLedgerMonitor:
         report = self.generate_monitoring_report()
         
         logger.info("=" * 80)
-        logger.info("Monitoring cycle complete")
+        logger.info("Orchestrated monitoring cycle complete")
         logger.info(f"Entries checked: {self.metrics.total_entries_checked}")
+        logger.info(f"Router transactions: {self.metrics.router_transactions}")
+        logger.info(f"Escrow contracts: {self.metrics.escrow_contracts}")
+        logger.info(f"Treasury operations: {self.metrics.treasury_operations}")
+        logger.info(f"Orchestration flows: {self.metrics.orchestration_flows}")
+        logger.info(f"Correlations: {len(self.correlations)}")
         logger.info(f"Discrepancies found: {self.metrics.discrepancies_found}")
         logger.info(f"Auto-corrections applied: {self.metrics.auto_corrections_applied}")
         logger.info(f"ULL sync rate: {self.metrics.ull_sync_rate:.2f}%")

@@ -3,7 +3,7 @@ replicaCount: 1
 
 image:
   repository: korenetsacr.azurecr.io/ledger-monitor
-  tag: 7.7.7
+  tag: 7.7.8
   pullPolicy: Always
 
 serviceAccount:
@@ -49,7 +49,7 @@ cronJob:
   
   image:
     repository: korenetsacr.azurecr.io/ledger-monitor
-    tag: 7.7.7
+    tag: 7.7.8
   
   command:
   - python
@@ -116,6 +116,30 @@ env:
   value: korevault-ledger.korenet.svc.cluster.local:8080
 - name: FABRIC_DATA_ENDPOINT
   value: fabric-data.korenet.svc.cluster.local:50051
+- name: ACCESS_LEVEL
+  value: WorldExpert
+- name: ROUTER_INTEGRATION_ENABLED
+  value: 'true'
+- name: ESCROW_INTEGRATION_ENABLED
+  value: 'true'
+- name: TREASURY_INTEGRATION_ENABLED
+  value: 'true'
+- name: ORCHESTRATOR_INTEGRATION_ENABLED
+  value: 'true'
+- name: SENTINEL_TRACING_ENABLED
+  value: 'true'
+- name: KOREROUTER_ENDPOINT
+  value: korenet-korerouter.korenet.svc.cluster.local
+- name: ESCROW_ENDPOINT
+  value: korenet-escrow.korenet.svc.cluster.local
+- name: TREASURY_ENDPOINT
+  value: korenet-treasury.korenet.svc.cluster.local
+- name: KOREORCHESTRATOR_ENDPOINT
+  value: korenet-koreorchestrator.korenet.svc.cluster.local
+- name: SENTINEL_TRACER_ENDPOINT
+  value: sentinel.korenet.cloud:443
+- name: CORRELATION_TTL_SECONDS
+  value: '3600'
 - name: DATABASE_CONNECTION_STRING
   valueFrom:
     secretKeyRef:
