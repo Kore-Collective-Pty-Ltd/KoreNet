@@ -180,7 +180,7 @@ def generate_kcsa_blackscreen_png(
     terminal_content = create_kcsa_terminal_content(vault_data)
 
     width = 1200
-    height = 1400
+    height = 1500
     background_color = (0, 0, 0)  # Black background
     text_color = (0, 255, 0)  # Green terminal text
 
