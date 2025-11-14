@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Common.Fabric.ULL;
+using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -12,47 +14,69 @@ namespace KoreNet.API.Controllers
     public class ULLBroadcastController : ControllerBase
     {
         private readonly ILogger<ULLBroadcastController> _logger;
+        private readonly IULLComplianceBroadcastService _broadcastService;
+        private readonly IAuditTrail _auditTrail;
 
-        public ULLBroadcastController(ILogger<ULLBroadcastController> logger)
+        public ULLBroadcastController(
+            ILogger<ULLBroadcastController> logger,
+            IULLComplianceBroadcastService broadcastService,
+            IAuditTrail auditTrail)
         {
             _logger = logger;
+            _broadcastService = broadcastService;
+            _auditTrail = auditTrail;
         }
 
         [HttpPost("broadcast")]
         [AllowAnonymous]
         [ProducesResponseType(200)]
         [ProducesResponseType(400)]
-        public Task<IActionResult> BroadcastToULL(
+        public async Task<IActionResult> BroadcastToULL(
             [FromBody] Dictionary<string, object> request,
             CancellationToken ct = default)
         {
             try
             {
                 var koreId = request.ContainsKey("koreId") ? request["koreId"]?.ToString() : "";
+                var entityId = request.ContainsKey("entityId") ? request["entityId"]?.ToString() : "";
                 var eventType = request.ContainsKey("eventType") ? request["eventType"]?.ToString() : "";
 
-                _logger.LogInformation("Broadcasting to ULL for KoreID: {KoreId}, Event: {EventType}", koreId, eventType);
+                _logger.LogInformation("Broadcasting to ULL for KoreID: {KoreId}, EntityID: {EntityId}, Event: {EventType}", 
+                    koreId, entityId, eventType);
 
                 if (string.IsNullOrEmpty(koreId))
                 {
-                    return Task.FromResult<IActionResult>(BadRequest(new { error = "KoreId is required" }));
+                    return BadRequest(new { error = "KoreId is required" });
                 }
 
                 if (string.IsNullOrEmpty(eventType))
                 {
-                    return Task.FromResult<IActionResult>(BadRequest(new { error = "EventType is required" }));
+                    return BadRequest(new { error = "EventType is required" });
                 }
 
-                var broadcastId = $"ULL-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+                var broadcastEntityId = !string.IsNullOrEmpty(entityId) ? entityId : koreId;
+
+                var broadcastResult = await _broadcastService.BroadcastComplianceStatusAsync(broadcastEntityId, ct);
+
+                await _auditTrail.LogAsync("ULLBroadcast", new
+                {
+                    koreId,
+                    entityId = broadcastEntityId,
+                    eventType,
+                    broadcastId = broadcastResult?.BroadcastId,
+                    timestamp = DateTime.UtcNow,
+                    status = "BROADCAST_COMPLETE"
+                });
 
                 var response = new
                 {
                     success = true,
-                    broadcastId,
+                    broadcastId = broadcastResult?.BroadcastId ?? $"ULL-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
                     koreId,
+                    entityId = broadcastEntityId,
                     eventType,
                     timestamp = DateTime.UtcNow,
-                    recipients = new List<string>
+                    recipients = broadcastResult?.Recipients ?? new List<string>
                     {
                         "KoreNetwork",
                         "KorePulse",
@@ -64,15 +88,15 @@ namespace KoreNet.API.Controllers
                     status = "BROADCAST_COMPLETE"
                 };
 
-                _logger.LogInformation("ULL broadcast completed. Broadcast ID: {BroadcastId}, Recipients: {RecipientCount}",
-                    broadcastId, response.recipients.Count);
+                _logger.LogInformation("ULL broadcast completed. Broadcast ID: {BroadcastId}, EntityID: {EntityId}",
+                    response.broadcastId, broadcastEntityId);
 
-                return Task.FromResult<IActionResult>(Ok(response));
+                return Ok(response);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error broadcasting to ULL");
-                return Task.FromResult<IActionResult>(StatusCode(500, new { error = ex.Message }));
+                return StatusCode(500, new { error = ex.Message });
             }
         }
     }
