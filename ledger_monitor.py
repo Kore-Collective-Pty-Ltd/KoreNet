@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-KoreNet Orchestrated Ledger Monitor v7.7.8
+KoreNet Orchestrated Ledger Monitor v7.7.9
 Military-grade universal omniversal ledger monitoring with cross-module orchestration
-Integrates: KoreRouter, KoreOrchestrator, Escrow, Settlement, Treasury, Ledger
-Features: Sentinel tracing, UETR tracking, World Expert access controls, real-time visibility
+Integrates: KoreRouter, KoreOrchestrator, Escrow, Settlement, Treasury, Ledger, UCC
+Features: Sentinel tracing, UETR tracking, World Expert access controls, real-time visibility, UCC deed broadcasting
 """
 
 import os
@@ -106,6 +106,9 @@ class MonitoringMetrics:
     escrow_contracts: int = 0
     treasury_operations: int = 0
     orchestration_flows: int = 0
+    ucc_deeds_processed: int = 0
+    ucc_deeds_validated: int = 0
+    ucc_broadcasts_sent: int = 0
 
 
 @dataclass
@@ -126,11 +129,34 @@ class TransactionCorrelation:
     phases: Dict[str, str] = field(default_factory=dict)
 
 
+@dataclass
+class UCCDeedOfAssignment:
+    """UCC Deed of Assignment for funds validation"""
+    deed_id: str
+    ucc_filing_number: str
+    debtor_name: str
+    secured_party: str
+    collateral_description: str
+    assignment_amount: float
+    currency: str
+    assignment_date: str
+    expiration_date: Optional[str] = None
+    jurisdiction: str = "US"
+    filing_state: str = ""
+    validation_status: str = "PENDING"
+    funds_validated: bool = False
+    ull_broadcasted: bool = False
+    ledger_recorded: bool = False
+    treasury_verified: bool = False
+    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    metadata: Dict[str, Any] = field(default_factory=dict)
+
+
 class EnhancedLedgerMonitor:
     """Enhanced Ledger Monitor with comprehensive cross-module orchestration"""
     
     def __init__(self):
-        self.version = "7.7.8"
+        self.version = "7.7.9"
         self.orchestration_level = os.getenv("ORCHESTRATION_LEVEL", "Military")
         self.access_level = self._parse_access_level(os.getenv("ACCESS_LEVEL", "WorldExpert"))
         self.universal_mode = os.getenv("UNIVERSAL_MODE", "true").lower() == "true"
@@ -149,6 +175,7 @@ class EnhancedLedgerMonitor:
         self.treasury_integration = os.getenv("TREASURY_INTEGRATION_ENABLED", "true").lower() == "true"
         self.orchestrator_integration = os.getenv("ORCHESTRATOR_INTEGRATION_ENABLED", "true").lower() == "true"
         self.sentinel_tracing = os.getenv("SENTINEL_TRACING_ENABLED", "true").lower() == "true"
+        self.ucc_integration = os.getenv("UCC_INTEGRATION_ENABLED", "true").lower() == "true"
         
         self.koresettlement_endpoint = os.getenv("KORESETTLEMENT_ENDPOINT", "korenet-koresettlement.korenet.svc.cluster.local")
         self.ull_endpoint = os.getenv("ULL_ENDPOINT", "ull.korenet.svc.cluster.local")
@@ -161,6 +188,7 @@ class EnhancedLedgerMonitor:
         self.treasury_endpoint = os.getenv("TREASURY_ENDPOINT", "korenet-treasury.korenet.svc.cluster.local")
         self.koreorchestrator_endpoint = os.getenv("KOREORCHESTRATOR_ENDPOINT", "korenet-koreorchestrator.korenet.svc.cluster.local")
         self.sentinel_tracer_endpoint = os.getenv("SENTINEL_TRACER_ENDPOINT", "sentinel.korenet.cloud:443")
+        self.ucc_endpoint = os.getenv("UCC_ENDPOINT", "korenet-ucc.korenet.svc.cluster.local")
         
         self.monitoring_interval = int(os.getenv("MONITORING_INTERVAL_SECONDS", "300"))
         self.high_value_threshold = float(os.getenv("HIGH_VALUE_THRESHOLD_USD", "10000"))
@@ -561,6 +589,197 @@ class EnhancedLedgerMonitor:
             logger.error(f"Error fetching orchestration flows: {str(e)}")
             return []
     
+    def fetch_ucc_deeds(self, since_minutes: int = 5) -> List[UCCDeedOfAssignment]:
+        """Fetch recent UCC deeds of assignment from UCC service"""
+        if not self.ucc_integration:
+            return []
+        
+        try:
+            url = f"http://{self.ucc_endpoint}/api/v1/deeds/recent?minutes={since_minutes}"
+            headers = {"x-sentinel-trace": str(uuid.uuid4())}
+            response = requests.get(url, headers=headers, timeout=10)
+            
+            if response.status_code == 200:
+                deeds_data = response.json()
+                deeds = []
+                for deed_dict in deeds_data:
+                    deed = UCCDeedOfAssignment(
+                        deed_id=deed_dict.get("deedId", str(uuid.uuid4())),
+                        ucc_filing_number=deed_dict.get("uccFilingNumber", ""),
+                        debtor_name=deed_dict.get("debtorName", ""),
+                        secured_party=deed_dict.get("securedParty", ""),
+                        collateral_description=deed_dict.get("collateralDescription", ""),
+                        assignment_amount=float(deed_dict.get("assignmentAmount", 0)),
+                        currency=deed_dict.get("currency", "USD"),
+                        assignment_date=deed_dict.get("assignmentDate", datetime.now(timezone.utc).isoformat()),
+                        expiration_date=deed_dict.get("expirationDate"),
+                        jurisdiction=deed_dict.get("jurisdiction", "US"),
+                        filing_state=deed_dict.get("filingState", ""),
+                        validation_status=deed_dict.get("validationStatus", "PENDING"),
+                        metadata=deed_dict.get("metadata", {})
+                    )
+                    deeds.append(deed)
+                
+                logger.info(f"Fetched {len(deeds)} UCC deeds of assignment")
+                self.metrics.ucc_deeds_processed += len(deeds)
+                return deeds
+            else:
+                logger.warning(f"Failed to fetch UCC deeds: {response.status_code}")
+                return []
+        except Exception as e:
+            logger.error(f"Error fetching UCC deeds: {str(e)}")
+            return []
+    
+    def validate_ucc_deed_funds(self, deed: UCCDeedOfAssignment) -> bool:
+        """Validate funds availability for UCC deed of assignment"""
+        try:
+            if not self.treasury_integration:
+                logger.warning("Treasury integration disabled, skipping UCC deed funds validation")
+                return False
+            
+            url = f"http://{self.treasury_endpoint}/api/v1/funds/validate"
+            headers = {"x-sentinel-trace": str(uuid.uuid4())}
+            payload = {
+                "deedId": deed.deed_id,
+                "uccFilingNumber": deed.ucc_filing_number,
+                "amount": deed.assignment_amount,
+                "currency": deed.currency,
+                "securedParty": deed.secured_party,
+                "debtorName": deed.debtor_name
+            }
+            
+            response = requests.post(url, json=payload, headers=headers, timeout=10)
+            
+            if response.status_code == 200:
+                result = response.json()
+                funds_available = result.get("fundsAvailable", False)
+                
+                if funds_available:
+                    deed.funds_validated = True
+                    deed.treasury_verified = True
+                    deed.validation_status = "VALIDATED"
+                    self.metrics.ucc_deeds_validated += 1
+                    logger.info(f"UCC deed {deed.deed_id} funds validated: {deed.assignment_amount} {deed.currency}")
+                else:
+                    deed.validation_status = "INSUFFICIENT_FUNDS"
+                    logger.warning(f"UCC deed {deed.deed_id} validation failed: insufficient funds")
+                
+                return funds_available
+            else:
+                logger.warning(f"Failed to validate UCC deed funds: {response.status_code}")
+                deed.validation_status = "VALIDATION_FAILED"
+                return False
+                
+        except Exception as e:
+            logger.error(f"Error validating UCC deed funds: {str(e)}")
+            deed.validation_status = "VALIDATION_ERROR"
+            return False
+    
+    def broadcast_ucc_deed_to_ull(self, deed: UCCDeedOfAssignment) -> bool:
+        """Broadcast UCC deed of assignment to ULL"""
+        try:
+            if not self.ull_integration:
+                logger.warning("ULL integration disabled, skipping UCC deed broadcast")
+                return False
+            
+            url = f"http://{self.ull_endpoint}/api/v1/broadcast/ucc-deed"
+            headers = {"x-sentinel-trace": str(uuid.uuid4())}
+            payload = {
+                "deedId": deed.deed_id,
+                "uccFilingNumber": deed.ucc_filing_number,
+                "debtorName": deed.debtor_name,
+                "securedParty": deed.secured_party,
+                "collateralDescription": deed.collateral_description,
+                "assignmentAmount": deed.assignment_amount,
+                "currency": deed.currency,
+                "assignmentDate": deed.assignment_date,
+                "expirationDate": deed.expiration_date,
+                "jurisdiction": deed.jurisdiction,
+                "filingState": deed.filing_state,
+                "validationStatus": deed.validation_status,
+                "fundsValidated": deed.funds_validated,
+                "treasuryVerified": deed.treasury_verified,
+                "timestamp": deed.timestamp,
+                "metadata": deed.metadata
+            }
+            
+            response = requests.post(url, json=payload, headers=headers, timeout=10)
+            
+            if response.status_code == 200:
+                deed.ull_broadcasted = True
+                self.metrics.ucc_broadcasts_sent += 1
+                logger.info(f"UCC deed {deed.deed_id} broadcasted to ULL successfully")
+                return True
+            else:
+                logger.warning(f"Failed to broadcast UCC deed to ULL: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            logger.error(f"Error broadcasting UCC deed to ULL: {str(e)}")
+            return False
+    
+    def broadcast_ucc_deed_to_ledger(self, deed: UCCDeedOfAssignment) -> bool:
+        """Broadcast UCC deed of assignment to ledger"""
+        try:
+            url = f"http://{self.koreledger_endpoint}/api/v1/ucc-deeds/record"
+            headers = {"x-sentinel-trace": str(uuid.uuid4())}
+            payload = {
+                "deedId": deed.deed_id,
+                "uccFilingNumber": deed.ucc_filing_number,
+                "debtorName": deed.debtor_name,
+                "securedParty": deed.secured_party,
+                "collateralDescription": deed.collateral_description,
+                "assignmentAmount": deed.assignment_amount,
+                "currency": deed.currency,
+                "assignmentDate": deed.assignment_date,
+                "expirationDate": deed.expiration_date,
+                "jurisdiction": deed.jurisdiction,
+                "filingState": deed.filing_state,
+                "validationStatus": deed.validation_status,
+                "fundsValidated": deed.funds_validated,
+                "treasuryVerified": deed.treasury_verified,
+                "ullBroadcasted": deed.ull_broadcasted,
+                "timestamp": deed.timestamp,
+                "metadata": deed.metadata
+            }
+            
+            response = requests.post(url, json=payload, headers=headers, timeout=10)
+            
+            if response.status_code == 200:
+                deed.ledger_recorded = True
+                logger.info(f"UCC deed {deed.deed_id} recorded in ledger successfully")
+                return True
+            else:
+                logger.warning(f"Failed to record UCC deed in ledger: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            logger.error(f"Error recording UCC deed in ledger: {str(e)}")
+            return False
+    
+    def process_ucc_deed_broadcasting(self, deed: UCCDeedOfAssignment) -> Dict[str, bool]:
+        """Process complete UCC deed broadcasting workflow"""
+        results = {
+            "funds_validated": False,
+            "ull_broadcasted": False,
+            "ledger_recorded": False
+        }
+        
+        logger.info(f"Processing UCC deed {deed.deed_id} - {deed.ucc_filing_number}")
+        
+        if self.validate_ucc_deed_funds(deed):
+            results["funds_validated"] = True
+            
+            if self.broadcast_ucc_deed_to_ull(deed):
+                results["ull_broadcasted"] = True
+            
+            if self.broadcast_ucc_deed_to_ledger(deed):
+                results["ledger_recorded"] = True
+        else:
+            logger.warning(f"UCC deed {deed.deed_id} funds validation failed, skipping broadcast")
+        
+        return results
+    
     def create_transaction_correlation(self, transaction_id: str, uetr: Optional[str] = None) -> TransactionCorrelation:
         """Create or retrieve transaction correlation"""
         if transaction_id in self.correlations:
@@ -656,7 +875,8 @@ class EnhancedLedgerMonitor:
                 "escrow": self.escrow_integration,
                 "treasury": self.treasury_integration,
                 "orchestrator": self.orchestrator_integration,
-                "sentinel_tracing": self.sentinel_tracing
+                "sentinel_tracing": self.sentinel_tracing,
+                "ucc": self.ucc_integration
             },
             "correlations": {
                 "total": len(self.correlations),
@@ -722,6 +942,14 @@ class EnhancedLedgerMonitor:
             orchestration_flows = self.fetch_orchestration_flows(since_minutes=self.monitoring_interval // 60)
             logger.info(f"Orchestration flows: {len(orchestration_flows)}")
         
+        if self.ucc_integration:
+            ucc_deeds = self.fetch_ucc_deeds(since_minutes=self.monitoring_interval // 60)
+            logger.info(f"UCC deeds of assignment: {len(ucc_deeds)}")
+            
+            for deed in ucc_deeds:
+                broadcast_results = self.process_ucc_deed_broadcasting(deed)
+                logger.info(f"UCC deed {deed.deed_id} broadcast results: {broadcast_results}")
+        
         logger.info("Processing ledger entries with cross-module correlation...")
         ull_synced_count = 0
         settled_count = 0
@@ -771,6 +999,9 @@ class EnhancedLedgerMonitor:
         logger.info(f"Escrow contracts: {self.metrics.escrow_contracts}")
         logger.info(f"Treasury operations: {self.metrics.treasury_operations}")
         logger.info(f"Orchestration flows: {self.metrics.orchestration_flows}")
+        logger.info(f"UCC deeds processed: {self.metrics.ucc_deeds_processed}")
+        logger.info(f"UCC deeds validated: {self.metrics.ucc_deeds_validated}")
+        logger.info(f"UCC broadcasts sent: {self.metrics.ucc_broadcasts_sent}")
         logger.info(f"Correlations: {len(self.correlations)}")
         logger.info(f"Discrepancies found: {self.metrics.discrepancies_found}")
         logger.info(f"Auto-corrections applied: {self.metrics.auto_corrections_applied}")
