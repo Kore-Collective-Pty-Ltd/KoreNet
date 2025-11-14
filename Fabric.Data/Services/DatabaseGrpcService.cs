@@ -39,12 +39,14 @@ namespace Fabric.Data.Services
 
                 if (!string.IsNullOrEmpty(request.DateFrom) && DateTime.TryParse(request.DateFrom, out var dateFrom))
                 {
-                    query = query.Where(t => t.CreatedAt >= dateFrom);
+                    var dateFromUtc = DateTime.SpecifyKind(dateFrom, DateTimeKind.Utc);
+                    query = query.Where(t => t.CreatedAt >= dateFromUtc);
                 }
 
                 if (!string.IsNullOrEmpty(request.DateTo) && DateTime.TryParse(request.DateTo, out var dateTo))
                 {
-                    query = query.Where(t => t.CreatedAt <= dateTo);
+                    var dateToUtc = DateTime.SpecifyKind(dateTo, DateTimeKind.Utc);
+                    query = query.Where(t => t.CreatedAt <= dateToUtc);
                 }
 
                 if (!string.IsNullOrEmpty(request.StatusFilter))
