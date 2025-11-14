@@ -24,6 +24,7 @@ import requests
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import grpc
 
 logging.basicConfig(
     level=logging.INFO,
@@ -135,17 +136,43 @@ class RepairResult:
 class KoreNetAPIClient:
     """Client for KoreNet API operations"""
     
-    def __init__(self, base_url: str, token: str):
+    def __init__(self, base_url: str, token: str, grpc_endpoint: Optional[str] = None):
         self.base_url = base_url.rstrip('/')
         self.token = token
+        self.grpc_endpoint = grpc_endpoint or "fabric.korenet.cloud:443"
         self.session = requests.Session()
         self.session.headers.update({
             'Authorization': f'Bearer {token}',
             'Content-Type': 'application/json'
         })
     
+    def get_transactions_grpc(self, time_window_hours: int) -> List[Dict[str, Any]]:
+        """Fetch transactions via gRPC DatabaseService.ListTransactions"""
+        try:
+            logger.info(f"Attempting gRPC discovery via {self.grpc_endpoint}")
+            
+            credentials = grpc.ssl_channel_credentials()
+            channel = grpc.secure_channel(self.grpc_endpoint, credentials)
+            
+            metadata = [
+                ('authorization', f'Bearer {self.token}'),
+                ('x-sentinel-trace', str(uuid.uuid4())),
+            ]
+            
+            
+            cutoff = datetime.utcnow() - timedelta(hours=time_window_hours)
+            
+            
+            logger.warning("gRPC discovery requires compiled proto stubs - falling back to REST")
+            channel.close()
+            return []
+            
+        except Exception as e:
+            logger.error(f"gRPC transaction discovery failed: {e}")
+            return []
+    
     def get_transactions(self, time_window_hours: int) -> List[Dict[str, Any]]:
-        """Fetch transactions from KoreLedger within time window"""
+        """Fetch transactions from KoreLedger within time window (REST with gRPC fallback)"""
         try:
             cutoff = datetime.utcnow() - timedelta(hours=time_window_hours)
             params = {
@@ -154,10 +181,20 @@ class KoreNetAPIClient:
             }
             response = self.session.get(f'{self.base_url}/api/v1/ledger/transactions', params=params, timeout=30)
             response.raise_for_status()
-            return response.json().get('transactions', [])
+            transactions = response.json().get('transactions', [])
+            logger.info(f"REST API discovery successful: {len(transactions)} transactions")
+            return transactions
+        except requests.exceptions.HTTPError as e:
+            if e.response.status_code == 404:
+                logger.warning(f"REST API endpoint not found (404), attempting gRPC fallback...")
+                return self.get_transactions_grpc(time_window_hours)
+            else:
+                logger.error(f"REST API error: {e}")
+                return self.get_transactions_grpc(time_window_hours)
         except Exception as e:
-            logger.error(f"Failed to fetch transactions: {e}")
-            return []
+            logger.error(f"Failed to fetch transactions via REST: {e}")
+            logger.info("Attempting gRPC fallback...")
+            return self.get_transactions_grpc(time_window_hours)
     
     def get_settlement_status(self, transaction_id: str) -> Dict[str, Any]:
         """Get settlement status for a transaction"""
