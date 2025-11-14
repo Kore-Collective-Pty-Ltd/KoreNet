@@ -69,8 +69,8 @@ def generate_ucc_deed_kip_pack():
             "name": "Kore Collective Pty Ltd",
             "registrationNumber": "2020/118214/07",
             "contact": "Bryan Wayne Maiden",
-            "email": "bryan@collective.co.za",  # Public information from UCC filing
-            "phone": "+27 73 8555959"  # Public information from UCC filing
+            "email": os.getenv("UCC_ASSIGNEE_EMAIL", "assignee@example.com"),
+            "phone": os.getenv("UCC_ASSIGNEE_PHONE", "REDACTED")
         },
         
         "collateral": {
@@ -322,8 +322,8 @@ def generate_kip_report_pack(deed_data):
             "orchestrationLevel": "Military",
             "accessLevel": "World Expert",
             "generatedFor": "Bryan Wayne Maiden",
-            "contactEmail": "bryan@collective.co.za",
-            "contactPhone": "+27 73 8555959"
+            "contactEmail": os.getenv("UCC_ASSIGNEE_EMAIL", "assignee@example.com"),
+            "contactPhone": os.getenv("UCC_ASSIGNEE_PHONE", "REDACTED")
         }
     }
 
@@ -345,7 +345,7 @@ This document provides comprehensive documentation for UCC Deed of Assignment **
 
 **Assignment Amount:** €100,000,000,000,000.00 (One Hundred Trillion Euros)  
 **Assignee:** Kore Collective Pty Ltd  
-**Contact:** Bryan Wayne Maiden (bryan@collective.co.za)
+**Contact:** Bryan Wayne Maiden ({deed_data['assignee']['email']})
 
 ---
 
@@ -544,8 +544,8 @@ The Assignor warrants and represents to the Assignee that:
 - **Orchestration Level:** Military
 - **Access Level:** World Expert
 - **Generated For:** Bryan Wayne Maiden
-- **Contact Email:** bryan@collective.co.za
-- **Contact Phone:** +27 73 8555959
+- **Contact Email:** {kip_pack['metadata']['contactEmail']}
+- **Contact Phone:** {kip_pack['metadata']['contactPhone']}
 
 ---
 
