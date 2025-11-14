@@ -5,7 +5,7 @@ public class UCCDeedOfAssignment
     public string DeedId { get; set; } = string.Empty;
     public string UccFilingNumber { get; set; } = string.Empty;
     public string DebtorName { get; set; } = string.Empty;
-    public string SecuredParty { get; } = string.Empty;
+    public string SecuredParty { get; set; } = string.Empty;
     public string CollateralDescription { get; set; } = string.Empty;
     public decimal AssignmentAmount { get; set; }
     public string Currency { get; set; } = "USD";
