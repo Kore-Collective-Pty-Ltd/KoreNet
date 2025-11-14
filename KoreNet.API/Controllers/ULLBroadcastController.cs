@@ -72,7 +72,7 @@ namespace KoreNet.API.Controllers
                 var response = new
                 {
                     success = true,
-                    broadcastId = broadcastResult?.BroadcastId ?? $"ULL-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
+                    broadcastId = broadcastResult?.BroadcastId?.ToString() ?? $"ULL-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
                     koreId,
                     entityId = broadcastEntityId,
                     eventType,
