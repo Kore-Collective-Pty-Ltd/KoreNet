@@ -45,7 +45,7 @@ logger = logging.getLogger(__name__)
 PRODUCTION_MODE = True
 AUTO_APPROVE_INTERNAL = True
 
-KB_BUKOPIN_SWIFT = "BNINIDJAXXX"
+KB_BUKOPIN_SWIFT = "BBUKIDJAXXX"
 
 @dataclass
 class EscrowSettlementRequest:
