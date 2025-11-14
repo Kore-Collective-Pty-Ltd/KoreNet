@@ -17,10 +17,17 @@ if (!JWT_SECRET) {
   process.exit(1);
 }
 
+const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || 'http://localhost:3000';
+
 const VALID_PACK_IDS = ['sarb', 'capitec', 'standard-bank', 'fnb', 'nedbank', 'absa', 'investec'];
 
-app.use(cors());
+app.use(cors({
+  origin: FRONTEND_ORIGIN,
+  methods: ['GET', 'POST'],
+  credentials: false,
+}));
 app.use(express.json());
+app.disable('x-powered-by');
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
@@ -43,8 +50,14 @@ const users = [];
 if (process.env.ALLOW_DEMO_USERS === 'true') {
   console.warn('WARNING: Demo users are enabled. This should only be used for development.');
   
-  const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH || bcrypt.hashSync('admin123', 10);
-  const capitecPasswordHash = process.env.CAPITEC_PASSWORD_HASH || bcrypt.hashSync('capitec123', 10);
+  const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH;
+  const capitecPasswordHash = process.env.CAPITEC_PASSWORD_HASH;
+  
+  if (!adminPasswordHash || !capitecPasswordHash) {
+    console.error('FATAL: When ALLOW_DEMO_USERS=true, both ADMIN_PASSWORD_HASH and CAPITEC_PASSWORD_HASH must be set');
+    console.error('Generate bcrypt hashes with: node -e "console.log(require(\'bcryptjs\').hashSync(\'your-password\', 12))"');
+    process.exit(1);
+  }
   
   users.push(
     {
@@ -74,7 +87,7 @@ const authenticateToken = (req, res, next) => {
     return res.status(401).json({ message: 'Access token required' });
   }
 
-  jwt.verify(token, JWT_SECRET, (err, user) => {
+  jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] }, (err, user) => {
     if (err) {
       return res.status(403).json({ message: 'Invalid or expired token' });
     }
@@ -111,7 +124,7 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
       bank: user.bank,
     },
     JWT_SECRET,
-    { expiresIn: '24h' }
+    { algorithm: 'HS256', expiresIn: '24h' }
   );
 
   res.json({
