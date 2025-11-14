@@ -108,3 +108,4 @@ live_repair_execution.log
 deep_payment_diagnostic_report_*.json
 diagnostic_output*.log
 diagnostic_final_output.log
+*.tgz
