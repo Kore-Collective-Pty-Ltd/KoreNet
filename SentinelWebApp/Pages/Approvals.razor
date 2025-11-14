@@ -244,7 +244,7 @@
 
         var newSignature = new SignatureRecord
         {
-            Document = selectedDocument.Replace("-", " ").ToTitleCase(),
+            Document = System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(selectedDocument.Replace("-", " ").ToLower()),
             Reason = signatureReason,
             Timestamp = DateTime.Now
         };
@@ -270,15 +270,5 @@
         public string Document { get; set; } = string.Empty;
         public string Reason { get; set; } = string.Empty;
         public DateTime Timestamp { get; set; }
-    }
-}
-
-@functions {
-    public static class StringExtensions
-    {
-        public static string ToTitleCase(this string input)
-        {
-            return System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(input.ToLower());
-        }
     }
 }

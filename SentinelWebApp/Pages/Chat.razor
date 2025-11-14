@@ -299,6 +299,26 @@
         SetPrompt("Generate a security audit report");
     }
 
+    private void SetApprovalPrompt()
+    {
+        SetPrompt("Show me pending approvals that need my attention and help me process them efficiently.");
+    }
+
+    private void SetSignaturePrompt()
+    {
+        SetPrompt("I need to apply digital signatures to important documents. Show me what requires signing.");
+    }
+
+    private void SetPaymentPrompt()
+    {
+        SetPrompt("Help me authorize pending payment requests and verify transaction details.");
+    }
+
+    private void SetEmergencyPrompt()
+    {
+        SetPrompt("I need to process an emergency approval. Show me the emergency approval workflow.");
+    }
+
     private void ClearConversation()
     {
         chatMessages.Clear();
