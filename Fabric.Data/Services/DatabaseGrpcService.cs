@@ -101,7 +101,7 @@ namespace Fabric.Data.Services
                         }
                         catch (Exception ex)
                         {
-                            _logger.LogWarning(ex, "Failed to parse metadata for transaction {TransactionId}", tx.TransactionId);
+                            _logger.LogWarning(ex, "Failed to parse metadata for transaction {PaymentId}", tx.PaymentId);
                         }
                     }
 
@@ -128,7 +128,7 @@ namespace Fabric.Data.Services
             try
             {
                 var tx = await _dbContext.SettlementTransactions
-                    .FirstOrDefaultAsync(t => t.TransactionId == request.TransactionId, context.CancellationToken);
+                    .FirstOrDefaultAsync(t => t.PaymentId == request.TransactionId, context.CancellationToken);
 
                 if (tx == null)
                 {
@@ -163,7 +163,7 @@ namespace Fabric.Data.Services
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogWarning(ex, "Failed to parse metadata for transaction {TransactionId}", tx.TransactionId);
+                        _logger.LogWarning(ex, "Failed to parse metadata for transaction {PaymentId}", tx.PaymentId);
                     }
                 }
 
