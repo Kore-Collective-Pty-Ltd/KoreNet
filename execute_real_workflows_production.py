@@ -225,7 +225,17 @@ def execute_escrow_settlement(payment: Dict[str, Any]) -> Dict[str, Any]:
     result = make_authenticated_request("escrow/settlement/initiate", payload)
     
     if result["success"]:
-        print(f"✅ [{payment['name']}] Escrow settlement executed")
+        # Capture escrowAddress from response for use in monitoring
+        response_data = result.get("data", {})
+        if isinstance(response_data, dict):
+            escrow_address = response_data.get("escrowAddress") or response_data.get("EscrowAddress")
+            if escrow_address:
+                payment["escrow_id"] = escrow_address
+                print(f"✅ [{payment['name']}] Escrow settlement executed (Escrow ID: {escrow_address})")
+            else:
+                print(f"✅ [{payment['name']}] Escrow settlement executed")
+        else:
+            print(f"✅ [{payment['name']}] Escrow settlement executed")
     else:
         print(f"❌ [{payment['name']}] Escrow settlement failed: {result.get('error', 'Unknown error')}")
     
@@ -286,6 +296,7 @@ def execute_ull_broadcast(payment: Dict[str, Any]) -> Dict[str, Any]:
     
     payload = {
         "koreId": payment["koreId"],
+        "entityId": "2020/118214/07",  # Kore Collective Pty Ltd registration number
         "eventType": "SETTLEMENT_COMPLETE",
         "eventData": {
             "uetr": payment["uetr"],
@@ -316,13 +327,15 @@ def execute_ull_broadcast(payment: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def execute_post_settlement_monitoring(payment: Dict[str, Any]) -> Dict[str, Any]:
-    """Execute post-settlement monitoring - using /api/escrow/settlement/monitor/{uetr}?timeoutMinutes=1"""
+    """Execute post-settlement monitoring - using /api/escrow/settlement/status?escrowId=..."""
     print(f"\n👁️ [{payment['name']}] Starting post-settlement monitoring...")
     
-    result = make_authenticated_request(f"escrow/settlement/monitor/{payment['uetr']}?timeoutMinutes=1", {}, method="GET")
+    escrow_id = payment.get("escrow_id", payment["koreId"])
+    
+    result = make_authenticated_request(f"escrow/settlement/status?escrowId={escrow_id}", {}, method="GET")
     
     if result["success"]:
-        print(f"✅ [{payment['name']}] Post-settlement monitoring retrieved")
+        print(f"✅ [{payment['name']}] Post-settlement monitoring retrieved (Escrow ID: {escrow_id})")
     else:
         print(f"❌ [{payment['name']}] Post-settlement monitoring failed: {result.get('error', 'Unknown error')}")
     
