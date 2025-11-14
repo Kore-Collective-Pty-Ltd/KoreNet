@@ -49,20 +49,5 @@ app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<HealthService>();
 
 app.Run();
-
-// Health check service
-public class HealthService : Grpc.Health.V1.Health.HealthBase
-{
-    public override Task<Grpc.Health.V1.HealthCheckResponse> Check(
-        Grpc.Health.V1.HealthCheckRequest request,
-        Grpc.Core.ServerCallContext context)
-    {
-        return Task.FromResult(new Grpc.Health.V1.HealthCheckResponse
-        {
-            Status = Grpc.Health.V1.HealthCheckResponse.Types.ServingStatus.Serving
-        });
-    }
-}
