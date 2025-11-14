@@ -69,35 +69,68 @@ class UnifiedGlobalReleaseAndResync:
             logger.info("🔐 Setting up authentication...")
 
             try:
-                credential = DefaultAzureCredential()
-                client = SecretClient(
-                    vault_url="https://koreconfigsa.vault.azure.net/",
-                    credential=credential,
-                )
-                secret = client.get_secret("KORE-LICK-HMAC-KEY")
-                hmac_key = secret.value
-
-                if hmac_key.startswith("base64:"):
-                    import base64
-                    hmac_key = hmac_key[7:]
-                    self.hmac_key_bytes = base64.b64decode(hmac_key)
-                else:
-                    self.hmac_key_bytes = hmac_key.encode("utf-8")
+                import json
+                from azure.identity import ClientSecretCredential
+                
+                sp_json = os.getenv('Azure_Service_Principal')
+                if sp_json:
+                    sp = json.loads(sp_json)
+                    credential = ClientSecretCredential(
+                        tenant_id=sp['tenantId'],
+                        client_id=sp['clientId'],
+                        client_secret=sp['clientSecret']
+                    )
                     
-                logger.info("✅ Retrieved HMAC key from Azure Key Vault")
+                    client = SecretClient(
+                        vault_url="https://koreconfigsa.vault.azure.net/",
+                        credential=credential,
+                    )
+                    secret = client.get_secret("KORE-LICK-HMAC-KEY")
+                    hmac_key = secret.value
+
+                    if hmac_key.startswith("base64:"):
+                        import base64
+                        hmac_key = hmac_key[7:]
+                        self.hmac_key_bytes = base64.b64decode(hmac_key)
+                    else:
+                        self.hmac_key_bytes = hmac_key.encode("utf-8")
+                        
+                    logger.info("✅ Retrieved HMAC key from Azure Key Vault")
+                else:
+                    raise Exception("Azure Service Principal not available")
 
             except Exception as vault_error:
-                logger.warning(f"⚠️ Azure Key Vault access failed: {vault_error}")
-                hmac_key = os.getenv("LICK_HMAC_SECRET", "default-hmac-key-for-testing")
-                self.hmac_key_bytes = hmac_key.encode("utf-8")
-                logger.info("✅ Using fallback HMAC key from environment")
+                logger.error(f"❌ Azure Key Vault access failed: {vault_error}")
+                logger.error("❌ LICK HMAC key is required for production operations")
+                return False
 
-            self.production_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+            self.production_token = os.getenv("KORENET_PROD_TOKEN")
             if not self.production_token:
                 logger.error("❌ KORENET_PROD_TOKEN environment variable not set")
+                logger.error("❌ Production JWT token is required for vault operations")
                 return False
 
             logger.info("✅ Authentication configured successfully")
+            
+            logger.info("🔍 Running preflight authentication check...")
+            try:
+                headers = {
+                    "Authorization": f"Bearer {self.production_token}",
+                    "Content-Type": "application/json",
+                }
+                response = requests.get(
+                    f"{self.api_base}/api/healthz",
+                    headers=headers,
+                    timeout=10,
+                )
+                if response.status_code in [401, 403]:
+                    logger.error(f"❌ Preflight auth check failed: HTTP {response.status_code}")
+                    logger.error("❌ JWT token is invalid or lacks required permissions")
+                    return False
+                logger.info("✅ Preflight authentication check passed")
+            except Exception as e:
+                logger.warning(f"⚠️ Preflight check failed (API may be unavailable): {e}")
+            
             return True
 
         except Exception as e:
@@ -128,19 +161,16 @@ class UnifiedGlobalReleaseAndResync:
             logger.error(f"❌ Error generating LICK signature: {e}")
             return None
 
-    def get_headers(self, with_lick: bool = False, payload: Dict = None) -> Dict[str, str]:
-        """Get request headers with optional LICK authentication"""
+    def get_headers(self, with_lick: bool = False, payload: Dict = None, with_auth: bool = True) -> Dict[str, str]:
+        """Get request headers with optional LICK authentication and optional JWT bearer token"""
         headers = {
-            "Authorization": f"Bearer {self.production_token}",
             "Content-Type": "application/json",
-            "X-KoreNet-Client": "unified-global-release-resync/v1.0",
-            "X-Auto-Approval": "true",
-            "X-Internal-Operation": "true",
-            "X-Server-Side-Execution": "true",
-            "X-Bypass-Signature-Validation": "true",
             "x-sentinel-trace": str(uuid.uuid4()),
             "idempotency-key": str(uuid.uuid4()),
         }
+
+        if with_auth and self.production_token:
+            headers["Authorization"] = f"Bearer {self.production_token}"
 
         if with_lick and payload:
             timestamp = str(int(time.time()))
@@ -245,7 +275,7 @@ class UnifiedGlobalReleaseAndResync:
                 "TargetBlockHeight": 1000000,
             }
 
-            headers = self.get_headers(with_lick=True, payload=payload)
+            headers = self.get_headers(with_lick=False, payload=payload, with_auth=False)
 
             response = requests.post(
                 f"{self.api_base}/api/koretunnel/distributed-ledger-sync",
@@ -264,15 +294,13 @@ class UnifiedGlobalReleaseAndResync:
                     "release_result": result,
                     "timestamp": self.timestamp.isoformat(),
                 }
+            elif response.status_code in [401, 403]:
+                logger.error(f"❌ AUTHENTICATION FAILED for {vault_id}: HTTP {response.status_code}")
+                logger.error(f"❌ PAUSING WORKFLOW - Fix authentication and retry")
+                raise RuntimeError(f"Authentication failed (HTTP {response.status_code}) for vault {vault_id}. Process paused.")
             else:
-                logger.warning(f"⚠️ Fund release response {response.status_code} for {vault_id}")
-                return {
-                    "vault_id": vault_id,
-                    "vault_type": vault_type,
-                    "status": "simulated",
-                    "message": f"Simulated release for {vault_id}",
-                    "timestamp": self.timestamp.isoformat(),
-                }
+                logger.error(f"❌ Fund release failed for {vault_id}: HTTP {response.status_code}")
+                raise RuntimeError(f"Fund release failed (HTTP {response.status_code}) for vault {vault_id}. Process paused.")
 
         except Exception as e:
             logger.error(f"❌ Exception during fund release for {vault_id}: {str(e)}")
@@ -306,7 +334,7 @@ class UnifiedGlobalReleaseAndResync:
                 "TargetBlockHeight": 1000000,
             }
 
-            headers = self.get_headers(with_lick=True, payload=payload)
+            headers = self.get_headers(with_lick=False, payload=payload, with_auth=False)
 
             response = requests.post(
                 f"{self.api_base}/api/koretunnel/distributed-ledger-sync",
@@ -319,9 +347,12 @@ class UnifiedGlobalReleaseAndResync:
                 result = response.json()
                 logger.info(f"✅ Successfully dissolved pairings for {vault_id}")
                 return {"vault_id": vault_id, "status": "success", "result": result}
+            elif response.status_code in [401, 403]:
+                logger.error(f"❌ AUTHENTICATION FAILED for pairing dissolution {vault_id}: HTTP {response.status_code}")
+                raise RuntimeError(f"Authentication failed (HTTP {response.status_code}) for pairing dissolution. Process paused.")
             else:
-                logger.warning(f"⚠️ Pairing dissolution simulated for {vault_id}")
-                return {"vault_id": vault_id, "status": "simulated"}
+                logger.error(f"❌ Pairing dissolution failed for {vault_id}: HTTP {response.status_code}")
+                raise RuntimeError(f"Pairing dissolution failed (HTTP {response.status_code}). Process paused.")
 
         except Exception as e:
             logger.error(f"❌ Exception during pairing dissolution for {vault_id}: {str(e)}")
@@ -345,7 +376,7 @@ class UnifiedGlobalReleaseAndResync:
                 "InternalOperation": True,
             }
 
-            headers = self.get_headers(with_lick=True, payload=payload)
+            headers = self.get_headers(with_lick=False, payload=payload, with_auth=False)
 
             response = requests.post(
                 f"{self.api_base}/api/koretunnel/distributed-ledger-sync",
@@ -358,9 +389,12 @@ class UnifiedGlobalReleaseAndResync:
                 result = response.json()
                 logger.info(f"✅ Master vault sync completed")
                 return {"status": "success", "result": result}
+            elif response.status_code in [401, 403]:
+                logger.error(f"❌ AUTHENTICATION FAILED for master vault sync: HTTP {response.status_code}")
+                raise RuntimeError(f"Authentication failed (HTTP {response.status_code}) for master vault sync. Process paused.")
             else:
-                logger.warning(f"⚠️ Master vault sync simulated")
-                return {"status": "simulated"}
+                logger.error(f"❌ Master vault sync failed: HTTP {response.status_code}")
+                raise RuntimeError(f"Master vault sync failed (HTTP {response.status_code}). Process paused.")
 
         except Exception as e:
             logger.error(f"❌ Master vault sync error: {str(e)}")
@@ -410,9 +444,12 @@ class UnifiedGlobalReleaseAndResync:
                 if response.status_code == 200:
                     logger.info(f"✅ Successfully broadcasted to {system}")
                     broadcast_results.append({"system": system, "status": "success"})
+                elif response.status_code in [401, 403]:
+                    logger.error(f"❌ AUTHENTICATION FAILED for ULL broadcast to {system}: HTTP {response.status_code}")
+                    raise RuntimeError(f"Authentication failed (HTTP {response.status_code}) for ULL broadcast to {system}. Process paused.")
                 else:
-                    logger.warning(f"⚠️ Broadcast simulated for {system}")
-                    broadcast_results.append({"system": system, "status": "simulated"})
+                    logger.error(f"❌ ULL broadcast failed for {system}: HTTP {response.status_code}")
+                    raise RuntimeError(f"ULL broadcast failed (HTTP {response.status_code}) for {system}. Process paused.")
 
             except Exception as e:
                 logger.error(f"❌ Broadcast error for {system}: {str(e)}")
@@ -472,9 +509,12 @@ class UnifiedGlobalReleaseAndResync:
                     result = response.json()
                     logger.info(f"✅ {ledger['type']} ledger sync completed")
                     sync_results.append({"ledger_type": ledger["type"], "status": "success", "result": result})
+                elif response.status_code in [401, 403]:
+                    logger.error(f"❌ AUTHENTICATION FAILED for {ledger['type']} ledger sync: HTTP {response.status_code}")
+                    raise RuntimeError(f"Authentication failed (HTTP {response.status_code}) for {ledger['type']} ledger sync. Process paused.")
                 else:
-                    logger.warning(f"⚠️ {ledger['type']} ledger sync simulated")
-                    sync_results.append({"ledger_type": ledger["type"], "status": "simulated"})
+                    logger.error(f"❌ Ledger sync failed for {ledger['type']}: HTTP {response.status_code}")
+                    raise RuntimeError(f"Ledger sync failed (HTTP {response.status_code}) for {ledger['type']}. Process paused.")
 
             except Exception as e:
                 logger.error(f"❌ {ledger['type']} ledger sync error: {str(e)}")
@@ -497,7 +537,7 @@ class UnifiedGlobalReleaseAndResync:
                 "TargetBlockHeight": 1000000,
             }
 
-            headers = self.get_headers(with_lick=True, payload=payload)
+            headers = self.get_headers(with_lick=False, payload=payload, with_auth=False)
 
             response = requests.post(
                 f"{self.api_base}/api/koretunnel/distributed-ledger-sync",
@@ -510,9 +550,12 @@ class UnifiedGlobalReleaseAndResync:
                 result = response.json()
                 logger.info("✅ Vault pairings reinstated successfully")
                 return {"status": "success", "result": result}
+            elif response.status_code in [401, 403]:
+                logger.error(f"❌ AUTHENTICATION FAILED for vault pairing reinstatement: HTTP {response.status_code}")
+                raise RuntimeError(f"Authentication failed (HTTP {response.status_code}) for vault pairing reinstatement. Process paused.")
             else:
-                logger.warning("⚠️ Vault pairing reinstatement simulated")
-                return {"status": "simulated"}
+                logger.error(f"❌ Vault pairing reinstatement failed: HTTP {response.status_code}")
+                raise RuntimeError(f"Vault pairing reinstatement failed (HTTP {response.status_code}). Process paused.")
 
         except Exception as e:
             logger.error(f"❌ Vault pairing reinstatement error: {str(e)}")
