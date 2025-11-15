@@ -1,0 +1,72 @@
+{
+  "vault_registration_timestamp": "2025-11-15T02:34:00Z",
+  "registration_type": "Elite Corporate Account",
+  "client_entity": "Spartan Global Inc",
+  "bank": "Barclays Plc London",
+  "vault_details": {
+    "vault_id": "BARC-SPARTAN-GLOBAL-720251115EB6ABB62",
+    "vault_type": "Institutional",
+    "account_type": "Elite Corporate",
+    "account_number": "720251115EB6ABB62",
+    "iban": "GB29BARC200000720251115EB6ABB62",
+    "swift_code": "BARCGB22",
+    "sort_code": "20-00-00",
+    "branch": "1 Churchill Place, London E14 5HP, United Kingdom",
+    "currency": "GBP",
+    "account_limit": 1000000000000.0,
+    "credit_line": 1000000000.0,
+    "status": "ACTIVE"
+  },
+  "client_information": {
+    "legal_name": "Spartan Global Inc",
+    "ein": "92-1863339",
+    "jurisdiction": "Texas, USA",
+    "registered_address": "3960 US Hwy 96 N, Silsbee, TX 77656, USA",
+    "signatory": {
+      "name": "Craig Ard",
+      "title": "President/CEO",
+      "nationality": "US Citizen",
+      "email": "craig.ard@protonmail.com",
+      "phone": "+1-409-373-6912"
+    }
+  },
+  "banking_team": {
+    "relationship_manager": {
+      "name": "Victoria Ashford",
+      "title": "Senior Relationship Manager - Elite Corporate Banking",
+      "email": "victoria.ashford@barclays.com",
+      "phone": "+44 20 7116 2000",
+      "mobile": "+44 7700 900456"
+    },
+    "bank_officer": {
+      "name": "Sir James Thornbury",
+      "title": "Executive Director - Level 26 Authorization",
+      "level": 26,
+      "email": "james.thornbury@barclays.com",
+      "phone": "+44 20 7116 2001"
+    }
+  },
+  "services": [
+    "International payments and wire transfers",
+    "Multi-currency operations and foreign exchange",
+    "Trade finance and documentary credits",
+    "Treasury services and cash management",
+    "Corporate banking facilities",
+    "Dedicated relationship management"
+  ],
+  "documentation": {
+    "cis": "docs/kyc/spartan_global/cis.json",
+    "confirmation_letter": "docs/kyc/spartan_global/confirmation_letters/barclays_elite_corporate_account_confirmation.pdf",
+    "rm_business_card": "docs/kyc/spartan_global/business_cards/barclays_rm_victoria_ashford_business_card.png",
+    "rm_profile": "docs/kyc/spartan_global/profiles/barclays_rm_victoria_ashford_profile.pdf",
+    "officer_business_card": "docs/kyc/spartan_global/business_cards/barclays_officer_james_thornbury_business_card.png",
+    "officer_profile": "docs/kyc/spartan_global/profiles/barclays_officer_james_thornbury_profile.pdf"
+  },
+  "compliance": {
+    "aml_compliant": true,
+    "fatf_compliant": true,
+    "kyc_verified": true,
+    "source_of_funds": "non-criminal origin, good, clean and cleared"
+  },
+  "notes": "Elite Corporate account registered for Spartan Global Inc with 1T GBP limit and 1B GBP credit line. Comprehensive KYC documentation and banker profiles generated."
+}
