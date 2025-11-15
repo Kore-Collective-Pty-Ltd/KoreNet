@@ -1,10 +1,10 @@
 {
   "barclays": {
     "bank_name": "Barclays Plc London",
-    "account_number": "720251115EB6ABB62",
-    "iban": "GB29BARC200000720251115EB6ABB62",
+    "account_number": "Pending assignment",
+    "iban": "Pending assignment",
     "swift_code": "BARCGB22",
-    "sort_code": "20-00-00",
+    "sort_code": "200000",
     "branch": "1 Churchill Place, London E14 5HP, United Kingdom",
     "account_type": "Elite Corporate",
     "limit": 1000000000000.0,
