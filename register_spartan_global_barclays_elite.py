@@ -110,7 +110,7 @@ class SpartanGlobalBankRegistration:
         """Get JWT token from environment or Azure Key Vault"""
         token = os.getenv("KORENET_PROD_TOKEN")
         if token:
-            print("✅ Using JWT token from KORENET_PROD_TOKEN environment variable")
+            print("JWT token source: environment variable")
             return token
             
         try:
@@ -127,10 +127,10 @@ class SpartanGlobalBankRegistration:
                     client_id=sp_data["clientId"],
                     client_secret=sp_data["clientSecret"]
                 )
-                print("✅ Using Azure Service Principal authentication")
+                print("Azure authentication: Service Principal")
             else:
                 credential = DefaultAzureCredential()
-                print("✅ Using DefaultAzureCredential")
+                print("Azure authentication: DefaultAzureCredential")
             
             vault_url = "https://koreconfigsa.vault.azure.net"
             client = SecretClient(vault_url=vault_url, credential=credential)
@@ -139,7 +139,7 @@ class SpartanGlobalBankRegistration:
             for secret_name in ["jwt-secret", "JWT-API-KEY", "JWT-SECRET-KEY", "JWT__SecretKey"]:
                 try:
                     jwt_secret = client.get_secret(secret_name).value
-                    print(f"✅ Retrieved JWT secret from Azure Key Vault ({secret_name})")
+                    print("JWT token source: Azure Key Vault")
                     break
                 except Exception:
                     continue
@@ -176,7 +176,7 @@ class SpartanGlobalBankRegistration:
             }
             
             token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
-            print("✅ Generated superadmin JWT token with enhanced permissions")
+            print("JWT token generated successfully")
             return token
             
         except Exception as e:
@@ -188,7 +188,7 @@ class SpartanGlobalBankRegistration:
         """Get LICK HMAC key from Devin secrets or Azure Key Vault"""
         lick_key = os.getenv("Bank")  # Per user note, LICK key is in Devin secrets
         if lick_key:
-            print("✅ Retrieved LICK HMAC key from Devin secrets")
+            print("LICK HMAC key source: environment")
             return lick_key
         
         try:
@@ -210,11 +210,11 @@ class SpartanGlobalBankRegistration:
             client = SecretClient(vault_url=vault_url, credential=credential)
             
             lick_key = client.get_secret("KORE-LICK-HMAC-KEY").value
-            print("✅ Retrieved LICK HMAC key from Azure Key Vault")
+            print("LICK HMAC key source: Azure Key Vault")
             return lick_key
             
         except Exception as e:
-            print(f"⚠️  Could not retrieve LICK HMAC key: {e}")
+            print("Could not retrieve LICK HMAC key from Azure Key Vault")
             return None
     
     def _generate_lick_signature(self, body_str: str, timestamp: str) -> Optional[str]:
@@ -236,7 +236,7 @@ class SpartanGlobalBankRegistration:
             return base64.b64encode(sig_bytes).decode('utf-8')
             
         except Exception as e:
-            print(f"⚠️  Could not generate LICK signature: {e}")
+            print("Could not generate LICK signature")
             return None
     
     def generate_business_card(self, name: str, title: str, email: str, 
