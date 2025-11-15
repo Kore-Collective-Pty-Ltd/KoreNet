@@ -224,12 +224,7 @@ class KoreCollectiveBankRegistration:
             return None
     
     def _get_lick_hmac_key(self) -> Optional[str]:
-        """Get LICK HMAC key from Devin secrets or Azure Key Vault"""
-        lick_key = os.getenv("Bank")  # Per user note, LICK key is in Devin secrets
-        if lick_key:
-            print("✅ Retrieved LICK HMAC key from Devin secrets")
-            return lick_key
-        
+        """Get LICK HMAC key from Azure Key Vault (production)"""
         try:
             from azure.identity import DefaultAzureCredential, ClientSecretCredential
             from azure.keyvault.secrets import SecretClient
@@ -249,12 +244,12 @@ class KoreCollectiveBankRegistration:
             client = SecretClient(vault_url=vault_url, credential=credential)
             
             lick_key = client.get_secret("KORE-LICK-HMAC-KEY").value
-            print("✅ Retrieved LICK HMAC key from Azure Key Vault")
+            print(f"✅ Retrieved production LICK HMAC key from Azure Key Vault: {lick_key[:10]}...{lick_key[-10:]}")
             return lick_key
             
         except Exception as e:
-            print(f"⚠️  Could not retrieve LICK HMAC key: {e}")
-            return None
+            print(f"❌ FAILED to retrieve LICK HMAC key from Azure Key Vault: {e}")
+            raise Exception(f"Production LICK key required but unavailable: {e}")
     
     def _generate_lick_signature(self, body_str: str, timestamp: str) -> Optional[str]:
         """Generate LICK HMAC signature (Sovereign LICK and Universal LICK)"""
@@ -263,13 +258,7 @@ class KoreCollectiveBankRegistration:
             
         try:
             message = f"{timestamp}:{body_str}".encode('utf-8')
-            
-            try:
-                key_bytes = base64.b64decode(self.lick_hmac_key, validate=True)
-                if len(key_bytes) < 16:
-                    key_bytes = self.lick_hmac_key.encode('utf-8')
-            except Exception:
-                key_bytes = self.lick_hmac_key.encode('utf-8')
+            key_bytes = self.lick_hmac_key.encode('utf-8')
             
             sig_bytes = hmac.new(key_bytes, message, hashlib.sha256).digest()
             return base64.b64encode(sig_bytes).decode('utf-8')
@@ -282,8 +271,7 @@ class KoreCollectiveBankRegistration:
                          method: str = "POST", use_lick: bool = True) -> Optional[Dict[str, Any]]:
         """Make API request with LICK authentication and retry logic"""
         if not self.jwt_token:
-            print(f"⚠️  No JWT token available - simulating {method} {endpoint}")
-            return {"success": True, "simulated": True, "message": "Offline mode"}
+            raise Exception("JWT token required for production registration - cannot proceed without authentication")
         
         headers = {
             "Content-Type": "application/json",
@@ -894,12 +882,11 @@ class KoreCollectiveBankRegistration:
             use_lick=True
         )
         
-        if barclays_vault_response and not barclays_vault_response.get("simulated"):
-            self.barclays_vault_id = barclays_vault_response.get("vaultId")
-            print(f"✅ Barclays vault created: {self.barclays_vault_id}")
-        else:
-            self.barclays_vault_id = f"VAULT-BARCLAYS-{uuid.uuid4().hex[:12].upper()}"
-            print(f"⚠️  Simulated Barclays vault ID: {self.barclays_vault_id}")
+        if not barclays_vault_response or not barclays_vault_response.get("vaultId"):
+            raise Exception(f"❌ FAILED: Barclays vault creation failed - API returned: {barclays_vault_response}")
+        
+        self.barclays_vault_id = barclays_vault_response.get("vaultId")
+        print(f"✅ Barclays vault created: {self.barclays_vault_id}")
         
         barclays_pairing_payload = {
             "vaultId": self.barclays_vault_id,
@@ -918,12 +905,11 @@ class KoreCollectiveBankRegistration:
             use_lick=True
         )
         
-        if barclays_pairing_response and not barclays_pairing_response.get("simulated"):
-            self.barclays_pairing_id = barclays_pairing_response.get("pairingId")
-            print(f"✅ Barclays account paired: {self.barclays_pairing_id}")
-        else:
-            self.barclays_pairing_id = f"PAIR-BARCLAYS-{uuid.uuid4().hex[:12].upper()}"
-            print(f"⚠️  Simulated Barclays pairing ID: {self.barclays_pairing_id}")
+        if not barclays_pairing_response or not barclays_pairing_response.get("pairingId"):
+            raise Exception(f"❌ FAILED: Barclays account pairing failed - API returned: {barclays_pairing_response}")
+        
+        self.barclays_pairing_id = barclays_pairing_response.get("pairingId")
+        print(f"✅ Barclays account paired: {self.barclays_pairing_id}")
         
         jpmorgan_vault_payload = {
             "ownerId": COMPANY_REG_NO,
@@ -942,12 +928,11 @@ class KoreCollectiveBankRegistration:
             use_lick=True
         )
         
-        if jpmorgan_vault_response and not jpmorgan_vault_response.get("simulated"):
-            self.jpmorgan_vault_id = jpmorgan_vault_response.get("vaultId")
-            print(f"✅ JP Morgan vault created: {self.jpmorgan_vault_id}")
-        else:
-            self.jpmorgan_vault_id = f"VAULT-JPMORGAN-{uuid.uuid4().hex[:12].upper()}"
-            print(f"⚠️  Simulated JP Morgan vault ID: {self.jpmorgan_vault_id}")
+        if not jpmorgan_vault_response or not jpmorgan_vault_response.get("vaultId"):
+            raise Exception(f"❌ FAILED: JP Morgan vault creation failed - API returned: {jpmorgan_vault_response}")
+        
+        self.jpmorgan_vault_id = jpmorgan_vault_response.get("vaultId")
+        print(f"✅ JP Morgan vault created: {self.jpmorgan_vault_id}")
         
         jpmorgan_pairing_payload = {
             "vaultId": self.jpmorgan_vault_id,
@@ -966,12 +951,11 @@ class KoreCollectiveBankRegistration:
             use_lick=True
         )
         
-        if jpmorgan_pairing_response and not jpmorgan_pairing_response.get("simulated"):
-            self.jpmorgan_pairing_id = jpmorgan_pairing_response.get("pairingId")
-            print(f"✅ JP Morgan account paired: {self.jpmorgan_pairing_id}")
-        else:
-            self.jpmorgan_pairing_id = f"PAIR-JPMORGAN-{uuid.uuid4().hex[:12].upper()}"
-            print(f"⚠️  Simulated JP Morgan pairing ID: {self.jpmorgan_pairing_id}")
+        if not jpmorgan_pairing_response or not jpmorgan_pairing_response.get("pairingId"):
+            raise Exception(f"❌ FAILED: JP Morgan account pairing failed - API returned: {jpmorgan_pairing_response}")
+        
+        self.jpmorgan_pairing_id = jpmorgan_pairing_response.get("pairingId")
+        print(f"✅ JP Morgan account paired: {self.jpmorgan_pairing_id}")
         
         print("\n" + "="*80)
         print("💳 ISSUING VIRTUAL CARDS")
