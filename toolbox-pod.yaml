@@ -6,8 +6,16 @@ metadata:
 spec:
   containers:
   - name: toolbox
-    image: curlimages/curl:latest
-    command: ["sleep", "infinity"]
+    image: ubuntu:22.04
+    command: ["/bin/bash", "-c"]
+    args:
+      - |
+        apt-get update && \
+        apt-get install -y curl wget python3 python3-pip && \
+        wget https://github.com/fullstorydev/grpcurl/releases/download/v1.8.9/grpcurl_1.8.9_linux_x86_64.tar.gz && \
+        tar -xzf grpcurl_1.8.9_linux_x86_64.tar.gz -C /usr/local/bin && \
+        chmod +x /usr/local/bin/grpcurl && \
+        sleep infinity
     env:
     - name: KORENET_API
       value: "http://korenet.korenet.svc.cluster.local:8080"
