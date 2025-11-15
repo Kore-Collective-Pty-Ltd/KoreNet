@@ -19,12 +19,16 @@ def register_bank_account_grpc():
     vault_id = os.getenv("VAULT_ID", "BARC-INSTITUTIONAL-7C2D4E6F")
     bank_name = os.getenv("BANK_NAME", "Barclays Plc London")
     swift_code = os.getenv("SWIFT_CODE", "BARCGB22")
-    routing_number = os.getenv("ROUTING_NUMBER", "20-00-00")
-    iban = os.getenv("IBAN")
-    account_number = os.getenv("ACCOUNT_NUMBER")
+    routing_number = os.getenv("ROUTING_NUMBER", "200000")
+    iban = os.getenv("IBAN", "PENDING-ASSIGNMENT")
+    account_number = os.getenv("ACCOUNT_NUMBER", "PENDING-ASSIGNMENT")
     authorized_signers_str = os.getenv("AUTHORIZED_SIGNERS", "Craig Ard,Spartan Global Inc")
     authorized_signers = [s.strip() for s in authorized_signers_str.split(",")]
     jurisdiction = os.getenv("JURISDICTION", "Barclays")
+    
+    if iban == "PENDING-ASSIGNMENT" or account_number == "PENDING-ASSIGNMENT":
+        print("⚠️  WARNING: Account number and IBAN are pending assignment by Barclays")
+        print("⚠️  Registration will proceed with placeholder values")
     
     print("=" * 70)
     print("Spartan Global Barclays Account Registration (gRPC)")
