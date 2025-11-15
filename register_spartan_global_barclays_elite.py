@@ -57,9 +57,9 @@ SIGNATORY_PHONE = "+1-409-373-6912"
 
 BARCLAYS_BANK_NAME = "Barclays Plc London"
 BARCLAYS_SWIFT_CODE = "BARCGB22"
-BARCLAYS_SORT_CODE = "20-00-00"
-BARCLAYS_ACCOUNT_NUMBER = f"7{datetime.utcnow().strftime('%Y%m%d')}{uuid.uuid4().hex[:8].upper()}"
-BARCLAYS_IBAN = f"GB29BARC{BARCLAYS_SORT_CODE.replace('-', '')}{BARCLAYS_ACCOUNT_NUMBER}"
+BARCLAYS_SORT_CODE = "200000"
+BARCLAYS_ACCOUNT_NUMBER = "Pending assignment"
+BARCLAYS_IBAN = "Pending assignment"
 BARCLAYS_BRANCH = "1 Churchill Place, London E14 5HP, United Kingdom"
 BARCLAYS_ACCOUNT_TYPE = "Elite Corporate"
 BARCLAYS_LIMIT = 1_000_000_000_000.0  # 1T GBP
