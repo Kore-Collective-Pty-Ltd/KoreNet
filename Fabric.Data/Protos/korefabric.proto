@@ -230,6 +230,16 @@ message CreateSovereignVaultRequest {
   string jurisdiction = 5;
   double weekly_limit = 6;
   bool generate_callable_bond = 7;
+  string organization_type = 8;
+  bool enable_infinity_features = 9;
+  bool enable_drawdown_management = 10;
+  bool enable_immediate_settlement = 11;
+  string custodian = 12;
+  repeated string integration_tags = 13;
+  string vault_name = 14;
+  string currency = 15;
+  bool is_perpetual = 16;
+  bool is_callable = 17;
 }
 
 message CreateSovereignVaultResponse {
