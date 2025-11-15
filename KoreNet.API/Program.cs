@@ -1107,7 +1107,15 @@ app.UseWhen(
                !context.Request.Path.StartsWithSegments("/api/v1/treasury") &&
                !context.Request.Path.StartsWithSegments("/api/vault") &&
                !context.Request.Path.StartsWithSegments("/api/v1/vault") &&
-               !context.Request.Path.StartsWithSegments("/api/bitcoin-wallet"),
+               !context.Request.Path.StartsWithSegments("/api/bitcoin-wallet") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/Ledger") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/ledger") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/Guard") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/guard") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/Swift") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/swift") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/BankBridge") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/bankbridge"),
     builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
 );
 
