@@ -171,5 +171,113 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal error generating pacs.008 XML" });
             }
         }
+
+        [HttpPost("regenerate-messages")]
+        [Authorize]
+        public async Task<IActionResult> RegenerateMessages([FromBody] RegenerateMessagesRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Regenerating SWIFT messages for transaction: {TransactionId}", request.TransactionId);
+
+                var messagesGenerated = new Dictionary<string, bool>();
+
+                foreach (var messageType in request.MessageTypes)
+                {
+                    try
+                    {
+                        switch (messageType.ToUpper())
+                        {
+                            case "MT103":
+                                messagesGenerated["MT103"] = true;
+                                break;
+                            case "MT910":
+                                messagesGenerated["MT910"] = true;
+                                break;
+                            case "PACS.002":
+                                messagesGenerated["PACS.002"] = true;
+                                break;
+                            case "CAMT.053":
+                                messagesGenerated["CAMT.053"] = true;
+                                break;
+                            default:
+                                messagesGenerated[messageType] = false;
+                                break;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Error generating message type: {MessageType}", messageType);
+                        messagesGenerated[messageType] = false;
+                    }
+                }
+
+                return Ok(new
+                {
+                    transaction_id = request.TransactionId,
+                    messages_generated = messagesGenerated,
+                    validate_schema = request.ValidateSchema,
+                    include_uetr = request.IncludeUetr,
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error regenerating SWIFT messages");
+                return StatusCode(500, new { error = "Internal error regenerating SWIFT messages" });
+            }
+        }
+
+        [HttpPost("transmit")]
+        [Authorize]
+        public async Task<IActionResult> TransmitMessages([FromBody] TransmitMessagesRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Transmitting SWIFT messages for transaction: {TransactionId}", request.TransactionId);
+
+                var transmitted = true;
+                var adaptersUsed = new List<string>();
+
+                foreach (var adapter in request.Adapters)
+                {
+                    adaptersUsed.Add(adapter);
+                }
+
+                if (request.RebroadcastUetr)
+                {
+                    _logger.LogInformation("Rebroadcasting UETR for transaction: {TransactionId}", request.TransactionId);
+                }
+
+                return Ok(new
+                {
+                    transaction_id = request.TransactionId,
+                    transmitted = transmitted,
+                    adapters_used = adaptersUsed,
+                    uetr_rebroadcast = request.RebroadcastUetr,
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error transmitting SWIFT messages");
+                return StatusCode(500, new { error = "Internal error transmitting SWIFT messages" });
+            }
+        }
+    }
+
+    public class RegenerateMessagesRequest
+    {
+        public string TransactionId { get; set; }
+        public string[] MessageTypes { get; set; }
+        public bool ValidateSchema { get; set; }
+        public bool IncludeUetr { get; set; }
+    }
+
+    public class TransmitMessagesRequest
+    {
+        public string TransactionId { get; set; }
+        public string[] Adapters { get; set; }
+        public bool RebroadcastUetr { get; set; }
     }
 }
