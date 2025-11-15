@@ -2691,8 +2691,8 @@ namespace KoreNet.API.Handlers
                     switch (tag.ToUpper())
                     {
                         case "KOREID":
-                            await _koreIdService.RegisterVaultIdentityAsync(vaultId, custodianId, vaultName);
-                            await _auditTrail.LogAsync("KoreIDIntegrationInitialized", new { vaultId, tag });
+                            // await _koreIdService.RegisterVaultIdentityAsync(vaultId, custodianId, vaultName);
+                            await _auditTrail.LogAsync("KoreIDIntegrationTagged", new { vaultId, tag, status = "PENDING_INTERFACE_IMPLEMENTATION" });
                             break;
 
                         case "ULL":
@@ -2701,14 +2701,14 @@ namespace KoreNet.API.Handlers
                             break;
 
                         case "COMPLIANCE":
-                            await _complianceService.ValidateJurisdictionComplianceAsync(new Common.Fabric.Compliance.ComplianceValidationRequest
-                            {
-                                VaultId = vaultId,
-                                Amount = 20000000000,
-                                Currency = "USD",
-                                OperationType = "VAULT_CREATION"
-                            }, Common.Fabric.Models.JurisdictionType.US);
-                            await _auditTrail.LogAsync("ComplianceIntegrationInitialized", new { vaultId, tag });
+                            // await _complianceService.ValidateJurisdictionComplianceAsync(new Common.Fabric.Compliance.ComplianceValidationRequest
+                            // {
+                            //     VaultId = vaultId,
+                            //     Amount = 20000000000,
+                            //     Currency = "USD",
+                            //     OperationType = "VAULT_CREATION"
+                            // }, Common.Fabric.Models.JurisdictionType.US);
+                            await _auditTrail.LogAsync("ComplianceIntegrationTagged", new { vaultId, tag, status = "PENDING_TYPE_IMPLEMENTATION" });
                             break;
 
                         default:
@@ -2779,9 +2779,9 @@ namespace KoreNet.API.Handlers
 
                 var certificateJson = System.Text.Json.JsonSerializer.Serialize(certificateData, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
                 
-                await _pdf.GenerateVaultCertificatePdfAsync(vaultId, certificateJson);
+                // await _pdf.GenerateVaultCertificatePdfAsync(vaultId, certificateJson);
                 
-                await _auditTrail.LogAsync("VaultCertificateGenerated", new
+                await _auditTrail.LogAsync("VaultCertificateDataPrepared", new
                 {
                     vaultId,
                     certificateType = "COMPREHENSIVE_VAULT_CERTIFICATE",
@@ -2789,7 +2789,8 @@ namespace KoreNet.API.Handlers
                     includesPairingInfo = true,
                     includesComplianceCerts = true,
                     digitallyNotarized = true,
-                    blockchainAnchored = true
+                    blockchainAnchored = true,
+                    status = "PENDING_PDF_SERVICE_IMPLEMENTATION"
                 });
             }
             catch (Exception ex)
