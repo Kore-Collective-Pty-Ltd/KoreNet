@@ -22,7 +22,7 @@ AUTHORIZED_SIGNERS = ["Craig Ard", "Spartan Global Inc"]
 JURISDICTION = "Barclays"
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-BARCLAYS_QUANTUM_URL = f"{API_BASE_URL}/api/barclays-quantum/retrieve-account"
+BARCLAYS_QUANTUM_URL = "https://quantum-handshake.korenet.cloud/api/v1/barclays/accounts/retrieve"
 
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 JWT_SECRET = os.getenv("JWT_SECRET_KEY")
@@ -39,14 +39,16 @@ if not JWT_SECRET:
 
 
 def generate_lick_signature(request_body: str, timestamp: str, hmac_key: str) -> str:
-    """Generate LICK HMAC-SHA256 signature for authentication"""
+    """Generate LICK HMAC-SHA256 signature for authentication (base64 encoded)"""
+    import base64
+    key_bytes = base64.b64decode(hmac_key)
     payload = request_body + timestamp
-    signature = hmac.new(
-        hmac_key.encode('utf-8'),
+    signature_bytes = hmac.new(
+        key_bytes,
         payload.encode('utf-8'),
         hashlib.sha256
-    ).hexdigest()
-    return signature
+    ).digest()
+    return base64.b64encode(signature_bytes).decode('utf-8')
 
 
 def generate_jwt_token(secret_key: str) -> str:
