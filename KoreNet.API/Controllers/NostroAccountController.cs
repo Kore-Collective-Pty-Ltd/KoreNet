@@ -1,0 +1,263 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using KoreNet.API.Models;
+using KoreNet.API.Services;
+using Common.Fabric.Audit;
+using System;
+using System.Threading.Tasks;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/institutional/vaults")]
+    [Authorize]
+    public class NostroAccountController : ControllerBase
+    {
+        private readonly INostroAccountService _nostroService;
+        private readonly IAuditTrail _auditTrail;
+
+        public NostroAccountController(INostroAccountService nostroService, IAuditTrail auditTrail)
+        {
+            _nostroService = nostroService;
+            _auditTrail = auditTrail;
+        }
+
+        [HttpPost("{vaultId}/nostro/validate")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ValidateNostroAccount(string vaultId, [FromBody] NostroValidateRequest request)
+        {
+            try
+            {
+                request.VaultId = vaultId;
+
+                await _auditTrail.LogAsync("NostroValidationRequested", new
+                {
+                    vaultId = vaultId,
+                    bankName = request.BankName,
+                    swiftCode = request.SwiftCode,
+                    currency = request.Currency
+                });
+
+                var response = await _nostroService.ValidateNostroAccountAsync(request);
+
+                return Ok(new
+                {
+                    success = response.IsValid && response.IsCompliant,
+                    isValid = response.IsValid,
+                    isCompliant = response.IsCompliant,
+                    validationIssues = response.ValidationIssues,
+                    complianceIssues = response.ComplianceIssues,
+                    nostroAccountId = response.NostroAccountId,
+                    message = response.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("NostroValidationError", new { error = ex.Message, vaultId });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("{vaultId}/nostro/assign")]
+        [AllowAnonymous]
+        public async Task<IActionResult> AssignNostroAccount(string vaultId, [FromBody] NostroAssignRequest request)
+        {
+            try
+            {
+                request.VaultId = vaultId;
+
+                await _auditTrail.LogAsync("NostroAssignmentRequested", new
+                {
+                    vaultId = vaultId,
+                    bankName = request.BankName,
+                    swiftCode = request.SwiftCode,
+                    currency = request.Currency,
+                    initialBalance = request.InitialBalance
+                });
+
+                var response = await _nostroService.AssignNostroAccountAsync(request);
+
+                return Ok(new
+                {
+                    success = response.Success,
+                    nostroAccountId = response.NostroAccountId,
+                    vaultId = response.VaultId,
+                    bankName = response.BankName,
+                    swiftCode = response.SwiftCode,
+                    accountNumber = response.AccountNumber,
+                    currency = response.Currency,
+                    initialBalance = response.InitialBalance,
+                    status = response.Status,
+                    assignedAt = response.AssignedAt,
+                    message = response.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("NostroAssignmentError", new { error = ex.Message, vaultId });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("{vaultId}/nostro/status")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetNostroAccountStatus(string vaultId, [FromQuery] string nostroAccountId)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("NostroStatusRequested", new
+                {
+                    vaultId = vaultId,
+                    nostroAccountId = nostroAccountId
+                });
+
+                var response = await _nostroService.GetNostroAccountStatusAsync(vaultId, nostroAccountId);
+
+                return Ok(new
+                {
+                    success = response.Success,
+                    nostroAccountId = response.NostroAccountId,
+                    vaultId = response.VaultId,
+                    bankName = response.BankName,
+                    swiftCode = response.SwiftCode,
+                    accountNumber = response.AccountNumber,
+                    currency = response.Currency,
+                    currentBalance = response.CurrentBalance,
+                    minimumBalance = response.MinimumBalance,
+                    maximumBalance = response.MaximumBalance,
+                    status = response.Status,
+                    isActive = response.IsActive,
+                    isReconciled = response.IsReconciled,
+                    lastReconciliationDate = response.LastReconciliationDate,
+                    lastTransactionDate = response.LastTransactionDate,
+                    pendingTransactions = response.PendingTransactions,
+                    pendingAmount = response.PendingAmount,
+                    authorizedSigners = response.AuthorizedSigners,
+                    message = response.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("NostroStatusError", new { error = ex.Message, vaultId, nostroAccountId });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+    }
+
+    [ApiController]
+    [Route("api/rails/nostro")]
+    [Authorize]
+    public class NostroRailsController : ControllerBase
+    {
+        private readonly INostroAccountService _nostroService;
+        private readonly IAuditTrail _auditTrail;
+
+        public NostroRailsController(INostroAccountService nostroService, IAuditTrail auditTrail)
+        {
+            _nostroService = nostroService;
+            _auditTrail = auditTrail;
+        }
+
+        [HttpPost("funding/deposits")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ExecuteNostroFundingDeposit([FromBody] NostroFundingDepositsRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("NostroFundingDepositRequested", new
+                {
+                    sourceVaultId = request.SourceVaultId,
+                    targetNostroAccountId = request.TargetNostroAccountId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    paymentReference = request.PaymentReference
+                });
+
+                var response = await _nostroService.ExecuteNostroFundingDepositAsync(request);
+
+                return Ok(new
+                {
+                    success = response.Success,
+                    transactionId = response.TransactionId,
+                    paymentId = response.PaymentId,
+                    uetr = response.UETR,
+                    sourceVaultId = response.SourceVaultId,
+                    targetNostroAccountId = response.TargetNostroAccountId,
+                    amount = response.Amount,
+                    currency = response.Currency,
+                    status = response.Status,
+                    swiftMT103 = response.SwiftMT103,
+                    pacs008Message = response.PACS008Message,
+                    comprehensivePdfPath = response.ComprehensivePdfPath,
+                    executedAt = response.ExecutedAt,
+                    settlementDate = response.SettlementDate,
+                    message = response.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("NostroFundingDepositError", new { error = ex.Message, request });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+    }
+
+    [ApiController]
+    [Route("api/institutional/vaults")]
+    [Authorize]
+    public class NostroPaymentAuthorizationController : ControllerBase
+    {
+        private readonly INostroAccountService _nostroService;
+        private readonly IAuditTrail _auditTrail;
+
+        public NostroPaymentAuthorizationController(INostroAccountService nostroService, IAuditTrail auditTrail)
+        {
+            _nostroService = nostroService;
+            _auditTrail = auditTrail;
+        }
+
+        [HttpPost("{vaultId}/authorizations/payment/activate")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ActivatePaymentAuthorization(string vaultId, [FromBody] PaymentActivateRequest request)
+        {
+            try
+            {
+                request.VaultId = vaultId;
+
+                await _auditTrail.LogAsync("PaymentAuthorizationActivationRequested", new
+                {
+                    vaultId = vaultId,
+                    nostroAccountId = request.NostroAccountId,
+                    paymentType = request.PaymentType,
+                    dailyLimit = request.DailyLimit,
+                    transactionLimit = request.TransactionLimit
+                });
+
+                var response = await _nostroService.ActivatePaymentAuthorizationAsync(request);
+
+                return Ok(new
+                {
+                    success = response.Success,
+                    authorizationId = response.AuthorizationId,
+                    vaultId = response.VaultId,
+                    nostroAccountId = response.NostroAccountId,
+                    paymentType = response.PaymentType,
+                    dailyLimit = response.DailyLimit,
+                    transactionLimit = response.TransactionLimit,
+                    allowedCurrencies = response.AllowedCurrencies,
+                    allowedRails = response.AllowedRails,
+                    status = response.Status,
+                    isActive = response.IsActive,
+                    activatedAt = response.ActivatedAt,
+                    expiresAt = response.ExpiresAt,
+                    message = response.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("PaymentAuthorizationActivationError", new { error = ex.Message, vaultId });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+    }
+}
