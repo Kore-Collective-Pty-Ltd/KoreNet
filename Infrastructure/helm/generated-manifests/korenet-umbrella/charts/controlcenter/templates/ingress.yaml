@@ -31,7 +31,7 @@ spec:
         - "control.korenet.cloud"
         - "command.korenet.cloud"
         - "ops.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: korenetcloud
   rules:
     - host: "admin.korenet.cloud"
       http:

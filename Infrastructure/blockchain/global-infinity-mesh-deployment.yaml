@@ -371,7 +371,7 @@ spec:
   tls:
   - hosts:
     - infinitymesh.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: korenetcloud
   rules:
   - host: infinitymesh.korenet.cloud
     http:
