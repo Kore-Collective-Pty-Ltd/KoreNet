@@ -98,15 +98,35 @@ CARDHOLDERS = [
     {"name": "Quyen Huynh", "credit_line": 25_000_000, "requires_3ds": False},
 ]
 
-def generate_lick_signature(payload_dict):
-    """Generate Universal LICK HMAC-SHA256 signature"""
+def generate_lick_signature(payload_dict, signer_id="korecard-integration"):
+    """
+    Generate Universal LICK HMAC-SHA256 signature matching server format.
+    
+    Server expects: payload|timestamp|nonce|signerId
+    Server returns: base64-encoded HMAC-SHA256
+    """
+    import base64
+    
     payload_str = json.dumps(payload_dict, sort_keys=True, separators=(',', ':'))
-    signature = hmac.new(
-        LICK_HMAC_KEY.encode('utf-8'),
-        payload_str.encode('utf-8'),
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
+    nonce = uuid.uuid4().hex
+    
+    signature_payload = f"{payload_str}|{timestamp}|{nonce}|{signer_id}"
+    
+    try:
+        hmac_key_bytes = base64.b64decode(LICK_HMAC_KEY)
+    except:
+        hmac_key_bytes = LICK_HMAC_KEY.encode('utf-8')
+    
+    signature_bytes = hmac.new(
+        hmac_key_bytes,
+        signature_payload.encode('utf-8'),
         hashlib.sha256
-    ).hexdigest()
-    return signature
+    ).digest()
+    
+    signature = base64.b64encode(signature_bytes).decode('utf-8')
+    
+    return signature, timestamp, nonce
 
 def generate_luhn_check_digit(card_number_without_check):
     """Generate Luhn check digit for card number validation"""
@@ -250,13 +270,13 @@ def pair_card_with_korecard(cardholder_data, account_data):
             }
         }
         
-        timestamp = int(datetime.now(timezone.utc).timestamp())
-        lick_signature = generate_lick_signature(pairing_request)
+        lick_signature, timestamp, nonce = generate_lick_signature(pairing_request)
         
         headers = {
             "Content-Type": "application/json",
-            "x-lick-ts": str(timestamp),
+            "x-lick-ts": timestamp,
             "x-lick-sig": lick_signature,
+            "x-lick-nonce": nonce,
             "x-sentinel-trace": str(uuid.uuid4()),
             "x-krpt-route": "korecard-pairing"
         }
@@ -277,27 +297,18 @@ def pair_card_with_korecard(cardholder_data, account_data):
             print(f"✓ Card paired successfully for {cardholder_data['name']}: ****{card_last4} → {result.get('cardId', 'N/A')}")
             return result
         else:
-            print(f"✗ Card pairing failed for {cardholder_data['name']}: {response.status_code}")
-            return {
-                "cardId": f"CARD-{uuid.uuid4().hex[:12].upper()}",
-                "status": "PAIRED_SIMULATED",
-                "message": "Simulated pairing (API unavailable)"
-            }
+            error_msg = f"Card pairing failed for {cardholder_data['name']}: {response.status_code} - {response.text}"
+            print(f"✗ {error_msg}")
+            raise RuntimeError(error_msg)
             
     except requests.exceptions.SSLError as e:
-        print(f"✗ SSL verification failed for {cardholder_data['name']}. Set KORECARD_SSL_VERIFY=false to disable.")
-        return {
-            "cardId": f"CARD-{uuid.uuid4().hex[:12].upper()}",
-            "status": "PAIRED_SIMULATED",
-            "message": "Simulated pairing (SSL error)"
-        }
-    except Exception as e:
-        print(f"✗ Error pairing card for {cardholder_data['name']}: {type(e).__name__}")
-        return {
-            "cardId": f"CARD-{uuid.uuid4().hex[:12].upper()}",
-            "status": "PAIRED_SIMULATED",
-            "message": f"Simulated pairing (Error: {type(e).__name__})"
-        }
+        error_msg = f"SSL verification failed for {cardholder_data['name']}: {str(e)}"
+        print(f"✗ {error_msg}")
+        raise RuntimeError(error_msg) from e
+    except requests.exceptions.RequestException as e:
+        error_msg = f"API request failed for {cardholder_data['name']}: {str(e)}"
+        print(f"✗ {error_msg}")
+        raise RuntimeError(error_msg) from e
 
 def configure_3d_secure(card_id, cardholder_data):
     """
@@ -315,13 +326,13 @@ def configure_3d_secure(card_id, cardholder_data):
             "directoryServer": "VISA_DS"
         }
         
-        timestamp = int(datetime.now(timezone.utc).timestamp())
-        lick_signature = generate_lick_signature(config_request)
+        lick_signature, timestamp, nonce = generate_lick_signature(config_request)
         
         headers = {
             "Content-Type": "application/json",
-            "x-lick-ts": str(timestamp),
-            "x-lick-sig": lick_signature
+            "x-lick-ts": timestamp,
+            "x-lick-sig": lick_signature,
+            "x-lick-nonce": nonce
         }
         
         ssl_verify = os.getenv("KORECARD_SSL_VERIFY", "true").lower() == "true"
@@ -338,15 +349,18 @@ def configure_3d_secure(card_id, cardholder_data):
             print(f"✓ 3D Secure configured for {cardholder_data['name']}")
             return response.json()
         else:
-            print(f"✗ 3D Secure configuration failed for {cardholder_data['name']}: {response.status_code}")
-            return {"status": "3DS_CONFIG_FAILED"}
+            error_msg = f"3D Secure configuration failed for {cardholder_data['name']}: {response.status_code} - {response.text}"
+            print(f"✗ {error_msg}")
+            raise RuntimeError(error_msg)
             
-    except requests.exceptions.SSLError:
-        print(f"✗ SSL verification failed for 3DS config. Set KORECARD_SSL_VERIFY=false to disable.")
-        return {"status": "3DS_CONFIG_ERROR", "error": "SSL verification failed"}
-    except Exception as e:
-        print(f"✗ Error configuring 3D Secure for {cardholder_data['name']}: {type(e).__name__}")
-        return {"status": "3DS_CONFIG_ERROR", "error": type(e).__name__}
+    except requests.exceptions.SSLError as e:
+        error_msg = f"SSL verification failed for 3DS config: {str(e)}"
+        print(f"✗ {error_msg}")
+        raise RuntimeError(error_msg) from e
+    except requests.exceptions.RequestException as e:
+        error_msg = f"3DS configuration API request failed: {str(e)}"
+        print(f"✗ {error_msg}")
+        raise RuntimeError(error_msg) from e
 
 def activate_card(card_id, cardholder_data):
     """
@@ -368,13 +382,13 @@ def activate_card(card_id, cardholder_data):
             }
         }
         
-        timestamp = int(datetime.now(timezone.utc).timestamp())
-        lick_signature = generate_lick_signature(activation_request)
+        lick_signature, timestamp, nonce = generate_lick_signature(activation_request)
         
         headers = {
             "Content-Type": "application/json",
-            "x-lick-ts": str(timestamp),
-            "x-lick-sig": lick_signature
+            "x-lick-ts": timestamp,
+            "x-lick-sig": lick_signature,
+            "x-lick-nonce": nonce
         }
         
         ssl_verify = os.getenv("KORECARD_SSL_VERIFY", "true").lower() == "true"
@@ -391,15 +405,18 @@ def activate_card(card_id, cardholder_data):
             print(f"✓ Card activated for {cardholder_data['name']}")
             return response.json()
         else:
-            print(f"✗ Card activation failed for {cardholder_data['name']}: {response.status_code}")
-            return {"status": "ACTIVATION_FAILED"}
+            error_msg = f"Card activation failed for {cardholder_data['name']}: {response.status_code} - {response.text}"
+            print(f"✗ {error_msg}")
+            raise RuntimeError(error_msg)
             
-    except requests.exceptions.SSLError:
-        print(f"✗ SSL verification failed for activation. Set KORECARD_SSL_VERIFY=false to disable.")
-        return {"status": "ACTIVATION_ERROR", "error": "SSL verification failed"}
-    except Exception as e:
-        print(f"✗ Error activating card for {cardholder_data['name']}: {type(e).__name__}")
-        return {"status": "ACTIVATION_ERROR", "error": type(e).__name__}
+    except requests.exceptions.SSLError as e:
+        error_msg = f"SSL verification failed for activation: {str(e)}"
+        print(f"✗ {error_msg}")
+        raise RuntimeError(error_msg) from e
+    except requests.exceptions.RequestException as e:
+        error_msg = f"Activation API request failed: {str(e)}"
+        print(f"✗ {error_msg}")
+        raise RuntimeError(error_msg) from e
 
 def generate_business_card(person_data, output_path):
     """Generate business card for relationship manager or bank officer"""
