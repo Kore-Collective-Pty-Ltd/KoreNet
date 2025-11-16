@@ -26,7 +26,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: korenetcloud
     hosts:
     - fabric.data.korenet.cloud
 resources:

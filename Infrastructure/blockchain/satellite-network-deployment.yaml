@@ -281,7 +281,7 @@ spec:
   tls:
   - hosts:
     - satellite.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: korenetcloud
   rules:
   - host: satellite.korenet.cloud
     http:
