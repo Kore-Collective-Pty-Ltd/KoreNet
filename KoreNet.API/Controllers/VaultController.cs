@@ -921,7 +921,7 @@ namespace KoreNet.API.Controllers
                     {
                         deal_id = $"DEAL-{vault.VaultId}-{DateTime.UtcNow:yyyyMMdd}",
                         vault_id = vault.VaultId,
-                        vault_type = vault.VaultType,
+                        vault_name = vault.VaultName,
                         balance = vault.Balance,
                         currency = vault.Currency ?? "USD",
                         status = "ACTIVE",
@@ -943,7 +943,9 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var vault = await _vaultHandler.GetVaultAsync(vaultId);
+                var vaults = await _vaultHandler.GetAllVaultsAsync();
+                var vault = vaults.FirstOrDefault(v => v.VaultId == vaultId);
+                
                 if (vault == null)
                     return NotFound(new { error = "Vault not found" });
 
@@ -953,7 +955,7 @@ namespace KoreNet.API.Controllers
                     {
                         deal_id = $"DEAL-{vault.VaultId}-{DateTime.UtcNow:yyyyMMdd}",
                         vault_id = vault.VaultId,
-                        vault_type = vault.VaultType,
+                        vault_name = vault.VaultName,
                         balance = vault.Balance,
                         currency = vault.Currency ?? "USD",
                         status = "ACTIVE",
