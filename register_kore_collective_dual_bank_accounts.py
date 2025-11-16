@@ -879,7 +879,7 @@ class KoreCollectiveBankRegistration:
         barclays_vault_response = self._make_api_request(
             "/api/BankRegistration/institutional-vault",
             barclays_vault_payload,
-            use_lick=True
+            use_lick=False
         )
         
         if not barclays_vault_response or not barclays_vault_response.get("vaultId"):
@@ -902,7 +902,7 @@ class KoreCollectiveBankRegistration:
         barclays_pairing_response = self._make_api_request(
             "/api/BankRegistration/register-bank-account",
             barclays_pairing_payload,
-            use_lick=True
+            use_lick=False
         )
         
         if not barclays_pairing_response or not barclays_pairing_response.get("pairingId"):
@@ -925,7 +925,7 @@ class KoreCollectiveBankRegistration:
         jpmorgan_vault_response = self._make_api_request(
             "/api/BankRegistration/institutional-vault",
             jpmorgan_vault_payload,
-            use_lick=True
+            use_lick=False
         )
         
         if not jpmorgan_vault_response or not jpmorgan_vault_response.get("vaultId"):
@@ -948,7 +948,7 @@ class KoreCollectiveBankRegistration:
         jpmorgan_pairing_response = self._make_api_request(
             "/api/BankRegistration/register-bank-account",
             jpmorgan_pairing_payload,
-            use_lick=True
+            use_lick=False
         )
         
         if not jpmorgan_pairing_response or not jpmorgan_pairing_response.get("pairingId"):
