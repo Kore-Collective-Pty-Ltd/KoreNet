@@ -427,10 +427,13 @@ namespace KoreNet.API.Services
 
         private string GenerateLickSignature(string requestBody, string timestamp, string hmacKey)
         {
+            var keyBytes = Convert.FromBase64String(hmacKey);
             var payload = requestBody + timestamp;
-            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(hmacKey));
-            var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
-            return Convert.ToHexString(hash).ToLower();
+            var payloadBytes = Encoding.UTF8.GetBytes(payload);
+            
+            using var hmac = new HMACSHA256(keyBytes);
+            var hashBytes = hmac.ComputeHash(payloadBytes);
+            return Convert.ToBase64String(hashBytes);
         }
     }
 
