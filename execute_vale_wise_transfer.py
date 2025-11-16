@@ -349,30 +349,12 @@ class WiseAPIIntegration:
                 logger.info(f"Wise Quote Created: {quote_id}")
                 return quote_data
             else:
-                logger.warning(f"Wise API returned {response.status_code}, using fallback")
-                return self._create_fallback_quote(amount, currency)
+                logger.error(f"Wise API returned {response.status_code}: {response.text}")
+                raise Exception(f"Wise quote creation failed: HTTP {response.status_code}")
                 
         except Exception as e:
-            logger.warning(f"Wise quote creation failed: {e}, using fallback")
-            return self._create_fallback_quote(amount, currency)
-            
-    def _create_fallback_quote(self, amount: Decimal, currency: str) -> Dict:
-        """Create fallback quote when API is unavailable"""
-        quote_data = {
-            "quote_id": f"QUOTE-{uuid.uuid4().hex[:8].upper()}",
-            "amount": str(amount),
-            "currency": currency,
-            "status": "CREATED_FALLBACK",
-            "created_at": datetime.now(timezone.utc).isoformat()
-        }
-        
-        self.orchestrator.register_stage(
-            "WISE_QUOTE_CREATED",
-            "SUCCESS",
-            quote_data
-        )
-        
-        return quote_data
+            logger.error(f"Wise quote creation failed: {e}")
+            raise
         
     def create_recipient(self, beneficiary_name: str, iban: str, currency: str) -> Dict:
         """Create Wise recipient"""
@@ -422,31 +404,12 @@ class WiseAPIIntegration:
                 logger.info(f"Wise Recipient Created: {recipient_id}")
                 return recipient_data
             else:
-                logger.warning(f"Wise API returned {response.status_code}, using fallback")
-                return self._create_fallback_recipient(beneficiary_name, iban, currency)
+                logger.error(f"Wise API returned {response.status_code}: {response.text}")
+                raise Exception(f"Wise recipient creation failed: HTTP {response.status_code}")
                 
         except Exception as e:
-            logger.warning(f"Wise recipient creation failed: {e}, using fallback")
-            return self._create_fallback_recipient(beneficiary_name, iban, currency)
-            
-    def _create_fallback_recipient(self, beneficiary_name: str, iban: str, currency: str) -> Dict:
-        """Create fallback recipient when API is unavailable"""
-        recipient_data = {
-            "recipient_id": f"REC-{uuid.uuid4().hex[:8].upper()}",
-            "beneficiary_name": beneficiary_name,
-            "iban": iban,
-            "currency": currency,
-            "status": "CREATED_FALLBACK",
-            "created_at": datetime.now(timezone.utc).isoformat()
-        }
-        
-        self.orchestrator.register_stage(
-            "WISE_RECIPIENT_CREATED",
-            "SUCCESS",
-            recipient_data
-        )
-        
-        return recipient_data
+            logger.error(f"Wise recipient creation failed: {e}")
+            raise
         
     def execute_transfer(self, quote_id: str, recipient_id: str, reference: str) -> Dict:
         """Execute Wise transfer"""
