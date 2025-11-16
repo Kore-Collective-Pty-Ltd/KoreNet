@@ -47,7 +47,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: korenetcloud
     hosts:
     - treasury.korenet.cloud
     - koretreasury.korenet.cloud
