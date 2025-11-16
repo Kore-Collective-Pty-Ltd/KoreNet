@@ -96,6 +96,7 @@ CARDHOLDERS = [
     
     {"name": "Riaan van Der Walt", "credit_line": 25_000_000, "requires_3ds": False},
     {"name": "Quyen Huynh", "credit_line": 25_000_000, "requires_3ds": False},
+    {"name": "Michael Wilken", "credit_line": 25_000_000, "requires_3ds": True},
 ]
 
 def generate_lick_signature(payload_dict, signer_id="korecard-integration"):
