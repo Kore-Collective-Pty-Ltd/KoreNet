@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
 using KoreNet.API.Services;
+using KoreNet.API.Models;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -57,10 +58,14 @@ namespace KoreNet.API.Controllers
 
                 try
                 {
-                    var accountDetails = await _barclaysQuantumService.RetrieveAccountDetailsAsync(
-                        request.EntityName ?? "Spartan Global Inc",
-                        request.AccountType ?? "Elite Corporate",
-                        sortCode);
+                    var retrievalRequest = new BarclaysAccountRetrievalRequest
+                    {
+                        EntityName = request.EntityName ?? "Spartan Global Inc",
+                        AccountType = request.AccountType ?? "Elite Corporate",
+                        SortCode = sortCode
+                    };
+                    
+                    var accountDetails = await _barclaysQuantumService.RetrieveAccountDetailsAsync(retrievalRequest);
 
                     if (accountDetails != null && accountDetails.AccountNumber != "PENDING-ASSIGNMENT")
                     {
