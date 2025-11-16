@@ -357,7 +357,8 @@ class ULLBroadcaster:
                 broadcast_payload["api_response"] = "SUCCESS"
                 broadcast_payload["api_status_code"] = 200
             else:
-                broadcast_payload["api_response"] = "FALLBACK_TO_LOCAL"
+                logger.error(f"ULL broadcast API returned {response.status_code}: {response.text}")
+                raise Exception(f"ULL broadcast failed: HTTP {response.status_code}")
                 broadcast_payload["api_status_code"] = response.status_code
                 
         except Exception as e:
