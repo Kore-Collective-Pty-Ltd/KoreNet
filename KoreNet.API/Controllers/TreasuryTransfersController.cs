@@ -1,7 +1,9 @@
+using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using KoreNet.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Linq;
 using System.Text.Json;
@@ -17,15 +19,18 @@ namespace KoreNet.API.Controllers
         private readonly ITreasuryTransferService _transferService;
         private readonly ITreasuryRecipientService _recipientService;
         private readonly ITreasuryReservationService _reservationService;
+        private readonly FabricDbContext _context;
 
         public TreasuryTransfersController(
             ITreasuryTransferService transferService,
             ITreasuryRecipientService recipientService,
-            ITreasuryReservationService reservationService)
+            ITreasuryReservationService reservationService,
+            FabricDbContext context)
         {
             _transferService = transferService;
             _recipientService = recipientService;
             _reservationService = reservationService;
+            _context = context;
         }
 
         [HttpGet]
@@ -33,12 +38,14 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var transfers = await _transferService.GetAllTransfersAsync();
+                var query = _context.TreasuryTransfers.AsQueryable();
                 
                 if (!string.IsNullOrEmpty(from_date) && DateTime.TryParse(from_date, out var fromDate))
                 {
-                    transfers = transfers.Where(t => t.CreatedAt >= fromDate).ToList();
+                    query = query.Where(t => t.CreatedAt >= fromDate);
                 }
+
+                var transfers = await query.ToListAsync();
 
                 var result = transfers.Select(t => new
                 {
