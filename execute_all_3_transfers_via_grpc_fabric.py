@@ -46,7 +46,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-FABRIC_HOST = "fabric.korenet.com:443"
+FABRIC_HOST = "fabric.korenet.cloud:443"
 JWT_BEARER = os.getenv("JWT_BEARER", "")
 KORE_LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
 
