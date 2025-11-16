@@ -169,7 +169,7 @@ spec:
   tls:
   - hosts:
     - koreorchestrator.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: korenetcloud
   rules:
   - host: koreorchestrator.korenet.cloud
     http:

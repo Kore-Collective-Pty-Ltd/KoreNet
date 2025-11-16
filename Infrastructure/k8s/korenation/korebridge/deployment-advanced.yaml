@@ -141,7 +141,7 @@ spec:
   tls:
   - hosts:
     - korebridge.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: korenetcloud
   rules:
   - host: korebridge.korenet.cloud
     http:

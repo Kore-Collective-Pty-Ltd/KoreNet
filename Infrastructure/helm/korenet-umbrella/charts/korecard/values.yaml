@@ -59,7 +59,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: korenetcloud
       hosts:
         - korecard.korenet.cloud
 
@@ -77,7 +77,7 @@ grpcIngress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: korenetcloud
       hosts:
         - korecard-grpc.korenet.cloud
 
