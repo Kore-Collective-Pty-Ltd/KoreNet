@@ -356,7 +356,7 @@ spec:
           name: personas-config
       - name: tls-certs
         secret:
-          secretName: wildcardcloudcert
+          secretName: korenetcloud
 ---
 apiVersion: v1
 kind: Service
@@ -403,7 +403,7 @@ spec:
   tls:
   - hosts:
     - personas.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: korenetcloud
   rules:
   - host: personas.korenet.cloud
     http:
