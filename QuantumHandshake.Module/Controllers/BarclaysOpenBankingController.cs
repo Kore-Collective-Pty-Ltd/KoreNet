@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using QuantumHandshake.Module.Services;
 using System;
 using System.Security.Cryptography;
 using System.Text;
@@ -15,13 +16,16 @@ namespace QuantumHandshake.Module.Controllers
     {
         private readonly ILogger<BarclaysOpenBankingController> _logger;
         private readonly IConfiguration _configuration;
+        private readonly IBarclaysOpenBankingService _barclaysService;
 
         public BarclaysOpenBankingController(
             ILogger<BarclaysOpenBankingController> logger,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IBarclaysOpenBankingService barclaysService)
         {
             _logger = logger;
             _configuration = configuration;
+            _barclaysService = barclaysService;
         }
 
         [HttpPost("accounts/retrieve")]
@@ -106,19 +110,43 @@ namespace QuantumHandshake.Module.Controllers
         {
             _logger.LogInformation("Attempting to retrieve account details from Barclays Open Banking API");
 
-            var barclaysApiUrl = _configuration["Barclays:OpenBankingApiUrl"];
-            var barclaysClientId = _configuration["Barclays:ClientId"];
-
-            if (string.IsNullOrEmpty(barclaysApiUrl) || string.IsNullOrEmpty(barclaysClientId))
+            var isConnected = await _barclaysService.ValidateConnectionAsync();
+            if (!isConnected)
             {
-                _logger.LogWarning("Barclays Open Banking API not configured, using fallback provisioning");
+                _logger.LogWarning("Barclays Open Banking API not configured or unavailable, using fallback provisioning");
                 return await FallbackAccountProvisioningAsync(request);
             }
 
             try
             {
-                _logger.LogInformation("Calling Barclays Open Banking API at {ApiUrl}", barclaysApiUrl);
+                _logger.LogInformation("Calling Barclays Open Banking API with universal LICK authentication");
                 
+                var response = await _barclaysService.RetrieveAccountDetailsAsync(
+                    request.EntityName,
+                    request.AccountType,
+                    request.SortCode ?? "200000");
+
+                if (response.Success)
+                {
+                    return new BarclaysAccountDetailsResponse
+                    {
+                        Accounts = new[]
+                        {
+                            new BarclaysAccountDetails
+                            {
+                                AccountNumber = response.AccountNumber,
+                                Iban = response.Iban,
+                                SortCode = response.SortCode,
+                                AccountType = response.AccountType,
+                                EntityName = response.EntityName,
+                                Status = response.Status,
+                                Message = "Account details retrieved from Barclays Open Banking API"
+                            }
+                        }
+                    };
+                }
+                
+                _logger.LogWarning("Barclays API call failed: {Error}, using fallback", response.ErrorMessage);
                 return await FallbackAccountProvisioningAsync(request);
             }
             catch (Exception ex)

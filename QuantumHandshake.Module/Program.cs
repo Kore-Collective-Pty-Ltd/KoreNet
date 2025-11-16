@@ -42,6 +42,9 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddSingleton<IQuantumHandshakeService, QuantumHandshakeService>();
 
+builder.Services.AddHttpClient<IBarclaysOpenBankingService, BarclaysOpenBankingService>();
+builder.Services.AddHttpClient<ICardNetworkApiService, CardNetworkApiService>();
+
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
