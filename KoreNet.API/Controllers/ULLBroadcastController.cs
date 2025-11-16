@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
-    [Route("api/ull")]
+    [Route("api/v1/ull")]
     public class ULLBroadcastController : ControllerBase
     {
         private readonly ILogger<ULLBroadcastController> _logger;

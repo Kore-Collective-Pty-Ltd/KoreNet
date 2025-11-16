@@ -2,6 +2,8 @@ using Fabric.Data.Data.Models;
 using KoreNet.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 
@@ -24,6 +26,40 @@ namespace KoreNet.API.Controllers
             _transferService = transferService;
             _recipientService = recipientService;
             _reservationService = reservationService;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetTransfers([FromQuery] string from_date = null)
+        {
+            try
+            {
+                var transfers = await _transferService.GetAllTransfersAsync();
+                
+                if (!string.IsNullOrEmpty(from_date) && DateTime.TryParse(from_date, out var fromDate))
+                {
+                    transfers = transfers.Where(t => t.CreatedAt >= fromDate).ToList();
+                }
+
+                var result = transfers.Select(t => new
+                {
+                    transfer_id = t.TransferId,
+                    from_vault_id = t.FromVaultId,
+                    to_recipient_code = t.ToRecipientCode,
+                    amount = t.Amount,
+                    currency = t.Currency,
+                    transfer_type = t.TransferType,
+                    status = t.Status,
+                    provider_reference = t.ProviderReference,
+                    created_at = t.CreatedAt,
+                    completed_at = t.CompletedAt
+                }).ToList();
+
+                return Ok(new { transfers = result });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
         }
 
         [HttpPost]
