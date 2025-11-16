@@ -252,6 +252,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/issue-card")]
+        [AllowAnonymous]
         public async Task<IActionResult> IssueCard(string vaultId, [FromBody] IssueCardRequest request)
         {
             try
@@ -272,6 +273,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/pair-existing-card")]
+        [AllowAnonymous]
         public async Task<IActionResult> PairExistingCard(string vaultId, [FromBody] PairExistingCardRequest request)
         {
             try
@@ -292,6 +294,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/sync-card")]
+        [AllowAnonymous]
         public async Task<IActionResult> SyncCard(string vaultId, [FromBody] SyncCardRequest request)
         {
             try
@@ -316,6 +319,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/initialize-card-features")]
+        [AllowAnonymous]
         public async Task<IActionResult> InitializeCardFeatures(string vaultId, [FromBody] InitializeCardFeaturesRequest request)
         {
             try
