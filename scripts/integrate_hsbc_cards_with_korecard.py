@@ -261,32 +261,42 @@ def pair_card_with_korecard(cardholder_data, account_data):
             "x-krpt-route": "korecard-pairing"
         }
         
+        ssl_verify = os.getenv("KORECARD_SSL_VERIFY", "true").lower() == "true"
+        
         response = requests.post(
             f"{KORECARD_API_URL}/pair/external",
             json=pairing_request,
             headers=headers,
             timeout=30,
-            verify=False  # Disable SSL verification for self-signed certs
+            verify=ssl_verify
         )
         
         if response.status_code == 200:
             result = response.json()
-            print(f"✓ Card paired successfully for {cardholder_data['name']}: {result.get('cardId', 'N/A')}")
+            card_last4 = account_data['virtualCard']['cardNumber'][-4:]
+            print(f"✓ Card paired successfully for {cardholder_data['name']}: ****{card_last4} → {result.get('cardId', 'N/A')}")
             return result
         else:
-            print(f"✗ Card pairing failed for {cardholder_data['name']}: {response.status_code} - {response.text}")
+            print(f"✗ Card pairing failed for {cardholder_data['name']}: {response.status_code}")
             return {
                 "cardId": f"CARD-{uuid.uuid4().hex[:12].upper()}",
                 "status": "PAIRED_SIMULATED",
                 "message": "Simulated pairing (API unavailable)"
             }
             
-    except Exception as e:
-        print(f"✗ Error pairing card for {cardholder_data['name']}: {str(e)}")
+    except requests.exceptions.SSLError as e:
+        print(f"✗ SSL verification failed for {cardholder_data['name']}. Set KORECARD_SSL_VERIFY=false to disable.")
         return {
             "cardId": f"CARD-{uuid.uuid4().hex[:12].upper()}",
             "status": "PAIRED_SIMULATED",
-            "message": f"Simulated pairing (Error: {str(e)})"
+            "message": "Simulated pairing (SSL error)"
+        }
+    except Exception as e:
+        print(f"✗ Error pairing card for {cardholder_data['name']}: {type(e).__name__}")
+        return {
+            "cardId": f"CARD-{uuid.uuid4().hex[:12].upper()}",
+            "status": "PAIRED_SIMULATED",
+            "message": f"Simulated pairing (Error: {type(e).__name__})"
         }
 
 def configure_3d_secure(card_id, cardholder_data):
@@ -314,12 +324,14 @@ def configure_3d_secure(card_id, cardholder_data):
             "x-lick-sig": lick_signature
         }
         
+        ssl_verify = os.getenv("KORECARD_SSL_VERIFY", "true").lower() == "true"
+        
         response = requests.post(
             f"{KORECARD_API_URL}/{card_id}/3ds/configure",
             json=config_request,
             headers=headers,
             timeout=30,
-            verify=False  # Disable SSL verification for self-signed certs
+            verify=ssl_verify
         )
         
         if response.status_code == 200:
@@ -329,9 +341,12 @@ def configure_3d_secure(card_id, cardholder_data):
             print(f"✗ 3D Secure configuration failed for {cardholder_data['name']}: {response.status_code}")
             return {"status": "3DS_CONFIG_FAILED"}
             
+    except requests.exceptions.SSLError:
+        print(f"✗ SSL verification failed for 3DS config. Set KORECARD_SSL_VERIFY=false to disable.")
+        return {"status": "3DS_CONFIG_ERROR", "error": "SSL verification failed"}
     except Exception as e:
-        print(f"✗ Error configuring 3D Secure for {cardholder_data['name']}: {str(e)}")
-        return {"status": "3DS_CONFIG_ERROR", "error": str(e)}
+        print(f"✗ Error configuring 3D Secure for {cardholder_data['name']}: {type(e).__name__}")
+        return {"status": "3DS_CONFIG_ERROR", "error": type(e).__name__}
 
 def activate_card(card_id, cardholder_data):
     """
@@ -362,12 +377,14 @@ def activate_card(card_id, cardholder_data):
             "x-lick-sig": lick_signature
         }
         
+        ssl_verify = os.getenv("KORECARD_SSL_VERIFY", "true").lower() == "true"
+        
         response = requests.post(
             f"{KORECARD_API_URL}/{card_id}/activate",
             json=activation_request,
             headers=headers,
             timeout=30,
-            verify=False  # Disable SSL verification for self-signed certs
+            verify=ssl_verify
         )
         
         if response.status_code == 200:
@@ -377,9 +394,12 @@ def activate_card(card_id, cardholder_data):
             print(f"✗ Card activation failed for {cardholder_data['name']}: {response.status_code}")
             return {"status": "ACTIVATION_FAILED"}
             
+    except requests.exceptions.SSLError:
+        print(f"✗ SSL verification failed for activation. Set KORECARD_SSL_VERIFY=false to disable.")
+        return {"status": "ACTIVATION_ERROR", "error": "SSL verification failed"}
     except Exception as e:
-        print(f"✗ Error activating card for {cardholder_data['name']}: {str(e)}")
-        return {"status": "ACTIVATION_ERROR", "error": str(e)}
+        print(f"✗ Error activating card for {cardholder_data['name']}: {type(e).__name__}")
+        return {"status": "ACTIVATION_ERROR", "error": type(e).__name__}
 
 def generate_business_card(person_data, output_path):
     """Generate business card for relationship manager or bank officer"""
