@@ -22,7 +22,7 @@ spec:
   tls:
     - hosts:
         - "vault.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: korenetcloud
   rules:
     - host: "vault.korenet.cloud"
       http:

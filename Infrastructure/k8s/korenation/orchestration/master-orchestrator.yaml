@@ -398,7 +398,7 @@ spec:
           name: orchestrator-config
       - name: tls-certs
         secret:
-          secretName: wildcardcloudcert-tls
+          secretName: korenetcloud-tls
       - name: cache
         emptyDir:
           sizeLimit: 10Gi
