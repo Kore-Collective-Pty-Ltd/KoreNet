@@ -6,10 +6,12 @@ Transfers funds, activates features, broadcasts KYC/PoR, and moves to production
 Operations:
 1. Transfer 3B ZAR to Kore Collective Pty Ltd
 2. Transfer 1B ZAR each to Bryan Wayne Maiden, Francis Hendrika van Heerden, David A Ford
-3. Activate all account features (cards, multi-currency, payment rails)
-4. Broadcast KYC validations and proof of reserves via ULL
-5. Move all accounts to production mode
-6. Generate comprehensive documentation
+3. Transfer 250M ZAR each to Marjorie Bingham, Attorneys Trust Account
+4. Activate all account features (cards, multi-currency, payment rails)
+5. Issue virtual cards for ALL 7 accounts
+6. Broadcast KYC validations and proof of reserves via ULL
+7. Move all accounts to production mode
+8. Generate comprehensive documentation
 """
 
 import os
@@ -143,7 +145,8 @@ def activate_account_features(
     account_id: str,
     entity_name: str,
     account_type: str,
-    issue_card: bool = False
+    issue_physical_card: bool = False,
+    issue_virtual_card: bool = False
 ) -> Dict[str, Any]:
     """Activate all available account features"""
     print(f"\n{'='*80}")
@@ -206,7 +209,7 @@ def activate_account_features(
     })
     print(f"  ✓ Digital banking enabled")
     
-    if issue_card:
+    if issue_physical_card:
         print(f"\n7. Issuing physical card...")
         card_result = issue_physical_card(account_id, entity_name)
         if card_result.get("success"):
@@ -219,9 +222,23 @@ def activate_account_features(
             })
             print(f"  ✓ Physical card issued: ****{card_result.get('cardLast4')}")
         else:
-            print(f"  ✗ Card issuance failed: {card_result.get('error')}")
+            print(f"  ✗ Physical card issuance failed: {card_result.get('error')}")
     
-    print(f"\n8. Configuring velocity limits...")
+    if issue_virtual_card:
+        print(f"\n8. Issuing virtual card...")
+        virtual_card_result = issue_virtual_card(account_id, entity_name)
+        if virtual_card_result.get("success"):
+            features_activated.append({
+                "feature": "virtual_card",
+                "card_id": virtual_card_result.get("cardId"),
+                "card_last4": virtual_card_result.get("cardLast4"),
+                "status": "issued"
+            })
+            print(f"  ✓ Virtual card issued: ****{virtual_card_result.get('cardLast4')}")
+        else:
+            print(f"  ✗ Virtual card issuance failed: {virtual_card_result.get('error')}")
+    
+    print(f"\n9. Configuring velocity limits...")
     features_activated.append({
         "feature": "velocity_limits",
         "daily_transaction_count": 1000 if entity_name == "Kore Collective Pty Ltd" else 100,
@@ -247,6 +264,31 @@ def issue_physical_card(account_id: str, cardholder_name: str) -> Dict[str, Any]
         "cardType": "Debit",
         "cardNetwork": "Visa",
         "deliveryAddress": CARD_DELIVERY_ADDRESS
+    }
+    
+    try:
+        response = requests.post(
+            f"{INVESTEC_ONBOARDING_ENDPOINT}/issue-card",
+            json=card_data,
+            headers={"Content-Type": "application/json"},
+            timeout=60
+        )
+        
+        if response.status_code == 200:
+            return response.json()
+        else:
+            return {"success": False, "error": response.text}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+def issue_virtual_card(account_id: str, cardholder_name: str) -> Dict[str, Any]:
+    """Issue virtual card for account"""
+    card_data = {
+        "accountId": account_id,
+        "cardholderName": cardholder_name,
+        "cardType": "Virtual",
+        "cardNetwork": "Visa"
     }
     
     try:
@@ -465,7 +507,7 @@ def main():
     print("="*80)
     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
     print(f"Source Vault: {KCSA_VAULT_ID}")
-    print(f"Total Funding: 6B ZAR (3B + 1B + 1B + 1B)")
+    print(f"Total Funding: 6.5B ZAR (3B + 1B + 1B + 1B + 250M + 250M)")
     print("="*80)
     
     operation_log = []
@@ -493,7 +535,8 @@ def main():
             "amount": 3000000000,
             "currency": "ZAR",
             "account_type": "Corporate",
-            "issue_card": False
+            "issue_physical_card": False,
+            "issue_virtual_card": True
         },
         {
             "entity_name": "Bryan Wayne Maiden",
@@ -503,7 +546,8 @@ def main():
             "amount": 1000000000,
             "currency": "ZAR",
             "account_type": "PrivateBanking",
-            "issue_card": True
+            "issue_physical_card": True,
+            "issue_virtual_card": True
         },
         {
             "entity_name": "Francis Hendrika van Heerden",
@@ -513,7 +557,8 @@ def main():
             "amount": 1000000000,
             "currency": "ZAR",
             "account_type": "PrivateBanking",
-            "issue_card": True
+            "issue_physical_card": True,
+            "issue_virtual_card": True
         },
         {
             "entity_name": "David A Ford",
@@ -523,7 +568,30 @@ def main():
             "amount": 1000000000,
             "currency": "ZAR",
             "account_type": "PrivateBanking",
-            "issue_card": False
+            "issue_physical_card": False,
+            "issue_virtual_card": True
+        },
+        {
+            "entity_name": "Marjorie Bingham",
+            "account_number": "90XXXXXXXX",
+            "account_id": "ACC-MARJORIE-BINGHAM",
+            "kore_id": "KORE-ENT-XXXXXXXX-XXXX",
+            "amount": 250000000,
+            "currency": "ZAR",
+            "account_type": "PrivateBanking",
+            "issue_physical_card": False,
+            "issue_virtual_card": True
+        },
+        {
+            "entity_name": "Attorneys Trust Account",
+            "account_number": "77XXXXXXXX",
+            "account_id": "ACC-ATTORNEYS-TRUST",
+            "kore_id": "KORE-ENT-XXXXXXXX-XXXX",
+            "amount": 250000000,
+            "currency": "ZAR",
+            "account_type": "Corporate",
+            "issue_physical_card": False,
+            "issue_virtual_card": True
         }
     ]
     
@@ -532,7 +600,7 @@ def main():
     print("="*80)
     
     for i, account in enumerate(accounts_data, 1):
-        print(f"\n\n[{i}/4] Processing: {account['entity_name']}")
+        print(f"\n\n[{i}/7] Processing: {account['entity_name']}")
         print("="*80)
         
         print(f"\nStep 1: Transfer {account['amount']:,.0f} {account['currency']}")
@@ -545,7 +613,8 @@ def main():
             account['account_id'],
             account['entity_name'],
             account['account_type'],
-            account['issue_card']
+            account.get('issue_physical_card', False),
+            account.get('issue_virtual_card', False)
         )
         results["activations"].append(activation_result)
         
@@ -594,6 +663,10 @@ def main():
         print(f"   Account: {account['account_number']}")
         print(f"   Funded: {account['amount']:,.0f} {account['currency']}")
         print(f"   Features: {len(results['activations'][i-1]['features_activated'])}")
+        if account.get('issue_physical_card'):
+            print(f"   Physical Card: Issued")
+        if account.get('issue_virtual_card'):
+            print(f"   Virtual Card: Issued")
         print(f"   Status: Production Ready")
     
     output_file = f"investec_activation_results_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"

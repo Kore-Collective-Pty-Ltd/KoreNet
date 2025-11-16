@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
 """
 Investec Account Registration Script
-Registers 5 NEW accounts at Investec with comprehensive onboarding:
+Registers 7 NEW accounts at Investec with comprehensive onboarding:
 1. The 4One7 Movement NPO T/A #NotOnMyF!@ckingContinent (NOMFC) - transactional non-profit
 2. Kore Collective Pty Ltd (Registration #2020/118214/07) - corporate with ultra-high limits
 3. Bryan Wayne Maiden - personal at Investec Private Bank
 4. David A Ford - personal at Investec Private Bank
 5. Francis Hendrika van Heerden - personal at Investec Private Bank
+6. Marjorie Bingham - personal at Investec Private Bank
+7. Attorneys Trust Account - corporate trust account
 
 Features:
 - KYC broadcasting via ULL with LICK HMAC authentication
 - Ultra-high limits for Kore Collective (500B weekly, multi-currency)
 - High institutional limits for other accounts
+- 250M ZAR credit line for Marjorie Bingham and Attorneys Trust Account
 - Physical card issuance for Bryan and Francis (delivery to 4 Benson Place Northcliff)
+- Virtual card issuance for all accounts
 - Comprehensive welcome pack generation with RM/officer details
 """
 
@@ -170,7 +174,7 @@ def main():
     
     results = []
     
-    print("\n\n[1/5] THE 4ONE7 MOVEMENT NPO T/A #NOTONMYF!@CKINGCONTINENT (NOMFC)")
+    print("\n\n[1/7] THE 4ONE7 MOVEMENT NPO T/A #NOTONMYF!@CKINGCONTINENT (NOMFC)")
     nomfc_data = {
         "entityName": "The 4One7 Movement NPO",
         "tradingAs": "#NotOnMyF!@ckingContinent (NOMFC)",
@@ -216,7 +220,7 @@ def main():
         nomfc_result["welcomePack"] = welcome_pack
     results.append({"entity": "NOMFC", "result": nomfc_result})
     
-    print("\n\n[2/5] KORE COLLECTIVE PTY LTD (REGISTRATION #2020/118214/07)")
+    print("\n\n[2/7] KORE COLLECTIVE PTY LTD (REGISTRATION #2020/118214/07)")
     kore_collective_data = {
         "entityName": "Kore Collective Pty Ltd",
         "tradingAs": "",
@@ -271,7 +275,7 @@ def main():
         kore_collective_result["welcomePack"] = welcome_pack
     results.append({"entity": "Kore Collective Pty Ltd", "result": kore_collective_result})
     
-    print("\n\n[3/5] BRYAN WAYNE MAIDEN (PERSONAL - INVESTEC PRIVATE BANK)")
+    print("\n\n[3/7] BRYAN WAYNE MAIDEN (PERSONAL - INVESTEC PRIVATE BANK)")
     bryan_data = {
         "entityName": "Bryan Wayne Maiden",
         "tradingAs": "",
@@ -308,7 +312,7 @@ def main():
         bryan_result["welcomePack"] = welcome_pack
     results.append({"entity": "Bryan Wayne Maiden", "result": bryan_result})
     
-    print("\n\n[4/5] DAVID A FORD (PERSONAL - INVESTEC PRIVATE BANK)")
+    print("\n\n[4/7] DAVID A FORD (PERSONAL - INVESTEC PRIVATE BANK)")
     david_data = {
         "entityName": "David A Ford",
         "tradingAs": "",
@@ -348,7 +352,7 @@ def main():
         david_result["welcomePack"] = welcome_pack
     results.append({"entity": "David A Ford", "result": david_result})
     
-    print("\n\n[5/5] FRANCIS HENDRIKA VAN HEERDEN (PERSONAL - INVESTEC PRIVATE BANK)")
+    print("\n\n[5/7] FRANCIS HENDRIKA VAN HEERDEN (PERSONAL - INVESTEC PRIVATE BANK)")
     francis_data = {
         "entityName": "Francis Hendrika van Heerden",
         "tradingAs": "",
@@ -384,6 +388,101 @@ def main():
         welcome_pack = generate_welcome_pack(francis_result, francis_data["entityName"])
         francis_result["welcomePack"] = welcome_pack
     results.append({"entity": "Francis Hendrika van Heerden", "result": francis_result})
+    
+    print("\n\n[6/7] MARJORIE BINGHAM (PERSONAL - INVESTEC PRIVATE BANK)")
+    marjorie_data = {
+        "entityName": "Marjorie Bingham",
+        "tradingAs": "",
+        "accountType": "PrivateBanking",
+        "email": "marjorie.bingham@korenet.cloud",
+        "phoneNumber": "+27 82 456 7890",
+        "address": {
+            "street": "123 Sandton Drive",
+            "city": "Sandton",
+            "province": "Gauteng",
+            "postalCode": "2196",
+            "country": "South Africa"
+        },
+        "kyc": {
+            "identificationNumber": "7808088800083",
+            "passportNumber": "",
+            "dateOfBirth": "1978-08-08",
+            "nationality": "South African",
+            "taxNumber": "9000000005",
+            "beneficialOwners": [],
+            "directors": [],
+            "politicallyExposed": False,
+            "sourceOfFunds": "Business income and investments",
+            "businessPurpose": "Personal banking and wealth management"
+        },
+        "limitLevel": "Level28",
+        "creditLineAmount": 250000000,
+        "creditLineCurrency": "ZAR",
+        "authorizedSigners": ["Marjorie Bingham"],
+        "multiSigThreshold": 1,
+        "supportedCurrencies": ["ZAR", "USD", "EUR", "GBP"]
+    }
+    
+    marjorie_result = register_account(marjorie_data)
+    if marjorie_result.get("success"):
+        welcome_pack = generate_welcome_pack(marjorie_result, marjorie_data["entityName"])
+        marjorie_result["welcomePack"] = welcome_pack
+    results.append({"entity": "Marjorie Bingham", "result": marjorie_result})
+    
+    print("\n\n[7/7] ATTORNEYS TRUST ACCOUNT (CORPORATE TRUST)")
+    attorneys_trust_data = {
+        "entityName": "Attorneys Trust Account",
+        "tradingAs": "KoreNet Legal Trust",
+        "accountType": "Corporate",
+        "email": "legal.trust@korenet.cloud",
+        "phoneNumber": "+27 11 789 0456",
+        "address": {
+            "street": "4 Benson Place",
+            "city": "Northcliff",
+            "province": "Gauteng",
+            "postalCode": "2195",
+            "country": "South Africa"
+        },
+        "kyc": {
+            "registrationNumber": "2024/123456/07",
+            "dateOfIncorporation": "2024-01-01",
+            "taxNumber": "9000123456",
+            "beneficialOwners": [
+                {
+                    "fullName": "Bryan Wayne Maiden",
+                    "identificationNumber": "8001015800080",
+                    "ownershipPercentage": 100.0,
+                    "nationality": "South African",
+                    "dateOfBirth": "1980-01-01",
+                    "politicallyExposed": False
+                }
+            ],
+            "directors": [
+                {
+                    "fullName": "Bryan Wayne Maiden",
+                    "identificationNumber": "8001015800080",
+                    "nationality": "South African",
+                    "dateOfBirth": "1980-01-01",
+                    "role": "Managing Director"
+                }
+            ],
+            "politicallyExposed": False,
+            "sourceOfFunds": "Legal trust operations and client funds",
+            "businessPurpose": "Attorneys trust account for legal services and client fund management"
+        },
+        "limitLevel": "Level28",
+        "creditLineAmount": 250000000,
+        "creditLineCurrency": "ZAR",
+        "authorizedSigners": ["Bryan Wayne Maiden", "General Benjii"],
+        "multiSigThreshold": 2,
+        "supportedCurrencies": ["ZAR", "USD", "EUR", "GBP"]
+    }
+    
+    attorneys_trust_result = register_account(attorneys_trust_data)
+    if attorneys_trust_result.get("success"):
+        welcome_pack = generate_welcome_pack(attorneys_trust_result, attorneys_trust_data["entityName"], attorneys_trust_data["tradingAs"])
+        attorneys_trust_result["welcomePack"] = welcome_pack
+    results.append({"entity": "Attorneys Trust Account", "result": attorneys_trust_result})
     
     print("\n\n" + "="*80)
     print("REGISTRATION SUMMARY")
