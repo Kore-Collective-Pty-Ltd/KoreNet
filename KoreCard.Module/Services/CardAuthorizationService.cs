@@ -125,7 +125,7 @@ namespace KoreCard.Module.Services
                 cardRecord.AvailableBalance -= (double)request.Amount;
                 cardRecord.PendingBalance += (double)request.Amount;
                 cardRecord.LastModified = DateTime.UtcNow;
-                cardRecord.LastTransactionDate = DateTime.UtcNow;
+                // cardRecord.LastTransactionDate = DateTime.UtcNow; // Property removed from schema
 
                 var transaction = new Fabric.Data.Data.Models.CardTransaction
                 {
