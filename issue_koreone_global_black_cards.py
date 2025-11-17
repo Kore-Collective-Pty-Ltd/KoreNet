@@ -178,10 +178,11 @@ class KoreOneGlobalBlackCardIssuer:
         return img
     
     def issue_card_to_database(self, cardholder, card_number, expiry_date, cvv):
-        """Insert card directly into database"""
+        """Insert card directly into database with vault pairing"""
         print(f"\n💳 Issuing card to database for {cardholder['name']}...")
         
         card_id = f"KOREONE-BLACK-{str(uuid.uuid4())[:8].upper()}"
+        pairing_id = f"PAIRING-{card_id}"
         
         card_number_hash = hashlib.sha256(card_number.encode()).hexdigest()
         card_last_4 = card_number[-4:]
@@ -229,6 +230,25 @@ INSERT INTO cards (
     NOW(),
     NOW()
 );
+
+-- Create card-vault pairing (vault as primary funding source)
+INSERT INTO card_vault_pairings (
+    id, card_id, vault_id, is_primary_funding, pairing_status, paired_at
+) VALUES (
+    '{pairing_id}',
+    '{card_id}',
+    '{vault_id}',
+    true,
+    'ACTIVE',
+    NOW()
+);
+
+-- Set production lifecycle flags
+UPDATE cards 
+SET 
+    issuer_registration_status = 'PRODUCTION',
+    issuer_registration_date = NOW()
+WHERE id = '{card_id}';
 """
         
         try:
@@ -251,6 +271,8 @@ INSERT INTO cards (
                 print(f"   Card Number: {card_number[:4]} **** **** {card_last_4}")
                 print(f"   Network: Visa Infinite")
                 print(f"   Vault: Barclays Elite Corporate (2T GBP)")
+                print(f"   Pairing: ACTIVE (Primary Funding)")
+                print(f"   Registration: PRODUCTION")
                 print(f"   Status: ACTIVE")
                 
                 return {
