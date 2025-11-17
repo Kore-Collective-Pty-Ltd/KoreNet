@@ -63,9 +63,9 @@ BANK_OFFICER = {
 }
 
 CARDHOLDERS = [
-    {"name": "Bryan W Maiden", "credit_line": 1_000_000_000, "requires_3ds": True},
+    {"name": "Bryan W Maiden", "credit_line": 5_000_000_000, "requires_3ds": True},
     {"name": "Francis H van Heerden", "credit_line": 1_000_000_000, "requires_3ds": False},
-    {"name": "David M Prinsloo", "credit_line": 1_000_000_000, "requires_3ds": False},
+    {"name": "David M Prinsloo", "credit_line": 2_000_000_000, "requires_3ds": False},
     {"name": "Thabiso M Mokoena", "credit_line": 1_000_000_000, "requires_3ds": False},
     {"name": "Deon P van der Merwe", "credit_line": 1_000_000_000, "requires_3ds": False},
     {"name": "Brett K Johnson", "credit_line": 1_000_000_000, "requires_3ds": False},
