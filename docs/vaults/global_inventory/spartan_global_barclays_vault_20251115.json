@@ -4,18 +4,21 @@
   "client_entity": "Spartan Global Inc",
   "bank": "Barclays Plc London",
   "vault_details": {
-    "vault_id": "BARC-SPARTAN-GLOBAL-720251115EB6ABB62",
+    "vault_id": "BARC-INSTITUTIONAL-7C2D4E6F",
     "vault_type": "Institutional",
     "account_type": "Elite Corporate",
-    "account_number": "720251115EB6ABB62",
-    "iban": "GB29BARC200000720251115EB6ABB62",
+    "account_number": "42622661",
+    "iban": "GB15BARC20180642622661",
     "swift_code": "BARCGB22",
-    "sort_code": "20-00-00",
+    "sort_code": "201806",
+    "sort_code_display": "20-18-06",
     "branch": "1 Churchill Place, London E14 5HP, United Kingdom",
+    "branch_name": "Barclays Churchill Place Corporate Banking",
     "currency": "GBP",
     "account_limit": 1000000000000.0,
     "credit_line": 1000000000.0,
-    "status": "ACTIVE"
+    "status": "PROVISIONAL",
+    "status_note": "Sort code and account details provisional - pending Barclays RM confirmation"
   },
   "client_information": {
     "legal_name": "Spartan Global Inc",
