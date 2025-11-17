@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
-    [Route("api/BankRegistration")]
+    [Route("api/VaultPairing")]
     [AllowAnonymous]
     public class VaultPairingInitializationController : ControllerBase
     {
