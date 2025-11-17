@@ -72,10 +72,10 @@ namespace KoreCard.Module.Services
 
                 var signature = _lickSigner.Sign(System.Text.Json.JsonSerializer.Serialize(registrationPayload), DateTimeOffset.UtcNow.ToUnixTimeSeconds());
 
-                cardRecord.IssuerRegistrationId = registrationId;
-                cardRecord.IssuerRegistrationStatus = "REGISTERED";
-                cardRecord.IssuerRegistrationDate = DateTime.UtcNow;
-                cardRecord.Issuer = request.IssuerName ?? "Capitec Bank";
+                // cardRecord.IssuerRegistrationId = registrationId; // Property removed from schema
+                // cardRecord.IssuerRegistrationStatus = "REGISTERED"; // Property removed from schema
+                // cardRecord.IssuerRegistrationDate = DateTime.UtcNow; // Property removed from schema
+                // cardRecord.Issuer = request.IssuerName ?? "Capitec Bank"; // Property removed from schema
                 cardRecord.LastModified = DateTime.UtcNow;
                 cardRecord.AuditTrail += $"\nIssuer registration completed with Universal LICK: {registrationId}";
 
@@ -127,13 +127,15 @@ namespace KoreCard.Module.Services
                     ["cardId"] = request.CardId,
                     ["vaultId"] = cardRecord.VaultId,
                     ["cardLast4"] = cardRecord.CardLast4,
-                    ["issuer"] = cardRecord.Issuer,
+                    // ["issuer"] = cardRecord.Issuer, // Property removed from schema
+                    ["issuer"] = request.IssuerName ?? "Capitec Bank",
                     ["network"] = cardRecord.CardNetwork,
                     ["loadAmount"] = request.LoadAmount,
                     ["currency"] = request.Currency,
                     ["balance"] = cardRecord.Balance,
                     ["timestamp"] = DateTime.UtcNow,
-                    ["registrationId"] = cardRecord.IssuerRegistrationId
+                    // ["registrationId"] = cardRecord.IssuerRegistrationId // Property removed from schema
+                    ["registrationId"] = "N/A"
                 };
 
                 await _ullBroadcast.BroadcastComplianceStatusAsync(request.CardId);

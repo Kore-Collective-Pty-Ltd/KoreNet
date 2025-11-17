@@ -94,17 +94,17 @@ namespace KoreCard.Module.Services
                     case CardStatus.Suspended:
                         cardRecord.IsActive = false;
                         cardRecord.IsLocked = true;
-                        cardRecord.LockReason = request.Reason ?? "Suspended";
+                        // cardRecord.LockReason = request.Reason ?? "Suspended"; // Property removed from schema
                         break;
                     case CardStatus.BlockedPermanent:
                         cardRecord.IsActive = false;
                         cardRecord.IsLocked = true;
-                        cardRecord.LockReason = request.Reason ?? "Permanently blocked";
+                        // cardRecord.LockReason = request.Reason ?? "Permanently blocked"; // Property removed from schema
                         break;
                     case CardStatus.Hotlisted:
                         cardRecord.IsActive = false;
                         cardRecord.IsLocked = true;
-                        cardRecord.LockReason = request.Reason ?? "Hotlisted - suspected fraud";
+                        // cardRecord.LockReason = request.Reason ?? "Hotlisted - suspected fraud"; // Property removed from schema
                         break;
                 }
 
@@ -146,7 +146,7 @@ namespace KoreCard.Module.Services
 
                 oldCardRecord.IsActive = false;
                 oldCardRecord.IsLocked = true;
-                oldCardRecord.LockReason = $"Replaced - {request.Reason}";
+                // oldCardRecord.LockReason = $"Replaced - {request.Reason}"; // Property removed from schema
                 oldCardRecord.LastModified = DateTime.UtcNow;
                 oldCardRecord.AuditTrail += $"\n{DateTime.UtcNow:O}: Card replaced. Reason: {request.Reason}";
 
@@ -259,10 +259,10 @@ namespace KoreCard.Module.Services
 
         private CardStatus DetermineCardStatus(Fabric.Data.Data.Models.CardRecord cardRecord)
         {
-            if (cardRecord.IsLocked && cardRecord.LockReason?.Contains("Hotlisted") == true)
-                return CardStatus.Hotlisted;
-            if (cardRecord.IsLocked && cardRecord.LockReason?.Contains("Permanently") == true)
-                return CardStatus.BlockedPermanent;
+            // if (cardRecord.IsLocked && cardRecord.LockReason?.Contains("Hotlisted") == true)
+            //     return CardStatus.Hotlisted;
+            // if (cardRecord.IsLocked && cardRecord.LockReason?.Contains("Permanently") == true)
+            //     return CardStatus.BlockedPermanent;
             if (cardRecord.IsLocked)
                 return CardStatus.Suspended;
             if (cardRecord.IsActive)
