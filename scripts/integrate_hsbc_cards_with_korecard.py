@@ -65,7 +65,7 @@ BANK_OFFICER = {
 CARDHOLDERS = [
     {"name": "Bryan W Maiden", "credit_line": 5_000_000_000, "requires_3ds": True},
     {"name": "Francis H van Heerden", "credit_line": 1_000_000_000, "requires_3ds": False},
-    {"name": "David M Prinsloo", "credit_line": 2_000_000_000, "requires_3ds": False},
+    {"name": "Petrus Prinsloo", "credit_line": 2_000_000_000, "requires_3ds": True},
     {"name": "Thabiso M Mokoena", "credit_line": 1_000_000_000, "requires_3ds": False},
     {"name": "Deon P van der Merwe", "credit_line": 1_000_000_000, "requires_3ds": False},
     {"name": "Brett K Johnson", "credit_line": 1_000_000_000, "requires_3ds": False},
@@ -74,7 +74,6 @@ CARDHOLDERS = [
     {"name": "Ernest Saunders", "credit_line": 1_000_000_000, "requires_3ds": False},
     {"name": "Kore Collective", "credit_line": 1_000_000_000, "requires_3ds": False},
     
-    {"name": "Petrus Prinsloo", "credit_line": 25_000_000, "requires_3ds": False},
     {"name": "Zaheer Sheikh", "credit_line": 25_000_000, "requires_3ds": False},
     {"name": "Manny Portes", "credit_line": 25_000_000, "requires_3ds": False},
     {"name": "Corne van Tonder", "credit_line": 25_000_000, "requires_3ds": False},
