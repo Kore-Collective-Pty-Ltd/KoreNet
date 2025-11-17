@@ -47,9 +47,6 @@ namespace Fabric.Data.Data.Models
         [Column("IsLocked")]
         public bool IsLocked { get; set; } = false;
 
-        [Column("LockReason")]
-        public string LockReason { get; set; }
-
         [Column("AutoTopupEnabled")]
         public bool AutoTopupEnabled { get; set; }
 
@@ -95,34 +92,13 @@ namespace Fabric.Data.Data.Models
         [Column("BalanceSyncEnabled")]
         public bool BalanceSyncEnabled { get; set; } = true;
 
-        [Column("IssuerRegistrationId")]
-        public string IssuerRegistrationId { get; set; }
-
-        [Column("IssuerRegistrationStatus")]
-        public string IssuerRegistrationStatus { get; set; }
-
-        [Column("IssuerRegistrationDate")]
-        public DateTime? IssuerRegistrationDate { get; set; }
-
         [Column("CreatedAt")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         [Column("LastModified")]
         public DateTime LastModified { get; set; } = DateTime.UtcNow;
 
-        [Column("LastTransactionDate")]
-        public DateTime? LastTransactionDate { get; set; }
-
         [Column("AuditTrail")]
         public string AuditTrail { get; set; }
-
-        [Column("CardNumber")]
-        public string CardNumber { get; set; }
-
-        [Column("Issuer")]
-        public string Issuer { get; set; }
-
-        [Column("CardStatus")]
-        public string CardStatus { get; set; }
     }
 }
