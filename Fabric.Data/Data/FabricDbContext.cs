@@ -199,6 +199,10 @@ namespace Fabric.Data.Data
             model.Entity<CardRecord>()
                 .ToTable("CardRecords")
                 .HasKey(c => c.Id);
+            
+            model.Entity<CardRecord>()
+                .Property(c => c.Id)
+                .HasColumnName("Id");
 
             model.Entity<CardRecord>()
                 .HasIndex(c => c.CardNumberHash)
