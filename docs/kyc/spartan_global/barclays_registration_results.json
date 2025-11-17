@@ -1,12 +1,15 @@
 {
   "barclays": {
     "bank_name": "Barclays Plc London",
-    "account_number": "Pending assignment",
-    "iban": "Pending assignment",
+    "account_number": "42622661",
+    "iban": "GB15BARC20180642622661",
     "swift_code": "BARCGB22",
-    "sort_code": "200000",
+    "sort_code": "201806",
+    "sort_code_display": "20-18-06",
     "branch": "1 Churchill Place, London E14 5HP, United Kingdom",
+    "branch_name": "Barclays Churchill Place Corporate Banking",
     "account_type": "Elite Corporate",
+    "account_status": "PROVISIONAL - Pending Barclays RM confirmation",
     "limit": 1000000000000.0,
     "credit_line": 1000000000.0,
     "currency": "GBP",
