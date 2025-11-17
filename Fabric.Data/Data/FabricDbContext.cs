@@ -61,6 +61,7 @@ namespace Fabric.Data.Data
 
             model.Entity<VaultRecord>()
                 .Property(e => e.AuthorizedSigners)
+                .HasColumnType("text")
                 .HasConversion(
                     v => string.Join(',', v),
                     v => v.Split(',', StringSplitOptions.RemoveEmptyEntries))
@@ -71,6 +72,7 @@ namespace Fabric.Data.Data
 
             model.Entity<VaultRecord>()
                 .Property(e => e.PairedWallets)
+                .HasColumnType("text")
                 .HasConversion(
                     v => string.Join(',', v),
                     v => v.Split(',', StringSplitOptions.RemoveEmptyEntries))
@@ -81,6 +83,7 @@ namespace Fabric.Data.Data
 
             model.Entity<VaultRecord>()
                 .Property(e => e.IssuedCards)
+                .HasColumnType("text")
                 .HasConversion(
                     v => string.Join(',', v),
                     v => v.Split(',', StringSplitOptions.RemoveEmptyEntries))
@@ -110,6 +113,7 @@ namespace Fabric.Data.Data
 
             model.Entity<BankAccountPairing>()
                 .Property(e => e.AuthorizedSigners)
+                .HasColumnType("text")
                 .HasConversion(
                     v => string.Join(',', v),
                     v => v.Split(',', StringSplitOptions.RemoveEmptyEntries))
