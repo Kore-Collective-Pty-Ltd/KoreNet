@@ -532,10 +532,10 @@ builder.Services.AddScoped<Common.Fabric.Services.IKoreIdDisplayService, Common.
 builder.Services.AddScoped<Common.Fabric.Services.IDeploymentConfigurationService, Common.Fabric.Services.DeploymentConfigurationService>();
 
 builder.Services.AddSingleton<KoreNet.API.Services.EnterpriseOrchestrationService>();
-builder.Services.AddScoped<KoreNet.API.Services.AdvancedOrchestrationService>();
+builder.Services.AddScoped<IAdvancedOrchestrationService, AdvancedOrchestrationService>();
 builder.Services.AddScoped<IValidationMonitoringService, ValidationMonitoringService>();
 builder.Services.AddScoped<IExpertFeaturesService, ExpertFeaturesService>();
-builder.Services.AddScoped<KoreNet.API.Services.EnhancementsService>();
+builder.Services.AddScoped<IEnhancementsService, EnhancementsService>();
 builder.Services.AddSingleton<KoreNet.API.Services.WorldExpertService>();
 builder.Services.AddScoped<Common.Fabric.Services.IVaultBroadcastService, Common.Fabric.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Interfaces.IVaultBroadcastService, KoreNet.API.Services.VaultBroadcastService>();
