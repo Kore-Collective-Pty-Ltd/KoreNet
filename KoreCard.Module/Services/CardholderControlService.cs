@@ -45,7 +45,7 @@ namespace KoreCard.Module.Services
                 _logger.LogInformation("Freezing card {CardKoreId}", cardKoreId);
 
                 cardRecord.IsLocked = true;
-                cardRecord.LockReason = request.Reason ?? "Cardholder requested freeze";
+                // cardRecord.LockReason = request.Reason ?? "Cardholder requested freeze"; // Property removed from schema
                 cardRecord.LastModified = DateTime.UtcNow;
                 cardRecord.AuditTrail += $"\n{DateTime.UtcNow:O}: Card frozen by cardholder. Reason: {request.Reason}";
 
@@ -80,7 +80,7 @@ namespace KoreCard.Module.Services
                 _logger.LogInformation("Unfreezing card {CardKoreId}", cardKoreId);
 
                 cardRecord.IsLocked = false;
-                cardRecord.LockReason = null;
+                // cardRecord.LockReason = null; // Property removed from schema
                 cardRecord.LastModified = DateTime.UtcNow;
                 cardRecord.AuditTrail += $"\n{DateTime.UtcNow:O}: Card unfrozen by cardholder";
 
