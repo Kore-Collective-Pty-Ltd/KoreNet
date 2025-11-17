@@ -96,7 +96,8 @@ class KoreOneGlobalBlackCardIssuer:
                 checksum += sum(digits_of(d * 2))
             return checksum % 10
         
-        check_digit = (10 - luhn_checksum(int(partial_number))) % 10
+        checksum = luhn_checksum(partial_number + '0')
+        check_digit = (10 - checksum) % 10
         
         return partial_number + str(check_digit)
     
