@@ -534,7 +534,7 @@ builder.Services.AddScoped<Common.Fabric.Services.IDeploymentConfigurationServic
 builder.Services.AddSingleton<KoreNet.API.Services.EnterpriseOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.AdvancedOrchestrationService>();
 builder.Services.AddScoped<IValidationMonitoringService, ValidationMonitoringService>();
-builder.Services.AddScoped<KoreNet.API.Services.ExpertFeaturesService>();
+builder.Services.AddScoped<IExpertFeaturesService, ExpertFeaturesService>();
 builder.Services.AddScoped<KoreNet.API.Services.EnhancementsService>();
 builder.Services.AddSingleton<KoreNet.API.Services.WorldExpertService>();
 builder.Services.AddScoped<Common.Fabric.Services.IVaultBroadcastService, Common.Fabric.Services.VaultBroadcastService>();
