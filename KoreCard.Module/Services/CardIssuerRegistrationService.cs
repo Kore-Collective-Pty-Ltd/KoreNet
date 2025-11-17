@@ -128,7 +128,7 @@ namespace KoreCard.Module.Services
                     ["vaultId"] = cardRecord.VaultId,
                     ["cardLast4"] = cardRecord.CardLast4,
                     // ["issuer"] = cardRecord.Issuer, // Property removed from schema
-                    ["issuer"] = request.IssuerName ?? "Capitec Bank",
+                    ["issuer"] = "Capitec Bank", // Hardcoded since property removed
                     ["network"] = cardRecord.CardNetwork,
                     ["loadAmount"] = request.LoadAmount,
                     ["currency"] = request.Currency,
