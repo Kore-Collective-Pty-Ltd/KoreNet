@@ -14,8 +14,7 @@ SELECT
     payment_id AS external_id,
     status,
     gl_posted,
-    gl_account,
-    last_error,
+    error_message,
     retry_count,
     amount,
     currency,
@@ -41,14 +40,13 @@ SELECT
     t.id,
     t.payment_id,
     t.status,
-    t.last_error,
+    t.error_message,
     t.retry_count,
-    t.gl_account,
     t.amount,
     t.currency,
     t.created_at
 FROM settlement_transactions t
-WHERE t.last_error IS NOT NULL
+WHERE t.error_message IS NOT NULL
   AND t.created_at >= NOW() - INTERVAL '24 hours'
 ORDER BY t.created_at DESC
 LIMIT 200;
@@ -57,7 +55,6 @@ SELECT
     'GL Posting Status' AS report_type,
     COUNT(*) FILTER (WHERE gl_posted = true) AS gl_posted_count,
     COUNT(*) FILTER (WHERE gl_posted = false) AS gl_not_posted_count,
-    COUNT(*) FILTER (WHERE gl_account IS NULL OR gl_account = '') AS missing_gl_account,
     COUNT(*) AS total_transactions
 FROM settlement_transactions
 WHERE created_at >= NOW() - INTERVAL '180 days';
@@ -77,14 +74,6 @@ HAVING COUNT(*) FILTER (WHERE status NOT IN ('posted', 'completed', 'settled')) 
 ORDER BY pending_or_failed DESC
 LIMIT 20;
 
-SELECT 
-    'Staged Transactions' AS report_type,
-    COUNT(*) FILTER (WHERE state = 1) AS committed,
-    COUNT(*) FILTER (WHERE state = 0) AS prepared,
-    COUNT(*) FILTER (WHERE state = 2) AS aborted,
-    COUNT(*) AS total
-FROM "StagedTransactions"
-WHERE prepared_at >= NOW() - INTERVAL '180 days';
 
 WITH before_snapshot AS (
     SELECT 
@@ -118,7 +107,6 @@ SELECT
     status,
     amount,
     currency,
-    gl_account,
     vault_id,
     settled_at,
     posted_at
@@ -132,6 +120,6 @@ SELECT
     'VALIDATION SUMMARY' AS report_section,
     (SELECT COUNT(*) FROM settlement_transactions WHERE status IN ('posted', 'completed', 'settled') AND created_at >= NOW() - INTERVAL '180 days') AS total_successful,
     (SELECT COUNT(*) FROM settlement_transactions WHERE status NOT IN ('posted', 'completed', 'settled') AND created_at >= NOW() - INTERVAL '180 days') AS total_pending,
-    (SELECT COUNT(*) FROM settlement_transactions WHERE last_error IS NOT NULL AND created_at >= NOW() - INTERVAL '24 hours') AS errors_last_24h,
+    (SELECT COUNT(*) FROM settlement_transactions WHERE error_message IS NOT NULL AND created_at >= NOW() - INTERVAL '24 hours') AS errors_last_24h,
     (SELECT COUNT(*) FROM settlement_transactions WHERE gl_posted = false AND created_at >= NOW() - INTERVAL '180 days') AS not_gl_posted,
     NOW() AS validation_timestamp;
