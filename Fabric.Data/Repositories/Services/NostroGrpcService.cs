@@ -90,6 +90,7 @@ namespace Fabric.Data.Services
                     }
                 }
 
+
                 var nostroAccountId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
 
                 await _auditTrail.LogAsync("NostroAccountValidation", new
@@ -155,6 +156,7 @@ namespace Fabric.Data.Services
                         Message = $"Vault {request.VaultId} already has a Nostro account assigned"
                     };
                 }
+
 
                 var nostroAccountId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
 
@@ -335,7 +337,6 @@ namespace Fabric.Data.Services
                         Message = $"Insufficient balance in vault {request.SourceVaultId}"
                     };
                 }
-
                 var transactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
                 var paymentId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
                 var uetr = Guid.NewGuid().ToString();
@@ -525,6 +526,7 @@ namespace Fabric.Data.Services
         private string GenerateMT103Message(ExecuteNostroFundingDepositRequest request, string transactionId, string uetr, NostroAccountEntity nostroAccount)
         {
             var timestamp = DateTime.UtcNow;
+
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
 
             return $@"SWIFT MT103 - Single Customer Credit Transfer
