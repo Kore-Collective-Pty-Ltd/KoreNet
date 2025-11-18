@@ -1,0 +1,146 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("CardPortalPolicy", policy =>
+    {
+        policy.WithOrigins("https://cards.korenet.cloud")
+              .AllowAnyMethod()
+              .AllowAnyHeader()
+              .AllowCredentials();
+    });
+});
+
+var jwtSecret = builder.Configuration["JWT_SECRET_KEY"] ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY");
+if (!string.IsNullOrEmpty(jwtSecret))
+{
+    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer(options =>
+        {
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                ValidIssuer = "korenet.cloud",
+                ValidAudience = "cards.korenet.cloud",
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
+            };
+        });
+}
+
+builder.Services.AddHttpClient("KoreCardAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KORECARD_API_URL"] ?? "https://korecard.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("QuantumAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["QUANTUM_API_URL"] ?? "https://quantum-handshake.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KoreNetAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KORENET_API_URL"] ?? "https://api.korenet.cloud/api");
+});
+
+builder.Services.AddHttpClient("BlockchainAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["BLOCKCHAIN_API_URL"] ?? "https://korechain.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("OracleAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["ORACLE_API_URL"] ?? "https://oracle.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("SettlementAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["SETTLEMENT_API_URL"] ?? "https://settlement.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("TreasuryAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["TREASURY_API_URL"] ?? "https://treasury.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("GovernanceAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["GOVERNANCE_API_URL"] ?? "https://governance.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("ComplianceAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["COMPLIANCE_API_URL"] ?? "https://compliance.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("EscrowAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["ESCROW_API_URL"] ?? "https://escrow.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KoreRouterAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KOREROUTER_API_URL"] ?? "https://korerouter.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KoreNowAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KORENOW_API_URL"] ?? "https://korenow.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KoreIDAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KOREID_API_URL"] ?? "https://koreid.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KorePulseAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KOREPULSE_API_URL"] ?? "https://korepulse.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("PayLockXAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["PAYLOCKX_API_URL"] ?? "https://paylockx.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("FraudDetectionAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["FRAUD_API_URL"] ?? "https://card-fraud-detection.korenet.cloud");
+});
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+app.UseCors("CardPortalPolicy");
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+app.MapControllers();
+
+app.MapFallbackToFile("index.html");
+
+app.Run();
