@@ -9,6 +9,7 @@ using Fabric.Data.Entities;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Services;
+using KoreIdType = Common.Fabric.Services.KoreIdType;
 
 namespace Fabric.Data.Services
 {
@@ -89,7 +90,7 @@ namespace Fabric.Data.Services
                     }
                 }
 
-                var nostroAccountId = _koreIdService.GenerateKoreId("NOSTRO");
+                var nostroAccountId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
 
                 await _auditTrail.LogAsync("NostroAccountValidation", new
                 {
@@ -155,7 +156,7 @@ namespace Fabric.Data.Services
                     };
                 }
 
-                var nostroAccountId = _koreIdService.GenerateKoreId("NOSTRO");
+                var nostroAccountId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
 
                 var nostroAccount = new NostroAccountEntity
                 {
@@ -335,8 +336,8 @@ namespace Fabric.Data.Services
                     };
                 }
 
-                var transactionId = _koreIdService.GenerateKoreId("TXN");
-                var paymentId = _koreIdService.GenerateKoreId("PAY");
+                var transactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+                var paymentId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
                 var uetr = Guid.NewGuid().ToString();
 
                 var transaction = new NostroTransactionEntity
@@ -452,7 +453,7 @@ namespace Fabric.Data.Services
                     };
                 }
 
-                var authorizationId = _koreIdService.GenerateKoreId("AUTH");
+                var authorizationId = _koreIdService.GenerateKoreId(KoreIdType.Message);
 
                 var authorization = new NostroPaymentAuthorizationEntity
                 {
@@ -524,7 +525,7 @@ namespace Fabric.Data.Services
         private string GenerateMT103Message(ExecuteNostroFundingDepositRequest request, string transactionId, string uetr, NostroAccountEntity nostroAccount)
         {
             var timestamp = DateTime.UtcNow;
-            var koreId = _koreIdService.GenerateKoreId("TXN");
+            var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
 
             return $@"SWIFT MT103 - Single Customer Credit Transfer
 ================================================================================
