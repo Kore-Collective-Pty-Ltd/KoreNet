@@ -500,6 +500,8 @@ message ExecuteNostroFundingDepositResponse {
   string settlement_date = 14;
   string message = 15;
   string error = 16;
+  string beneficiary_account_name = 17;
+  string beneficiary_account_number = 18;
 }
 
 message ActivatePaymentAuthorizationRequest {
