@@ -47,6 +47,10 @@ namespace Fabric.Data.Data
         public DbSet<ULLComplianceBroadcastEntity> ULLComplianceBroadcasts { get; set; }
         public DbSet<UccFilingRecord> UccFilings { get; set; }
 
+        public DbSet<NostroAccountEntity> NostroAccounts { get; set; }
+        public DbSet<NostroPaymentAuthorizationEntity> NostroPaymentAuthorizations { get; set; }
+        public DbSet<NostroTransactionEntity> NostroTransactions { get; set; }
+
         protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
@@ -304,6 +308,48 @@ namespace Fabric.Data.Data
             model.Entity<UccFilingRecord>()
                 .Property(u => u.M00Value)
                 .HasPrecision(38, 2);
+
+            model.Entity<NostroAccountEntity>()
+                .HasKey(n => n.NostroAccountId);
+
+            model.Entity<NostroAccountEntity>()
+                .HasIndex(n => n.VaultId);
+
+            model.Entity<NostroAccountEntity>()
+                .HasIndex(n => n.SwiftCode);
+
+            model.Entity<NostroAccountEntity>()
+                .HasIndex(n => new { n.VaultId, n.Currency });
+
+            model.Entity<NostroPaymentAuthorizationEntity>()
+                .HasKey(a => a.AuthorizationId);
+
+            model.Entity<NostroPaymentAuthorizationEntity>()
+                .HasIndex(a => a.VaultId);
+
+            model.Entity<NostroPaymentAuthorizationEntity>()
+                .HasIndex(a => a.NostroAccountId);
+
+            model.Entity<NostroPaymentAuthorizationEntity>()
+                .HasIndex(a => new { a.VaultId, a.IsActive });
+
+            model.Entity<NostroTransactionEntity>()
+                .HasKey(t => t.TransactionId);
+
+            model.Entity<NostroTransactionEntity>()
+                .HasIndex(t => t.PaymentId);
+
+            model.Entity<NostroTransactionEntity>()
+                .HasIndex(t => t.UETR);
+
+            model.Entity<NostroTransactionEntity>()
+                .HasIndex(t => t.SourceVaultId);
+
+            model.Entity<NostroTransactionEntity>()
+                .HasIndex(t => t.TargetNostroAccountId);
+
+            model.Entity<NostroTransactionEntity>()
+                .HasIndex(t => t.Status);
         }
     }
 }
