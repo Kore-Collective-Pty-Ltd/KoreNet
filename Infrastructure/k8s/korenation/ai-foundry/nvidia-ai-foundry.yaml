@@ -278,7 +278,7 @@ spec:
   tls:
   - hosts:
     - ai.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: korenetcloud
   rules:
   - host: ai.korenet.cloud
     http:
