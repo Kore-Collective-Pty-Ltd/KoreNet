@@ -111,6 +111,8 @@ namespace KoreNet.API.Models
         public string ComprehensivePdfPath { get; set; }
         public DateTime ExecutedAt { get; set; }
         public DateTime SettlementDate { get; set; }
+        public string BeneficiaryAccountName { get; set; }
+        public string BeneficiaryAccountNumber { get; set; }
         public string Message { get; set; }
     }
 
