@@ -9,10 +9,12 @@ metadata:
     {{- with .Values.ingress.annotations }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "optional"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "{{ .Release.Namespace }}/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "1"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    {{- if .Values.ingress.clientAuth.enabled }}
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "{{ .Values.ingress.clientAuth.verifyClient }}"
+    nginx.ingress.kubernetes.io/auth-tls-secret: "{{ .Release.Namespace }}/{{ .Values.ingress.clientAuth.secretName }}"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "{{ .Values.ingress.clientAuth.verifyDepth }}"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "{{ .Values.ingress.clientAuth.passCertToUpstream }}"
+    {{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
   {{- if .Values.ingress.tls }}
