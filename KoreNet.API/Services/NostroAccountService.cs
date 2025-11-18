@@ -92,19 +92,24 @@ namespace KoreNet.API.Services
 
                 if (!string.IsNullOrWhiteSpace(request.Jurisdiction))
                 {
-                    var complianceValidation = await _complianceService.ValidateJurisdictionComplianceAsync(
-                        new Common.Fabric.Models.ComplianceRequest
-                        {
-                            VaultId = request.VaultId,
-                            Amount = request.MinimumBalance,
-                            Currency = request.Currency,
-                            Jurisdiction = request.Jurisdiction,
-                            OperationType = "NOSTRO_ACCOUNT_CREATION"
-                        });
+                    var jurisdictionType = Enum.TryParse<Common.Fabric.Models.JurisdictionType>(request.Jurisdiction, true, out var parsedJurisdiction)
+                        ? parsedJurisdiction
+                        : Common.Fabric.Models.JurisdictionType.SARB;
 
-                    if (!complianceValidation.IsCompliant)
+                    var complianceValid = await _complianceService.ValidateJurisdictionComplianceAsync(
+                        jurisdictionType,
+                        "NOSTRO_ACCOUNT_CREATION",
+                        (double)request.MinimumBalance,
+                        request.VaultId);
+
+                    if (!complianceValid)
                     {
-                        complianceIssues.AddRange(complianceValidation.Issues);
+                        var issues = await _complianceService.GetComplianceIssuesAsync(
+                            jurisdictionType,
+                            "NOSTRO_ACCOUNT_CREATION",
+                            (double)request.MinimumBalance,
+                            request.VaultId);
+                        complianceIssues.AddRange(issues);
                     }
                 }
 
