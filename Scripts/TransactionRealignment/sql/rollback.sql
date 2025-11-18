@@ -8,23 +8,12 @@ BEGIN
         RAISE EXCEPTION 'Backup table settlement_transactions_backup_{{TS}} does not exist!';
     END IF;
     
-    IF NOT EXISTS (
-        SELECT 1 FROM information_schema.tables 
-        WHERE table_name = 'StagedTransactions_backup_{{TS}}'
-    ) THEN
-        RAISE EXCEPTION 'Backup table StagedTransactions_backup_{{TS}} does not exist!';
-    END IF;
-    
-    RAISE NOTICE 'Backup tables verified. Proceeding with rollback...';
+    RAISE NOTICE 'Backup table verified. Proceeding with rollback...';
 END $$;
 
 CREATE TABLE IF NOT EXISTS settlement_transactions_pre_rollback_{{TS}} AS
 SELECT * FROM settlement_transactions
 WHERE id IN (SELECT id FROM settlement_transactions_backup_{{TS}});
-
-CREATE TABLE IF NOT EXISTS "StagedTransactions_pre_rollback_{{TS}}" AS
-SELECT * FROM "StagedTransactions"
-WHERE id IN (SELECT id FROM "StagedTransactions_backup_{{TS}}");
 
 BEGIN;
 
@@ -40,23 +29,6 @@ SELECT
     SUM(amount) AS total_amount
 FROM settlement_transactions
 WHERE id IN (SELECT id FROM settlement_transactions_backup_{{TS}});
-
-COMMIT;
-
-BEGIN;
-
-DELETE FROM "StagedTransactions"
-WHERE id IN (SELECT id FROM "StagedTransactions_backup_{{TS}}");
-
-INSERT INTO "StagedTransactions"
-SELECT * FROM "StagedTransactions_backup_{{TS}}";
-
-SELECT 
-    'Staged Transactions Rollback' AS operation,
-    COUNT(*) AS restored_records,
-    SUM(amount) AS total_amount
-FROM "StagedTransactions"
-WHERE id IN (SELECT id FROM "StagedTransactions_backup_{{TS}}");
 
 COMMIT;
 
@@ -76,5 +48,4 @@ BEGIN
     RAISE NOTICE 'Rollback completed at: %', NOW();
     RAISE NOTICE 'Restored from backup: {{TS}}';
     RAISE NOTICE 'Pre-rollback snapshot saved as: settlement_transactions_pre_rollback_{{TS}}';
-    RAISE NOTICE 'Pre-rollback snapshot saved as: StagedTransactions_pre_rollback_{{TS}}';
 END $$;

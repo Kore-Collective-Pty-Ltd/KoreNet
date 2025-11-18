@@ -31,77 +31,46 @@ SELECT
     t.id,
     t.payment_id,
     t.vault_id,
-    v."VaultType",
     t.currency,
-    v."Jurisdiction",
-    t.gl_account AS current_gl_account,
-    m.gl_account AS proposed_gl_account,
-    m.priority AS mapping_priority
+    t.gl_posted AS current_gl_posted,
+    t.amount,
+    t.status
 FROM settlement_transactions t
-LEFT JOIN "Vaults" v ON v."Id" = t.vault_id
-LEFT JOIN LATERAL (
-    SELECT gl_account, priority
-    FROM default_gl_map
-    WHERE (vault_type = v."VaultType" OR vault_type IS NULL)
-      AND (currency = t.currency OR currency IS NULL)
-      AND (jurisdiction = v."Jurisdiction"::TEXT OR jurisdiction IS NULL)
-    ORDER BY priority ASC
-    LIMIT 1
-) m ON true
-WHERE (t.gl_account IS NULL OR t.gl_account = '')
+WHERE t.gl_posted = false
   AND t.status NOT IN ('posted', 'completed', 'settled')
   AND t.created_at >= NOW() - INTERVAL '180 days'
-  AND m.gl_account IS NOT NULL
 ORDER BY t.created_at DESC
 LIMIT 100;
 
 BEGIN;
 
-WITH mapping_cte AS (
-    SELECT DISTINCT ON (t.id)
-        t.id,
-        m.gl_account,
-        m.priority
-    FROM settlement_transactions t
-    LEFT JOIN "Vaults" v ON v."Id" = t.vault_id
-    LEFT JOIN default_gl_map m ON (
-        (m.vault_type = v."VaultType" OR m.vault_type IS NULL)
-        AND (m.currency = t.currency OR m.currency IS NULL)
-        AND (m.jurisdiction = v."Jurisdiction"::TEXT OR m.jurisdiction IS NULL)
-    )
-    WHERE (t.gl_account IS NULL OR t.gl_account = '')
-      AND t.status NOT IN ('posted', 'completed', 'settled')
-      AND t.created_at >= NOW() - INTERVAL '180 days'
-      AND m.gl_account IS NOT NULL
-    ORDER BY t.id, m.priority ASC
-)
 UPDATE settlement_transactions t
 SET 
-    gl_account = m.gl_account,
-    last_error = NULL,
-    retry_count = CASE WHEN last_error IS NOT NULL THEN retry_count + 1 ELSE retry_count END
-FROM mapping_cte m
-WHERE t.id = m.id;
+    gl_posted = true,
+    error_message = NULL,
+    retry_count = CASE WHEN error_message IS NOT NULL THEN retry_count + 1 ELSE retry_count END,
+    posted_at = NOW()
+WHERE t.gl_posted = false
+  AND t.status NOT IN ('posted', 'completed', 'settled')
+  AND t.created_at >= NOW() - INTERVAL '180 days';
 
 SELECT 
-    'Mappings Applied' AS operation,
+    'GL Posting Applied' AS operation,
     COUNT(*) AS records_updated
 FROM settlement_transactions
-WHERE gl_account IS NOT NULL 
-  AND gl_account != ''
-  AND status NOT IN ('posted', 'completed', 'settled')
+WHERE gl_posted = true
+  AND posted_at >= NOW() - INTERVAL '1 hour'
   AND created_at >= NOW() - INTERVAL '180 days';
 
 COMMIT;
 
 SELECT 
-    gl_account,
+    gl_posted,
     COUNT(*) AS txn_count,
     SUM(amount) AS total_amount,
     currency
 FROM settlement_transactions
 WHERE status NOT IN ('posted', 'completed', 'settled')
   AND created_at >= NOW() - INTERVAL '180 days'
-  AND gl_account IS NOT NULL
-GROUP BY gl_account, currency
+GROUP BY gl_posted, currency
 ORDER BY txn_count DESC;
