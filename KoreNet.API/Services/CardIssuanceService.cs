@@ -48,18 +48,11 @@ namespace KoreNet.API.Services
                 {
                     try
                     {
-                        var registerRequest = new RegisterPANWithIssuerRequest
-                        {
-                            CardNumber = cardNumber,
-                            CardNetwork = request.CardNetwork ?? "Visa",
-                            CardholderName = request.CardholderName,
-                            ExpiryMonth = DateTime.UtcNow.AddYears(3).Month,
-                            ExpiryYear = DateTime.UtcNow.AddYears(3).Year,
-                            Issuer = "Investec Bank Limited",
-                            CardType = request.CardType,
-                            DeliveryAddress = $"{request.DeliveryAddress.Street}, {request.DeliveryAddress.City}, {request.DeliveryAddress.PostalCode}, {request.DeliveryAddress.Country}",
-                            IdempotencyKey = Guid.NewGuid().ToString()
-                        };
+                        var registerRequest = new RegisterPANWithIssuerRequest();
+                        registerRequest.CardNumber = cardNumber;
+                        registerRequest.CardNetwork = request.CardNetwork ?? "Visa";
+                        registerRequest.Issuer = "Investec Bank Limited";
+                        registerRequest.IdempotencyKey = Guid.NewGuid().ToString();
 
                         var response = await _cardOperationsClient.RegisterPANWithIssuerAsync(registerRequest);
                         
