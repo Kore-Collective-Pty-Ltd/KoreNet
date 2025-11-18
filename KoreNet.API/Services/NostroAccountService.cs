@@ -340,6 +340,8 @@ namespace KoreNet.API.Services
                     ComprehensivePdfPath = grpcResponse.ComprehensivePdfPath,
                     ExecutedAt = DateTime.Parse(grpcResponse.ExecutedAt),
                     SettlementDate = DateTime.Parse(grpcResponse.SettlementDate),
+                    BeneficiaryAccountName = grpcResponse.BeneficiaryAccountName,
+                    BeneficiaryAccountNumber = grpcResponse.BeneficiaryAccountNumber,
                     Message = grpcResponse.Message
                 };
 
