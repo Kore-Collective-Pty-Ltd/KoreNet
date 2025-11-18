@@ -30,6 +30,13 @@ service FabricData {
   rpc GenerateCallableInsuranceBond(GenerateCallableInsuranceBondRequest) returns (GenerateCallableInsuranceBondResponse);
   rpc GetAllVaultsByType(GetAllVaultsByTypeRequest) returns (GetAllVaultsByTypeResponse);
   rpc GetVaultAuditTrail(GetVaultAuditTrailRequest) returns (GetVaultAuditTrailResponse);
+  
+  // Nostro Account Management
+  rpc ValidateNostroAccount(ValidateNostroAccountRequest) returns (ValidateNostroAccountResponse);
+  rpc AssignNostroAccount(AssignNostroAccountRequest) returns (AssignNostroAccountResponse);
+  rpc GetNostroAccountStatus(GetNostroAccountStatusRequest) returns (GetNostroAccountStatusResponse);
+  rpc ExecuteNostroFundingDeposit(ExecuteNostroFundingDepositRequest) returns (ExecuteNostroFundingDepositResponse);
+  rpc ActivatePaymentAuthorization(ActivatePaymentAuthorizationRequest) returns (ActivatePaymentAuthorizationResponse);
 }
 
 message GetVaultRequest {
@@ -380,4 +387,152 @@ message GetAggregatedVaultBalanceResponse {
   string error = 9;
   int64 last_update_timestamp = 10;
   string balance_hash = 11;
+}
+
+message ValidateNostroAccountRequest {
+  string vault_id = 1;
+  string bank_name = 2;
+  string swift_code = 3;
+  string account_number = 4;
+  string currency = 5;
+  string jurisdiction = 6;
+  double minimum_balance = 7;
+  double maximum_balance = 8;
+}
+
+message ValidateNostroAccountResponse {
+  bool is_valid = 1;
+  bool is_compliant = 2;
+  repeated string validation_issues = 3;
+  repeated string compliance_issues = 4;
+  string nostro_account_id = 5;
+  string message = 6;
+  string error = 7;
+}
+
+message AssignNostroAccountRequest {
+  string vault_id = 1;
+  string bank_name = 2;
+  string swift_code = 3;
+  string account_number = 4;
+  string currency = 5;
+  string jurisdiction = 6;
+  double initial_balance = 7;
+  double minimum_balance = 8;
+  double maximum_balance = 9;
+  repeated string authorized_signers = 10;
+  string intermediary_bank = 11;
+  string intermediary_swift = 12;
+  bool enable_auto_reconciliation = 13;
+  bool enable_real_time_settlement = 14;
+}
+
+message AssignNostroAccountResponse {
+  bool success = 1;
+  string nostro_account_id = 2;
+  string vault_id = 3;
+  string bank_name = 4;
+  string swift_code = 5;
+  string account_number = 6;
+  string currency = 7;
+  double initial_balance = 8;
+  string status = 9;
+  string message = 10;
+  string assigned_at = 11;
+  string error = 12;
+}
+
+message GetNostroAccountStatusRequest {
+  string vault_id = 1;
+  string nostro_account_id = 2;
+}
+
+message GetNostroAccountStatusResponse {
+  bool success = 1;
+  string nostro_account_id = 2;
+  string vault_id = 3;
+  string bank_name = 4;
+  string swift_code = 5;
+  string account_number = 6;
+  string currency = 7;
+  double current_balance = 8;
+  double minimum_balance = 9;
+  double maximum_balance = 10;
+  string status = 11;
+  bool is_active = 12;
+  bool is_reconciled = 13;
+  string last_reconciliation_date = 14;
+  string last_transaction_date = 15;
+  int32 pending_transactions = 16;
+  double pending_amount = 17;
+  repeated string authorized_signers = 18;
+  string message = 19;
+  string error = 20;
+}
+
+message ExecuteNostroFundingDepositRequest {
+  string source_vault_id = 1;
+  string target_nostro_account_id = 2;
+  double amount = 3;
+  string currency = 4;
+  string payment_reference = 5;
+  string payment_purpose = 6;
+  bool generate_swift_mt103 = 7;
+  bool generate_pacs008 = 8;
+  bool enable_t0_settlement = 9;
+  repeated string signers = 10;
+}
+
+message ExecuteNostroFundingDepositResponse {
+  bool success = 1;
+  string transaction_id = 2;
+  string payment_id = 3;
+  string uetr = 4;
+  string source_vault_id = 5;
+  string target_nostro_account_id = 6;
+  double amount = 7;
+  string currency = 8;
+  string status = 9;
+  string swift_mt103 = 10;
+  string pacs008_message = 11;
+  string comprehensive_pdf_path = 12;
+  string executed_at = 13;
+  string settlement_date = 14;
+  string message = 15;
+  string error = 16;
+  string beneficiary_account_name = 17;
+  string beneficiary_account_number = 18;
+}
+
+message ActivatePaymentAuthorizationRequest {
+  string vault_id = 1;
+  string nostro_account_id = 2;
+  string payment_type = 3;
+  double daily_limit = 4;
+  double transaction_limit = 5;
+  repeated string allowed_currencies = 6;
+  repeated string allowed_rails = 7;
+  bool require_multi_signature = 8;
+  int32 multi_signature_threshold = 9;
+  repeated string authorized_signers = 10;
+  bool enable_auto_approval = 11;
+  bool enable_compliance_checks = 12;
+}
+
+message ActivatePaymentAuthorizationResponse {
+  bool success = 1;
+  string authorization_id = 2;
+  string vault_id = 3;
+  string nostro_account_id = 4;
+  string payment_type = 5;
+  double daily_limit = 6;
+  double transaction_limit = 7;
+  repeated string allowed_currencies = 8;
+  repeated string allowed_rails = 9;
+  string status = 10;
+  bool is_active = 11;
+  string activated_at = 12;
+  string expires_at = 13;
+  string message = 14;
+  string error = 15;
 }

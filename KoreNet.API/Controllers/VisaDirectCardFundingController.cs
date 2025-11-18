@@ -675,6 +675,7 @@ namespace KoreNet.API.Controllers
 
     public class ULLBroadcastRequest
     {
+        public string EntityId { get; set; } = string.Empty;
         public string TransactionId { get; set; } = string.Empty;
         public string? KoreId { get; set; }
         public string? Uetr { get; set; }
@@ -687,6 +688,7 @@ namespace KoreNet.API.Controllers
         public string Status { get; set; } = "COMPLETED";
         public Dictionary<string, object>? ComplianceData { get; set; }
         public string[]? BroadcastTargets { get; set; }
+        public List<string> Recipients { get; set; } = new();
     }
 
     public class BALKCLedgerSyncRequest

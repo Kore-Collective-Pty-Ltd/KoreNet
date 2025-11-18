@@ -312,7 +312,7 @@ spec:
           name: korepulse-config
       - name: tls-certs
         secret:
-          secretName: wildcardcloudcert
+          secretName: korenetcloud
       - name: cache
         emptyDir:
           sizeLimit: 5Gi
@@ -366,7 +366,7 @@ spec:
   tls:
   - hosts:
     - pulse.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: korenetcloud
   rules:
   - host: pulse.korenet.cloud
     http:
