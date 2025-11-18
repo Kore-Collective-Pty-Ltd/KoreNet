@@ -12,7 +12,7 @@ RUN dotnet build "CardManagementPortal.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
 WORKDIR /src
-RUN dotnet publish "CardManagementPortal.Module.csproj" -c Release -o /app/publish/p:UseAppHost=false
+RUN dotnet publish "CardManagementPortal.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
