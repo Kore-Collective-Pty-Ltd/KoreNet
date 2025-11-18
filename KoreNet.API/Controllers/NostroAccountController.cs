@@ -23,7 +23,6 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/nostro/validate")]
-        [AllowAnonymous]
         public async Task<IActionResult> ValidateNostroAccount(string vaultId, [FromBody] NostroValidateRequest request)
         {
             try
@@ -59,7 +58,6 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/nostro/assign")]
-        [AllowAnonymous]
         public async Task<IActionResult> AssignNostroAccount(string vaultId, [FromBody] NostroAssignRequest request)
         {
             try
@@ -100,7 +98,6 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("{vaultId}/nostro/status")]
-        [AllowAnonymous]
         public async Task<IActionResult> GetNostroAccountStatus(string vaultId, [FromQuery] string nostroAccountId)
         {
             try
@@ -159,7 +156,6 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("funding/deposits")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteNostroFundingDeposit([FromBody] NostroFundingDepositsRequest request)
         {
             try
@@ -191,6 +187,8 @@ namespace KoreNet.API.Controllers
                     comprehensivePdfPath = response.ComprehensivePdfPath,
                     executedAt = response.ExecutedAt,
                     settlementDate = response.SettlementDate,
+                    beneficiaryAccountName = response.BeneficiaryAccountName,
+                    beneficiaryAccountNumber = response.BeneficiaryAccountNumber,
                     message = response.Message
                 });
             }
@@ -217,7 +215,6 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/authorizations/payment/activate")]
-        [AllowAnonymous]
         public async Task<IActionResult> ActivatePaymentAuthorization(string vaultId, [FromBody] PaymentActivateRequest request)
         {
             try
