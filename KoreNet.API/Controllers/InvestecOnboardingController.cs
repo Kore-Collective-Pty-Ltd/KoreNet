@@ -72,7 +72,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(typeof(ULLBroadcastResponse), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
-        public async Task<IActionResult> BroadcastKYC([FromBody] ULLBroadcastRequest request)
+        public async Task<IActionResult> BroadcastKYC([FromBody] Models.ULLBroadcastRequest request)
         {
             try
             {
