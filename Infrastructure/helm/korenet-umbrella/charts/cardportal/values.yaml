@@ -1,7 +1,7 @@
 replicaCount: 3
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/cardportal
+  repository: korenetsacr.azurecr.io/cardportal
   pullPolicy: Always
   tag: "7.7.7"
 
