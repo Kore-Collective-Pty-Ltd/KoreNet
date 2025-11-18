@@ -447,6 +447,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IBitcoinTransferReleaseService, 
 builder.Services.AddHttpClient<KoreNet.API.Services.BitcoinTransferReleaseService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet.API.Services.VaultWithdrawalService>();
 builder.Services.AddScoped<KoreNet.API.Services.IInfinityAccountDrawdownService, KoreNet.API.Services.InfinityAccountDrawdownService>();
+builder.Services.AddScoped<KoreNet.API.Services.INostroAccountService, KoreNet.API.Services.NostroAccountService>();
+builder.Services.AddScoped<KoreNet.API.Services.IPdfGenerationService, KoreNet.API.Services.PdfGenerationService>();
 
 // Orchestration and Integration Services
 builder.Services.AddScoped<KoreNet.API.Orchestration.Interfaces.IOrchestrationEngine, KoreNet.API.Orchestration.Services.OrchestrationEngine>();
@@ -537,6 +539,14 @@ builder.Services.AddScoped<KoreNet.API.Services.ValidationMonitoringService>();
 builder.Services.AddScoped<KoreNet.API.Services.ExpertFeaturesService>();
 builder.Services.AddScoped<KoreNet.API.Services.EnhancementsService>();
 builder.Services.AddSingleton<KoreNet.API.Services.WorldExpertService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.IInvestecOnboardingService, KoreNet.API.Services.InvestecOnboardingService>();
+builder.Services.AddScoped<KoreNet.API.Services.IULLBroadcastService, KoreNet.API.Services.ULLBroadcastService>();
+builder.Services.AddScoped<KoreNet.API.Services.ILimitProfileService, KoreNet.API.Services.LimitProfileService>();
+builder.Services.AddScoped<KoreNet.API.Services.ICardIssuanceService, KoreNet.API.Services.CardIssuanceService>();
+builder.Services.AddScoped<KoreNet.API.Services.IWelcomePackGenerator, KoreNet.API.Services.WelcomePackGenerator>();
+builder.Services.AddHttpClient<KoreNet.API.Services.ULLBroadcastService>();
+
 builder.Services.AddScoped<Common.Fabric.Services.IVaultBroadcastService, Common.Fabric.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Interfaces.IVaultBroadcastService, KoreNet.API.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultSetupIntegrationService, KoreNet.API.Services.VaultSetupIntegrationService>();
