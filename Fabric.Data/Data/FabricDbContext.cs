@@ -61,36 +61,15 @@ namespace Fabric.Data.Data
 
             model.Entity<VaultRecord>()
                 .Property(e => e.AuthorizedSigners)
-                .HasColumnType("text")
-                .HasConversion(
-                    v => string.Join(',', v),
-                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries))
-                .Metadata.SetValueComparer(new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<string[]>(
-                    (c1, c2) => c1.SequenceEqual(c2),
-                    c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
-                    c => c.ToArray()));
+                .HasColumnType("text[]");
 
             model.Entity<VaultRecord>()
                 .Property(e => e.PairedWallets)
-                .HasColumnType("text")
-                .HasConversion(
-                    v => string.Join(',', v),
-                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries))
-                .Metadata.SetValueComparer(new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<string[]>(
-                    (c1, c2) => c1.SequenceEqual(c2),
-                    c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
-                    c => c.ToArray()));
+                .HasColumnType("text[]");
 
             model.Entity<VaultRecord>()
                 .Property(e => e.IssuedCards)
-                .HasColumnType("text")
-                .HasConversion(
-                    v => string.Join(',', v),
-                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries))
-                .Metadata.SetValueComparer(new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<string[]>(
-                    (c1, c2) => c1.SequenceEqual(c2),
-                    c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
-                    c => c.ToArray()));
+                .HasColumnType("text[]");
 
             model.Entity<VaultRecord>()
                 .Property(e => e.Jurisdiction)
