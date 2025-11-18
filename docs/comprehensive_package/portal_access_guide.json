@@ -1,0 +1,159 @@
+{
+  "package_type": "Card Management Portal - Access Guide",
+  "generated_at": "2025-11-18T05:06:23.030341+00:00",
+  "portal_url": "https://cards.korenet.cloud",
+  "credentials": [
+    {
+      "cardholder": "Craig Ard",
+      "email": "craig.ard@korenet.cloud",
+      "username": "craig.ard@korenet.cloud",
+      "initial_password": "KoreOne2024!",
+      "password_change_required": true,
+      "portal_url": "https://cards.korenet.cloud/login"
+    },
+    {
+      "cardholder": "Robert Terhune",
+      "email": "robert.terhune@korenet.cloud",
+      "username": "robert.terhune@korenet.cloud",
+      "initial_password": "KoreOne2024!",
+      "password_change_required": true,
+      "portal_url": "https://cards.korenet.cloud/login"
+    },
+    {
+      "cardholder": "Guy Vandal",
+      "email": "guy.vandal@korenet.cloud",
+      "username": "guy.vandal@korenet.cloud",
+      "initial_password": "KoreOne2024!",
+      "password_change_required": true,
+      "portal_url": "https://cards.korenet.cloud/login"
+    },
+    {
+      "cardholder": "David A Ford",
+      "email": "david.ford@korenet.cloud",
+      "username": "david.ford@korenet.cloud",
+      "initial_password": "KoreOne2024!",
+      "password_change_required": true,
+      "portal_url": "https://cards.korenet.cloud/login"
+    },
+    {
+      "cardholder": "Zaheer Sheikh",
+      "email": "zaheer.sheikh@korenet.cloud",
+      "username": "zaheer.sheikh@korenet.cloud",
+      "initial_password": "KoreOne2024!",
+      "password_change_required": true,
+      "portal_url": "https://cards.korenet.cloud/login"
+    },
+    {
+      "cardholder": "Brett A Riley",
+      "email": "brett.riley@korenet.cloud",
+      "username": "brett.riley@korenet.cloud",
+      "initial_password": "KoreOne2024!",
+      "password_change_required": true,
+      "portal_url": "https://cards.korenet.cloud/login"
+    },
+    {
+      "cardholder": "General Benjii Nakamoto",
+      "email": "benjii.nakamoto@korenet.cloud",
+      "username": "benjii.nakamoto@korenet.cloud",
+      "initial_password": "KoreOne2024!",
+      "password_change_required": true,
+      "portal_url": "https://cards.korenet.cloud/login"
+    },
+    {
+      "cardholder": "Luke Lee",
+      "email": "luke.lee@korenet.cloud",
+      "username": "luke.lee@korenet.cloud",
+      "initial_password": "KoreOne2024!",
+      "password_change_required": true,
+      "portal_url": "https://cards.korenet.cloud/login"
+    },
+    {
+      "cardholder": "Lara Lavi",
+      "email": "lara.lavi@korenet.cloud",
+      "username": "lara.lavi@korenet.cloud",
+      "initial_password": "KoreOne2024!",
+      "password_change_required": true,
+      "portal_url": "https://cards.korenet.cloud/login"
+    },
+    {
+      "cardholder": "Erwin Mulder",
+      "email": "erwin.mulder@korenet.cloud",
+      "username": "erwin.mulder@korenet.cloud",
+      "initial_password": "KoreOne2024!",
+      "password_change_required": true,
+      "portal_url": "https://cards.korenet.cloud/login"
+    },
+    {
+      "cardholder": "Thabiso M Mokoena",
+      "email": "thabiso.mokoena@korenet.cloud",
+      "username": "thabiso.mokoena@korenet.cloud",
+      "initial_password": "KoreOne2024!",
+      "password_change_required": true,
+      "portal_url": "https://cards.korenet.cloud/login"
+    },
+    {
+      "cardholder": "Eugene Joubert",
+      "email": "eugene.joubert@korenet.cloud",
+      "username": "eugene.joubert@korenet.cloud",
+      "initial_password": "KoreOne2024!",
+      "password_change_required": true,
+      "portal_url": "https://cards.korenet.cloud/login"
+    },
+    {
+      "cardholder": "Promise Ncube",
+      "email": "promise.ncube@korenet.cloud",
+      "username": "promise.ncube@korenet.cloud",
+      "initial_password": "KoreOne2024!",
+      "password_change_required": true,
+      "portal_url": "https://cards.korenet.cloud/login"
+    },
+    {
+      "cardholder": "Lwandisa Princess Majali",
+      "email": "lwandisa.majali@korenet.cloud",
+      "username": "lwandisa.majali@korenet.cloud",
+      "initial_password": "KoreOne2024!",
+      "password_change_required": true,
+      "portal_url": "https://cards.korenet.cloud/login"
+    },
+    {
+      "cardholder": "Bryan W Maiden",
+      "email": "bryan@korenet.cloud",
+      "username": "bryan@korenet.cloud",
+      "initial_password": "KoreOne2024!",
+      "password_change_required": true,
+      "portal_url": "https://cards.korenet.cloud/login"
+    },
+    {
+      "cardholder": "Petrus Prinsloo",
+      "email": "petrus.prinsloo@korenet.cloud",
+      "username": "petrus.prinsloo@korenet.cloud",
+      "initial_password": "KoreOne2024!",
+      "password_change_required": true,
+      "portal_url": "https://cards.korenet.cloud/login"
+    },
+    {
+      "cardholder": "Manny Portes",
+      "email": "manny.portes@korenet.cloud",
+      "username": "manny.portes@korenet.cloud",
+      "initial_password": "KoreOne2024!",
+      "password_change_required": true,
+      "portal_url": "https://cards.korenet.cloud/login"
+    },
+    {
+      "cardholder": "Kore Collective Staff",
+      "email": "staff@korecollective.com",
+      "username": "staff@korecollective.com",
+      "initial_password": "KoreOne2024!",
+      "password_change_required": true,
+      "portal_url": "https://cards.korenet.cloud/login"
+    },
+    {
+      "cardholder": "Tshepho Johnny Madisa",
+      "email": "johnnytshepo8@gmail.com",
+      "username": "johnnytshepo8@gmail.com",
+      "initial_password": "KoreOne2024!",
+      "password_change_required": true,
+      "portal_url": "https://cards.korenet.cloud/login"
+    }
+  ]
+}
