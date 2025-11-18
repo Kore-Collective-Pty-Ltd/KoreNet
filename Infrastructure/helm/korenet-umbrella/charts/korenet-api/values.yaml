@@ -38,7 +38,13 @@ ingress:
     nginx.ingress.kubernetes.io/rate-limit: '1000'
     nginx.ingress.kubernetes.io/rate-limit-window: 1m
     nginx.ingress.kubernetes.io/enable-http2: 'true'
-    nginx.ingress.kubernetes.io/backend-protocol: GRPC
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+  clientAuth:
+    enabled: false
+    verifyClient: optional
+    secretName: korenet-client-mtls
+    verifyDepth: 1
+    passCertToUpstream: true
   hosts:
   - host: api.korenet.cloud
     paths:
@@ -242,7 +248,7 @@ networkPolicy:
           name: ingress-nginx
     ports:
     - protocol: TCP
-      port: 8081
+      port: 8080
   egress:
   - to:
     - namespaceSelector:
