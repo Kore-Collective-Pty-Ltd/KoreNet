@@ -43,7 +43,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: korenetcloud
     hosts:
     - stripe-injector.korenet.cloud
   backend:

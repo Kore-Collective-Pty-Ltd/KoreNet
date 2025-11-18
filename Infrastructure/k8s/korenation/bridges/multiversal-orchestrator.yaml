@@ -370,7 +370,7 @@ spec:
   tls:
   - hosts:
     - multiversal.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: korenetcloud
   rules:
   - host: multiversal.korenet.cloud
     http:
@@ -397,7 +397,7 @@ spec:
   tls:
   - hosts:
     - grpc-multiversal.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: korenetcloud
   rules:
   - host: grpc-multiversal.korenet.cloud
     http:
