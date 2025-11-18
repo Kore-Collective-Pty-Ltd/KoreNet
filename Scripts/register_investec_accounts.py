@@ -24,11 +24,16 @@ import os
 import sys
 import json
 import requests
+import hmac
+import hashlib
+import base64
 from datetime import datetime
 from typing import Dict, List, Any
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 INVESTEC_ONBOARDING_ENDPOINT = f"{KORENET_API_URL}/api/investec/InvestecOnboarding"
+JWT_BEARER = os.getenv("JWT_BEARER", "")
+LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
 
 CARD_DELIVERY_ADDRESS = {
     "street": "4 Benson Place",
@@ -56,17 +61,56 @@ DEFAULT_OFFICER = {
 }
 
 
+def generate_lick_signature(method: str, path: str, body: str, timestamp: str) -> str:
+    """Generate LICK HMAC-SHA256 signature"""
+    payload = f"{method}|{path}|{timestamp}|{body}"
+    
+    key_bytes = base64.b64decode(LICK_HMAC_KEY)
+    
+    signature = hmac.new(
+        key_bytes,
+        payload.encode('utf-8'),
+        hashlib.sha256
+    ).digest()
+    
+    return base64.b64encode(signature).decode('utf-8')
+
+
 def register_account(account_data: Dict[str, Any]) -> Dict[str, Any]:
-    """Register a single Investec account"""
+    """Register a single Investec account with LICK authentication"""
     print(f"\n{'='*80}")
     print(f"Registering account for: {account_data['entityName']}")
     print(f"{'='*80}")
     
+    if not JWT_BEARER:
+        print(f"✗ JWT_BEARER token not found in environment")
+        return {"success": False, "error": "JWT_BEARER token not configured"}
+    
     try:
+        url = f"{INVESTEC_ONBOARDING_ENDPOINT}/register"
+        body_json = json.dumps(account_data)
+        timestamp = datetime.utcnow().isoformat() + "Z"
+        
+        path = "/api/investec/InvestecOnboarding/register"
+        signature = generate_lick_signature("POST", path, body_json, timestamp)
+        
+        # Prepare headers with Bearer token and LICK authentication
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {JWT_BEARER}",
+            "X-LICK-Timestamp": timestamp,
+            "X-LICK-Signature": signature,
+            "X-LICK-Universal": "true",
+            "X-LICK-Sovereign": "true"
+        }
+        
+        print(f"  → Sending request to: {url}")
+        print(f"  → Using LICK Universal Sovereign authentication")
+        
         response = requests.post(
-            f"{INVESTEC_ONBOARDING_ENDPOINT}/register",
-            json=account_data,
-            headers={"Content-Type": "application/json"},
+            url,
+            data=body_json,
+            headers=headers,
             timeout=60
         )
         
@@ -81,7 +125,7 @@ def register_account(account_data: Dict[str, Any]) -> Dict[str, Any]:
         else:
             print(f"✗ Registration failed: {response.status_code}")
             print(f"  Error: {response.text}")
-            return {"success": False, "error": response.text}
+            return {"success": False, "error": response.text, "status_code": response.status_code}
     except Exception as e:
         print(f"✗ Exception during registration: {str(e)}")
         return {"success": False, "error": str(e)}
@@ -178,7 +222,7 @@ def main():
     nomfc_data = {
         "entityName": "The 4One7 Movement NPO",
         "tradingAs": "#NotOnMyF!@ckingContinent (NOMFC)",
-        "accountType": "Corporate",
+        "accountType": 0,  # Corporate = 0
         "email": "admin@4one7movement.org",
         "phoneNumber": "+27 11 123 4567",
         "address": {
@@ -206,7 +250,7 @@ def main():
             "sourceOfFunds": "Donations and grants",
             "businessPurpose": "Non-profit organization focused on social impact and community development"
         },
-        "limitLevel": "Level28",
+        "limitLevel": 28,
         "creditLineAmount": 1000000000,
         "creditLineCurrency": "ZAR",
         "authorizedSigners": ["Bryan Wayne Maiden", "General Benjii"],
@@ -224,7 +268,7 @@ def main():
     kore_collective_data = {
         "entityName": "Kore Collective Pty Ltd",
         "tradingAs": "",
-        "accountType": "Corporate",
+        "accountType": 0,  # Corporate = 0
         "email": "bryan@korechain.cloud",
         "phoneNumber": "+27 11 789 0123",
         "address": {
@@ -261,7 +305,7 @@ def main():
             "sourceOfFunds": "Technology services and financial operations",
             "businessPurpose": "Financial technology platform and payment processing services"
         },
-        "limitLevel": "Level28",
+        "limitLevel": 28,
         "creditLineAmount": 1000000000,
         "creditLineCurrency": "ZAR",
         "authorizedSigners": ["Bryan Wayne Maiden", "General Benjii", "Governor"],
@@ -279,7 +323,7 @@ def main():
     bryan_data = {
         "entityName": "Bryan Wayne Maiden",
         "tradingAs": "",
-        "accountType": "PrivateBanking",
+        "accountType": 2,  # PrivateBanking = 2
         "email": "bryan@korechain.cloud",
         "phoneNumber": "+27 82 123 4567",
         "address": CARD_DELIVERY_ADDRESS,
@@ -295,7 +339,7 @@ def main():
             "sourceOfFunds": "Business income and investments",
             "businessPurpose": "Personal banking and wealth management"
         },
-        "limitLevel": "Level28",
+        "limitLevel": 28,
         "creditLineAmount": 1000000000,
         "creditLineCurrency": "ZAR",
         "authorizedSigners": ["Bryan Wayne Maiden"],
@@ -316,7 +360,7 @@ def main():
     david_data = {
         "entityName": "David A Ford",
         "tradingAs": "",
-        "accountType": "PrivateBanking",
+        "accountType": 2,  # PrivateBanking = 2
         "email": "david.ford@korenet.cloud",
         "phoneNumber": "+27 82 234 5678",
         "address": {
@@ -338,7 +382,7 @@ def main():
             "sourceOfFunds": "Business income and investments",
             "businessPurpose": "Personal banking and wealth management"
         },
-        "limitLevel": "Level28",
+        "limitLevel": 28,
         "creditLineAmount": 1000000000,
         "creditLineCurrency": "ZAR",
         "authorizedSigners": ["David A Ford"],
@@ -356,7 +400,7 @@ def main():
     francis_data = {
         "entityName": "Francis Hendrika van Heerden",
         "tradingAs": "",
-        "accountType": "PrivateBanking",
+        "accountType": 2,  # PrivateBanking = 2
         "email": "francis.vanheerden@korenet.cloud",
         "phoneNumber": "+27 82 345 6789",
         "address": CARD_DELIVERY_ADDRESS,
@@ -372,7 +416,7 @@ def main():
             "sourceOfFunds": "Business income and investments",
             "businessPurpose": "Personal banking and wealth management"
         },
-        "limitLevel": "Level28",
+        "limitLevel": 28,
         "creditLineAmount": 1000000000,
         "creditLineCurrency": "ZAR",
         "authorizedSigners": ["Francis Hendrika van Heerden"],
@@ -393,7 +437,7 @@ def main():
     marjorie_data = {
         "entityName": "Marjorie Bingham",
         "tradingAs": "",
-        "accountType": "PrivateBanking",
+        "accountType": 2,  # PrivateBanking = 2
         "email": "marjorie.bingham@korenet.cloud",
         "phoneNumber": "+27 82 456 7890",
         "address": {
@@ -415,7 +459,7 @@ def main():
             "sourceOfFunds": "Business income and investments",
             "businessPurpose": "Personal banking and wealth management"
         },
-        "limitLevel": "Level28",
+        "limitLevel": 28,
         "creditLineAmount": 250000000,
         "creditLineCurrency": "ZAR",
         "authorizedSigners": ["Marjorie Bingham"],
@@ -433,7 +477,7 @@ def main():
     attorneys_trust_data = {
         "entityName": "Attorneys Trust Account",
         "tradingAs": "KoreNet Legal Trust",
-        "accountType": "Corporate",
+        "accountType": 0,
         "email": "legal.trust@korenet.cloud",
         "phoneNumber": "+27 11 789 0456",
         "address": {
@@ -470,7 +514,7 @@ def main():
             "sourceOfFunds": "Legal trust operations and client funds",
             "businessPurpose": "Attorneys trust account for legal services and client fund management"
         },
-        "limitLevel": "Level28",
+        "limitLevel": 28,
         "creditLineAmount": 250000000,
         "creditLineCurrency": "ZAR",
         "authorizedSigners": ["Bryan Wayne Maiden", "General Benjii"],
