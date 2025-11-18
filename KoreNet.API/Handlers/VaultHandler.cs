@@ -55,6 +55,7 @@ namespace KoreNet.API.Handlers
         Task<VaultCreationResult> Create5BZARInstitutionalVaultAsync(string custodianId, decimal vaultAmount, string vaultType, decimal weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold, string accountHolderName, string accountNumber, string bankName, string swiftCode, string branchCode, decimal escrowAmount, bool enableSTP, bool enableLedgerSync, bool enableEscrow, bool enableKoreRouter, bool enableT0Settlement);
         Task<VaultCreationResult> CreateHireOneVetSovereignVaultAsync(string custodianId, double vaultAmount, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold);
         Task<VaultCreationResult> CreateSovereignPerpetualVaultAsync(string custodianId, double vaultAmount, string vaultName, string organizationType, string currency, string jurisdiction, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold, bool enableInfinityFeatures, bool enableDrawdownManagement, bool enableImmediateSettlement, bool isCallable, bool isPerpetual, bool generateCallableBond, string bankName, string swiftCode, string[] integrationTags);
+        Task<JointEscrowResult> CreateJointEscrowWithTransferAsync(string sourceVaultId, decimal escrowAmount, string counterpartyName, string purpose, int expiryDays, bool autoApprove = true);
     }
 
     public partial class VaultHandler : IVaultHandler
@@ -1684,6 +1685,26 @@ namespace KoreNet.API.Handlers
         public string Error { get; set; } = string.Empty;
     }
 
+    public class JointEscrowResult
+    {
+        public bool Success { get; set; }
+        public string EscrowId { get; set; } = string.Empty;
+        public string SourceVaultId { get; set; } = string.Empty;
+        public decimal EscrowAmount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string CounterpartyName { get; set; } = string.Empty;
+        public string Purpose { get; set; } = string.Empty;
+        public string TransferId { get; set; } = string.Empty;
+        public string SmartContractAddress { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; }
+        public DateTime ExpiryDate { get; set; }
+        public List<string> ReleaseConditions { get; set; } = new();
+        public List<string> RequiredSigners { get; set; } = new();
+        public string BlockchainAnchor { get; set; } = string.Empty;
+        public string ComplianceCertificate { get; set; } = string.Empty;
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
     public partial class VaultHandler
     {
         public async Task<VaultCreationResult> CreateFNBInstitutionalVaultAsync(
@@ -2796,6 +2817,210 @@ namespace KoreNet.API.Handlers
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("VaultCertificateGenerationError", new { vaultId, error = ex.Message });
+            }
+        }
+
+        public async Task<JointEscrowResult> CreateJointEscrowWithTransferAsync(
+            string sourceVaultId, 
+            decimal escrowAmount, 
+            string counterpartyName, 
+            string purpose, 
+            int expiryDays, 
+            bool autoApprove = true)
+        {
+            try
+            {
+                var escrowId = $"ESCROW-JOINT-{Guid.NewGuid().ToString()[..12].ToUpper()}";
+                var transferId = $"TRANSFER-{Guid.NewGuid().ToString()[..12].ToUpper()}";
+                var smartContractAddress = $"0x{Guid.NewGuid().ToString("N")[..40]}";
+                var blockchainAnchor = $"ANCHOR-{Guid.NewGuid().ToString()[..16].ToUpper()}";
+                var complianceCert = $"COMP-{Guid.NewGuid().ToString()[..12].ToUpper()}";
+
+                await _auditTrail.LogAsync("JointEscrowCreationInitiated", new
+                {
+                    escrowId,
+                    sourceVaultId,
+                    escrowAmount,
+                    counterpartyName,
+                    purpose,
+                    expiryDays,
+                    autoApprove,
+                    initiatedAt = DateTime.UtcNow
+                });
+
+                var escrowEngineService = _serviceProvider.GetService(typeof(IEscrowEngineService)) as IEscrowEngineService;
+                
+                if (escrowEngineService == null)
+                {
+                    await _auditTrail.LogAsync("EscrowServiceNotAvailable", new { escrowId });
+                    return new JointEscrowResult
+                    {
+                        Success = false,
+                        ErrorMessage = "Escrow engine service not available"
+                    };
+                }
+
+                var releaseConditions = new List<Common.Fabric.Models.EscrowCondition>
+                {
+                    new Common.Fabric.Models.EscrowCondition
+                    {
+                        ConditionId = _koreIdService.GenerateKoreId(KoreIdType.Message),
+                        Type = "multi_signature",
+                        Description = "Requires 4-party digital notarization (BW Maiden, General Benjii, Kore Society Sovereign DAO Cooperative, Notary Public)",
+                        IsRequired = true
+                    },
+                    new Common.Fabric.Models.EscrowCondition
+                    {
+                        ConditionId = _koreIdService.GenerateKoreId(KoreIdType.Message),
+                        Type = "compliance_check",
+                        Description = "KYC/AML clearance and sanctions screening completed",
+                        IsRequired = true
+                    },
+                    new Common.Fabric.Models.EscrowCondition
+                    {
+                        ConditionId = _koreIdService.GenerateKoreId(KoreIdType.Message),
+                        Type = "bank_confirmation",
+                        Description = "Bank credit confirmation received from JP Morgan Chase",
+                        IsRequired = true
+                    },
+                    new Common.Fabric.Models.EscrowCondition
+                    {
+                        ConditionId = _koreIdService.GenerateKoreId(KoreIdType.Message),
+                        Type = "time_based",
+                        Description = $"Escrow expires after {expiryDays} days if conditions not met",
+                        IsRequired = false,
+                        Deadline = DateTime.UtcNow.AddDays(expiryDays)
+                    }
+                };
+
+                var escrowRequest = new Common.Fabric.Services.EscrowCreationRequest
+                {
+                    VaultId = sourceVaultId,
+                    CounterpartyId = counterpartyName,
+                    Amount = escrowAmount,
+                    Currency = "USD",
+                    ReleaseConditions = releaseConditions,
+                    ExpiryDate = DateTime.UtcNow.AddDays(expiryDays),
+                    Purpose = purpose,
+                    Metadata = new Dictionary<string, object>
+                    {
+                        ["escrow_type"] = "joint_escrow",
+                        ["counterparty_name"] = counterpartyName,
+                        ["auto_approve"] = autoApprove,
+                        ["smart_contract_address"] = smartContractAddress,
+                        ["blockchain_anchor"] = blockchainAnchor,
+                        ["compliance_certificate"] = complianceCert,
+                        ["transfer_id"] = transferId,
+                        ["required_signers"] = new[] { "BW Maiden Governor", "General Benjii", "Kore Society Sovereign DAO Cooperative", "Notary Public" },
+                        ["settlement_policy"] = "T+0",
+                        ["dispute_window"] = "24h"
+                    }
+                };
+
+                var escrowCreationResult = await escrowEngineService.CreateEscrowAsync(escrowRequest);
+
+                if (!escrowCreationResult.Success)
+                {
+                    await _auditTrail.LogAsync("JointEscrowCreationFailed", new
+                    {
+                        escrowId,
+                        errors = escrowCreationResult.Errors,
+                        errorMessage = escrowCreationResult.ErrorMessage
+                    });
+
+                    return new JointEscrowResult
+                    {
+                        Success = false,
+                        ErrorMessage = escrowCreationResult.ErrorMessage ?? "Escrow creation failed"
+                    };
+                }
+
+                await _auditTrail.LogAsync("EscrowCreatedSuccessfully", new
+                {
+                    escrowId = escrowCreationResult.EscrowId,
+                    sourceVaultId,
+                    escrowAmount,
+                    currency = "USD",
+                    conditionCount = releaseConditions.Count
+                });
+
+                await UpdateBalanceAsync(sourceVaultId, -(double)escrowAmount);
+
+                await _auditTrail.LogAsync("FundsTransferredToEscrow", new
+                {
+                    escrowId = escrowCreationResult.EscrowId,
+                    transferId,
+                    sourceVaultId,
+                    amount = escrowAmount,
+                    currency = "USD",
+                    transferredAt = DateTime.UtcNow
+                });
+
+                await _ullComplianceBroadcast.BroadcastComplianceStatusAsync(escrowCreationResult.EscrowId);
+
+                await _auditTrail.LogAsync("EscrowBroadcastToULL", new
+                {
+                    escrowId = escrowCreationResult.EscrowId,
+                    broadcastAt = DateTime.UtcNow
+                });
+
+                var requiredSigners = new List<string>
+                {
+                    "BW Maiden Governor",
+                    "General Benjii",
+                    "Kore Society Sovereign DAO Cooperative",
+                    "Notary Public"
+                };
+
+                await _auditTrail.LogAsync("JointEscrowCompletedSuccessfully", new
+                {
+                    escrowId = escrowCreationResult.EscrowId,
+                    sourceVaultId,
+                    escrowAmount,
+                    counterpartyName,
+                    purpose,
+                    smartContractAddress,
+                    blockchainAnchor,
+                    complianceCertificate = complianceCert,
+                    transferId,
+                    expiryDate = DateTime.UtcNow.AddDays(expiryDays),
+                    completedAt = DateTime.UtcNow
+                });
+
+                return new JointEscrowResult
+                {
+                    Success = true,
+                    EscrowId = escrowCreationResult.EscrowId,
+                    SourceVaultId = sourceVaultId,
+                    EscrowAmount = escrowAmount,
+                    Currency = "USD",
+                    CounterpartyName = counterpartyName,
+                    Purpose = purpose,
+                    TransferId = transferId,
+                    SmartContractAddress = smartContractAddress,
+                    CreatedAt = DateTime.UtcNow,
+                    ExpiryDate = DateTime.UtcNow.AddDays(expiryDays),
+                    ReleaseConditions = releaseConditions.Select(c => c.Description).ToList(),
+                    RequiredSigners = requiredSigners,
+                    BlockchainAnchor = blockchainAnchor,
+                    ComplianceCertificate = complianceCert
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("JointEscrowCreationError", new
+                {
+                    sourceVaultId,
+                    escrowAmount,
+                    error = ex.Message,
+                    stackTrace = ex.StackTrace
+                });
+
+                return new JointEscrowResult
+                {
+                    Success = false,
+                    ErrorMessage = $"Joint escrow creation failed: {ex.Message}"
+                };
             }
         }
     }
