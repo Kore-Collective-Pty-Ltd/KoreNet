@@ -16,7 +16,7 @@ from korenet_auth import KoreNetAuth
 
 PRODUCTION_MODE = os.getenv("PRODUCTION_MODE", "true").lower() == "true"
 ALLOW_MOCKS = os.getenv("ALLOW_MOCKS", "false").lower() == "true"
-OMEGA777_ENABLED = os.getenv("OMEGA777_ENABLED", "false").lower() == "true"
+OMEGA777_ENABLED = os.getenv("OMEGA777_ENABLED", "true").lower() == "true"  # GLOBALLY ACTIVATED
 
 if PRODUCTION_MODE and ALLOW_MOCKS:
     print("❌ FATAL: Cannot enable ALLOW_MOCKS in PRODUCTION_MODE")
