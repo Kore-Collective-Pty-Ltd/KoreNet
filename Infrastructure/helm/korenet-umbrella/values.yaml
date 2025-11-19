@@ -4,6 +4,13 @@ global:
   namespace: korenet
   tlsSecret: wildcardcloudcert
   tlsVipSecret: wildcardvipcert
+  omega777Enabled: true  # AlphaOmega (Omega777) v7.7.7 - GLOBALLY ACTIVATED
+  militarySovereignMode: true  # Military-grade sovereign capabilities
+  omniversalWorkloadExpert: true  # Omniversal workload orchestration
+  enhancedIntegration: true  # Enhanced cross-module integration
+  productionMode: true
+  allowMocks: false
+  strictProduction: true
   serviceNamespaces:
     fabricData: default
     korenetApi: default
