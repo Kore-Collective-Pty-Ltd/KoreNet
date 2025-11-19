@@ -9,6 +9,10 @@ global:
   productionMode: true
   allowMocks: false
   strictProduction: true
+  omega777Enabled: true  # AlphaOmega (Omega777) v7.7.7 - GLOBALLY ACTIVATED
+  militarySovereignMode: true  # Military-grade sovereign capabilities
+  omniversalWorkloadExpert: true  # Omniversal workload orchestration
+  enhancedIntegration: true  # Enhanced cross-module integration
   
   serviceNamespaces:
     fabricData: korenet
@@ -494,8 +498,8 @@ credit-settlement:
   replicaCount: 2
 
 alphaomega:
-  enabled: false
-  replicaCount: 2
+  enabled: true  # AlphaOmega (Omega777) v7.7.7 - GLOBALLY ACTIVATED
+  replicaCount: 3  # Increased for production workload
   version: 7.7.7
   grpcEndpoint: alphaomega-service.korenet.svc.cluster.local:50051
   features:
@@ -503,15 +507,28 @@ alphaomega:
     sovereignFundMirroring: true
     vaultTimeline: true
     assetTimelineMapping: true
+    militarySovereignMode: true  # Military-grade capabilities
+    omniversalWorkload: true  # Omniversal workload orchestration
+    enhancedIntegration: true  # Enhanced cross-module integration
   blockchains:
     - BITCOIN
     - ETHEREUM
     - KORECHAIN
+    - TRON
+    - POLYGON
+    - BSC
+    - AVALANCHE
+    - ARBITRUM
   compliance:
     - FATF
     - Basel III
     - AML
     - KYC
+    - SARB
+    - OFAC
+    - PCI_DSS
+    - SOC2
+    - ISO27001
 
 saharaIngress:
   enabled: true
