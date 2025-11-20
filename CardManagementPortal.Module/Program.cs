@@ -24,24 +24,48 @@ builder.Services.AddCors(options =>
     });
 });
 
-var jwtSecret = builder.Configuration["JWT_SECRET_KEY"] ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY");
-if (!string.IsNullOrEmpty(jwtSecret))
+var jwtSecret = builder.Configuration["JWT__SecretKey"] 
+    ?? builder.Configuration["JWT_SECRET"] 
+    ?? builder.Configuration["JWT_SECRET_KEY"] 
+    ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
+    ?? Environment.GetEnvironmentVariable("JWT_SECRET")
+    ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY");
+
+if (string.IsNullOrEmpty(jwtSecret))
 {
-    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-        .AddJwtBearer(options =>
-        {
-            options.TokenValidationParameters = new TokenValidationParameters
-            {
-                ValidateIssuer = true,
-                ValidateAudience = true,
-                ValidateLifetime = true,
-                ValidateIssuerSigningKey = true,
-                ValidIssuer = "korenet.cloud",
-                ValidAudience = "cards.korenet.cloud",
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
-            };
-        });
+    throw new InvalidOperationException("JWT secret key is required but not configured. Please set JWT__SecretKey, JWT_SECRET, or JWT_SECRET_KEY environment variable.");
 }
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = "korenet.cloud",
+        ValidAudiences = new[] { "api.korenet.cloud", "cards.korenet.cloud" },
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
+    };
+    
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            if (string.IsNullOrEmpty(context.Token))
+            {
+                context.Token = context.Request.Cookies["korenet_auth"];
+            }
+            return Task.CompletedTask;
+        }
+    };
+});
 
 builder.Services.AddHttpClient("KoreCardAPI", client =>
 {
