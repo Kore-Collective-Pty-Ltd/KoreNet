@@ -2,11 +2,13 @@
 """
 Generate Account Confirmation Letters for Kore Collective Pty Ltd
 Creates professional PDF confirmation letters for all 5 banking relationships
+Reads bank data from KYC JSON for synchronization
 """
 
 import os
 import sys
 import json
+import argparse
 from datetime import datetime
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import inch, mm
@@ -19,6 +21,7 @@ from reportlab.platypus import (
     Spacer,
     PageBreak,
     Image as RLImage,
+    KeepTogether,
 )
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
@@ -34,7 +37,74 @@ CEO_NAME = "Bryan Wayne Maiden"
 CEO_TITLE = "Chief Executive Officer"
 
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "docs", "kyc", "KoreCollective", "confirmation_letters")
+KYC_FILE = os.path.join(os.path.dirname(__file__), "docs", "kyc", "KoreCollective", "kore_collective_kyc_comprehensive.json")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+
+def load_kyc_data():
+    """Load KYC data from JSON file"""
+    with open(KYC_FILE, 'r') as f:
+        return json.load(f)
+
+
+def get_bank_color(bank_name):
+    """Get bank brand color"""
+    colors_map = {
+        "Barclays": "#00AEEF",
+        "Bank of America": "#E31837",
+        "JP Morgan": "#0070BA",
+        "Investec": "#C8102E",
+        "HSBC": "#DB0011",
+    }
+    for key, color in colors_map.items():
+        if key in bank_name:
+            return color
+    return "#003366"
+
+
+def normalize_bank_data(bank_account):
+    """Normalize bank account data from KYC JSON to generator format"""
+    bank_data = {
+        "bank_name": bank_account.get("bank", ""),
+        "account_number": bank_account.get("account_number", ""),
+        "swift_code": bank_account.get("swift_code", ""),
+        "branch": bank_account.get("branch", ""),
+        "account_type": bank_account.get("account_type", ""),
+        "currency": bank_account.get("currency", ""),
+        "limit": bank_account.get("limit", 0),
+        "credit_line": bank_account.get("credit_line", 0),
+        "bank_color": get_bank_color(bank_account.get("bank", "")),
+    }
+    
+    if "iban" in bank_account:
+        bank_data["iban"] = bank_account["iban"]
+    if "sort_code" in bank_account:
+        bank_data["sort_code"] = bank_account["sort_code"]
+    if "routing_number" in bank_account:
+        bank_data["routing_number"] = bank_account["routing_number"]
+    if "ach_routing" in bank_account:
+        bank_data["ach_routing"] = bank_account["ach_routing"]
+    
+    rm = bank_account.get("relationship_manager", {})
+    if isinstance(rm, dict):
+        bank_data["rm_name"] = rm.get("name", "")
+        bank_data["rm_title"] = rm.get("title", "")
+        bank_data["rm_email"] = rm.get("email", "")
+        bank_data["rm_phone"] = rm.get("phone", "")
+        bank_data["rm_mobile"] = rm.get("mobile", "")
+    
+    officer = bank_account.get("bank_officer", {})
+    if isinstance(officer, dict):
+        bank_data["officer_name"] = officer.get("name", "")
+        bank_data["officer_title"] = officer.get("title", "")
+        bank_data["officer_email"] = officer.get("email", "")
+        bank_data["officer_phone"] = officer.get("phone", "")
+        bank_data["officer_auth_level"] = officer.get("authorization_level", "")
+    
+    bank_data["services"] = bank_account.get("services", [])
+    bank_data["opening_date"] = bank_account.get("opening_date", datetime.now().strftime("%Y-%m-%d"))
+    
+    return bank_data
 
 BANK_ACCOUNTS = {
     "barclays": {
@@ -288,43 +358,57 @@ def generate_account_confirmation_letter(bank_key, bank_data):
     story.append(Spacer(1, 0.3 * inch))
     
     story.append(Paragraph("YOUR DEDICATED BANKING TEAM", heading_style))
+    story.append(Spacer(1, 0.1 * inch))
     
-    team_details = [
-        ["Role", "Name", "Contact"],
-        [
-            "Relationship Manager",
-            f"{bank_data['rm_name']}<br/>{bank_data['rm_title']}",
-            f"{bank_data['rm_email']}<br/>{bank_data['rm_phone']}"
-        ],
-        [
-            "Bank Officer",
-            f"{bank_data['officer_name']}<br/>{bank_data['officer_title']}",
-            f"{bank_data['officer_email']}<br/>{bank_data['officer_phone']}"
-        ],
-    ]
+    contact_style = ParagraphStyle(
+        "ContactStyle",
+        parent=styles["BodyText"],
+        fontSize=11,
+        leading=14,
+        spaceAfter=12,
+        splitLongWords=True,
+        wordWrap='LTR',
+    )
     
-    team_table = Table(team_details, colWidths=[40*mm, 65*mm, 65*mm])
-    team_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(bank_data["bank_color"])),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-    ]))
-    story.append(team_table)
+    rm_text = f"""<b>Relationship Manager:</b><br/>
+    <b>Name:</b> {bank_data.get('rm_name', 'N/A')}<br/>
+    <b>Title:</b> {bank_data.get('rm_title', 'N/A')}<br/>
+    <b>Email:</b> {bank_data.get('rm_email', 'N/A')}<br/>
+    <b>Phone:</b> {bank_data.get('rm_phone', 'N/A')}"""
+    
+    if bank_data.get('rm_mobile'):
+        rm_text += f"<br/><b>Mobile:</b> {bank_data.get('rm_mobile', 'N/A')}"
+    
+    rm_para = Paragraph(rm_text, contact_style)
+    story.append(KeepTogether([rm_para]))
+    story.append(Spacer(1, 0.2 * inch))
+    
+    officer_text = f"""<b>Bank Officer:</b><br/>
+    <b>Name:</b> {bank_data.get('officer_name', 'N/A')}<br/>
+    <b>Title:</b> {bank_data.get('officer_title', 'N/A')}<br/>
+    <b>Email:</b> {bank_data.get('officer_email', 'N/A')}<br/>
+    <b>Phone:</b> {bank_data.get('officer_phone', 'N/A')}"""
+    
+    if bank_data.get('officer_auth_level'):
+        officer_text += f"<br/><b>Authorization Level:</b> {bank_data.get('officer_auth_level', 'N/A')}"
+    
+    officer_para = Paragraph(officer_text, contact_style)
+    story.append(KeepTogether([officer_para]))
     story.append(Spacer(1, 0.3 * inch))
     
-    services_text = """<b>Available Services:</b><br/>
-    • International wire transfers and SWIFT payments<br/>
-    • Multi-currency operations and foreign exchange<br/>
-    • Trade finance and documentary credits<br/>
-    • Treasury services and cash management<br/>
-    • Corporate banking facilities<br/>
-    • Dedicated relationship management<br/>
-    • 24/7 online banking access<br/>
-    • Priority customer support"""
+    if bank_data.get('services'):
+        services_list = "<br/>".join([f"• {service}" for service in bank_data['services']])
+        services_text = f"<b>Available Services:</b><br/>{services_list}"
+    else:
+        services_text = """<b>Available Services:</b><br/>
+        • International wire transfers and SWIFT payments<br/>
+        • Multi-currency operations and foreign exchange<br/>
+        • Trade finance and documentary credits<br/>
+        • Treasury services and cash management<br/>
+        • Corporate banking facilities<br/>
+        • Dedicated relationship management<br/>
+        • 24/7 online banking access<br/>
+        • Priority customer support"""
     
     story.append(Paragraph(services_text, body_style))
     story.append(Spacer(1, 0.3 * inch))
@@ -363,126 +447,79 @@ def generate_account_confirmation_letter(bank_key, bank_data):
     return output_filename
 
 
-def update_kyc_file():
-    """Update Kore Collective KYC JSON with complete account details"""
-    print("\n📝 Updating Kore Collective KYC file...")
-    
-    kyc_file = os.path.join(os.path.dirname(__file__), "docs", "kyc", "KoreCollective", "kore_collective_kyc_comprehensive.json")
-    
-    with open(kyc_file, 'r') as f:
-        kyc_data = json.load(f)
-    
-    kyc_data["bank_accounts"] = [
-        {
-            "bank": BANK_ACCOUNTS["hsbc_uk"]["bank_name"],
-            "account_number": BANK_ACCOUNTS["hsbc_uk"]["account_number"],
-            "iban": BANK_ACCOUNTS["hsbc_uk"]["iban"],
-            "swift_code": BANK_ACCOUNTS["hsbc_uk"]["swift_code"],
-            "account_type": BANK_ACCOUNTS["hsbc_uk"]["account_type"],
-            "currency": BANK_ACCOUNTS["hsbc_uk"]["currency"],
-            "limit": BANK_ACCOUNTS["hsbc_uk"]["limit"],
-            "credit_line": BANK_ACCOUNTS["hsbc_uk"]["credit_line"],
-            "relationship_manager": BANK_ACCOUNTS["hsbc_uk"]["rm_name"],
-            "bank_officer": BANK_ACCOUNTS["hsbc_uk"]["officer_name"],
-            "branch": BANK_ACCOUNTS["hsbc_uk"]["branch"],
-            "status": "ACTIVE"
-        },
-        {
-            "bank": BANK_ACCOUNTS["barclays"]["bank_name"],
-            "account_number": BANK_ACCOUNTS["barclays"]["account_number"],
-            "iban": BANK_ACCOUNTS["barclays"]["iban"],
-            "swift_code": BANK_ACCOUNTS["barclays"]["swift_code"],
-            "sort_code": BANK_ACCOUNTS["barclays"]["sort_code"],
-            "account_type": BANK_ACCOUNTS["barclays"]["account_type"],
-            "currency": BANK_ACCOUNTS["barclays"]["currency"],
-            "limit": BANK_ACCOUNTS["barclays"]["limit"],
-            "credit_line": BANK_ACCOUNTS["barclays"]["credit_line"],
-            "relationship_manager": BANK_ACCOUNTS["barclays"]["rm_name"],
-            "bank_officer": BANK_ACCOUNTS["barclays"]["officer_name"],
-            "branch": BANK_ACCOUNTS["barclays"]["branch"],
-            "vault_id": "VAULT-BARCLAYS-5E9B82BA23C2",
-            "pairing_id": "PAIR-BARCLAYS-D69626B6CF99",
-            "status": "ACTIVE"
-        },
-        {
-            "bank": BANK_ACCOUNTS["jpmorgan"]["bank_name"],
-            "account_number": BANK_ACCOUNTS["jpmorgan"]["account_number"],
-            "swift_code": BANK_ACCOUNTS["jpmorgan"]["swift_code"],
-            "routing_number": BANK_ACCOUNTS["jpmorgan"]["routing_number"],
-            "account_type": BANK_ACCOUNTS["jpmorgan"]["account_type"],
-            "currency": BANK_ACCOUNTS["jpmorgan"]["currency"],
-            "limit": BANK_ACCOUNTS["jpmorgan"]["limit"],
-            "credit_line": BANK_ACCOUNTS["jpmorgan"]["credit_line"],
-            "relationship_manager": BANK_ACCOUNTS["jpmorgan"]["rm_name"],
-            "bank_officer": BANK_ACCOUNTS["jpmorgan"]["officer_name"],
-            "branch": BANK_ACCOUNTS["jpmorgan"]["branch"],
-            "vault_id": "VAULT-JPMORGAN-7C4852147B49",
-            "pairing_id": "PAIR-JPMORGAN-98063EAAE22A",
-            "status": "ACTIVE"
-        },
-        {
-            "bank": BANK_ACCOUNTS["bank_of_america"]["bank_name"],
-            "account_number": BANK_ACCOUNTS["bank_of_america"]["account_number"],
-            "swift_code": BANK_ACCOUNTS["bank_of_america"]["swift_code"],
-            "routing_number": BANK_ACCOUNTS["bank_of_america"]["routing_number"],
-            "ach_routing": BANK_ACCOUNTS["bank_of_america"]["ach_routing"],
-            "account_type": BANK_ACCOUNTS["bank_of_america"]["account_type"],
-            "currency": BANK_ACCOUNTS["bank_of_america"]["currency"],
-            "limit": BANK_ACCOUNTS["bank_of_america"]["limit"],
-            "credit_line": BANK_ACCOUNTS["bank_of_america"]["credit_line"],
-            "relationship_manager": BANK_ACCOUNTS["bank_of_america"]["rm_name"],
-            "bank_officer": BANK_ACCOUNTS["bank_of_america"]["officer_name"],
-            "branch": BANK_ACCOUNTS["bank_of_america"]["branch"],
-            "status": "ACTIVE"
-        },
-        {
-            "bank": BANK_ACCOUNTS["investec"]["bank_name"],
-            "account_number": BANK_ACCOUNTS["investec"]["account_number"],
-            "swift_code": BANK_ACCOUNTS["investec"]["swift_code"],
-            "account_type": BANK_ACCOUNTS["investec"]["account_type"],
-            "currency": BANK_ACCOUNTS["investec"]["currency"],
-            "limit": BANK_ACCOUNTS["investec"]["limit"],
-            "credit_line": BANK_ACCOUNTS["investec"]["credit_line"],
-            "relationship_manager": BANK_ACCOUNTS["investec"]["rm_name"],
-            "bank_officer": BANK_ACCOUNTS["investec"]["officer_name"],
-            "branch": BANK_ACCOUNTS["investec"]["branch"],
-            "status": "ACTIVE"
-        }
-    ]
-    
-    kyc_data["timestamp"] = datetime.now().isoformat()
-    kyc_data["last_updated"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")
-    
-    with open(kyc_file, 'w') as f:
-        json.dump(kyc_data, f, indent=2)
-    
-    print(f"✅ KYC file updated: {kyc_file}")
-    return kyc_file
+def find_bank_by_name(kyc_data, bank_name_fragment):
+    """Find bank account by name fragment (e.g., 'Barclays', 'HSBC', 'JP Morgan')"""
+    for account in kyc_data.get("bank_accounts", []):
+        if bank_name_fragment.lower() in account.get("bank", "").lower():
+            return account
+    return None
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Generate account confirmation letters for Kore Collective")
+    parser.add_argument("--bank", type=str, help="Generate confirmation for specific bank (e.g., 'barclays', 'hsbc', 'investec')")
+    args = parser.parse_args()
+    
     print("="*80)
     print("KORE COLLECTIVE PTY LTD - ACCOUNT CONFIRMATION LETTER GENERATION")
     print("="*80)
     print(f"Company: {COMPANY_NAME}")
     print(f"Registration: {COMPANY_REG_NO}")
     print(f"Output Directory: {OUTPUT_DIR}")
+    print(f"KYC Source: {KYC_FILE}")
     print("="*80)
+    
+    kyc_data = load_kyc_data()
+    print(f"\n📊 Loaded KYC data with {len(kyc_data.get('bank_accounts', []))} bank accounts")
     
     generated_files = []
     
-    for bank_key, bank_data in BANK_ACCOUNTS.items():
-        try:
-            pdf_file = generate_account_confirmation_letter(bank_key, bank_data)
-            generated_files.append(pdf_file)
-        except Exception as e:
-            print(f"❌ Error generating {bank_key} confirmation: {e}")
-    
-    try:
-        kyc_file = update_kyc_file()
-        generated_files.append(kyc_file)
-    except Exception as e:
-        print(f"❌ Error updating KYC file: {e}")
+    if args.bank:
+        print(f"\n🎯 Generating confirmation for: {args.bank}")
+        bank_account = find_bank_by_name(kyc_data, args.bank)
+        if bank_account:
+            bank_data = normalize_bank_data(bank_account)
+            bank_key = args.bank.lower().replace(" ", "_")
+            
+            print(f"\n📋 Bank Data Sync Verification:")
+            print(f"   Bank: {bank_data['bank_name']}")
+            print(f"   Account: {bank_data['account_number']}")
+            print(f"   SWIFT: {bank_data['swift_code']}")
+            print(f"   Limit: {bank_data['currency']} {bank_data['limit']:,.2f}")
+            print(f"   Credit Line: {bank_data['currency']} {bank_data['credit_line']:,.2f}")
+            print(f"   RM: {bank_data.get('rm_name', 'N/A')} ({bank_data.get('rm_email', 'N/A')})")
+            print(f"   Officer: {bank_data.get('officer_name', 'N/A')} ({bank_data.get('officer_email', 'N/A')})")
+            
+            try:
+                pdf_file = generate_account_confirmation_letter(bank_key, bank_data)
+                generated_files.append(pdf_file)
+            except Exception as e:
+                print(f"❌ Error generating {args.bank} confirmation: {e}")
+                import traceback
+                traceback.print_exc()
+        else:
+            print(f"❌ Bank '{args.bank}' not found in KYC data")
+    else:
+        print(f"\n🏦 Generating confirmations for all banks...")
+        for account in kyc_data.get("bank_accounts", []):
+            bank_name = account.get("bank", "Unknown")
+            bank_key = bank_name.lower().replace(" ", "_").replace(".", "").replace(",", "")
+            
+            print(f"\n📧 Processing: {bank_name}")
+            bank_data = normalize_bank_data(account)
+            
+            print(f"   Account: {bank_data['account_number']}")
+            print(f"   SWIFT: {bank_data['swift_code']}")
+            print(f"   RM: {bank_data.get('rm_name', 'N/A')}")
+            print(f"   Officer: {bank_data.get('officer_name', 'N/A')}")
+            
+            try:
+                pdf_file = generate_account_confirmation_letter(bank_key, bank_data)
+                generated_files.append(pdf_file)
+            except Exception as e:
+                print(f"❌ Error generating {bank_name} confirmation: {e}")
+                import traceback
+                traceback.print_exc()
     
     print("\n" + "="*80)
     print("GENERATION COMPLETE")
