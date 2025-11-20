@@ -47,9 +47,9 @@ namespace KoreNet.API.Controllers
                     ValidateIssuer = true,
                     ValidIssuer = _configuration["JWT:Issuer"] ?? "korenet.cloud",
                     ValidateAudience = true,
-                    ValidAudience = _configuration["JWT:Audience"] ?? "api.korenet.cloud",
+                    ValidAudiences = new[] { "api.korenet.cloud", "cards.korenet.cloud" },
                     ValidateLifetime = true,
-                    ClockSkew = TimeSpan.Zero
+                    ClockSkew = TimeSpan.FromMinutes(5)
                 };
 
                 var principal = tokenHandler.ValidateToken(request.Token, validationParameters, out var validatedToken);
@@ -61,7 +61,7 @@ namespace KoreNet.API.Controllers
                 }
 
                 var tokenId = principal.FindFirst("jti")?.Value;
-                if (_activationTokens.ContainsKey(tokenId) && _activationTokens[tokenId].IsUsed)
+                if (!string.IsNullOrEmpty(tokenId) && _activationTokens.TryGetValue(tokenId, out var existingToken) && existingToken.IsUsed)
                 {
                     return BadRequest(new { success = false, error = "Token has already been used" });
                 }
@@ -113,9 +113,9 @@ namespace KoreNet.API.Controllers
                     ValidateIssuer = true,
                     ValidIssuer = _configuration["JWT:Issuer"] ?? "korenet.cloud",
                     ValidateAudience = true,
-                    ValidAudience = _configuration["JWT:Audience"] ?? "api.korenet.cloud",
+                    ValidAudiences = new[] { "api.korenet.cloud", "cards.korenet.cloud" },
                     ValidateLifetime = true,
-                    ClockSkew = TimeSpan.Zero
+                    ClockSkew = TimeSpan.FromMinutes(5)
                 };
 
                 var principal = tokenHandler.ValidateToken(request.Token, validationParameters, out var validatedToken);
@@ -127,7 +127,7 @@ namespace KoreNet.API.Controllers
                 }
 
                 var tokenId = principal.FindFirst("jti")?.Value;
-                if (_activationTokens.ContainsKey(tokenId) && _activationTokens[tokenId].IsUsed)
+                if (!string.IsNullOrEmpty(tokenId) && _activationTokens.TryGetValue(tokenId, out var existingToken) && existingToken.IsUsed)
                 {
                     return BadRequest(new { success = false, error = "Token has already been used" });
                 }
@@ -135,7 +135,9 @@ namespace KoreNet.API.Controllers
                 var email = principal.FindFirst("email")?.Value;
                 var userId = principal.FindFirst("sub")?.Value;
 
-                _activationTokens[tokenId] = new ActivationTokenData
+                if (!string.IsNullOrEmpty(tokenId))
+                {
+                    _activationTokens[tokenId] = new ActivationTokenData
                 {
                     TokenId = tokenId,
                     UserId = userId,
@@ -146,7 +148,7 @@ namespace KoreNet.API.Controllers
                     IsUsed = true,
                     UsedAt = DateTime.UtcNow
                 };
-
+                }
 
                 await _auditTrail.LogAsync("ACTIVATION_COMPLETED", new
                 {
