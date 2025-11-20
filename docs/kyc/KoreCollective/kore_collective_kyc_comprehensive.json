@@ -32,8 +32,30 @@
       "currency": "Multi-Currency (GBP, USD, EUR)",
       "limit": 2000000000000.0,
       "credit_line": 1000000000.0,
-      "relationship_manager": "Victoria Ashford",
-      "bank_officer": "James Thornbury",
+      "branch": "8 Canada Square, London E14 5HQ, United Kingdom",
+      "relationship_manager": {
+        "name": "Victoria Ashford",
+        "title": "Senior Relationship Manager - Premiere Corporate Banking",
+        "email": "victoria.ashford@hsbc.com",
+        "phone": "+44 20 7991 8888"
+      },
+      "bank_officer": {
+        "name": "James Thornbury",
+        "title": "Executive Director - Corporate Banking",
+        "email": "james.thornbury@hsbc.com",
+        "phone": "+44 20 7991 8889"
+      },
+      "services": [
+        "International wire transfers and SWIFT payments",
+        "Multi-currency operations and foreign exchange",
+        "Trade finance and documentary credits",
+        "Treasury services and cash management",
+        "Corporate banking facilities",
+        "Dedicated relationship management",
+        "24/7 online banking access",
+        "Priority customer support"
+      ],
+      "opening_date": "2025-11-20",
       "status": "ACTIVE"
     },
     {
@@ -46,10 +68,34 @@
       "currency": "GBP",
       "limit": 2000000000000.0,
       "credit_line": 1000000000.0,
-      "relationship_manager": "Elizabeth Montgomery",
-      "bank_officer": "Sir Richard Pemberton",
+      "branch": "1 Churchill Place, London E14 5HP, United Kingdom",
+      "relationship_manager": {
+        "name": "Elizabeth Montgomery",
+        "title": "Senior Relationship Manager - Elite Corporate Banking",
+        "email": "elizabeth.montgomery@barclays.com",
+        "phone": "+44 20 7116 1000",
+        "mobile": "+44 7700 900123"
+      },
+      "bank_officer": {
+        "name": "Sir Richard Pemberton",
+        "title": "Executive Director - Level 27 Authorization",
+        "email": "richard.pemberton@barclays.com",
+        "phone": "+44 20 7116 1001",
+        "authorization_level": 27
+      },
+      "services": [
+        "International wire transfers and SWIFT payments",
+        "Multi-currency operations and foreign exchange",
+        "Trade finance and documentary credits",
+        "Treasury services and cash management",
+        "Corporate banking facilities",
+        "Dedicated relationship management",
+        "24/7 online banking access",
+        "Priority customer support"
+      ],
       "vault_id": "VAULT-BARCLAYS-5E9B82BA23C2",
       "pairing_id": "PAIR-BARCLAYS-D69626B6CF99",
+      "opening_date": "2025-11-20",
       "status": "ACTIVE"
     },
     {
@@ -61,10 +107,104 @@
       "currency": "USD",
       "limit": 2000000000000.0,
       "credit_line": 1000000000.0,
-      "relationship_manager": "Alexandra Sterling",
-      "bank_officer": "Michael Rothschild",
+      "branch": "383 Madison Avenue, New York, NY 10179, United States",
+      "relationship_manager": {
+        "name": "Alexandra Sterling",
+        "title": "Managing Director - Private Bank Corporate Services",
+        "email": "alexandra.sterling@jpmorgan.com",
+        "phone": "+1 212 270 6000",
+        "mobile": "+1 646 555 0123"
+      },
+      "bank_officer": {
+        "name": "Michael Rothschild",
+        "title": "Executive Vice President - Level 28 Authorization",
+        "email": "michael.rothschild@jpmorgan.com",
+        "phone": "+1 212 270 6001",
+        "authorization_level": 28
+      },
+      "services": [
+        "International wire transfers and SWIFT payments",
+        "Multi-currency operations and foreign exchange",
+        "Trade finance and documentary credits",
+        "Treasury services and cash management",
+        "Corporate banking facilities",
+        "Dedicated relationship management",
+        "24/7 online banking access",
+        "Priority customer support"
+      ],
       "vault_id": "VAULT-JPMORGAN-7C4852147B49",
       "pairing_id": "PAIR-JPMORGAN-98063EAAE22A",
+      "opening_date": "2025-11-20",
+      "status": "ACTIVE"
+    },
+    {
+      "bank": "Bank of America, N.A.",
+      "account_number": "325088621018",
+      "swift_code": "BOFAUS3N",
+      "routing_number": "026009593",
+      "ach_routing": "125000024",
+      "account_type": "Corporate Treasury Account",
+      "currency": "USD",
+      "limit": 2000000000000.0,
+      "credit_line": 1000000000.0,
+      "branch": "Bank of America Corporate Center, 100 North Tryon Street, Charlotte, NC 28255",
+      "relationship_manager": {
+        "name": "Jennifer Patterson",
+        "title": "Senior Vice President - Global Corporate Banking",
+        "email": "jennifer.patterson@bofa.com",
+        "phone": "+1 704 386 5000"
+      },
+      "bank_officer": {
+        "name": "Robert J. Mitchell",
+        "title": "Executive Vice President - Treasury Services",
+        "email": "robert.mitchell@bofa.com",
+        "phone": "+1 704 386 5001"
+      },
+      "services": [
+        "International wire transfers and SWIFT payments",
+        "Multi-currency operations and foreign exchange",
+        "Trade finance and documentary credits",
+        "Treasury services and cash management",
+        "Corporate banking facilities",
+        "Dedicated relationship management",
+        "24/7 online banking access",
+        "Priority customer support"
+      ],
+      "opening_date": "2025-11-20",
+      "status": "ACTIVE"
+    },
+    {
+      "bank": "Investec Bank Limited",
+      "account_number": "10074558963",
+      "swift_code": "IVESZAJJ",
+      "account_type": "Corporate Banking Account",
+      "currency": "Multi-Currency (ZAR, USD, EUR, GBP)",
+      "limit": 500000000000.0,
+      "credit_line": 250000000.0,
+      "branch": "100 Grayston Drive, Sandton, Johannesburg, 2196, South Africa",
+      "relationship_manager": {
+        "name": "Thabo Mthembu",
+        "title": "Senior Relationship Manager - Corporate Banking",
+        "email": "thabo.mthembu@investec.co.za",
+        "phone": "+27 11 286 7000"
+      },
+      "bank_officer": {
+        "name": "Nomvula Dlamini",
+        "title": "Executive Director - Corporate Banking Division",
+        "email": "nomvula.dlamini@investec.co.za",
+        "phone": "+27 11 286 7001"
+      },
+      "services": [
+        "International wire transfers and SWIFT payments",
+        "Multi-currency operations and foreign exchange",
+        "Trade finance and documentary credits",
+        "Treasury services and cash management",
+        "Corporate banking facilities",
+        "Dedicated relationship management",
+        "24/7 online banking access",
+        "Priority customer support"
+      ],
+      "opening_date": "2025-11-20",
       "status": "ACTIVE"
     }
   ],
@@ -116,6 +256,7 @@
     "General Benjii",
     "settlement.executor@korenet.vip"
   ],
-  "timestamp": "2025-11-15T01:54:06.336208",
-  "lick_authenticated": true
+  "timestamp": "2025-11-20T17:16:05.374662",
+  "lick_authenticated": true,
+  "last_updated": "2025-11-20 17:16:05 UTC"
 }
