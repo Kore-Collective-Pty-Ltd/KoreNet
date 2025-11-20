@@ -159,6 +159,16 @@ namespace KoreNet.API.Controllers
 
                 var sessionToken = GenerateSessionToken(userId, email);
 
+                Response.Cookies.Append("korenet_auth", sessionToken, new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = true,
+                    SameSite = SameSiteMode.None,
+                    Domain = ".korenet.cloud",
+                    Path = "/",
+                    Expires = DateTimeOffset.UtcNow.AddHours(24)
+                });
+
                 return Ok(new
                 {
                     success = true,
