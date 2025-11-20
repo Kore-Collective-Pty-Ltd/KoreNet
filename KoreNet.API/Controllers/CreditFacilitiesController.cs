@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
+using KoreNet.API.Handlers;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
 using Common.Fabric.Security;
