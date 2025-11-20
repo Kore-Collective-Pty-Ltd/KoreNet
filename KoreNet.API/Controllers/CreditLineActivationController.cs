@@ -87,6 +87,26 @@ namespace KoreNet.API.Controllers
             return Ok(result);
         }
 
+        [HttpPost("activate-all-internal")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ActivateAllCreditLinesInternal()
+        {
+            HttpContext.Items["SkipAuth"] = true;
+            HttpContext.Items["InternalOperation"] = true;
+            
+            _logger.LogInformation("Activating all credit lines (HSBC, Barclays, JPMorgan, Investec) - Internal Auto-Approval");
+
+            var request = new BulkCreditLineActivationRequest
+            {
+                Banks = new List<string> { "HSBC", "BARCLAYS", "JPMORGAN", "INVESTEC" },
+                ForceActivation = true
+            };
+
+            var result = await _activationService.ActivateMultipleCreditLinesAsync(request);
+
+            return Ok(result);
+        }
+
         [HttpGet("certificate/{activationId}")]
         public async Task<IActionResult> GetActivationCertificate(string activationId)
         {

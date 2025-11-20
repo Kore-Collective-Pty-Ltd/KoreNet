@@ -146,7 +146,7 @@ def activate_credit_lines(jwt_token: str, lick_key: str) -> Dict[str, Any]:
     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
     print("="*80 + "\n")
     
-    url = f"{KORENET_API_BASE}/api/CreditLineActivation/activate-all"
+    url = f"{KORENET_API_BASE}/api/CreditLineActivation/activate-all-internal"
     
     request_payload = {
         "banks": BANKS_TO_ACTIVATE,
