@@ -366,9 +366,9 @@ builder.Services.AddCertificateForwarding(options =>
 
 builder.Services.AddAuthorization(options =>
 {
-    options.AddPolicy("TransfersRead", p => p.RequireClaim("roles", "transfers.read"));
-    options.AddPolicy("TransfersWrite", p => p.RequireClaim("roles", "transfers.write"));
-    options.AddPolicy("PdfView", p => p.RequireClaim("roles", "pdf.view"));
+    options.AddPolicy("TransfersRead", p => p.RequireRole("transfers.read"));
+    options.AddPolicy("TransfersWrite", p => p.RequireRole("transfers.write"));
+    options.AddPolicy("PdfView", p => p.RequireRole("pdf.view"));
     options.AddPolicy("KoreVaultRead", p => p.RequireRole("korevault.read"));
     options.AddPolicy("KoreVaultWrite", p => p.RequireRole("korevault.write"));
     
