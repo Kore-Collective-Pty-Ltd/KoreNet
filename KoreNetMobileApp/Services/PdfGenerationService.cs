@@ -1,8 +1,8 @@
 using iText.Kernel.Pdf;
 using iText.Layout;
 using iText.Layout.Element;
-using iText.Layout.Properties;
 using KoreNetMobileApp.Models;
+using iTextTextAlignment = iText.Layout.Properties.TextAlignment;
 
 namespace KoreNetMobileApp.Services;
 
@@ -29,11 +29,11 @@ public class PdfGenerationService : IPdfGenerationService
                 document.Add(new Paragraph("KoreNet Payment Proof")
                     .SetFontSize(20)
                     .SetBold()
-                    .SetTextAlignment(TextAlignment.CENTER));
+                    .SetTextAlignment(iTextTextAlignment.CENTER));
 
                 document.Add(new Paragraph($"Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC")
                     .SetFontSize(10)
-                    .SetTextAlignment(TextAlignment.CENTER));
+                    .SetTextAlignment(iTextTextAlignment.CENTER));
 
                 document.Add(new Paragraph("\n"));
 
@@ -57,10 +57,10 @@ public class PdfGenerationService : IPdfGenerationService
 
                 document.Add(new Paragraph("KoreNet Enterprise Payment System")
                     .SetFontSize(10)
-                    .SetTextAlignment(TextAlignment.CENTER));
+                    .SetTextAlignment(iTextTextAlignment.CENTER));
                 document.Add(new Paragraph("https://korenet.cloud")
                     .SetFontSize(10)
-                    .SetTextAlignment(TextAlignment.CENTER));
+                    .SetTextAlignment(iTextTextAlignment.CENTER));
             }
 
             return await Task.FromResult(filePath);
@@ -86,11 +86,11 @@ public class PdfGenerationService : IPdfGenerationService
                 document.Add(new Paragraph("KoreNet Transfer Proof")
                     .SetFontSize(20)
                     .SetBold()
-                    .SetTextAlignment(TextAlignment.CENTER));
+                    .SetTextAlignment(iTextTextAlignment.CENTER));
 
                 document.Add(new Paragraph($"Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC")
                     .SetFontSize(10)
-                    .SetTextAlignment(TextAlignment.CENTER));
+                    .SetTextAlignment(iTextTextAlignment.CENTER));
 
                 document.Add(new Paragraph("\n"));
 
@@ -107,7 +107,7 @@ public class PdfGenerationService : IPdfGenerationService
 
                 document.Add(new Paragraph("KoreNet Enterprise Transfer System")
                     .SetFontSize(10)
-                    .SetTextAlignment(TextAlignment.CENTER));
+                    .SetTextAlignment(iTextTextAlignment.CENTER));
             }
 
             return await Task.FromResult(filePath);
@@ -133,11 +133,11 @@ public class PdfGenerationService : IPdfGenerationService
                 document.Add(new Paragraph("KoreNet Vault Statement")
                     .SetFontSize(20)
                     .SetBold()
-                    .SetTextAlignment(TextAlignment.CENTER));
+                    .SetTextAlignment(iTextTextAlignment.CENTER));
 
                 document.Add(new Paragraph($"Statement Period: {startDate:yyyy-MM-dd} to {endDate:yyyy-MM-dd}")
                     .SetFontSize(12)
-                    .SetTextAlignment(TextAlignment.CENTER));
+                    .SetTextAlignment(iTextTextAlignment.CENTER));
 
                 document.Add(new Paragraph("\n"));
 
@@ -152,7 +152,7 @@ public class PdfGenerationService : IPdfGenerationService
 
                 document.Add(new Paragraph("KoreNet Vault Management System")
                     .SetFontSize(10)
-                    .SetTextAlignment(TextAlignment.CENTER));
+                    .SetTextAlignment(iTextTextAlignment.CENTER));
             }
 
             return await Task.FromResult(filePath);
@@ -178,15 +178,15 @@ public class PdfGenerationService : IPdfGenerationService
                 document.Add(new Paragraph("KoreNet Information Pack (KIP)")
                     .SetFontSize(24)
                     .SetBold()
-                    .SetTextAlignment(TextAlignment.CENTER));
+                    .SetTextAlignment(iTextTextAlignment.CENTER));
 
                 document.Add(new Paragraph($"Payment Reference: {payment.KoreId ?? payment.Id.ToString()}")
                     .SetFontSize(14)
-                    .SetTextAlignment(TextAlignment.CENTER));
+                    .SetTextAlignment(iTextTextAlignment.CENTER));
 
                 document.Add(new Paragraph($"Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC")
                     .SetFontSize(10)
-                    .SetTextAlignment(TextAlignment.CENTER));
+                    .SetTextAlignment(iTextTextAlignment.CENTER));
 
                 document.Add(new Paragraph("\n\n"));
 
@@ -246,13 +246,13 @@ public class PdfGenerationService : IPdfGenerationService
 
                 document.Add(new Paragraph("This KIP pack contains comprehensive documentation for the payment transaction.")
                     .SetFontSize(10)
-                    .SetTextAlignment(TextAlignment.CENTER));
+                    .SetTextAlignment(iTextTextAlignment.CENTER));
                 document.Add(new Paragraph("KoreNet Enterprise Payment Infrastructure")
                     .SetFontSize(10)
-                    .SetTextAlignment(TextAlignment.CENTER));
+                    .SetTextAlignment(iTextTextAlignment.CENTER));
                 document.Add(new Paragraph("https://korenet.cloud")
                     .SetFontSize(10)
-                    .SetTextAlignment(TextAlignment.CENTER));
+                    .SetTextAlignment(iTextTextAlignment.CENTER));
             }
 
             return await Task.FromResult(filePath);
