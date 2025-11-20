@@ -229,6 +229,8 @@ namespace KoreNet.API.Controllers
                 {
                     new Claim("sub", userId),
                     new Claim("email", email),
+                    new Claim(ClaimTypes.Email, email),
+                    new Claim("preferred_username", email),
                     new Claim("purpose", "session"),
                     new Claim("roles", "vault.read,accounts.read,transfers.read,cards.read")
                 }),
@@ -241,6 +243,7 @@ namespace KoreNet.API.Controllers
             };
 
             var tokenHandler = new JwtSecurityTokenHandler();
+            tokenHandler.MapInboundClaims = false;
             var token = tokenHandler.CreateToken(tokenDescriptor);
             return tokenHandler.WriteToken(token);
         }

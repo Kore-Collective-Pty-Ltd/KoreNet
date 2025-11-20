@@ -52,7 +52,7 @@ public class CardPortalBFFController : ControllerBase
     {
         try
         {
-            var userEmail = User.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
+            var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
                 return Unauthorized(new { error = "User email not found in token" });
@@ -84,7 +84,7 @@ public class CardPortalBFFController : ControllerBase
     {
         try
         {
-            var userEmail = User.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
+            var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
                 return Unauthorized(new { error = "User email not found in token" });
@@ -141,7 +141,7 @@ public class CardPortalBFFController : ControllerBase
     {
         try
         {
-            var userEmail = User.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
+            var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
                 return Unauthorized(new { error = "User email not found in token" });
@@ -191,7 +191,7 @@ public class CardPortalBFFController : ControllerBase
     {
         try
         {
-            var userEmail = User.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
+            var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
                 return Unauthorized(new { error = "User email not found in token" });
@@ -243,7 +243,7 @@ public class CardPortalBFFController : ControllerBase
     {
         try
         {
-            var userEmail = User.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
+            var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
                 return Unauthorized(new { error = "User email not found in token" });
@@ -342,6 +342,30 @@ public class CardPortalBFFController : ControllerBase
         {
             return (serviceName, false);
         }
+    }
+
+    private string? GetEmailFromClaims()
+    {
+        var claimTypes = new[]
+        {
+            "email",
+            System.Security.Claims.ClaimTypes.Email,
+            "http://schemas.xmlsoap.org/2005/05/identity/claims/emailaddress",
+            "preferred_username",
+            "upn",
+            "emails"
+        };
+
+        foreach (var claimType in claimTypes)
+        {
+            var value = User.Claims.FirstOrDefault(c => c.Type == claimType)?.Value;
+            if (!string.IsNullOrEmpty(value) && value.Contains("@"))
+            {
+                return value;
+            }
+        }
+
+        return null;
     }
 
     private async Task LogAuditEvent(string eventType, string cardId, string userEmail)
