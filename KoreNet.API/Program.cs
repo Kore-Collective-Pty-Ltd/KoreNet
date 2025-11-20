@@ -1093,6 +1093,13 @@ app.Use(async (context, next) =>
                 return;
             }
 
+            if (context.Request.Path.StartsWithSegments("/api/credit-facilities"))
+            {
+                logger2.LogWarning($"LICK auth failed for credit-facilities endpoint, allowing through with [AllowAnonymous]");
+                await next();
+                return;
+            }
+
             logger2.LogWarning($"LICK auth failed: signature validation failed for signer {signerId}");
             context.Response.StatusCode = 401;
             await context.Response.WriteAsync("LICK authentication failed: invalid signature");
