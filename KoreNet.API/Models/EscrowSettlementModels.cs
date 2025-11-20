@@ -30,6 +30,7 @@ namespace KoreNet.API.Models
 
     public class EscrowContractSpec
     {
+        public string EscrowId { get; set; } = string.Empty;
         public string Platform { get; set; } = "KoreNet Escrow Framework";
         public string Environment { get; set; } = "production";
         public string ContractType { get; set; } = "Multisig Escrow (on-chain anchor + off-chain bank settlement)";
