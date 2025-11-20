@@ -1,7 +1,7 @@
 using Android.App;
 using Android.Runtime;
 
-namespace SentinelMobileApp;
+namespace KoreNetMobileApp;
 
 [Application]
 public class MainApplication : MauiApplication
