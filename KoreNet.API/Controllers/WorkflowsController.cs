@@ -283,7 +283,7 @@ namespace KoreNet.API.Controllers
                 result.ExecutionSteps.Add($"Captured proof of reserves: {balanceHash.Substring(0, 16)}...");
 
                 _logger.LogInformation("[ABSA-WORKFLOW] Step 7: Creating joint escrow with {Amount} {Currency}", req.EscrowAmount, req.Currency);
-                var escrowId = await _vaultHandler.CreateJointEscrowWithTransferAsync(
+                var escrowResult = await _vaultHandler.CreateJointEscrowWithTransferAsync(
                     vaultId,
                     req.EscrowAmount,
                     req.AccountHolder ?? "Martin Hennig Attorneys",
@@ -291,6 +291,7 @@ namespace KoreNet.API.Controllers
                     30,
                     true
                 );
+                var escrowId = escrowResult.EscrowId;
                 result.EscrowId = escrowId;
                 result.ExecutionSteps.Add($"Created joint escrow: {escrowId}");
 
@@ -341,7 +342,7 @@ namespace KoreNet.API.Controllers
                 result.LickSignatures["deed_creation"] = deedSignature;
 
                 _logger.LogInformation("[ABSA-WORKFLOW] Step 9: Phase A ULL Broadcast - Deed + PoR + KYC validation");
-                var ullBroadcastRequest = new ULLBroadcastRequest
+                var ullBroadcastRequest = new Models.ULLBroadcastRequest
                 {
                     EntityId = req.BankAccountNumber,
                     EntityType = "ABSA_SOVEREIGN_ACCOUNT",
@@ -393,7 +394,7 @@ namespace KoreNet.API.Controllers
                         AccountName = req.AccountHolder ?? "Martin Hennig Attorneys",
                         AccountNumber = req.BankAccountNumber,
                         BranchCode = req.BranchCode ?? "632005",
-                        Bank = req.BankName ?? "ABSA Bank Limited",
+                        BankName = req.BankName ?? "ABSA Bank Limited",
                         SwiftCode = req.SwiftCode ?? ""
                     },
                     EscrowContract = new EscrowContractSpec
@@ -437,7 +438,7 @@ namespace KoreNet.API.Controllers
                 result.LickSignatures["drawdown_execution"] = drawdownSignature;
 
                 _logger.LogInformation("[ABSA-WORKFLOW] Step 12: Phase B ULL Broadcast - Final settlement");
-                var phaseBBroadcastRequest = new ULLBroadcastRequest
+                var phaseBBroadcastRequest = new Models.ULLBroadcastRequest
                 {
                     EntityId = req.BankAccountNumber,
                     EntityType = "ABSA_SOVEREIGN_SETTLEMENT",
