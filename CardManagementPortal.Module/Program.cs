@@ -136,9 +136,21 @@ app.UseCors("CardPortalPolicy");
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.Use(async (ctx, next) =>
+{
+    if (HttpMethods.IsGet(ctx.Request.Method) &&
+        ctx.Request.Path.Equals("/activate", StringComparison.OrdinalIgnoreCase))
+    {
+        ctx.Request.Path = "/activate.html";
+    }
+    await next();
+});
+
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
 app.MapControllers();
+
+app.MapFallbackToFile("index.html");
 
 app.Run();
