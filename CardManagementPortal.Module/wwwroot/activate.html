@@ -310,6 +310,9 @@
                 const data = await response.json();
                 
                 if (data.success) {
+                    if (data.sessionToken) {
+                        localStorage.setItem('korenet_token', data.sessionToken);
+                    }
                     showMessage('success', 'Account activated successfully! Redirecting to dashboard...');
                     setTimeout(() => {
                         window.location.href = data.redirectUrl || 'https://cards.korenet.cloud/dashboard';
