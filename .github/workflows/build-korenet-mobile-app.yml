@@ -1,0 +1,70 @@
+name: Build KoreNet Mobile App
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'KoreNetMobileApp/**'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'KoreNetMobileApp/**'
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        variant: [Release, SuperAdmin, FullBuild, InspectorGadget]
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup .NET 9
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '9.0.x'
+    
+    - name: Install MAUI workload
+      run: dotnet workload install maui
+    
+    - name: Restore dependencies
+      run: dotnet restore KoreNetMobileApp/KoreNetMobileApp.csproj
+    
+    - name: Build APK - ${{ matrix.variant }}
+      run: |
+        dotnet publish KoreNetMobileApp/KoreNetMobileApp.csproj \
+          -c ${{ matrix.variant }} \
+          -f net9.0-android \
+          -p:AndroidSdkDirectory=$ANDROID_SDK_ROOT \
+          -p:AndroidSigningKeyPass=${{ secrets.ANDROID_KEYSTORE_PASSWORD }} \
+          -p:AndroidSigningStorePass=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+    
+    - name: Upload APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: KoreNetMobileApp-${{ matrix.variant }}-${{ github.run_number }}
+        path: KoreNetMobileApp/bin/${{ matrix.variant }}/net9.0-android/publish/*.apk
+        retention-days: 90
+    
+    - name: Notify Slack
+      if: always()
+      uses: slackapi/slack-github-action@v1
+      with:
+        webhook-url: https://hooks.slack.com/triggers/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
+        payload: |
+          {
+            "text": "KoreNet Mobile App Build - ${{ matrix.variant }}: ${{ job.status }}",
+            "blocks": [
+              {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "*KoreNet Mobile App Build*\nVariant: ${{ matrix.variant }}\nStatus: ${{ job.status }}\nRun: ${{ github.run_number }}"
+                }
+              }
+            ]
+          }
+      env:
+        SLACK_WEBHOOK_URL: https://hooks.slack.com/triggers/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
