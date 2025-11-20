@@ -385,7 +385,9 @@ jobs:
         if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
         run: |
           az aks install-cli
-          echo "$HOME/.azure-kubectl" >> $GITHUB_PATH
+          echo "/usr/local/bin" >> $GITHUB_PATH
+          export PATH="/usr/local/bin:$PATH"
+          which kubelogin || echo "kubelogin not found in PATH"
 
       - name: Get AKS credentials
         if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
