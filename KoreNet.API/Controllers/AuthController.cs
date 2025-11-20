@@ -1,0 +1,236 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using Common.Fabric.Audit;
+using Common.Fabric.Services;
+using KoreNet.API.Models;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class AuthController : ControllerBase
+    {
+        private readonly IConfiguration _configuration;
+        private readonly IAuditTrail _auditTrail;
+        private readonly IKoreIdService _koreIdService;
+        private readonly ILogger<AuthController> _logger;
+        private static readonly Dictionary<string, ActivationTokenData> _activationTokens = new();
+
+        public AuthController(
+            IConfiguration configuration,
+            IAuditTrail auditTrail,
+            IKoreIdService koreIdService,
+            ILogger<AuthController> logger)
+        {
+            _configuration = configuration;
+            _auditTrail = auditTrail;
+            _koreIdService = koreIdService;
+            _logger = logger;
+        }
+
+        [HttpPost("activation/validate")]
+        public async Task<IActionResult> ValidateActivationToken([FromBody] ActivationValidateTokenRequest request)
+        {
+            try
+            {
+                var tokenHandler = new JwtSecurityTokenHandler();
+                var secretKey = _configuration["JWT:SecretKey"];
+                var key = Encoding.UTF8.GetBytes(secretKey);
+
+                var validationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(key),
+                    ValidateIssuer = true,
+                    ValidIssuer = _configuration["JWT:Issuer"] ?? "korenet.cloud",
+                    ValidateAudience = true,
+                    ValidAudience = _configuration["JWT:Audience"] ?? "api.korenet.cloud",
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.Zero
+                };
+
+                var principal = tokenHandler.ValidateToken(request.Token, validationParameters, out var validatedToken);
+                
+                var purposeClaim = principal.FindFirst("purpose")?.Value;
+                if (purposeClaim != "activate_user")
+                {
+                    return BadRequest(new { success = false, error = "Invalid token purpose" });
+                }
+
+                var tokenId = principal.FindFirst("jti")?.Value;
+                if (_activationTokens.ContainsKey(tokenId) && _activationTokens[tokenId].IsUsed)
+                {
+                    return BadRequest(new { success = false, error = "Token has already been used" });
+                }
+
+                var email = principal.FindFirst("email")?.Value;
+                var userId = principal.FindFirst("sub")?.Value;
+
+                await _auditTrail.LogAsync("ACTIVATION_TOKEN_VALIDATED", new
+                {
+                    tokenId,
+                    email,
+                    userId,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return Ok(new
+                {
+                    success = true,
+                    email = MaskEmail(email),
+                    userId,
+                    expiresAt = validatedToken.ValidTo,
+                    message = "Token is valid. Please set your password and enroll in MFA."
+                });
+            }
+            catch (SecurityTokenExpiredException)
+            {
+                return BadRequest(new { success = false, error = "Activation token has expired" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error validating activation token");
+                return BadRequest(new { success = false, error = "Invalid activation token" });
+            }
+        }
+
+        [HttpPost("activation/complete")]
+        public async Task<IActionResult> CompleteActivation([FromBody] CompleteActivationRequest request)
+        {
+            try
+            {
+                var tokenHandler = new JwtSecurityTokenHandler();
+                var secretKey = _configuration["JWT:SecretKey"];
+                var key = Encoding.UTF8.GetBytes(secretKey);
+
+                var validationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(key),
+                    ValidateIssuer = true,
+                    ValidIssuer = _configuration["JWT:Issuer"] ?? "korenet.cloud",
+                    ValidateAudience = true,
+                    ValidAudience = _configuration["JWT:Audience"] ?? "api.korenet.cloud",
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.Zero
+                };
+
+                var principal = tokenHandler.ValidateToken(request.Token, validationParameters, out var validatedToken);
+                
+                var purposeClaim = principal.FindFirst("purpose")?.Value;
+                if (purposeClaim != "activate_user")
+                {
+                    return BadRequest(new { success = false, error = "Invalid token purpose" });
+                }
+
+                var tokenId = principal.FindFirst("jti")?.Value;
+                if (_activationTokens.ContainsKey(tokenId) && _activationTokens[tokenId].IsUsed)
+                {
+                    return BadRequest(new { success = false, error = "Token has already been used" });
+                }
+
+                var email = principal.FindFirst("email")?.Value;
+                var userId = principal.FindFirst("sub")?.Value;
+
+                _activationTokens[tokenId] = new ActivationTokenData
+                {
+                    TokenId = tokenId,
+                    UserId = userId,
+                    Email = email,
+                    Purpose = "activate_user",
+                    CreatedAt = DateTime.UtcNow,
+                    ExpiresAt = validatedToken.ValidTo,
+                    IsUsed = true,
+                    UsedAt = DateTime.UtcNow
+                };
+
+
+                await _auditTrail.LogAsync("ACTIVATION_COMPLETED", new
+                {
+                    tokenId,
+                    email,
+                    userId,
+                    mfaMethod = request.MfaMethod,
+                    timestamp = DateTime.UtcNow
+                });
+
+                var sessionToken = GenerateSessionToken(userId, email);
+
+                return Ok(new
+                {
+                    success = true,
+                    message = "Account activated successfully",
+                    sessionToken,
+                    redirectUrl = "https://cards.korenet.cloud/dashboard"
+                });
+            }
+            catch (SecurityTokenExpiredException)
+            {
+                return BadRequest(new { success = false, error = "Activation token has expired" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error completing activation");
+                return BadRequest(new { success = false, error = "Failed to complete activation" });
+            }
+        }
+
+        private string GenerateSessionToken(string userId, string email)
+        {
+            var secretKey = _configuration["JWT:SecretKey"];
+            var issuer = _configuration["JWT:Issuer"] ?? "korenet.cloud";
+            var audience = _configuration["JWT:Audience"] ?? "api.korenet.cloud";
+
+            var key = Encoding.UTF8.GetBytes(secretKey);
+            var tokenDescriptor = new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity(new[]
+                {
+                    new Claim("sub", userId),
+                    new Claim("email", email),
+                    new Claim("purpose", "session"),
+                    new Claim("roles", "vault.read,accounts.read,transfers.read,cards.read")
+                }),
+                Expires = DateTime.UtcNow.AddHours(24),
+                Issuer = issuer,
+                Audience = audience,
+                SigningCredentials = new SigningCredentials(
+                    new SymmetricSecurityKey(key),
+                    SecurityAlgorithms.HmacSha256Signature)
+            };
+
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var token = tokenHandler.CreateToken(tokenDescriptor);
+            return tokenHandler.WriteToken(token);
+        }
+
+        private string MaskEmail(string email)
+        {
+            if (string.IsNullOrEmpty(email)) return "****";
+            var parts = email.Split('@');
+            if (parts.Length != 2) return "****";
+            var localPart = parts[0];
+            var domain = parts[1];
+            var maskedLocal = localPart.Length > 2 
+                ? localPart.Substring(0, 2) + "****" 
+                : "****";
+            return $"{maskedLocal}@{domain}";
+        }
+    }
+
+    public class ActivationValidateTokenRequest
+    {
+        public string Token { get; set; } = string.Empty;
+    }
+
+    public class CompleteActivationRequest
+    {
+        public string Token { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public string MfaMethod { get; set; } = "totp";
+        public string? MfaCode { get; set; }
+    }
+}
