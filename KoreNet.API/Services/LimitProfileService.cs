@@ -8,7 +8,7 @@ namespace KoreNet.API.Services
 {
     public interface ILimitProfileService
     {
-        Task<AccountLimitConfiguration> GetLimitConfigurationAsync(AccountLimitLevel level, string entityName, bool isKoreCollective = false);
+        Task<AccountLimitConfiguration> GetLimitConfigurationAsync(AccountLimitLevel level, string entityName, bool isKoreCollective = false, string currency = "ZAR");
         Task<CreditLineDetails> CreateCreditLineAsync(string accountId, decimal amount, string currency);
     }
 
@@ -24,14 +24,29 @@ namespace KoreNet.API.Services
         public async Task<AccountLimitConfiguration> GetLimitConfigurationAsync(
             AccountLimitLevel level, 
             string entityName, 
-            bool isKoreCollective = false)
+            bool isKoreCollective = false,
+            string currency = "ZAR")
         {
-            _logger.LogInformation("Getting limit configuration for level {Level}, entity {EntityName}, isKoreCollective: {IsKoreCollective}",
-                level, entityName, isKoreCollective);
+            _logger.LogInformation("Getting limit configuration for level {Level}, entity {EntityName}, isKoreCollective: {IsKoreCollective}, currency: {Currency}",
+                level, entityName, isKoreCollective, currency);
 
             if (isKoreCollective || entityName.Contains("Kore Collective", StringComparison.OrdinalIgnoreCase))
             {
-                _logger.LogInformation("Applying ULTRA-HIGH sovereign-level limits for Kore Collective Pty Ltd");
+                _logger.LogInformation("Applying ULTRA-HIGH sovereign-level limits for Kore Collective Pty Ltd in {Currency}", currency);
+                
+                if (currency.Equals("USD", StringComparison.OrdinalIgnoreCase))
+                {
+                    return await Task.FromResult(new AccountLimitConfiguration
+                    {
+                        Level = level,
+                        DailyTransactionLimit = 100_000_000_000m, // 100B USD
+                        MonthlyTransactionLimit = 2_000_000_000_000m, // 2T USD
+                        PerTransactionLimit = 50_000_000_000m, // 50B USD
+                        AnnualLimit = 20_000_000_000_000m, // 20T USD
+                        Currency = "USD"
+                    });
+                }
+                
                 return await Task.FromResult(new AccountLimitConfiguration
                 {
                     Level = level,
