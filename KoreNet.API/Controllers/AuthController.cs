@@ -135,6 +135,24 @@ namespace KoreNet.API.Controllers
                 var email = principal.FindFirst("email")?.Value;
                 var userId = principal.FindFirst("sub")?.Value;
 
+                if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(email))
+                {
+                    _logger.LogError("Missing required claims: userId={UserId}, email={Email}", userId ?? "null", email ?? "null");
+                    return BadRequest(new { success = false, error = "Invalid token claims" });
+                }
+
+                var sessionToken = GenerateSessionToken(userId, email);
+
+                Response.Cookies.Append("korenet_auth", sessionToken, new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = true,
+                    SameSite = SameSiteMode.None,
+                    Domain = ".korenet.cloud",
+                    Path = "/",
+                    Expires = DateTimeOffset.UtcNow.AddHours(24)
+                });
+
                 if (!string.IsNullOrEmpty(tokenId))
                 {
                     _activationTokens[tokenId] = new ActivationTokenData
@@ -150,26 +168,21 @@ namespace KoreNet.API.Controllers
                 };
                 }
 
-                await _auditTrail.LogAsync("ACTIVATION_COMPLETED", new
+                try
                 {
-                    tokenId,
-                    email,
-                    userId,
-                    mfaMethod = request.MfaMethod,
-                    timestamp = DateTime.UtcNow
-                });
-
-                var sessionToken = GenerateSessionToken(userId, email);
-
-                Response.Cookies.Append("korenet_auth", sessionToken, new CookieOptions
+                    await _auditTrail.LogAsync("ACTIVATION_COMPLETED", new
+                    {
+                        tokenId,
+                        email,
+                        userId,
+                        mfaMethod = request.MfaMethod,
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+                catch (Exception auditEx)
                 {
-                    HttpOnly = true,
-                    Secure = true,
-                    SameSite = SameSiteMode.None,
-                    Domain = ".korenet.cloud",
-                    Path = "/",
-                    Expires = DateTimeOffset.UtcNow.AddHours(24)
-                });
+                    _logger.LogWarning(auditEx, "Failed to log activation audit trail");
+                }
 
                 return Ok(new
                 {
@@ -192,6 +205,11 @@ namespace KoreNet.API.Controllers
 
         private string GenerateSessionToken(string userId, string email)
         {
+            if (string.IsNullOrEmpty(userId))
+                throw new ArgumentNullException(nameof(userId), "User ID cannot be null or empty");
+            if (string.IsNullOrEmpty(email))
+                throw new ArgumentNullException(nameof(email), "Email cannot be null or empty");
+
             var secretKey = _configuration["JWT:SecretKey"];
             var issuer = _configuration["JWT:Issuer"] ?? "korenet.cloud";
             var audience = _configuration["JWT:Audience"] ?? "api.korenet.cloud";
