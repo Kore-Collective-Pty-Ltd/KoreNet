@@ -72,6 +72,10 @@ namespace Fabric.Data.Data
                 .HasColumnType("text[]");
 
             model.Entity<VaultRecord>()
+                .Property(e => e.IntegrationTags)
+                .HasColumnType("text[]");
+
+            model.Entity<VaultRecord>()
                 .Property(e => e.Jurisdiction)
                 .HasConversion(
                     v => v.HasValue ? v.Value.ToString() : null,
