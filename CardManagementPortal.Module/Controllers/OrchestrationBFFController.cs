@@ -476,7 +476,7 @@ public class OrchestrationBFFController : ControllerBase
             
             var metrics = results.ToDictionary(
                 r => r.service,
-                r => new { data = r.data, healthy = r.Item3 }
+                r => new { data = r.Item2, healthy = r.Item3 }
             );
 
             return Ok(new
