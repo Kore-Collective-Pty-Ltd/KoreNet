@@ -103,12 +103,17 @@ def generate_universal_lick_signature(payload: str, lick_key: str) -> Tuple[str,
     """Generate Universal LICK signature."""
     timestamp = str(int(time.time()))
     nonce = os.urandom(16).hex()
-    signer_id = "universal"
+    signer_id = "bryan-maiden"
     
     signature_payload = f"{payload}|{timestamp}|{nonce}|{signer_id}"
     
+    try:
+        key_bytes = base64.b64decode(lick_key)
+    except:
+        key_bytes = lick_key.encode('utf-8')
+    
     signature = hmac.new(
-        lick_key.encode('utf-8'),
+        key_bytes,
         signature_payload.encode('utf-8'),
         hashlib.sha256
     ).digest()
@@ -160,10 +165,7 @@ def activate_credit_lines(jwt_token: str, lick_key: str) -> Dict[str, Any]:
         "x-lick-sig": universal_sig,
         "x-lick-ts": universal_ts,
         "x-lick-nonce": universal_nonce,
-        "x-lick-signer": "universal",
-        "x-sovereign-lick-sig": sovereign_sig,
-        "x-sovereign-lick-ts": sovereign_ts,
-        "x-sovereign-lick-signer": "sovereign"
+        "x-lick-signer": "bryan-maiden"
     }
     
     print("Sending credit line activation request...")
