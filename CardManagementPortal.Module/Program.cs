@@ -147,6 +147,21 @@ builder.Services.AddHttpClient("FraudDetectionAPI", client =>
     client.BaseAddress = new Uri(builder.Configuration["FRAUD_API_URL"] ?? "https://card-fraud-detection.korenet.cloud");
 });
 
+builder.Services.AddHttpClient("KoreOrchestratorAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KOREORCHESTRATOR_API_URL"] ?? "https://koreorchestrator.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KoreNationAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KORENATION_API_URL"] ?? "https://korenation.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KoreOracleAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KOREORACLE_API_URL"] ?? "https://koreoracle.korenet.cloud");
+});
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
