@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Credit Line Activation - Multi-Bank International
-==================================================
+--------------------------------------------------
 Activates credit lines using Universal and Sovereign LICK authentication:
 
 1. FNB - BFJ CONSULTING (PTY) LTD
