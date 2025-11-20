@@ -4,6 +4,10 @@ namespace Common.Fabric.Models
 {
     public class ComplianceRequest
     {
+        public string EntityId { get; set; } = string.Empty;
+        public string EntityName { get; set; } = string.Empty;
+        public string ComplianceType { get; set; } = string.Empty;
+        public string RequestedBy { get; set; } = string.Empty;
         public string VaultId { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
