@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet Card Portal - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-email {
+            color: #4a5568;
+            font-weight: 600;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card h2 {
+            color: #2d3748;
+            font-size: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-visual {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-radius: 15px;
+            padding: 25px;
+            color: white;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+            min-height: 200px;
+        }
+        
+        .card-visual::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        }
+        
+        .card-brand {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 40px;
+        }
+        
+        .card-number {
+            font-size: 20px;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .card-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+        
+        .card-holder {
+            text-transform: uppercase;
+        }
+        
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .status-frozen {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: white;
+        }
+        
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            color: #718096;
+            font-weight: 600;
+        }
+        
+        .info-value {
+            color: #2d3748;
+            font-weight: 600;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .action-btn {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .action-btn:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+        
+        .action-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .action-label {
+            color: #4a5568;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+        
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">KORENET</div>
+            <div class="user-info">
+                <span class="user-email" id="userEmail">Loading...</span>
+                <a href="/orchestration.html" class="btn btn-small btn-secondary">Orchestration</a>
+                <button class="btn btn-small" onclick="logout()">Logout</button>
+            </div>
+        </div>
+        
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading your dashboard...</p>
+        </div>
+        
+        <div id="error" style="display: none;"></div>
+        
+        <div id="content" style="display: none;">
+            <!-- Account Overview -->
+            <div class="card" style="margin-bottom: 20px;">
+                <h2>👤 Account Overview</h2>
+                <div class="info-row">
+                    <span class="info-label">Email</span>
+                    <span class="info-value" id="accountEmail">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Account Status</span>
+                    <span class="info-value"><span class="status-badge status-active">Active</span></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Total Cards</span>
+                    <span class="info-value" id="totalCards">0</span>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="card" style="margin-bottom: 20px;">
+                <h2>⚡ Quick Actions</h2>
+                <div class="quick-actions">
+                    <div class="action-btn" onclick="requestNewCard()">
+                        <div class="action-icon">💳</div>
+                        <div class="action-label">Request Card</div>
+                    </div>
+                    <div class="action-btn" onclick="viewTransactions()">
+                        <div class="action-icon">📊</div>
+                        <div class="action-label">Transactions</div>
+                    </div>
+                    <div class="action-btn" onclick="viewBanking()">
+                        <div class="action-icon">🏦</div>
+                        <div class="action-label">Banking</div>
+                    </div>
+                    <div class="action-btn" onclick="viewSettings()">
+                        <div class="action-icon">⚙️</div>
+                        <div class="action-label">Settings</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Cards Section -->
+            <h2 style="color: white; margin-bottom: 15px; font-size: 24px;">💳 Your Cards</h2>
+            <div id="cardsContainer" class="grid">
+                <!-- Cards will be loaded here -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'https://api.korenet.cloud/api';
+        const BFF_BASE = '/api/bff';
+        
+        let userData = null;
+        let cardsData = [];
+        
+        // Load dashboard on page load
+        window.addEventListener('DOMContentLoaded', async () => {
+            await loadDashboard();
+        });
+        
+        async function loadDashboard() {
+            try {
+                // Check authentication
+                const authResponse = await fetch(`${BFF_BASE}/whoami`, {
+                    credentials: 'include'
+                });
+                
+                if (!authResponse.ok) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                userData = await authResponse.json();
+                
+                if (!userData.authenticated) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                // Update user email in header
+                document.getElementById('userEmail').textContent = userData.email || 'User';
+                document.getElementById('accountEmail').textContent = userData.email || 'User';
+                
+                // Load cards
+                await loadCards();
+                
+                // Show content
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                showError('Failed to load dashboard. Please try refreshing the page.');
+            }
+        }
+        
+        async function loadCards() {
+            try {
+                const response = await fetch(`${BFF_BASE}/cards`, {
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    cardsData = Array.isArray(data) ? data : (data.cards || []);
+                    
+                    document.getElementById('totalCards').textContent = cardsData.length;
+                    
+                    if (cardsData.length === 0) {
+                        showEmptyState();
+                    } else {
+                        renderCards();
+                    }
+                } else {
+                    console.error('Failed to load cards:', response.status);
+                    showEmptyState();
+                }
+            } catch (error) {
+                console.error('Error loading cards:', error);
+                showEmptyState();
+            }
+        }
+        
+        function renderCards() {
+            const container = document.getElementById('cardsContainer');
+            container.innerHTML = '';
+            
+            cardsData.forEach(card => {
+                const cardElement = createCardElement(card);
+                container.appendChild(cardElement);
+            });
+        }
+        
+        function createCardElement(card) {
+            const div = document.createElement('div');
+            div.className = 'card';
+            
+            const status = card.status || card.activationStatus || 'active';
+            const statusClass = status.toLowerCase() === 'active' ? 'status-active' : 'status-frozen';
+            const cardNumber = card.cardNumber || card.maskedCardNumber || '**** **** **** ****';
+            const cardHolder = card.cardholderName || card.holderName || userData.email || 'CARDHOLDER';
+            const expiryDate = card.expiryDate || card.expiry || 'MM/YY';
+            const cardType = card.cardType || card.type || 'KoreOne Black';
+            
+            div.innerHTML = `
+                <div class="card-visual">
+                    <div class="card-brand">${cardType}</div>
+                    <div class="card-number">${formatCardNumber(cardNumber)}</div>
+                    <div class="card-details">
+                        <div class="card-holder">${cardHolder}</div>
+                        <div class="card-expiry">${expiryDate}</div>
+                    </div>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <span class="status-badge ${statusClass}">${status.toUpperCase()}</span>
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-small" onclick="viewCardDetails('${card.cardId || card.id}')">View Details</button>
+                    <button class="btn btn-small btn-secondary" onclick="freezeCard('${card.cardId || card.id}')">
+                        ${status.toLowerCase() === 'active' ? 'Freeze' : 'Unfreeze'}
+                    </button>
+                    <button class="btn btn-small" onclick="generateCVV('${card.cardId || card.id}')">Get CVV</button>
+                </div>
+            `;
+            
+            return div;
+        }
+        
+        function formatCardNumber(number) {
+            // Format card number with spaces
+            const cleaned = number.replace(/\s/g, '');
+            return cleaned.match(/.{1,4}/g)?.join(' ') || number;
+        }
+        
+        function showEmptyState() {
+            const container = document.getElementById('cardsContainer');
+            container.innerHTML = `
+                <div class="card" style="grid-column: 1 / -1;">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💳</div>
+                        <h3 style="margin-bottom: 10px;">No Cards Yet</h3>
+                        <p style="margin-bottom: 20px;">Request your first KoreOne card to get started</p>
+                        <button class="btn" onclick="requestNewCard()">Request Card</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function showError(message) {
+            document.getElementById('loading').style.display = 'none';
+            const errorDiv = document.getElementById('error');
+            errorDiv.className = 'error';
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+        
+        async function viewCardDetails(cardId) {
+            alert(`Card details for ${cardId} - Feature coming soon!`);
+        }
+        
+        async function freezeCard(cardId) {
+            if (confirm('Are you sure you want to freeze/unfreeze this card?')) {
+                try {
+                    const response = await fetch(`${BFF_BASE}/cards/${cardId}/freeze`, {
+                        method: 'POST',
+                        credentials: 'include'
+                    });
+                    
+                    if (response.ok) {
+                        alert('Card status updated successfully!');
+                        await loadCards();
+                    } else {
+                        alert('Failed to update card status');
+                    }
+                } catch (error) {
+                    alert('Error updating card status');
+                }
+            }
+        }
+        
+        async function generateCVV(cardId) {
+            try {
+                const response = await fetch(`${BFF_BASE}/cards/${cardId}/cvv`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    alert(`Dynamic CVV: ${data.cvv}\nValid for: ${data.validFor || '5 minutes'}`);
+                } else {
+                    alert('Failed to generate CVV');
+                }
+            } catch (error) {
+                alert('Error generating CVV');
+            }
+        }
+        
+        function requestNewCard() {
+            alert('Card request feature coming soon! Please contact support.');
+        }
+        
+        function viewTransactions() {
+            alert('Transaction history feature coming soon!');
+        }
+        
+        function viewBanking() {
+            alert('Banking features coming soon!');
+        }
+        
+        function viewSettings() {
+            alert('Settings feature coming soon!');
+        }
+        
+        function logout() {
+            localStorage.removeItem('korenet_token');
+            window.location.href = '/index.html';
+        }
+    </script>
+</body>
+</html>
