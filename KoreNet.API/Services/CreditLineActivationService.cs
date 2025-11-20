@@ -110,7 +110,7 @@ namespace KoreNet.API.Services
             {
                 activationId,
                 bank = request.Bank,
-                accountNumber = LogSanitizer.MaskAccountNumber(request.AccountNumber),
+                accountNumber = MaskAccountNumber(request.AccountNumber ?? ""),
                 creditLineAmount = request.CreditLineAmount,
                 currency = request.Currency
             });
@@ -474,21 +474,30 @@ namespace KoreNet.API.Services
         }
     }
 
-    public class BankAccountInfo
-    {
-        public string Bank { get; set; } = string.Empty;
-        public string AccountNumber { get; set; } = string.Empty;
-        public string SortCode { get; set; } = string.Empty;
-        public string IBAN { get; set; } = string.Empty;
-        public string SWIFT { get; set; } = string.Empty;
-        public string RoutingNumber { get; set; } = string.Empty;
-        public string AccountType { get; set; } = string.Empty;
-        public string Currency { get; set; } = string.Empty;
-        public decimal CreditLine { get; set; }
-        public string RelationshipManager { get; set; } = string.Empty;
-        public string BankOfficer { get; set; } = string.Empty;
-        public string VaultId { get; set; } = string.Empty;
-        public string PairingId { get; set; } = string.Empty;
-        public string Status { get; set; } = string.Empty;
+        private static string MaskAccountNumber(string accountNumber)
+        {
+            if (string.IsNullOrEmpty(accountNumber) || accountNumber.Length <= 4)
+                return accountNumber;
+            
+            return "****" + accountNumber.Substring(accountNumber.Length - 4);
+        }
+
+        private class BankAccountInfo
+        {
+            public string Bank { get; set; } = string.Empty;
+            public string AccountNumber { get; set; } = string.Empty;
+            public string? SortCode { get; set; }
+            public string? IBAN { get; set; }
+            public string? SWIFT { get; set; }
+            public string? RoutingNumber { get; set; }
+            public string AccountType { get; set; } = string.Empty;
+            public string Currency { get; set; } = string.Empty;
+            public decimal CreditLine { get; set; }
+            public string? RelationshipManager { get; set; }
+            public string? BankOfficer { get; set; }
+            public string? VaultId { get; set; }
+            public string? PairingId { get; set; }
+            public string Status { get; set; } = "PENDING";
+        }
     }
 }
