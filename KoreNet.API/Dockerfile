@@ -47,6 +47,8 @@ WORKDIR "/src/KoreNet.API"
 RUN dotnet build "KoreNet.API.csproj" -c Release -o /app/build
 
 FROM build AS publish
+# Remove conflicting appsettings.json files from modules to avoid publish conflicts
+RUN find /src -path "*/UCC.Module/appsettings.json" -delete || true
 RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish
 
 FROM base AS final
