@@ -101,7 +101,9 @@ def generate_kyc_docx():
     ensure_style(doc, 'Kore Body', 11, (0, 0, 0), False)
     
     sec = doc.sections[0]
-    sec.top_margin = Inches(1.2)
+    line_height_pt = 14
+    two_lines_pt = 2 * line_height_pt
+    sec.top_margin = Inches(1.2) + Pt(two_lines_pt)
     sec.bottom_margin = Inches(1.0)
     sec.header_distance = Inches(0.5)
     sec.footer_distance = Inches(0.5)

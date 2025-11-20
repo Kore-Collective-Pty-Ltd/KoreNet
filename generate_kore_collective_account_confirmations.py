@@ -15,6 +15,9 @@ from reportlab.lib.units import inch, mm
 from reportlab.lib import colors
 from reportlab.platypus import (
     SimpleDocTemplate,
+    BaseDocTemplate,
+    PageTemplate,
+    Frame,
     Table,
     TableStyle,
     Paragraph,
@@ -241,7 +244,21 @@ def generate_account_confirmation_letter(bank_key, bank_data):
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     output_filename = os.path.join(OUTPUT_DIR, f"{bank_key}_account_confirmation_{timestamp}.pdf")
     
-    doc = SimpleDocTemplate(output_filename, pagesize=A4, topMargin=20*mm, bottomMargin=20*mm)
+    line_height = 14
+    top_padding_two_lines = 2 * line_height
+    
+    doc = BaseDocTemplate(output_filename, pagesize=A4,
+                         leftMargin=20*mm, rightMargin=20*mm,
+                         topMargin=20*mm, bottomMargin=20*mm)
+    
+    frame = Frame(doc.leftMargin,
+                  doc.bottomMargin,
+                  doc.width,
+                  doc.height,
+                  topPadding=top_padding_two_lines)
+    
+    doc.addPageTemplates([PageTemplate(id='normal', frames=[frame])])
+    
     story = []
     styles = getSampleStyleSheet()
     
