@@ -4,6 +4,7 @@ using KoreNet.API.Models;
 using KoreNet.API.Services;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
+using Common.Fabric.Security;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -18,20 +19,20 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<CreditFacilitiesController> _logger;
         private readonly IKoreIdService _koreIdService;
         private readonly IAuditTrail _auditTrail;
-        private readonly IUniversalLickService _universalLickService;
+        private readonly ILickKeyService _lickKeyService;
         private readonly ICreditFacilityOrchestrator _creditFacilityOrchestrator;
 
         public CreditFacilitiesController(
             ILogger<CreditFacilitiesController> logger,
             IKoreIdService _koreIdService,
             IAuditTrail auditTrail,
-            IUniversalLickService universalLickService,
+            ILickKeyService lickKeyService,
             ICreditFacilityOrchestrator creditFacilityOrchestrator)
         {
             _logger = logger;
             this._koreIdService = _koreIdService;
             _auditTrail = auditTrail;
-            _universalLickService = universalLickService;
+            _lickKeyService = lickKeyService;
             _creditFacilityOrchestrator = creditFacilityOrchestrator;
         }
 
@@ -60,12 +61,13 @@ namespace KoreNet.API.Controllers
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
 
                 var requestBody = System.Text.Json.JsonSerializer.Serialize(request);
-                var lickValidation = await _universalLickService.ValidateLickSignatureAsync(
+                var isValidSignature = await _lickKeyService.ValidateLickSignatureAsync(
                     requestBody,
                     lickSignature,
+                    lickTimestamp,
                     "credit-facility-orchestrator");
 
-                if (!lickValidation.IsValid)
+                if (!isValidSignature)
                 {
                     _logger.LogWarning("LICK signature validation failed for operation {OperationKoreId}", operationKoreId);
                     return Unauthorized(new { success = false, error = "Invalid LICK signature" });
