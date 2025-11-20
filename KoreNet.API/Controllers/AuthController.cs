@@ -37,6 +37,8 @@ namespace KoreNet.API.Controllers
             try
             {
                 var tokenHandler = new JwtSecurityTokenHandler();
+                tokenHandler.MapInboundClaims = false;
+                
                 var secretKey = _configuration["JWT:SecretKey"];
                 var key = Encoding.UTF8.GetBytes(secretKey);
 
@@ -49,7 +51,9 @@ namespace KoreNet.API.Controllers
                     ValidateAudience = true,
                     ValidAudiences = new[] { "api.korenet.cloud", "cards.korenet.cloud" },
                     ValidateLifetime = true,
-                    ClockSkew = TimeSpan.FromMinutes(5)
+                    ClockSkew = TimeSpan.FromMinutes(5),
+                    NameClaimType = JwtRegisteredClaimNames.Sub,
+                    RoleClaimType = "roles"
                 };
 
                 var principal = tokenHandler.ValidateToken(request.Token, validationParameters, out var validatedToken);
@@ -103,6 +107,8 @@ namespace KoreNet.API.Controllers
             try
             {
                 var tokenHandler = new JwtSecurityTokenHandler();
+                tokenHandler.MapInboundClaims = false;
+                
                 var secretKey = _configuration["JWT:SecretKey"];
                 var key = Encoding.UTF8.GetBytes(secretKey);
 
@@ -115,7 +121,9 @@ namespace KoreNet.API.Controllers
                     ValidateAudience = true,
                     ValidAudiences = new[] { "api.korenet.cloud", "cards.korenet.cloud" },
                     ValidateLifetime = true,
-                    ClockSkew = TimeSpan.FromMinutes(5)
+                    ClockSkew = TimeSpan.FromMinutes(5),
+                    NameClaimType = JwtRegisteredClaimNames.Sub,
+                    RoleClaimType = "roles"
                 };
 
                 var principal = tokenHandler.ValidateToken(request.Token, validationParameters, out var validatedToken);
