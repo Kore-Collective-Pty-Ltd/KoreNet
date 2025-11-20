@@ -381,10 +381,22 @@ jobs:
         with:
           version: '3.12.0'
 
+      - name: Install kubelogin
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
+        run: |
+          az aks install-cli
+          echo "$HOME/.azure-kubectl" >> $GITHUB_PATH
+
       - name: Get AKS credentials
         if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
         run: |
           az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
+
+      - name: Verify kubectl connectivity
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
+        run: |
+          kubectl version --client
+          kubectl get ns
 
       - name: Check chart type and skip library charts
         if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
