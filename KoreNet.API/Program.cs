@@ -242,6 +242,17 @@ builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
     return svc.IsConfigured ? svc : new KoreNet.API.Services.NoOpBlobStorageService();
 });
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("CardPortalPolicy", policy =>
+    {
+        policy.WithOrigins("https://cards.korenet.cloud", "http://localhost:3000")
+              .AllowAnyMethod()
+              .AllowAnyHeader()
+              .AllowCredentials();
+    });
+});
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -983,6 +994,8 @@ app.UseStaticFiles(new StaticFileOptions
 app.UseCertificateForwarding();
 
 app.UseRateLimiter();
+
+app.UseCors("CardPortalPolicy");
 
 app.UseRouting();
 
