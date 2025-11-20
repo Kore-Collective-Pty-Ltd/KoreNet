@@ -27,6 +27,26 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
+    [HttpGet("whoami")]
+    public IActionResult WhoAmI()
+    {
+        var claims = User.Claims.Select(c => new { c.Type, c.Value }).ToList();
+        var email = User.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
+        var issuer = User.Claims.FirstOrDefault(c => c.Type == "iss")?.Value;
+        var audience = User.Claims.FirstOrDefault(c => c.Type == "aud")?.Value;
+        
+        return Ok(new
+        {
+            authenticated = User.Identity?.IsAuthenticated ?? false,
+            email = email,
+            issuer = issuer,
+            audience = audience,
+            claimCount = claims.Count
+        });
+    }
+
+    /// <summary>
+    /// </summary>
     [HttpGet("cards")]
     public async Task<IActionResult> GetUserCards()
     {
