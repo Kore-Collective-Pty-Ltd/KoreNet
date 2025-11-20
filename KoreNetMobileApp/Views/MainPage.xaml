@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodel="clr-namespace:KoreNetMobileApp.ViewModels"
+             x:Class="KoreNetMobileApp.Views.MainPage"
+             x:DataType="viewmodel:MainViewModel"
+             Title="KoreNet">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="25" Padding="30,0" VerticalOptions="Center">
+            
+            <Image Source="korenet_logo.png" 
+                   HeightRequest="200"
+                   HorizontalOptions="Center" />
+
+            <Label Text="{Binding WelcomeMessage}"
+                   FontSize="32"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center" />
+
+            <Label Text="Enterprise Payment Infrastructure"
+                   FontSize="18"
+                   HorizontalOptions="Center" />
+
+            <Button Text="Go to Dashboard"
+                    Command="{Binding NavigateToDashboardCommand}"
+                    HorizontalOptions="Center"
+                    BackgroundColor="#0066CC"
+                    TextColor="White"
+                    WidthRequest="250" />
+
+            <Button Text="Vaults"
+                    Command="{Binding NavigateToVaultsCommand}"
+                    HorizontalOptions="Center"
+                    BackgroundColor="#0066CC"
+                    TextColor="White"
+                    WidthRequest="250" />
+
+            <Button Text="Payments"
+                    Command="{Binding NavigateToPaymentsCommand}"
+                    HorizontalOptions="Center"
+                    BackgroundColor="#0066CC"
+                    TextColor="White"
+                    WidthRequest="250" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
