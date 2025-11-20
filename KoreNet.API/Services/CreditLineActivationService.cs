@@ -452,7 +452,7 @@ namespace KoreNet.API.Services
                 {
                     activationId,
                     bank = bankInfo.Bank,
-                    accountNumber = LogSanitizer.MaskAccountNumber(bankInfo.AccountNumber),
+                    accountNumber = MaskAccountNumber(bankInfo.AccountNumber),
                     creditLine = bankInfo.CreditLine,
                     currency = bankInfo.Currency,
                     sovereignLickSignature = sovereignLick.Signature,
@@ -472,7 +472,6 @@ namespace KoreNet.API.Services
                 return (false, "DISABLED", $"{activationId}-FAILED");
             }
         }
-    }
 
         private static string MaskAccountNumber(string accountNumber)
         {
