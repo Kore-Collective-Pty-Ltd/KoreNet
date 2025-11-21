@@ -437,9 +437,9 @@
         </div>
         
         <div class="tabs">
-            <div class="tab active" onclick="switchTab('cards')">💳 Cards</div>
-            <div class="tab" onclick="switchTab('accounts')">🏦 Bank Accounts</div>
-            <div class="tab" onclick="switchTab('vaults')">🔐 Vaults</div>
+            <button class="tab active" data-tab="cards">💳 Cards</button>
+            <button class="tab" data-tab="accounts">🏦 Bank Accounts</button>
+            <button class="tab" data-tab="vaults">🔐 Vaults</button>
         </div>
         
         <div id="loading" class="loading">
@@ -791,13 +791,53 @@
             errorDiv.style.display = 'block';
         }
         
-        function switchTab(tabName) {
+        function switchTab(tabName, event) {
+            if (event) {
+                event.preventDefault();
+            }
+            
             document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
             
-            event.target.classList.add('active');
-            document.getElementById(`${tabName}-tab`).classList.add('active');
+            const activeTab = document.querySelector(`[data-tab="${tabName}"]`);
+            if (activeTab) {
+                activeTab.classList.add('active');
+            }
+            
+            const activeContent = document.getElementById(`${tabName}-tab`);
+            if (activeContent) {
+                activeContent.classList.add('active');
+            }
+            
+            // Update URL without reload
+            const url = new URL(window.location);
+            url.searchParams.set('tab', tabName);
+            window.history.replaceState({}, '', url);
+            
+            // Load data for the active tab if not already loaded
+            if (tabName === 'cards' && cardsData.length === 0) {
+                loadCards();
+            } else if (tabName === 'accounts' && accountsData.length === 0) {
+                loadAccounts();
+            } else if (tabName === 'vaults' && vaultsData.length === 0) {
+                loadVaults();
+            }
         }
+        
+        // Initialize tab click handlers
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    switchTab(tab.dataset.tab, e);
+                });
+            });
+            
+            // Load initial tab from URL or default to cards
+            const urlParams = new URLSearchParams(window.location.search);
+            const initialTab = urlParams.get('tab') || 'cards';
+            switchTab(initialTab);
+        });
         
         async function viewCardDetails(cardId) {
             alert(`Card details for ${cardId} - Feature coming soon!`);
