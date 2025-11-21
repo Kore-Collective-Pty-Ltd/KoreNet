@@ -1,10 +1,13 @@
 using System;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Grpc.Net.Client;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Models;
+using KoreRouter.Module.Protos;
+using Grpc.Core;
 
 namespace KoreNet.API.Services;
 
@@ -32,8 +35,49 @@ public class KoreRouterIntegrationService : IKoreRouterIntegrationService
 
         try
         {
-            using var channel = GrpcChannel.ForAddress(_koreRouterEndpoint);
+            var httpHandler = new HttpClientHandler();
+            var channelOptions = new GrpcChannelOptions
+            {
+                HttpHandler = httpHandler,
+                MaxReceiveMessageSize = 50 * 1024 * 1024,
+                MaxSendMessageSize = 50 * 1024 * 1024
+            };
             
+            using var channel = GrpcChannel.ForAddress(_koreRouterEndpoint, channelOptions);
+            var client = new KoreRouterService.KoreRouterServiceClient(channel);
+            
+            var grpcRequest = new RouteRequest
+            {
+                KoreId = request.KoreId,
+                Amount = request.Amount,
+                SourceCurrency = request.SourceCurrency,
+                TargetCurrency = request.TargetCurrency,
+                Priority = request.Priority ?? "STANDARD"
+            };
+            
+            var grpcResponse = await client.FindOptimalRouteAsync(grpcRequest, cancellationToken: ct);
+            
+            var response = new RouterDecisionResponse
+            {
+                SelectedRail = grpcResponse.SelectedRail,
+                EstimatedDurationSeconds = (int)grpcResponse.EstimatedTimeSeconds,
+                EstimatedCost = (decimal)grpcResponse.TotalCost,
+                RouteHops = new System.Collections.Generic.List<string>()
+            };
+            
+            foreach (var step in grpcResponse.Steps)
+            {
+                response.RouteHops.Add($"{step.Provider}_{step.RailType}");
+            }
+
+            _logger.LogInformation("KoreRouter: Selected rail {Rail} with estimated duration {Duration}s via gRPC",
+                response.SelectedRail, response.EstimatedDurationSeconds);
+
+            return response;
+        }
+        catch (RpcException rpcEx) when (rpcEx.StatusCode == StatusCode.Unavailable)
+        {
+            _logger.LogWarning("KoreRouter: gRPC service unavailable, falling back to local routing logic");
             
             var response = new RouterDecisionResponse
             {
@@ -42,9 +86,6 @@ public class KoreRouterIntegrationService : IKoreRouterIntegrationService
                 EstimatedCost = EstimateCost(request),
                 RouteHops = DetermineRouteHops(request)
             };
-
-            _logger.LogInformation("KoreRouter: Selected rail {Rail} with estimated duration {Duration}s",
-                response.SelectedRail, response.EstimatedDurationSeconds);
 
             return response;
         }
