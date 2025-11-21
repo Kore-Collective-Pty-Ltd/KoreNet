@@ -5,13 +5,14 @@ EXPOSE 8443
 
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
-COPY ["CardManagementPortal.Module.csproj", "./"]
-RUN dotnet restore "CardManagementPortal.Module.csproj"
-COPY . .
+COPY ["CardManagementPortal.Module/CardManagementPortal.Module.csproj", "CardManagementPortal.Module/"]
+RUN dotnet restore "CardManagementPortal.Module/CardManagementPortal.Module.csproj"
+COPY CardManagementPortal.Module/ CardManagementPortal.Module/
+WORKDIR /src/CardManagementPortal.Module
 RUN dotnet build "CardManagementPortal.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-WORKDIR /src
+WORKDIR /src/CardManagementPortal.Module
 RUN dotnet publish "CardManagementPortal.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
