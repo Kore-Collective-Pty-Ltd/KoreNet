@@ -101,7 +101,7 @@ public class UnifiedPortalService : IUnifiedPortalService
                 {
                     ModuleId = "cards",
                     Name = "KoreCard",
-                    Description = "Card issuance and management",
+                    Description = "Card issuance and management with full ecosystem integration (KoreNation, KorePulse, KoreOrchestrator, Settlement, Compliance, Governance, KoreID, Blockchain, Escrow)",
                     Url = "/cards",
                     Icon = "💳",
                     Category = "Core",
