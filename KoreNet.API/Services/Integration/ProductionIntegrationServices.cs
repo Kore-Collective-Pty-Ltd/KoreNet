@@ -518,7 +518,7 @@ public class EscrowSmartContractService : IEscrowSmartContractService
 
     public async Task<EscrowLockResponse> CreateEscrowAsync(Common.Fabric.Services.CreateEscrowRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("Escrow: Creating escrow contract for {Amount} USD", request.Amount.ToString("F2"));
+        _logger.LogInformation("Escrow: Creating escrow contract");
         
         var lockRequest = new EscrowLockRequest
         {
@@ -537,7 +537,7 @@ public class EscrowSmartContractService : IEscrowSmartContractService
 
     public async Task<EscrowReleaseResponse> ReleaseEscrowAsync(string escrowId, CancellationToken ct = default)
     {
-        _logger.LogInformation("Escrow: Releasing escrow {EscrowId}", escrowId);
+        _logger.LogInformation("Escrow: Releasing escrow");
         
         var releaseRequest = new EscrowReleaseRequest
         {
