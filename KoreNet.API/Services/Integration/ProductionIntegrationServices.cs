@@ -801,7 +801,7 @@ public class ReportPackGenerationService : IReportPackGenerationService
         _httpClient = httpClient;
     }
 
-    public async Task<KIPReportPackResponse> GenerateKIPReportPackAsync(KIPReportPackRequest request, CancellationToken ct = default)
+    public async Task<KIPReportPackResponse> GenerateKIPReportPackAsync(Models.KIPReportPackRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("ReportPack: Generating comprehensive KIP report pack for KoreId={KoreId}", request.KoreId);
 
