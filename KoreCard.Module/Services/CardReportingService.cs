@@ -190,9 +190,27 @@ namespace KoreCard.Module.Services
             {
                 _logger.LogInformation("Retrieving cards for email: {Email}", email);
 
-                var cards = await _dbContext.Cards
-                    .Where(c => c.Metadata != null && c.Metadata.Contains(email))
+                var cardRecords = await _dbContext.CardRecords
+                    .Where(c => c.VaultId != null && c.VaultId.Contains(email))
                     .ToListAsync();
+
+                var cards = cardRecords.Select(cr => new Card
+                {
+                    CardKoreId = cr.Id,
+                    ProductKoreId = "PRODUCT-" + cr.CardNetwork,
+                    HolderKoreId = cr.VaultId ?? "UNKNOWN",
+                    Type = CardType.Virtual,
+                    Network = ParseCardNetwork(cr.CardNetwork),
+                    Status = cr.IsActive ? CardStatus.Active : CardStatus.Pending,
+                    Last4 = cr.CardLast4,
+                    ExpiryMonth = "12",
+                    ExpiryYear = "28",
+                    Balance = (decimal)cr.Balance,
+                    Currency = cr.Currency,
+                    CreatedAt = cr.CreatedAt,
+                    ActivatedAt = cr.IsActive ? cr.CreatedAt : null,
+                    Metadata = new Dictionary<string, object>()
+                }).ToList();
 
                 _logger.LogInformation("Found {Count} cards for email: {Email}", cards.Count, email);
 
@@ -203,6 +221,20 @@ namespace KoreCard.Module.Services
                 _logger.LogError(ex, "Error retrieving cards for email {Email}: {Message}", email, ex.Message);
                 return new List<Card>();
             }
+        }
+
+        private CardNetwork ParseCardNetwork(string network)
+        {
+            return network switch
+            {
+                "Visa" => CardNetwork.Visa,
+                "MasterCard" => CardNetwork.Mastercard,
+                "Mastercard" => CardNetwork.Mastercard,
+                "Amex" => CardNetwork.Amex,
+                "Discover" => CardNetwork.Discover,
+                "UnionPay" => CardNetwork.UnionPay,
+                _ => CardNetwork.Visa
+            };
         }
     }
 }
