@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Elaine Pappas 250M USD Payment Orchestration
-============================================
+---------------------------------------------
 
 Execute 250M USD local book transfer from Citibank NY corporate account to Elaine Pappas
 with comprehensive workflow including:
