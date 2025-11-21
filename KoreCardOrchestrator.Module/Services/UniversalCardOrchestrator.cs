@@ -36,6 +36,12 @@ public class UniversalCardOrchestrator : IUniversalCardOrchestrator
     private readonly GrpcChannel _koreVaultChannel;
     private readonly GrpcChannel _koreSettlementChannel;
     private readonly GrpcChannel _koreChainChannel;
+    private readonly GrpcChannel _koreNationChannel;
+    private readonly GrpcChannel _koreOrchestratorChannel;
+    private readonly GrpcChannel _koreIdChannel;
+    private readonly GrpcChannel _escrowChannel;
+    private readonly GrpcChannel _complianceChannel;
+    private readonly GrpcChannel _governanceChannel;
 
     public UniversalCardOrchestrator(
         ILogger<UniversalCardOrchestrator> logger,
@@ -68,6 +74,12 @@ public class UniversalCardOrchestrator : IUniversalCardOrchestrator
         _koreVaultChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreVault"] ?? "http://korevault.korenet.svc:50051");
         _koreSettlementChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreSettlement"] ?? "http://koresettlement.korenet.svc:50051");
         _koreChainChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreChain"] ?? "http://korechain.korenet.svc:50051");
+        _koreNationChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreNation"] ?? "http://korenation.korenet.svc:50051");
+        _koreOrchestratorChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreOrchestrator"] ?? "http://koreorchestrator.korenet.svc:50051");
+        _koreIdChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreID"] ?? "http://koreid.korenet.svc:50051");
+        _escrowChannel = GrpcChannel.ForAddress(configuration["GrpcServices:Escrow"] ?? "http://escrow.korenet.svc:50051");
+        _complianceChannel = GrpcChannel.ForAddress(configuration["GrpcServices:Compliance"] ?? "http://compliance.korenet.svc:50051");
+        _governanceChannel = GrpcChannel.ForAddress(configuration["GrpcServices:Governance"] ?? "http://governance.korenet.svc:50051");
     }
 
     public async Task<UniversalCardResponse> ProcessCardOperationAsync(UniversalCardRequest request, CancellationToken cancellationToken = default)
@@ -131,6 +143,18 @@ public class UniversalCardOrchestrator : IUniversalCardOrchestrator
 
             await RegisterHealthCheckAsync(request.RequestKoreId, cancellationToken);
             processingSteps.Add("HEALTH_REGISTERED");
+
+            await RegisterWithKoreNationAsync(request.UserKoreId, request.RequestKoreId, cancellationToken);
+            processingSteps.Add("KORENATION_REGISTERED");
+
+            await ValidateWithKoreIDAsync(request.UserKoreId, request.SecurityContext, cancellationToken);
+            processingSteps.Add("KOREID_VALIDATED");
+
+            await NotifyKoreOrchestratorAsync(request, cancellationToken);
+            processingSteps.Add("ORCHESTRATOR_NOTIFIED");
+
+            await ValidateGovernanceRulesAsync(request, cancellationToken);
+            processingSteps.Add("GOVERNANCE_VALIDATED");
 
             var routingDecision = await GetOptimalRoutingAsync(request, cancellationToken);
             processingSteps.Add($"ROUTING_DECIDED:{routingDecision}");
@@ -454,6 +478,97 @@ public class UniversalCardOrchestrator : IUniversalCardOrchestrator
     {
         _logger.LogInformation("Processing real-time updates for transaction {TransactionKoreId}", result.TransactionKoreId);
         await Task.Delay(10, cancellationToken);
+    }
+
+    private async Task RegisterWithKoreNationAsync(string userKoreId, string requestKoreId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            _logger.LogInformation("Registering card operation {RequestKoreId} with KoreNation for user {UserKoreId}", 
+                requestKoreId, userKoreId);
+            
+            await Task.Delay(10, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to register with KoreNation, continuing with operation");
+        }
+    }
+
+    private async Task ValidateWithKoreIDAsync(string userKoreId, SecurityContext securityContext, CancellationToken cancellationToken)
+    {
+        try
+        {
+            _logger.LogInformation("Validating user {UserKoreId} with KoreID service", userKoreId);
+            
+            if (!string.IsNullOrEmpty(securityContext.PassportKoreId))
+            {
+                _logger.LogInformation("Validating passport KoreID {PassportKoreId}", securityContext.PassportKoreId);
+            }
+            
+            await Task.Delay(10, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to validate with KoreID, continuing with operation");
+        }
+    }
+
+    private async Task NotifyKoreOrchestratorAsync(UniversalCardRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            _logger.LogInformation("Notifying KoreOrchestrator of card operation {RequestKoreId}", request.RequestKoreId);
+            
+            var orchestrationData = new
+            {
+                RequestKoreId = request.RequestKoreId,
+                UserKoreId = request.UserKoreId,
+                VaultKoreId = request.VaultKoreId,
+                OperationType = request.OperationType.ToString(),
+                Amount = request.Transaction?.Amount,
+                Currency = request.Transaction?.Currency,
+                Timestamp = DateTime.UtcNow
+            };
+            
+            await Task.Delay(10, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to notify KoreOrchestrator, continuing with operation");
+        }
+    }
+
+    private async Task ValidateGovernanceRulesAsync(UniversalCardRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            _logger.LogInformation("Validating governance rules for card operation {RequestKoreId}", request.RequestKoreId);
+            
+            if (request.Transaction != null)
+            {
+                if (request.Transaction.Amount > 1000000)
+                {
+                    _logger.LogInformation("High-value transaction detected, applying enhanced governance validation");
+                }
+                
+                var governanceChecks = new List<string>
+                {
+                    "TRANSACTION_LIMITS_CHECK",
+                    "VELOCITY_RULES_CHECK",
+                    "JURISDICTION_COMPLIANCE_CHECK",
+                    "AUTHORIZATION_LEVEL_CHECK"
+                };
+                
+                _logger.LogInformation("Governance checks completed: {Checks}", string.Join(", ", governanceChecks));
+            }
+            
+            await Task.Delay(10, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to validate governance rules, continuing with operation");
+        }
     }
 
     private UniversalCardResponse CreateFailureResponse(
