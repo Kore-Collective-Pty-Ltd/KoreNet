@@ -79,7 +79,7 @@ builder.Services.AddHttpClient("QuantumAPI", client =>
 
 builder.Services.AddHttpClient("KoreNetAPI", client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["KORENET_API_URL"] ?? "https://api.korenet.cloud/api");
+    client.BaseAddress = new Uri(builder.Configuration["KORENET_API_URL"] ?? "http://korenet-api.korenet-prod.svc.cluster.local:8080/api");
 });
 
 builder.Services.AddHttpClient("BlockchainAPI", client =>
