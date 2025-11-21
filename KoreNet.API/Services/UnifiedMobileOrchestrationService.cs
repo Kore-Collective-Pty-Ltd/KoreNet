@@ -468,7 +468,7 @@ public class UnifiedMobileOrchestrationService : IUnifiedMobileOrchestrationServ
 
         try
         {
-            var reportPack = await _reportService.GenerateKIPReportPackAsync(new KIPReportPackRequest
+            var reportPack = await _reportService.GenerateKIPReportPackAsync(new Models.KIPReportPackRequest
             {
                 CorrelationId = correlationId,
                 KoreId = request.KoreId,
