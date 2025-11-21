@@ -404,6 +404,20 @@ builder.Services.AddScoped<INotificationOrchestrationService, NotificationOrches
 builder.Services.AddScoped<ICrossModuleValidationService, CrossModuleValidationService>();
 builder.Services.AddScoped<IMonitoringIntegrationService, MonitoringIntegrationService>();
 
+builder.Services.AddScoped<IUnifiedMobileOrchestrationService, UnifiedMobileOrchestrationService>();
+builder.Services.AddScoped<IKoreRouterIntegrationService, KoreRouterIntegrationService>();
+builder.Services.AddScoped<IKoreOracleIntegrationService, KoreOracleIntegrationService>();
+builder.Services.AddScoped<IKoreNationIntegrationService, KoreNationIntegrationService>();
+builder.Services.AddScoped<IKoreNowIntegrationService, KoreNowIntegrationService>();
+builder.Services.AddScoped<IGlobalPassportValidationService, GlobalPassportValidationService>();
+builder.Services.AddScoped<ISymbolicUniversalService, SymbolicUniversalService>();
+builder.Services.AddScoped<IEscrowSmartContractService, EscrowSmartContractService>();
+builder.Services.AddScoped<IProductionBlockchainGateway, ProductionBlockchainGateway>();
+builder.Services.AddScoped<IComplianceIntegrationService, ComplianceIntegrationService>();
+builder.Services.AddScoped<IKorePulseIntegrationService, KorePulseIntegrationService>();
+builder.Services.AddScoped<ITreasuryIntegrationService, TreasuryIntegrationService>();
+builder.Services.AddScoped<IReportPackGenerationService, ReportPackGenerationService>();
+
 builder.Services.Configure<KoreCardGateway.Module.Configuration.CardNetworkOptions>(
     builder.Configuration.GetSection("CardNetworks"));
 
