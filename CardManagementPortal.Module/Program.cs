@@ -175,6 +175,8 @@ app.UseCors("CardPortalPolicy");
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapGet("/api/ping", () => Results.Ok(new { ok = true, timestamp = DateTime.UtcNow }));
+
 app.MapControllers();
 
 app.Use(async (ctx, next) =>
