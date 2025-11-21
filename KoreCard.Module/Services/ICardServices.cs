@@ -13,6 +13,8 @@ namespace KoreCard.Module.Services
         Task<Card> PairExternalCardAsync(PairExternalCardRequest request);
         Task<Dictionary<string, object>> Configure3DSecureAsync(string cardKoreId, Configure3DSecureRequest request);
         Task<Dictionary<string, object>> RegisterFundingSourceAsync(string cardKoreId, RegisterFundingSourceRequest request);
+        Task<Card> ImportCardAsync(Card card);
+        Task<Card> GetCardAsync(string cardKoreId);
     }
 
     public interface ICardLifecycleService
@@ -21,6 +23,7 @@ namespace KoreCard.Module.Services
         Task<Card> UpdateCardStatusAsync(string cardKoreId, UpdateCardStatusRequest request);
         Task<Card> ReplaceCardAsync(ReplaceCardRequest request);
         Task<Card> UpdateCardMetadataAsync(string cardKoreId, Dictionary<string, object> updates);
+        Task<Card?> GetCardAsync(string cardKoreId);
     }
 
     public interface ICardSecurityService
