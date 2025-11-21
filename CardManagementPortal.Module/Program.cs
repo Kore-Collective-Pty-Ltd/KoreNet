@@ -69,7 +69,7 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddHttpClient("KoreCardAPI", client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["KORECARD_API_URL"] ?? "https://korecard.korenet.cloud");
+    client.BaseAddress = new Uri(builder.Configuration["KORECARD_API_URL"] ?? "http://korecard.korenet-prod.svc.cluster.local");
 });
 
 builder.Services.AddHttpClient("QuantumAPI", client =>
