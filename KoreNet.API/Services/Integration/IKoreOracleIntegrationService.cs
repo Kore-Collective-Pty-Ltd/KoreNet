@@ -1,5 +1,5 @@
 using System.Threading;
-using System.Threading.Task;
+using System.Threading.Tasks;
 using KoreNet.API.Models;
 
 namespace KoreNet.API.Services;
