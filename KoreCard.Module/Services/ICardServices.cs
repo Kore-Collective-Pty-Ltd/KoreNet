@@ -87,5 +87,6 @@ namespace KoreCard.Module.Services
         Task<List<Dictionary<string, object>>> GetAuditLogsAsync(string? entityType, string? entityId, DateTime? startDate, int page, int pageSize);
         Task<Dictionary<string, object>> GetFraudReportAsync(DateTime? startDate, DateTime? endDate);
         Task<Dictionary<string, object>> GetDisputesReportAsync(DateTime? startDate, DateTime? endDate);
+        Task<List<Card>> GetCardsByEmailAsync(string email);
     }
 }
