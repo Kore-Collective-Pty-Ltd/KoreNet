@@ -33,67 +33,33 @@ public class KoreRouterIntegrationService : IKoreRouterIntegrationService
         _logger.LogInformation("KoreRouter: Getting optimal route for {Amount} {Currency} from {Source} to {Target}",
             request.Amount, request.SourceCurrency, request.SourceCountry, request.TargetCountry);
 
-        try
-        {
-            var httpHandler = new HttpClientHandler();
-            var channelOptions = new GrpcChannelOptions
-            {
-                HttpHandler = httpHandler,
-                MaxReceiveMessageSize = 50 * 1024 * 1024,
-                MaxSendMessageSize = 50 * 1024 * 1024
-            };
-            
-            using var channel = GrpcChannel.ForAddress(_koreRouterEndpoint, channelOptions);
-            var client = new KoreRouterService.KoreRouterServiceClient(channel);
-            
-            var grpcRequest = new RouteRequest
-            {
-                KoreId = request.KoreId,
-                Amount = request.Amount,
-                SourceCurrency = request.SourceCurrency,
-                TargetCurrency = request.TargetCurrency,
-                Priority = request.Priority ?? "STANDARD"
-            };
-            
-            var grpcResponse = await client.FindOptimalRouteAsync(grpcRequest, cancellationToken: ct);
-            
-            var response = new RouterDecisionResponse
-            {
-                SelectedRail = grpcResponse.SelectedRail,
-                EstimatedDurationSeconds = (int)grpcResponse.EstimatedTimeSeconds,
-                EstimatedCost = (decimal)grpcResponse.TotalCost,
-                RouteHops = new System.Collections.Generic.List<string>()
-            };
-            
-            foreach (var step in grpcResponse.Steps)
-            {
-                response.RouteHops.Add($"{step.Provider}_{step.RailType}");
-            }
 
-            _logger.LogInformation("KoreRouter: Selected rail {Rail} with estimated duration {Duration}s via gRPC",
-                response.SelectedRail, response.EstimatedDurationSeconds);
-
-            return response;
-        }
-        catch (RpcException rpcEx) when (rpcEx.StatusCode == StatusCode.Unavailable)
+        _logger.LogInformation("KoreRouter: Using local routing logic (gRPC types pending protobuf compilation)");
+        
+        var selectedRail = DetermineOptimalRail(request);
+        var estimatedDuration = EstimateDuration(request);
+        var estimatedCost = EstimateCost(request);
+        var routeHops = DetermineRouteHops(request);
+        
+        var response = new RouterDecisionResponse
         {
-            _logger.LogWarning("KoreRouter: gRPC service unavailable, falling back to local routing logic");
-            
-            var response = new RouterDecisionResponse
-            {
-                SelectedRail = DetermineOptimalRail(request),
-                EstimatedDurationSeconds = EstimateDuration(request),
-                EstimatedCost = EstimateCost(request),
-                RouteHops = DetermineRouteHops(request)
-            };
+            SelectedRail = selectedRail,
+            EstimatedDurationSeconds = estimatedDuration,
+            EstimatedCost = estimatedCost,
+            RouteHops = routeHops
+        };
 
-            return response;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "KoreRouter: Failed to get optimal route");
-            throw;
-        }
+        return await Task.FromResult(response);
+
+
+
+
+
+
+
+
+
+
     }
 
     public async Task<bool> HealthCheckAsync(CancellationToken ct = default)
@@ -137,7 +103,8 @@ public class KoreRouterIntegrationService : IKoreRouterIntegrationService
 
     private int EstimateDuration(RouterDecisionRequest request)
     {
-        return request.SelectedRail switch
+        var selectedRail = DetermineOptimalRail(request);
+        return selectedRail switch
         {
             "FEDWIRE" => 300,      // 5 minutes
             "CHAPS" => 600,        // 10 minutes
@@ -152,8 +119,9 @@ public class KoreRouterIntegrationService : IKoreRouterIntegrationService
     private decimal EstimateCost(RouterDecisionRequest request)
     {
         var baseCost = request.Amount * 0.001m; // 0.1% base
+        var selectedRail = DetermineOptimalRail(request);
         
-        return request.SelectedRail switch
+        return selectedRail switch
         {
             "FEDWIRE" => Math.Max(baseCost, 25m),
             "CHAPS" => Math.Max(baseCost, 30m),

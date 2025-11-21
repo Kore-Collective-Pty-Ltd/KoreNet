@@ -250,10 +250,13 @@ public class EscrowLockRequest
 public class EscrowLockResponse
 {
     public string Status { get; set; }
+    public bool Success => Status == "LOCKED" || Status == "COMPLETED";
     public string ContractAddress { get; set; }
     public string TransactionHash { get; set; }
     public string Blockchain { get; set; }
     public string ErrorMessage { get; set; }
+    public string EscrowId { get; set; }
+    public DateTime? LockTimestamp { get; set; }
 }
 
 public class EscrowReleaseRequest
@@ -268,8 +271,10 @@ public class EscrowReleaseRequest
 public class EscrowReleaseResponse
 {
     public string Status { get; set; }
+    public bool Success => Status == "RELEASED" || Status == "COMPLETED";
     public string TransactionHash { get; set; }
     public string ErrorMessage { get; set; }
+    public DateTime? ReleaseTimestamp { get; set; }
 }
 
 public class KoreNowPaymentRequest
