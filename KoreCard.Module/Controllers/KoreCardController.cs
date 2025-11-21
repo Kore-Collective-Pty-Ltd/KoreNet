@@ -658,6 +658,47 @@ namespace KoreCard.Module.Controllers
 
         #endregion
 
+        #region Card Listing & Search
+
+        [HttpGet]
+        [ProducesResponseType(typeof(List<Card>), 200)]
+        public async Task<IActionResult> GetCards([FromQuery] string? email = null, [FromQuery] string? cardholderEmail = null)
+        {
+            try
+            {
+                var searchEmail = email ?? cardholderEmail;
+                if (string.IsNullOrEmpty(searchEmail))
+                {
+                    return BadRequest(new { error = "email or cardholderEmail query parameter is required" });
+                }
+
+                var cards = await _reportingService.GetCardsByEmailAsync(searchEmail);
+                return Ok(new { cards = cards ?? new List<Card>() });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching cards for email");
+                return Ok(new { cards = new List<Card>() });
+            }
+        }
+
+        [HttpGet("{cardId}")]
+        [ProducesResponseType(typeof(Card), 200)]
+        public async Task<IActionResult> GetCard(string cardId)
+        {
+            try
+            {
+                var card = await _lifecycleService.GetCardAsync(cardId);
+                return Ok(card);
+            }
+            catch (Exception ex)
+            {
+                return NotFound(new { error = ex.Message });
+            }
+        }
+
+        #endregion
+
         #region L11: Reporting & Audit
 
         [HttpGet("audit/logs")]
