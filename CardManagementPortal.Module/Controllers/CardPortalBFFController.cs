@@ -64,6 +64,12 @@ public class CardPortalBFFController : ControllerBase
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError($"KoreCard API error: {response.StatusCode}");
+                
+                if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    return Ok(new { cards = new object[] { } });
+                }
+                
                 return StatusCode((int)response.StatusCode, new { error = "Failed to fetch cards" });
             }
 
