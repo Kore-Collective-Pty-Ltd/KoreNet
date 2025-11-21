@@ -516,6 +516,40 @@ public class EscrowSmartContractService : IEscrowSmartContractService
         }
     }
 
+    public async Task<EscrowLockResponse> CreateEscrowAsync(Common.Fabric.Services.CreateEscrowRequest request, CancellationToken ct = default)
+    {
+        _logger.LogInformation("Escrow: Creating escrow contract for {Amount} {Currency}", request.Amount, request.Currency);
+        
+        var lockRequest = new EscrowLockRequest
+        {
+            CorrelationId = request.EscrowId,
+            KoreId = request.EscrowId,
+            Amount = request.Amount,
+            Currency = "USD",
+            BeneficiaryId = request.Beneficiary,
+            Blockchain = request.Chain,
+            TimeoutMinutes = 120,
+            RequireMultisig = true,
+            Signers = request.AuthorizedSigners.ToArray()
+        };
+        return await LockFundsAsync(lockRequest, ct);
+    }
+
+    public async Task<EscrowReleaseResponse> ReleaseEscrowAsync(string escrowId, CancellationToken ct = default)
+    {
+        _logger.LogInformation("Escrow: Releasing escrow {EscrowId}", escrowId);
+        
+        var releaseRequest = new EscrowReleaseRequest
+        {
+            ContractAddress = escrowId,
+            KoreId = escrowId,
+            CorrelationId = Guid.NewGuid().ToString(),
+            Blockchain = "ethereum",
+            Signatures = new Dictionary<string, string>()
+        };
+        return await ReleaseFundsAsync(releaseRequest, ct);
+    }
+
     public async Task<bool> HealthCheckAsync(CancellationToken ct = default)
     {
         return _blockchainGateway != null && _blockchainService != null;
