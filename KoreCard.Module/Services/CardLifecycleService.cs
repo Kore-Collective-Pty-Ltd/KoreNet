@@ -288,5 +288,24 @@ namespace KoreCard.Module.Services
             var random = new Random();
             return random.Next(1000, 9999).ToString();
         }
+
+        public async Task<Card?> GetCardAsync(string cardKoreId)
+        {
+            try
+            {
+                var cardRecord = await _dbContext.CardRecords
+                    .FirstOrDefaultAsync(c => c.Id == cardKoreId);
+
+                if (cardRecord == null)
+                    return null;
+
+                return MapToCard(cardRecord);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting card {CardKoreId}: {Message}", cardKoreId, ex.Message);
+                return null;
+            }
+        }
     }
 }
