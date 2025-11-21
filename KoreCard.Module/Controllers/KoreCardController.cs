@@ -663,6 +663,29 @@ namespace KoreCard.Module.Controllers
 
         #region Card Listing & Search
 
+        [HttpPost("import")]
+        [ProducesResponseType(typeof(Card), 200)]
+        public async Task<IActionResult> ImportCard([FromBody] Card card)
+        {
+            try
+            {
+                var existingCard = await _lifecycleService.GetCardAsync(card.CardKoreId);
+                if (existingCard != null)
+                {
+                    _logger.LogInformation("Card {CardId} already exists, skipping import", card.CardKoreId);
+                    return Ok(existingCard);
+                }
+                
+                var importedCard = await _issuanceService.ImportCardAsync(card);
+                return Ok(importedCard);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error importing card");
+                return StatusCode(500, new { error = "Failed to import card", message = ex.Message });
+            }
+        }
+
         [HttpGet]
         [ProducesResponseType(typeof(List<Card>), 200)]
         public async Task<IActionResult> GetCards([FromQuery] string? email = null, [FromQuery] string? cardholderEmail = null)
