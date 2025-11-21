@@ -631,11 +631,17 @@
             const div = document.createElement('div');
             div.className = 'card';
             
-            const status = card.status || card.activationStatus || 'active';
-            const statusClass = status.toLowerCase() === 'active' ? 'status-active' : 'status-frozen';
-            const cardNumber = card.cardNumber || card.maskedCardNumber || '**** **** **** ****';
+            // Map numeric status to string (0=Pending, 1=Active, 2=Frozen, 3=Cancelled, 4=Active)
+            let statusStr = card.status || card.activationStatus || 'active';
+            if (typeof statusStr === 'number') {
+                const statusMap = { 0: 'pending', 1: 'active', 2: 'frozen', 3: 'cancelled', 4: 'active' };
+                statusStr = statusMap[statusStr] || 'active';
+            }
+            const status = typeof statusStr === 'string' ? statusStr.toLowerCase() : 'active';
+            const statusClass = status === 'active' ? 'status-active' : 'status-frozen';
+            const cardNumber = card.last4 ? `**** **** **** ${card.last4}` : card.cardNumber || card.maskedCardNumber || '**** **** **** ****';
             const cardHolder = card.cardholderName || card.holderName || userData.email || 'CARDHOLDER';
-            const expiryDate = card.expiryDate || card.expiry || 'MM/YY';
+            const expiryDate = card.expiryMonth && card.expiryYear ? `${card.expiryMonth}/${card.expiryYear}` : card.expiryDate || card.expiry || 'MM/YY';
             const cardType = card.cardType || card.type || 'KoreOne Black';
             
             div.innerHTML = `
@@ -643,7 +649,7 @@
                     <div class="card-brand">${cardType}</div>
                     <div class="card-number">${formatCardNumber(cardNumber)}</div>
                     <div class="card-details">
-                        <div class="card-holder">${cardHolder}</div>
+                        <div class="card-holder">${cardHolder.toUpperCase()}</div>
                         <div class="card-expiry">${expiryDate}</div>
                     </div>
                 </div>
@@ -651,11 +657,11 @@
                     <span class="status-badge ${statusClass}">${status.toUpperCase()}</span>
                 </div>
                 <div class="card-actions">
-                    <button class="btn btn-small" onclick="viewCardDetails('${card.cardId || card.id}')">View Details</button>
-                    <button class="btn btn-small btn-secondary" onclick="freezeCard('${card.cardId || card.id}')">
-                        ${status.toLowerCase() === 'active' ? 'Freeze' : 'Unfreeze'}
+                    <button class="btn btn-small" onclick="viewCardDetails('${card.cardKoreId || card.cardId || card.id}')">View Details</button>
+                    <button class="btn btn-small btn-secondary" onclick="freezeCard('${card.cardKoreId || card.cardId || card.id}')">
+                        ${status === 'active' ? 'Freeze' : 'Unfreeze'}
                     </button>
-                    <button class="btn btn-small" onclick="generateCVV('${card.cardId || card.id}')">Get CVV</button>
+                    <button class="btn btn-small" onclick="generateCVV('${card.cardKoreId || card.cardId || card.id}')">Get CVV</button>
                 </div>
             `;
             
