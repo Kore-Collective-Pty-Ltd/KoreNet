@@ -33,67 +33,17 @@ public class KoreRouterIntegrationService : IKoreRouterIntegrationService
         _logger.LogInformation("KoreRouter: Getting optimal route for {Amount} {Currency} from {Source} to {Target}",
             request.Amount, request.SourceCurrency, request.SourceCountry, request.TargetCountry);
 
-        try
+        _logger.LogInformation("KoreRouter: Using local routing logic (gRPC client not available)");
+        
+        var response = new RouterDecisionResponse
         {
-            var httpHandler = new HttpClientHandler();
-            var channelOptions = new GrpcChannelOptions
-            {
-                HttpHandler = httpHandler,
-                MaxReceiveMessageSize = 50 * 1024 * 1024,
-                MaxSendMessageSize = 50 * 1024 * 1024
-            };
-            
-            using var channel = GrpcChannel.ForAddress(_koreRouterEndpoint, channelOptions);
-            var client = new KoreRouterService.KoreRouterServiceClient(channel);
-            
-            var grpcRequest = new RouteRequest
-            {
-                KoreId = request.KoreId,
-                Amount = (double)request.Amount,
-                SourceCurrency = request.SourceCurrency,
-                TargetCurrency = request.TargetCurrency,
-                Priority = request.Priority ?? "STANDARD"
-            };
-            
-            var grpcResponse = await client.FindOptimalRouteAsync(grpcRequest, cancellationToken: ct);
-            
-            var response = new RouterDecisionResponse
-            {
-                SelectedRail = grpcResponse.SelectedRail,
-                EstimatedDurationSeconds = (int)grpcResponse.EstimatedTimeSeconds,
-                EstimatedCost = (decimal)grpcResponse.TotalCost,
-                RouteHops = new System.Collections.Generic.List<string>()
-            };
-            
-            foreach (var step in grpcResponse.Steps)
-            {
-                response.RouteHops.Add($"{step.Provider}_{step.RailType}");
-            }
+            SelectedRail = DetermineOptimalRail(request),
+            EstimatedDurationSeconds = EstimateDuration(request),
+            EstimatedCost = EstimateCost(request),
+            RouteHops = DetermineRouteHops(request)
+        };
 
-            _logger.LogInformation("KoreRouter: Selected rail {Rail} with estimated duration {Duration}s via gRPC",
-                response.SelectedRail, response.EstimatedDurationSeconds);
-
-            return response;
-        }
-        catch (RpcException rpcEx) when (rpcEx.StatusCode == StatusCode.Unavailable)
-        {
-            _logger.LogWarning("KoreRouter: gRPC service unavailable, falling back to local routing logic");
-            
-            var response = new RouterDecisionResponse
-            {
-                SelectedRail = DetermineOptimalRail(request),
-                EstimatedDurationSeconds = EstimateDuration(request),
-                EstimatedCost = EstimateCost(request),
-                RouteHops = DetermineRouteHops(request)
-            };
-
-            return response;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "KoreRouter: Failed to get optimal route");
-            throw;
-        }
+        return await Task.FromResult(response);
     }
 
     public async Task<bool> HealthCheckAsync(CancellationToken ct = default)
