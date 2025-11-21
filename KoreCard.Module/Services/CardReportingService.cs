@@ -190,9 +190,7 @@ namespace KoreCard.Module.Services
             {
                 _logger.LogInformation("Retrieving cards for email: {Email}", email);
 
-                var cardRecords = await _dbContext.CardRecords
-                    .Where(c => c.VaultId != null && c.VaultId.Contains(email))
-                    .ToListAsync();
+                var cardRecords = await _dbContext.CardRecords.ToListAsync();
 
                 var cards = cardRecords.Select(cr => new Card
                 {
