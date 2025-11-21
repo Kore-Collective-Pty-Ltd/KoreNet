@@ -516,6 +516,21 @@ public class EscrowSmartContractService : IEscrowSmartContractService
         }
     }
 
+    public async Task<EscrowLockResponse> CreateEscrowAsync(EscrowLockRequest request, CancellationToken ct = default)
+    {
+        return await LockFundsAsync(request, ct);
+    }
+
+    public async Task<EscrowReleaseResponse> ReleaseEscrowAsync(string escrowId, CancellationToken ct = default)
+    {
+        var releaseRequest = new EscrowReleaseRequest
+        {
+            EscrowId = escrowId,
+            ReleaseCondition = "manual_release"
+        };
+        return await ReleaseFundsAsync(releaseRequest, ct);
+    }
+
     public async Task<bool> HealthCheckAsync(CancellationToken ct = default)
     {
         return _blockchainGateway != null && _blockchainService != null;
@@ -554,7 +569,7 @@ public class ProductionBlockchainGateway : IProductionBlockchainGateway
                 case "TRON":
                     result = await _blockchainService.CreateTronUsdtTransactionAsync(
                         request.ToAddress, 
-                        request.Amount, 
+                        (double)request.Amount, 
                         request.FromAddress,
                         _configuration["Blockchain:Tron:PrivateKey"]);
                     break;
@@ -563,13 +578,13 @@ public class ProductionBlockchainGateway : IProductionBlockchainGateway
                     if (request.Currency.ToUpper() == "USDT")
                     {
                         result = await _blockchainService.CreateDirectUsdtErc20TransferAsync(
-                            request.Amount, 
+                            (double)request.Amount, 
                             request.ToAddress);
                     }
                     else
                     {
                         result = await _blockchainService.CreateEthereumTransferAsync(
-                            request.Amount, 
+                            (double)request.Amount, 
                             request.ToAddress);
                     }
                     break;
@@ -578,7 +593,7 @@ public class ProductionBlockchainGateway : IProductionBlockchainGateway
                 case "BTC":
                     result = await _blockchainService.CreateOvexBitcoinTransferAsync(
                         "BTC", 
-                        request.Amount, 
+                        (double)request.Amount, 
                         request.ToAddress);
                     break;
                     
@@ -587,7 +602,7 @@ public class ProductionBlockchainGateway : IProductionBlockchainGateway
                 case "BINANCE":
                     result = await _blockchainService.CreateOvexErc20TransferAsync(
                         request.Currency, 
-                        request.Amount, 
+                        (double)request.Amount, 
                         request.ToAddress);
                     break;
                     
