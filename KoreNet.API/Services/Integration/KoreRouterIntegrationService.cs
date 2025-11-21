@@ -49,7 +49,7 @@ public class KoreRouterIntegrationService : IKoreRouterIntegrationService
             var grpcRequest = new RouteRequest
             {
                 KoreId = request.KoreId,
-                Amount = request.Amount,
+                Amount = (double)request.Amount,
                 SourceCurrency = request.SourceCurrency,
                 TargetCurrency = request.TargetCurrency,
                 Priority = request.Priority ?? "STANDARD"
@@ -137,7 +137,8 @@ public class KoreRouterIntegrationService : IKoreRouterIntegrationService
 
     private int EstimateDuration(RouterDecisionRequest request)
     {
-        return request.SelectedRail switch
+        var selectedRail = DetermineOptimalRail(request);
+        return selectedRail switch
         {
             "FEDWIRE" => 300,      // 5 minutes
             "CHAPS" => 600,        // 10 minutes
@@ -152,8 +153,9 @@ public class KoreRouterIntegrationService : IKoreRouterIntegrationService
     private decimal EstimateCost(RouterDecisionRequest request)
     {
         var baseCost = request.Amount * 0.001m; // 0.1% base
+        var selectedRail = DetermineOptimalRail(request);
         
-        return request.SelectedRail switch
+        return selectedRail switch
         {
             "FEDWIRE" => Math.Max(baseCost, 25m),
             "CHAPS" => Math.Max(baseCost, 30m),
