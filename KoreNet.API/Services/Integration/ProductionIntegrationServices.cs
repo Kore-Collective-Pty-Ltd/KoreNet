@@ -314,9 +314,9 @@ public class GlobalPassportValidationService : IGlobalPassportValidationService
 
         try
         {
-            var koreIdValidation = await _koreIdService.ValidateKoreIdAsync(request.KoreId, ct);
+            var koreIdIsValid = _koreIdService.ValidateKoreId(request.KoreId);
             
-            if (!koreIdValidation.IsValid)
+            if (!koreIdIsValid)
             {
                 return new GlobalPassportValidationResponse
                 {
@@ -516,6 +516,40 @@ public class EscrowSmartContractService : IEscrowSmartContractService
         }
     }
 
+    public async Task<EscrowLockResponse> CreateEscrowAsync(Common.Fabric.Services.CreateEscrowRequest request, CancellationToken ct = default)
+    {
+        _logger.LogInformation("Escrow: Creating escrow contract");
+        
+        var lockRequest = new EscrowLockRequest
+        {
+            CorrelationId = request.EscrowId,
+            KoreId = request.EscrowId,
+            Amount = request.Amount,
+            Currency = "USD",
+            BeneficiaryId = request.Beneficiary,
+            Blockchain = request.Chain,
+            TimeoutMinutes = 120,
+            RequireMultisig = true,
+            Signers = request.AuthorizedSigners.ToArray()
+        };
+        return await LockFundsAsync(lockRequest, ct);
+    }
+
+    public async Task<EscrowReleaseResponse> ReleaseEscrowAsync(string escrowId, CancellationToken ct = default)
+    {
+        _logger.LogInformation("Escrow: Releasing escrow");
+        
+        var releaseRequest = new EscrowReleaseRequest
+        {
+            ContractAddress = escrowId,
+            KoreId = escrowId,
+            CorrelationId = Guid.NewGuid().ToString(),
+            Blockchain = "ethereum",
+            Signatures = new Dictionary<string, string>()
+        };
+        return await ReleaseFundsAsync(releaseRequest, ct);
+    }
+
     public async Task<bool> HealthCheckAsync(CancellationToken ct = default)
     {
         return _blockchainGateway != null && _blockchainService != null;
@@ -554,7 +588,7 @@ public class ProductionBlockchainGateway : IProductionBlockchainGateway
                 case "TRON":
                     result = await _blockchainService.CreateTronUsdtTransactionAsync(
                         request.ToAddress, 
-                        request.Amount, 
+                        (double)request.Amount, 
                         request.FromAddress,
                         _configuration["Blockchain:Tron:PrivateKey"]);
                     break;
@@ -563,13 +597,13 @@ public class ProductionBlockchainGateway : IProductionBlockchainGateway
                     if (request.Currency.ToUpper() == "USDT")
                     {
                         result = await _blockchainService.CreateDirectUsdtErc20TransferAsync(
-                            request.Amount, 
+                            (double)request.Amount, 
                             request.ToAddress);
                     }
                     else
                     {
                         result = await _blockchainService.CreateEthereumTransferAsync(
-                            request.Amount, 
+                            (double)request.Amount, 
                             request.ToAddress);
                     }
                     break;
@@ -578,7 +612,7 @@ public class ProductionBlockchainGateway : IProductionBlockchainGateway
                 case "BTC":
                     result = await _blockchainService.CreateOvexBitcoinTransferAsync(
                         "BTC", 
-                        request.Amount, 
+                        (double)request.Amount, 
                         request.ToAddress);
                     break;
                     
@@ -587,7 +621,7 @@ public class ProductionBlockchainGateway : IProductionBlockchainGateway
                 case "BINANCE":
                     result = await _blockchainService.CreateOvexErc20TransferAsync(
                         request.Currency, 
-                        request.Amount, 
+                        (double)request.Amount, 
                         request.ToAddress);
                     break;
                     
