@@ -398,7 +398,194 @@ public class CardPortalBFFController : ControllerBase
             _logger.LogError(ex, "Failed to log audit event");
         }
     }
+
+    /// <summary>
+    /// </summary>
+    [HttpGet("accounts")]
+    public async Task<IActionResult> GetUserAccounts()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var quantumClient = _httpClientFactory.CreateClient("QuantumAPI");
+            var response = await quantumClient.GetAsync($"/api/accounts?email={userEmail}");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError($"Quantum API error: {response.StatusCode}");
+                
+                if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    return Ok(new { accounts = new object[] { } });
+                }
+                
+                return StatusCode((int)response.StatusCode, new { error = "Failed to fetch accounts" });
+            }
+
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching user accounts");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpGet("accounts/{accountId}/transactions")]
+    public async Task<IActionResult> GetAccountTransactions(string accountId, [FromQuery] int limit = 50)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var response = await koreNetClient.GetAsync($"/v1/transactions?accountId={accountId}&limit={limit}");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to fetch transactions" });
+            }
+
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error fetching transactions for account {accountId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpGet("vaults")]
+    public async Task<IActionResult> GetUserVaults()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var quantumClient = _httpClientFactory.CreateClient("QuantumAPI");
+            var response = await quantumClient.GetAsync($"/api/vaults?email={userEmail}");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError($"Quantum API error: {response.StatusCode}");
+                
+                if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    return Ok(new { vaults = new object[] { } });
+                }
+                
+                return StatusCode((int)response.StatusCode, new { error = "Failed to fetch vaults" });
+            }
+
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching user vaults");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpGet("vaults/{vaultId}")]
+    public async Task<IActionResult> GetVaultDetails(string vaultId)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var quantumClient = _httpClientFactory.CreateClient("QuantumAPI");
+            var vaultResponse = await quantumClient.GetAsync($"/api/vaults/{vaultId}");
+
+            if (!vaultResponse.IsSuccessStatusCode)
+            {
+                return StatusCode((int)vaultResponse.StatusCode, new { error = "Vault not found" });
+            }
+
+            var vaultData = await vaultResponse.Content.ReadAsStringAsync();
+            var vault = JsonSerializer.Deserialize<JsonElement>(vaultData);
+
+            var balanceResponse = await quantumClient.GetAsync($"/api/vaults/{vaultId}/balance");
+            var transactionsResponse = await quantumClient.GetAsync($"/api/vaults/{vaultId}/transactions?limit=50");
+
+            var result = new
+            {
+                vault = vault,
+                balance = balanceResponse.IsSuccessStatusCode ? await balanceResponse.Content.ReadAsStringAsync() : null,
+                transactions = transactionsResponse.IsSuccessStatusCode ? await transactionsResponse.Content.ReadAsStringAsync() : null
+            };
+
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error fetching vault details for {vaultId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpPost("vaults/{vaultId}/transfer")]
+    public async Task<IActionResult> InitiateVaultTransfer(string vaultId, [FromBody] VaultTransferRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var quantumClient = _httpClientFactory.CreateClient("QuantumAPI");
+            var transferResponse = await quantumClient.PostAsync(
+                $"/api/vaults/{vaultId}/transfer",
+                new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json")
+            );
+
+            if (!transferResponse.IsSuccessStatusCode)
+            {
+                return StatusCode((int)transferResponse.StatusCode, new { error = "Transfer failed" });
+            }
+
+            await LogAuditEvent("VAULT_TRANSFER", vaultId, userEmail);
+
+            var result = await transferResponse.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error initiating transfer for vault {vaultId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
 }
 
 public record FreezeRequest(bool Freeze, string? Reason);
 public record LimitsRequest(decimal? DailyLimit, decimal? MonthlyLimit, decimal? TransactionLimit);
+public record VaultTransferRequest(string ToVaultId, decimal Amount, string Currency, string? Reference);
