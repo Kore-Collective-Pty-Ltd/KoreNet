@@ -44,6 +44,9 @@ app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestamp = DateTime.UtcNow }));
+
 app.MapControllers();
 app.MapGrpcService<HealthService>();
 
