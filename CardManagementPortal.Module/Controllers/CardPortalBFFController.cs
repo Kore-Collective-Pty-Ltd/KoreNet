@@ -414,8 +414,8 @@ public class CardPortalBFFController : ControllerBase
                 return Unauthorized(new { error = "User email not found in token" });
             }
 
-            var quantumClient = _httpClientFactory.CreateClient("QuantumAPI");
-            var response = await quantumClient.GetAsync($"/api/accounts?email={userEmail}");
+            var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var response = await koreNetClient.GetAsync($"/v1/accounts?email={userEmail}");
 
             if (!response.IsSuccessStatusCode)
             {
@@ -483,8 +483,8 @@ public class CardPortalBFFController : ControllerBase
                 return Unauthorized(new { error = "User email not found in token" });
             }
 
-            var quantumClient = _httpClientFactory.CreateClient("QuantumAPI");
-            var response = await quantumClient.GetAsync($"/api/vaults?email={userEmail}");
+            var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var response = await koreNetClient.GetAsync($"/vault/get-vaults?email={userEmail}");
 
             if (!response.IsSuccessStatusCode)
             {

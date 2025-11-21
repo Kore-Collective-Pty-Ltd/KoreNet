@@ -840,27 +840,102 @@
         });
         
         async function viewCardDetails(cardId) {
-            alert(`Card details for ${cardId} - Feature coming soon!`);
+            try {
+                const response = await fetch(`${BFF_BASE}/cards/${cardId}`, {
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    const card = await response.json();
+                    showCardDetailsModal(card);
+                } else {
+                    alert('Failed to load card details');
+                }
+            } catch (error) {
+                console.error('Error loading card details:', error);
+                alert('Error loading card details');
+            }
+        }
+        
+        function showCardDetailsModal(card) {
+            const statusText = {
+                0: 'Pending',
+                1: 'Active',
+                2: 'Frozen',
+                3: 'Cancelled',
+                4: 'Active'
+            }[card.status] || 'Unknown';
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">Card Details</h3>
+                        <button class="close-btn" onclick="this.closest('.modal').remove()">&times;</button>
+                    </div>
+                    <div style="padding: 20px;">
+                        <div style="margin-bottom: 15px;">
+                            <strong>Card ID:</strong> ${card.cardKoreId || 'N/A'}
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <strong>Last 4 Digits:</strong> ${card.last4 || card.cardLast4 || 'N/A'}
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <strong>Network:</strong> ${card.cardNetwork || 'N/A'}
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <strong>Status:</strong> ${statusText}
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <strong>Balance:</strong> ${card.currency || 'USD'} ${(card.balance || 0).toFixed(2)}
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <strong>Available Balance:</strong> ${card.currency || 'USD'} ${(card.availableBalance || 0).toFixed(2)}
+                        </div>
+                        ${card.dailyLimit ? `<div style="margin-bottom: 15px;"><strong>Daily Limit:</strong> ${card.currency || 'USD'} ${card.dailyLimit.toFixed(2)}</div>` : ''}
+                        ${card.monthlyLimit ? `<div style="margin-bottom: 15px;"><strong>Monthly Limit:</strong> ${card.currency || 'USD'} ${card.monthlyLimit.toFixed(2)}</div>` : ''}
+                        <div style="margin-bottom: 15px;">
+                            <strong>Created:</strong> ${new Date(card.createdAt).toLocaleDateString()}
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
         }
         
         async function freezeCard(cardId) {
-            if (confirm('Are you sure you want to freeze/unfreeze this card?')) {
+            const card = cardsData.find(c => c.cardKoreId === cardId);
+            if (!card) return;
+            
+            const isCurrentlyFrozen = card.status === 2 || card.isLocked;
+            const action = isCurrentlyFrozen ? 'unfreeze' : 'freeze';
+            const confirmMsg = isCurrentlyFrozen ? 
+                'Are you sure you want to unfreeze this card?' : 
+                'Are you sure you want to freeze this card?';
+            
+            if (confirm(confirmMsg)) {
                 try {
                     const response = await fetch(`${BFF_BASE}/cards/${cardId}/freeze`, {
                         method: 'POST',
                         credentials: 'include',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ freeze: true, reason: 'User requested' })
+                        body: JSON.stringify({ 
+                            freeze: !isCurrentlyFrozen, 
+                            reason: `User requested ${action}` 
+                        })
                     });
                     
                     if (response.ok) {
-                        alert('Card status updated successfully!');
+                        alert(`Card ${action}d successfully!`);
                         await loadCards();
                     } else {
-                        alert('Failed to update card status');
+                        const error = await response.json().catch(() => ({}));
+                        alert(`Failed to ${action} card: ${error.error || 'Unknown error'}`);
                     }
                 } catch (error) {
-                    alert('Error updating card status');
+                    console.error(`Error ${action}ing card:`, error);
+                    alert(`Error ${action}ing card`);
                 }
             }
         }
@@ -874,13 +949,54 @@
                 
                 if (response.ok) {
                     const data = await response.json();
-                    alert(`Dynamic CVV: ${data.cvv}\nValid for: ${data.validFor || '5 minutes'}`);
+                    const cvv = data.cvv || data.dynamicCvv || data.dcvv;
+                    const validFor = data.validFor || data.expiresIn || '5 minutes';
+                    
+                    if (cvv) {
+                        showCVVModal(cvv, validFor);
+                    } else {
+                        alert('CVV generated but not returned in response');
+                    }
                 } else {
-                    alert('Failed to generate CVV');
+                    const error = await response.json().catch(() => ({}));
+                    alert(`Failed to generate CVV: ${error.error || 'Unknown error'}`);
                 }
             } catch (error) {
+                console.error('Error generating CVV:', error);
                 alert('Error generating CVV');
             }
+        }
+        
+        function showCVVModal(cvv, validFor) {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">Dynamic CVV</h3>
+                        <button class="close-btn" onclick="this.closest('.modal').remove()">&times;</button>
+                    </div>
+                    <div style="padding: 20px; text-align: center;">
+                        <div style="font-size: 48px; font-weight: bold; color: #667eea; margin: 20px 0;">
+                            ${cvv}
+                        </div>
+                        <div style="color: #718096; margin-top: 10px;">
+                            Valid for: ${validFor}
+                        </div>
+                        <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 8px; color: #856404;">
+                            ⚠️ This CVV is temporary and will expire soon. Do not share it with anyone.
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            // Auto-close after 30 seconds
+            setTimeout(() => {
+                if (modal.parentElement) {
+                    modal.remove();
+                }
+            }, 30000);
         }
         
         async function viewAccountDetails(accountId) {
