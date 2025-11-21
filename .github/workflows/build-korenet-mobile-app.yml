@@ -17,10 +17,6 @@ permissions:
 jobs:
   build-apk:
     runs-on: windows-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        variant: [Release, SuperAdmin, FullBuild, InspectorGadget]
     
     steps:
     - uses: actions/checkout@v4
@@ -50,10 +46,10 @@ jobs:
     - name: Restore dependencies
       run: dotnet restore KoreNetMobileApp/KoreNetMobileApp.csproj
     
-    - name: Build APK - ${{ matrix.variant }}
+    - name: Build APK - Release
       run: |
         dotnet publish KoreNetMobileApp/KoreNetMobileApp.csproj `
-          -c ${{ matrix.variant }} `
+          -c Release `
           -f net9.0-android `
           -p:AndroidPackageFormat=apk `
           -p:AndroidSdkDirectory=$env:ANDROID_HOME
@@ -61,10 +57,10 @@ jobs:
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
-        name: KoreNetMobileApp-${{ matrix.variant }}-${{ github.run_number }}
+        name: KoreNetMobileApp-Release-${{ github.run_number }}
         path: |
-          KoreNetMobileApp/bin/${{ matrix.variant }}/net9.0-android/*Signed.apk
-          KoreNetMobileApp/bin/${{ matrix.variant }}/net9.0-android/publish/*.apk
+          KoreNetMobileApp/bin/Release/net9.0-android/*Signed.apk
+          KoreNetMobileApp/bin/Release/net9.0-android/publish/*.apk
         retention-days: 90
     
     - name: Notify Microsoft Teams
@@ -73,7 +69,6 @@ jobs:
       continue-on-error: true
       env:
         TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
-        VARIANT: ${{ matrix.variant }}
         JOB_STATUS: ${{ job.status }}
         RUN_NUMBER: ${{ github.run_number }}
         RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -88,11 +83,11 @@ jobs:
           '@context' = 'https://schema.org/extensions'
           summary    = 'KoreNet Mobile App Build'
           themeColor = $color
-          title      = "KoreNet Mobile App Build - $($env:VARIANT): $($env:JOB_STATUS) (run $($env:RUN_NUMBER))"
+          title      = "KoreNet Mobile App Build - Release: $($env:JOB_STATUS) (run $($env:RUN_NUMBER))"
           sections   = @(@{
             activityTitle = 'Build Details'
             facts = @(
-              @{ name = 'Variant'; value = $env:VARIANT },
+              @{ name = 'Variant'; value = 'Release' },
               @{ name = 'Status';  value = $env:JOB_STATUS },
               @{ name = 'Run';     value = $env:RUN_NUMBER }
             )
