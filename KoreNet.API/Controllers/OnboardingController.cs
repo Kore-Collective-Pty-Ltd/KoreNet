@@ -619,6 +619,8 @@ namespace KoreNet.API.Controllers
                 {
                     new System.Security.Claims.Claim("sub", userId),
                     new System.Security.Claims.Claim("email", email),
+                    new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Email, email),
+                    new System.Security.Claims.Claim("preferred_username", email),
                     new System.Security.Claims.Claim("purpose", "activate_user"),
                     new System.Security.Claims.Claim("jti", tokenId)
                 }),
@@ -631,6 +633,7 @@ namespace KoreNet.API.Controllers
             };
 
             var tokenHandler = new JwtSecurityTokenHandler();
+            tokenHandler.MapInboundClaims = false;
             var token = tokenHandler.CreateToken(tokenDescriptor);
             return tokenHandler.WriteToken(token);
         }
