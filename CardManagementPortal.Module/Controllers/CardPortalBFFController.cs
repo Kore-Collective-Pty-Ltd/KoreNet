@@ -170,7 +170,8 @@ public class CardPortalBFFController : ControllerBase
                 return Forbid();
             }
 
-            var cvvResponse = await koreCardClient.PostAsync($"/v1/cards/{cardId}/security/dcvv", null);
+            var cvvResponse = await koreCardClient.PostAsync($"/v1/cards/{cardId}/security/dcvv", 
+                new StringContent("{}", Encoding.UTF8, "application/json"));
 
             if (!cvvResponse.IsSuccessStatusCode)
             {
@@ -220,8 +221,9 @@ public class CardPortalBFFController : ControllerBase
                 return Forbid();
             }
 
+            var endpoint = request.Freeze ? $"/v1/cards/{cardId}/freeze" : $"/v1/cards/{cardId}/unfreeze";
             var freezeResponse = await koreCardClient.PostAsync(
-                $"/v1/cards/{cardId}/controls/freeze",
+                endpoint,
                 new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json")
             );
 
