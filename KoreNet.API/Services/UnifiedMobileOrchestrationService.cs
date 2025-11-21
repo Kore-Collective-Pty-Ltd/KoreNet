@@ -108,12 +108,12 @@ public class UnifiedMobileOrchestrationService : IUnifiedMobileOrchestrationServ
         try
         {
             response.CurrentStage = "KOREID_VALIDATION";
-            var koreIdValidation = await _koreIdService.ValidateKoreIdAsync(request.KoreId, ct);
-            if (!koreIdValidation.IsValid)
+            var koreIdIsValid = _koreIdService.ValidateKoreId(request.KoreId);
+            if (!koreIdIsValid)
             {
                 response.Status = "FAILED";
                 response.ErrorMessage = "KoreID validation failed";
-                response.Errors.Add($"KoreID validation: {koreIdValidation.ErrorMessage}");
+                response.Errors.Add($"KoreID validation: Invalid KoreID format");
                 return response;
             }
 
@@ -468,7 +468,7 @@ public class UnifiedMobileOrchestrationService : IUnifiedMobileOrchestrationServ
 
         try
         {
-            var reportPack = await _reportService.GenerateKIPReportPackAsync(new KIPReportPackRequest
+            var reportPack = await _reportService.GenerateKIPReportPackAsync(new Models.KIPReportPackRequest
             {
                 CorrelationId = correlationId,
                 KoreId = request.KoreId,
