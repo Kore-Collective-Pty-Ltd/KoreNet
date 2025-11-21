@@ -183,5 +183,26 @@ namespace KoreCard.Module.Services
                 throw;
             }
         }
+
+        public async Task<List<Card>> GetCardsByEmailAsync(string email)
+        {
+            try
+            {
+                _logger.LogInformation("Retrieving cards for email: {Email}", email);
+
+                var cards = await _dbContext.Cards
+                    .Where(c => c.Metadata != null && c.Metadata.Contains(email))
+                    .ToListAsync();
+
+                _logger.LogInformation("Found {Count} cards for email: {Email}", cards.Count, email);
+
+                return cards;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving cards for email {Email}: {Message}", email, ex.Message);
+                return new List<Card>();
+            }
+        }
     }
 }

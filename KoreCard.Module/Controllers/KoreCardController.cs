@@ -25,6 +25,7 @@ namespace KoreCard.Module.Controllers
         private readonly ICardholderControlService _cardholderControlService;
         private readonly ICardReportingService _reportingService;
         private readonly ICardAdminMaintenanceService _adminMaintenanceService;
+        private readonly ILogger<KoreCardController> _logger;
 
         public KoreCardController(
             ICardIssuanceService issuanceService,
@@ -38,7 +39,8 @@ namespace KoreCard.Module.Controllers
             ICardComplianceService complianceService,
             ICardholderControlService cardholderControlService,
             ICardReportingService reportingService,
-            ICardAdminMaintenanceService adminMaintenanceService)
+            ICardAdminMaintenanceService adminMaintenanceService,
+            ILogger<KoreCardController> logger)
         {
             _issuanceService = issuanceService;
             _lifecycleService = lifecycleService;
@@ -52,6 +54,7 @@ namespace KoreCard.Module.Controllers
             _cardholderControlService = cardholderControlService;
             _reportingService = reportingService;
             _adminMaintenanceService = adminMaintenanceService;
+            _logger = logger;
         }
 
         #region L1: Card Issuance & Product Setup
