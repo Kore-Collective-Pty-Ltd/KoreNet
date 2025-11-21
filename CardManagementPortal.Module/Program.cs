@@ -177,10 +177,24 @@ app.UseAuthorization();
 
 app.Use(async (ctx, next) =>
 {
-    if (HttpMethods.IsGet(ctx.Request.Method) &&
-        ctx.Request.Path.Equals("/activate", StringComparison.OrdinalIgnoreCase))
+    if (HttpMethods.IsGet(ctx.Request.Method))
     {
-        ctx.Request.Path = "/activate.html";
+        if (ctx.Request.Path.Equals("/activate", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/activate.html";
+        }
+        else if (ctx.Request.Path.Equals("/portal", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/portal.html";
+        }
+        else if (ctx.Request.Path.Equals("/dashboard", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/dashboard.html";
+        }
+        else if (ctx.Request.Path.Equals("/orchestration", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/orchestration.html";
+        }
     }
     await next();
 });
