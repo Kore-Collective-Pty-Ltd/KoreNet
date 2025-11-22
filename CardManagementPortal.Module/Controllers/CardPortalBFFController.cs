@@ -149,10 +149,14 @@ public class CardPortalBFFController : ControllerBase
             try
             {
                 var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
-                var txResponse = await koreNetClient.GetAsync($"v1/transactions?cardId={cardId}&limit=50");
+                var txResponse = await koreNetClient.GetAsync($"transactions?cardId={cardId}&limit=50");
                 if (txResponse.IsSuccessStatusCode)
                 {
                     transactions = await txResponse.Content.ReadAsStringAsync();
+                }
+                else
+                {
+                    _logger.LogWarning("Transaction API returned {StatusCode} for card {CardId}", txResponse.StatusCode, cardId);
                 }
             }
             catch (Exception txEx)
@@ -515,14 +519,21 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var consentId = $"consent_{Guid.NewGuid():N}";
             var requestBody = new
             {
-                consentId = $"consent_{Guid.NewGuid():N}",
-                email = userEmail,
-                bankName = request.BankName,
-                accountType = request.AccountType ?? "checking",
-                permissions = new[] { "ReadAccountsBasic", "ReadAccountsDetail", "ReadBalances", "ReadTransactionsBasic", "ReadTransactionsDetail" }
+                ConsentId = consentId,
+                UserId = userEmail,
+                AuthenticationMethod = "oauth2",
+                AdditionalData = new Dictionary<string, object>
+                {
+                    { "bankName", request.BankName ?? "Unknown" },
+                    { "accountType", request.AccountType ?? "checking" },
+                    { "permissions", new[] { "ReadAccountsBasic", "ReadAccountsDetail", "ReadBalances", "ReadTransactionsBasic", "ReadTransactionsDetail" } }
+                }
             };
+
+            _logger.LogInformation("Linking bank for user {Email} with consent {ConsentId}", userEmail, consentId);
 
             var response = await apiClient.PostAsync(
                 "open-banking/consent/authorize",
@@ -536,10 +547,19 @@ public class CardPortalBFFController : ControllerBase
                 return StatusCode((int)response.StatusCode, new { error = "Failed to initiate bank link", details = errorContent });
             }
 
+            var result = await response.Content.ReadAsStringAsync();
+            var authResult = JsonSerializer.Deserialize<JsonElement>(result);
+            
             await LogAuditEvent("BANK_LINK_INITIATED", request.BankName, userEmail);
 
-            var result = await response.Content.ReadAsStringAsync();
-            return Content(result, "application/json");
+            return Ok(new
+            {
+                consent_id = consentId,
+                bank_name = request.BankName,
+                status = "authorized",
+                authorization_url = authResult.TryGetProperty("authorization_url", out var urlProp) ? urlProp.GetString() : null,
+                message = "Bank link initiated successfully. Complete authorization at the provided URL."
+            });
         }
         catch (Exception ex)
         {
@@ -561,20 +581,13 @@ public class CardPortalBFFController : ControllerBase
                 return Unauthorized(new { error = "User email not found in token" });
             }
 
-            var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
-            var response = await apiClient.GetAsync($"open-banking/account-information/accounts?email={userEmail}");
-
-            if (!response.IsSuccessStatusCode)
-            {
-                if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
-                {
-                    return Ok(new { banks = new object[] { } });
-                }
-                return StatusCode((int)response.StatusCode, new { error = "Failed to fetch banks" });
-            }
-
-            var content = await response.Content.ReadAsStringAsync();
-            return Content(content, "application/json");
+            _logger.LogWarning("GetLinkedBanks called but consent storage not implemented. Returning empty list.");
+            
+            return Ok(new 
+            { 
+                banks = new object[] { },
+                message = "No linked banks found. Bank linking requires consent storage implementation."
+            });
         }
         catch (Exception ex)
         {
