@@ -86,6 +86,10 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
+  - host: nvc.bank.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
   - secretName: korenetcloud
     hosts:
@@ -99,6 +103,7 @@ ingress:
     - bank.korenet.cloud
     - prologis.bank.korenet.cloud
     - dstar.bank.korenet.cloud
+    - nvc.bank.korenet.cloud
   backend:
     service:
       name: '{{ include "korenet-api.fullname" . }}'
