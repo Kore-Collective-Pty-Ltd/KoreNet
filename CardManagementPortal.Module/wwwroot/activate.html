@@ -222,6 +222,8 @@
         
         if (!activationToken) {
             showMessage('error', 'No activation token provided. Please check your email for the activation link.');
+        } else if (activationToken.startsWith('{') || activationToken.includes('activation_token') || !activationToken.includes('.')) {
+            showMessage('error', 'Invalid activation link. This appears to be a placeholder link. Please use the activation link sent to you directly (not from email templates or documentation).');
         } else {
             validateToken();
         }
