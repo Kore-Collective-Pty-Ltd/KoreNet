@@ -396,6 +396,11 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IVaultToCardFundingService, VaultToCardFundingService>();
 
+// Bank of America services
+builder.Services.AddScoped<IPrologisBankOfAmericaService, PrologisBankOfAmericaService>();
+builder.Services.AddScoped<IDstarBankOfAmericaService, DstarBankOfAmericaService>();
+builder.Services.AddScoped<IBankOfAmericaService, BankOfAmericaService>();
+
 builder.Services.AddScoped<ICardsOrchestrationService, CardsOrchestrationService>();
 builder.Services.AddScoped<IPaymentsOrchestrationService, PaymentsOrchestrationService>();
 builder.Services.AddScoped<IVaultsOrchestrationService, VaultsOrchestrationService>();
@@ -1154,6 +1159,9 @@ app.UseWhen(
                !context.Request.Path.StartsWithSegments("/api/v1/bankbridge"),
     builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
 );
+
+// Bank of America API key authentication middleware (must run before UseAuthentication)
+app.UseMiddleware<KoreNet.API.Middleware.BofaApiKeyAuthenticationMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
