@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Linq;
 using System.Threading.Tasks;
-using System.Xml.Linq;
+using Azure.Identity;
+using Azure.Security.KeyVault.Secrets;
+using Common.Fabric.Services;
 using KoreNet.API.Handlers;
 using KoreNet.API.Models;
-using KoreNet.API.Services;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services
@@ -27,21 +27,18 @@ namespace KoreNet.API.Services
         private readonly IULLBroadcastService _ullBroadcastService;
         private readonly IWelcomePackGenerator _welcomePackGenerator;
         private readonly ILogger<BhbBankService> _logger;
-        private readonly IConfiguration _configuration;
 
         public BhbBankService(
             IVaultHandler vaultHandler,
             IUniversalLickService universalLickService,
             IULLBroadcastService ullBroadcastService,
             IWelcomePackGenerator welcomePackGenerator,
-            IConfiguration configuration,
             ILogger<BhbBankService> logger)
         {
             _vaultHandler = vaultHandler;
             _universalLickService = universalLickService;
             _ullBroadcastService = ullBroadcastService;
             _welcomePackGenerator = welcomePackGenerator;
-            _configuration = configuration;
             _logger = logger;
         }
 
@@ -49,40 +46,50 @@ namespace KoreNet.API.Services
         {
             try
             {
-                _logger.LogInformation("[BHB-BANK] Creating vault for Beautifuler Heavens Bank with initial balance {InitialBalance}", request.InitialBalance);
-
-                var operationKoreId = Guid.NewGuid().ToString("N").ToUpper();
+                _logger.LogInformation("[BHB-BANK] Creating institutional vault for Beautifuler Heavens Bank");
 
                 var accountDetails = await GetAccountDetailsAsync();
+                
+                var operationKoreId = $"BHB-VAULT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
 
-                var vaultResult = await _vaultHandler.CreatePayLockXVaultAsync(
-                    ownerId: "BHB_BANK_INSTITUTIONAL",
-                    initialBalance: request.InitialBalance,
-                    currency: request.Currency ?? "USD"
+                // Create institutional vault with Beautifuler Heavens Bank pairing - use double for amounts
+                var vaultResult = await _vaultHandler.CreateInstitutionalVaultAsync(
+                    ownerId: "BHB-BANK",
+                    initialBalance: (double)request.InitialBalance,
+                    vaultType: "institutional_bank_vault",
+                    jurisdiction: "USA",
+                    weeklyLimit: (double)(request.WeeklyLimit ?? 1000000000m),
+                    authorizedSigners: request.AuthorizedSigners?.ToArray() ?? new[] { "General Benjii", "BW Maiden" },
+                    multiSigThreshold: 2,
+                    regulatoryComplianceLevel: "FDIC_INSURED"
                 );
 
+                // Pair vault with Beautifuler Heavens Bank account using actual properties
                 var bankPairingRequest = new BankAccountPairingRequest
                 {
                     VaultId = vaultResult.VaultId,
+                    BankAccountId = $"BHB-{Guid.NewGuid().ToString()[..8]}",
                     BankName = "Beautifuler Heavens Bank",
-                    AccountNumber = accountDetails.AccountNumber,
-                    RoutingNumber = accountDetails.RoutingNumber,
                     SwiftCode = accountDetails.SwiftCode,
+                    AccountNumber = accountDetails.AccountNumber,
+                    BranchCode = accountDetails.RoutingNumber,
                     AccountHolder = accountDetails.AccountName,
-                    AccountType = "institutional"
+                    AccountType = "business"
                 };
 
                 var pairingId = await _vaultHandler.PairBankAccountAsync(vaultResult.VaultId, bankPairingRequest);
 
+                // Generate LICK signature for vault operation
                 var lickSignature = await _universalLickService.GenerateEscrowSignatureAsync(
                     vaultResult.VaultId,
-                    "BHB_VAULT_CREATION",
-                    "bhb-bank-service"
+                    "NVC_VAULT_CREATION",
+                    "nvc-trust-bank-service"
                 );
 
+                // Broadcast vault creation to ULL
                 var ullBroadcast = await _ullBroadcastService.BroadcastAccountRegistrationAsync(
                     vaultResult.VaultId,
-                    "BHB_VAULT_REGISTRATION",
+                    "NVC_VAULT_REGISTRATION",
                     new Dictionary<string, object>
                     {
                         ["bank_name"] = "Beautifuler Heavens Bank",
@@ -130,36 +137,32 @@ namespace KoreNet.API.Services
             {
                 _logger.LogInformation("[BHB-BANK] Pulling liquidity: {Amount} {Currency}", request.Amount, request.Currency);
 
-                var operationKoreId = Guid.NewGuid().ToString("N").ToUpper();
-                var accountDetails = await GetAccountDetailsAsync();
+                var operationKoreId = $"BHB-LIQ-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
 
-                var currentBalance = await _vaultHandler.GetBalanceAsync(request.VaultId);
+                // Update vault balance
+                await _vaultHandler.UpdateBalanceAsync(request.VaultId, (double)request.Amount);
 
-                var newBalance = currentBalance + request.Amount;
-                await _vaultHandler.UpdateBalanceAsync(request.VaultId, newBalance, request.Currency);
-
+                // Generate LICK signature
                 var lickSignature = await _universalLickService.GenerateEscrowSignatureAsync(
                     request.VaultId,
-                    "BHB_LIQUIDITY_PULL",
-                    "bhb-bank-service"
+                    "NVC_LIQUIDITY_PULL",
+                    "nvc-trust-bank-service"
                 );
 
-                var ullBroadcast = await _ullBroadcastService.BroadcastAccountRegistrationAsync(
+                // Broadcast to ULL
+                await _ullBroadcastService.BroadcastAccountRegistrationAsync(
                     request.VaultId,
-                    "BHB_LIQUIDITY_PULL",
+                    "NVC_LIQUIDITY_OPERATION",
                     new Dictionary<string, object>
                     {
-                        ["bank_name"] = "Beautifuler Heavens Bank",
-                        ["account_number"] = accountDetails.AccountNumber,
+                        ["operation_type"] = "PULL",
                         ["amount"] = request.Amount,
                         ["currency"] = request.Currency,
-                        ["vault_id"] = request.VaultId,
-                        ["operation_kore_id"] = operationKoreId,
-                        ["lick_signature"] = lickSignature.Signature
+                        ["operation_kore_id"] = operationKoreId
                     }
                 );
 
-                _logger.LogInformation("[BHB-BANK] Liquidity pulled successfully: {Amount} {Currency}", request.Amount, request.Currency);
+                _logger.LogInformation("[BHB-BANK] Liquidity pull completed: {OperationKoreId}", operationKoreId);
 
                 return new BankLiquidityPullResult
                 {
@@ -168,12 +171,9 @@ namespace KoreNet.API.Services
                     VaultId = request.VaultId,
                     Amount = request.Amount,
                     Currency = request.Currency,
-                    PreviousBalance = currentBalance,
-                    NewBalance = newBalance,
-                    BankName = "Beautifuler Heavens Bank",
-                    AccountNumber = accountDetails.AccountNumber,
-                    UllBroadcastId = ullBroadcast.BroadcastId,
-                    Timestamp = DateTime.UtcNow
+                    TransactionId = $"BHB-TXN-{Guid.NewGuid().ToString()[..12]}",
+                    Status = "COMPLETED",
+                    CompletedAt = DateTime.UtcNow
                 };
             }
             catch (Exception ex)
@@ -191,31 +191,23 @@ namespace KoreNet.API.Services
         {
             try
             {
-                _logger.LogInformation("[BHB-BANK] Generating PACS008 message for {Amount} {Currency}", request.Amount, request.Currency);
+                _logger.LogInformation("[BHB-BANK] Generating PACS.008 message");
 
-                var operationKoreId = Guid.NewGuid().ToString("N").ToUpper();
                 var accountDetails = await GetAccountDetailsAsync();
-
-                var pacs008Xml = GeneratePacs008Xml(request, accountDetails, operationKoreId);
-
-                _logger.LogInformation("[BHB-BANK] PACS008 message generated successfully");
+                var messageId = $"NVC{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var pacs008Xml = GeneratePacs008Xml(request, accountDetails, messageId);
 
                 return new BankPacs008Result
                 {
                     Success = true,
-                    OperationKoreId = operationKoreId,
-                    Pacs008Message = pacs008Xml,
-                    BankName = "Beautifuler Heavens Bank",
-                    DebtorAccount = accountDetails.AccountNumber,
-                    CreditorAccount = request.BeneficiaryAccount,
-                    Amount = request.Amount,
-                    Currency = request.Currency,
+                    MessageId = messageId,
+                    Pacs008Xml = pacs008Xml,
                     GeneratedAt = DateTime.UtcNow
                 };
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "[BHB-BANK] Error generating PACS008 message");
+                _logger.LogError(ex, "[BHB-BANK] Error generating PACS.008");
                 return new BankPacs008Result
                 {
                     Success = false,
@@ -228,49 +220,36 @@ namespace KoreNet.API.Services
         {
             try
             {
-                _logger.LogInformation("[BHB-BANK] Broadcasting wallet submission for vault {VaultId}", request.VaultId);
+                _logger.LogInformation("[BHB-BANK] Broadcasting wallet submission");
 
-                var operationKoreId = Guid.NewGuid().ToString("N").ToUpper();
-                var accountDetails = await GetAccountDetailsAsync();
+                var operationKoreId = $"BHB-BROADCAST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
 
-                var lickSignature = await _universalLickService.GenerateEscrowSignatureAsync(
-                    request.VaultId,
-                    "BHB_WALLET_BROADCAST",
-                    "bhb-bank-service"
-                );
+                var broadcastData = new Dictionary<string, object>
+                {
+                    ["vault_id"] = request.VaultId,
+                    ["wallet_address"] = request.WalletAddress,
+                    ["blockchain"] = request.Blockchain ?? "ethereum",
+                    ["timestamp"] = DateTime.UtcNow
+                };
 
                 var ullBroadcast = await _ullBroadcastService.BroadcastAccountRegistrationAsync(
                     request.VaultId,
-                    "BHB_WALLET_SUBMISSION",
-                    new Dictionary<string, object>
-                    {
-                        ["bank_name"] = "Beautifuler Heavens Bank",
-                        ["account_number"] = accountDetails.AccountNumber,
-                        ["wallet_address"] = request.WalletAddress,
-                        ["blockchain"] = request.Blockchain,
-                        ["vault_id"] = request.VaultId,
-                        ["operation_kore_id"] = operationKoreId,
-                        ["lick_signature"] = lickSignature.Signature
-                    }
+                    "NVC_WALLET_SUBMISSION",
+                    broadcastData
                 );
-
-                _logger.LogInformation("[BHB-BANK] Wallet submission broadcast successfully");
 
                 return new BankBroadcastResult
                 {
                     Success = true,
                     OperationKoreId = operationKoreId,
-                    VaultId = request.VaultId,
-                    WalletAddress = request.WalletAddress,
-                    Blockchain = request.Blockchain,
-                    BankName = "Beautifuler Heavens Bank",
-                    UllBroadcastId = ullBroadcast.BroadcastId,
+                    BroadcastId = ullBroadcast.BroadcastId,
+                    Status = "BROADCASTED",
                     BroadcastedAt = DateTime.UtcNow
                 };
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "[BHB-BANK] Error broadcasting wallet submission");
+                _logger.LogError(ex, "[BHB-BANK] Error broadcasting wallet");
                 return new BankBroadcastResult
                 {
                     Success = false,
@@ -283,13 +262,13 @@ namespace KoreNet.API.Services
         {
             try
             {
-                _logger.LogInformation("[BHB-BANK] Submitting payment: {Amount} {Currency} to {BeneficiaryName}", 
-                    request.Amount, request.Currency, request.BeneficiaryName);
+                _logger.LogInformation("[BHB-BANK] Submitting payment: {Amount} {Currency}", request.Amount, request.Currency);
 
-                var operationKoreId = Guid.NewGuid().ToString("N").ToUpper();
                 var accountDetails = await GetAccountDetailsAsync();
+                var operationKoreId = $"BHB-PAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
 
-                var pacs008Xml = GeneratePacs008Xml(new BankPacs008Request
+                // Generate PACS.008 for payment
+                var pacs008 = await GeneratePacs008MessageAsync(new BankPacs008Request
                 {
                     Amount = request.Amount,
                     Currency = request.Currency,
@@ -297,43 +276,34 @@ namespace KoreNet.API.Services
                     BeneficiaryAccount = request.BeneficiaryAccount,
                     BeneficiaryBank = request.BeneficiaryBank,
                     Reference = request.Reference
-                }, accountDetails, operationKoreId);
+                });
 
+                // Generate LICK signature
                 var lickSignature = await _universalLickService.GenerateEscrowSignatureAsync(
                     operationKoreId,
-                    "BHB_PAYMENT_SUBMISSION",
-                    "bhb-bank-service"
+                    "NVC_PAYMENT_SUBMISSION",
+                    "nvc-trust-bank-service"
                 );
 
-                var ullBroadcast = await _ullBroadcastService.BroadcastAccountRegistrationAsync(
+                // Broadcast to ULL
+                await _ullBroadcastService.BroadcastAccountRegistrationAsync(
                     operationKoreId,
-                    "BHB_PAYMENT_SUBMISSION",
+                    "NVC_PAYMENT_EXECUTION",
                     new Dictionary<string, object>
                     {
-                        ["bank_name"] = "Beautifuler Heavens Bank",
-                        ["debtor_account"] = accountDetails.AccountNumber,
-                        ["creditor_account"] = request.BeneficiaryAccount,
                         ["amount"] = request.Amount,
                         ["currency"] = request.Currency,
-                        ["operation_kore_id"] = operationKoreId,
-                        ["lick_signature"] = lickSignature.Signature
+                        ["beneficiary_account"] = request.BeneficiaryAccount,
+                        ["pacs008_message_id"] = pacs008.MessageId
                     }
                 );
-
-                _logger.LogInformation("[BHB-BANK] Payment submitted successfully");
 
                 return new BankPaymentResult
                 {
                     Success = true,
                     OperationKoreId = operationKoreId,
-                    TransactionReference = operationKoreId,
-                    BankName = "Beautifuler Heavens Bank",
-                    DebtorAccount = accountDetails.AccountNumber,
-                    CreditorAccount = request.BeneficiaryAccount,
-                    Amount = request.Amount,
-                    Currency = request.Currency,
-                    Pacs008Message = pacs008Xml,
-                    UllBroadcastId = ullBroadcast.BroadcastId,
+                    PaymentId = $"BHB-PMT-{Guid.NewGuid().ToString()[..12]}",
+                    Pacs008MessageId = pacs008.MessageId,
                     Status = "SUBMITTED",
                     SubmittedAt = DateTime.UtcNow
                 };
@@ -351,77 +321,95 @@ namespace KoreNet.API.Services
 
         private async Task<BhbAccountDetails> GetAccountDetailsAsync()
         {
-            var accountNumber = _configuration["BHB_ACCOUNT_NUMBER"] ?? "BHB-INSTITUTIONAL-ACCOUNT";
-            var routingNumber = _configuration["BHB_ROUTING_NUMBER"] ?? "BHB-ROUTING";
-            var swiftCode = _configuration["BHB_SWIFT_CODE"] ?? "BHBBUS33";
-            var accountName = _configuration["BHB_ACCOUNT_NAME"] ?? "Beautifuler Heavens Bank Institutional Account";
-
-            return await Task.FromResult(new BhbAccountDetails
+            try
             {
-                AccountNumber = accountNumber,
-                RoutingNumber = routingNumber,
-                SwiftCode = swiftCode,
-                AccountName = accountName
-            });
+                var keyVaultUrl = "https://koreconfigsa.vault.azure.net/";
+                var credential = new DefaultAzureCredential();
+                var client = new SecretClient(new Uri(keyVaultUrl), credential);
+
+                // Fetch Beautifuler Heavens Bank account details from Azure Key Vault
+                var accountNumber = await client.GetSecretAsync("BHB-ACCOUNT-NUMBER");
+                var routingNumber = await client.GetSecretAsync("BHB-ROUTING-NUMBER");
+                var swiftCode = await client.GetSecretAsync("BHB-SWIFT-CODE");
+                var accountName = await client.GetSecretAsync("BHB-ACCOUNT-NAME");
+
+                return new BhbAccountDetails
+                {
+                    AccountNumber = accountNumber.Value.Value,
+                    RoutingNumber = routingNumber.Value.Value,
+                    SwiftCode = swiftCode.Value.Value,
+                    AccountName = accountName.Value.Value,
+                    AccountType = "Business Checking"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[BHB-BANK] Could not fetch account details from Key Vault, using defaults");
+                
+                // Fallback to environment variables or defaults
+                return new BhbAccountDetails
+                {
+                    AccountNumber = Environment.GetEnvironmentVariable("BHB_ACCOUNT_NUMBER") ?? "BHB-ACCOUNT-PENDING",
+                    RoutingNumber = Environment.GetEnvironmentVariable("BHB_ROUTING_NUMBER") ?? "BHB-ROUTING-PENDING",
+                    SwiftCode = Environment.GetEnvironmentVariable("BHB_SWIFT_CODE") ?? "NVCBUS33",
+                    AccountName = Environment.GetEnvironmentVariable("BHB_ACCOUNT_NAME") ?? "Beautifuler Heavens Bank Corporate Account",
+                    AccountType = "Business Checking"
+                };
+            }
         }
 
-        private string GeneratePacs008Xml(BankPacs008Request request, BhbAccountDetails accountDetails, string operationKoreId)
+        private string GeneratePacs008Xml(BankPacs008Request request, BhbAccountDetails accountDetails, string messageId)
         {
-            var doc = new XDocument(
-                new XElement("Document",
-                    new XAttribute("xmlns", "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"),
-                    new XElement("FIToFICstmrCdtTrf",
-                        new XElement("GrpHdr",
-                            new XElement("MsgId", operationKoreId),
-                            new XElement("CreDtTm", DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss")),
-                            new XElement("NbOfTxs", "1"),
-                            new XElement("SttlmInf",
-                                new XElement("SttlmMtd", "CLRG")
-                            )
-                        ),
-                        new XElement("CdtTrfTxInf",
-                            new XElement("PmtId",
-                                new XElement("InstrId", operationKoreId),
-                                new XElement("EndToEndId", operationKoreId)
-                            ),
-                            new XElement("IntrBkSttlmAmt",
-                                new XAttribute("Ccy", request.Currency),
-                                request.Amount.ToString("F2")
-                            ),
-                            new XElement("Dbtr",
-                                new XElement("Nm", accountDetails.AccountName)
-                            ),
-                            new XElement("DbtrAcct",
-                                new XElement("Id",
-                                    new XElement("Othr",
-                                        new XElement("Id", accountDetails.AccountNumber)
-                                    )
-                                )
-                            ),
-                            new XElement("DbtrAgt",
-                                new XElement("FinInstnId",
-                                    new XElement("BICFI", accountDetails.SwiftCode)
-                                )
-                            ),
-                            new XElement("Cdtr",
-                                new XElement("Nm", request.BeneficiaryName)
-                            ),
-                            new XElement("CdtrAcct",
-                                new XElement("Id",
-                                    new XElement("Othr",
-                                        new XElement("Id", request.BeneficiaryAccount)
-                                    )
-                                )
-                            ),
-                            new XElement("RmtInf",
-                                new XElement("Ustrd", request.Reference ?? "Payment from Beautifuler Heavens Bank")
-                            )
-                        )
-                    )
-                )
-            );
-
-            return doc.ToString();
+            return $@"<?xml version=""1.0"" encoding=""UTF-8""?>
+<Document xmlns=""urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>{messageId}</MsgId>
+      <CreDtTm>{DateTime.UtcNow:yyyy-MM-ddTHH:mm:ss}</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>{messageId}-001</InstrId>
+        <EndToEndId>{request.Reference ?? messageId}</EndToEndId>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy=""{request.Currency}"">{request.Amount}</IntrBkSttlmAmt>
+      <Dbtr>
+        <Nm>{accountDetails.AccountName}</Nm>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>{accountDetails.AccountNumber}</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BIC>{accountDetails.SwiftCode}</BIC>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BIC>{request.BeneficiaryBank}</BIC>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>{request.BeneficiaryName}</Nm>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>{request.BeneficiaryAccount}</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>";
         }
     }
 
@@ -431,5 +419,6 @@ namespace KoreNet.API.Services
         public string RoutingNumber { get; set; } = string.Empty;
         public string SwiftCode { get; set; } = string.Empty;
         public string AccountName { get; set; } = string.Empty;
+        public string AccountType { get; set; } = string.Empty;
     }
 }
