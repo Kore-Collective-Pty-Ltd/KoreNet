@@ -709,6 +709,21 @@
             </form>
         </div>
     </div>
+
+    <!-- Card Settings Modal -->
+    <div id="cardSettingsModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <span class="close" onclick="closeCardSettingsModal()">&times;</span>
+            <h2>Card Settings</h2>
+            <div class="tabs" style="margin-top: 20px;">
+                <button class="tab active" onclick="switchSettingsTab('3ds')">🔐 3D Secure</button>
+                <button class="tab" onclick="switchSettingsTab('funding')">💰 Funding Source</button>
+                <button class="tab" onclick="switchSettingsTab('limits')">📊 Spend Limits</button>
+                <button class="tab" onclick="switchSettingsTab('channels')">🌐 Channels</button>
+            </div>
+            <div id="settingsContent" style="margin-top: 20px;"></div>
+        </div>
+    </div>
     
     <script>
         const API_BASE = 'https://api.korenet.cloud/api';
@@ -869,6 +884,7 @@
                         ${status === 'active' ? 'Freeze' : 'Unfreeze'}
                     </button>
                     <button class="btn btn-small" onclick="generateCVV('${card.cardKoreId || card.cardId || card.id}')">Get CVV</button>
+                    <button class="btn btn-small" onclick="openCardSettings('${card.cardKoreId || card.cardId || card.id}')">⚙️ Settings</button>
                 </div>
             `;
             
@@ -1610,6 +1626,275 @@
             document.cookie = 'korenet_auth=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             localStorage.removeItem('korenet_token');
             window.location.href = '/index.html';
+        }
+
+        // Card Settings Functions
+        let currentCardIdForSettings = null;
+        let currentSettingsTab = '3ds';
+        let currentSettings = null;
+
+        async function openCardSettings(cardId) {
+            currentCardIdForSettings = cardId;
+            currentSettingsTab = '3ds';
+            
+            try {
+                const response = await fetch(`${BFF_BASE}/cards/${cardId}/settings`, {
+                    credentials: 'include'
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to load settings');
+                }
+                
+                currentSettings = await response.json();
+                document.getElementById('cardSettingsModal').style.display = 'block';
+                renderSettingsTab('3ds');
+            } catch (error) {
+                console.error('Error loading card settings:', error);
+                alert('Failed to load card settings');
+            }
+        }
+
+        function closeCardSettingsModal() {
+            document.getElementById('cardSettingsModal').style.display = 'none';
+            currentCardIdForSettings = null;
+            currentSettings = null;
+        }
+
+        function switchSettingsTab(tab) {
+            currentSettingsTab = tab;
+            document.querySelectorAll('#cardSettingsModal .tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            renderSettingsTab(tab);
+        }
+
+        function renderSettingsTab(tab) {
+            const content = document.getElementById('settingsContent');
+            
+            switch(tab) {
+                case '3ds':
+                    content.innerHTML = `
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="3dsEnabled" ${currentSettings?.threeDSecure?.enabled ? 'checked' : ''}>
+                                Enable 3D Secure Authentication
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>OTP Delivery Method</label>
+                            <select id="otpMethod" class="form-input">
+                                <option value="email" ${currentSettings?.threeDSecure?.otpDeliveryMethod === 'email' ? 'selected' : ''}>Email</option>
+                                <option value="sms" ${currentSettings?.threeDSecure?.otpDeliveryMethod === 'sms' ? 'selected' : ''}>SMS</option>
+                                <option value="app" ${currentSettings?.threeDSecure?.otpDeliveryMethod === 'app' ? 'selected' : ''}>Mobile App</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>OTP Email</label>
+                            <input type="email" id="otpEmail" class="form-input" value="${currentSettings?.threeDSecure?.otpEmail || ''}" placeholder="email@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label>OTP Phone</label>
+                            <input type="tel" id="otpPhone" class="form-input" value="${currentSettings?.threeDSecure?.otpPhone || ''}" placeholder="+1234567890">
+                        </div>
+                        <button class="btn" onclick="save3DSecureSettings()">Save 3D Secure Settings</button>
+                    `;
+                    break;
+                    
+                case 'funding':
+                    content.innerHTML = `
+                        <div class="form-group">
+                            <label>Primary Vault ID</label>
+                            <input type="text" id="vaultId" class="form-input" value="${currentSettings?.fundingSource?.vaultId || ''}" placeholder="vault-id">
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="isPrimaryFunding" ${currentSettings?.fundingSource?.isPrimaryFunding ? 'checked' : ''}>
+                                Set as Primary Funding Source
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="enableAutoTopUp">
+                                Enable Auto Top-Up
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>Auto Top-Up Threshold</label>
+                            <input type="number" id="autoTopUpThreshold" class="form-input" placeholder="100.00" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label>Auto Top-Up Amount</label>
+                            <input type="number" id="autoTopUpAmount" class="form-input" placeholder="500.00" step="0.01">
+                        </div>
+                        <button class="btn" onclick="saveFundingSettings()">Save Funding Settings</button>
+                    `;
+                    break;
+                    
+                case 'limits':
+                    content.innerHTML = `
+                        <div class="form-group">
+                            <label>Daily Limit</label>
+                            <input type="number" id="dailyLimit" class="form-input" value="${currentSettings?.limits?.dailyLimit || ''}" placeholder="10000.00" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label>Weekly Limit</label>
+                            <input type="number" id="weeklyLimit" class="form-input" value="${currentSettings?.limits?.weeklyLimit || ''}" placeholder="50000.00" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label>Monthly Limit</label>
+                            <input type="number" id="monthlyLimit" class="form-input" value="${currentSettings?.limits?.monthlyLimit || ''}" placeholder="200000.00" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label>Per Transaction Limit</label>
+                            <input type="number" id="perTransactionLimit" class="form-input" value="${currentSettings?.limits?.perTransactionLimit || ''}" placeholder="5000.00" step="0.01">
+                        </div>
+                        <button class="btn" onclick="saveLimitsSettings()">Save Spend Limits</button>
+                    `;
+                    break;
+                    
+                case 'channels':
+                    content.innerHTML = `
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="ecommerceEnabled" ${currentSettings?.channels?.ecommerce ? 'checked' : ''}>
+                                Enable E-commerce Transactions
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="atmEnabled" ${currentSettings?.channels?.atm ? 'checked' : ''}>
+                                Enable ATM Withdrawals
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="posEnabled" ${currentSettings?.channels?.pos ? 'checked' : ''}>
+                                Enable POS Transactions
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="contactlessEnabled" ${currentSettings?.channels?.contactless ? 'checked' : ''}>
+                                Enable Contactless Payments
+                            </label>
+                        </div>
+                        <button class="btn" onclick="saveChannelSettings()">Save Channel Settings</button>
+                    `;
+                    break;
+            }
+        }
+
+        async function save3DSecureSettings() {
+            const settings = {
+                enabled: document.getElementById('3dsEnabled').checked,
+                otpDeliveryMethod: document.getElementById('otpMethod').value,
+                otpEmail: document.getElementById('otpEmail').value || null,
+                otpPhone: document.getElementById('otpPhone').value || null
+            };
+            
+            try {
+                const response = await fetch(`${BFF_BASE}/cards/${currentCardIdForSettings}/settings/3ds`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(settings)
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to save 3D Secure settings');
+                }
+                
+                alert('3D Secure settings saved successfully!');
+                closeCardSettingsModal();
+            } catch (error) {
+                console.error('Error saving 3D Secure settings:', error);
+                alert('Failed to save 3D Secure settings');
+            }
+        }
+
+        async function saveFundingSettings() {
+            const settings = {
+                vaultId: document.getElementById('vaultId').value,
+                isPrimaryFunding: document.getElementById('isPrimaryFunding').checked,
+                enableAutoTopUp: document.getElementById('enableAutoTopUp').checked,
+                autoTopUpThreshold: parseFloat(document.getElementById('autoTopUpThreshold').value) || null,
+                autoTopUpAmount: parseFloat(document.getElementById('autoTopUpAmount').value) || null
+            };
+            
+            try {
+                const response = await fetch(`${BFF_BASE}/cards/${currentCardIdForSettings}/settings/funding`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(settings)
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to save funding settings');
+                }
+                
+                alert('Funding settings saved successfully!');
+                closeCardSettingsModal();
+            } catch (error) {
+                console.error('Error saving funding settings:', error);
+                alert('Failed to save funding settings');
+            }
+        }
+
+        async function saveLimitsSettings() {
+            const settings = {
+                dailyLimit: parseFloat(document.getElementById('dailyLimit').value) || null,
+                weeklyLimit: parseFloat(document.getElementById('weeklyLimit').value) || null,
+                monthlyLimit: parseFloat(document.getElementById('monthlyLimit').value) || null,
+                perTransactionLimit: parseFloat(document.getElementById('perTransactionLimit').value) || null
+            };
+            
+            try {
+                const response = await fetch(`${BFF_BASE}/cards/${currentCardIdForSettings}/settings/limits`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(settings)
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to save spend limits');
+                }
+                
+                alert('Spend limits saved successfully!');
+                closeCardSettingsModal();
+            } catch (error) {
+                console.error('Error saving spend limits:', error);
+                alert('Failed to save spend limits');
+            }
+        }
+
+        async function saveChannelSettings() {
+            const settings = {
+                ecommerce: document.getElementById('ecommerceEnabled').checked,
+                atm: document.getElementById('atmEnabled').checked,
+                pos: document.getElementById('posEnabled').checked,
+                contactless: document.getElementById('contactlessEnabled').checked
+            };
+            
+            try {
+                const response = await fetch(`${BFF_BASE}/cards/${currentCardIdForSettings}/settings/channels`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(settings)
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to save channel settings');
+                }
+                
+                alert('Channel settings saved successfully!');
+                closeCardSettingsModal();
+            } catch (error) {
+                console.error('Error saving channel settings:', error);
+                alert('Failed to save channel settings');
+            }
         }
     </script>
 </body>
