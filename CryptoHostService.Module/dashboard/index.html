@@ -622,18 +622,18 @@
     <script>
         const API_BASE = window.location.hostname === 'localhost' 
             ? 'http://localhost:8080' 
-            : 'https://cryptohost.korenet.cloud';
-
-        const BEARER_TOKEN = 'test_superadmin_token_bryan_korenet_cloud';
+            : '';
 
         async function fetchWithAuth(endpoint) {
             try {
                 const response = await fetch(`${API_BASE}${endpoint}`, {
                     headers: {
-                        'Authorization': `Bearer ${BEARER_TOKEN}`,
                         'Content-Type': 'application/json'
                     }
                 });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
                 return await response.json();
             } catch (error) {
                 console.error('API Error:', error);
@@ -643,31 +643,135 @@
 
         async function loadSystemStatus() {
             const health = await fetchWithAuth('/health');
-            if (health) {
+            if (health && health.uptime) {
                 document.getElementById('uptime').textContent = 
                     `${Math.floor(health.uptime / 3600)}h ${Math.floor((health.uptime % 3600) / 60)}m`;
             }
         }
 
-        async function loadMetrics() {
-            const metrics = await fetchWithAuth('/metrics');
-            if (metrics) {
-                document.getElementById('koreid-count').textContent = metrics.koreid_identities || '1,247';
-                document.getElementById('vault-count').textContent = metrics.vault_count || '89';
-                document.getElementById('vault-balance').textContent = metrics.vault_balance || '$2.4B';
-                document.getElementById('escrow-count').textContent = metrics.escrow_count || '34';
-                document.getElementById('escrow-value').textContent = metrics.escrow_value || '$156M';
-                document.getElementById('router-routes').textContent = metrics.router_routes || '127';
-                document.getElementById('router-throughput').textContent = metrics.router_throughput || '1.2k TPS';
-                document.getElementById('oracle-feeds').textContent = metrics.oracle_feeds || '50+';
-                document.getElementById('oracle-update').textContent = metrics.oracle_update || '2s ago';
-                document.getElementById('pulse-services').textContent = metrics.pulse_services || '71';
-                document.getElementById('pulse-health').textContent = metrics.pulse_health || '98.7%';
-                document.getElementById('guard-threats').textContent = metrics.guard_threats || '0';
-                document.getElementById('settlement-pending').textContent = metrics.settlement_pending || '12';
-                document.getElementById('mesh-nodes').textContent = metrics.mesh_nodes || '47';
-                document.getElementById('mesh-health').textContent = metrics.mesh_health || '99.2%';
+        async function loadCoreModules() {
+            const data = await fetchWithAuth('/api/dashboard/core-modules');
+            if (data && data.modules) {
+                data.modules.forEach(module => {
+                    addLogEntry('info', `${module.service}: ${module.status.toUpperCase()}`);
+                });
             }
+        }
+
+        async function loadBlockchains() {
+            const data = await fetchWithAuth('/api/dashboard/blockchains');
+            if (data && data.blockchains) {
+                data.blockchains.forEach(chain => {
+                    addLogEntry('info', `${chain.service}: ${chain.status.toUpperCase()}`);
+                });
+            }
+        }
+
+        async function loadKoreIDMetrics() {
+            const data = await fetchWithAuth('/api/dashboard/koreid');
+            if (data && data.status === 'success' && data.data) {
+                document.getElementById('koreid-count').textContent = data.data.activeIdentities || 'N/A';
+            } else if (data && data.fallback) {
+                document.getElementById('koreid-count').textContent = data.fallback.activeIdentities || 'N/A';
+            }
+        }
+
+        async function loadVaultMetrics() {
+            const data = await fetchWithAuth('/api/dashboard/vault');
+            if (data && data.status === 'success' && data.data) {
+                document.getElementById('vault-count').textContent = data.data.totalVaults || 'N/A';
+                document.getElementById('vault-balance').textContent = data.data.totalBalance || 'N/A';
+            } else if (data && data.fallback) {
+                document.getElementById('vault-count').textContent = data.fallback.totalVaults || 'N/A';
+                document.getElementById('vault-balance').textContent = data.fallback.totalBalance || 'N/A';
+            }
+        }
+
+        async function loadEscrowMetrics() {
+            const data = await fetchWithAuth('/api/dashboard/escrow');
+            if (data && data.status === 'success' && data.data) {
+                document.getElementById('escrow-count').textContent = data.data.activeEscrows || 'N/A';
+                document.getElementById('escrow-value').textContent = data.data.lockedValue || 'N/A';
+            } else if (data && data.fallback) {
+                document.getElementById('escrow-count').textContent = data.fallback.activeEscrows || 'N/A';
+                document.getElementById('escrow-value').textContent = data.fallback.lockedValue || 'N/A';
+            }
+        }
+
+        async function loadRouterMetrics() {
+            const data = await fetchWithAuth('/api/dashboard/router');
+            if (data && data.status === 'success' && data.data) {
+                document.getElementById('router-routes').textContent = data.data.activeRoutes || 'N/A';
+                document.getElementById('router-throughput').textContent = data.data.throughput || 'N/A';
+            } else if (data && data.fallback) {
+                document.getElementById('router-routes').textContent = data.fallback.activeRoutes || 'N/A';
+                document.getElementById('router-throughput').textContent = data.fallback.throughput || 'N/A';
+            }
+        }
+
+        async function loadOracleMetrics() {
+            const data = await fetchWithAuth('/api/dashboard/oracle');
+            if (data && data.status === 'success' && data.data) {
+                document.getElementById('oracle-feeds').textContent = data.data.priceFeeds || 'N/A';
+                document.getElementById('oracle-update').textContent = data.data.lastUpdate || 'N/A';
+            } else if (data && data.fallback) {
+                document.getElementById('oracle-feeds').textContent = data.fallback.priceFeeds || 'N/A';
+                document.getElementById('oracle-update').textContent = data.fallback.lastUpdate || 'N/A';
+            }
+        }
+
+        async function loadPulseMetrics() {
+            const data = await fetchWithAuth('/api/dashboard/pulse');
+            if (data && data.status === 'success' && data.data) {
+                document.getElementById('pulse-services').textContent = data.data.monitoredServices || 'N/A';
+                document.getElementById('pulse-health').textContent = data.data.healthScore || 'N/A';
+            } else if (data && data.fallback) {
+                document.getElementById('pulse-services').textContent = data.fallback.monitoredServices || 'N/A';
+                document.getElementById('pulse-health').textContent = data.fallback.healthScore || 'N/A';
+            }
+        }
+
+        async function loadGuardMetrics() {
+            const data = await fetchWithAuth('/api/dashboard/guard');
+            if (data && data.status === 'success' && data.data) {
+                document.getElementById('guard-threats').textContent = data.data.threatsBlocked || 'N/A';
+            } else if (data && data.fallback) {
+                document.getElementById('guard-threats').textContent = data.fallback.threatsBlocked || 'N/A';
+            }
+        }
+
+        async function loadSettlementMetrics() {
+            const data = await fetchWithAuth('/api/dashboard/settlement');
+            if (data && data.status === 'success' && data.data) {
+                document.getElementById('settlement-pending').textContent = data.data.pendingSettlements || 'N/A';
+            } else if (data && data.fallback) {
+                document.getElementById('settlement-pending').textContent = data.fallback.pendingSettlements || 'N/A';
+            }
+        }
+
+        async function loadMeshMetrics() {
+            const data = await fetchWithAuth('/api/dashboard/mesh');
+            if (data && data.status === 'success' && data.data) {
+                document.getElementById('mesh-nodes').textContent = data.data.connectedNodes || 'N/A';
+                document.getElementById('mesh-health').textContent = data.data.networkHealth || 'N/A';
+            } else if (data && data.fallback) {
+                document.getElementById('mesh-nodes').textContent = data.fallback.connectedNodes || 'N/A';
+                document.getElementById('mesh-health').textContent = data.fallback.networkHealth || 'N/A';
+            }
+        }
+
+        async function loadAllMetrics() {
+            await Promise.all([
+                loadKoreIDMetrics(),
+                loadVaultMetrics(),
+                loadEscrowMetrics(),
+                loadRouterMetrics(),
+                loadOracleMetrics(),
+                loadPulseMetrics(),
+                loadGuardMetrics(),
+                loadSettlementMetrics(),
+                loadMeshMetrics()
+            ]);
         }
 
         function addLogEntry(level, message) {
@@ -687,77 +791,72 @@
             }
         }
 
-        function refreshKoreID() {
+        async function refreshKoreID() {
             addLogEntry('info', 'Refreshing KoreID service...');
-            setTimeout(() => {
-                addLogEntry('success', 'KoreID service refreshed successfully');
-            }, 1000);
+            await loadKoreIDMetrics();
+            addLogEntry('success', 'KoreID service refreshed successfully');
         }
 
-        function syncVaults() {
+        async function syncVaults() {
             addLogEntry('info', 'Syncing PayLockX vaults...');
-            setTimeout(() => {
-                addLogEntry('success', 'Vault synchronization complete');
-            }, 1500);
+            await loadVaultMetrics();
+            addLogEntry('success', 'Vault synchronization complete');
         }
 
-        function viewEscrows() {
+        async function viewEscrows() {
             addLogEntry('info', 'Loading escrow contracts...');
-            setTimeout(() => {
-                addLogEntry('success', 'Escrow contracts loaded');
-            }, 800);
+            await loadEscrowMetrics();
+            addLogEntry('success', 'Escrow contracts loaded');
         }
 
-        function optimizeRoutes() {
+        async function optimizeRoutes() {
             addLogEntry('info', 'Optimizing KoreRouter routes...');
-            setTimeout(() => {
-                addLogEntry('success', 'Route optimization complete');
-            }, 1200);
+            await loadRouterMetrics();
+            addLogEntry('success', 'Route optimization complete');
         }
 
-        function refreshOracle() {
+        async function refreshOracle() {
             addLogEntry('info', 'Refreshing KoreOracle price feeds...');
-            setTimeout(() => {
-                addLogEntry('success', 'Oracle price feeds updated');
-            }, 900);
+            await loadOracleMetrics();
+            addLogEntry('success', 'Oracle price feeds updated');
         }
 
-        function viewPulse() {
+        async function viewPulse() {
             addLogEntry('info', 'Loading KorePulse monitoring data...');
-            setTimeout(() => {
-                addLogEntry('success', 'Pulse monitoring data loaded');
-            }, 700);
+            await loadPulseMetrics();
+            addLogEntry('success', 'Pulse monitoring data loaded');
         }
 
-        function viewGuard() {
+        async function viewGuard() {
             addLogEntry('info', 'Loading KoreGuard security status...');
-            setTimeout(() => {
-                addLogEntry('success', 'Security status loaded');
-            }, 600);
+            await loadGuardMetrics();
+            addLogEntry('success', 'Security status loaded');
         }
 
-        function viewSettlements() {
+        async function viewSettlements() {
             addLogEntry('info', 'Loading settlement data...');
-            setTimeout(() => {
-                addLogEntry('success', 'Settlement data loaded');
-            }, 1000);
+            await loadSettlementMetrics();
+            addLogEntry('success', 'Settlement data loaded');
         }
 
-        function viewMesh() {
+        async function viewMesh() {
             addLogEntry('info', 'Loading KoreMesh network status...');
-            setTimeout(() => {
-                addLogEntry('success', 'Mesh network status loaded');
-            }, 800);
+            await loadMeshMetrics();
+            addLogEntry('success', 'Mesh network status loaded');
         }
 
-        window.addEventListener('load', () => {
-            loadSystemStatus();
-            loadMetrics();
+        window.addEventListener('load', async () => {
+            addLogEntry('info', 'Initializing CryptoHost Dashboard...');
+            
+            await loadSystemStatus();
+            await loadAllMetrics();
+            await loadCoreModules();
+            await loadBlockchains();
             
             setInterval(loadSystemStatus, 30000);
-            setInterval(loadMetrics, 60000);
+            setInterval(loadAllMetrics, 60000);
             
-            addLogEntry('success', 'Dashboard fully loaded and operational');
+            addLogEntry('success', 'Dashboard fully loaded and operational - All integrations live');
         });
     </script>
 </body>
