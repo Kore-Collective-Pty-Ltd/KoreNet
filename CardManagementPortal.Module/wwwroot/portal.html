@@ -440,6 +440,10 @@
             <button class="tab active" data-tab="cards">💳 Cards</button>
             <button class="tab" data-tab="accounts">🏦 Bank Accounts</button>
             <button class="tab" data-tab="vaults">🔐 Vaults</button>
+            <button class="tab" data-tab="payments">💸 Payments</button>
+            <button class="tab" data-tab="bonds">📜 Bonds</button>
+            <button class="tab" data-tab="crypto">₿ Crypto</button>
+            <button class="tab" data-tab="monitoring">📊 Monitoring</button>
         </div>
         
         <div id="loading" class="loading">
@@ -452,20 +456,114 @@
         <div id="content" style="display: none;">
             <!-- Cards Tab -->
             <div id="cards-tab" class="tab-content active">
-                <h2 style="color: white; margin-bottom: 15px; font-size: 24px;">💳 Your Cards</h2>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h2 style="color: white; font-size: 24px; margin: 0;">💳 Your Cards</h2>
+                    <button class="btn btn-secondary" onclick="openAddCardModal()">+ Add Card</button>
+                </div>
                 <div id="cardsContainer" class="grid"></div>
             </div>
             
             <!-- Bank Accounts Tab -->
             <div id="accounts-tab" class="tab-content">
-                <h2 style="color: white; margin-bottom: 15px; font-size: 24px;">🏦 Bank Accounts</h2>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h2 style="color: white; font-size: 24px; margin: 0;">🏦 Bank Accounts</h2>
+                    <button class="btn btn-secondary" onclick="openAddBankModal()">+ Add Bank</button>
+                </div>
                 <div id="accountsContainer"></div>
             </div>
             
             <!-- Vaults Tab -->
             <div id="vaults-tab" class="tab-content">
-                <h2 style="color: white; margin-bottom: 15px; font-size: 24px;">🔐 Vaults</h2>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h2 style="color: white; font-size: 24px; margin: 0;">🔐 Vaults</h2>
+                    <button class="btn btn-secondary" onclick="openAddVaultModal()">+ Add Vault</button>
+                </div>
                 <div id="vaultsContainer"></div>
+            </div>
+            
+            <!-- Payments Tab -->
+            <div id="payments-tab" class="tab-content">
+                <h2 style="color: white; margin-bottom: 15px; font-size: 24px;">💸 Payments</h2>
+                <div class="grid">
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px;">Load Card</h3>
+                        <form onsubmit="submitCardLoad(event)">
+                            <div class="form-group">
+                                <label class="form-label">Card ID</label>
+                                <input type="text" id="loadCardId" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Amount</label>
+                                <input type="number" id="loadAmount" class="form-input" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Currency</label>
+                                <select id="loadCurrency" class="form-input" required>
+                                    <option value="USD">USD</option>
+                                    <option value="EUR">EUR</option>
+                                    <option value="GBP">GBP</option>
+                                    <option value="ZAR">ZAR</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn" style="width: 100%;">Load Card</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px;">Transfer Funds</h3>
+                        <form onsubmit="submitPaymentTransfer(event)">
+                            <div class="form-group">
+                                <label class="form-label">From Vault ID</label>
+                                <input type="text" id="paymentFromVault" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">To Vault ID</label>
+                                <input type="text" id="paymentToVault" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Amount</label>
+                                <input type="number" id="paymentAmount" class="form-input" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Currency</label>
+                                <select id="paymentCurrency" class="form-input" required>
+                                    <option value="USD">USD</option>
+                                    <option value="EUR">EUR</option>
+                                    <option value="GBP">GBP</option>
+                                    <option value="ZAR">ZAR</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Reference</label>
+                                <input type="text" id="paymentReference" class="form-input">
+                            </div>
+                            <button type="submit" class="btn" style="width: 100%;">Transfer</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Bonds Tab -->
+            <div id="bonds-tab" class="tab-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h2 style="color: white; font-size: 24px; margin: 0;">📜 Bonds</h2>
+                    <button class="btn btn-secondary" onclick="openIssueBondModal()">+ Issue Bond</button>
+                </div>
+                <div id="bondsContainer" class="grid"></div>
+            </div>
+            
+            <!-- Crypto Tab -->
+            <div id="crypto-tab" class="tab-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h2 style="color: white; font-size: 24px; margin: 0;">₿ Crypto Wallets</h2>
+                    <button class="btn btn-secondary" onclick="openAddWalletModal()">+ Add Wallet</button>
+                </div>
+                <div id="cryptoContainer" class="grid"></div>
+            </div>
+            
+            <!-- Monitoring Tab -->
+            <div id="monitoring-tab" class="tab-content">
+                <h2 style="color: white; margin-bottom: 15px; font-size: 24px;">📊 System Monitoring</h2>
+                <div id="monitoringContainer"></div>
             </div>
         </div>
     </div>
@@ -499,6 +597,115 @@
                     <input type="text" id="reference" class="form-input">
                 </div>
                 <button type="submit" class="btn" style="width: 100%;">Initiate Transfer</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Add Card Modal -->
+    <div id="addCardModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Request New Card</h3>
+                <button class="close-btn" onclick="closeAddCardModal()">&times;</button>
+            </div>
+            <form id="addCardForm" onsubmit="submitAddCard(event)">
+                <div class="form-group">
+                    <label class="form-label">Cardholder Name</label>
+                    <input type="text" id="cardholderName" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Card Type</label>
+                    <select id="cardType" class="form-input" required>
+                        <option value="KoreOne Black">KoreOne Black</option>
+                        <option value="KoreOne Global">KoreOne Global</option>
+                        <option value="KoreOne Platinum">KoreOne Platinum</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Currency</label>
+                    <select id="cardCurrency" class="form-input" required>
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                        <option value="GBP">GBP</option>
+                        <option value="ZAR">ZAR</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Initial Balance (Optional)</label>
+                    <input type="number" id="initialBalance" class="form-input" step="0.01" min="0">
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Request Card</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Add Bank Modal -->
+    <div id="addBankModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Link Bank Account</h3>
+                <button class="close-btn" onclick="closeAddBankModal()">&times;</button>
+            </div>
+            <form id="addBankForm" onsubmit="submitAddBank(event)">
+                <div class="form-group">
+                    <label class="form-label">Bank Name</label>
+                    <select id="bankName" class="form-input" required>
+                        <option value="">Select a bank...</option>
+                        <option value="Barclays">Barclays</option>
+                        <option value="HSBC">HSBC</option>
+                        <option value="JPMorgan">JPMorgan Chase</option>
+                        <option value="Investec">Investec</option>
+                        <option value="Standard Bank">Standard Bank</option>
+                        <option value="Capitec">Capitec</option>
+                        <option value="Wise">Wise</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Account Type</label>
+                    <select id="accountType" class="form-input" required>
+                        <option value="checking">Checking</option>
+                        <option value="savings">Savings</option>
+                        <option value="business">Business</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Link Bank</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Add Vault Modal -->
+    <div id="addVaultModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Create New Vault</h3>
+                <button class="close-btn" onclick="closeAddVaultModal()">&times;</button>
+            </div>
+            <form id="addVaultForm" onsubmit="submitAddVault(event)">
+                <div class="form-group">
+                    <label class="form-label">Vault Name</label>
+                    <input type="text" id="vaultName" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Currency</label>
+                    <select id="vaultCurrency" class="form-input" required>
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                        <option value="GBP">GBP</option>
+                        <option value="ZAR">ZAR</option>
+                        <option value="USDT">USDT</option>
+                        <option value="BTC">BTC</option>
+                        <option value="ETH">ETH</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Vault Type</label>
+                    <select id="vaultType" class="form-input" required>
+                        <option value="personal">Personal</option>
+                        <option value="business">Business</option>
+                        <option value="sovereign">Sovereign</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Create Vault</button>
             </form>
         </div>
     </div>
@@ -1052,10 +1259,251 @@
             }
         }
         
+        function openAddCardModal() {
+            document.getElementById('addCardModal').classList.add('active');
+        }
+        
+        function closeAddCardModal() {
+            document.getElementById('addCardModal').classList.remove('active');
+            document.getElementById('addCardForm').reset();
+        }
+        
+        async function submitAddCard(event) {
+            event.preventDefault();
+            
+            const cardholderName = document.getElementById('cardholderName').value;
+            const cardType = document.getElementById('cardType').value;
+            const currency = document.getElementById('cardCurrency').value;
+            const initialBalance = document.getElementById('initialBalance').value;
+            
+            try {
+                const response = await fetch(`${BFF_BASE}/cards`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        cardholderName,
+                        cardType,
+                        currency,
+                        initialBalance: initialBalance ? parseFloat(initialBalance) : 0
+                    })
+                });
+                
+                if (response.ok) {
+                    alert('Card requested successfully! It will be issued shortly.');
+                    closeAddCardModal();
+                    await loadCards();
+                } else {
+                    const error = await response.json().catch(() => ({}));
+                    alert(`Failed to request card: ${error.error || 'Unknown error'}`);
+                }
+            } catch (error) {
+                console.error('Error requesting card:', error);
+                alert('Error requesting card');
+            }
+        }
+        
+        function openAddBankModal() {
+            document.getElementById('addBankModal').classList.add('active');
+        }
+        
+        function closeAddBankModal() {
+            document.getElementById('addBankModal').classList.remove('active');
+            document.getElementById('addBankForm').reset();
+        }
+        
+        async function submitAddBank(event) {
+            event.preventDefault();
+            
+            const bankName = document.getElementById('bankName').value;
+            const accountType = document.getElementById('accountType').value;
+            
+            try {
+                const response = await fetch(`${BFF_BASE}/banks/link`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        bankName,
+                        accountType
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    alert('Bank linking initiated! Please follow the authentication flow.');
+                    closeAddBankModal();
+                    if (data.authUrl) {
+                        window.open(data.authUrl, '_blank');
+                    }
+                    await loadAccounts();
+                } else {
+                    const error = await response.json().catch(() => ({}));
+                    alert(`Failed to link bank: ${error.error || 'Unknown error'}`);
+                }
+            } catch (error) {
+                console.error('Error linking bank:', error);
+                alert('Error linking bank');
+            }
+        }
+        
+        function openAddVaultModal() {
+            document.getElementById('addVaultModal').classList.add('active');
+        }
+        
+        function closeAddVaultModal() {
+            document.getElementById('addVaultModal').classList.remove('active');
+            document.getElementById('addVaultForm').reset();
+        }
+        
+        async function submitAddVault(event) {
+            event.preventDefault();
+            
+            const vaultName = document.getElementById('vaultName').value;
+            const currency = document.getElementById('vaultCurrency').value;
+            const vaultType = document.getElementById('vaultType').value;
+            
+            try {
+                const response = await fetch(`${BFF_BASE}/vaults`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        vaultName,
+                        currency,
+                        vaultType
+                    })
+                });
+                
+                if (response.ok) {
+                    alert('Vault created successfully!');
+                    closeAddVaultModal();
+                    await loadVaults();
+                } else {
+                    const error = await response.json().catch(() => ({}));
+                    alert(`Failed to create vault: ${error.error || 'Unknown error'}`);
+                }
+            } catch (error) {
+                console.error('Error creating vault:', error);
+                alert('Error creating vault');
+            }
+        }
+        
+        async function submitCardLoad(event) {
+            event.preventDefault();
+            
+            const cardId = document.getElementById('loadCardId').value;
+            const amount = parseFloat(document.getElementById('loadAmount').value);
+            const currency = document.getElementById('loadCurrency').value;
+            
+            try {
+                const response = await fetch(`${BFF_BASE}/payments/card-load`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        cardId,
+                        amount,
+                        currency
+                    })
+                });
+                
+                if (response.ok) {
+                    alert('Card loaded successfully!');
+                    document.getElementById('loadCardId').value = '';
+                    document.getElementById('loadAmount').value = '';
+                    await loadCards();
+                } else {
+                    const error = await response.json().catch(() => ({}));
+                    alert(`Failed to load card: ${error.error || 'Unknown error'}`);
+                }
+            } catch (error) {
+                console.error('Error loading card:', error);
+                alert('Error loading card');
+            }
+        }
+        
+        async function submitPaymentTransfer(event) {
+            event.preventDefault();
+            
+            const fromVaultId = document.getElementById('paymentFromVault').value;
+            const toVaultId = document.getElementById('paymentToVault').value;
+            const amount = parseFloat(document.getElementById('paymentAmount').value);
+            const currency = document.getElementById('paymentCurrency').value;
+            const reference = document.getElementById('paymentReference').value;
+            
+            try {
+                const response = await fetch(`${BFF_BASE}/payments/transfer`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        fromVaultId,
+                        toVaultId,
+                        amount,
+                        currency,
+                        reference
+                    })
+                });
+                
+                if (response.ok) {
+                    alert('Payment initiated successfully!');
+                    document.getElementById('paymentFromVault').value = '';
+                    document.getElementById('paymentToVault').value = '';
+                    document.getElementById('paymentAmount').value = '';
+                    document.getElementById('paymentReference').value = '';
+                    await loadVaults();
+                } else {
+                    const error = await response.json().catch(() => ({}));
+                    alert(`Failed to initiate payment: ${error.error || 'Unknown error'}`);
+                }
+            } catch (error) {
+                console.error('Error initiating payment:', error);
+                alert('Error initiating payment');
+            }
+        }
+        
+        async function loadMonitoring() {
+            try {
+                const response = await fetch(`${BFF_BASE}/ecosystem/status`, {
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    renderMonitoring(data);
+                } else {
+                    document.getElementById('monitoringContainer').innerHTML = '<div class="card"><p>Failed to load monitoring data</p></div>';
+                }
+            } catch (error) {
+                console.error('Error loading monitoring:', error);
+                document.getElementById('monitoringContainer').innerHTML = '<div class="card"><p>Error loading monitoring data</p></div>';
+            }
+        }
+        
+        function renderMonitoring(data) {
+            const container = document.getElementById('monitoringContainer');
+            const services = data.services || [];
+            
+            let html = '<div class="grid">';
+            services.forEach(service => {
+                const statusClass = service.status === 'healthy' ? 'status-active' : 'status-frozen';
+                html += `
+                    <div class="card">
+                        <h3>${service.name}</h3>
+                        <p><span class="status-badge ${statusClass}">${service.status.toUpperCase()}</span></p>
+                        <p style="font-size: 14px; color: #718096;">
+                            ${service.description || 'No description'}
+                        </p>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+        
         function logout() {
-            // Clear cookie
             document.cookie = 'korenet_auth=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
-            // Clear localStorage
             localStorage.removeItem('korenet_token');
             window.location.href = '/index.html';
         }
