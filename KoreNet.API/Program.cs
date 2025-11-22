@@ -404,6 +404,11 @@ builder.Services.AddScoped<IBankOfAmericaService, BankOfAmericaService>();
 // NVC Trust Bank service
 builder.Services.AddScoped<INvcTrustBankService, NvcTrustBankService>();
 
+// BHB, JPM, Barclays Bank services
+builder.Services.AddScoped<IBhbBankService, BhbBankService>();
+builder.Services.AddScoped<IJpmBankService, JpmBankService>();
+builder.Services.AddScoped<IBarclaysBankService, BarclaysBankService>();
+
 builder.Services.AddScoped<ICardsOrchestrationService, CardsOrchestrationService>();
 builder.Services.AddScoped<IPaymentsOrchestrationService, PaymentsOrchestrationService>();
 builder.Services.AddScoped<IVaultsOrchestrationService, VaultsOrchestrationService>();
