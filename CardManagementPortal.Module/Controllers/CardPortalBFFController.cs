@@ -969,6 +969,261 @@ public class CardPortalBFFController : ControllerBase
             return StatusCode(500, new { error = "Internal server error", message = ex.Message });
         }
     }
+
+    /// <summary>
+    /// </summary>
+    [HttpGet("cards/{cardId}/settings")]
+    public async Task<IActionResult> GetCardSettings(string cardId)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
+            var cardResponse = await koreCardClient.GetAsync($"/v1/cards/{cardId}");
+
+            if (!cardResponse.IsSuccessStatusCode)
+            {
+                return NotFound(new { error = "Card not found" });
+            }
+
+            var cardData = await cardResponse.Content.ReadAsStringAsync();
+            var card = JsonSerializer.Deserialize<JsonElement>(cardData);
+            var cardEmail = card.GetProperty("cardholderEmail").GetString();
+
+            if (cardEmail != userEmail && !User.IsInRole("SuperAdmin"))
+            {
+                return Forbid();
+            }
+
+            return Ok(new
+            {
+                cardId = cardId,
+                threeDSecure = new { enabled = true, otpDeliveryMethod = "email" },
+                fundingSource = new { vaultId = card.TryGetProperty("pairedVault", out var vault) ? vault.GetString() : null, isPrimaryFunding = true },
+                limits = new { dailyLimit = 10000m, weeklyLimit = 50000m, monthlyLimit = 200000m, perTransactionLimit = 5000m },
+                channels = new { ecommerce = true, atm = true, pos = true, contactless = true },
+                controls = new { velocityLimits = new { }, geoBlocking = new { }, merchantCategoryBlocking = new { } }
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error fetching card settings for {cardId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpPut("cards/{cardId}/settings/3ds")]
+    public async Task<IActionResult> Configure3DSecure(string cardId, [FromBody] Configure3DSecureRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
+            var cardResponse = await koreCardClient.GetAsync($"/v1/cards/{cardId}");
+
+            if (!cardResponse.IsSuccessStatusCode)
+            {
+                return NotFound(new { error = "Card not found" });
+            }
+
+            var cardData = await cardResponse.Content.ReadAsStringAsync();
+            var card = JsonSerializer.Deserialize<JsonElement>(cardData);
+            var cardEmail = card.GetProperty("cardholderEmail").GetString();
+
+            if (cardEmail != userEmail && !User.IsInRole("SuperAdmin"))
+            {
+                return Forbid();
+            }
+
+            var response = await koreCardClient.PostAsync(
+                $"/v1/cards/{cardId}/3ds/configure",
+                new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json")
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to configure 3D Secure" });
+            }
+
+            await LogAuditEvent("3DS_CONFIGURED", cardId, userEmail);
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error configuring 3D Secure for card {cardId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpPut("cards/{cardId}/settings/funding")]
+    public async Task<IActionResult> RegisterFundingSource(string cardId, [FromBody] RegisterFundingSourceRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
+            var cardResponse = await koreCardClient.GetAsync($"/v1/cards/{cardId}");
+
+            if (!cardResponse.IsSuccessStatusCode)
+            {
+                return NotFound(new { error = "Card not found" });
+            }
+
+            var cardData = await cardResponse.Content.ReadAsStringAsync();
+            var card = JsonSerializer.Deserialize<JsonElement>(cardData);
+            var cardEmail = card.GetProperty("cardholderEmail").GetString();
+
+            if (cardEmail != userEmail && !User.IsInRole("SuperAdmin"))
+            {
+                return Forbid();
+            }
+
+            var response = await koreCardClient.PostAsync(
+                $"/v1/cards/{cardId}/funding-source",
+                new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json")
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to register funding source" });
+            }
+
+            await LogAuditEvent("FUNDING_SOURCE_UPDATED", cardId, userEmail);
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error registering funding source for card {cardId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpPut("cards/{cardId}/settings/limits")]
+    public async Task<IActionResult> SetSpendLimits(string cardId, [FromBody] SpendLimitsRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
+            var cardResponse = await koreCardClient.GetAsync($"/v1/cards/{cardId}");
+
+            if (!cardResponse.IsSuccessStatusCode)
+            {
+                return NotFound(new { error = "Card not found" });
+            }
+
+            var cardData = await cardResponse.Content.ReadAsStringAsync();
+            var card = JsonSerializer.Deserialize<JsonElement>(cardData);
+            var cardEmail = card.GetProperty("cardholderEmail").GetString();
+
+            if (cardEmail != userEmail && !User.IsInRole("SuperAdmin"))
+            {
+                return Forbid();
+            }
+
+            var response = await koreCardClient.PostAsync(
+                $"/v1/cards/{cardId}/controls/spend-limits",
+                new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json")
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to set spend limits" });
+            }
+
+            await LogAuditEvent("SPEND_LIMITS_UPDATED", cardId, userEmail);
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error setting spend limits for card {cardId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpPut("cards/{cardId}/settings/channels")]
+    public async Task<IActionResult> SetChannelControls(string cardId, [FromBody] ChannelControlsRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
+            var cardResponse = await koreCardClient.GetAsync($"/v1/cards/{cardId}");
+
+            if (!cardResponse.IsSuccessStatusCode)
+            {
+                return NotFound(new { error = "Card not found" });
+            }
+
+            var cardData = await cardResponse.Content.ReadAsStringAsync();
+            var card = JsonSerializer.Deserialize<JsonElement>(cardData);
+            var cardEmail = card.GetProperty("cardholderEmail").GetString();
+
+            if (cardEmail != userEmail && !User.IsInRole("SuperAdmin"))
+            {
+                return Forbid();
+            }
+
+            var response = await koreCardClient.PostAsync(
+                $"/v1/cards/{cardId}/controls/channels",
+                new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json")
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to set channel controls" });
+            }
+
+            await LogAuditEvent("CHANNEL_CONTROLS_UPDATED", cardId, userEmail);
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error setting channel controls for card {cardId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
 }
 
 public record FreezeRequest(bool Freeze, string? Reason);
@@ -980,3 +1235,7 @@ public record CreateVaultRequest(string VaultName, string? Currency, string? Vau
 public record PairCardRequest(string CardId);
 public record CardLoadRequest(string CardId, decimal Amount, string? Currency, string? Source);
 public record PaymentRequest(string FromVaultId, string? ToVaultId, decimal Amount, string? Currency, string? Reference);
+public record Configure3DSecureRequest(bool Enabled, string OtpDeliveryMethod, string? OtpEmail, string? OtpPhone);
+public record RegisterFundingSourceRequest(string VaultId, bool IsPrimaryFunding, bool EnableAutoTopUp, decimal? AutoTopUpThreshold, decimal? AutoTopUpAmount);
+public record SpendLimitsRequest(decimal? DailyLimit, decimal? WeeklyLimit, decimal? MonthlyLimit, decimal? PerTransactionLimit);
+public record ChannelControlsRequest(bool Ecommerce, bool Atm, bool Pos, bool Contactless);
