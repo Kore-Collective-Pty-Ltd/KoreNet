@@ -14,6 +14,9 @@ namespace KoreNet.API.Middleware
         private static string? _prologisApiKey;
         private static string? _dstarApiKey;
         private static string? _nvcApiKey;
+        private static string? _bhbApiKey;
+        private static string? _jpmApiKey;
+        private static string? _barclaysApiKey;
         private static DateTime _lastKeyRefresh = DateTime.MinValue;
         private static readonly TimeSpan KeyRefreshInterval = TimeSpan.FromHours(1);
 
@@ -32,7 +35,10 @@ namespace KoreNet.API.Middleware
             // Only apply to bank subdomains
             if (!host.Contains("prologis.bank.korenet.cloud") && 
                 !host.Contains("dstar.bank.korenet.cloud") &&
-                !host.Contains("nvc.bank.korenet.cloud"))
+                !host.Contains("nvc.bank.korenet.cloud") &&
+                !host.Contains("bhb.bank.korenet.cloud") &&
+                !host.Contains("jpm.bank.korenet.cloud") &&
+                !host.Contains("barclays.bank.korenet.cloud"))
             {
                 await _next(context);
                 return;
@@ -82,6 +88,21 @@ namespace KoreNet.API.Middleware
             {
                 expectedApiKey = _nvcApiKey;
                 accountType = "NVC";
+            }
+            else if (host.Contains("bhb.bank.korenet.cloud"))
+            {
+                expectedApiKey = _bhbApiKey;
+                accountType = "BHB";
+            }
+            else if (host.Contains("jpm.bank.korenet.cloud"))
+            {
+                expectedApiKey = _jpmApiKey;
+                accountType = "JPM";
+            }
+            else if (host.Contains("barclays.bank.korenet.cloud"))
+            {
+                expectedApiKey = _barclaysApiKey;
+                accountType = "BARCLAYS";
             }
 
             if (string.IsNullOrEmpty(expectedApiKey))
@@ -163,6 +184,48 @@ namespace KoreNet.API.Middleware
                         ?? "nvc-dev-key-" + Guid.NewGuid().ToString("N")[..16];
                 }
 
+                // Fetch BHB API key
+                try
+                {
+                    var bhbSecret = await client.GetSecretAsync("BHB-API-KEY");
+                    _bhbApiKey = bhbSecret.Value.Value;
+                    _logger.LogInformation("[BANK-AUTH] Refreshed BHB API key from Key Vault");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "[BANK-AUTH] Could not fetch BHB-API-KEY, using fallback");
+                    _bhbApiKey = Environment.GetEnvironmentVariable("BHB_API_KEY") 
+                        ?? "bhb-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                }
+
+                // Fetch JPM API key
+                try
+                {
+                    var jpmSecret = await client.GetSecretAsync("JPM-API-KEY");
+                    _jpmApiKey = jpmSecret.Value.Value;
+                    _logger.LogInformation("[BANK-AUTH] Refreshed JPM API key from Key Vault");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "[BANK-AUTH] Could not fetch JPM-API-KEY, using fallback");
+                    _jpmApiKey = Environment.GetEnvironmentVariable("JPM_API_KEY") 
+                        ?? "jpm-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                }
+
+                // Fetch Barclays API key
+                try
+                {
+                    var barclaysSecret = await client.GetSecretAsync("BARCLAYS-API-KEY");
+                    _barclaysApiKey = barclaysSecret.Value.Value;
+                    _logger.LogInformation("[BANK-AUTH] Refreshed Barclays API key from Key Vault");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "[BANK-AUTH] Could not fetch BARCLAYS-API-KEY, using fallback");
+                    _barclaysApiKey = Environment.GetEnvironmentVariable("BARCLAYS_API_KEY") 
+                        ?? "barclays-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                }
+
                 _lastKeyRefresh = DateTime.UtcNow;
             }
             catch (Exception ex)
@@ -176,6 +239,12 @@ namespace KoreNet.API.Middleware
                     ?? "dstar-dev-key-" + Guid.NewGuid().ToString("N")[..16];
                 _nvcApiKey ??= Environment.GetEnvironmentVariable("NVC_API_KEY") 
                     ?? "nvc-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                _bhbApiKey ??= Environment.GetEnvironmentVariable("BHB_API_KEY") 
+                    ?? "bhb-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                _jpmApiKey ??= Environment.GetEnvironmentVariable("JPM_API_KEY") 
+                    ?? "jpm-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                _barclaysApiKey ??= Environment.GetEnvironmentVariable("BARCLAYS_API_KEY") 
+                    ?? "barclays-dev-key-" + Guid.NewGuid().ToString("N")[..16];
             }
         }
     }
