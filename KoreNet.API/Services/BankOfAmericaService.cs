@@ -7,6 +7,7 @@ using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
+using KoreNet.API.Handlers;
 using KoreNet.API.Models;
 using Microsoft.Extensions.Logging;
 
@@ -68,31 +69,29 @@ namespace KoreNet.API.Services
                 // Retrieve BofA account details from Azure Key Vault
                 var accountDetails = await GetBofAAccountDetailsAsync(request.AccountType);
 
-                // Create institutional vault with BofA pairing
+                // Create institutional vault with BofA pairing - use double for amounts
                 var vaultResult = await _vaultHandler.CreateInstitutionalVaultAsync(
                     ownerId: $"BOFA-{request.AccountType}",
-                    initialBalance: request.InitialBalance,
+                    initialBalance: (double)request.InitialBalance,
                     vaultType: "institutional_bank_vault",
                     jurisdiction: "USA",
-                    weeklyLimit: request.WeeklyLimit ?? 1000000000m,
-                    authorizedSigners: request.AuthorizedSigners ?? new List<string> { "General Benjii", "BW Maiden" },
+                    weeklyLimit: (double)(request.WeeklyLimit ?? 1000000000m),
+                    authorizedSigners: request.AuthorizedSigners?.ToArray() ?? new[] { "General Benjii", "BW Maiden" },
                     multiSigThreshold: 2,
                     regulatoryComplianceLevel: "FDIC_INSURED"
                 );
 
-                // Pair vault with Bank of America account
+                // Pair vault with Bank of America account using actual properties
                 var bankPairingRequest = new BankAccountPairingRequest
                 {
+                    VaultId = vaultResult.VaultId,
+                    BankAccountId = $"BOFA-{request.AccountType}-{Guid.NewGuid().ToString()[..8]}",
                     BankName = "Bank of America",
-                    AccountNumber = accountDetails.AccountNumber,
-                    RoutingNumber = accountDetails.RoutingNumber,
                     SwiftCode = accountDetails.SwiftCode,
-                    AccountName = accountDetails.AccountName,
-                    AccountType = accountDetails.AccountType,
-                    BankAddress = accountDetails.Address,
-                    EnableDrawdownManagement = true,
-                    EnableImmediatePayAndClear = true,
-                    EnableT0Settlement = true
+                    AccountNumber = accountDetails.AccountNumber,
+                    BranchCode = accountDetails.RoutingNumber,
+                    AccountHolder = accountDetails.AccountName,
+                    AccountType = "business"
                 };
 
                 var pairingId = await _vaultHandler.PairBankAccountAsync(vaultResult.VaultId, bankPairingRequest);
@@ -162,7 +161,6 @@ namespace KoreNet.API.Services
                     Success = true,
                     OperationKoreId = operationKoreId,
                     VaultId = vaultResult.VaultId,
-                    KrptId = vaultResult.KrptId,
                     BankName = "Bank of America",
                     AccountNumber = accountDetails.AccountNumber,
                     RoutingNumber = accountDetails.RoutingNumber,
@@ -338,7 +336,7 @@ namespace KoreNet.API.Services
                     ["timestamp"] = DateTime.UtcNow
                 };
 
-                var ullBroadcast = await _ullBroadcastService.BroadcastTransactionAsync(
+                var ullBroadcast = await _ullBroadcastService.BroadcastAccountRegistrationAsync(
                     request.VaultId,
                     "BOFA_WALLET_SUBMISSION",
                     broadcastData
@@ -574,16 +572,5 @@ namespace KoreNet.API.Services
 
             return xml.ToString();
         }
-    }
-
-    public class BofAAccountDetails
-    {
-        public string AccountNumber { get; set; } = string.Empty;
-        public string RoutingNumber { get; set; } = string.Empty;
-        public string SwiftCode { get; set; } = string.Empty;
-        public string AccountName { get; set; } = string.Empty;
-        public string Address { get; set; } = string.Empty;
-        public string? WalletAddress { get; set; }
-        public string AccountType { get; set; } = string.Empty;
     }
 }
