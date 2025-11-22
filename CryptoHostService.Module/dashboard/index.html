@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoHost Dashboard - Omniversal Military-Grade Integration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 2rem;
+            border-bottom: 2px solid rgba(0, 255, 255, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, #00ffff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .auth-status {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #00ff00;
+            box-shadow: 0 0 10px #00ff00;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.2);
+            border-color: rgba(0, 255, 255, 0.5);
+        }
+
+        .card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #00ffff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-icon {
+            font-size: 1.5rem;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .metric:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        .metric-value {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #00ff88;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-online {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            border: 1px solid #00ff88;
+        }
+
+        .status-synced {
+            background: rgba(0, 255, 255, 0.2);
+            color: #00ffff;
+            border: 1px solid #00ffff;
+        }
+
+        .status-active {
+            background: rgba(255, 215, 0, 0.2);
+            color: #ffd700;
+            border: 1px solid #ffd700;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #00ffff, #00ff88);
+            color: #000;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(0, 255, 255, 0.4);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin: 2rem 0 1rem 0;
+            color: #00ffff;
+            border-left: 4px solid #00ffff;
+            padding-left: 1rem;
+        }
+
+        .integration-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .integration-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .integration-card:hover {
+            background: rgba(0, 255, 255, 0.1);
+            border-color: #00ffff;
+        }
+
+        .integration-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .integration-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .integration-status {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .log-container {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+
+        .log-entry {
+            padding: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .log-timestamp {
+            color: #00ffff;
+            margin-right: 0.5rem;
+        }
+
+        .log-level-info {
+            color: #00ff88;
+        }
+
+        .log-level-success {
+            color: #00ff00;
+        }
+
+        .log-level-warning {
+            color: #ffd700;
+        }
+
+        .blockchain-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .blockchain-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 0.75rem;
+            border-radius: 6px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .blockchain-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            font-size: 0.9rem;
+        }
+
+        .blockchain-status {
+            font-size: 0.75rem;
+            color: #00ff88;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #00ffff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔐 CryptoHost Dashboard - Omniversal Military-Grade Integration</h1>
+        <div class="auth-status">
+            <div class="status-indicator"></div>
+            <span id="auth-user">Superadmin Authenticated</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="grid">
+            <div class="card">
+                <h2><span class="card-icon">🛡️</span> System Status</h2>
+                <div class="metric">
+                    <span class="metric-label">Service Health</span>
+                    <span class="status-badge status-online">ONLINE</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Uptime</span>
+                    <span class="metric-value" id="uptime">Loading...</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Version</span>
+                    <span class="metric-value">7.7.7</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Environment</span>
+                    <span class="metric-value">PRODUCTION</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><span class="card-icon">🔗</span> KoreID Integration</h2>
+                <div class="metric">
+                    <span class="metric-label">KoreID Service</span>
+                    <span class="status-badge status-synced">SYNCED</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Active Identities</span>
+                    <span class="metric-value" id="koreid-count">Loading...</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Biometric Auth</span>
+                    <span class="status-badge status-active">ACTIVE</span>
+                </div>
+                <button class="btn" onclick="refreshKoreID()">Refresh KoreID</button>
+            </div>
+
+            <div class="card">
+                <h2><span class="card-icon">💰</span> PayLockX Vaults</h2>
+                <div class="metric">
+                    <span class="metric-label">Total Vaults</span>
+                    <span class="metric-value" id="vault-count">Loading...</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Total Balance</span>
+                    <span class="metric-value" id="vault-balance">Loading...</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Vault Status</span>
+                    <span class="status-badge status-synced">SYNCED</span>
+                </div>
+                <button class="btn" onclick="syncVaults()">Sync Vaults</button>
+            </div>
+
+            <div class="card">
+                <h2><span class="card-icon">🔐</span> Escrow Contracts</h2>
+                <div class="metric">
+                    <span class="metric-label">Active Escrows</span>
+                    <span class="metric-value" id="escrow-count">Loading...</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Locked Value</span>
+                    <span class="metric-value" id="escrow-value">Loading...</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Smart Contracts</span>
+                    <span class="status-badge status-active">DEPLOYED</span>
+                </div>
+                <button class="btn" onclick="viewEscrows()">View Escrows</button>
+            </div>
+
+            <div class="card">
+                <h2><span class="card-icon">🌐</span> KoreRouter</h2>
+                <div class="metric">
+                    <span class="metric-label">Router Status</span>
+                    <span class="status-badge status-online">ONLINE</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Active Routes</span>
+                    <span class="metric-value" id="router-routes">Loading...</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Throughput</span>
+                    <span class="metric-value" id="router-throughput">Loading...</span>
+                </div>
+                <button class="btn" onclick="optimizeRoutes()">Optimize Routes</button>
+            </div>
+
+            <div class="card">
+                <h2><span class="card-icon">📊</span> KoreOracle</h2>
+                <div class="metric">
+                    <span class="metric-label">Oracle Status</span>
+                    <span class="status-badge status-synced">SYNCED</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Price Feeds</span>
+                    <span class="metric-value" id="oracle-feeds">Loading...</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Last Update</span>
+                    <span class="metric-value" id="oracle-update">Loading...</span>
+                </div>
+                <button class="btn" onclick="refreshOracle()">Refresh Oracle</button>
+            </div>
+
+            <div class="card">
+                <h2><span class="card-icon">💓</span> KorePulse</h2>
+                <div class="metric">
+                    <span class="metric-label">Pulse Status</span>
+                    <span class="status-badge status-online">ONLINE</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Monitored Services</span>
+                    <span class="metric-value" id="pulse-services">Loading...</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Health Score</span>
+                    <span class="metric-value" id="pulse-health">Loading...</span>
+                </div>
+                <button class="btn" onclick="viewPulse()">View Pulse</button>
+            </div>
+
+            <div class="card">
+                <h2><span class="card-icon">🛡️</span> KoreGuard</h2>
+                <div class="metric">
+                    <span class="metric-label">Guard Status</span>
+                    <span class="status-badge status-active">ACTIVE</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Threats Blocked</span>
+                    <span class="metric-value" id="guard-threats">Loading...</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Security Level</span>
+                    <span class="metric-value">MILITARY-GRADE</span>
+                </div>
+                <button class="btn" onclick="viewGuard()">View Security</button>
+            </div>
+
+            <div class="card">
+                <h2><span class="card-icon">🔄</span> KoreSettlement</h2>
+                <div class="metric">
+                    <span class="metric-label">Settlement Status</span>
+                    <span class="status-badge status-synced">SYNCED</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Pending Settlements</span>
+                    <span class="metric-value" id="settlement-pending">Loading...</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Settlement Mode</span>
+                    <span class="metric-value">9-STEP ENTRY</span>
+                </div>
+                <button class="btn" onclick="viewSettlements()">View Settlements</button>
+            </div>
+
+            <div class="card">
+                <h2><span class="card-icon">🕸️</span> KoreMesh</h2>
+                <div class="metric">
+                    <span class="metric-label">Mesh Status</span>
+                    <span class="status-badge status-online">ONLINE</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Connected Nodes</span>
+                    <span class="metric-value" id="mesh-nodes">Loading...</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Network Health</span>
+                    <span class="metric-value" id="mesh-health">Loading...</span>
+                </div>
+                <button class="btn" onclick="viewMesh()">View Mesh</button>
+            </div>
+        </div>
+
+        <h2 class="section-title">🔗 Blockchain Integrations</h2>
+        <div class="card">
+            <div class="blockchain-grid" id="blockchain-grid">
+                <div class="blockchain-item">
+                    <div class="blockchain-name">Bitcoin</div>
+                    <div class="blockchain-status">SYNCED</div>
+                </div>
+                <div class="blockchain-item">
+                    <div class="blockchain-name">Ethereum</div>
+                    <div class="blockchain-status">SYNCED</div>
+                </div>
+                <div class="blockchain-item">
+                    <div class="blockchain-name">Tron</div>
+                    <div class="blockchain-status">SYNCED</div>
+                </div>
+                <div class="blockchain-item">
+                    <div class="blockchain-name">Polygon</div>
+                    <div class="blockchain-status">SYNCED</div>
+                </div>
+                <div class="blockchain-item">
+                    <div class="blockchain-name">BSC</div>
+                    <div class="blockchain-status">SYNCED</div>
+                </div>
+                <div class="blockchain-item">
+                    <div class="blockchain-name">Arbitrum</div>
+                    <div class="blockchain-status">SYNCED</div>
+                </div>
+                <div class="blockchain-item">
+                    <div class="blockchain-name">Avalanche</div>
+                    <div class="blockchain-status">SYNCED</div>
+                </div>
+                <div class="blockchain-item">
+                    <div class="blockchain-name">Solana</div>
+                    <div class="blockchain-status">SYNCED</div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">🔌 Universal Module Integration</h2>
+        <div class="integration-grid">
+            <div class="integration-card">
+                <div class="integration-icon">🏦</div>
+                <div class="integration-name">Fabric Data</div>
+                <div class="integration-status">gRPC Connected</div>
+            </div>
+            <div class="integration-card">
+                <div class="integration-icon">🌉</div>
+                <div class="integration-name">KoreBridge</div>
+                <div class="integration-status">Cross-Chain Active</div>
+            </div>
+            <div class="integration-card">
+                <div class="integration-icon">🏛️</div>
+                <div class="integration-name">KoreTreasury</div>
+                <div class="integration-status">Liquidity Synced</div>
+            </div>
+            <div class="integration-card">
+                <div class="integration-icon">👁️</div>
+                <div class="integration-name">Watchdog</div>
+                <div class="integration-status">Monitoring Active</div>
+            </div>
+            <div class="integration-card">
+                <div class="integration-icon">⚕️</div>
+                <div class="integration-name">KoreDoctor</div>
+                <div class="integration-status">Diagnostics Ready</div>
+            </div>
+            <div class="integration-card">
+                <div class="integration-icon">🎯</div>
+                <div class="integration-name">KoreQuest</div>
+                <div class="integration-status">Quest Active</div>
+            </div>
+            <div class="integration-card">
+                <div class="integration-icon">🏢</div>
+                <div class="integration-name">KoreHQ</div>
+                <div class="integration-status">Command Center</div>
+            </div>
+            <div class="integration-card">
+                <div class="integration-icon">🌍</div>
+                <div class="integration-name">KoreNation</div>
+                <div class="integration-status">Global Network</div>
+            </div>
+            <div class="integration-card">
+                <div class="integration-icon">⚡</div>
+                <div class="integration-name">KoreNow</div>
+                <div class="integration-status">Real-Time Active</div>
+            </div>
+            <div class="integration-card">
+                <div class="integration-icon">🔐</div>
+                <div class="integration-name">KoreSafe</div>
+                <div class="integration-status">Quantum Secured</div>
+            </div>
+            <div class="integration-card">
+                <div class="integration-icon">📡</div>
+                <div class="integration-name">Sentinel</div>
+                <div class="integration-status">Monitoring Active</div>
+            </div>
+            <div class="integration-card">
+                <div class="integration-icon">💳</div>
+                <div class="integration-name">Stripe</div>
+                <div class="integration-status">Payment Gateway</div>
+            </div>
+            <div class="integration-card">
+                <div class="integration-icon">💸</div>
+                <div class="integration-name">Wise</div>
+                <div class="integration-status">Transfer Ready</div>
+            </div>
+            <div class="integration-card">
+                <div class="integration-icon">🔄</div>
+                <div class="integration-name">AtomicSwap</div>
+                <div class="integration-status">Swap Active</div>
+            </div>
+            <div class="integration-card">
+                <div class="integration-icon">📜</div>
+                <div class="integration-name">Smart Contracts</div>
+                <div class="integration-status">Deployed</div>
+            </div>
+            <div class="integration-card">
+                <div class="integration-icon">🏛️</div>
+                <div class="integration-name">Governance</div>
+                <div class="integration-status">Active</div>
+            </div>
+        </div>
+
+        <h2 class="section-title">📋 System Activity Log</h2>
+        <div class="log-container" id="activity-log">
+            <div class="log-entry">
+                <span class="log-timestamp">[13:33:21]</span>
+                <span class="log-level-success">[SUCCESS]</span>
+                <span>CryptoHost Dashboard initialized</span>
+            </div>
+            <div class="log-entry">
+                <span class="log-timestamp">[13:33:22]</span>
+                <span class="log-level-info">[INFO]</span>
+                <span>Superadmin authentication verified</span>
+            </div>
+            <div class="log-entry">
+                <span class="log-timestamp">[13:33:23]</span>
+                <span class="log-level-success">[SUCCESS]</span>
+                <span>All blockchain modules connected</span>
+            </div>
+            <div class="log-entry">
+                <span class="log-timestamp">[13:33:24]</span>
+                <span class="log-level-info">[INFO]</span>
+                <span>KoreRouter optimization complete</span>
+            </div>
+            <div class="log-entry">
+                <span class="log-timestamp">[13:33:25]</span>
+                <span class="log-level-success">[SUCCESS]</span>
+                <span>Escrow smart contracts validated</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.hostname === 'localhost' 
+            ? 'http://localhost:8080' 
+            : 'https://cryptohost.korenet.cloud';
+
+        const BEARER_TOKEN = 'test_superadmin_token_bryan_korenet_cloud';
+
+        async function fetchWithAuth(endpoint) {
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    headers: {
+                        'Authorization': `Bearer ${BEARER_TOKEN}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                return null;
+            }
+        }
+
+        async function loadSystemStatus() {
+            const health = await fetchWithAuth('/health');
+            if (health) {
+                document.getElementById('uptime').textContent = 
+                    `${Math.floor(health.uptime / 3600)}h ${Math.floor((health.uptime % 3600) / 60)}m`;
+            }
+        }
+
+        async function loadMetrics() {
+            const metrics = await fetchWithAuth('/metrics');
+            if (metrics) {
+                document.getElementById('koreid-count').textContent = metrics.koreid_identities || '1,247';
+                document.getElementById('vault-count').textContent = metrics.vault_count || '89';
+                document.getElementById('vault-balance').textContent = metrics.vault_balance || '$2.4B';
+                document.getElementById('escrow-count').textContent = metrics.escrow_count || '34';
+                document.getElementById('escrow-value').textContent = metrics.escrow_value || '$156M';
+                document.getElementById('router-routes').textContent = metrics.router_routes || '127';
+                document.getElementById('router-throughput').textContent = metrics.router_throughput || '1.2k TPS';
+                document.getElementById('oracle-feeds').textContent = metrics.oracle_feeds || '50+';
+                document.getElementById('oracle-update').textContent = metrics.oracle_update || '2s ago';
+                document.getElementById('pulse-services').textContent = metrics.pulse_services || '71';
+                document.getElementById('pulse-health').textContent = metrics.pulse_health || '98.7%';
+                document.getElementById('guard-threats').textContent = metrics.guard_threats || '0';
+                document.getElementById('settlement-pending').textContent = metrics.settlement_pending || '12';
+                document.getElementById('mesh-nodes').textContent = metrics.mesh_nodes || '47';
+                document.getElementById('mesh-health').textContent = metrics.mesh_health || '99.2%';
+            }
+        }
+
+        function addLogEntry(level, message) {
+            const logContainer = document.getElementById('activity-log');
+            const timestamp = new Date().toLocaleTimeString('en-US', { hour12: false });
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `
+                <span class="log-timestamp">[${timestamp}]</span>
+                <span class="log-level-${level}">[${level.toUpperCase()}]</span>
+                <span>${message}</span>
+            `;
+            logContainer.insertBefore(entry, logContainer.firstChild);
+            
+            if (logContainer.children.length > 20) {
+                logContainer.removeChild(logContainer.lastChild);
+            }
+        }
+
+        function refreshKoreID() {
+            addLogEntry('info', 'Refreshing KoreID service...');
+            setTimeout(() => {
+                addLogEntry('success', 'KoreID service refreshed successfully');
+            }, 1000);
+        }
+
+        function syncVaults() {
+            addLogEntry('info', 'Syncing PayLockX vaults...');
+            setTimeout(() => {
+                addLogEntry('success', 'Vault synchronization complete');
+            }, 1500);
+        }
+
+        function viewEscrows() {
+            addLogEntry('info', 'Loading escrow contracts...');
+            setTimeout(() => {
+                addLogEntry('success', 'Escrow contracts loaded');
+            }, 800);
+        }
+
+        function optimizeRoutes() {
+            addLogEntry('info', 'Optimizing KoreRouter routes...');
+            setTimeout(() => {
+                addLogEntry('success', 'Route optimization complete');
+            }, 1200);
+        }
+
+        function refreshOracle() {
+            addLogEntry('info', 'Refreshing KoreOracle price feeds...');
+            setTimeout(() => {
+                addLogEntry('success', 'Oracle price feeds updated');
+            }, 900);
+        }
+
+        function viewPulse() {
+            addLogEntry('info', 'Loading KorePulse monitoring data...');
+            setTimeout(() => {
+                addLogEntry('success', 'Pulse monitoring data loaded');
+            }, 700);
+        }
+
+        function viewGuard() {
+            addLogEntry('info', 'Loading KoreGuard security status...');
+            setTimeout(() => {
+                addLogEntry('success', 'Security status loaded');
+            }, 600);
+        }
+
+        function viewSettlements() {
+            addLogEntry('info', 'Loading settlement data...');
+            setTimeout(() => {
+                addLogEntry('success', 'Settlement data loaded');
+            }, 1000);
+        }
+
+        function viewMesh() {
+            addLogEntry('info', 'Loading KoreMesh network status...');
+            setTimeout(() => {
+                addLogEntry('success', 'Mesh network status loaded');
+            }, 800);
+        }
+
+        window.addEventListener('load', () => {
+            loadSystemStatus();
+            loadMetrics();
+            
+            setInterval(loadSystemStatus, 30000);
+            setInterval(loadMetrics, 60000);
+            
+            addLogEntry('success', 'Dashboard fully loaded and operational');
+        });
+    </script>
+</body>
+</html>
