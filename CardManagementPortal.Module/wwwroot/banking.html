@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet Bank Account Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-email {
+            color: #4a5568;
+            font-weight: 600;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .page-title {
+            color: white;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .account-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+        
+        .account-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .bank-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .bank-name {
+            font-size: 24px;
+            font-weight: 800;
+            color: #2d3748;
+        }
+        
+        .bank-logo {
+            font-size: 40px;
+        }
+        
+        .account-details {
+            margin-bottom: 20px;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            color: #718096;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .detail-value {
+            color: #2d3748;
+            font-weight: 700;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .balance-section {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .balance-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .balance-amount {
+            font-size: 32px;
+            font-weight: 800;
+        }
+        
+        .account-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: white;
+        }
+        
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .summary-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .summary-item {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 12px;
+        }
+        
+        .summary-label {
+            color: #718096;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .summary-value {
+            color: #2d3748;
+            font-size: 24px;
+            font-weight: 800;
+        }
+        
+        .credit-line-badge {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #744210;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">KORENET BANKING</div>
+            <div class="user-info">
+                <span class="user-email" id="userEmail">Loading...</span>
+                <a href="/dashboard.html" class="btn btn-small">Cards</a>
+                <a href="/orchestration.html" class="btn btn-small btn-secondary">Orchestration</a>
+                <button class="btn btn-small" onclick="logout()">Logout</button>
+            </div>
+        </div>
+        
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading your bank accounts...</p>
+        </div>
+        
+        <div id="content" style="display: none;">
+            <h1 class="page-title">🏦 Bank Account Portal</h1>
+            
+            <div class="summary-card">
+                <h2 style="color: #2d3748; margin-bottom: 20px;">Account Summary</h2>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-label">Total Accounts</div>
+                        <div class="summary-value" id="totalAccounts">0</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Active Credit Lines</div>
+                        <div class="summary-value" id="totalCreditLines">0</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Total Credit Available</div>
+                        <div class="summary-value" id="totalCredit">$0</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Banking Partners</div>
+                        <div class="summary-value" id="totalBanks">0</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="accountsContainer" class="grid"></div>
+        </div>
+    </div>
+    
+    <script>
+        const BFF_BASE = '/api/bff';
+        
+        const bankAccounts = [
+            {
+                bank: 'Barclays Plc',
+                logo: '🏴󠁧󠁢󠁥󠁮󠁧󠁿',
+                accountNumber: '03654902',
+                sortCode: '20-00-00',
+                iban: 'GB29NWBK20000003654902',
+                swift: 'BARCGB22',
+                currency: 'GBP',
+                balance: '1,000,000,000,000.00',
+                status: 'active',
+                accountType: 'Elite Corporate Account',
+                accountHolder: 'Spartan Global Inc',
+                creditLine: '500,000,000.00 GBP',
+                features: ['SWIFT', 'SEPA', 'International Wire', 'Treasury Services']
+            },
+            {
+                bank: 'HSBC',
+                logo: '🏦',
+                accountNumber: 'HSBC-CORP-001',
+                iban: 'GB00HSBC00000000000001',
+                swift: 'HSBCGB2L',
+                currency: 'USD',
+                balance: '500,000,000.00',
+                status: 'active',
+                accountType: 'Corporate Account',
+                accountHolder: 'Kore Collective',
+                creditLine: '250,000,000.00 USD',
+                features: ['SWIFT', 'ACH', 'Wire Transfer', 'FX Services']
+            },
+            {
+                bank: 'JPMorgan Private Bank',
+                logo: '🏛️',
+                accountNumber: 'JPM-PRIVATE-001',
+                iban: 'US00CHAS00000000000001',
+                swift: 'CHASUS33',
+                currency: 'USD',
+                balance: '1,000,000,000.00',
+                status: 'active',
+                accountType: 'Private Banking Account',
+                accountHolder: 'Kore Collective',
+                creditLine: '500,000,000.00 USD',
+                features: ['Private Banking', 'Wealth Management', 'Investment Services', 'Concierge']
+            },
+            {
+                bank: 'Investec',
+                logo: '🇿🇦',
+                accountNumber: 'INV-ZA-001',
+                iban: 'ZA00IVSA00000000000001',
+                swift: 'IVSAZAJJ',
+                currency: 'ZAR',
+                balance: '100,000,000.00',
+                status: 'active',
+                accountType: 'Business Account',
+                accountHolder: 'Kore Collective',
+                creditLine: '50,000,000.00 ZAR',
+                features: ['Local Transfers', 'International Wire', 'FX Services', 'Treasury']
+            }
+        ];
+        
+        window.addEventListener('DOMContentLoaded', async () => {
+            await loadDashboard();
+        });
+        
+        async function loadDashboard() {
+            try {
+                const authResponse = await fetch(`${BFF_BASE}/whoami`, {
+                    credentials: 'include'
+                });
+                
+                if (!authResponse.ok) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                const userData = await authResponse.json();
+                
+                if (!userData.authenticated) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                document.getElementById('userEmail').textContent = userData.email || 'User';
+                
+                loadAccounts();
+                
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                document.getElementById('loading').innerHTML = '<p style="color: #fed7d7;">Failed to load dashboard. Please try refreshing the page.</p>';
+            }
+        }
+        
+        function loadAccounts() {
+            document.getElementById('totalAccounts').textContent = bankAccounts.length;
+            document.getElementById('totalCreditLines').textContent = bankAccounts.length;
+            document.getElementById('totalBanks').textContent = bankAccounts.length;
+            
+            let totalCredit = 0;
+            bankAccounts.forEach(account => {
+                const creditAmount = parseFloat(account.creditLine.replace(/[^0-9.]/g, ''));
+                if (account.currency === 'USD') {
+                    totalCredit += creditAmount;
+                } else if (account.currency === 'GBP') {
+                    totalCredit += creditAmount * 1.27;
+                } else if (account.currency === 'ZAR') {
+                    totalCredit += creditAmount * 0.055;
+                }
+            });
+            document.getElementById('totalCredit').textContent = `$${totalCredit.toLocaleString('en-US', {maximumFractionDigits: 0})}`;
+            
+            const container = document.getElementById('accountsContainer');
+            container.innerHTML = '';
+            
+            bankAccounts.forEach(account => {
+                const accountElement = createAccountElement(account);
+                container.appendChild(accountElement);
+            });
+        }
+        
+        function createAccountElement(account) {
+            const div = document.createElement('div');
+            div.className = 'account-card';
+            
+            const statusClass = account.status === 'active' ? 'status-active' : 'status-pending';
+            
+            div.innerHTML = `
+                <div class="bank-header">
+                    <div class="bank-name">${account.bank}</div>
+                    <div class="bank-logo">${account.logo}</div>
+                </div>
+                
+                <div class="balance-section">
+                    <div class="balance-label">Available Balance</div>
+                    <div class="balance-amount">${account.currency} ${account.balance}</div>
+                    <div class="credit-line-badge">Credit Line: ${account.currency} ${account.creditLine}</div>
+                </div>
+                
+                <div class="account-details">
+                    <div class="detail-row">
+                        <span class="detail-label">Account Holder</span>
+                        <span class="detail-value">${account.accountHolder}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Account Type</span>
+                        <span class="detail-value">${account.accountType}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Account Number</span>
+                        <span class="detail-value">${account.accountNumber}</span>
+                    </div>
+                    ${account.sortCode ? `
+                    <div class="detail-row">
+                        <span class="detail-label">Sort Code</span>
+                        <span class="detail-value">${account.sortCode}</span>
+                    </div>
+                    ` : ''}
+                    <div class="detail-row">
+                        <span class="detail-label">IBAN</span>
+                        <span class="detail-value">${account.iban}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">SWIFT/BIC</span>
+                        <span class="detail-value">${account.swift}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Status</span>
+                        <span class="detail-value"><span class="status-badge ${statusClass}">${account.status.toUpperCase()}</span></span>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <div class="detail-label" style="margin-bottom: 10px;">Features</div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        ${account.features.map(feature => `
+                            <span style="background: #e2e8f0; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; color: #4a5568;">${feature}</span>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="account-actions">
+                    <button class="btn btn-small" onclick="viewTransactions('${account.bank}')">View Transactions</button>
+                    <button class="btn btn-small btn-secondary" onclick="initiateTransfer('${account.bank}')">Transfer</button>
+                    <button class="btn btn-small" onclick="viewStatements('${account.bank}')">Statements</button>
+                </div>
+            `;
+            
+            return div;
+        }
+        
+        function viewTransactions(bank) {
+            alert(`Transaction history for ${bank} - Feature coming soon!`);
+        }
+        
+        function initiateTransfer(bank) {
+            alert(`Initiate transfer from ${bank} - Feature coming soon!`);
+        }
+        
+        function viewStatements(bank) {
+            alert(`View statements for ${bank} - Feature coming soon!`);
+        }
+        
+        function logout() {
+            document.cookie = 'korenet_auth=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+            localStorage.removeItem('korenet_token');
+            window.location.href = '/index.html';
+        }
+    </script>
+</body>
+</html>
