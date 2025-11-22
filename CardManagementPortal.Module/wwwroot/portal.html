@@ -1502,6 +1502,110 @@
             container.innerHTML = html;
         }
         
+        async function loadBonds() {
+            const container = document.getElementById('bondsContainer');
+            container.innerHTML = '<div class="card"><p>Loading bonds...</p></div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/bonds?email=${userData.email}`, {
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    renderBonds(data.bonds || []);
+                } else {
+                    showEmptyState('bondsContainer', '📜', 'No Bonds', 'You don\'t have any bonds yet');
+                }
+            } catch (error) {
+                console.error('Error loading bonds:', error);
+                showEmptyState('bondsContainer', '📜', 'No Bonds', 'You don\'t have any bonds yet');
+            }
+        }
+        
+        function renderBonds(bonds) {
+            const container = document.getElementById('bondsContainer');
+            container.innerHTML = '';
+            
+            if (bonds.length === 0) {
+                showEmptyState('bondsContainer', '📜', 'No Bonds', 'You don\'t have any bonds yet');
+                return;
+            }
+            
+            bonds.forEach(bond => {
+                const div = document.createElement('div');
+                div.className = 'card';
+                div.innerHTML = `
+                    <h3>${bond.bondName || 'Bond'}</h3>
+                    <p><strong>Face Value:</strong> ${bond.currency || 'USD'} ${bond.faceValue || '0'}</p>
+                    <p><strong>Maturity:</strong> ${bond.maturityDate || 'N/A'}</p>
+                    <p><strong>Status:</strong> <span class="status-badge status-active">${bond.status || 'Active'}</span></p>
+                    <button class="btn btn-small" onclick="viewBondDetails('${bond.bondId}')">View Details</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        function openIssueBondModal() {
+            alert('Bond issuance feature coming soon! This will allow you to issue corporate bonds, government bonds, and other debt instruments.');
+        }
+        
+        function viewBondDetails(bondId) {
+            alert(`Bond details for ${bondId} - Feature coming soon!`);
+        }
+        
+        async function loadCrypto() {
+            const container = document.getElementById('cryptoContainer');
+            container.innerHTML = '<div class="card"><p>Loading crypto wallets...</p></div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/crypto/wallets?email=${userData.email}`, {
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    renderCrypto(data.wallets || []);
+                } else {
+                    showEmptyState('cryptoContainer', '₿', 'No Wallets', 'You don\'t have any crypto wallets yet');
+                }
+            } catch (error) {
+                console.error('Error loading crypto:', error);
+                showEmptyState('cryptoContainer', '₿', 'No Wallets', 'You don\'t have any crypto wallets yet');
+            }
+        }
+        
+        function renderCrypto(wallets) {
+            const container = document.getElementById('cryptoContainer');
+            container.innerHTML = '';
+            
+            if (wallets.length === 0) {
+                showEmptyState('cryptoContainer', '₿', 'No Wallets', 'You don\'t have any crypto wallets yet');
+                return;
+            }
+            
+            wallets.forEach(wallet => {
+                const div = document.createElement('div');
+                div.className = 'card';
+                div.innerHTML = `
+                    <h3>${wallet.currency || 'BTC'} Wallet</h3>
+                    <p><strong>Balance:</strong> ${wallet.balance || '0'} ${wallet.currency || 'BTC'}</p>
+                    <p><strong>Address:</strong> ${wallet.address ? wallet.address.substring(0, 20) + '...' : 'N/A'}</p>
+                    <p><strong>Status:</strong> <span class="status-badge status-active">${wallet.status || 'Active'}</span></p>
+                    <button class="btn btn-small" onclick="viewWalletDetails('${wallet.walletId}')">View Details</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        function openAddWalletModal() {
+            alert('Crypto wallet creation coming soon! This will support BTC, ETH, USDT, and other cryptocurrencies.');
+        }
+        
+        function viewWalletDetails(walletId) {
+            alert(`Wallet details for ${walletId} - Feature coming soon!`);
+        }
+        
         function logout() {
             document.cookie = 'korenet_auth=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             localStorage.removeItem('korenet_token');
