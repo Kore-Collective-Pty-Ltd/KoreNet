@@ -401,6 +401,9 @@ builder.Services.AddScoped<IPrologisBankOfAmericaService, PrologisBankOfAmericaS
 builder.Services.AddScoped<IDstarBankOfAmericaService, DstarBankOfAmericaService>();
 builder.Services.AddScoped<IBankOfAmericaService, BankOfAmericaService>();
 
+// NVC Trust Bank service
+builder.Services.AddScoped<INvcTrustBankService, NvcTrustBankService>();
+
 builder.Services.AddScoped<ICardsOrchestrationService, CardsOrchestrationService>();
 builder.Services.AddScoped<IPaymentsOrchestrationService, PaymentsOrchestrationService>();
 builder.Services.AddScoped<IVaultsOrchestrationService, VaultsOrchestrationService>();
