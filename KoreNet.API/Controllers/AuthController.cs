@@ -197,7 +197,7 @@ namespace KoreNet.API.Controllers
                     success = true,
                     message = "Account activated successfully",
                     sessionToken,
-                    redirectUrl = "https://cards.korenet.cloud/dashboard"
+                    redirectUrl = "https://cards.korenet.cloud/dashboard.html"
                 });
             }
             catch (SecurityTokenExpiredException)
