@@ -107,28 +107,80 @@ public class CardPortalBFFController : ControllerBase
             var cardData = await cardResponse.Content.ReadAsStringAsync();
             var card = JsonSerializer.Deserialize<JsonElement>(cardData);
 
-            var cardEmail = card.GetProperty("cardholderEmail").GetString();
-            if (cardEmail != userEmail && !User.IsInRole("SuperAdmin"))
+            string? cardEmail = null;
+            if (card.TryGetProperty("cardholderEmail", out var emailProp1)) cardEmail = emailProp1.GetString();
+            else if (card.TryGetProperty("cardHolderEmail", out var emailProp2)) cardEmail = emailProp2.GetString();
+            else if (card.TryGetProperty("email", out var emailProp3)) cardEmail = emailProp3.GetString();
+            else if (card.TryGetProperty("userEmail", out var emailProp4)) cardEmail = emailProp4.GetString();
+
+            if (cardEmail != null && cardEmail != userEmail && !User.IsInRole("SuperAdmin"))
             {
                 return Forbid();
             }
 
-            var quantumClient = _httpClientFactory.CreateClient("QuantumAPI");
-            var vaultId = card.GetProperty("pairedVault").GetString();
-            var vaultResponse = await quantumClient.GetAsync($"/api/vaults/{vaultId}/balance");
+            string? vaultId = null;
+            if (card.TryGetProperty("pairedVault", out var vaultProp1)) vaultId = vaultProp1.GetString();
+            else if (card.TryGetProperty("pairedVaultId", out var vaultProp2)) vaultId = vaultProp2.GetString();
+            else if (card.TryGetProperty("vaultId", out var vaultProp3)) vaultId = vaultProp3.GetString();
+            else if (card.TryGetProperty("vault", out var vaultProp4) && vaultProp4.ValueKind == JsonValueKind.Object)
+            {
+                if (vaultProp4.TryGetProperty("id", out var vaultIdProp)) vaultId = vaultIdProp.GetString();
+            }
 
-            var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
-            var txResponse = await koreNetClient.GetAsync($"/v1/transactions?cardId={cardId}&limit=50");
+            string? vaultBalance = null;
+            if (!string.IsNullOrEmpty(vaultId))
+            {
+                try
+                {
+                    var quantumClient = _httpClientFactory.CreateClient("QuantumAPI");
+                    var vaultResponse = await quantumClient.GetAsync($"/api/vaults/{vaultId}/balance");
+                    if (vaultResponse.IsSuccessStatusCode)
+                    {
+                        vaultBalance = await vaultResponse.Content.ReadAsStringAsync();
+                    }
+                }
+                catch (Exception vaultEx)
+                {
+                    _logger.LogWarning(vaultEx, "Failed to fetch vault balance for {VaultId}", vaultId);
+                }
+            }
 
-            var fraudClient = _httpClientFactory.CreateClient("FraudDetectionAPI");
-            var fraudResponse = await fraudClient.GetAsync($"/api/fraud/score/{cardId}");
+            string? transactions = null;
+            try
+            {
+                var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
+                var txResponse = await koreNetClient.GetAsync($"v1/transactions?cardId={cardId}&limit=50");
+                if (txResponse.IsSuccessStatusCode)
+                {
+                    transactions = await txResponse.Content.ReadAsStringAsync();
+                }
+            }
+            catch (Exception txEx)
+            {
+                _logger.LogWarning(txEx, "Failed to fetch transactions for {CardId}", cardId);
+            }
+
+            string? fraudScore = null;
+            try
+            {
+                var fraudClient = _httpClientFactory.CreateClient("FraudDetectionAPI");
+                var fraudResponse = await fraudClient.GetAsync($"/api/fraud/score/{cardId}");
+                if (fraudResponse.IsSuccessStatusCode)
+                {
+                    fraudScore = await fraudResponse.Content.ReadAsStringAsync();
+                }
+            }
+            catch (Exception fraudEx)
+            {
+                _logger.LogWarning(fraudEx, "Failed to fetch fraud score for {CardId}", cardId);
+            }
 
             var result = new
             {
                 card = card,
-                vaultBalance = vaultResponse.IsSuccessStatusCode ? await vaultResponse.Content.ReadAsStringAsync() : null,
-                transactions = txResponse.IsSuccessStatusCode ? await txResponse.Content.ReadAsStringAsync() : null,
-                fraudScore = fraudResponse.IsSuccessStatusCode ? await fraudResponse.Content.ReadAsStringAsync() : null
+                vaultBalance = vaultBalance,
+                transactions = transactions,
+                fraudScore = fraudScore
             };
 
             return Ok(result);
@@ -465,19 +517,23 @@ public class CardPortalBFFController : ControllerBase
             var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
             var requestBody = new
             {
+                consentId = $"consent_{Guid.NewGuid():N}",
                 email = userEmail,
                 bankName = request.BankName,
-                accountType = request.AccountType ?? "checking"
+                accountType = request.AccountType ?? "checking",
+                permissions = new[] { "ReadAccountsBasic", "ReadAccountsDetail", "ReadBalances", "ReadTransactionsBasic", "ReadTransactionsDetail" }
             };
 
             var response = await apiClient.PostAsync(
-                "/api/openbanking/link/start",
+                "open-banking/consent/authorize",
                 new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
             );
 
             if (!response.IsSuccessStatusCode)
             {
-                return StatusCode((int)response.StatusCode, new { error = "Failed to initiate bank link" });
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("Bank link failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                return StatusCode((int)response.StatusCode, new { error = "Failed to initiate bank link", details = errorContent });
             }
 
             await LogAuditEvent("BANK_LINK_INITIATED", request.BankName, userEmail);
@@ -506,7 +562,7 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
-            var response = await apiClient.GetAsync($"/api/openbanking/accounts?email={userEmail}");
+            var response = await apiClient.GetAsync($"open-banking/account-information/accounts?email={userEmail}");
 
             if (!response.IsSuccessStatusCode)
             {
