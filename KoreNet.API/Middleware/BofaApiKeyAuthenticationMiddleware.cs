@@ -13,6 +13,7 @@ namespace KoreNet.API.Middleware
         private readonly ILogger<BofaApiKeyAuthenticationMiddleware> _logger;
         private static string? _prologisApiKey;
         private static string? _dstarApiKey;
+        private static string? _nvcApiKey;
         private static DateTime _lastKeyRefresh = DateTime.MinValue;
         private static readonly TimeSpan KeyRefreshInterval = TimeSpan.FromHours(1);
 
@@ -28,16 +29,18 @@ namespace KoreNet.API.Middleware
         {
             var host = context.Request.Host.Host.ToLowerInvariant();
 
-            // Only apply to BofA subdomains
+            // Only apply to bank subdomains
             if (!host.Contains("prologis.bank.korenet.cloud") && 
-                !host.Contains("dstar.bank.korenet.cloud"))
+                !host.Contains("dstar.bank.korenet.cloud") &&
+                !host.Contains("nvc.bank.korenet.cloud"))
             {
                 await _next(context);
                 return;
             }
 
             // Skip authentication for health endpoints
-            if (context.Request.Path.StartsWithSegments("/api/bank-of-america/health"))
+            if (context.Request.Path.StartsWithSegments("/api/bank-of-america/health") ||
+                context.Request.Path.StartsWithSegments("/api/bank/health"))
             {
                 await _next(context);
                 return;
@@ -74,6 +77,11 @@ namespace KoreNet.API.Middleware
             {
                 expectedApiKey = _dstarApiKey;
                 accountType = "DSTAR";
+            }
+            else if (host.Contains("nvc.bank.korenet.cloud"))
+            {
+                expectedApiKey = _nvcApiKey;
+                accountType = "NVC";
             }
 
             if (string.IsNullOrEmpty(expectedApiKey))
@@ -141,6 +149,20 @@ namespace KoreNet.API.Middleware
                         ?? "dstar-dev-key-" + Guid.NewGuid().ToString("N")[..16];
                 }
 
+                // Fetch NVC API key
+                try
+                {
+                    var nvcSecret = await client.GetSecretAsync("NVC-API-KEY");
+                    _nvcApiKey = nvcSecret.Value.Value;
+                    _logger.LogInformation("[BANK-AUTH] Refreshed NVC API key from Key Vault");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "[BANK-AUTH] Could not fetch NVC-API-KEY, using fallback");
+                    _nvcApiKey = Environment.GetEnvironmentVariable("NVC_API_KEY") 
+                        ?? "nvc-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                }
+
                 _lastKeyRefresh = DateTime.UtcNow;
             }
             catch (Exception ex)
@@ -152,6 +174,8 @@ namespace KoreNet.API.Middleware
                     ?? "prologis-dev-key-" + Guid.NewGuid().ToString("N")[..16];
                 _dstarApiKey ??= Environment.GetEnvironmentVariable("BOFA_DSTAR_API_KEY") 
                     ?? "dstar-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                _nvcApiKey ??= Environment.GetEnvironmentVariable("NVC_API_KEY") 
+                    ?? "nvc-dev-key-" + Guid.NewGuid().ToString("N")[..16];
             }
         }
     }
