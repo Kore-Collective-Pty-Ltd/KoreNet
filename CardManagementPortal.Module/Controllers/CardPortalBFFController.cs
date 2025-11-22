@@ -193,6 +193,58 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
+    [HttpPost("cards/{cardId}/activate")]
+    public async Task<IActionResult> ActivateCard(string cardId)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
+            var cardResponse = await koreCardClient.GetAsync($"/v1/cards/{cardId}");
+
+            if (!cardResponse.IsSuccessStatusCode)
+            {
+                return NotFound(new { error = "Card not found" });
+            }
+
+            var cardData = await cardResponse.Content.ReadAsStringAsync();
+            var card = JsonSerializer.Deserialize<JsonElement>(cardData);
+            var cardEmail = card.GetProperty("cardholderEmail").GetString();
+
+            if (cardEmail != userEmail && !User.IsInRole("SuperAdmin"))
+            {
+                return Forbid();
+            }
+
+            var activateResponse = await koreCardClient.PostAsync(
+                $"/v1/cards/{cardId}/activate",
+                new StringContent("{}", Encoding.UTF8, "application/json")
+            );
+
+            if (!activateResponse.IsSuccessStatusCode)
+            {
+                return StatusCode((int)activateResponse.StatusCode, new { error = "Failed to activate card" });
+            }
+
+            await LogAuditEvent("CARD_ACTIVATED", cardId, userEmail);
+
+            var result = await activateResponse.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error activating card {cardId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
     [HttpPost("cards/{cardId}/freeze")]
     public async Task<IActionResult> FreezeCard(string cardId, [FromBody] FreezeRequest request)
     {
