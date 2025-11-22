@@ -916,7 +916,7 @@
             const currency = account.currency || 'USD';
             
             div.innerHTML = `
-                <div class="account-item" onclick="viewAccountDetails('${account.accountId || account.id}')">
+                <div class="account-item">
                     <div class="account-header">
                         <div class="account-name">🏦 ${accountName}</div>
                         <div class="account-balance">${currency} ${balance}</div>
@@ -924,6 +924,10 @@
                     <div class="account-details">
                         Account: ${accountNumber}<br>
                         Status: <span class="status-badge status-active">Active</span>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <button class="btn btn-small" onclick="viewAccountDetails('${account.accountId || account.id}'); event.stopPropagation();">View Details</button>
+                        <button class="btn btn-small" onclick="openBankAccountSettings('${account.accountId || account.id}'); event.stopPropagation();">⚙️ Settings</button>
                     </div>
                 </div>
             `;
@@ -964,6 +968,7 @@
                     <div class="vault-actions">
                         <button class="btn btn-small btn-white" onclick="viewVaultDetails('${vaultId}')">View Details</button>
                         <button class="btn btn-small btn-white" onclick="openTransferModal('${vaultId}', '${vaultName}')">Transfer</button>
+                        <button class="btn btn-small btn-white" onclick="openVaultSettings('${vaultId}')">⚙️ Settings</button>
                     </div>
                 </div>
             `;
@@ -1557,6 +1562,7 @@
                     <p><strong>Maturity:</strong> ${bond.maturityDate || 'N/A'}</p>
                     <p><strong>Status:</strong> <span class="status-badge status-active">${bond.status || 'Active'}</span></p>
                     <button class="btn btn-small" onclick="viewBondDetails('${bond.bondId}')">View Details</button>
+                    <button class="btn btn-small" onclick="alert('Bond settings coming soon!')">⚙️ Settings</button>
                 `;
                 container.appendChild(div);
             });
@@ -1609,6 +1615,7 @@
                     <p><strong>Address:</strong> ${wallet.address ? wallet.address.substring(0, 20) + '...' : 'N/A'}</p>
                     <p><strong>Status:</strong> <span class="status-badge status-active">${wallet.status || 'Active'}</span></p>
                     <button class="btn btn-small" onclick="viewWalletDetails('${wallet.walletId}')">View Details</button>
+                    <button class="btn btn-small" onclick="openCryptoWalletSettings('${wallet.walletId}')">⚙️ Settings</button>
                 `;
                 container.appendChild(div);
             });
@@ -1894,6 +1901,173 @@
             } catch (error) {
                 console.error('Error saving channel settings:', error);
                 alert('Failed to save channel settings');
+            }
+        }
+        
+        async function openBankAccountSettings(accountId) {
+            try {
+                const response = await fetch(`${BFF_BASE}/accounts/${accountId}/settings`, { credentials: 'include' });
+                if (!response.ok) throw new Error('Failed to load settings');
+                const settings = await response.json();
+                showGenericSettingsModal('Bank Account', accountId, settings, 'banking');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to load settings');
+            }
+        }
+        
+        async function openCryptoWalletSettings(walletId) {
+            try {
+                const response = await fetch(`${BFF_BASE}/crypto/${walletId}/settings`, { credentials: 'include' });
+                if (!response.ok) throw new Error('Failed to load settings');
+                const settings = await response.json();
+                showGenericSettingsModal('Crypto Wallet', walletId, settings, 'crypto');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to load settings');
+            }
+        }
+        
+        async function openVaultSettings(vaultId) {
+            try {
+                const response = await fetch(`${BFF_BASE}/vaults/${vaultId}/settings`, { credentials: 'include' });
+                if (!response.ok) throw new Error('Failed to load settings');
+                const settings = await response.json();
+                showGenericSettingsModal('Vault', vaultId, settings, 'vault');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to load settings');
+            }
+        }
+        
+        function showGenericSettingsModal(title, entityId, settings, context) {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.id = `genericSettingsModal`;
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 800px;">
+                    <span class="close" onclick="this.closest('.modal').remove()">&times;</span>
+                    <h2>${title} Settings</h2>
+                    <div class="tabs" style="margin-top: 20px;">
+                        <button class="tab active" onclick="switchGenericTab(event, '${context}', '${entityId}', 'limits')">📊 Limits</button>
+                        <button class="tab" onclick="switchGenericTab(event, '${context}', '${entityId}', 'controls')">⚙️ Controls</button>
+                        <button class="tab" onclick="switchGenericTab(event, '${context}', '${entityId}', 'transactions')">💸 Transactions</button>
+                        <button class="tab" onclick="switchGenericTab(event, '${context}', '${entityId}', 'errors')">⚠️ Error Logs</button>
+                    </div>
+                    <div id="genericSettingsContent" style="margin-top: 20px;"></div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            modal.dataset.settings = JSON.stringify(settings);
+            modal.dataset.context = context;
+            modal.dataset.entityId = entityId;
+            renderGenericTab(context, entityId, 'limits', settings);
+        }
+        
+        function switchGenericTab(event, context, entityId, tab) {
+            const modal = document.getElementById('genericSettingsModal');
+            modal.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            const settings = JSON.parse(modal.dataset.settings || '{}');
+            renderGenericTab(context, entityId, tab, settings);
+        }
+        
+        function renderGenericTab(context, entityId, tab, settings) {
+            const content = document.getElementById('genericSettingsContent');
+            
+            if (tab === 'limits') {
+                content.innerHTML = `
+                    <div class="form-group">
+                        <label>Daily Limit</label>
+                        <input type="number" id="genericDailyLimit" class="form-input" value="${settings.limits?.dailyLimit || settings.limits?.dailyTransferLimit || 50000}" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Monthly Limit</label>
+                        <input type="number" id="genericMonthlyLimit" class="form-input" value="${settings.limits?.monthlyLimit || settings.limits?.monthlyTransferLimit || 500000}" step="0.01">
+                    </div>
+                    <button class="btn" onclick="saveGenericSettings('${context}', '${entityId}', 'limits')">Save Limits</button>
+                `;
+            } else if (tab === 'controls') {
+                content.innerHTML = `
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="genericRequireApproval" ${settings.controls?.requireApproval || settings.policies?.requireApproval ? 'checked' : ''}>
+                            Require Approval
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="genericEnableNotifications" ${settings.notifications?.enabled ? 'checked' : ''}>
+                            Enable Notifications
+                        </label>
+                    </div>
+                    <button class="btn" onclick="saveGenericSettings('${context}', '${entityId}', 'controls')">Save Controls</button>
+                `;
+            } else if (tab === 'transactions') {
+                content.innerHTML = `<div>Loading transactions...</div>`;
+                loadEntityTransactions(context, entityId);
+            } else if (tab === 'errors') {
+                content.innerHTML = `<div>Loading error logs...</div>`;
+                loadEntityErrorLogs(context, entityId);
+            }
+        }
+        
+        async function saveGenericSettings(context, entityId, section) {
+            try {
+                let endpoint = '';
+                let requestData = {};
+                
+                if (context === 'banking') {
+                    endpoint = `${BFF_BASE}/accounts/${entityId}/settings`;
+                    requestData = { dailyLimit: parseFloat(document.getElementById('genericDailyLimit').value), monthlyLimit: parseFloat(document.getElementById('genericMonthlyLimit').value), enableNotifications: false, notificationEmail: null, allowedRecipients: [] };
+                } else if (context === 'crypto') {
+                    endpoint = `${BFF_BASE}/crypto/${entityId}/settings`;
+                    requestData = { addressWhitelist: null, dailyLimit: parseFloat(document.getElementById('genericDailyLimit').value), perTransactionLimit: parseFloat(document.getElementById('genericMonthlyLimit').value), preferredNetwork: null, maxGasFee: null };
+                } else if (context === 'vault') {
+                    endpoint = `${BFF_BASE}/vaults/${entityId}/settings`;
+                    requestData = { primaryFundingSource: null, enableDrawdown: false, drawdownLimit: null, dailyTransferLimit: parseFloat(document.getElementById('genericDailyLimit').value), linkedEntities: null };
+                }
+                
+                const response = await fetch(endpoint, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(requestData) });
+                if (!response.ok) throw new Error('Failed to save');
+                alert('Settings saved!');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to save');
+            }
+        }
+        
+        async function loadEntityTransactions(context, entityId) {
+            try {
+                const response = await fetch(`${BFF_BASE}/transactions?context=${context}&entityId=${entityId}&limit=50`, { credentials: 'include' });
+                let content = '<div style="max-height: 400px; overflow-y: auto;">';
+                if (response.ok) {
+                    const data = await response.json();
+                    const txs = data.transactions || [];
+                    if (txs.length === 0) content += '<p>No transactions</p>';
+                    else txs.forEach(tx => { content += `<div style="border-bottom: 1px solid #eee; padding: 10px 0;"><strong>${tx.type || 'Transaction'}</strong> - ${tx.amount || 0} ${tx.currency || 'USD'}<br><small>${new Date(tx.timestamp).toLocaleString()}</small></div>`; });
+                } else content += '<p>Failed to load</p>';
+                content += '</div>';
+                document.getElementById('genericSettingsContent').innerHTML = content;
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        async function loadEntityErrorLogs(context, entityId) {
+            try {
+                const response = await fetch(`${BFF_BASE}/logs?context=${context}&entityId=${entityId}&limit=50`, { credentials: 'include' });
+                let content = '<div style="max-height: 400px; overflow-y: auto;">';
+                if (response.ok) {
+                    const data = await response.json();
+                    const logs = data.logs || [];
+                    if (logs.length === 0) content += '<p>No error logs</p>';
+                    else logs.forEach(log => { content += `<div style="border-bottom: 1px solid #eee; padding: 10px 0; background: ${log.statusCode >= 500 ? '#fee' : '#fef5e7'};"><strong>${log.operation}</strong> - Status: ${log.statusCode || 'N/A'}<br><small>${new Date(log.timestamp).toLocaleString()}</small><br><small>${log.errorMessage || 'No message'}</small></div>`; });
+                } else content += '<p>Failed to load</p>';
+                content += '</div>';
+                document.getElementById('genericSettingsContent').innerHTML = content;
+            } catch (error) {
+                console.error('Error:', error);
             }
         }
     </script>

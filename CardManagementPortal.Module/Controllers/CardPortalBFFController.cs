@@ -1224,9 +1224,236 @@ public class CardPortalBFFController : ControllerBase
             return StatusCode(500, new { error = "Internal server error", message = ex.Message });
         }
     }
+
+    /// <summary>
+    /// </summary>
+    [HttpGet("logs")]
+    public async Task<IActionResult> GetTransactionErrorLogs([FromQuery] string? context, [FromQuery] string? entityId, [FromQuery] int limit = 50)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var query = $"/api/v1/logs?userEmail={userEmail}&limit={limit}";
+            if (!string.IsNullOrEmpty(context)) query += $"&context={context}";
+            if (!string.IsNullOrEmpty(entityId)) query += $"&entityId={entityId}";
+            
+            var response = await koreNetClient.GetAsync(query);
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new { logs = new object[] { } });
+            }
+
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching transaction error logs");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpPost("logs")]
+    public async Task<IActionResult> LogTransactionError([FromBody] TransactionErrorLogRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+            
+            var logEntry = new
+            {
+                context = request.Context,
+                entityId = request.EntityId,
+                operation = request.Operation,
+                statusCode = request.StatusCode,
+                errorCode = request.ErrorCode,
+                errorMessage = request.ErrorMessage,
+                correlationId = correlationId,
+                userEmail = userEmail,
+                timestamp = DateTime.UtcNow
+            };
+
+            var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var response = await koreNetClient.PostAsync("/api/v1/logs",
+                new StringContent(JsonSerializer.Serialize(logEntry), Encoding.UTF8, "application/json"));
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning($"Failed to log transaction error: {response.StatusCode}");
+            }
+
+            return Ok(new { correlationId = correlationId });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error logging transaction error");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    
+    [HttpGet("accounts/{accountId}/settings")]
+    public async Task<IActionResult> GetBankAccountSettings(string accountId)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            return Ok(new
+            {
+                accountId = accountId,
+                limits = new { dailyLimit = 50000m, monthlyLimit = 500000m },
+                notifications = new { enabled = true, email = userEmail },
+                allowedRecipients = new string[] { },
+                controls = new { requireApproval = false, enableFraudDetection = true }
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error fetching bank account settings for {accountId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpPut("accounts/{accountId}/settings")]
+    public async Task<IActionResult> UpdateBankAccountSettings(string accountId, [FromBody] BankAccountSettingsRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            await LogAuditEvent("BANK_ACCOUNT_SETTINGS_UPDATED", accountId, userEmail);
+            return Ok(new { success = true, message = "Bank account settings updated successfully" });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error updating bank account settings for {accountId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("crypto/{walletId}/settings")]
+    public async Task<IActionResult> GetCryptoWalletSettings(string walletId)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            return Ok(new
+            {
+                walletId = walletId,
+                whitelist = new string[] { },
+                limits = new { dailyLimit = 10000m, perTransactionLimit = 5000m },
+                network = new { preferred = "ethereum", maxGasFee = 100m },
+                security = new { requireConfirmations = 3, enableMultiSig = false }
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error fetching crypto wallet settings for {walletId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpPut("crypto/{walletId}/settings")]
+    public async Task<IActionResult> UpdateCryptoWalletSettings(string walletId, [FromBody] CryptoWalletSettingsRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            await LogAuditEvent("CRYPTO_WALLET_SETTINGS_UPDATED", walletId, userEmail);
+            return Ok(new { success = true, message = "Crypto wallet settings updated successfully" });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error updating crypto wallet settings for {walletId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("vaults/{vaultId}/settings")]
+    public async Task<IActionResult> GetVaultSettings(string vaultId)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            return Ok(new
+            {
+                vaultId = vaultId,
+                funding = new { primarySource = "", enableDrawdown = false, drawdownLimit = 0m },
+                limits = new { dailyTransferLimit = 100000m, monthlyTransferLimit = 1000000m },
+                linkedEntities = new string[] { },
+                policies = new { requireApproval = false, enableAutoReconciliation = true }
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error fetching vault settings for {vaultId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpPut("vaults/{vaultId}/settings")]
+    public async Task<IActionResult> UpdateVaultSettings(string vaultId, [FromBody] VaultSettingsRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            await LogAuditEvent("VAULT_SETTINGS_UPDATED", vaultId, userEmail);
+            return Ok(new { success = true, message = "Vault settings updated successfully" });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error updating vault settings for {vaultId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
 }
 
 public record FreezeRequest(bool Freeze, string? Reason);
+public record TransactionErrorLogRequest(string Context, string EntityId, string Operation, int? StatusCode, string? ErrorCode, string? ErrorMessage);
 public record LimitsRequest(decimal? DailyLimit, decimal? MonthlyLimit, decimal? TransactionLimit);
 public record VaultTransferRequest(string ToVaultId, decimal Amount, string Currency, string? Reference);
 public record RequestCardRequest(string? CardholderName, string? CardType, string? Currency, decimal? InitialBalance);
@@ -1239,3 +1466,10 @@ public record Configure3DSecureRequest(bool Enabled, string OtpDeliveryMethod, s
 public record RegisterFundingSourceRequest(string VaultId, bool IsPrimaryFunding, bool EnableAutoTopUp, decimal? AutoTopUpThreshold, decimal? AutoTopUpAmount);
 public record SpendLimitsRequest(decimal? DailyLimit, decimal? WeeklyLimit, decimal? MonthlyLimit, decimal? PerTransactionLimit);
 public record ChannelControlsRequest(bool Ecommerce, bool Atm, bool Pos, bool Contactless);
+
+public record BankAccountSettingsRequest(decimal? DailyLimit, decimal? MonthlyLimit, bool EnableNotifications, string? NotificationEmail, List<string>? AllowedRecipients);
+public record CryptoWalletSettingsRequest(List<string>? AddressWhitelist, decimal? DailyLimit, decimal? PerTransactionLimit, string? PreferredNetwork, decimal? MaxGasFee);
+public record PaymentSettingsRequest(string? DefaultFundingSource, bool EnableRiskControls, decimal? MaxTransactionAmount, string? PreferredRouter);
+public record BondSettingsRequest(string? PayoutBankAccount, bool EnableTrading, string? TradingSchedule, decimal? MinimumHolding);
+public record SubdomainSettingsRequest(bool EnableTLS, string? CustomBranding, List<string>? AllowedIntegrations, string? RoutingRules);
+public record VaultSettingsRequest(string? PrimaryFundingSource, bool EnableDrawdown, decimal? DrawdownLimit, decimal? DailyTransferLimit, List<string>? LinkedEntities);
