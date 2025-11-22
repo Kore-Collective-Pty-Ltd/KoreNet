@@ -352,13 +352,344 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// </summary>
+    [HttpPost("cards")]
+    public async Task<IActionResult> RequestCard([FromBody] RequestCardRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
+            var requestBody = new
+            {
+                cardholderEmail = userEmail,
+                cardholderName = request.CardholderName ?? userEmail,
+                cardType = request.CardType ?? "KoreOne Black",
+                currency = request.Currency ?? "USD",
+                initialBalance = request.InitialBalance ?? 0m
+            };
+
+            var response = await koreCardClient.PostAsync(
+                "/v1/cards",
+                new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to request card" });
+            }
+
+            await LogAuditEvent("CARD_REQUESTED", userEmail, userEmail);
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error requesting card");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpPost("banks/link")]
+    public async Task<IActionResult> LinkBank([FromBody] LinkBankRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var requestBody = new
+            {
+                email = userEmail,
+                bankName = request.BankName,
+                accountType = request.AccountType ?? "checking"
+            };
+
+            var response = await apiClient.PostAsync(
+                "/api/openbanking/link/start",
+                new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to initiate bank link" });
+            }
+
+            await LogAuditEvent("BANK_LINK_INITIATED", request.BankName, userEmail);
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error linking bank");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpGet("banks")]
+    public async Task<IActionResult> GetLinkedBanks()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var response = await apiClient.GetAsync($"/api/openbanking/accounts?email={userEmail}");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    return Ok(new { banks = new object[] { } });
+                }
+                return StatusCode((int)response.StatusCode, new { error = "Failed to fetch banks" });
+            }
+
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching linked banks");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpDelete("banks/{bankId}")]
+    public async Task<IActionResult> RemoveBank(string bankId)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var response = await apiClient.DeleteAsync($"/api/openbanking/accounts/{bankId}");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to remove bank" });
+            }
+
+            await LogAuditEvent("BANK_REMOVED", bankId, userEmail);
+
+            return Ok(new { success = true, message = "Bank removed successfully" });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error removing bank {bankId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpPost("vaults")]
+    public async Task<IActionResult> CreateVault([FromBody] CreateVaultRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var requestBody = new
+            {
+                email = userEmail,
+                vaultName = request.VaultName,
+                currency = request.Currency ?? "USD",
+                vaultType = request.VaultType ?? "personal"
+            };
+
+            var response = await apiClient.PostAsync(
+                "/api/vaults",
+                new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to create vault" });
+            }
+
+            await LogAuditEvent("VAULT_CREATED", request.VaultName, userEmail);
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating vault");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpPost("vaults/{vaultId}/pair-card")]
+    public async Task<IActionResult> PairCardToVault(string vaultId, [FromBody] PairCardRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var requestBody = new
+            {
+                vaultId,
+                cardId = request.CardId
+            };
+
+            var response = await apiClient.PostAsync(
+                $"/api/vaults/{vaultId}/pair-card",
+                new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to pair card to vault" });
+            }
+
+            await LogAuditEvent("CARD_PAIRED_TO_VAULT", $"{request.CardId} -> {vaultId}", userEmail);
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error pairing card to vault {vaultId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpPost("payments/card-load")]
+    public async Task<IActionResult> LoadCard([FromBody] CardLoadRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
+            var requestBody = new
+            {
+                cardId = request.CardId,
+                amount = request.Amount,
+                currency = request.Currency ?? "USD",
+                source = request.Source ?? "vault"
+            };
+
+            var response = await koreCardClient.PostAsync(
+                $"/v1/cards/{request.CardId}/load",
+                new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to load card" });
+            }
+
+            await LogAuditEvent("CARD_LOADED", $"{request.CardId}: {request.Amount} {request.Currency}", userEmail);
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error loading card {request.CardId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpPost("payments/transfer")]
+    public async Task<IActionResult> InitiatePayment([FromBody] PaymentRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var requestBody = new
+            {
+                fromVaultId = request.FromVaultId,
+                toVaultId = request.ToVaultId,
+                amount = request.Amount,
+                currency = request.Currency ?? "USD",
+                reference = request.Reference,
+                email = userEmail
+            };
+
+            var response = await apiClient.PostAsync(
+                "/api/transfers",
+                new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to initiate payment" });
+            }
+
+            await LogAuditEvent("PAYMENT_INITIATED", $"{request.Amount} {request.Currency} from {request.FromVaultId} to {request.ToVaultId}", userEmail);
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error initiating payment");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
     private string? GetEmailFromClaims()
     {
         var claimTypes = new[]
         {
             "email",
             System.Security.Claims.ClaimTypes.Email,
-            "http://schemas.xmlsoap.org/2005/05/identity/claims/emailaddress",
+            "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress",
             "preferred_username",
             "upn",
             "emails"
@@ -591,3 +922,9 @@ public class CardPortalBFFController : ControllerBase
 public record FreezeRequest(bool Freeze, string? Reason);
 public record LimitsRequest(decimal? DailyLimit, decimal? MonthlyLimit, decimal? TransactionLimit);
 public record VaultTransferRequest(string ToVaultId, decimal Amount, string Currency, string? Reference);
+public record RequestCardRequest(string? CardholderName, string? CardType, string? Currency, decimal? InitialBalance);
+public record LinkBankRequest(string BankName, string? AccountType);
+public record CreateVaultRequest(string VaultName, string? Currency, string? VaultType);
+public record PairCardRequest(string CardId);
+public record CardLoadRequest(string CardId, decimal Amount, string? Currency, string? Source);
+public record PaymentRequest(string FromVaultId, string? ToVaultId, decimal Amount, string? Currency, string? Reference);
