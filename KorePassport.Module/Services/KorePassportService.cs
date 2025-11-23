@@ -35,7 +35,7 @@ public class KorePassportService : IKorePassportService
     {
         try
         {
-            _logger.LogInformation("Creating passport for {EntityName} with clearance level {ClearanceLevel}", 
+            _logger.LogInformation("Creating passport for entity with clearance level {ClearanceLevel}", 
                 request.EntityName, request.ClearanceLevel);
             
             var passport = await _fabricPassportService.CreatePassportAsync(
@@ -77,7 +77,7 @@ public class KorePassportService : IKorePassportService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error creating passport for {EntityName}", request.EntityName);
+            _logger.LogError(ex, "Error creating passport for entity");
             return new PassportCreationResult
             {
                 Success = false,
