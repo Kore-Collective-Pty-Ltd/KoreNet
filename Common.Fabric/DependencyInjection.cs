@@ -73,6 +73,16 @@ namespace Common.Fabric
             
             services.AddScoped<IOmniversalIntegrationService, OmniversalIntegrationService>();
             
+            // Universal Module Integration Services
+            services.AddScoped<UniversalModuleBase>();
+            services.AddScoped<UniversalCronJobHarness>();
+            
+            // Omniversal Integration Services
+            services.AddScoped<IGlobalContextService, GlobalContextService>();
+            services.AddScoped<IValidationPipelineService, ValidationPipelineService>();
+            services.AddScoped<IMonitoringEventService, MonitoringEventService>();
+            services.AddScoped<IKorePassportService, KorePassportService>();
+            
             services.AddScoped<IPaystackService, PaystackService>();
             services.AddHttpClient("Paystack");
 
