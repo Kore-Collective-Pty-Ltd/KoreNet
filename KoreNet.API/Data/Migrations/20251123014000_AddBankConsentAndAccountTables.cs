@@ -37,7 +37,7 @@ namespace KoreNet.API.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "BankAccounts",
+                name: "LinkedBankAccounts",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -109,7 +109,7 @@ namespace KoreNet.API.Data.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "BankAccounts");
+                name: "LinkedBankAccounts");
 
             migrationBuilder.DropTable(
                 name: "BankConsents");

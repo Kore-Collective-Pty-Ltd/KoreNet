@@ -13,7 +13,7 @@ namespace KoreNet.API.Data
         public DbSet<EscrowSettlementEntity> EscrowSettlements { get; set; } = null!;
         public DbSet<TransactionErrorLog> TransactionErrorLogs { get; set; } = null!;
         public DbSet<BankConsent> BankConsents { get; set; } = null!;
-        public DbSet<BankAccount> BankAccounts { get; set; } = null!;
+        public DbSet<LinkedBankAccount> LinkedBankAccounts { get; set; } = null!;
         
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -47,7 +47,7 @@ namespace KoreNet.API.Data
                 entity.HasIndex(e => e.Status);
             });
 
-            modelBuilder.Entity<BankAccount>(entity =>
+            modelBuilder.Entity<LinkedBankAccount>(entity =>
             {
                 entity.HasKey(e => e.Id);
                 entity.HasIndex(e => e.ConsentId);
