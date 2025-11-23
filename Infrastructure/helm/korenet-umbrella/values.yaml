@@ -302,7 +302,12 @@ globalmeshDashboard:
     port: 80
   ingress:
     enabled: true
-    host: globalmesh.korenet.cloud
+    className: nginx
+    hosts:
+    - host: globalmesh.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
     annotations:
       nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
       nginx.ingress.kubernetes.io/enable-http2: "true"
