@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Beautiful Heavens Bank - 150B EUR Credit Line + 500B EUR Sovereign Vault
+Beautiful Heaven Commerce Bank and Trust - 150B EUR Credit Line + 500B EUR Sovereign Vault
 Comprehensive Transaction Documentation with Lloyd's Wrap & Binance Registration
 ---------------------------------------------------------------------------
 
@@ -10,7 +10,7 @@ Creates and integrates:
    - SWIFT: KSNVKZKAXXX
    - Bank: Freedom Bank, Kazakhstan
 
-2. 500B EUR Perpetual Sovereign Vault for Beautiful Heavens Bank
+2. 500B EUR Perpetual Sovereign Vault for Beautiful Heaven Commerce Bank and Trust
    - Custodian: Eddie
    - Type: Sovereign Perpetual Callable Vault
    - Features: Infinity, Drawdown Management, Immediate Settlement
@@ -81,11 +81,11 @@ KAZAKHSTAN_BANK_CONFIG = {
     "credit_line_amount": 150_000_000_000.0,  # 150B EUR
 }
 
-# Beautiful Heavens Bank Sovereign Vault Configuration
+# Beautiful Heaven Commerce Bank and Trust Sovereign Vault Configuration
 BEAUTIFUL_HEAVENS_VAULT_CONFIG = {
-    "owner": "Beautiful Heavens Bank",
+    "owner": "Beautiful Heaven Commerce Bank and Trust",
     "custodian": "Eddie",
-    "vault_name": "Beautiful Heavens Bank Sovereign Treasury Vault",
+    "vault_name": "Beautiful Heaven Commerce Bank and Trust Sovereign Treasury Vault",
     "organization_type": "SOVEREIGN_BANKING_INSTITUTION",
     "vault_amount": 500_000_000_000.0,  # 500B EUR
     "currency": "EUR",
@@ -105,7 +105,7 @@ BEAUTIFUL_HEAVENS_VAULT_CONFIG = {
 ESCROW_CONFIG = {
     "escrow_amount": 50_000_000_000.0,  # 50B EUR
     "currency": "EUR",
-    "purpose": "Beautiful Heavens Bank Sovereign Vault Joint Escrow",
+    "purpose": "Beautiful Heaven Commerce Bank and Trust Sovereign Vault Joint Escrow",
     "settlement_terms": "T+0",
 }
 
@@ -117,7 +117,7 @@ DRAWDOWN_CONFIG = {
     "beneficiary_name": "TOO KAZ MUNAJ GAZ KURYLYS",
     "beneficiary_bank": "Freedom Bank Kazakhstan",
     "beneficiary_swift": "KSNVKZKAXXX",
-    "purpose": "Beautiful Heavens Bank Sovereign Vault Drawdown to Kazakhstan Freedom Bank",
+    "purpose": "Beautiful Heaven Commerce Bank and Trust Sovereign Vault Drawdown to Kazakhstan Freedom Bank",
 }
 
 # Card Configuration
@@ -144,7 +144,7 @@ INTEGRATION_TAGS = [
 # ----------------------------------------------------------------------------
 
 class BeautifulHeavensBankOrchestrator:
-    """Production orchestrator for Beautiful Heavens Bank sovereign vault and comprehensive documentation"""
+    """Production orchestrator for Beautiful Heaven Commerce Bank and Trust sovereign vault and comprehensive documentation"""
     
     def __init__(self):
         self.session_id = str(uuid.uuid4())
@@ -259,7 +259,7 @@ class BeautifulHeavensBankOrchestrator:
             payload = {
                 "sub": "beautiful-heavens-orchestrator",
                 "email": "orchestrator@korenet.cloud",
-                "name": "Beautiful Heavens Bank Orchestrator",
+                "name": "Beautiful Heaven Commerce Bank and Trust Orchestrator",
                 "roles": "korevault.write,transfers.read,transfers.write,blockchain:production,vault:create,transfer:execute,vault_admin:access,credit_facility:activate,escrow:create,escrow:release,card:issue",
                 "iss": "korenet.cloud",
                 "aud": "api.korenet.cloud",
@@ -359,8 +359,8 @@ class BeautifulHeavensBankOrchestrator:
             return False
     
     def create_sovereign_vault(self):
-        """Create 500B EUR sovereign callable perpetual vault for Beautiful Heavens Bank"""
-        print("\n[6/12] Creating 500B EUR sovereign vault for Beautiful Heavens Bank...")
+        """Create 500B EUR sovereign callable perpetual vault for Beautiful Heaven Commerce Bank and Trust"""
+        print("\n[6/12] Creating 500B EUR sovereign vault for Beautiful Heaven Commerce Bank and Trust...")
         
         payload = {
             "custodianId": BEAUTIFUL_HEAVENS_VAULT_CONFIG["custodian"],
@@ -379,7 +379,7 @@ class BeautifulHeavensBankOrchestrator:
             "isPerpetual": BEAUTIFUL_HEAVENS_VAULT_CONFIG["is_perpetual"],
             "generateCallableBond": BEAUTIFUL_HEAVENS_VAULT_CONFIG["generate_callable_bond"],
             "bankName": BEAUTIFUL_HEAVENS_VAULT_CONFIG["owner"],
-            "swiftCode": "BHBKUS33XXX",  # Beautiful Heavens Bank SWIFT
+            "swiftCode": "BHBKUS33XXX",  # Beautiful Heaven Commerce Bank and Trust SWIFT
             "integrationTags": INTEGRATION_TAGS,
         }
         
@@ -401,7 +401,7 @@ class BeautifulHeavensBankOrchestrator:
                 "callable": True,
                 "perpetual": True
             })
-            self.party_interactions.append(f"Beautiful Heavens Bank: Sovereign vault created ({self.vault_id})")
+            self.party_interactions.append(f"Beautiful Heaven Commerce Bank and Trust: Sovereign vault created ({self.vault_id})")
             self.party_interactions.append(f"Eddie (Custodian): Assigned as vault custodian")
             return True
         else:
@@ -601,7 +601,7 @@ class BeautifulHeavensBankOrchestrator:
                 "currency": DRAWDOWN_CONFIG["currency"],
                 "value_date": self.datetime_utc.isoformat() + "Z",
                 "status": "SETTLED",
-                "originator": f"Beautiful Heavens Bank Sovereign Vault ({self.vault_id})",
+                "originator": f"Beautiful Heaven Commerce Bank and Trust Sovereign Vault ({self.vault_id})",
                 "beneficiary": DRAWDOWN_CONFIG["beneficiary_name"],
                 "beneficiary_account": DRAWDOWN_CONFIG["beneficiary_account"],
                 "beneficiary_bank": f"{DRAWDOWN_CONFIG['beneficiary_bank']} ({DRAWDOWN_CONFIG['beneficiary_swift']})",
@@ -632,8 +632,8 @@ class BeautifulHeavensBankOrchestrator:
             
             # Deep Root Trace
             "deep_root_trace": [
-                f"Level 1: Kore Collective Sovereign Treasury → Beautiful Heavens Bank Sovereign Vault ({self.vault_id})",
-                f"Level 2: Beautiful Heavens Bank Sovereign Vault → Joint Escrow ({self.escrow_id})",
+                f"Level 1: Kore Collective Sovereign Treasury → Beautiful Heaven Commerce Bank and Trust Sovereign Vault ({self.vault_id})",
+                f"Level 2: Beautiful Heaven Commerce Bank and Trust Sovereign Vault → Joint Escrow ({self.escrow_id})",
                 f"Level 3: Joint Escrow → Escrow Drawdown Authorization (Multi-sig: 3 of 4)",
                 f"Level 4: Escrow Drawdown → SWIFT Network (UETR: {self.drawdown_uetr})",
                 f"Level 5: SWIFT Network → Kazakhstan Freedom Bank (SWIFT: {KAZAKHSTAN_BANK_CONFIG['swift_code']})",
@@ -651,7 +651,7 @@ class BeautifulHeavensBankOrchestrator:
             # Debit and Credit Ledgers
             "debit_ledger": {
                 "account": self.vault_id,
-                "account_name": "Beautiful Heavens Bank Sovereign Vault",
+                "account_name": "Beautiful Heaven Commerce Bank and Trust Sovereign Vault",
                 "debit_amount": DRAWDOWN_CONFIG["amount"],
                 "currency": DRAWDOWN_CONFIG["currency"],
                 "timestamp": self.datetime_utc.isoformat() + "Z",
@@ -801,7 +801,7 @@ class BeautifulHeavensBankOrchestrator:
 :23B:CRED
 :32A:{self.datetime_utc.strftime('%y%m%d')}{DRAWDOWN_CONFIG['currency']}{DRAWDOWN_CONFIG['amount']:.2f}
 :50K:{BEAUTIFUL_HEAVENS_VAULT_CONFIG['owner']}
-Beautiful Heavens Bank Sovereign Treasury
+Beautiful Heaven Commerce Bank and Trust Sovereign Treasury
 :52A:BHBKUS33XXX
 :57A:{KAZAKHSTAN_BANK_CONFIG['swift_code']}
 :59:/{KAZAKHSTAN_BANK_CONFIG['account_number']}
@@ -896,7 +896,7 @@ SWIFT: {KAZAKHSTAN_BANK_CONFIG['swift_code']}"""
     def generate_release_notes(self) -> str:
         """Generate release notes"""
         return f"""RELEASE NOTES
-Beautiful Heavens Bank Sovereign Vault Escrow Release
+Beautiful Heaven Commerce Bank and Trust Sovereign Vault Escrow Release
 
 Release ID: {self.escrow_id}
 UETR: {self.drawdown_uetr}
@@ -1083,10 +1083,10 @@ def main():
     success = orchestrator.execute_complete_workflow()
     
     if success:
-        print("\n✓ Beautiful Heavens Bank orchestration completed successfully")
+        print("\n✓ Beautiful Heaven Commerce Bank and Trust orchestration completed successfully")
         sys.exit(0)
     else:
-        print("\n✗ Beautiful Heavens Bank orchestration failed")
+        print("\n✗ Beautiful Heaven Commerce Bank and Trust orchestration failed")
         sys.exit(1)
 
 
