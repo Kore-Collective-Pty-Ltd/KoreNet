@@ -79,14 +79,14 @@ namespace Common.Fabric.Services
                 // Set allowed rails based on roles
                 passport.AllowedRails = GetAllowedRails(roles);
                 
-                _logger.LogInformation("Created passport {PassportId} for {EntityName} with clearance level {ClearanceLevel}", 
-                    passport.PassportId, entityName, clearanceLevel);
+                _logger.LogInformation("Created passport {PassportId} for entity with clearance level {ClearanceLevel}", 
+                    passport.PassportId, clearanceLevel);
                 
                 return await Task.FromResult(passport);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error creating passport for {EntityName}", entityName);
+                _logger.LogError(ex, "Error creating passport for entity");
                 throw;
             }
         }
