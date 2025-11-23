@@ -228,7 +228,7 @@ namespace KoreNet.API.Controllers
                 result.ExecutionSteps.Add("Generated LICK signature for operation initiation");
 
                 _logger.LogInformation("[ABSA-WORKFLOW] Step 2: Ensuring ABSA sovereign vault exists");
-                var vaultId = req.VaultId ?? "absa_sovereign_vault";
+                var vaultId = req.VaultId ?? "absa_sovereign";
                 result.VaultId = vaultId;
                 result.ExecutionSteps.Add($"Ensured vault exists: {vaultId}");
 
