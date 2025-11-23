@@ -176,19 +176,7 @@ namespace KoreNet.API.Controllers
                 };
                 }
 
-                try
-                {
-                    _logger.LogInformation("Starting activation orchestration for {Email}", email);
-
-                    var koreIdResult = await _koreIdService.CreateIdentityAsync(userId, email);
-                    _logger.LogInformation("KoreID provisioned: {KoreId}", koreIdResult);
-
-                    _logger.LogInformation("Activation orchestration completed for {Email}", email);
-                }
-                catch (Exception orchestrationEx)
-                {
-                    _logger.LogError(orchestrationEx, "Error during activation orchestration for {Email}", email);
-                }
+                _logger.LogInformation("Activation completed for {Email}", email);
 
                 try
                 {
