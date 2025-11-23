@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using KoreNet.API.Models;
+using KoreNet.API.Models.OpenBanking;
 
 namespace KoreNet.API.Data
 {
@@ -11,6 +12,8 @@ namespace KoreNet.API.Data
         
         public DbSet<EscrowSettlementEntity> EscrowSettlements { get; set; } = null!;
         public DbSet<TransactionErrorLog> TransactionErrorLogs { get; set; } = null!;
+        public DbSet<BankConsent> BankConsents { get; set; } = null!;
+        public DbSet<BankAccount> BankAccounts { get; set; } = null!;
         
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -32,6 +35,27 @@ namespace KoreNet.API.Data
                 entity.HasIndex(e => e.CorrelationId);
                 entity.HasIndex(e => e.UserEmail);
                 entity.HasIndex(e => e.Timestamp);
+            });
+
+            modelBuilder.Entity<BankConsent>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.UserId);
+                entity.HasIndex(e => e.ConsentId).IsUnique();
+                entity.HasIndex(e => e.RedirectState);
+                entity.HasIndex(e => new { e.Provider, e.Status });
+                entity.HasIndex(e => e.Status);
+            });
+
+            modelBuilder.Entity<BankAccount>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.ConsentId);
+                entity.HasIndex(e => new { e.ProviderAccountId, e.Provider }).IsUnique();
+                entity.HasOne(e => e.Consent)
+                    .WithMany(c => c.Accounts)
+                    .HasForeignKey(e => e.ConsentId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }
