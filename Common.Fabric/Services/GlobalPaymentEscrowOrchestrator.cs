@@ -306,48 +306,12 @@ namespace Common.Fabric.Services
             string simulationId, 
             CancellationToken ct = default)
         {
-            try
-            {
-                _logger.LogInformation(
-                    "Converting simulation {SimulationId} to production payment with escrow", 
-                    simulationId);
-
-                var simulationDetails = await RetrieveSimulationDetailsAsync(simulationId, ct);
-
-                var productionRequest = new GlobalPaymentRequest
-                {
-                    PaymentId = $"PROD-{simulationId}",
-                    SourceAccount = simulationDetails.SourceAccount,
-                    DestinationAccount = simulationDetails.DestinationAccount,
-                    Amount = simulationDetails.Amount,
-                    Currency = simulationDetails.Currency,
-                    Purpose = $"Production conversion of simulation {simulationId}",
-                    AuthorizedSigners = simulationDetails.AuthorizedSigners,
-                    IsProduction = true
-                };
-
-                var result = await ProcessPaymentWithEscrowAsync(productionRequest, ct);
-
-                await _auditTrail.LogAsync("SimulationConvertedToProduction", new
-                {
-                    simulationId,
-                    productionPaymentId = result.PaymentId,
-                    escrowId = result.EscrowId,
-                    success = result.Success,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return result;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to convert simulation {SimulationId} to production", simulationId);
-                return new GlobalPaymentEscrowResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
-            }
+            // REMOVED: Simulation-to-production conversion is not supported in production mode
+            // All payments must be created directly as production payments
+            _logger.LogError("Simulation-to-production conversion not supported. Create production payment directly.");
+            
+            throw new InvalidOperationException(
+                "Simulation mode is disabled in production. All payments must be created as production payments directly using ProcessPaymentWithEscrowAsync.");
         }
 
         private async Task<SmartContractEscrowCreationResult> CreatePaymentEscrowAsync(
@@ -499,22 +463,7 @@ namespace Common.Fabric.Services
             return true;
         }
 
-        private async Task<SimulationDetails> RetrieveSimulationDetailsAsync(
-            string simulationId, 
-            CancellationToken ct)
-        {
-            await Task.Delay(50, ct);
-            
-            return new SimulationDetails
-            {
-                SimulationId = simulationId,
-                SourceAccount = "SIMULATION-SOURCE",
-                DestinationAccount = "SIMULATION-DEST",
-                Amount = 1000m,
-                Currency = "USD",
-                AuthorizedSigners = new List<string> { "system-authority" }
-            };
-        }
+        // REMOVED: RetrieveSimulationDetailsAsync - simulation mode not supported in production
 
         private string DetermineBlockchainChain(string currency)
         {
@@ -586,13 +535,5 @@ namespace Common.Fabric.Services
         public int TotalConditions { get; set; }
     }
 
-    public class SimulationDetails
-    {
-        public string SimulationId { get; set; } = string.Empty;
-        public string SourceAccount { get; set; } = string.Empty;
-        public string DestinationAccount { get; set; } = string.Empty;
-        public decimal Amount { get; set; }
-        public string Currency { get; set; } = string.Empty;
-        public List<string> AuthorizedSigners { get; set; } = new();
-    }
+    // REMOVED: SimulationDetails class - simulation mode not supported in production
 }
