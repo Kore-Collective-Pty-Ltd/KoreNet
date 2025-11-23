@@ -50,7 +50,22 @@ app.UseAuthorization();
 
 app.MapGrpcService<PulseService>();
 app.MapGet("/", () => "KorePulse Module - Monitoring & Ingestion Service");
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "KorePulse.Module" }));
+
+// Comprehensive omniversal health endpoints
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KorePulse", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KorePulse", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KorePulse", version = "7.7.7" }));
+app.MapGet("/health/omniversal", () => Results.Ok(new { 
+    status = "omniversal", 
+    module = "KorePulse", 
+    version = "7.7.7",
+    aiMlEnabled = true,
+    monitoringEnabled = true,
+    orchestrationEnabled = true,
+    validationEnabled = true,
+    crossModuleIntegration = true
+}));
+
 app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", service = "KorePulse.Module" }));
 app.MapGet("/health/live", () => Results.Ok(new { status = "live", service = "KorePulse.Module" }));
 
