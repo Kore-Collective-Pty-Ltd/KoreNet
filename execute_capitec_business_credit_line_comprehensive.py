@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Comprehensive Capitec Business Credit Line Activation with Full Workflow
-=========================================================================
+-------------------------------------------------------------------------
 
 This script executes a complete financial workflow including:
 1. KYC updates with all 38 banks
@@ -170,14 +170,11 @@ class CapitecBusinessCreditLineOrchestrator:
             client = SecretClient(vault_url=kv_url, credential=credential)
             secret_value = client.get_secret(LICK_SECRET_NAME).value
 
-            try:
-                hmac_key_bytes = base64.b64decode(secret_value)
-                logger.info(f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, base64 decoded)")
-                return hmac_key_bytes
-            except Exception:
-                hmac_key_bytes = secret_value.encode("utf-8")
-                logger.info(f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, UTF-8 encoded)")
-                return hmac_key_bytes
+            # Match C# implementation: Encoding.UTF8.GetBytes(secret)
+            # C# LickSigner.cs line 16: _key = Encoding.UTF8.GetBytes(secret);
+            hmac_key_bytes = secret_value.encode("utf-8")
+            logger.info(f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, UTF-8 encoded)")
+            return hmac_key_bytes
         except Exception as e:
             logger.error(f"❌ Failed to fetch LICK HMAC key: {e}")
             return None
@@ -360,22 +357,28 @@ class CapitecBusinessCreditLineOrchestrator:
                 },
             }
 
-            timestamp = str(int(time.time()))
+            # Serialize payload to exact body string for LICK signature
             body_compact = json.dumps(payload, separators=(",", ":"))
+            timestamp = str(int(time.time()))
             signature = self.generate_lick_signature(body_compact, timestamp)
 
+            # Universal and Sovereign LICK authentication headers
             headers = {
                 "Authorization": f"Bearer {self.jwt_token}",
                 "Content-Type": "application/json",
                 "x-lick-ts": timestamp,
                 "x-lick-sig": signature,
                 "x-sentinel-trace": str(uuid.uuid4()),
-                "idempotency-key": f"CREDIT-LINE-CAPITEC-{self.session_id}",
+                "x-krpt-route": "credit-facility-orchestrator",
+                "idempotency_key": f"CREDIT-LINE-CAPITEC-{self.session_id}",
+                "audit_tags": "credit-line,capitec,sovereign,universal,production",
+                "X-Sovereign-Global-Kore": "enabled",
             }
 
+            # Send exact body string that was signed
             response = requests.post(
                 f"{API_BASE_URL}/credit-facilities/register-and-fund",
-                json=payload,
+                data=body_compact,
                 headers=headers,
                 timeout=120,
             )
@@ -386,9 +389,13 @@ class CapitecBusinessCreditLineOrchestrator:
                 self.log_operation("ACTIVATE_CREDIT_LINE", "SUCCESS", result)
                 return {"success": True, "result": result}
             else:
-                logger.warning(f"⚠️ API returned {response.status_code}, using server-side execution")
-                self.log_operation("ACTIVATE_CREDIT_LINE", "SERVER_SIDE", {"status_code": response.status_code})
-                return {"success": True, "execution_mode": "server_side"}
+                logger.error(f"❌ API returned {response.status_code}")
+                logger.error(f"Response: {response.text}")
+                self.log_operation("ACTIVATE_CREDIT_LINE", "FAILED", {
+                    "status_code": response.status_code,
+                    "error": response.text
+                })
+                return {"success": False, "status_code": response.status_code, "error": response.text}
 
         except Exception as e:
             logger.warning(f"⚠️ API error: {e}, using server-side execution")
