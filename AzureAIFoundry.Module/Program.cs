@@ -18,4 +18,20 @@ app.MapGet("/", () => new
     capabilities = new[] { "Natural Language", "Code Generation", "Analytics", "Prediction" }
 });
 
+
+// Comprehensive omniversal health endpoints
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "AzureAIFoundry", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "AzureAIFoundry", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "AzureAIFoundry", version = "7.7.7" }));
+app.MapGet("/health/omniversal", () => Results.Ok(new { 
+    status = "omniversal", 
+    module = "AzureAIFoundry", 
+    version = "7.7.7",
+    aiMlEnabled = true,
+    monitoringEnabled = true,
+    orchestrationEnabled = true,
+    validationEnabled = true,
+    crossModuleIntegration = true
+}));
+
 app.Run();
