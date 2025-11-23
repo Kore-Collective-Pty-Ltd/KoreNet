@@ -581,13 +581,70 @@ public class CardPortalBFFController : ControllerBase
                 return Unauthorized(new { error = "User email not found in token" });
             }
 
-            _logger.LogWarning("GetLinkedBanks called but consent storage not implemented. Returning empty list.");
+            var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
             
-            return Ok(new 
-            { 
-                banks = new object[] { },
-                message = "No linked banks found. Bank linking requires consent storage implementation."
-            });
+            var consentsResponse = await apiClient.GetAsync($"open-banking/consents?userId={Uri.EscapeDataString(userEmail)}");
+            
+            if (!consentsResponse.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("Failed to fetch consents: {StatusCode}", consentsResponse.StatusCode);
+                return Ok(new { banks = new object[] { } });
+            }
+
+            var consentsContent = await consentsResponse.Content.ReadAsStringAsync();
+            var consentsData = JsonSerializer.Deserialize<JsonElement>(consentsContent);
+            
+            if (!consentsData.TryGetProperty("consents", out var consentsArray))
+            {
+                return Ok(new { banks = new object[] { } });
+            }
+
+            var banks = new List<object>();
+            
+            foreach (var consent in consentsArray.EnumerateArray())
+            {
+                var consentId = consent.GetProperty("consent_id").GetString();
+                var status = consent.GetProperty("status").GetString();
+                
+                if (status != "Authorized")
+                {
+                    continue;
+                }
+
+                var accountsResponse = await apiClient.PostAsync(
+                    "open-banking/account-information/accounts",
+                    new StringContent(JsonSerializer.Serialize(new { ConsentId = consentId }), Encoding.UTF8, "application/json")
+                );
+
+                if (accountsResponse.IsSuccessStatusCode)
+                {
+                    var accountsContent = await accountsResponse.Content.ReadAsStringAsync();
+                    var accountsData = JsonSerializer.Deserialize<JsonElement>(accountsContent);
+                    
+                    if (accountsData.TryGetProperty("accounts", out var accountsArray))
+                    {
+                        foreach (var account in accountsArray.EnumerateArray())
+                        {
+                            banks.Add(new
+                            {
+                                id = account.TryGetProperty("Id", out var id) ? id.GetString() : 
+                                     account.TryGetProperty("ProviderAccountId", out var paid) ? paid.GetString() : Guid.NewGuid().ToString(),
+                                name = account.TryGetProperty("Name", out var name) ? name.GetString() : 
+                                       account.TryGetProperty("DisplayName", out var dn) ? dn.GetString() : "Bank Account",
+                                account_number = account.TryGetProperty("AccountNumber", out var an) ? an.GetString() : null,
+                                sort_code = account.TryGetProperty("SortCode", out var sc) ? sc.GetString() : null,
+                                iban = account.TryGetProperty("Iban", out var iban) ? iban.GetString() : null,
+                                currency = account.TryGetProperty("Currency", out var curr) ? curr.GetString() : "GBP",
+                                balance = account.TryGetProperty("AvailableBalance", out var bal) ? bal.GetDecimal() : 0m,
+                                bank_name = consent.GetProperty("bank_name").GetString(),
+                                consent_id = consentId
+                            });
+                        }
+                    }
+                }
+            }
+
+            return Ok(new { banks });
         }
         catch (Exception ex)
         {
