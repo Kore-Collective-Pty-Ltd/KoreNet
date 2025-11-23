@@ -1,4 +1,5 @@
--- Create credit_lines table
+-- Create credit_lines table in korenet database
+-- Execute with: psql -U korenet -d korenet -f create_credit_line_tables.sql
 CREATE TABLE IF NOT EXISTS credit_lines (
     id VARCHAR(50) PRIMARY KEY,
     account_id VARCHAR(100) NOT NULL,
