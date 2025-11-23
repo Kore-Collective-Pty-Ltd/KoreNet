@@ -113,3 +113,4 @@ diagnostic_final_output.log
 *.tgz
 credit_line_activations/
 **/*.tgz
+*.tgz
