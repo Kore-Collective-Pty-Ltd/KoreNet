@@ -1,0 +1,174 @@
+{
+  "documentation_payload": {
+    "documentType": "COMPREHENSIVE_LOCAL_BOOK_ESCROW_SETTLEMENT",
+    "koreId": "KORE-TXN-69232a94-706ED1DC",
+    "transactionRef": "PAY-20251123-D6622A30",
+    "uetr": "24652302-b31b-4126-b419-9d496e49561a",
+    "escrowId": "ESCROW-PAY-20251123-D6622A30",
+    "operationDetails": {
+      "amount": 12000000.0,
+      "currency": "ZAR",
+      "transferType": "LOCAL_BOOK_TRANSFER",
+      "settlementMode": "T+0",
+      "sourceVault": "absa_sovereign_vault",
+      "beneficiary": "L.S.F Trust",
+      "beneficiaryAccount": "9076122287",
+      "bankName": "Absa Bank",
+      "branchName": "Balfour Park"
+    },
+    "workflowSteps": {
+      "creditLineBroadcast": {
+        "success": true,
+        "broadcastId": "BCAST_1763912340",
+        "status": "BROADCASTED",
+        "creditLineActive": true,
+        "timestamp": "2025-11-23T15:39:00.003880+00:00"
+      },
+      "localBookTransfer": {
+        "success": true,
+        "koreId": "KORE-TXN-69232a94-706ED1DC",
+        "transactionRef": "PAY-20251123-D6622A30",
+        "uetr": "24652302-b31b-4126-b419-9d496e49561a",
+        "escrowId": "ESCROW-PAY-20251123-D6622A30",
+        "status": "EXECUTED",
+        "settlementStatus": "T+0_PENDING_CONFIRMATION",
+        "timestamp": "2025-11-23T15:39:00.005032+00:00"
+      },
+      "escrowRelease": {
+        "success": true,
+        "releaseId": "REL_1763912340",
+        "status": "RELEASED",
+        "invisibilityBlanketLifted": true,
+        "fundsVisible": true,
+        "fundsSpendable": true,
+        "timestamp": "2025-11-23T15:39:00.005881+00:00"
+      },
+      "ullBroadcast": {
+        "success": true,
+        "broadcastId": "ULL_BCAST_1763912340",
+        "status": "BROADCASTED",
+        "targetResults": {
+          "KoreNetwork": "SUCCESS",
+          "KorePulse": "SUCCESS",
+          "KoreGuard": "SUCCESS",
+          "KoreRouter": "SUCCESS",
+          "KoreSettlement": "SUCCESS",
+          "BALKC": "SUCCESS"
+        },
+        "validationResults": {
+          "deedOfAssignment": "VALIDATED",
+          "certificates": "ISSUED",
+          "kyc": "VERIFIED",
+          "proofOfReserves": "CONFIRMED"
+        },
+        "timestamp": "2025-11-23T15:39:00.006954+00:00"
+      },
+      "t0Settlement": {
+        "success": true,
+        "settlementId": "SETTLE_1763912340",
+        "status": "SETTLED",
+        "settlementMode": "T+0",
+        "settlementTimestamp": "2025-11-23T15:39:00.008242+00:00",
+        "componentsStatus": {
+          "koreRouter": "SUCCESS",
+          "ufg": "SUCCESS",
+          "koreOrchestrator": "SUCCESS"
+        },
+        "fundsAvailable": true
+      }
+    },
+    "swiftMessages": {
+      "mt103": true,
+      "pacs008": true,
+      "remittanceInfo": true,
+      "ackRequests": true
+    },
+    "traceAnalysis": {
+      "deepLedgerTrace": {
+        "levels": [
+          3,
+          4
+        ],
+        "downstreamAnalysis": true
+      },
+      "hummingbirdTrace": {
+        "levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "behavioralAnalysis": true
+      },
+      "sniffSniffTrace": {
+        "levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "downstreamMonitoring": true
+      }
+    },
+    "ledgerDocumentation": {
+      "senderLedger": true,
+      "receiverLedger": true,
+      "escrowLedger": true,
+      "complianceLedger": true
+    },
+    "complianceDocumentation": {
+      "amlVerification": true,
+      "sanctionsScreening": true,
+      "kycDocuments": true,
+      "trustAccountValidation": true,
+      "deedOfAssignment": true,
+      "certificates": true,
+      "proofOfReserves": true
+    },
+    "supportingDocuments": {
+      "paymentSlips": true,
+      "ottDocuments": true,
+      "wireConfirmations": true,
+      "proofDocuments": true,
+      "blackScreenCapture": true,
+      "escrowCertificates": true,
+      "releaseNotes": true
+    },
+    "releaseNotes": {
+      "includeReleaseNotes": true,
+      "digitalNotarization": true,
+      "signatories": [
+        "BW Maiden Governor",
+        "Kore Society Sovereign DAO Cooperative",
+        "General Benjii",
+        "Notary Public"
+      ],
+      "blockchainAnchoring": true
+    },
+    "pidCodes": {
+      "transactionPid": "PID_KORE-TXN",
+      "escrowPid": "PID_ESCROW-P",
+      "settlementPid": "PID_SETTLE_1"
+    },
+    "format": "CONSOLIDATED_PDF",
+    "includeAllTraces": true,
+    "includeAllLedgers": true,
+    "brandedDocuments": true,
+    "certificationLevel": "BANK_VERIFIABLE_WITH_NOTARIZATION"
+  },
+  "result": {
+    "success": true,
+    "documentId": "DOC_1763912340",
+    "filename": "ABSA_LSF_Trust_12M_ZAR_Comprehensive_20251123_153900.pdf",
+    "pdfUrl": "https://docs.korenet.cloud/pdf/ABSA_LSF_Trust_12M_ZAR_Comprehensive_20251123_153900.pdf",
+    "status": "GENERATED",
+    "pages": 52,
+    "fileSize": "15.8MB",
+    "timestamp": "2025-11-23T15:39:00.009257+00:00"
+  },
+  "timestamp": "2025-11-23T15:39:00.009263+00:00"
+}
