@@ -17,33 +17,18 @@ namespace KoreNet.API.Controllers
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
         private readonly ILogger<AuthController> _logger;
-        private readonly IVaultsOrchestrationService _vaultsOrchestration;
-        private readonly ICardsOrchestrationService _cardsOrchestration;
-        private readonly IMonitoringIntegrationService _monitoringIntegration;
-        private readonly INotificationOrchestrationService _notificationOrchestration;
-        private readonly IAITransactionIntelligenceService _aiIntelligence;
         private static readonly Dictionary<string, ActivationTokenData> _activationTokens = new();
 
         public AuthController(
             IConfiguration configuration,
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
-            ILogger<AuthController> logger,
-            IVaultsOrchestrationService vaultsOrchestration,
-            ICardsOrchestrationService cardsOrchestration,
-            IMonitoringIntegrationService monitoringIntegration,
-            INotificationOrchestrationService notificationOrchestration,
-            IAITransactionIntelligenceService aiIntelligence)
+            ILogger<AuthController> logger)
         {
             _configuration = configuration;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
             _logger = logger;
-            _vaultsOrchestration = vaultsOrchestration;
-            _cardsOrchestration = cardsOrchestration;
-            _monitoringIntegration = monitoringIntegration;
-            _notificationOrchestration = notificationOrchestration;
-            _aiIntelligence = aiIntelligence;
         }
 
         [HttpPost("activation/validate")]
