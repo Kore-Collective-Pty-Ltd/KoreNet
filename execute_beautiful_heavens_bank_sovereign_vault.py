@@ -157,13 +157,16 @@ class BeautifulHeavensBankOrchestrator:
         self.jwt_secret = None
         self.jwt_token = None
         
-        # Operation IDs
+        # Operation IDs (populated by API responses during workflow)
         self.credit_facility_id = None
         self.vault_id = None
         self.escrow_id = None
         self.card_id = None
         self.drawdown_uetr = None
         self.transaction_pid = None
+        self.treasury_hold_id = None
+        self.bank_instruction_ref = None
+        self.comprehensive_pdf_path = None
         
         # Documentation data
         self.operation_log = []
