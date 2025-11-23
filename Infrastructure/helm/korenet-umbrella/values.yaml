@@ -141,7 +141,7 @@ korevaultdao:
 sentinelcli:
   enabled: true
 morrison:
-  enabled: false
+  enabled: true
 lick:
   enabled: true
 licksovereign:
@@ -344,3 +344,9 @@ credit-reconciler:
   enabled: true
 credit-settlement:
   enabled: true
+admin-portal:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/admin-portal
+    tag: 7.7.7

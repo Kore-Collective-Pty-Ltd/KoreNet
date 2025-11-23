@@ -64,8 +64,8 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("register-bank-account")]
-        public async Task<IActionResult> RegisterBankAccount([FromBody] RegisterBankAccountRequest request)
         [AllowAnonymous]
+        public async Task<IActionResult> RegisterBankAccount([FromBody] RegisterBankAccountRequest request)
         {
             try
             {
