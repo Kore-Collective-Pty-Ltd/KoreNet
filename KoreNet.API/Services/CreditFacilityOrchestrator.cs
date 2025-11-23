@@ -191,8 +191,13 @@ namespace KoreNet.API.Services
 
             var creditLine = await _limitProfileService.CreateCreditLineAsync(
                 accountId,
+                "CORPORATE",
                 request.CorporateCreditLineAmount,
-                request.CorporateCreditLineCurrency);
+                request.CorporateCreditLineCurrency,
+                operationKoreId: accountKoreId,
+                bankName: request.CorporateAccount?.Bank,
+                bankSwiftCode: request.CorporateAccount?.SwiftCode,
+                accountNumber: request.CorporateAccount?.AccountNumber);
 
             var lickEscrowSig = await _universalLickService.GenerateEscrowSignatureAsync(
                 creditLine.CreditLineId,
