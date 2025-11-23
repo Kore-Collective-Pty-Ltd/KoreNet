@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Bank of America Prologis CA LLC 50B USD Vault Creation Script
-==============================================================
+--------------------------------------------------------------
 
 This script creates a comprehensive Bank of America institutional vault for:
 - Entity: Prologis CA LLC
