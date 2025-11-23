@@ -5,7 +5,7 @@ namespace KoreNet.API.Services
 {
     public interface IOpenBankingService
     {
-        Task<IEnumerable<BankAccount>> GetAccountsAsync(string consentId, string region);
+        Task<IEnumerable<Models.BankAccount>> GetAccountsAsync(string consentId, string region);
         Task<PaymentInitiationResult> InitiatePaymentAsync(PaymentInitiationRequest request, string region);
         Task<PaymentStatus> GetPaymentStatusAsync(string paymentId);
         Task<ConsentAuthorizationResult> AuthorizeConsentAsync(ConsentAuthorizationRequest request, string region);

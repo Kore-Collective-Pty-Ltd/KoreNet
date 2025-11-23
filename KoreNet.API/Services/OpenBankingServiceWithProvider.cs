@@ -41,7 +41,7 @@ namespace KoreNet.API.Services
             _logger = logger;
         }
 
-        public async Task<IEnumerable<BankAccount>> GetAccountsAsync(string consentId, string region)
+        public async Task<IEnumerable<Models.BankAccount>> GetAccountsAsync(string consentId, string region)
         {
             try
             {
@@ -54,19 +54,19 @@ namespace KoreNet.API.Services
                 if (consent == null)
                 {
                     _logger.LogWarning("Consent {ConsentId} not found", consentId);
-                    return Array.Empty<BankAccount>();
+                    return Array.Empty<Models.BankAccount>();
                 }
 
                 if (consent.Status != "Authorized")
                 {
                     _logger.LogWarning("Consent {ConsentId} is not authorized (status: {Status})", consentId, consent.Status);
-                    return Array.Empty<BankAccount>();
+                    return Array.Empty<Models.BankAccount>();
                 }
 
                 if (string.IsNullOrEmpty(consent.AccessToken))
                 {
                     _logger.LogWarning("Consent {ConsentId} has no access token", consentId);
-                    return Array.Empty<BankAccount>();
+                    return Array.Empty<Models.BankAccount>();
                 }
 
                 var shouldRefresh = consent.Accounts.Count == 0 || 
@@ -102,7 +102,7 @@ namespace KoreNet.API.Services
                             account.ConsentId = consent.Id;
                             account.CreatedAt = DateTime.UtcNow;
                             account.UpdatedAt = DateTime.UtcNow;
-                            _dbContext.BankAccounts.Add(account);
+                            _dbContext.LinkedBankAccounts.Add(account);
                         }
                     }
 
@@ -112,7 +112,20 @@ namespace KoreNet.API.Services
                         .FirstOrDefaultAsync(c => c.ConsentId == consentId);
                 }
 
-                return consent?.Accounts ?? Array.Empty<BankAccount>();
+                var accounts = consent?.Accounts.Select(a => new Models.BankAccount
+                {
+                    AccountId = a.ProviderAccountId,
+                    AccountType = a.AccountType ?? "unknown",
+                    Currency = a.Currency ?? "GBP",
+                    DisplayName = a.Name ?? "Bank Account",
+                    Iban = a.Iban,
+                    SortCode = a.SortCode,
+                    AccountNumber = a.AccountNumber,
+                    AvailableBalance = a.AvailableBalance,
+                    BookedBalance = a.BookedBalance
+                }).ToList() ?? new List<Models.BankAccount>();
+
+                return accounts;
             }
             catch (Exception ex)
             {
