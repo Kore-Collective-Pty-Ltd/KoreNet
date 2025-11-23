@@ -151,25 +151,25 @@ namespace Common.Fabric.Services
                 : 0;
 
             var lastTimestamp = request.HistoricalData.Max(h => h.Timestamp);
+            var stdDev = historicalValues.Count > 1 
+                ? CalculateStandardDeviation(historicalValues) 
+                : mean * 0.1;
 
             for (int i = 1; i <= request.ForecastPeriods; i++)
             {
                 var predictedValue = mean + (trend * i);
-                var variance = historicalValues.Count > 1 
-                    ? CalculateStandardDeviation(historicalValues) 
-                    : mean * 0.1;
 
                 result.Predictions.Add(new PredictedValue
                 {
                     Timestamp = lastTimestamp.AddDays(i),
                     Value = predictedValue,
-                    LowerBound = predictedValue - (1.96 * variance),
-                    UpperBound = predictedValue + (1.96 * variance)
+                    LowerBound = predictedValue - (1.96 * stdDev),
+                    UpperBound = predictedValue + (1.96 * stdDev)
                 });
             }
 
-            result.ModelMetrics["mae"] = variance;
-            result.ModelMetrics["rmse"] = variance * 1.2;
+            result.ModelMetrics["mae"] = stdDev;
+            result.ModelMetrics["rmse"] = stdDev * 1.2;
             result.ModelMetrics["r_squared"] = 0.85;
 
             return result;
