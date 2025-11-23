@@ -101,6 +101,11 @@ builder.Services.AddScoped<Common.Fabric.Services.IEscrowEngineService, Common.F
 builder.Services.AddScoped<Common.Fabric.Services.IConfigMapVaultService, Common.Fabric.Services.ConfigMapVaultService>();
 builder.Services.AddScoped<Common.Fabric.Services.IConfigMapUpdateService, Common.Fabric.Services.ConfigMapUpdateService>();
 
+builder.Services.AddScoped<Common.Fabric.Services.IKoreOmniOrchestrationClient, Common.Fabric.Services.KoreOmniOrchestrationClient>();
+builder.Services.AddScoped<Common.Fabric.Services.IFraudScoringService, Common.Fabric.Services.FraudScoringService>();
+builder.Services.AddScoped<Common.Fabric.Services.IAnomalyDetectionService, Common.Fabric.Services.AnomalyDetectionService>();
+builder.Services.AddScoped<Common.Fabric.Services.IAIInsightsService, Common.Fabric.Services.AIInsightsService>();
+
 builder.Services.AddSingleton<KoreNet.API.Services.IBeneficiaryLookupService, KoreNet.API.Services.BeneficiaryLookupService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet.API.Services.VaultWithdrawalService>();
 

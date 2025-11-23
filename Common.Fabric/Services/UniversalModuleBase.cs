@@ -210,8 +210,18 @@ public abstract class UniversalModuleBase
     {
         try
         {
-            await _nvidiaAIService!.IntegrateModuleAsync(_moduleName, operationType);
-            return ("NvidiaAI", 0.9, new List<string> { "NvidiaAI integration completed" });
+            var inputs = new Dictionary<string, object>
+            {
+                ["koreId"] = koreId,
+                ["operationType"] = operationType,
+                ["moduleName"] = _moduleName,
+                ["features"] = features
+            };
+            var response = await _nvidiaAIService!.RunInferenceAsync($"{_moduleName}_Analysis", inputs, ct);
+            var insights = response.Success 
+                ? new List<string> { "NvidiaAI inference completed successfully" }
+                : new List<string> { "NvidiaAI inference completed with warnings" };
+            return ("NvidiaAI", response.Success ? 0.9 : 0.7, insights);
         }
         catch (Exception ex)
         {
