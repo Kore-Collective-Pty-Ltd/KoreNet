@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const compression = require('compression');
 const rateLimit = require('express-rate-limit');
+const path = require('path');
 require('dotenv').config();
 
 const logger = require('./utils/logger');
@@ -21,7 +22,7 @@ app.use(helmet({
     directives: {
       defaultSrc: ["'self'"],
       styleSrc: ["'self'", "'unsafe-inline'"],
-      scriptSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'"],
       imgSrc: ["'self'", "data:", "https:"],
     },
   },
@@ -80,13 +81,20 @@ const limiter = rateLimit({
 app.use('/api/v1/cryptohost', limiter, authRoutes);
 app.use('/api/korehost', limiter, korehostRoutes);
 
+app.use('/dashboard', express.static(path.join(__dirname, '../dashboard')));
+
 app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, '../dashboard/index.html'));
+});
+
+app.get('/api', (req, res) => {
   res.json({
     service: 'CryptoHost Service',
-    version: '1.0.0',
+    version: '7.7.7',
     description: 'SSH CRYPTOHOST with file processing, escrow, and compliance',
     patented_by: 'Livinci Codex • General Benjii • KoreID',
     endpoints: {
+      dashboard: '/',
       auth: '/api/v1/cryptohost',
       korehost: '/api/korehost',
       health: '/health',

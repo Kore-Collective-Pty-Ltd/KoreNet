@@ -73,6 +73,10 @@ namespace Common.Fabric
             
             services.AddScoped<IOmniversalIntegrationService, OmniversalIntegrationService>();
             
+            // Universal Module Integration Services
+            services.AddScoped<UniversalModuleBase>();
+            services.AddScoped<UniversalCronJobHarness>();
+            
             services.AddScoped<IPaystackService, PaystackService>();
             services.AddHttpClient("Paystack");
 

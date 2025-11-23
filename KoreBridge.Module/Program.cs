@@ -128,47 +128,21 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapHub<CrossChainHub>("/hubs/crosschain");
 
-app.MapGet("/health", () => new
-{
-    status = "Healthy",
-    service = "KoreBridge",
+
+// Comprehensive omniversal health endpoints
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreBridge", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreBridge", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreBridge", version = "7.7.7" }));
+app.MapGet("/health/omniversal", () => Results.Ok(new { 
+    status = "omniversal", 
+    module = "KoreBridge", 
     version = "7.7.7",
-    timestamp = DateTimeOffset.UtcNow,
-    protocols = new[]
-    {
-        "HTTP/1.1",
-        "HTTP/2",
-        "gRPC",
-        "SignalR",
-        "WebSockets"
-    },
-    security = new[]
-    {
-        "TLS",
-        "mTLS",
-        "ClientCertificateAuth"
-    },
-    integrations = new[]
-    {
-        "RabbitMQ",
-        "Redis",
-        "EventGrid",
-        "MicrosoftFabric"
-    },
-    features = new[]
-    {
-        "CrossChainAnchoring",
-        "MilitaryGradeValidation",
-        "MLDataFeed",
-        "EscrowIntegration",
-        "KoreRouter",
-        "Oracle",
-        "KoreNow",
-        "UniversalLICK",
-        "RealtimeNotifications",
-        "EventDrivenArchitecture"
-    },
-    blockchainExplorers = 41
-});
+    aiMlEnabled = true,
+    monitoringEnabled = true,
+    orchestrationEnabled = true,
+    validationEnabled = true,
+    crossModuleIntegration = true
+}));
+
 
 app.Run();

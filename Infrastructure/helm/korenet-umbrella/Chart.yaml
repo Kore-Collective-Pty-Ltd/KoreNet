@@ -196,3 +196,7 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/credit-settlement"
     condition: credit-settlement.enabled
+  - name: admin-portal
+    version: 7.7.7
+    repository: "file://./charts/admin-portal"
+    condition: admin-portal.enabled
