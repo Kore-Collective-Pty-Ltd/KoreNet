@@ -118,8 +118,13 @@ namespace KoreNet.API.Services
 
             var creditLine = await _limitProfileService.CreateCreditLineAsync(
                 accountId,
+                "IOLTA",
                 request.IoltaCreditLineAmount,
-                request.IoltaCreditLineCurrency);
+                request.IoltaCreditLineCurrency,
+                operationKoreId: accountKoreId,
+                bankName: request.IoltaAccount?.Bank,
+                bankSwiftCode: request.IoltaAccount?.SwiftCode,
+                accountNumber: request.IoltaAccount?.AccountNumber);
 
             var lickEscrowSig = await _universalLickService.GenerateEscrowSignatureAsync(
                 creditLine.CreditLineId,
