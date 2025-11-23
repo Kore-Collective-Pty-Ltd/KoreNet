@@ -120,6 +120,7 @@ builder.Services.AddScoped<KoreNet.API.Services.ICreditFacilityOrchestrator, Kor
 builder.Services.AddScoped<KoreNet.API.Services.ILimitProfileService, KoreNet.API.Services.LimitProfileService>();
 builder.Services.AddScoped<KoreNet.API.Services.IInvestecOnboardingService, KoreNet.API.Services.InvestecOnboardingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWelcomePackGenerator, KoreNet.API.Services.WelcomePackGenerator>();
+builder.Services.AddScoped<KoreNet.API.Services.IBankOfAmericaService, KoreNet.API.Services.BankOfAmericaService>();
 
 builder.Services.AddFabricData(builder.Configuration);
 
@@ -395,6 +396,19 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IVaultToCardFundingService, VaultToCardFundingService>();
 
+// Bank of America services
+builder.Services.AddScoped<IPrologisBankOfAmericaService, PrologisBankOfAmericaService>();
+builder.Services.AddScoped<IDstarBankOfAmericaService, DstarBankOfAmericaService>();
+builder.Services.AddScoped<IBankOfAmericaService, BankOfAmericaService>();
+
+// NVC Trust Bank service
+builder.Services.AddScoped<INvcTrustBankService, NvcTrustBankService>();
+
+// BHB, JPM, Barclays Bank services
+builder.Services.AddScoped<IBhbBankService, BhbBankService>();
+builder.Services.AddScoped<IJpmBankService, JpmBankService>();
+builder.Services.AddScoped<IBarclaysBankService, BarclaysBankService>();
+
 builder.Services.AddScoped<ICardsOrchestrationService, CardsOrchestrationService>();
 builder.Services.AddScoped<IPaymentsOrchestrationService, PaymentsOrchestrationService>();
 builder.Services.AddScoped<IVaultsOrchestrationService, VaultsOrchestrationService>();
@@ -403,6 +417,20 @@ builder.Services.AddScoped<IBlockchainOrchestrationService, BlockchainOrchestrat
 builder.Services.AddScoped<INotificationOrchestrationService, NotificationOrchestrationService>();
 builder.Services.AddScoped<ICrossModuleValidationService, CrossModuleValidationService>();
 builder.Services.AddScoped<IMonitoringIntegrationService, MonitoringIntegrationService>();
+
+builder.Services.AddScoped<IUnifiedMobileOrchestrationService, UnifiedMobileOrchestrationService>();
+builder.Services.AddScoped<IKoreRouterIntegrationService, KoreRouterIntegrationService>();
+builder.Services.AddScoped<IKoreOracleIntegrationService, KoreOracleIntegrationService>();
+builder.Services.AddScoped<IKoreNationIntegrationService, KoreNationIntegrationService>();
+builder.Services.AddScoped<IKoreNowIntegrationService, KoreNowIntegrationService>();
+builder.Services.AddScoped<IGlobalPassportValidationService, GlobalPassportValidationService>();
+builder.Services.AddScoped<ISymbolicUniversalService, SymbolicUniversalService>();
+builder.Services.AddScoped<IEscrowSmartContractService, EscrowSmartContractService>();
+builder.Services.AddScoped<IProductionBlockchainGateway, ProductionBlockchainGateway>();
+builder.Services.AddScoped<IComplianceIntegrationService, ComplianceIntegrationService>();
+builder.Services.AddScoped<IKorePulseIntegrationService, KorePulseIntegrationService>();
+builder.Services.AddScoped<ITreasuryIntegrationService, TreasuryIntegrationService>();
+builder.Services.AddScoped<IReportPackGenerationService, ReportPackGenerationService>();
 
 builder.Services.Configure<KoreCardGateway.Module.Configuration.CardNetworkOptions>(
     builder.Configuration.GetSection("CardNetworks"));
@@ -1139,6 +1167,9 @@ app.UseWhen(
                !context.Request.Path.StartsWithSegments("/api/v1/bankbridge"),
     builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
 );
+
+// Bank of America API key authentication middleware (must run before UseAuthentication)
+app.UseMiddleware<KoreNet.API.Middleware.BofaApiKeyAuthenticationMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();

@@ -72,18 +72,21 @@ app.MapControllers();
 app.MapGrpcService<InspectorGadgetGrpcService>();
 app.MapGrpcReflectionService();
 
-app.MapGet("/health", () => Results.Ok(new { 
-    status = "healthy", 
+
+// Comprehensive omniversal health endpoints
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "InspectorGadget", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "InspectorGadget", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "InspectorGadget", version = "7.7.7" }));
+app.MapGet("/health/omniversal", () => Results.Ok(new { 
+    status = "omniversal", 
     module = "InspectorGadget", 
     version = "7.7.7",
-    capabilities = new[] { 
-        "SS7 Exploitation", 
-        "Cellular Geolocation", 
-        "OSINT Profiling", 
-        "Multi-Blockchain Tracking",
-        "Network Penetration",
-        "Advanced Forensics"
-    }
+    aiMlEnabled = true,
+    monitoringEnabled = true,
+    orchestrationEnabled = true,
+    validationEnabled = true,
+    crossModuleIntegration = true
 }));
+
 
 app.Run();
