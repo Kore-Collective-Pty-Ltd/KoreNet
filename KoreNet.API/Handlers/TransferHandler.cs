@@ -8,6 +8,7 @@ using Fabric.Data.Protos;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
+using Common.Fabric.Models;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using KoreNet.API.Controllers;
@@ -38,6 +39,10 @@ namespace KoreNet.API.Handlers
         private readonly Common.Fabric.Compliance.IRegulatoryComplianceService _complianceService;
         private readonly Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator _globalEscrowOrchestrator;
         private readonly IKoreIdService _koreIdService;
+        private readonly IGlobalContextService _globalContextService;
+        private readonly IValidationPipelineService _validationPipeline;
+        private readonly IMonitoringEventService _monitoringEventService;
+        private readonly IKorePassportService _korePassportService;
 
         public TransferHandler(
             IVaultHandler vaultHandler,
@@ -55,7 +60,11 @@ namespace KoreNet.API.Handlers
             Common.Fabric.Services.IEscrowEngineService escrowEngine,
             IPdfConfirmationService pdfService,
             Common.Fabric.Compliance.IRegulatoryComplianceService complianceService,
-            Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator globalEscrowOrchestrator)
+            Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator globalEscrowOrchestrator,
+            IGlobalContextService globalContextService,
+            IValidationPipelineService validationPipeline,
+            IMonitoringEventService monitoringEventService,
+            IKorePassportService korePassportService)
         {
             _vaultHandler = vaultHandler;
             _liquidityService = liquidityService;
@@ -74,6 +83,10 @@ namespace KoreNet.API.Handlers
             _pdfService = pdfService;
             _complianceService = complianceService;
             _globalEscrowOrchestrator = globalEscrowOrchestrator;
+            _globalContextService = globalContextService;
+            _validationPipeline = validationPipeline;
+            _monitoringEventService = monitoringEventService;
+            _korePassportService = korePassportService;
         }
 
         public async Task<TransferResult> ProcessVaultTransferAsync(string fromVaultId, string toVaultId, double amount, string[] signers)
