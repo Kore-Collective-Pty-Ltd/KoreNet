@@ -4,6 +4,11 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Common.Fabric.Logging;
+using Common.Fabric.Audit;
+using Common.Fabric.Messaging;
+using Common.Fabric.Compliance;
+using Common.Fabric.ULL;
 
 namespace Common.Fabric.Services;
 
@@ -246,13 +251,13 @@ public abstract class UniversalModuleBase
     /// <summary>
     /// Execute validation layer checks including KoreID, compliance, and policy validation
     /// </summary>
-    protected async Task<ValidationResult> ExecuteValidationAsync(
+    protected async Task<UniversalValidationResult> ExecuteValidationAsync(
         string koreId,
         string operationType,
         Dictionary<string, object> operationData,
         CancellationToken ct = default)
     {
-        var result = new ValidationResult
+        var result = new UniversalValidationResult
         {
             KoreId = koreId,
             OperationType = operationType,
@@ -431,7 +436,7 @@ public class AIAnalysisResult
     public double AggregateScore { get; set; }
 }
 
-public class ValidationResult
+public class UniversalValidationResult
 {
     public string KoreId { get; set; } = string.Empty;
     public string OperationType { get; set; } = string.Empty;
