@@ -682,7 +682,7 @@ builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
 // builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>(); // Service not implemented (duplicate registration)
 
 builder.Services.AddHttpClient("ConsensusService");
-builder.Services.AddSingleton<Common.Fabric.Crypto.IPQKeyProvider, Common.Fabric.Crypto.KyberProvider>();
+// builder.Services.AddSingleton<Common.Fabric.Crypto.IPQKeyProvider, Common.Fabric.Crypto.KyberProvider>();
 builder.Services.AddSingleton<Common.Fabric.Crypto.IKeyManager, Common.Fabric.Crypto.KeyManager>();
 builder.Services.AddSingleton<Common.Fabric.Crypto.IKeyRotationPolicy, Common.Fabric.Crypto.DefaultKeyRotationPolicy>();
 
