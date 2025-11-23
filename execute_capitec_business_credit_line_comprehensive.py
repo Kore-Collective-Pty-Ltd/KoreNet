@@ -57,7 +57,7 @@ logger = logging.getLogger(__name__)
 
 # Configuration
 VAULT_NAME = "koreconfigsa"
-LICK_SECRET_NAME = "LICK-KEY-BRYAN-MAIDEN"  # Signer-specific key for bryan-maiden
+LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"  # Global LICK key (server uses this for credit-facility-orchestrator)
 JWT_SECRET_NAME = "jwt-secret"
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
