@@ -141,18 +141,64 @@ namespace KoreNet.API.Handlers
             };
         }
 
+        private async Task<string> ResolveVaultIdAsync(string identifier)
+        {
+            if (string.IsNullOrWhiteSpace(identifier))
+            {
+                throw new ArgumentException("Vault identifier cannot be null or empty", nameof(identifier));
+            }
+
+            var rsp = await _client.GetVaultAsync(new GetVaultRequest { VaultId = identifier });
+            if (rsp.Found) return identifier;
+
+            var allVaults = await _client.GetAllVaultsAsync(new GetAllVaultsRequest());
+            if (!allVaults.Success)
+            {
+                throw new Exception($"Vault lookup failed: {allVaults.Error}");
+            }
+
+            var normalized = identifier.Trim().ToLowerInvariant();
+            var candidates = allVaults.Vaults.Where(v =>
+                string.Equals(v.VaultId, identifier, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(v.VaultName, identifier, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(v.VaultName?.Replace(" ", "_"), normalized, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(v.VaultName?.Replace(" ", "_").ToLowerInvariant(), normalized.Replace("_vault", ""), StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(v.VaultId + "_vault", normalized, StringComparison.OrdinalIgnoreCase)
+            ).ToList();
+
+            if (candidates.Count == 1)
+            {
+                await _auditTrail.LogAsync("VaultIdentifierResolved", new
+                {
+                    requestedIdentifier = identifier,
+                    resolvedVaultId = candidates[0].VaultId,
+                    resolvedVaultName = candidates[0].VaultName
+                });
+                return candidates[0].VaultId;
+            }
+
+            if (candidates.Count == 0)
+            {
+                throw new KeyNotFoundException($"Vault identifier '{identifier}' could not be resolved to any existing vault");
+            }
+
+            throw new InvalidOperationException($"Vault identifier '{identifier}' is ambiguous. Matches: {string.Join(", ", candidates.Select(c => c.VaultId))}");
+        }
+
         public async Task<double> GetBalanceAsync(string vaultKoreId)
         {
             await _auditTrail.LogAsync("GetVaultBalance", new { vaultKoreId });
-            var rsp = await _client.GetVaultAsync(new GetVaultRequest { VaultId = vaultKoreId });
-            if (!rsp.Found) throw new KeyNotFoundException($"Vault {vaultKoreId} not found");
+            var resolvedVaultId = await ResolveVaultIdAsync(vaultKoreId);
+            var rsp = await _client.GetVaultAsync(new GetVaultRequest { VaultId = resolvedVaultId });
+            if (!rsp.Found) throw new KeyNotFoundException($"Vault {resolvedVaultId} not found");
             return rsp.Balance;
         }
 
         public async Task UpdateBalanceAsync(string vaultKoreId, double delta)
         {
             await _auditTrail.LogAsync("UpdateVaultBalance", new { vaultKoreId, delta });
-            await _client.UpdateVaultAsync(new UpdateVaultRequest { VaultId = vaultKoreId, Delta = delta });
+            var resolvedVaultId = await ResolveVaultIdAsync(vaultKoreId);
+            await _client.UpdateVaultAsync(new UpdateVaultRequest { VaultId = resolvedVaultId, Delta = delta });
         }
 
         public async Task<string> CreatePayLockXVaultAsync(string ownerId, double initialBalance)
