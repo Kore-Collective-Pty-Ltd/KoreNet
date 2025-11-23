@@ -131,7 +131,7 @@ namespace Common.Fabric.Services
                     passport.ClearanceLevel = clearance;
                 }
                 
-                _logger.LogInformation("Created passport from JWT for {EntityName}", passport.EntityName);
+                _logger.LogInformation("Created passport from JWT with clearance level {ClearanceLevel}", passport.ClearanceLevel);
                 
                 return await Task.FromResult(passport);
             }
