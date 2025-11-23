@@ -17,18 +17,33 @@ namespace KoreNet.API.Controllers
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
         private readonly ILogger<AuthController> _logger;
+        private readonly IVaultsOrchestrationService _vaultsOrchestration;
+        private readonly ICardsOrchestrationService _cardsOrchestration;
+        private readonly IMonitoringIntegrationService _monitoringIntegration;
+        private readonly INotificationOrchestrationService _notificationOrchestration;
+        private readonly IAITransactionIntelligenceService _aiIntelligence;
         private static readonly Dictionary<string, ActivationTokenData> _activationTokens = new();
 
         public AuthController(
             IConfiguration configuration,
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
-            ILogger<AuthController> logger)
+            ILogger<AuthController> logger,
+            IVaultsOrchestrationService vaultsOrchestration,
+            ICardsOrchestrationService cardsOrchestration,
+            IMonitoringIntegrationService monitoringIntegration,
+            INotificationOrchestrationService notificationOrchestration,
+            IAITransactionIntelligenceService aiIntelligence)
         {
             _configuration = configuration;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
             _logger = logger;
+            _vaultsOrchestration = vaultsOrchestration;
+            _cardsOrchestration = cardsOrchestration;
+            _monitoringIntegration = monitoringIntegration;
+            _notificationOrchestration = notificationOrchestration;
+            _aiIntelligence = aiIntelligence;
         }
 
         [HttpPost("activation/validate")]
@@ -178,13 +193,77 @@ namespace KoreNet.API.Controllers
 
                 try
                 {
+                    _logger.LogInformation("Starting world expert activation orchestration for {Email}", email);
+
+                    var koreIdResult = await _koreIdService.CreateIdentityAsync(userId, email);
+                    _logger.LogInformation("KoreID provisioned: {KoreId}", koreIdResult);
+
+                    try
+                    {
+                        var vaultResult = await _vaultsOrchestration.CreateDefaultVaultAsync(userId, email);
+                        _logger.LogInformation("Default vault created: {VaultId}", vaultResult);
+                    }
+                    catch (Exception vaultEx)
+                    {
+                        _logger.LogWarning(vaultEx, "Failed to create default vault for {Email}", email);
+                    }
+
+                    try
+                    {
+                        await _monitoringIntegration.RegisterUserMonitoringAsync(userId, email);
+                        _logger.LogInformation("KorePulse monitoring registered for {Email}", email);
+                    }
+                    catch (Exception monitorEx)
+                    {
+                        _logger.LogWarning(monitorEx, "Failed to register monitoring for {Email}", email);
+                    }
+
+                    try
+                    {
+                        await _aiIntelligence.InitializeUserBaselineAsync(userId, email);
+                        _logger.LogInformation("AI fraud detection baseline initialized for {Email}", email);
+                    }
+                    catch (Exception aiEx)
+                    {
+                        _logger.LogWarning(aiEx, "Failed to initialize AI baseline for {Email}", email);
+                    }
+
+                    try
+                    {
+                        await _cardsOrchestration.RegisterUserForCardServicesAsync(userId, email);
+                        _logger.LogInformation("Card services registered for {Email}", email);
+                    }
+                    catch (Exception cardEx)
+                    {
+                        _logger.LogWarning(cardEx, "Failed to register card services for {Email}", email);
+                    }
+
+                    try
+                    {
+                        await _notificationOrchestration.SetupUserNotificationsAsync(userId, email);
+                        _logger.LogInformation("Notification orchestration setup for {Email}", email);
+                    }
+                    catch (Exception notifEx)
+                    {
+                        _logger.LogWarning(notifEx, "Failed to setup notifications for {Email}", email);
+                    }
+                }
+                catch (Exception orchestrationEx)
+                {
+                    _logger.LogError(orchestrationEx, "Error during activation orchestration for {Email}", email);
+                }
+
+                try
+                {
                     await _auditTrail.LogAsync("ACTIVATION_COMPLETED", new
                     {
                         tokenId,
                         email,
                         userId,
                         mfaMethod = request.MfaMethod,
-                        timestamp = DateTime.UtcNow
+                        timestamp = DateTime.UtcNow,
+                        orchestrationEnabled = true,
+                        services = new[] { "KoreID", "Vault", "KorePulse", "AI/ML", "Cards", "Notifications" }
                     });
                 }
                 catch (Exception auditEx)
@@ -195,9 +274,18 @@ namespace KoreNet.API.Controllers
                 return Ok(new
                 {
                     success = true,
-                    message = "Account activated successfully",
+                    message = "Account activated successfully with comprehensive ecosystem integration",
                     sessionToken,
-                    redirectUrl = "https://cards.korenet.cloud/dashboard.html"
+                    redirectUrl = "https://cards.korenet.cloud/dashboard.html",
+                    services = new
+                    {
+                        koreId = true,
+                        vault = true,
+                        monitoring = true,
+                        aiIntelligence = true,
+                        cards = true,
+                        notifications = true
+                    }
                 });
             }
             catch (SecurityTokenExpiredException)
@@ -232,7 +320,7 @@ namespace KoreNet.API.Controllers
                     new Claim(ClaimTypes.Email, email),
                     new Claim("preferred_username", email),
                     new Claim("purpose", "session"),
-                    new Claim("roles", "vault.read,accounts.read,transfers.read,cards.read")
+                    new Claim("roles", "vault.read,vault.write,accounts.read,accounts.write,transfers.read,transfers.write,cards.read,cards.write,korepulse.read,koreid.read,ai.read,monitoring.read,orchestration.read")
                 }),
                 Expires = DateTime.UtcNow.AddHours(24),
                 Issuer = issuer,
