@@ -290,16 +290,6 @@ def register_credit_line_production(jwt_token, hmac_key_bytes):
             "BW Maiden",
             "settlement.executor@korenet.vip",
         ],
-        "CreditLineFeatures": {
-            "active": True,
-            "usable": True,
-            "transactable": True,
-            "spendable": True,
-            "available": True,
-            "callable": True,
-            "monetisable": True,
-            "tradable": True,
-        },
     }
     
     timestamp = str(int(time.time()))
@@ -311,11 +301,8 @@ def register_credit_line_production(jwt_token, hmac_key_bytes):
         "Content-Type": "application/json",
         "x-lick-ts": timestamp,
         "x-lick-sig": signature,
-        "x-lick-signer": "credit-facility-orchestrator",
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "credit-facility-orchestrator",
-        "x-sovereign-lick": "true",
-        "x-universal-lick": "true",
         "idempotency-key": f"CREDIT-LINE-BOC-MSTAR-PROD-{session_id}",
         "audit_tags": "credit-line,boc-mstar-hk,production,institutional,final",
     }
