@@ -303,10 +303,10 @@
       "Polly": {
         "type": "Direct",
         "requested": "[8.*, )",
-        "resolved": "8.6.4",
-        "contentHash": "uuBsDoBw0oYrMe3uTWRjkT2sIkKh+ZZnnDrLb4Z+QANfeA4+7FJacx6E8CY5GAxXRoSgFrvUADEAQ7DPF6fGiw==",
+        "resolved": "8.6.5",
+        "contentHash": "VqtW2ZE/ALvQMAH1cQY3qZ2cF2OXa3oe/HKMdOv6Q02HCoEW0rsFNfcBONXlHBe1TnjWW1vdRxBEkPeq0/2FHA==",
         "dependencies": {
-          "Polly.Core": "8.6.4"
+          "Polly.Core": "8.6.5"
         }
       },
       "Polly.Extensions.Http": {
@@ -1826,8 +1826,8 @@
       },
       "Polly.Core": {
         "type": "Transitive",
-        "resolved": "8.6.4",
-        "contentHash": "4AWqYnQ2TME0E+Mzovt1Uu+VyvpR84ymUldMcPw7Mbj799Phaag14CKrMtlJGx5jsvYP+S3oR1QmysgmXoD5cw=="
+        "resolved": "8.6.5",
+        "contentHash": "t+sUVrIwvo7UmsgHGgOG9F0GDZSRIm47u2ylH17Gvcv1q5hNEwgD5GoBlFyc0kh/pebmPyrAgvGsR/65ZBaXlg=="
       },
       "prometheus-net": {
         "type": "Transitive",
@@ -2574,6 +2574,7 @@
           "Serilog.Extensions.Hosting": "[7.*, )",
           "Serilog.Sinks.Console": "[4.*, )",
           "Serilog.Sinks.File": "[5.*, )",
+          "StackExchange.Redis": "[2.7.33, )",
           "Stripe.net": "[45.*, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )",
           "System.Security.Cryptography.Algorithms": "[4.*, )"
@@ -2609,7 +2610,8 @@
           "Microsoft.ML": "[3.0.1, )",
           "Newtonsoft.Json": "[13.0.3, )",
           "Polly": "[8.2.0, )",
-          "Polly.Extensions.Http": "[3.0.0, )"
+          "Polly.Extensions.Http": "[3.0.0, )",
+          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
       },
       "korechain.validators": {
@@ -2647,7 +2649,8 @@
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.Http": "[1.10.0, )",
           "RabbitMQ.Client": "[6.8.1, )",
-          "Swashbuckle.AspNetCore": "[7.2.0, )"
+          "Swashbuckle.AspNetCore": "[7.2.0, )",
+          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
       },
       "korerouter.module": {
@@ -2667,7 +2670,8 @@
           "Microsoft.Extensions.Hosting": "[9.0.9, )",
           "Microsoft.Extensions.Logging": "[9.0.9, )",
           "Newtonsoft.Json": "[13.0.3, )",
-          "RabbitMQ.Client": "[6.8.1, )"
+          "RabbitMQ.Client": "[6.8.1, )",
+          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
       },
       "koresettlement.module": {
@@ -2691,7 +2695,8 @@
           "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
           "RabbitMQ.Client": "[6.8.1, )",
-          "Swashbuckle.AspNetCore": "[7.2.0, )"
+          "Swashbuckle.AspNetCore": "[7.2.0, )",
+          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
       },
       "koretunnel.module": {
@@ -2709,7 +2714,8 @@
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[9.0.9, )",
           "Microsoft.Extensions.Logging.Abstractions": "[9.0.9, )",
           "Newtonsoft.Json": "[13.0.3, )",
-          "RabbitMQ.Client": "[6.8.1, )"
+          "RabbitMQ.Client": "[6.8.1, )",
+          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
       },
       "korevault.master": {
@@ -2745,7 +2751,8 @@
           "Microsoft.ML": "[3.0.1, )",
           "Nethereum.Web3": "[5.0.0, )",
           "Newtonsoft.Json": "[13.0.3, )",
-          "RabbitMQ.Client": "[6.8.1, )"
+          "RabbitMQ.Client": "[6.8.1, )",
+          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
       },
       "lick.module": {
@@ -2767,7 +2774,8 @@
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.Http": "[1.10.0, )",
           "RabbitMQ.Client": "[6.8.1, )",
-          "Swashbuckle.AspNetCore": "[7.2.0, )"
+          "Swashbuckle.AspNetCore": "[7.2.0, )",
+          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
       },
       "stablecoin.module": {
@@ -2787,7 +2795,8 @@
           "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
           "RabbitMQ.Client": "[6.8.1, )",
-          "Swashbuckle.AspNetCore": "[7.2.0, )"
+          "Swashbuckle.AspNetCore": "[7.2.0, )",
+          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
       },
       "ucc.module": {
@@ -2807,7 +2816,8 @@
           "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
           "RabbitMQ.Client": "[6.8.1, )",
-          "Swashbuckle.AspNetCore": "[7.2.0, )"
+          "Swashbuckle.AspNetCore": "[7.2.0, )",
+          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
       }
     }
