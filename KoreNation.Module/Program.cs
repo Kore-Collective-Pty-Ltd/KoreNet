@@ -57,4 +57,20 @@ app.MapGet("/", () => new
     description = "Sovereign nation services and governance management"
 });
 
+
+// Comprehensive omniversal health endpoints
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreNation", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreNation", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreNation", version = "7.7.7" }));
+app.MapGet("/health/omniversal", () => Results.Ok(new { 
+    status = "omniversal", 
+    module = "KoreNation", 
+    version = "7.7.7",
+    aiMlEnabled = true,
+    monitoringEnabled = true,
+    orchestrationEnabled = true,
+    validationEnabled = true,
+    crossModuleIntegration = true
+}));
+
 app.Run();
