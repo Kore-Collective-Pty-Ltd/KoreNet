@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Comprehensive Capitec Business Credit Line Activation with Full Workflow
-=========================================================================
+-------------------------------------------------------------------------
 
 This script executes a complete financial workflow including:
 1. KYC updates with all 38 banks
