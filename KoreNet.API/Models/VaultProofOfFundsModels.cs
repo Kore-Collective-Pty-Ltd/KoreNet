@@ -39,14 +39,6 @@ namespace KoreNet.API.Models
         public string Error { get; set; } = string.Empty;
     }
 
-    public class GeneratedDocument
-    {
-        public string DocumentType { get; set; } = string.Empty;
-        public string DocumentName { get; set; } = string.Empty;
-        public string FilePath { get; set; } = string.Empty;
-        public long FileSizeBytes { get; set; }
-        public DateTime GeneratedAt { get; set; }
-    }
 
     public class VaultSyncInitializeRequest
     {
