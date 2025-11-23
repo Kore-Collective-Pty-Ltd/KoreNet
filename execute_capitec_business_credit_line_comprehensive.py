@@ -57,7 +57,7 @@ logger = logging.getLogger(__name__)
 
 # Configuration
 VAULT_NAME = "koreconfigsa"
-LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
+LICK_SECRET_NAME = "LICK-KEY-BRYAN-MAIDEN"  # Signer-specific key for bryan-maiden
 JWT_SECRET_NAME = "jwt-secret"
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
@@ -170,10 +170,17 @@ class CapitecBusinessCreditLineOrchestrator:
             client = SecretClient(vault_url=kv_url, credential=credential)
             secret_value = client.get_secret(LICK_SECRET_NAME).value
 
-            # Match C# implementation: Encoding.UTF8.GetBytes(secret)
-            # C# LickSigner.cs line 16: _key = Encoding.UTF8.GetBytes(secret);
-            hmac_key_bytes = secret_value.encode("utf-8")
-            logger.info(f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, UTF-8 encoded)")
+            # Match C# LickKeyService.cs lines 50-58:
+            # try { keyBytes = Convert.FromBase64String(key); }
+            # catch { keyBytes = Encoding.UTF8.GetBytes(key); }
+            try:
+                import base64
+                hmac_key_bytes = base64.b64decode(secret_value)
+                logger.info(f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, base64 decoded)")
+            except:
+                hmac_key_bytes = secret_value.encode("utf-8")
+                logger.info(f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, UTF-8 encoded)")
+            
             return hmac_key_bytes
         except Exception as e:
             logger.error(f"❌ Failed to fetch LICK HMAC key: {e}")
@@ -218,17 +225,35 @@ class CapitecBusinessCreditLineOrchestrator:
             return None
 
     def generate_lick_signature(self, body, timestamp):
-        """Generate LICK HMAC-SHA256 signature"""
+        """Generate LICK HMAC-SHA256 signature
+        
+        Matches C# LickHmac implementation exactly:
+        1. Canonicalize: parse JSON and re-serialize with minimal whitespace (no key renaming)
+        2. Message format: canonical + "\n" + timestamp
+        3. HMACSHA256 with hex encoding (lowercase)
+        
+        Note: JsonNamingPolicy.CamelCase does NOT apply when serializing JsonElement,
+        so we just minify the JSON without renaming keys.
+        """
+        # Canonicalize: parse JSON and re-serialize with minimal whitespace
+        # Matches C# LickHmac.Canonicalize() which does:
+        # JsonSerializer.Serialize(JsonDocument.Parse(bodyJson).RootElement, Compact)
         try:
             body_obj = json.loads(body)
-            canonical = json.dumps(body_obj, separators=(',', ':'), sort_keys=False)
+            canonical = json.dumps(body_obj, separators=(',', ':'), ensure_ascii=False)
         except:
             canonical = body.strip()
         
+        # Message format: canonical + "\n" + timestamp
+        # Matches C# LickHmac.ComputeHexHmac(canonical, ts, keyBytes)
         message = f"{canonical}\n{timestamp}"
+        
+        # HMACSHA256 with hex encoding (lowercase)
+        # Matches C# Convert.ToHexString(hmac.ComputeHash(data)).ToLowerInvariant()
         signature_bytes = hmac.new(
             self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
         ).digest()
+        
         return signature_bytes.hex().lower()
 
     def step_1_update_kyc_with_38_banks(self) -> Dict[str, Any]:
@@ -368,6 +393,7 @@ class CapitecBusinessCreditLineOrchestrator:
                 "Content-Type": "application/json",
                 "x-lick-ts": timestamp,
                 "x-lick-sig": signature,
+                "x-lick-signer": "bryan-maiden",  # Explicitly set signer to match Program.cs default
                 "x-sentinel-trace": str(uuid.uuid4()),
                 "x-krpt-route": "credit-facility-orchestrator",
                 "idempotency_key": f"CREDIT-LINE-CAPITEC-{self.session_id}",
