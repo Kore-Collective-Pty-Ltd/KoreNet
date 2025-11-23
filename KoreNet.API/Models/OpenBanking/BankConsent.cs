@@ -56,10 +56,10 @@ namespace KoreNet.API.Models.OpenBanking
 
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
-        public virtual ICollection<BankAccount> Accounts { get; set; } = new List<BankAccount>();
+        public virtual ICollection<LinkedBankAccount> Accounts { get; set; } = new List<LinkedBankAccount>();
     }
 
-    public class BankAccount
+    public class LinkedBankAccount
     {
         [Key]
         public Guid Id { get; set; }
