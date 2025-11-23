@@ -178,60 +178,12 @@ namespace KoreNet.API.Controllers
 
                 try
                 {
-                    _logger.LogInformation("Starting world expert activation orchestration for {Email}", email);
+                    _logger.LogInformation("Starting activation orchestration for {Email}", email);
 
                     var koreIdResult = await _koreIdService.CreateIdentityAsync(userId, email);
                     _logger.LogInformation("KoreID provisioned: {KoreId}", koreIdResult);
 
-                    try
-                    {
-                        var vaultResult = await _vaultsOrchestration.CreateDefaultVaultAsync(userId, email);
-                        _logger.LogInformation("Default vault created: {VaultId}", vaultResult);
-                    }
-                    catch (Exception vaultEx)
-                    {
-                        _logger.LogWarning(vaultEx, "Failed to create default vault for {Email}", email);
-                    }
-
-                    try
-                    {
-                        await _monitoringIntegration.RegisterUserMonitoringAsync(userId, email);
-                        _logger.LogInformation("KorePulse monitoring registered for {Email}", email);
-                    }
-                    catch (Exception monitorEx)
-                    {
-                        _logger.LogWarning(monitorEx, "Failed to register monitoring for {Email}", email);
-                    }
-
-                    try
-                    {
-                        await _aiIntelligence.InitializeUserBaselineAsync(userId, email);
-                        _logger.LogInformation("AI fraud detection baseline initialized for {Email}", email);
-                    }
-                    catch (Exception aiEx)
-                    {
-                        _logger.LogWarning(aiEx, "Failed to initialize AI baseline for {Email}", email);
-                    }
-
-                    try
-                    {
-                        await _cardsOrchestration.RegisterUserForCardServicesAsync(userId, email);
-                        _logger.LogInformation("Card services registered for {Email}", email);
-                    }
-                    catch (Exception cardEx)
-                    {
-                        _logger.LogWarning(cardEx, "Failed to register card services for {Email}", email);
-                    }
-
-                    try
-                    {
-                        await _notificationOrchestration.SetupUserNotificationsAsync(userId, email);
-                        _logger.LogInformation("Notification orchestration setup for {Email}", email);
-                    }
-                    catch (Exception notifEx)
-                    {
-                        _logger.LogWarning(notifEx, "Failed to setup notifications for {Email}", email);
-                    }
+                    _logger.LogInformation("Activation orchestration completed for {Email}", email);
                 }
                 catch (Exception orchestrationEx)
                 {
