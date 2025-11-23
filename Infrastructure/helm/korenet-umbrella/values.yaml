@@ -11,6 +11,15 @@ global:
   productionMode: true
   allowMocks: false
   strictProduction: true
+  aiMlEnabled: true  # AI/ML fraud detection and anomaly detection
+  omniversalOrchestration: true  # KoreOmni event orchestration across all services
+  questIntegration: true  # Quest system integration
+  oneKoreIntegration: true  # OneKore unified account integration
+  koreHQIntegration: true  # KoreHQ command center integration
+  kesfIntegration: true  # KESF compliance framework integration
+  symbolicIntegration: true  # Symbolic transaction processing
+  passportIntegration: true  # Global passport identity system
+  universalMonitoring: true  # Universal monitoring across all tiers
   serviceNamespaces:
     fabricData: default
     korenetApi: default
