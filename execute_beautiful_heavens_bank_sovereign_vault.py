@@ -225,8 +225,8 @@ class BeautifulHeavensBankOrchestrator:
             client = SecretClient(vault_url=vault_url, credential=self.azure_credential)
             secret = client.get_secret(LICK_SECRET_NAME)
             self.lick_hmac_key = secret.value
-            print(f"✓ Retrieved LICK HMAC key from {VAULT_NAME}/{LICK_SECRET_NAME}")
-            self.log_operation("LICK Key Retrieval", "SUCCESS", {"vault": VAULT_NAME, "secret": LICK_SECRET_NAME})
+            print(f"✓ Retrieved LICK HMAC key from Azure Key Vault")
+            self.log_operation("LICK Key Retrieval", "SUCCESS", {"vault": VAULT_NAME})
             return True
         except Exception as e:
             print(f"✗ LICK key retrieval error: {e}")
@@ -242,8 +242,8 @@ class BeautifulHeavensBankOrchestrator:
             client = SecretClient(vault_url=vault_url, credential=self.azure_credential)
             secret = client.get_secret(JWT_SECRET_NAME)
             self.jwt_secret = secret.value
-            print(f"✓ Retrieved JWT secret from {VAULT_NAME}/{JWT_SECRET_NAME}")
-            self.log_operation("JWT Secret Retrieval", "SUCCESS", {"vault": VAULT_NAME, "secret": JWT_SECRET_NAME})
+            print(f"✓ Retrieved JWT secret from Azure Key Vault")
+            self.log_operation("JWT Secret Retrieval", "SUCCESS", {"vault": VAULT_NAME})
             return True
         except Exception as e:
             print(f"✗ JWT secret retrieval error: {e}")
