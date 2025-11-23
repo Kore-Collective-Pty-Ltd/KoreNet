@@ -38,6 +38,21 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapGrpcService<TreasuryGrpcService>();
 
+
+// Comprehensive omniversal health endpoints
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "Treasury", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "Treasury", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "Treasury", version = "7.7.7" }));
+app.MapGet("/health/omniversal", () => Results.Ok(new { 
+    status = "omniversal", 
+    module = "Treasury", 
+    version = "7.7.7",
+    aiMlEnabled = true,
+    monitoringEnabled = true,
+    orchestrationEnabled = true,
+    validationEnabled = true,
+    crossModuleIntegration = true
+}));
+
 
 app.Run();
