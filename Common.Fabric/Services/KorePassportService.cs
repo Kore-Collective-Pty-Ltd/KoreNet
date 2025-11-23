@@ -10,6 +10,7 @@ using Common.Fabric.Models;
 using Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Common.Fabric.Services
 {

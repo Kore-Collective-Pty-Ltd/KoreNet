@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Common.Fabric.Models;
+using Common.Fabric.Compliance;
+using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
 
 namespace Common.Fabric.Services
@@ -14,12 +16,12 @@ namespace Common.Fabric.Services
     /// </summary>
     public interface IValidationPipelineService
     {
-        Task<ValidationResult> ValidateAsync(GlobalContext context, ValidationRequest request);
-        Task<ValidationResult> ValidateIdentityAsync(GlobalContext context);
-        Task<ValidationResult> ValidatePolicyAsync(GlobalContext context, decimal amount, string currency);
-        Task<ValidationResult> ValidateRegulatoryAsync(GlobalContext context, string entityId);
-        Task<ValidationResult> ValidateMultiSignatureAsync(GlobalContext context, List<string> signatures);
-        Task<ValidationResult> ValidateKoreIdAsync(string koreId);
+        Task<ValidationPipelineResult> ValidateAsync(GlobalContext context, ValidationRequest request);
+        Task<ValidationPipelineResult> ValidateIdentityAsync(GlobalContext context);
+        Task<ValidationPipelineResult> ValidatePolicyAsync(GlobalContext context, decimal amount, string currency);
+        Task<ValidationPipelineResult> ValidateRegulatoryAsync(GlobalContext context, string entityId);
+        Task<ValidationPipelineResult> ValidateMultiSignatureAsync(GlobalContext context, List<string> signatures);
+        Task<ValidationPipelineResult> ValidateKoreIdAsync(string koreId);
     }
     
     public class ValidationPipelineService : IValidationPipelineService
@@ -44,9 +46,9 @@ namespace Common.Fabric.Services
             _auditTrail = auditTrail;
         }
         
-        public async Task<ValidationResult> ValidateAsync(GlobalContext context, ValidationRequest request)
+        public async Task<ValidationPipelineResult> ValidateAsync(GlobalContext context, ValidationRequest request)
         {
-            var result = new ValidationResult
+            var result = new ValidationPipelineResult
             {
                 ValidationId = Guid.NewGuid().ToString(),
                 StartTime = DateTime.UtcNow,
@@ -165,9 +167,9 @@ namespace Common.Fabric.Services
             }
         }
         
-        public async Task<ValidationResult> ValidateIdentityAsync(GlobalContext context)
+        public async Task<ValidationPipelineResult> ValidateIdentityAsync(GlobalContext context)
         {
-            var result = new ValidationResult
+            var result = new ValidationPipelineResult
             {
                 ValidationId = Guid.NewGuid().ToString(),
                 StartTime = DateTime.UtcNow
@@ -219,9 +221,9 @@ namespace Common.Fabric.Services
             }
         }
         
-        public async Task<ValidationResult> ValidatePolicyAsync(GlobalContext context, decimal amount, string currency)
+        public async Task<ValidationPipelineResult> ValidatePolicyAsync(GlobalContext context, decimal amount, string currency)
         {
-            var result = new ValidationResult
+            var result = new ValidationPipelineResult
             {
                 ValidationId = Guid.NewGuid().ToString(),
                 StartTime = DateTime.UtcNow
@@ -264,9 +266,9 @@ namespace Common.Fabric.Services
             }
         }
         
-        public async Task<ValidationResult> ValidateRegulatoryAsync(GlobalContext context, string entityId)
+        public async Task<ValidationPipelineResult> ValidateRegulatoryAsync(GlobalContext context, string entityId)
         {
-            var result = new ValidationResult
+            var result = new ValidationPipelineResult
             {
                 ValidationId = Guid.NewGuid().ToString(),
                 StartTime = DateTime.UtcNow
@@ -317,9 +319,9 @@ namespace Common.Fabric.Services
             }
         }
         
-        public async Task<ValidationResult> ValidateMultiSignatureAsync(GlobalContext context, List<string> signatures)
+        public async Task<ValidationPipelineResult> ValidateMultiSignatureAsync(GlobalContext context, List<string> signatures)
         {
-            var result = new ValidationResult
+            var result = new ValidationPipelineResult
             {
                 ValidationId = Guid.NewGuid().ToString(),
                 StartTime = DateTime.UtcNow
@@ -387,9 +389,9 @@ namespace Common.Fabric.Services
             }
         }
         
-        public async Task<ValidationResult> ValidateKoreIdAsync(string koreId)
+        public async Task<ValidationPipelineResult> ValidateKoreIdAsync(string koreId)
         {
-            var result = new ValidationResult
+            var result = new ValidationPipelineResult
             {
                 ValidationId = Guid.NewGuid().ToString(),
                 StartTime = DateTime.UtcNow
@@ -484,7 +486,7 @@ namespace Common.Fabric.Services
         public Dictionary<string, object> AdditionalData { get; set; } = new();
     }
     
-    public class ValidationResult
+    public class ValidationPipelineResult
     {
         public string ValidationId { get; set; } = string.Empty;
         public bool IsValid { get; set; }
