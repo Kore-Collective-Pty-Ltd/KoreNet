@@ -1,4 +1,5 @@
 using KoreNet.API.Models;
+using KoreNet.API.Models.OpenBanking;
 
 namespace KoreNet.API.Services
 {
@@ -10,6 +11,9 @@ namespace KoreNet.API.Services
         Task<ConsentAuthorizationResult> AuthorizeConsentAsync(ConsentAuthorizationRequest request, string region);
         Task<TransactionHistory> GetTransactionsAsync(string accountId, string consentId, DateTime? fromDate, DateTime? toDate);
         Task<BalanceInformation> GetBalanceAsync(string accountId, string consentId);
+        Task<BankConsent?> ExchangeCodeForTokenAsync(string code, string state);
+        Task<IEnumerable<BankConsent>> GetUserConsentsAsync(string userId);
+        Task<bool> RevokeConsentAsync(string consentId);
     }
 
     public interface IRegionalComplianceService
