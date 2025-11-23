@@ -191,10 +191,101 @@ namespace KoreNet.API.Controllers
                     expires_at = authResult.ExpiresAt
                 });
             }
+            catch (InvalidOperationException ex) when (ex.Message.Contains("not configured"))
+            {
+                _logger.LogError(ex, "OpenBanking provider not configured");
+                return StatusCode(503, new { error = "provider_not_configured", message = ex.Message });
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error authorizing consent");
                 return StatusCode(500, new { error = "internal_error", message = "Unable to authorize consent" });
+            }
+        }
+
+        [HttpGet("consent/callback")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ConsentCallback([FromQuery] string code, [FromQuery] string state, [FromQuery] string? error)
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(error))
+                {
+                    _logger.LogWarning("Consent callback received error: {Error}", error);
+                    return Redirect($"https://bank.korenet.cloud?error={Uri.EscapeDataString(error)}");
+                }
+
+                if (string.IsNullOrEmpty(code) || string.IsNullOrEmpty(state))
+                {
+                    return BadRequest(new { error = "invalid_request", message = "Missing code or state parameter" });
+                }
+
+                var consent = await _openBankingService.ExchangeCodeForTokenAsync(code, state);
+
+                if (consent == null)
+                {
+                    return NotFound(new { error = "consent_not_found", message = "Consent not found for state" });
+                }
+
+                return Redirect($"https://bank.korenet.cloud?consent_id={consent.ConsentId}&status=authorized");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing consent callback");
+                return Redirect($"https://bank.korenet.cloud?error=callback_failed");
+            }
+        }
+
+        [HttpGet("consents")]
+        public async Task<IActionResult> GetUserConsents([FromQuery] string userId)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(userId))
+                {
+                    return BadRequest(new { error = "invalid_request", message = "userId parameter is required" });
+                }
+
+                var consents = await _openBankingService.GetUserConsentsAsync(userId);
+
+                return Ok(new
+                {
+                    consents = consents.Select(c => new
+                    {
+                        consent_id = c.ConsentId,
+                        bank_name = c.BankName,
+                        provider = c.Provider,
+                        status = c.Status,
+                        created_at = c.CreatedAt,
+                        expires_at = c.ExpiresAt
+                    })
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting user consents");
+                return StatusCode(500, new { error = "internal_error", message = "Unable to get consents" });
+            }
+        }
+
+        [HttpDelete("consents/{consentId}")]
+        public async Task<IActionResult> RevokeConsent(string consentId)
+        {
+            try
+            {
+                var success = await _openBankingService.RevokeConsentAsync(consentId);
+
+                if (!success)
+                {
+                    return NotFound(new { error = "consent_not_found", message = "Consent not found" });
+                }
+
+                return Ok(new { status = "revoked", consent_id = consentId });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error revoking consent");
+                return StatusCode(500, new { error = "internal_error", message = "Unable to revoke consent" });
             }
         }
     }
