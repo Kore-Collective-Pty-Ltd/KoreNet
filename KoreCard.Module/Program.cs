@@ -126,13 +126,22 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.MapGet("/health", () => new
-{
-    status = "healthy",
-    service = "KoreCard.Module",
-    version = "7.7.77.7.7",
-    timestamp = DateTime.UtcNow
-});
+
+// Comprehensive omniversal health endpoints
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreCard", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreCard", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreCard", version = "7.7.7" }));
+app.MapGet("/health/omniversal", () => Results.Ok(new { 
+    status = "omniversal", 
+    module = "KoreCard", 
+    version = "7.7.7",
+    aiMlEnabled = true,
+    monitoringEnabled = true,
+    orchestrationEnabled = true,
+    validationEnabled = true,
+    crossModuleIntegration = true
+}));
+
 
 app.MapGet("/", () => new
 {
