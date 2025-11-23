@@ -1,0 +1,122 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/admin-portal
+  pullPolicy: IfNotPresent
+  tag: "7.7.7"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext:
+  fsGroup: 2000
+
+securityContext:
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 101
+  allowPrivilegeEscalation: false
+  seccompProfile:
+    type: RuntimeDefault
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 80
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  hosts:
+    - host: cards.korenet.cloud
+      paths:
+        - path: /()(.*)
+          pathType: ImplementationSpecific
+          backend:
+            service:
+              name: admin-portal
+              port:
+                number: 80
+        - path: /api/korecard(/|$)(.*)
+          pathType: ImplementationSpecific
+          backend:
+            service:
+              name: korecard
+              port:
+                number: 80
+        - path: /api/orchestrator(/|$)(.*)
+          pathType: ImplementationSpecific
+          backend:
+            service:
+              name: korecardorchestrator
+              port:
+                number: 80
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - cards.korenet.cloud
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+config:
+  mlPredictionsEndpoint: "https://korerouter.korenet.cloud/api/ml/predictions"
+  aiTriageEndpoint: "https://korerouter.korenet.cloud/api/ai/triage"
+  nvidiaFoundryEndpoint: "https://korerouter.korenet.cloud/api/nvidia/foundry"
+  personasEndpoint: "https://korerouter.korenet.cloud/api/personas"
+  orchestrationEndpoint: "/api/orchestrator"
+  healthCheckInterval: 30000
+  enableRealTimeUpdates: true
+  enableMLPredictions: true
+  enableAITriage: true
+  enableNVIDIAFoundry: true
+  enablePersonas: true
+  fallbackToMockData: false
+
+livenessProbe:
+  httpGet:
+    path: /
+    port: 80
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /
+    port: 80
+  initialDelaySeconds: 5
+  periodSeconds: 5

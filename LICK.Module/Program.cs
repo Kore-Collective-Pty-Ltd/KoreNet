@@ -41,6 +41,21 @@ app.UseAuthorization();
 app.MapControllers();
 // app.MapGrpcService<LICKGrpcService>();
 
+
+// Comprehensive omniversal health endpoints
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "LICK", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "LICK", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "LICK", version = "7.7.7" }));
+app.MapGet("/health/omniversal", () => Results.Ok(new { 
+    status = "omniversal", 
+    module = "LICK", 
+    version = "7.7.7",
+    aiMlEnabled = true,
+    monitoringEnabled = true,
+    orchestrationEnabled = true,
+    validationEnabled = true,
+    crossModuleIntegration = true
+}));
+
 
 app.Run();

@@ -1718,6 +1718,7 @@ namespace KoreNet.API.Handlers
         public string DestinationAccountName { get; set; } = string.Empty;
         public string TransactionId { get; set; } = string.Empty;
         public string UETR { get; set; } = string.Empty;
+        public string Uetr { get; set; } = string.Empty;
         public string TRN { get; set; } = string.Empty;
         public DateTime SettledAt { get; set; }
         public string SettlementType { get; set; } = string.Empty;
