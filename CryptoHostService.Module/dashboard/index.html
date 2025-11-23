@@ -589,6 +589,77 @@
             </div>
         </div>
 
+        <h2 class="section-title">⚙️ Admin Console</h2>
+        <div class="grid">
+            <div class="card">
+                <h2><span class="card-icon">🩺</span> KoreDoctor Diagnosis</h2>
+                <div class="metric">
+                    <span class="metric-label">Service</span>
+                    <span class="status-badge status-active">READY</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Last Run</span>
+                    <span class="metric-value" id="koredoctor-last-run">Never</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Status</span>
+                    <span class="metric-value" id="koredoctor-status">Idle</span>
+                </div>
+                <button class="btn" onclick="runKoreDoctorDiagnosis()" id="koredoctor-btn">Run System Diagnosis</button>
+            </div>
+
+            <div class="card">
+                <h2><span class="card-icon">📊</span> Ledger Monitor</h2>
+                <div class="metric">
+                    <span class="metric-label">Service</span>
+                    <span class="status-badge status-active">READY</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Last Run</span>
+                    <span class="metric-value" id="ledger-last-run">Never</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Status</span>
+                    <span class="metric-value" id="ledger-status">Idle</span>
+                </div>
+                <button class="btn" onclick="runLedgerMonitor()" id="ledger-btn">Trigger Ledger Monitor</button>
+            </div>
+
+            <div class="card">
+                <h2><span class="card-icon">🔧</span> LICK Repair</h2>
+                <div class="metric">
+                    <span class="metric-label">Service</span>
+                    <span class="status-badge status-active">READY</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Last Run</span>
+                    <span class="metric-value" id="lick-last-run">Never</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Status</span>
+                    <span class="metric-value" id="lick-status">Idle</span>
+                </div>
+                <button class="btn" onclick="runLickRepair()" id="lick-btn">Run LICK Repair</button>
+            </div>
+
+            <div class="card">
+                <h2><span class="card-icon">🔄</span> Autoheal</h2>
+                <div class="metric">
+                    <span class="metric-label">Service</span>
+                    <span class="status-badge status-active">READY</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Last Run</span>
+                    <span class="metric-value" id="autoheal-last-run">Never</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Status</span>
+                    <span class="metric-value" id="autoheal-status">Idle</span>
+                </div>
+                <button class="btn" onclick="activateAutoheal()" id="autoheal-btn">Activate Autoheal</button>
+            </div>
+        </div>
+
         <h2 class="section-title">📋 System Activity Log</h2>
         <div class="log-container" id="activity-log">
             <div class="log-entry">
@@ -843,6 +914,163 @@
             addLogEntry('info', 'Loading KoreMesh network status...');
             await loadMeshMetrics();
             addLogEntry('success', 'Mesh network status loaded');
+        }
+
+        async function runKoreDoctorDiagnosis() {
+            if (!confirm('Run KoreDoctor system diagnosis? This will scan all KoreNet services for issues.')) {
+                return;
+            }
+
+            const btn = document.getElementById('koredoctor-btn');
+            const statusEl = document.getElementById('koredoctor-status');
+            
+            btn.disabled = true;
+            btn.textContent = 'Running...';
+            statusEl.textContent = 'Running diagnosis...';
+            addLogEntry('info', 'KoreDoctor diagnosis started');
+
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/koredoctor/diagnose`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    statusEl.textContent = `Health Score: ${result.healthScore}`;
+                    document.getElementById('koredoctor-last-run').textContent = new Date().toLocaleTimeString();
+                    addLogEntry('success', `KoreDoctor diagnosis complete - Health Score: ${result.healthScore}, Severity: ${result.severity}`);
+                } else {
+                    statusEl.textContent = 'Error';
+                    addLogEntry('warning', `KoreDoctor diagnosis failed: ${result.error}`);
+                }
+            } catch (error) {
+                statusEl.textContent = 'Error';
+                addLogEntry('warning', `KoreDoctor diagnosis error: ${error.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Run System Diagnosis';
+            }
+        }
+
+        async function runLedgerMonitor() {
+            if (!confirm('Trigger ledger monitor? This will run a comprehensive ledger reconciliation check.')) {
+                return;
+            }
+
+            const btn = document.getElementById('ledger-btn');
+            const statusEl = document.getElementById('ledger-status');
+            
+            btn.disabled = true;
+            btn.textContent = 'Running...';
+            statusEl.textContent = 'Monitoring ledgers...';
+            addLogEntry('info', 'Ledger monitor triggered');
+
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/ledger-monitor/run`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    statusEl.textContent = `Checked: ${result.entriesChecked || 0} entries`;
+                    document.getElementById('ledger-last-run').textContent = new Date().toLocaleTimeString();
+                    addLogEntry('success', `Ledger monitor complete - Entries: ${result.entriesChecked || 0}, Discrepancies: ${result.discrepancies || 0}`);
+                } else {
+                    statusEl.textContent = result.fallback ? 'CronJob Active' : 'Error';
+                    addLogEntry('warning', `Ledger monitor: ${result.error || 'Service unavailable'}`);
+                    if (result.fallback) {
+                        addLogEntry('info', result.fallback);
+                    }
+                }
+            } catch (error) {
+                statusEl.textContent = 'Error';
+                addLogEntry('warning', `Ledger monitor error: ${error.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Trigger Ledger Monitor';
+            }
+        }
+
+        async function runLickRepair() {
+            if (!confirm('Run LICK repair operations? This will validate LICK orchestration services.')) {
+                return;
+            }
+
+            const btn = document.getElementById('lick-btn');
+            const statusEl = document.getElementById('lick-status');
+            
+            btn.disabled = true;
+            btn.textContent = 'Running...';
+            statusEl.textContent = 'Running repair...';
+            addLogEntry('info', 'LICK repair started');
+
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/lick/repair`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    statusEl.textContent = 'Operational';
+                    document.getElementById('lick-last-run').textContent = new Date().toLocaleTimeString();
+                    addLogEntry('success', `LICK repair complete - ${result.status}`);
+                } else {
+                    statusEl.textContent = 'Error';
+                    addLogEntry('warning', `LICK repair: ${result.error}`);
+                    if (result.note) {
+                        addLogEntry('info', result.note);
+                    }
+                }
+            } catch (error) {
+                statusEl.textContent = 'Error';
+                addLogEntry('warning', `LICK repair error: ${error.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Run LICK Repair';
+            }
+        }
+
+        async function activateAutoheal() {
+            if (!confirm('Activate autoheal system? This will enable automatic remediation for degraded services.')) {
+                return;
+            }
+
+            const btn = document.getElementById('autoheal-btn');
+            const statusEl = document.getElementById('autoheal-status');
+            
+            btn.disabled = true;
+            btn.textContent = 'Activating...';
+            statusEl.textContent = 'Activating autoheal...';
+            addLogEntry('info', 'Autoheal activation started');
+
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/autoheal/activate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    statusEl.textContent = 'Active';
+                    document.getElementById('autoheal-last-run').textContent = new Date().toLocaleTimeString();
+                    addLogEntry('success', `Autoheal activated - ${result.status}`);
+                } else {
+                    statusEl.textContent = result.fallback ? 'CronJob Active' : 'Error';
+                    addLogEntry('warning', `Autoheal: ${result.error}`);
+                    if (result.fallback) {
+                        addLogEntry('info', result.fallback);
+                    }
+                }
+            } catch (error) {
+                statusEl.textContent = 'Error';
+                addLogEntry('warning', `Autoheal activation error: ${error.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Activate Autoheal';
+            }
         }
 
         window.addEventListener('load', async () => {
