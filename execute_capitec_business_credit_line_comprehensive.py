@@ -200,11 +200,11 @@ class CapitecBusinessCreditLineOrchestrator:
         try:
             import jwt as pyjwt
 
-            logger.info("🔐 Generating superadmin JWT token...")
+            logger.info("🔐 Generating JWT token for bryan@korenet.cloud...")
             payload = {
-                "sub": "superadmin@korenet.cloud",
-                "email": "superadmin@korenet.cloud",
-                "name": "KoreNet Superadmin",
+                "sub": "bryan@korenet.cloud",
+                "email": "bryan@korenet.cloud",
+                "name": "Bryan Maiden",
                 "roles": "korevault.write,transfers.read,transfers.write,blockchain:production,vault:create,transfer:execute,vault_admin:access,credit_facility:activate,ull:broadcast,settlement:execute",
                 "iss": "korenet.cloud",
                 "aud": "api.korenet.cloud",
@@ -338,7 +338,7 @@ class CapitecBusinessCreditLineOrchestrator:
                 "CorporateAccount": {
                     "EntityName": CAPITEC_BUSINESS_CONFIG["entity_name"],
                     "TradingAs": CAPITEC_BUSINESS_CONFIG["entity_name"],
-                    "Email": "accounts@korecollective.co.za",
+                    "Email": "bryan@korenet.cloud",
                     "PhoneNumber": "+27 11 123 4567",
                 },
                 "CorporateAccountLimit": CAPITEC_BUSINESS_CONFIG["credit_line_amount"],
