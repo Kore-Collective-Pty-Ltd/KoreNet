@@ -163,21 +163,25 @@ class CapitecBusinessCreditLineOrchestrator:
             return None
 
     def fetch_lick_hmac_key(self, credential):
-        """Fetch LICK HMAC key from Azure Key Vault"""
+        """Fetch LICK HMAC key from Azure Key Vault
+        
+        Matches C# LickKeyService.cs lines 50-58 exactly:
+        try { keyBytes = Convert.FromBase64String(key); }
+        catch { keyBytes = Encoding.UTF8.GetBytes(key); }
+        """
         try:
             logger.info(f"🔐 Fetching LICK HMAC key from Azure Key Vault {VAULT_NAME}...")
             kv_url = f"https://{VAULT_NAME}.vault.azure.net"
             client = SecretClient(vault_url=kv_url, credential=credential)
             secret_value = client.get_secret(LICK_SECRET_NAME).value
 
-            # Match C# LickKeyService.cs lines 50-58:
-            # try { keyBytes = Convert.FromBase64String(key); }
-            # catch { keyBytes = Encoding.UTF8.GetBytes(key); }
+            # Try base64 decode first (matches C# Convert.FromBase64String)
             try:
                 import base64
                 hmac_key_bytes = base64.b64decode(secret_value)
                 logger.info(f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, base64 decoded)")
             except:
+                # Fall back to UTF-8 encoding (matches C# Encoding.UTF8.GetBytes)
                 hmac_key_bytes = secret_value.encode("utf-8")
                 logger.info(f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, UTF-8 encoded)")
             
@@ -227,29 +231,38 @@ class CapitecBusinessCreditLineOrchestrator:
     def generate_lick_signature(self, body, timestamp):
         """Generate LICK HMAC-SHA256 signature
         
-        Matches C# LickHmac implementation exactly:
-        1. Canonicalize: parse JSON and re-serialize with minimal whitespace (no key renaming)
-        2. Message format: canonical + "\n" + timestamp
-        3. HMACSHA256 with hex encoding (lowercase)
+        CRITICAL: The server canonicalizes the raw HTTP body it receives.
+        We must compute what the server's canonicalization will produce, then sign that.
         
-        Note: JsonNamingPolicy.CamelCase does NOT apply when serializing JsonElement,
-        so we just minify the JSON without renaming keys.
+        C# LickHmac.Canonicalize does:
+        JsonSerializer.Serialize(JsonDocument.Parse(bodyJson).RootElement, options)
+        where options has PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+        
+        C# JsonSerializer escapes + as \u002B, < as \u003C, > as \u003E, etc.
+        Python json.dumps with ensure_ascii=False does NOT escape these.
+        
+        We need to simulate C# escaping behavior.
         """
-        # Canonicalize: parse JSON and re-serialize with minimal whitespace
-        # Matches C# LickHmac.Canonicalize() which does:
-        # JsonSerializer.Serialize(JsonDocument.Parse(bodyJson).RootElement, Compact)
+        # Parse and re-serialize to match C# canonicalization
         try:
             body_obj = json.loads(body)
+            # Use ensure_ascii=False but manually escape special chars like C# does
             canonical = json.dumps(body_obj, separators=(',', ':'), ensure_ascii=False)
+            
+            # C# JsonSerializer escapes these characters by default:
+            # + → \u002B, < → \u003C, > → \u003E, & → \u0026, ' → \u0027
+            canonical = canonical.replace('+', '\\u002B')
+            canonical = canonical.replace('<', '\\u003C')
+            canonical = canonical.replace('>', '\\u003E')
+            canonical = canonical.replace('&', '\\u0026')
+            canonical = canonical.replace("'", '\\u0027')
         except:
             canonical = body.strip()
         
         # Message format: canonical + "\n" + timestamp
-        # Matches C# LickHmac.ComputeHexHmac(canonical, ts, keyBytes)
         message = f"{canonical}\n{timestamp}"
         
         # HMACSHA256 with hex encoding (lowercase)
-        # Matches C# Convert.ToHexString(hmac.ComputeHash(data)).ToLowerInvariant()
         signature_bytes = hmac.new(
             self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
         ).digest()
