@@ -287,7 +287,7 @@ namespace KoreNet.API.Services
                     return new TransactionHistory
                     {
                         AccountId = accountId,
-                        Transactions = Array.Empty<Transaction>(),
+                        Transactions = new List<Transaction>(),
                         TotalCount = 0
                     };
                 }
