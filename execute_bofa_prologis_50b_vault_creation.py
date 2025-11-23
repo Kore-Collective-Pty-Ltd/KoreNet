@@ -198,7 +198,7 @@ class BofAPrologisVaultCreator:
             
             for secret_name, secret_value in secrets_to_store.items():
                 secret_client.set_secret(secret_name, secret_value)
-                logger.info(f"Stored secret: {secret_name}")
+                logger.info("Stored secret in Azure Key Vault (name redacted for security)")
             
             logger.info("Successfully stored all BofA Prologis secrets in Azure Key Vault")
             return True
