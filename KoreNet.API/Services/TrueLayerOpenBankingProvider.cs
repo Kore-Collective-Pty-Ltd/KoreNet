@@ -132,7 +132,7 @@ namespace KoreNet.API.Services
             }
         }
 
-        public async Task<IEnumerable<OpenBanking.LinkedBankAccount>> FetchAccountsAsync(string accessToken)
+        public async Task<IEnumerable<Models.OpenBanking.LinkedBankAccount>> FetchAccountsAsync(string accessToken)
         {
             EnsureConfigured();
 
@@ -153,10 +153,10 @@ namespace KoreNet.API.Services
                 var accountsResponse = JsonSerializer.Deserialize<JsonElement>(responseContent);
                 var results = accountsResponse.GetProperty("results");
 
-                var accounts = new List<OpenBanking.LinkedBankAccount>();
+                var accounts = new List<Models.OpenBanking.LinkedBankAccount>();
                 foreach (var account in results.EnumerateArray())
                 {
-                    accounts.Add(new OpenBanking.LinkedBankAccount
+                    accounts.Add(new Models.OpenBanking.LinkedBankAccount
                     {
                         ProviderAccountId = account.GetProperty("account_id").GetString() ?? "",
                         Provider = "TrueLayer",
