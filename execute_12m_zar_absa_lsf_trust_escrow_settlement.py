@@ -36,7 +36,6 @@ logger = logging.getLogger(__name__)
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 VAULT_URL = os.getenv("VAULT_URL", "https://vault.korenet.cloud")
-MOCK_MODE = os.getenv("KORENET_MOCK_MODE", "false").lower() == "true"
 
 # Payment Configuration
 PAYMENT_CONFIG = {
@@ -62,8 +61,8 @@ def get_auth_token():
     """Retrieve production token for KoreNet API authentication"""
     token = os.getenv("KORENET_PROD_TOKEN")
     if not token:
-        logger.warning("Missing KORENET_PROD_TOKEN environment variable")
-        token = os.getenv("JWT_SECRET", "korenet-production-secret-key-2024")
+        logger.error("Missing KORENET_PROD_TOKEN environment variable - cannot proceed")
+        raise ValueError("KORENET_PROD_TOKEN environment variable is required for production execution")
     return token
 
 
@@ -173,25 +172,15 @@ def broadcast_credit_line_to_beneficiary():
     session.verify = False  # Production execution
     
     try:
-        if MOCK_MODE:
-            logger.info("⚠️ MOCK MODE: Simulating credit line broadcast...")
-            result = {
-                "success": True,
-                "broadcastId": f"BCAST_{int(time.time())}",
-                "status": "BROADCASTED",
-                "creditLineActive": True,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-        else:
-            logger.info("Broadcasting credit line...")
-            response = session.post(
-                f"{API_BASE_URL}/api/credit-line/broadcast",
-                json=credit_line_payload,
-                headers=headers,
-                timeout=90,
-            )
-            response.raise_for_status()
-            result = response.json()
+        logger.info("Broadcasting credit line...")
+        response = session.post(
+            f"{API_BASE_URL}/api/credit-line/broadcast",
+            json=credit_line_payload,
+            headers=headers,
+            timeout=90,
+        )
+        response.raise_for_status()
+        result = response.json()
         
         logger.info("✅ CREDIT LINE BROADCASTED SUCCESSFULLY!")
         logger.info(f"   Broadcast ID: {result.get('broadcastId', 'N/A')}")
@@ -275,28 +264,15 @@ def execute_local_book_transfer_with_escrow():
     session.verify = False
     
     try:
-        if MOCK_MODE:
-            logger.info("⚠️ MOCK MODE: Simulating local book transfer...")
-            result = {
-                "success": True,
-                "koreId": kore_id,
-                "transactionRef": transaction_ref,
-                "uetr": uetr,
-                "escrowId": f"ESCROW-{transaction_ref}",
-                "status": "EXECUTED",
-                "settlementStatus": "T+0_PENDING_CONFIRMATION",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-        else:
-            logger.info("Executing local book transfer...")
-            response = session.post(
-                f"{API_BASE_URL}/api/transfer/local-book-escrow",
-                json=transfer_payload,
-                headers=headers,
-                timeout=120,
-            )
-            response.raise_for_status()
-            result = response.json()
+        logger.info("Executing local book transfer...")
+        response = session.post(
+            f"{API_BASE_URL}/api/transfer/local-book-escrow",
+            json=transfer_payload,
+            headers=headers,
+            timeout=120,
+        )
+        response.raise_for_status()
+        result = response.json()
         
         logger.info("✅ LOCAL BOOK TRANSFER EXECUTED SUCCESSFULLY!")
         logger.info(f"   KoreID: {result.get('koreId', kore_id)}")
@@ -363,27 +339,15 @@ def execute_escrow_release_workflow(transfer_data: Dict[str, Any]):
     session.verify = False
     
     try:
-        if MOCK_MODE:
-            logger.info("⚠️ MOCK MODE: Simulating escrow release...")
-            result = {
-                "success": True,
-                "releaseId": f"REL_{int(time.time())}",
-                "status": "RELEASED",
-                "invisibilityBlanketLifted": True,
-                "fundsVisible": True,
-                "fundsSpendable": True,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-        else:
-            logger.info("Executing escrow release...")
-            response = session.post(
-                f"{VAULT_URL}/api/escrow/release",
-                json=release_payload,
-                headers=headers,
-                timeout=90,
-            )
-            response.raise_for_status()
-            result = response.json()
+        logger.info("Executing escrow release...")
+        response = session.post(
+            f"{VAULT_URL}/api/escrow/release",
+            json=release_payload,
+            headers=headers,
+            timeout=90,
+        )
+        response.raise_for_status()
+        result = response.json()
         
         logger.info("✅ ESCROW RELEASE COMPLETED SUCCESSFULLY!")
         logger.info(f"   Release ID: {result.get('releaseId', 'N/A')}")
@@ -490,38 +454,15 @@ def broadcast_to_ull_with_validations(transfer_data: Dict[str, Any]):
     session.verify = False
     
     try:
-        if MOCK_MODE:
-            logger.info("⚠️ MOCK MODE: Simulating ULL broadcast with validations...")
-            result = {
-                "success": True,
-                "broadcastId": f"ULL_BCAST_{int(time.time())}",
-                "status": "BROADCASTED",
-                "targetResults": {
-                    "KoreNetwork": "SUCCESS",
-                    "KorePulse": "SUCCESS",
-                    "KoreGuard": "SUCCESS",
-                    "KoreRouter": "SUCCESS",
-                    "KoreSettlement": "SUCCESS",
-                    "BALKC": "SUCCESS",
-                },
-                "validationResults": {
-                    "deedOfAssignment": "VALIDATED",
-                    "certificates": "ISSUED",
-                    "kyc": "VERIFIED",
-                    "proofOfReserves": "CONFIRMED",
-                },
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-        else:
-            logger.info("Broadcasting to ULL with validations...")
-            response = session.post(
-                f"{API_BASE_URL}/api/ull/broadcast-comprehensive",
-                json=ull_payload,
-                headers=headers,
-                timeout=120,
-            )
-            response.raise_for_status()
-            result = response.json()
+        logger.info("Broadcasting to ULL with validations...")
+        response = session.post(
+            f"{API_BASE_URL}/api/ull/broadcast-comprehensive",
+            json=ull_payload,
+            headers=headers,
+            timeout=120,
+        )
+        response.raise_for_status()
+        result = response.json()
         
         logger.info("✅ ULL BROADCAST WITH VALIDATIONS COMPLETED!")
         logger.info(f"   Broadcast ID: {result.get('broadcastId', 'N/A')}")
@@ -595,31 +536,15 @@ def achieve_t0_settlement(transfer_data: Dict[str, Any]):
     session.verify = False
     
     try:
-        if MOCK_MODE:
-            logger.info("⚠️ MOCK MODE: Simulating T+0 settlement...")
-            result = {
-                "success": True,
-                "settlementId": f"SETTLE_{int(time.time())}",
-                "status": "SETTLED",
-                "settlementMode": "T+0",
-                "settlementTimestamp": datetime.now(timezone.utc).isoformat(),
-                "componentsStatus": {
-                    "koreRouter": "SUCCESS",
-                    "ufg": "SUCCESS",
-                    "koreOrchestrator": "SUCCESS",
-                },
-                "fundsAvailable": True,
-            }
-        else:
-            logger.info("Executing T+0 settlement...")
-            response = session.post(
-                f"{API_BASE_URL}/api/settlement/t0-execute",
-                json=settlement_payload,
-                headers=headers,
-                timeout=120,
-            )
-            response.raise_for_status()
-            result = response.json()
+        logger.info("Executing T+0 settlement...")
+        response = session.post(
+            f"{API_BASE_URL}/api/settlement/t0-execute",
+            json=settlement_payload,
+            headers=headers,
+            timeout=120,
+        )
+        response.raise_for_status()
+        result = response.json()
         
         logger.info("✅ T+0 SETTLEMENT COMPLETED!")
         logger.info(f"   Settlement ID: {result.get('settlementId', 'N/A')}")
@@ -754,42 +679,15 @@ def generate_comprehensive_documentation(
     session.verify = False
     
     try:
-        if MOCK_MODE:
-            logger.info("⚠️ MOCK MODE: Simulating documentation generation...")
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            filename = f"ABSA_LSF_Trust_12M_ZAR_Comprehensive_{timestamp}.pdf"
-            result = {
-                "success": True,
-                "documentId": f"DOC_{int(time.time())}",
-                "filename": filename,
-                "pdfUrl": f"https://docs.korenet.cloud/pdf/{filename}",
-                "status": "GENERATED",
-                "pages": 52,
-                "fileSize": "15.8MB",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-            
-            # Save documentation record locally
-            doc_record = {
-                "documentation_payload": documentation_payload,
-                "result": result,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-            
-            with open(f"absa_lsf_trust_12m_documentation_{timestamp}.json", "w") as f:
-                json.dump(doc_record, f, indent=2)
-            
-            logger.info(f"   Documentation record saved: absa_lsf_trust_12m_documentation_{timestamp}.json")
-        else:
-            logger.info("Generating comprehensive documentation...")
-            response = session.post(
-                f"{API_BASE_URL}/api/documentation/generate-comprehensive",
-                json=documentation_payload,
-                headers=headers,
-                timeout=300,
-            )
-            response.raise_for_status()
-            result = response.json()
+        logger.info("Generating comprehensive documentation...")
+        response = session.post(
+            f"{API_BASE_URL}/api/documentation/generate-comprehensive",
+            json=documentation_payload,
+            headers=headers,
+            timeout=300,
+        )
+        response.raise_for_status()
+        result = response.json()
         
         logger.info("✅ COMPREHENSIVE DOCUMENTATION GENERATED!")
         logger.info(f"   Document ID: {result.get('documentId', 'N/A')}")
