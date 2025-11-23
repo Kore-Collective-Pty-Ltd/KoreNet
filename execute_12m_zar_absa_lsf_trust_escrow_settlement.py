@@ -41,7 +41,7 @@ VAULT_URL = os.getenv("VAULT_URL", "https://vault.korenet.cloud")
 PAYMENT_CONFIG = {
     "amount": 12000000.00,  # R12M ZAR
     "currency": "ZAR",
-    "source_vault": "absa_sovereign_vault",
+    "source_vault": "absa_sovereign",
     "beneficiary_name": "L.S.F Trust",
     "beneficiary_account": "9076122287",
     "bank_name": "Absa Bank",
