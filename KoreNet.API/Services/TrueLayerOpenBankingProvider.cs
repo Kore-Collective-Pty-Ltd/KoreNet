@@ -147,7 +147,7 @@ namespace KoreNet.API.Services
                 if (!response.IsSuccessStatusCode)
                 {
                     _logger.LogError("TrueLayer fetch accounts failed: {StatusCode} - {Response}", response.StatusCode, responseContent);
-                    return Array.Empty<BankAccount>();
+                    return Array.Empty<Models.OpenBanking.LinkedBankAccount>();
                 }
 
                 var accountsResponse = JsonSerializer.Deserialize<JsonElement>(responseContent);
@@ -176,7 +176,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching accounts from TrueLayer");
-                return Array.Empty<BankAccount>();
+                return Array.Empty<Models.OpenBanking.LinkedBankAccount>();
             }
         }
 
