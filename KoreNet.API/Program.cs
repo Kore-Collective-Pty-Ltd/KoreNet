@@ -126,6 +126,8 @@ builder.Services.AddScoped<KoreNet.API.Services.ILimitProfileService, KoreNet.AP
 builder.Services.AddScoped<KoreNet.API.Services.IInvestecOnboardingService, KoreNet.API.Services.InvestecOnboardingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWelcomePackGenerator, KoreNet.API.Services.WelcomePackGenerator>();
 builder.Services.AddScoped<KoreNet.API.Services.IBankOfAmericaService, KoreNet.API.Services.BankOfAmericaService>();
+builder.Services.AddScoped<KoreNet.API.Services.IPrologisBankOfAmericaService, KoreNet.API.Services.PrologisBankOfAmericaService>();
+builder.Services.AddScoped<KoreNet.API.Services.IVaultProofOfFundsGenerator, KoreNet.API.Services.VaultProofOfFundsGenerator>();
 
 builder.Services.AddFabricData(builder.Configuration);
 
