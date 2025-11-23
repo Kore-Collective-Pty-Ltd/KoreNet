@@ -1,4 +1,5 @@
 using KoreNet.API.Models;
+using KoreNet.API.Models.OpenBanking;
 using KoreNet.API.Handlers;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
@@ -32,7 +33,7 @@ namespace KoreNet.API.Services
             _logger = logger;
         }
 
-        public async Task<IEnumerable<BankAccount>> GetAccountsAsync(string consentId, string region)
+        public async Task<IEnumerable<Models.BankAccount>> GetAccountsAsync(string consentId, string region)
         {
             try
             {
@@ -42,7 +43,7 @@ namespace KoreNet.API.Services
 
                 if (region == "UK" || region == "EU")
                 {
-                    accounts.Add(new BankAccount
+                    accounts.Add(new Models.BankAccount
                     {
                         AccountId = "acc_uk_001",
                         AccountType = "current",
@@ -58,7 +59,7 @@ namespace KoreNet.API.Services
 
                 if (region == "AU")
                 {
-                    accounts.Add(new BankAccount
+                    accounts.Add(new Models.BankAccount
                     {
                         AccountId = "acc_au_001",
                         AccountType = "transaction",
@@ -72,7 +73,7 @@ namespace KoreNet.API.Services
 
                 if (region == "US")
                 {
-                    accounts.Add(new BankAccount
+                    accounts.Add(new Models.BankAccount
                     {
                         AccountId = "acc_us_001",
                         AccountType = "checking",
@@ -255,6 +256,27 @@ namespace KoreNet.API.Services
                 _logger.LogError(ex, "Error getting balance");
                 throw;
             }
+        }
+
+        public async Task<BankConsent?> ExchangeCodeForTokenAsync(string code, string state)
+        {
+            await _auditTrail.LogAsync("open_banking_code_exchange", new { code, state });
+            _logger.LogWarning("ExchangeCodeForTokenAsync called on mock OpenBankingService - not implemented");
+            return null;
+        }
+
+        public async Task<IEnumerable<BankConsent>> GetUserConsentsAsync(string userId)
+        {
+            await _auditTrail.LogAsync("open_banking_get_consents", new { userId });
+            _logger.LogWarning("GetUserConsentsAsync called on mock OpenBankingService - returning empty list");
+            return Array.Empty<BankConsent>();
+        }
+
+        public async Task<bool> RevokeConsentAsync(string consentId)
+        {
+            await _auditTrail.LogAsync("open_banking_revoke_consent", new { consentId });
+            _logger.LogWarning("RevokeConsentAsync called on mock OpenBankingService - not implemented");
+            return false;
         }
 
         private string GetPaymentFormatForRegion(string region)
