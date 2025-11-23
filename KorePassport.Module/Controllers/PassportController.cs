@@ -21,7 +21,7 @@ public class PassportController : ControllerBase
     [HttpPost("create")]
     public async Task<ActionResult<PassportCreationResult>> CreatePassport([FromBody] PassportRequest request)
     {
-        _logger.LogInformation("Creating passport for {EntityName}", request.EntityName);
+        _logger.LogInformation("Creating passport for entity");
         var result = await _passportService.CreatePassportAsync(request);
         
         if (!result.Success)
