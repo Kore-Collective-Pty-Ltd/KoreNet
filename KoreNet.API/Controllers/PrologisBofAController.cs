@@ -34,7 +34,8 @@ namespace KoreNet.API.Controllers
                     accountType = request.AccountType,
                     initialBalance = request.InitialBalance,
                     currency = request.Currency,
-                    custodianName = request.CustodianName
+                    weeklyLimit = request.WeeklyLimit,
+                    creditLineAmount = request.CreditLineAmount
                 });
 
                 var result = await _prologisService.CreateVaultAsync(request);
