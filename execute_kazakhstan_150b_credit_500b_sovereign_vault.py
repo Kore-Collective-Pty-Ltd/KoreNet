@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Kazakhstan Freedom Bank - 150B EUR Credit Line + 500B EUR Sovereign Vault
-==========================================================================
+---------------------------------------------------------------------------
 
 Creates and integrates:
 1. 150B EUR Credit Line for TOO KAZ MUNAJ GAZ KURYLYS (Kazakhstan Freedom Bank)
@@ -52,9 +52,9 @@ from typing import Dict, Any, List, Optional
 from azure.identity import DefaultAzureCredential, ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 
-# ============================================================================
+# ----------------------------------------------------------------------------
 # CONFIGURATION
-# ============================================================================
+# ----------------------------------------------------------------------------
 
 VAULT_NAME = "koreconfigsa"
 LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
@@ -140,9 +140,9 @@ INTEGRATION_TAGS = [
 ]
 
 
-# ============================================================================
+# ----------------------------------------------------------------------------
 # ORCHESTRATOR CLASS
-# ============================================================================
+# ----------------------------------------------------------------------------
 
 class KazakhstanSovereignVaultOrchestrator:
     """Production orchestrator for Kazakhstan credit line and sovereign vault creation"""
@@ -1265,9 +1265,9 @@ Certification Hash: {hashlib.sha256(self.session_id.encode()).hexdigest()[:32].u
         return True
 
 
-# ============================================================================
+# ----------------------------------------------------------------------------
 # MAIN EXECUTION
-# ============================================================================
+# ----------------------------------------------------------------------------
 
 def main():
     """Main execution function"""
