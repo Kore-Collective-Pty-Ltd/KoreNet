@@ -74,7 +74,8 @@ namespace Common.Fabric
             services.AddScoped<IOmniversalIntegrationService, OmniversalIntegrationService>();
             
             // Universal Module Integration Services
-            services.AddScoped<UniversalModuleBase>();
+            // Note: UniversalModuleBase is an abstract base class and should not be registered directly
+            // Concrete module implementations should inherit from it but register themselves
             services.AddScoped<UniversalCronJobHarness>();
             
             // Omniversal Integration Services
