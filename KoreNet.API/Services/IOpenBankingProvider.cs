@@ -8,7 +8,7 @@ namespace KoreNet.API.Services
         string ProviderName { get; }
         Task<ConsentAuthorizationResult> CreateConsentAsync(BankConsent consent, string[] permissions);
         Task<TokenExchangeResult> ExchangeCodeForTokenAsync(string code, string state);
-        Task<IEnumerable<BankAccount>> FetchAccountsAsync(string accessToken);
+        Task<IEnumerable<OpenBanking.LinkedBankAccount>> FetchAccountsAsync(string accessToken);
         Task<IEnumerable<Transaction>> FetchTransactionsAsync(string accessToken, string accountId, DateTime? fromDate, DateTime? toDate);
         Task<BalanceInformation> FetchBalanceAsync(string accessToken, string accountId);
         Task<TokenRefreshResult> RefreshTokenAsync(string refreshToken);
