@@ -75,7 +75,7 @@ namespace KoreNet.API.Services
                 var vaultResult = await _vaultHandler.CreateInstitutionalVaultAsync(
                     ownerId: "BOFA-PROLOGIS-CA-LLC",
                     initialBalance: (double)request.InitialBalance,
-                    vaultType: "institutional_bank_vault",
+                    vaultType: "Institutional",
                     jurisdiction: "USA",
                     weeklyLimit: (double)(request.WeeklyLimit ?? 1000000000m),
                     authorizedSigners: request.AuthorizedSigners?.ToArray() ?? new[] { "General Benjii", "BW Maiden" },
