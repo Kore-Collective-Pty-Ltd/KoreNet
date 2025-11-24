@@ -287,40 +287,42 @@ public class CardPortalBFFController : ControllerBase
                 }
             }
 
-            string? transactions = "[]";
+            JsonElement? transactions = null;
             try
             {
                 var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
                 var txResponse = await koreNetClient.GetAsync($"transactions?cardId={cardId}&limit=50");
                 if (txResponse.IsSuccessStatusCode)
                 {
-                    transactions = await txResponse.Content.ReadAsStringAsync();
+                    var txContent = await txResponse.Content.ReadAsStringAsync();
+                    transactions = JsonSerializer.Deserialize<JsonElement>(txContent);
                 }
                 else if (txResponse.StatusCode == System.Net.HttpStatusCode.NotFound)
                 {
                     _logger.LogInformation("No transactions found for card {CardId} (404 - this is normal for new cards)", cardId);
-                    transactions = "[]";
+                    transactions = JsonSerializer.Deserialize<JsonElement>("[]");
                 }
                 else
                 {
                     _logger.LogWarning("Transaction API returned {StatusCode} for card {CardId}", txResponse.StatusCode, cardId);
-                    transactions = "[]";
+                    transactions = JsonSerializer.Deserialize<JsonElement>("[]");
                 }
             }
             catch (Exception txEx)
             {
                 _logger.LogWarning(txEx, "Failed to fetch transactions for {CardId}", cardId);
-                transactions = "[]";
+                transactions = JsonSerializer.Deserialize<JsonElement>("[]");
             }
 
-            string? fraudScore = null;
+            JsonElement? fraudScore = null;
             try
             {
                 var fraudClient = _httpClientFactory.CreateClient("FraudDetectionAPI");
                 var fraudResponse = await fraudClient.GetAsync($"/api/fraud/score/{cardId}");
                 if (fraudResponse.IsSuccessStatusCode)
                 {
-                    fraudScore = await fraudResponse.Content.ReadAsStringAsync();
+                    var fraudContent = await fraudResponse.Content.ReadAsStringAsync();
+                    fraudScore = JsonSerializer.Deserialize<JsonElement>(fraudContent);
                 }
             }
             catch (Exception fraudEx)
@@ -328,11 +330,24 @@ public class CardPortalBFFController : ControllerBase
                 _logger.LogWarning(fraudEx, "Failed to fetch fraud score for {CardId}", cardId);
             }
 
+            JsonElement? vaultBalanceJson = null;
+            if (!string.IsNullOrEmpty(vaultBalance))
+            {
+                try
+                {
+                    vaultBalanceJson = JsonSerializer.Deserialize<JsonElement>(vaultBalance);
+                }
+                catch
+                {
+                    _logger.LogWarning("Failed to parse vault balance JSON for card {CardId}", cardId);
+                }
+            }
+
             var result = new
             {
                 card = card,
-                vaultBalance = vaultBalance,
-                transactions = transactions,
+                vaultBalance = vaultBalanceJson,
+                transactions = transactions ?? JsonSerializer.Deserialize<JsonElement>("[]"),
                 fraudScore = fraudScore
             };
 
@@ -399,14 +414,18 @@ public class CardPortalBFFController : ControllerBase
     /// <summary>
     /// </summary>
     [HttpPost("bff/cards/{cardId}/activate")]
-    public async Task<IActionResult> ActivateCard(string cardId)
+    public async Task<IActionResult> ActivateCard(string cardId, [FromBody] ActivateCardRequest? request = null)
     {
         try
         {
             var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
-                return Unauthorized(new { error = "User email not found in token" });
+                return Unauthorized(new { 
+                    error = "Authentication required", 
+                    message = "Please log in to activate your card",
+                    code = "AUTH_REQUIRED"
+                });
             }
 
             var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
@@ -414,37 +433,82 @@ public class CardPortalBFFController : ControllerBase
 
             if (!cardResponse.IsSuccessStatusCode)
             {
-                return NotFound(new { error = "Card not found" });
+                return NotFound(new { 
+                    error = "Card not found", 
+                    message = $"Card {cardId} does not exist or has been deleted",
+                    code = "CARD_NOT_FOUND"
+                });
             }
 
             var cardData = await cardResponse.Content.ReadAsStringAsync();
             var card = JsonSerializer.Deserialize<JsonElement>(cardData);
-            var cardEmail = card.GetProperty("cardholderEmail").GetString();
+            
+            string? cardEmail = null;
+            if (card.TryGetProperty("cardholderEmail", out var emailProp1)) cardEmail = emailProp1.GetString();
+            else if (card.TryGetProperty("holderKoreId", out var emailProp2)) cardEmail = emailProp2.GetString();
 
             if (cardEmail != userEmail && !User.IsInRole("SuperAdmin"))
             {
-                return Forbid();
+                return StatusCode(403, new { 
+                    error = "Access denied", 
+                    message = "You do not have permission to activate this card",
+                    code = "FORBIDDEN"
+                });
             }
+
+            var activationData = new
+            {
+                activatedBy = userEmail,
+                activationMethod = request?.ActivationMethod ?? "portal",
+                verificationCode = request?.VerificationCode,
+                timestamp = DateTime.UtcNow
+            };
 
             var activateResponse = await koreCardClient.PostAsync(
                 $"/v1/cards/{cardId}/activate",
-                new StringContent("{}", Encoding.UTF8, "application/json")
+                new StringContent(JsonSerializer.Serialize(activationData), Encoding.UTF8, "application/json")
             );
 
             if (!activateResponse.IsSuccessStatusCode)
             {
-                return StatusCode((int)activateResponse.StatusCode, new { error = "Failed to activate card" });
+                var errorContent = await activateResponse.Content.ReadAsStringAsync();
+                _logger.LogError("Card activation failed {StatusCode}: {Error}", activateResponse.StatusCode, errorContent);
+                
+                var errorMessage = activateResponse.StatusCode switch
+                {
+                    System.Net.HttpStatusCode.BadRequest => "Invalid activation request",
+                    System.Net.HttpStatusCode.Conflict => "Card is already activated",
+                    System.Net.HttpStatusCode.Gone => "Card has expired and cannot be activated",
+                    _ => "Failed to activate card"
+                };
+                
+                return StatusCode((int)activateResponse.StatusCode, new { 
+                    error = errorMessage, 
+                    details = errorContent,
+                    code = $"ACTIVATION_ERROR_{(int)activateResponse.StatusCode}"
+                });
             }
 
             await LogAuditEvent("CARD_ACTIVATED", cardId, userEmail);
 
             var result = await activateResponse.Content.ReadAsStringAsync();
-            return Content(result, "application/json");
+            var activatedCard = JsonSerializer.Deserialize<JsonElement>(result);
+            
+            return Ok(new {
+                success = true,
+                message = "Card activated successfully",
+                card = activatedCard,
+                activatedAt = DateTime.UtcNow
+            });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, $"Error activating card {cardId}");
-            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            return StatusCode(500, new { 
+                error = "Internal server error", 
+                message = "An unexpected error occurred while activating your card",
+                code = "INTERNAL_ERROR"
+            });
         }
     }
 
@@ -511,7 +575,38 @@ public class CardPortalBFFController : ControllerBase
             var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
-                return Unauthorized(new { error = "User email not found in token" });
+                return Unauthorized(new { 
+                    error = "Authentication required", 
+                    message = "Please log in to update card limits",
+                    code = "AUTH_REQUIRED"
+                });
+            }
+
+            if (request.DailyLimit.HasValue && request.DailyLimit.Value < 0)
+            {
+                return BadRequest(new { 
+                    error = "Invalid daily limit", 
+                    message = "Daily limit must be a positive number",
+                    code = "INVALID_DAILY_LIMIT"
+                });
+            }
+
+            if (request.MonthlyLimit.HasValue && request.MonthlyLimit.Value < 0)
+            {
+                return BadRequest(new { 
+                    error = "Invalid monthly limit", 
+                    message = "Monthly limit must be a positive number",
+                    code = "INVALID_MONTHLY_LIMIT"
+                });
+            }
+
+            if (request.TransactionLimit.HasValue && request.TransactionLimit.Value < 0)
+            {
+                return BadRequest(new { 
+                    error = "Invalid transaction limit", 
+                    message = "Transaction limit must be a positive number",
+                    code = "INVALID_TRANSACTION_LIMIT"
+                });
             }
 
             var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
@@ -519,37 +614,77 @@ public class CardPortalBFFController : ControllerBase
 
             if (!cardResponse.IsSuccessStatusCode)
             {
-                return NotFound(new { error = "Card not found" });
+                return NotFound(new { 
+                    error = "Card not found", 
+                    message = $"Card {cardId} does not exist",
+                    code = "CARD_NOT_FOUND"
+                });
             }
 
             var cardData = await cardResponse.Content.ReadAsStringAsync();
             var card = JsonSerializer.Deserialize<JsonElement>(cardData);
-            var cardEmail = card.GetProperty("cardholderEmail").GetString();
+            
+            string? cardEmail = null;
+            if (card.TryGetProperty("cardholderEmail", out var emailProp1)) cardEmail = emailProp1.GetString();
+            else if (card.TryGetProperty("holderKoreId", out var emailProp2)) cardEmail = emailProp2.GetString();
 
             if (cardEmail != userEmail && !User.IsInRole("SuperAdmin"))
             {
-                return Forbid();
+                return StatusCode(403, new { 
+                    error = "Access denied", 
+                    message = "You do not have permission to update limits for this card",
+                    code = "FORBIDDEN"
+                });
             }
+
+            var limitsData = new
+            {
+                dailyLimit = request.DailyLimit,
+                monthlyLimit = request.MonthlyLimit,
+                transactionLimit = request.TransactionLimit,
+                atmLimit = request.AtmLimit,
+                onlineLimit = request.OnlineLimit,
+                internationalLimit = request.InternationalLimit,
+                updatedBy = userEmail,
+                timestamp = DateTime.UtcNow
+            };
 
             var limitsResponse = await koreCardClient.PostAsync(
                 $"/v1/cards/{cardId}/controls/limits",
-                new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json")
+                new StringContent(JsonSerializer.Serialize(limitsData), Encoding.UTF8, "application/json")
             );
 
             if (!limitsResponse.IsSuccessStatusCode)
             {
-                return StatusCode((int)limitsResponse.StatusCode, new { error = "Failed to update limits" });
+                var errorContent = await limitsResponse.Content.ReadAsStringAsync();
+                _logger.LogError("Failed to update card limits {StatusCode}: {Error}", limitsResponse.StatusCode, errorContent);
+                
+                return StatusCode((int)limitsResponse.StatusCode, new { 
+                    error = "Failed to update limits", 
+                    details = errorContent,
+                    code = $"LIMITS_UPDATE_ERROR_{(int)limitsResponse.StatusCode}"
+                });
             }
 
-            await LogAuditEvent("LIMITS_UPDATED", cardId, userEmail);
+            await LogAuditEvent("LIMITS_UPDATED", cardId, $"Daily: {request.DailyLimit}, Monthly: {request.MonthlyLimit}, Transaction: {request.TransactionLimit}");
 
             var result = await limitsResponse.Content.ReadAsStringAsync();
-            return Content(result, "application/json");
+            var updatedLimits = JsonSerializer.Deserialize<JsonElement>(result);
+            
+            return Ok(new {
+                success = true,
+                message = "Card limits updated successfully",
+                limits = updatedLimits
+            });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, $"Error updating limits for card {cardId}");
-            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            return StatusCode(500, new { 
+                error = "Internal server error", 
+                message = "An unexpected error occurred while updating card limits",
+                code = "INTERNAL_ERROR"
+            });
         }
     }
 
@@ -620,7 +755,33 @@ public class CardPortalBFFController : ControllerBase
             var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
-                return Unauthorized(new { error = "User email not found in token" });
+                return Unauthorized(new { 
+                    error = "Authentication required", 
+                    message = "Please log in to request a card",
+                    code = "AUTH_REQUIRED"
+                });
+            }
+
+            var supportedCurrencies = new[] { "USD", "EUR", "ZAR", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL" };
+            var currency = request.Currency?.ToUpper() ?? "USD";
+            
+            if (!supportedCurrencies.Contains(currency))
+            {
+                return BadRequest(new { 
+                    error = "Unsupported currency", 
+                    message = $"Currency '{currency}' is not supported. Supported currencies: {string.Join(", ", supportedCurrencies)}",
+                    code = "INVALID_CURRENCY",
+                    supportedCurrencies = supportedCurrencies
+                });
+            }
+
+            if (request.SpendingLimit.HasValue && request.SpendingLimit.Value < 0)
+            {
+                return BadRequest(new { 
+                    error = "Invalid spending limit", 
+                    message = "Spending limit must be a positive number",
+                    code = "INVALID_LIMIT"
+                });
             }
 
             var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
@@ -632,17 +793,19 @@ public class CardPortalBFFController : ControllerBase
             {
                 holderKoreId = userEmail,
                 productId = request.ProductId ?? "PRODUCT-Mastercard",
-                currency = request.Currency ?? "USD",
-                spendingLimit = request.SpendingLimit,
+                currency = currency,
+                spendingLimit = request.SpendingLimit ?? 100000,
                 metadata = new Dictionary<string, string>
                 {
                     { "cardholderName", request.CardholderName ?? userEmail },
                     { "cardType", request.CardType ?? "KoreOne Black" },
-                    { "requestedBy", userEmail }
+                    { "requestedBy", userEmail },
+                    { "isPhysical", isPhysical.ToString() }
                 }
             };
 
-            _logger.LogInformation("Requesting card for {Email} via {Endpoint}", userEmail, endpoint);
+            _logger.LogInformation("Requesting {CardType} card for {Email} in {Currency} via {Endpoint}", 
+                isPhysical ? "physical" : "virtual", userEmail, currency, endpoint);
 
             var response = await koreCardClient.PostAsync(
                 endpoint,
@@ -653,18 +816,44 @@ public class CardPortalBFFController : ControllerBase
             {
                 var errorContent = await response.Content.ReadAsStringAsync();
                 _logger.LogError("KoreCard API error {StatusCode}: {Error}", response.StatusCode, errorContent);
-                return StatusCode((int)response.StatusCode, new { error = "Failed to request card", details = errorContent });
+                
+                var errorMessage = response.StatusCode switch
+                {
+                    System.Net.HttpStatusCode.BadRequest => "Invalid card request parameters",
+                    System.Net.HttpStatusCode.Unauthorized => "Not authorized to request cards",
+                    System.Net.HttpStatusCode.Forbidden => "Card issuance not permitted for this account",
+                    System.Net.HttpStatusCode.Conflict => "A card request is already in progress",
+                    System.Net.HttpStatusCode.TooManyRequests => "Too many card requests. Please try again later",
+                    System.Net.HttpStatusCode.ServiceUnavailable => "Card issuance service temporarily unavailable",
+                    _ => "Failed to request card"
+                };
+                
+                return StatusCode((int)response.StatusCode, new { 
+                    error = errorMessage, 
+                    details = errorContent,
+                    code = $"CARD_REQUEST_ERROR_{(int)response.StatusCode}"
+                });
             }
 
-            await LogAuditEvent("CARD_REQUESTED", userEmail, userEmail);
+            await LogAuditEvent("CARD_REQUESTED", userEmail, $"{currency} {(isPhysical ? "physical" : "virtual")} card");
 
             var result = await response.Content.ReadAsStringAsync();
-            return Content(result, "application/json");
+            var cardData = JsonSerializer.Deserialize<JsonElement>(result);
+            
+            return Ok(new {
+                success = true,
+                message = $"Successfully requested {(isPhysical ? "physical" : "virtual")} card in {currency}",
+                card = cardData
+            });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error requesting card");
-            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            return StatusCode(500, new { 
+                error = "Internal server error", 
+                message = "An unexpected error occurred while requesting your card",
+                code = "INTERNAL_ERROR"
+            });
         }
     }
 
@@ -902,15 +1091,69 @@ public class CardPortalBFFController : ControllerBase
             var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
-                return Unauthorized(new { error = "User email not found in token" });
+                return Unauthorized(new { 
+                    error = "Authentication required", 
+                    message = "Please log in to pair cards to vaults",
+                    code = "AUTH_REQUIRED"
+                });
+            }
+
+            if (string.IsNullOrEmpty(request.CardId))
+            {
+                return BadRequest(new { 
+                    error = "Card ID required", 
+                    message = "Please provide a valid card ID",
+                    code = "MISSING_CARD_ID"
+                });
+            }
+
+            var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
+            var cardResponse = await koreCardClient.GetAsync($"/v1/cards/{request.CardId}");
+
+            if (!cardResponse.IsSuccessStatusCode)
+            {
+                return NotFound(new { 
+                    error = "Card not found", 
+                    message = $"Card {request.CardId} does not exist",
+                    code = "CARD_NOT_FOUND"
+                });
+            }
+
+            var cardData = await cardResponse.Content.ReadAsStringAsync();
+            var card = JsonSerializer.Deserialize<JsonElement>(cardData);
+            
+            string? cardType = null;
+            if (card.TryGetProperty("metadata", out var metadata) && metadata.TryGetProperty("cardType", out var cardTypeProp))
+            {
+                cardType = cardTypeProp.GetString();
             }
 
             var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var vaultResponse = await apiClient.GetAsync($"/api/vaults/{vaultId}");
+            
+            if (!vaultResponse.IsSuccessStatusCode)
+            {
+                return NotFound(new { 
+                    error = "Vault not found", 
+                    message = $"Vault {vaultId} does not exist",
+                    code = "VAULT_NOT_FOUND"
+                });
+            }
+
             var requestBody = new
             {
                 vaultId,
-                cardId = request.CardId
+                cardId = request.CardId,
+                cardType = cardType,
+                pairingMethod = request.PairingMethod ?? "standard",
+                enableAutoLoad = request.EnableAutoLoad ?? false,
+                autoLoadThreshold = request.AutoLoadThreshold,
+                autoLoadAmount = request.AutoLoadAmount,
+                pairedBy = userEmail,
+                timestamp = DateTime.UtcNow
             };
+
+            _logger.LogInformation("Pairing card {CardId} to vault {VaultId} for user {Email}", request.CardId, vaultId, userEmail);
 
             var response = await apiClient.PostAsync(
                 $"/api/vaults/{vaultId}/pair-card",
@@ -919,18 +1162,44 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return StatusCode((int)response.StatusCode, new { error = "Failed to pair card to vault" });
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("Failed to pair card to vault {StatusCode}: {Error}", response.StatusCode, errorContent);
+                
+                var errorMessage = response.StatusCode switch
+                {
+                    System.Net.HttpStatusCode.BadRequest => "Invalid pairing request",
+                    System.Net.HttpStatusCode.Conflict => "Card is already paired to this vault",
+                    System.Net.HttpStatusCode.Forbidden => "Card type not compatible with this vault",
+                    _ => "Failed to pair card to vault"
+                };
+                
+                return StatusCode((int)response.StatusCode, new { 
+                    error = errorMessage, 
+                    details = errorContent,
+                    code = $"PAIRING_ERROR_{(int)response.StatusCode}"
+                });
             }
 
             await LogAuditEvent("CARD_PAIRED_TO_VAULT", $"{request.CardId} -> {vaultId}", userEmail);
 
             var result = await response.Content.ReadAsStringAsync();
-            return Content(result, "application/json");
+            var pairingData = JsonSerializer.Deserialize<JsonElement>(result);
+            
+            return Ok(new {
+                success = true,
+                message = "Card successfully paired to vault",
+                pairing = pairingData,
+                autoLoadEnabled = request.EnableAutoLoad ?? false
+            });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, $"Error pairing card to vault {vaultId}");
-            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            return StatusCode(500, new { 
+                error = "Internal server error", 
+                message = "An unexpected error occurred while pairing card to vault",
+                code = "INTERNAL_ERROR"
+            });
         }
     }
 
@@ -1780,4 +2049,29 @@ public class LoginRequest
 {
     public string Email { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
+}
+
+public class ActivateCardRequest
+{
+    public string? ActivationMethod { get; set; }
+    public string? VerificationCode { get; set; }
+}
+
+public class LimitsRequest
+{
+    public decimal? DailyLimit { get; set; }
+    public decimal? MonthlyLimit { get; set; }
+    public decimal? TransactionLimit { get; set; }
+    public decimal? AtmLimit { get; set; }
+    public decimal? OnlineLimit { get; set; }
+    public decimal? InternationalLimit { get; set; }
+}
+
+public class PairCardRequest
+{
+    public string CardId { get; set; } = string.Empty;
+    public string? PairingMethod { get; set; }
+    public bool? EnableAutoLoad { get; set; }
+    public decimal? AutoLoadThreshold { get; set; }
+    public decimal? AutoLoadAmount { get; set; }
 }
