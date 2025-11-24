@@ -20,16 +20,18 @@ The bank portal provides bank-level admin access to KoreNet services for integra
 
 ### 1. TLS Secret (01-tls-secret.yaml)
 
-Creates Kubernetes TLS secret `korenetcloud` from Azure Key Vault wildcardcloudcert:
+Creates Kubernetes TLS secret `wildcardcloudcert` from Azure Key Vault:
 - **Certificate:** *.korenet.cloud (wildcard certificate)
 - **Validity:** Aug 16 2025 - Aug 10 2026
-- **Source:** korenet-kv/wildcardcloudcert
+- **Source:** korenet-kv/wildcardcloudcert (Azure Key Vault certificate)
+- **Kubernetes Secret Name:** wildcardcloudcert
 - **Namespace:** default
+- **Created by:** Infrastructure/helm/scripts/create-tls-secrets-from-keyvault.sh
 
 ### 2. Bank Ingress (02-bank-ingress.yaml)
 
 Configures ingress routing for all bank portal subdomains with:
-- **TLS:** wildcardcloudcert (korenetcloud secret from Azure Key Vault)
+- **TLS:** wildcardcloudcert secret (created from Azure Key Vault korenet-kv/wildcardcloudcert)
 - **HTTP/2:** Enabled for all routes
 - **Rate Limiting:** 100 requests per minute
 - **SSL Redirect:** Enforced
@@ -38,7 +40,7 @@ Configures ingress routing for all bank portal subdomains with:
 ### 3. Prologis & D-Star Bank Ingress (03-prologis-bank-ingress.yaml)
 
 Configures dedicated ingress for Prologis and D-Star banks with:
-- **TLS:** wildcardcloudcert (korenetcloud secret from Azure Key Vault)
+- **TLS:** wildcardcloudcert secret (created from Azure Key Vault korenet-kv/wildcardcloudcert)
 - **HTTP/2:** Enabled
 - **CORS:** Enabled with full header support
 - **Timeouts:** Extended to 600 seconds for large transactions
@@ -47,7 +49,7 @@ Configures dedicated ingress for Prologis and D-Star banks with:
 ### 4. Bank gRPC Ingress (04-bank-grpc-ingress.yaml)
 
 Configures gRPC ingress for bank portal gRPC services:
-- **TLS:** wildcardcloudcert (korenetcloud secret)
+- **TLS:** wildcardcloudcert secret (created from Azure Key Vault korenet-kv/wildcardcloudcert)
 - **HTTP/2:** Enabled (required for gRPC)
 - **Backend Protocol:** GRPC
 - **Service:** fabric-data on port 50051
@@ -91,12 +93,16 @@ kubectl get svc korenet-api fabric-data
 ### Step 2: Deploy TLS Secret
 
 ```bash
-# Apply TLS secret from wildcardcloudcert
+# Create TLS secret from Azure Key Vault using the script
+cd ../Infrastructure/helm/scripts
+./create-tls-secrets-from-keyvault.sh --namespace default
+
+# OR manually apply the placeholder (not recommended for production)
 kubectl apply -f 01-tls-secret.yaml
 
 # Verify secret creation
-kubectl get secret korenetcloud -o yaml
-kubectl describe secret korenetcloud
+kubectl get secret wildcardcloudcert -n default -o yaml
+kubectl describe secret wildcardcloudcert -n default
 ```
 
 ### Step 3: Deploy Bank Ingress
@@ -294,13 +300,14 @@ kubectl get pods -l app=korenet-api
 **Solution:**
 ```bash
 # Verify secret exists
-kubectl get secret korenetcloud
+kubectl get secret wildcardcloudcert -n default
 
 # Check certificate validity
-kubectl get secret korenetcloud -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -text
+kubectl get secret wildcardcloudcert -n default -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -text
 
-# Re-download from Key Vault if needed
-az keyvault secret download --vault-name korenet-kv --name wildcardcloudcert4f0cf0a3-e0bb-478b-9662-f57498140f54 --file wildcardcloudcert.pfx --encoding base64
+# Re-create from Key Vault using the script
+cd ../Infrastructure/helm/scripts
+./create-tls-secrets-from-keyvault.sh --namespace default
 ```
 
 ### Issue: DNS Resolution Failure
