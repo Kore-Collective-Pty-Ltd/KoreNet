@@ -26,7 +26,7 @@ spec:
   tls:
   - hosts:
     - prologis.bank.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardbankcert
   rules:
   - host: prologis.bank.korenet.cloud
     http:
@@ -67,7 +67,7 @@ spec:
   tls:
   - hosts:
     - dstar.bank.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardbankcert
   rules:
   - host: dstar.bank.korenet.cloud
     http:
