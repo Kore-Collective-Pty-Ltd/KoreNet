@@ -20,18 +20,19 @@ The bank portal provides bank-level admin access to KoreNet services for integra
 
 ### 1. TLS Secret (01-tls-secret.yaml)
 
-Creates Kubernetes TLS secret `wildcardcloudcert` from Azure Key Vault:
-- **Certificate:** *.korenet.cloud (wildcard certificate)
-- **Validity:** Aug 16 2025 - Aug 10 2026
-- **Source:** korenet-kv/wildcardcloudcert (Azure Key Vault certificate)
-- **Kubernetes Secret Name:** wildcardcloudcert
+Creates Kubernetes TLS secret `wildcardbankcert` from Azure Key Vault:
+- **Certificate:** *.bank.korenet.cloud (wildcard certificate for bank subdomains)
+- **Validity:** Nov 24 2025 - Nov 24 2026
+- **Source:** korenet-kv/wildcardbankcertf0e1b16f-18f8-4158-a34c-f6db5649d0e2 (Azure Key Vault certificate)
+- **Kubernetes Secret Name:** wildcardbankcert
 - **Namespace:** default
 - **Created by:** Infrastructure/helm/scripts/create-tls-secrets-from-keyvault.sh
+- **Coverage:** All *.bank.korenet.cloud subdomains (prologis, dstar, nvc, bhb, jpm, jpmorgan, barclays, eib, fidelity, grpc)
 
 ### 2. Bank Ingress (02-bank-ingress.yaml)
 
 Configures ingress routing for all bank portal subdomains with:
-- **TLS:** wildcardcloudcert secret (created from Azure Key Vault korenet-kv/wildcardcloudcert)
+- **TLS:** wildcardbankcert secret (created from Azure Key Vault korenet-kv for *.bank.korenet.cloud)
 - **HTTP/2:** Enabled for all routes
 - **Rate Limiting:** 100 requests per minute
 - **SSL Redirect:** Enforced
@@ -40,7 +41,7 @@ Configures ingress routing for all bank portal subdomains with:
 ### 3. Prologis & D-Star Bank Ingress (03-prologis-bank-ingress.yaml)
 
 Configures dedicated ingress for Prologis and D-Star banks with:
-- **TLS:** wildcardcloudcert secret (created from Azure Key Vault korenet-kv/wildcardcloudcert)
+- **TLS:** wildcardbankcert secret (created from Azure Key Vault korenet-kv for *.bank.korenet.cloud)
 - **HTTP/2:** Enabled
 - **CORS:** Enabled with full header support
 - **Timeouts:** Extended to 600 seconds for large transactions
@@ -49,7 +50,7 @@ Configures dedicated ingress for Prologis and D-Star banks with:
 ### 4. Bank gRPC Ingress (04-bank-grpc-ingress.yaml)
 
 Configures gRPC ingress for bank portal gRPC services:
-- **TLS:** wildcardcloudcert secret (created from Azure Key Vault korenet-kv/wildcardcloudcert)
+- **TLS:** wildcardbankcert secret (created from Azure Key Vault korenet-kv for *.bank.korenet.cloud)
 - **HTTP/2:** Enabled (required for gRPC)
 - **Backend Protocol:** GRPC
 - **Service:** fabric-data on port 50051
@@ -97,12 +98,17 @@ kubectl get svc korenet-api fabric-data
 cd ../Infrastructure/helm/scripts
 ./create-tls-secrets-from-keyvault.sh --namespace default
 
-# OR manually apply the placeholder (not recommended for production)
-kubectl apply -f 01-tls-secret.yaml
+# This will create three TLS secrets:
+# - wildcardcloudcert (for *.korenet.cloud)
+# - wildcardvipcert (for *.korenet.vip)
+# - wildcardbankcert (for *.bank.korenet.cloud)
 
-# Verify secret creation
-kubectl get secret wildcardcloudcert -n default -o yaml
-kubectl describe secret wildcardcloudcert -n default
+# Verify bank certificate secret creation
+kubectl get secret wildcardbankcert -n default -o yaml
+kubectl describe secret wildcardbankcert -n default
+
+# Verify certificate covers bank subdomains
+kubectl get secret wildcardbankcert -n default -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -text | grep -A 3 "Subject Alternative Name"
 ```
 
 ### Step 3: Deploy Bank Ingress
@@ -299,15 +305,22 @@ kubectl get pods -l app=korenet-api
 
 **Solution:**
 ```bash
-# Verify secret exists
-kubectl get secret wildcardcloudcert -n default
+# Verify bank certificate secret exists
+kubectl get secret wildcardbankcert -n default
 
-# Check certificate validity
-kubectl get secret wildcardcloudcert -n default -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -text
+# Check certificate validity and SANs
+kubectl get secret wildcardbankcert -n default -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -text | grep -A 5 "Subject Alternative Name"
+
+# Verify certificate covers *.bank.korenet.cloud
+# Expected SANs: DNS:*.bank.korenet.cloud, DNS:bank.korenet.cloud
 
 # Re-create from Key Vault using the script
 cd ../Infrastructure/helm/scripts
 ./create-tls-secrets-from-keyvault.sh --namespace default
+
+# Test TLS connectivity
+curl -I https://prologis.bank.korenet.cloud
+openssl s_client -connect prologis.bank.korenet.cloud:443 -servername prologis.bank.korenet.cloud < /dev/null 2>/dev/null | openssl x509 -noout -text | grep -A 3 "Subject Alternative Name"
 ```
 
 ### Issue: DNS Resolution Failure
