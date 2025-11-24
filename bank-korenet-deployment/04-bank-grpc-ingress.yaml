@@ -17,7 +17,7 @@ spec:
   tls:
   - hosts:
     - grpc.bank.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: grpc.bank.korenet.cloud
     http:
