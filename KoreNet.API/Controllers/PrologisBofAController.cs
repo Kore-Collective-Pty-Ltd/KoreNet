@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
-    [Route("api/v1/prologis-bofa")]
+    [Route("api/prologis-bofa")]
     [Authorize]
     public class PrologisBofAController : ControllerBase
     {
