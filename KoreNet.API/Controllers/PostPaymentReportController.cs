@@ -14,7 +14,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/postpaymentreport")]
-    [Authorize]
+    [AllowAnonymous]
     public class PostPaymentReportController : ControllerBase
     {
         private readonly SettlementCompletionService _settlement;
