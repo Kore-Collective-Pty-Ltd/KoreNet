@@ -287,7 +287,7 @@ public class CardPortalBFFController : ControllerBase
                 }
             }
 
-            string? transactions = null;
+            string? transactions = "[]";
             try
             {
                 var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
@@ -296,14 +296,21 @@ public class CardPortalBFFController : ControllerBase
                 {
                     transactions = await txResponse.Content.ReadAsStringAsync();
                 }
+                else if (txResponse.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    _logger.LogInformation("No transactions found for card {CardId} (404 - this is normal for new cards)", cardId);
+                    transactions = "[]";
+                }
                 else
                 {
                     _logger.LogWarning("Transaction API returned {StatusCode} for card {CardId}", txResponse.StatusCode, cardId);
+                    transactions = "[]";
                 }
             }
             catch (Exception txEx)
             {
                 _logger.LogWarning(txEx, "Failed to fetch transactions for {CardId}", cardId);
+                transactions = "[]";
             }
 
             string? fraudScore = null;
@@ -605,6 +612,7 @@ public class CardPortalBFFController : ControllerBase
     /// <summary>
     /// </summary>
     [HttpPost("bff/cards")]
+    [Authorize]
     public async Task<IActionResult> RequestCard([FromBody] RequestCardRequest request)
     {
         try
@@ -616,23 +624,36 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
+            
+            var isPhysical = request.CardType?.ToLower().Contains("physical") ?? false;
+            var endpoint = isPhysical ? "/v1/cards/issue/physical" : "/v1/cards/issue/virtual";
+            
             var requestBody = new
             {
-                cardholderEmail = userEmail,
-                cardholderName = request.CardholderName ?? userEmail,
-                cardType = request.CardType ?? "KoreOne Black",
+                holderKoreId = userEmail,
+                productId = request.ProductId ?? "PRODUCT-Mastercard",
                 currency = request.Currency ?? "USD",
-                initialBalance = request.InitialBalance ?? 0m
+                spendingLimit = request.SpendingLimit,
+                metadata = new Dictionary<string, string>
+                {
+                    { "cardholderName", request.CardholderName ?? userEmail },
+                    { "cardType", request.CardType ?? "KoreOne Black" },
+                    { "requestedBy", userEmail }
+                }
             };
 
+            _logger.LogInformation("Requesting card for {Email} via {Endpoint}", userEmail, endpoint);
+
             var response = await koreCardClient.PostAsync(
-                "/v1/cards",
+                endpoint,
                 new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
             );
 
             if (!response.IsSuccessStatusCode)
             {
-                return StatusCode((int)response.StatusCode, new { error = "Failed to request card" });
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("KoreCard API error {StatusCode}: {Error}", response.StatusCode, errorContent);
+                return StatusCode((int)response.StatusCode, new { error = "Failed to request card", details = errorContent });
             }
 
             await LogAuditEvent("CARD_REQUESTED", userEmail, userEmail);
