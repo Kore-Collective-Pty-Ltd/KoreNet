@@ -22,8 +22,13 @@ spec:
     - "*.bank.korenet.cloud"
     - nvc.bank.korenet.cloud
     - jpmorgan.bank.korenet.cloud
+    - jpm.bank.korenet.cloud
     - fidelity.bank.korenet.cloud
     - eib.bank.korenet.cloud
+    - prologis.bank.korenet.cloud
+    - dstar.bank.korenet.cloud
+    - bhb.bank.korenet.cloud
+    - barclays.bank.korenet.cloud
     secretName: korenetcloud
   rules:
   - host: bank.korenet.cloud
@@ -78,6 +83,61 @@ spec:
               number: 8080
   
   - host: eib.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+  
+  - host: bhb.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+  
+  - host: jpm.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+  
+  - host: barclays.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+  
+  - host: prologis.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+  
+  - host: dstar.bank.korenet.cloud
     http:
       paths:
       - path: /
