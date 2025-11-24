@@ -2012,12 +2012,10 @@ public class CardPortalBFFController : ControllerBase
 
 public record FreezeRequest(bool Freeze, string? Reason);
 public record TransactionErrorLogRequest(string Context, string EntityId, string Operation, int? StatusCode, string? ErrorCode, string? ErrorMessage);
-public record LimitsRequest(decimal? DailyLimit, decimal? MonthlyLimit, decimal? TransactionLimit);
 public record VaultTransferRequest(string ToVaultId, decimal Amount, string Currency, string? Reference);
 public record RequestCardRequest(string? CardholderName, string? CardType, string? Currency, decimal? InitialBalance, string? ProductId, double? SpendingLimit);
 public record LinkBankRequest(string BankName, string? AccountType);
 public record CreateVaultRequest(string VaultName, string? Currency, string? VaultType);
-public record PairCardRequest(string CardId);
 public record CardLoadRequest(string CardId, decimal Amount, string? Currency, string? Source);
 public record PaymentRequest(string FromVaultId, string? ToVaultId, decimal Amount, string? Currency, string? Reference);
 public record Configure3DSecureRequest(bool Enabled, string OtpDeliveryMethod, string? OtpEmail, string? OtpPhone);
