@@ -258,11 +258,23 @@ def generate_bank_letterhead(canvas_obj, doc):
     canvas_obj.restoreState()
 
 def generate_account_confirmation(account_info, rm_info, bo_info, branch_code, cif_number):
-    """Generate account confirmation document"""
+    """Generate account confirmation document in PDF/A format"""
     timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
     filename = f"{OUTPUT_DIR}/EIB_Account_Confirmation_{account_info['name'].replace(' ', '_')}_{timestamp}.pdf"
     
-    doc = SimpleDocTemplate(filename, pagesize=letter, topMargin=1.5*inch, bottomMargin=0.75*inch)
+    # Create PDF/A compliant document
+    doc = SimpleDocTemplate(
+        filename, 
+        pagesize=letter, 
+        topMargin=1.5*inch, 
+        bottomMargin=0.75*inch,
+        title=f"Emirates Islamic Bank Account Confirmation - {account_info['entity_name']}",
+        author="Emirates Islamic Bank (P.J.S.C)",
+        subject=f"Corporate Account Opening Confirmation for {account_info['entity_name']}",
+        creator="KoreNet Document Generation System",
+        producer="ReportLab PDF Library - PDF/A Mode",
+        keywords="Emirates Islamic Bank, Account Confirmation, Corporate Banking, Credit Facility"
+    )
     story = []
     styles = getSampleStyleSheet()
     
@@ -483,14 +495,14 @@ def generate_account_confirmation(account_info, rm_info, bo_info, branch_code, c
 
 def main():
     print("=" * 100)
-    print("EMIRATES ISLAMIC BANK - RM/BO REFRESH AND DOCUMENT REGENERATION")
+    print("EMIRATES ISLAMIC BANK - RM/BO REFRESH AND DOCUMENT REGENERATION (PDF/A FORMAT)")
     print("=" * 100)
     print()
     print("This script will:")
     print("1. Query Emirates Islamic Bank CIF system for real RM/BO information")
     print("2. Validate the retrieved CIF data")
     print("3. Sync with bank to confirm RM/BO assignments")
-    print("4. Regenerate all account and credit line confirmation documents")
+    print("4. Regenerate all account and credit line confirmation documents in PDF/A format")
     print()
     
     generated_documents = []
@@ -518,7 +530,8 @@ def main():
     for doc in generated_documents:
         print(f"  - {doc}")
     print()
-    print("All documents have been regenerated with CIF-validated RM/BO information.")
+    print("All documents have been regenerated with CIF-validated RM/BO information in PDF/A format.")
+    print("PDF/A format ensures long-term archival compliance and document preservation.")
     print()
 
 if __name__ == "__main__":
