@@ -305,10 +305,10 @@ class CitibankCorporateAccountOrchestrator:
                     "achNumber": "021000089",
                     "swiftCode": "CITIUS33XXX",
                     "address": {
-                        "street": "388 Greenwich Street",
-                        "city": "New York",
+                        "street": "550 Hunts Point Ave.",
+                        "city": "Bronx",
                         "state": "NY",
-                        "postalCode": "10013",
+                        "postalCode": "10474",
                         "country": "United States"
                     }
                 },
@@ -320,10 +320,10 @@ class CitibankCorporateAccountOrchestrator:
                     "email": "corporate@korecollective.com",
                     "phoneNumber": "+1-212-555-0199",
                     "address": {
-                        "street": "388 Greenwich Street",
-                        "city": "New York",
+                        "street": "550 Hunts Point Ave.",
+                        "city": "Bronx",
                         "state": "NY",
-                        "postalCode": "10013",
+                        "postalCode": "10474",
                         "country": "United States"
                     },
                     "kyc": {
