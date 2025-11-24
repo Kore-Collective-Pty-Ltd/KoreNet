@@ -28,6 +28,11 @@ namespace Common.Fabric.KoreChain
 
         public async Task<AnchorResult> AnchorTamperLockAsync(AnchorRequest request, CancellationToken ct = default)
         {
+            if (string.IsNullOrWhiteSpace(_opts.Endpoint))
+            {
+                throw new InvalidOperationException("KoreChain endpoint is not configured (KoreChain:Endpoint is empty).");
+            }
+
             var url = $"{_opts.Endpoint.TrimEnd('/')}/v1/anchor";
             var body = JsonSerializer.Serialize(new
             {
@@ -51,6 +56,11 @@ namespace Common.Fabric.KoreChain
 
         public async Task BroadcastAsync(string koreId, string uetr, string pid, string txHash, CancellationToken ct = default)
         {
+            if (string.IsNullOrWhiteSpace(_opts.Endpoint))
+            {
+                throw new InvalidOperationException("KoreChain endpoint is not configured (KoreChain:Endpoint is empty).");
+            }
+
             var url = $"{_opts.Endpoint.TrimEnd('/')}/v1/broadcast";
             var body = JsonSerializer.Serialize(new { koreId, uetr, pid, txHash });
             var resp = await _http.PostAsync(url, new StringContent(body, Encoding.UTF8, "application/json"), ct);
