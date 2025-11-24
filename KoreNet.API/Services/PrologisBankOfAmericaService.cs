@@ -76,7 +76,7 @@ namespace KoreNet.API.Services
                     ownerId: "BOFA-PROLOGIS-CA-LLC",
                     initialBalance: (double)request.InitialBalance,
                     vaultType: "Institutional",
-                    jurisdiction: "USA",
+                    jurisdiction: "US",
                     weeklyLimit: (double)(request.WeeklyLimit ?? 1000000000m),
                     authorizedSigners: request.AuthorizedSigners?.ToArray() ?? new[] { "General Benjii", "BW Maiden" },
                     multiSigThreshold: 2,
