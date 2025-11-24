@@ -29,7 +29,7 @@ spec:
     - dstar.bank.korenet.cloud
     - bhb.bank.korenet.cloud
     - barclays.bank.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: bank.korenet.cloud
     http:
@@ -167,7 +167,7 @@ spec:
   tls:
   - hosts:
     - grpc.bank.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: grpc.bank.korenet.cloud
     http:
