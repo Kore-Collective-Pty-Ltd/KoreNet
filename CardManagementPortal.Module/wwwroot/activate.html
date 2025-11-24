@@ -213,7 +213,7 @@
     </div>
     
     <script>
-        const API_BASE = 'https://api.korenet.cloud/api';
+        const API_BASE = '/api';
         let activationToken = '';
         
         // Get token from URL
@@ -232,7 +232,7 @@
             document.getElementById('loading').style.display = 'block';
             
             try {
-                const response = await fetch(`${API_BASE}/Auth/activation/validate`, {
+                const response = await fetch(`${API_BASE}/auth/activation/validate`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -298,7 +298,7 @@
             submitBtn.textContent = 'Activating...';
             
             try {
-                const response = await fetch(`${API_BASE}/Auth/activation/complete`, {
+                const response = await fetch(`${API_BASE}/auth/activation/complete`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -314,15 +314,9 @@
                 const data = await response.json();
                 
                 if (data.success) {
-                    if (data.sessionToken) {
-                        // Set cookie for server-side authentication
-                        document.cookie = `korenet_auth=${data.sessionToken}; Path=/; Secure; SameSite=Lax; Max-Age=604800`;
-                        // Also keep in localStorage for compatibility
-                        localStorage.setItem('korenet_token', data.sessionToken);
-                    }
-                    showMessage('success', 'Account activated successfully! Redirecting to dashboard...');
+                    showMessage('success', 'Account activated successfully! Redirecting to portal...');
                     setTimeout(() => {
-                        window.location.href = data.redirectUrl || 'https://cards.korenet.cloud/dashboard.html';
+                        window.location.href = data.redirectUrl || '/portal.html';
                     }, 2000);
                 }else {
                     showMessage('error', data.error || 'Failed to activate account');
