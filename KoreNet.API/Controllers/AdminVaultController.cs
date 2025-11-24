@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
-    [Route("api/v1/admin")]
+    [Route("api/admin")]
     [Authorize(Roles = "superadmin,vault_admin")]
     public class AdminVaultController : ControllerBase
     {
