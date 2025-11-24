@@ -22,12 +22,14 @@ The bank portal provides bank-level admin access to KoreNet services for integra
 
 Creates Kubernetes TLS secret `wildcardbankcert` from Azure Key Vault:
 - **Certificate:** *.bank.korenet.cloud (wildcard certificate for bank subdomains)
-- **Validity:** Nov 24 2025 - Nov 24 2026
+- **Issuer:** Let's Encrypt (recommended) or other CA
 - **Source:** korenet-kv/wildcardbankcertf0e1b16f-18f8-4158-a34c-f6db5649d0e2 (Azure Key Vault certificate)
 - **Kubernetes Secret Name:** wildcardbankcert
 - **Namespace:** default
 - **Created by:** Infrastructure/helm/scripts/create-tls-secrets-from-keyvault.sh
 - **Coverage:** All *.bank.korenet.cloud subdomains (prologis, dstar, nvc, bhb, jpm, jpmorgan, barclays, eib, fidelity, grpc)
+
+**Note:** See [LETSENCRYPT_SETUP.md](LETSENCRYPT_SETUP.md) for complete instructions on obtaining a Let's Encrypt certificate for this wildcard domain.
 
 ### 2. Bank Ingress (02-bank-ingress.yaml)
 
@@ -94,6 +96,9 @@ kubectl get svc korenet-api fabric-data
 ### Step 2: Deploy TLS Secret
 
 ```bash
+# IMPORTANT: Before running this script, ensure you have a valid certificate in Azure Key Vault
+# For Let's Encrypt certificates, see LETSENCRYPT_SETUP.md for complete setup instructions
+
 # Create TLS secret from Azure Key Vault using the script
 cd ../Infrastructure/helm/scripts
 ./create-tls-secrets-from-keyvault.sh --namespace default
@@ -109,6 +114,9 @@ kubectl describe secret wildcardbankcert -n default
 
 # Verify certificate covers bank subdomains
 kubectl get secret wildcardbankcert -n default -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -text | grep -A 3 "Subject Alternative Name"
+
+# Check certificate issuer (should show Let's Encrypt for production)
+kubectl get secret wildcardbankcert -n default -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -issuer
 ```
 
 ### Step 3: Deploy Bank Ingress
