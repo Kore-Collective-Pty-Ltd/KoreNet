@@ -346,11 +346,11 @@ class CitibankCorporateAccountOrchestrator:
                     "department": "Corporate Banking - Sovereign Accounts Division"
                 },
                 "bankOfficer": {
-                    "fullName": "Michael Chen",
+                    "fullName": "Manuela Ortiz Burgos",
                     "title": "Corporate Account Officer - Level 26",
-                    "email": "michael.chen@citi.com",
-                    "phone": "+1-212-559-2000",
-                    "department": "Account Services - Corporate Division"
+                    "email": "manuela.ortiz.burgos@citi.com",
+                    "phone": "+1-718-542-3000",
+                    "department": "Account Services - Bronx Branch"
                 },
                 "fundingAmount": 1000000000000.00,  # 1T USD initial transfer
                 "fundingCurrency": "USD",
