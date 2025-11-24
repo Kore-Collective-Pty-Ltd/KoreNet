@@ -6,7 +6,7 @@ with Universal and Sovereign LICK Authentication Stamps
 
 Generates two official confirmation documents:
 1. Account Confirmation for Citibank NY Corporate Account (Kore Collective)
-2. Credit Line Confirmation for 1B USD Corporate Credit Line
+2. Credit Line Confirmation for 1T USD Corporate Credit Line
 
 All documents include:
 - Citibank official letterhead (Bronx Branch)
@@ -58,7 +58,7 @@ CITIBANK_CONFIG = {
     "account_number": "TBD-CORPORATE-ACCOUNT",  # To be assigned by bank
     "account_type": "Corporate Treasury Account",
     "account_limit": 2000000000000.0,  # 2T USD
-    "credit_line": 1000000000.0,  # 1B USD
+    "credit_line": 1000000000000.0,  # 1T USD
     "currency": "USD",
     "relationship_manager": {
         "name": "Victoria Sterling",
@@ -344,7 +344,7 @@ class CitibankConfirmationGenerator:
         return filename
 
     def generate_credit_line_confirmation(self):
-        """Generate Credit Line Confirmation PDF for 1B USD Corporate Credit Line"""
+        """Generate Credit Line Confirmation PDF for 1T USD Corporate Credit Line"""
         
         filename = f"{self.output_dir}/Citibank_NY_Credit_Line_Confirmation_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
         
@@ -393,7 +393,7 @@ class CitibankConfirmationGenerator:
             ['Registration Number:', KORE_COLLECTIVE_REG_NO],
             ['Account Number:', CITIBANK_CONFIG['account_number']],
             ['Credit Line Amount:', f"USD {CITIBANK_CONFIG['credit_line']:,.2f}"],
-            ['Amount in Words:', 'One Billion United States Dollars'],
+            ['Amount in Words:', 'One Trillion United States Dollars'],
             ['Currency:', CITIBANK_CONFIG['currency']],
             ['Facility Type:', 'Revolving Corporate Credit Line'],
             ['SWIFT Code:', CITIBANK_CONFIG['swift_code']],
@@ -555,7 +555,7 @@ class CitibankConfirmationGenerator:
         results["documents"].append({
             "type": "credit_line_confirmation",
             "filename": credit_pdf,
-            "description": "Official Citibank NY 1B USD Credit Line Confirmation"
+            "description": "Official Citibank NY 1T USD Credit Line Confirmation"
         })
         
         # Save metadata
