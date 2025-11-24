@@ -6,6 +6,7 @@ This implementation provides a comprehensive orchestration system for registerin
 
 - **Entity**: Kore Collective Pty Ltd
 - **Bank**: Citibank N.A. New York
+- **Branch**: Bronx Branch (550 Hunts Point Ave., Bronx, NY 10474)
 - **Credit Line**: 1B USD
 - **Account Limit**: 2T USD
 - **Initial Transfer**: 1T USD
