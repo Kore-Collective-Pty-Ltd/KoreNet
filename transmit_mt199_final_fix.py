@@ -53,8 +53,23 @@ RECEIVER_NAME = "Homesteadharbor Investment (Pty) Ltd"
 RECEIVER_ACCOUNT = "10013767685"
 
 
-def fetch_lick_hmac_key() -> bytes:
-    """Fetch LICK HMAC key from Azure Key Vault using service principal"""
+def fetch_lick_hmac_key(signer_id: str = "bryan-maiden") -> bytes:
+    """Fetch LICK HMAC key from Azure Key Vault using service principal
+    
+    Mirrors the server's GetLickKeyAsync logic:
+    1. Check KORE_LICK_HMAC_KEY environment variable
+    2. Try LICK-KEY-{signerId} from Key Vault
+    3. Fall back to KORE-LICK-HMAC-KEY from Key Vault
+    """
+    # First check environment variable (highest priority)
+    env_key = os.getenv("KORE_LICK_HMAC_KEY")
+    if env_key:
+        logger.info("✅ Using LICK HMAC key from KORE_LICK_HMAC_KEY environment variable")
+        try:
+            return base64.b64decode(env_key)
+        except:
+            return env_key.encode('utf-8')
+    
     try:
         from azure.identity import ClientSecretCredential
         from azure.keyvault.secrets import SecretClient
@@ -70,9 +85,22 @@ def fetch_lick_hmac_key() -> bytes:
             
             vault_url = "https://koreconfigsa.vault.azure.net"
             secret_client = SecretClient(vault_url=vault_url, credential=credential)
-            secret = secret_client.get_secret("KORE-LICK-HMAC-KEY")
             
-            logger.info("✅ Fetched LICK HMAC key from Azure Key Vault")
+            # Try signer-specific key first (e.g., LICK-KEY-BRYAN-MAIDEN)
+            signer_secret_name = f"LICK-KEY-{signer_id}".replace("_", "-").upper()
+            try:
+                secret = secret_client.get_secret(signer_secret_name)
+                logger.info(f"✅ Fetched LICK HMAC key from Azure Key Vault: {signer_secret_name}")
+                try:
+                    return base64.b64decode(secret.value)
+                except:
+                    return secret.value.encode('utf-8')
+            except Exception as e:
+                logger.info(f"   Signer-specific key {signer_secret_name} not found, trying default")
+            
+            # Fall back to default key
+            secret = secret_client.get_secret("KORE-LICK-HMAC-KEY")
+            logger.info("✅ Fetched LICK HMAC key from Azure Key Vault: KORE-LICK-HMAC-KEY")
             try:
                 return base64.b64decode(secret.value)
             except:
@@ -153,9 +181,11 @@ def transmit_mt199() -> Dict[str, Any]:
     logger.info("=" * 100)
 
     # Fetch credentials
+    # Default signer is "bryan-maiden" (from middleware line 1098)
+    signer_id = "bryan-maiden"
     try:
-        hmac_key = fetch_lick_hmac_key()
-        logger.info(f"✅ LICK HMAC key loaded ({len(hmac_key)} bytes)")
+        hmac_key = fetch_lick_hmac_key(signer_id)
+        logger.info(f"✅ LICK HMAC key loaded ({len(hmac_key)} bytes) for signer: {signer_id}")
     except Exception as e:
         return {"success": False, "error": str(e)}
 
