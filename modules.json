@@ -40,5 +40,12 @@
     "dockerfile": "Sentinel.Persona.Module/Dockerfile",
     "image": "korenetsacr.azurecr.io/sentinel-persona",
     "version": "7.7.7"
+  },
+  {
+    "name": "korenet-api",
+    "path": "KoreNet.API",
+    "dockerfile": "KoreNet.API/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/api",
+    "version": "7.7.7"
   }
 ]
