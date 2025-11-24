@@ -1,0 +1,67 @@
+using System;
+using System.Linq;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+using Grpc.Net.Client;
+using KoreNet.API.Models;
+using KoreNet.API.Services;
+using KoreSettlement.Proto;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Logging;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/postpaymentreport")]
+    [Authorize]
+    public class PostPaymentReportController : ControllerBase
+    {
+        private readonly SettlementCompletionService _settlement;
+        private readonly IDocumentPackConsolidator _consolidator;
+        private readonly IPdfConfirmationService _pdfService;
+        private readonly ILogger<PostPaymentReportController> _logger;
+
+        public PostPaymentReportController(
+            SettlementCompletionService settlement, 
+            IDocumentPackConsolidator consolidator,
+            IPdfConfirmationService pdfService,
+            ILogger<PostPaymentReportController> logger)
+        {
+            _settlement = settlement;
+            _consolidator = consolidator;
+            _pdfService = pdfService;
+            _logger = logger;
+        }
+
+        public record PostPaymentReportRequest(string Uetr, string Pid, string TransactionId = "", bool ForceComplete = false);
+
+        [HttpPost]
+        [HttpPost("/api/v1/postpaymentreport")]
+        public async Task<IActionResult> Generate([FromBody] PostPaymentReportRequest req, CancellationToken ct)
+        {
+            _logger.LogInformation("Generating post-payment report for UETR: {UETR}, PID: {PID}, TransactionId: {TransactionId}", 
+                req.Uetr, req.Pid, req.TransactionId);
+
+            var orchestration = await _settlement.CompleteAsync(
+                new SettlementCompleteRequest(req.Uetr, req.Pid, req.ForceComplete, false), ct);
+
+            var consolidated = await _consolidator.BuildConsolidatedPdfAsync(orchestration, req.Uetr, req.Pid, ct);
+
+            _logger.LogInformation("Post-payment report generated successfully. KoreID: {KoreId}, PDF: {PdfUri}", 
+                orchestration.KoreId, consolidated.uri);
+
+            var resp = new PostPaymentReportResponse(
+                orchestration.Status,
+                orchestration.KoreId,
+                orchestration.Artifacts,
+                orchestration.Events,
+                orchestration.Meta,
+                consolidated.uri,
+                consolidated.filename
+            );
+            return Ok(resp);
+        }
+    }
+}
