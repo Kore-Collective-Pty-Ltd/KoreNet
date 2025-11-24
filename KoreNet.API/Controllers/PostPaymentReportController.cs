@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using Grpc.Net.Client;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
-using KoreSettlement.Proto;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
