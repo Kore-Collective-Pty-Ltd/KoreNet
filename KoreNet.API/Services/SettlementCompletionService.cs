@@ -59,11 +59,22 @@ namespace KoreNet.API.Services
 
             if (string.Equals(_env.EnvironmentName, "Production", StringComparison.OrdinalIgnoreCase))
             {
-                var anchor = await _ull.AnchorTamperLockAsync(req.Uetr, req.Pid, koreId, Array.Empty<(string, string, string)>(), ct);
-                artifacts.Add(new ArtifactRecord(Guid.NewGuid().ToString("N"), ArtifactType.TamperLockCertJson.ToString(), $"urn:korechain:tx:{anchor.TxId}", anchor.AnchorHash, koreId, anchor.Timestamp));
-                await _events.PublishAsync("settlement.completion", new { type = SettlementEventNames.AntiTamperLocked, uetr = req.Uetr, pid = req.Pid, koreId, anchor.AnchorHash, anchor.TxId, anchor.Network }, ct);
-                events.Add(SettlementEventNames.AntiTamperLocked);
-                await _ull.BroadcastAsync(koreId, req.Uetr, req.Pid, anchor.TxId, ct);
+                try
+                {
+                    var anchor = await _ull.AnchorTamperLockAsync(req.Uetr, req.Pid, koreId, Array.Empty<(string, string, string)>(), ct);
+                    artifacts.Add(new ArtifactRecord(Guid.NewGuid().ToString("N"), ArtifactType.TamperLockCertJson.ToString(), $"urn:korechain:tx:{anchor.TxId}", anchor.AnchorHash, koreId, anchor.Timestamp));
+                    await _events.PublishAsync("settlement.completion", new { type = SettlementEventNames.AntiTamperLocked, uetr = req.Uetr, pid = req.Pid, koreId, anchor.AnchorHash, anchor.TxId, anchor.Network }, ct);
+                    events.Add(SettlementEventNames.AntiTamperLocked);
+                    await _ull.BroadcastAsync(koreId, req.Uetr, req.Pid, anchor.TxId, ct);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    _logger.LogWarning(ex, "KoreChain anchoring failed for UETR={Uetr}, PID={Pid}, KoreID={KoreId}; continuing without tamper-lock anchor", req.Uetr, req.Pid, koreId);
+                }
+                catch (HttpRequestException ex)
+                {
+                    _logger.LogWarning(ex, "KoreChain anchoring failed for UETR={Uetr}, PID={Pid}, KoreID={KoreId}; continuing without tamper-lock anchor", req.Uetr, req.Pid, koreId);
+                }
             }
 
             await _events.PublishAsync("settlement.completion", new { type = SettlementEventNames.ReportPackReady, uetr = req.Uetr, pid = req.Pid, koreId }, ct);
