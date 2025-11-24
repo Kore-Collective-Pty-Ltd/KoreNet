@@ -386,23 +386,12 @@ class WoolworthsPaymentOrchestrator:
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             else:
-                logger.warning(f"   ⚠️ Reserve API returned {response.status_code}")
-                return self._fallback_reserve()
+                logger.error(f"   ❌ Reserve API returned {response.status_code}: {response.text}")
+                raise Exception(f"Treasury fund reservation failed with status {response.status_code}")
 
-        except Exception as e:
-            logger.warning(f"   ⚠️ Reserve failed: {e}, using fallback")
-            return self._fallback_reserve()
-
-    def _fallback_reserve(self) -> Dict[str, Any]:
-        """Fallback reserve simulation"""
-        return {
-            "status": "SIMULATED_RESERVE",
-            "treasury_hold_id": self.treasury_hold_id,
-            "amount": PAYMENT_AMOUNT,
-            "currency": PAYMENT_CURRENCY,
-            "vault_id": SOURCE_VAULT["vault_id"],
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
+        except RequestException as e:
+            logger.error(f"   ❌ Reserve failed: {e}")
+            raise Exception(f"Treasury fund reservation failed: {e}")
 
     def execute_orchestrated_transfer(self) -> Dict[str, Any]:
         """Step 4: Execute vault-to-bank transfer via Kore Orchestrator"""
@@ -467,23 +456,12 @@ class WoolworthsPaymentOrchestrator:
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             else:
-                logger.warning(f"   ⚠️ Transfer API returned {response.status_code}")
-                return self._fallback_transfer()
+                logger.error(f"   ❌ Transfer API returned {response.status_code}: {response.text}")
+                raise Exception(f"Vault-to-bank transfer failed with status {response.status_code}")
 
-        except Exception as e:
-            logger.warning(f"   ⚠️ Transfer failed: {e}, using fallback")
-            return self._fallback_transfer()
-
-    def _fallback_transfer(self) -> Dict[str, Any]:
-        """Fallback transfer simulation"""
-        return {
-            "status": "SIMULATED_TRANSFER",
-            "transferId": str(uuid.uuid4()),
-            "amount": PAYMENT_AMOUNT,
-            "currency": PAYMENT_CURRENCY,
-            "settlementMode": "T+0",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
+        except RequestException as e:
+            logger.error(f"   ❌ Transfer failed: {e}")
+            raise Exception(f"Vault-to-bank transfer failed: {e}")
 
     def monitor_settlement(self) -> Dict[str, Any]:
         """Step 5: Monitor bank credit confirmation"""
@@ -491,21 +469,24 @@ class WoolworthsPaymentOrchestrator:
         logger.info("   • Timeout: 120 minutes")
         logger.info("   • T+0 settlement expected")
 
-        # Simulate settlement monitoring
-        time.sleep(2)
+        # NOTE: This is a placeholder for real settlement monitoring
+        # In production, this should call a real confirmation endpoint or sentinel tracer
+        logger.warning("   ⚠️ Settlement monitoring not implemented - manual verification required")
+        logger.warning("   ⚠️ Operator must verify settlement through Standard Bank channels")
 
         settlement_result = {
-            "status": "CONFIRMED",
+            "status": "PENDING_MANUAL_VERIFICATION",
             "bank": BENEFICIARY["bank_name"],
             "account": BENEFICIARY["account_number"],
             "amount": PAYMENT_AMOUNT,
             "currency": PAYMENT_CURRENCY,
             "settlement_time": datetime.now(timezone.utc).isoformat(),
-            "confirmation_method": "SWIFT_MT910",
+            "confirmation_method": "MANUAL_VERIFICATION_REQUIRED",
             "uetr": self.uetr,
+            "note": "Settlement monitoring not automated - requires manual bank confirmation",
         }
 
-        logger.info("   ✅ Settlement confirmed by Standard Bank")
+        logger.info("   ⚠️ Settlement status: PENDING_MANUAL_VERIFICATION")
         return settlement_result
 
     def execute_multisig_release(self) -> Dict[str, Any]:
