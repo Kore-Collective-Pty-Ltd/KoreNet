@@ -170,11 +170,11 @@ The script generates:
 - **Department**: Corporate Banking - Sovereign Accounts Division
 
 ### Bank Officer
-- **Name**: Michael Chen
+- **Name**: Manuela Ortiz Burgos
 - **Title**: Corporate Account Officer - Level 26
-- **Email**: michael.chen@citi.com
-- **Phone**: +1-212-559-2000
-- **Department**: Account Services - Corporate Division
+- **Email**: manuela.ortizburgos@citi.com
+- **Phone**: +1-718-328-2672
+- **Department**: Account Services - Bronx Branch
 
 ## Production Configuration
 
