@@ -632,6 +632,95 @@ class BeautifulHeavensBankOrchestrator:
             self.log_operation("Escrow Multisig Release", "FAILED", {"error": error_msg})
             return False
     
+    def check_escrow_status(self):
+        """Check current status of escrow settlement"""
+        print(f"\nChecking escrow status for: {self.escrow_id}")
+        
+        if not self.escrow_id:
+            print("✗ No escrow ID available")
+            return None
+        
+        result = self.make_authenticated_request(
+            "GET",
+            f"/escrow/settlement/status?escrowId={self.escrow_id}",
+            None
+        )
+        
+        if result:
+            status = result.get("finalStatus", "UNKNOWN")
+            print(f"✓ Escrow status: {status}")
+            print(f"✓ Escrow ID: {result.get('escrowAddress', self.escrow_id)}")
+            print(f"✓ UETR: {result.get('uetr', 'N/A')}")
+            return result
+        else:
+            print("✗ Failed to retrieve escrow status")
+            return None
+    
+    def rollback_escrow(self):
+        """Rollback escrow settlement and unreserve funds back to vault"""
+        print("\n[ROLLBACK] Initiating escrow rollback to move funds back to vault...")
+        
+        if not self.escrow_id:
+            print("✗ No escrow ID available for rollback")
+            return False
+        
+        # Check status first to ensure rollback is allowed
+        status_result = self.check_escrow_status()
+        if status_result:
+            final_status = status_result.get("finalStatus", "")
+            if final_status in ("RELEASED", "COMPLETED", "SETTLED"):
+                print(f"✗ Cannot rollback: Escrow already {final_status}")
+                print("✗ Funds have already been released to beneficiary")
+                self.log_operation("Escrow Rollback", "REJECTED", {
+                    "escrow_id": self.escrow_id,
+                    "reason": f"Escrow already {final_status}",
+                    "status": final_status
+                })
+                return False
+        
+        # Build rollback request payload
+        payload = {
+            "escrowId": self.escrow_id,
+            "reason": "User requested cancellation of 485,287.77 EUR payment prior to release; move funds back to sovereign vault.",
+            "initiatedBy": "Beautiful Heaven Commerce Bank and Trust Treasury (via KoreNet orchestration script)",
+            "initiatedAt": datetime.datetime.utcnow().isoformat()
+        }
+        
+        # Call actual KoreNet escrow rollback API
+        result = self.make_authenticated_request("POST", "/escrow/settlement/rollback", payload)
+        
+        if result and result.get("success"):
+            funds_unreserved = result.get("fundsUnreserved", False)
+            incident_id = result.get("incidentRecordId", "")
+            notifications_sent = result.get("notificationsSent", [])
+            
+            print(f"✓ Rollback successful")
+            print(f"✓ Escrow ID: {self.escrow_id}")
+            print(f"✓ Funds unreserved: {funds_unreserved}")
+            print(f"✓ Incident record: {incident_id}")
+            print(f"✓ Notifications sent to: {', '.join(notifications_sent)}")
+            
+            self.log_operation("Escrow Rollback", "SUCCESS", {
+                "escrow_id": self.escrow_id,
+                "funds_unreserved": funds_unreserved,
+                "incident_record_id": incident_id,
+                "notifications_sent": notifications_sent,
+                "amount": DRAWDOWN_CONFIG["amount"],
+                "currency": DRAWDOWN_CONFIG["currency"]
+            })
+            
+            self.party_interactions.append(f"KoreNet Treasury: Escrow rollback executed ({self.escrow_id})")
+            self.party_interactions.append(f"KoreNet Treasury: Funds unreserved and returned to vault")
+            self.notifications.append(f"Escrow rollback completed - funds returned to vault")
+            self.notifications.append(f"Incident record created: {incident_id}")
+            
+            return True
+        else:
+            error_msg = result.get("errorMessage", "API returned failure") if result else "No response from API"
+            print(f"✗ Escrow rollback failed: {error_msg}")
+            self.log_operation("Escrow Rollback", "FAILED", {"error": error_msg})
+            return False
+    
     def broadcast_to_ull_systems(self):
         """Broadcast transaction to ULL and all integrated systems"""
         print("\n[11/12] Broadcasting to ULL and integrated systems...")
@@ -1138,11 +1227,45 @@ Generated: {self.datetime_utc.isoformat()}Z"""
             }
         }
     
-    def execute_complete_workflow(self):
-        """Execute complete orchestration workflow"""
+    def execute_complete_workflow(self, escrow_action="hold"):
+        """Execute complete orchestration workflow with configurable escrow action
+        
+        Args:
+            escrow_action: Action to take with escrow. Options:
+                - "hold": Create escrow but don't release (funds reserved, awaiting decision)
+                - "release": Create escrow and release to beneficiary (full payment workflow)
+                - "rollback": Create escrow then immediately rollback (funds returned to vault)
+                - "rollback_only": Only rollback existing escrow (requires escrow_id to be set)
+        """
         print(f"\n{'='*80}")
         print("STARTING BEAUTIFUL HEAVENS BANK ORCHESTRATION")
+        print(f"Escrow Action Mode: {escrow_action.upper()}")
         print(f"{'='*80}\n")
+        
+        # If rollback_only mode, skip to rollback
+        if escrow_action == "rollback_only":
+            if not self.escrow_id:
+                print("✗ rollback_only mode requires escrow_id to be set")
+                return False
+            
+            # Step 1-4: Authentication
+            if not self.fetch_azure_credentials():
+                return False
+            if not self.fetch_lick_hmac_key():
+                return False
+            if not self.fetch_jwt_secret():
+                return False
+            if not self.generate_superadmin_jwt_token():
+                return False
+            
+            success = self.rollback_escrow()
+            
+            if success:
+                print(f"\n{'='*80}")
+                print("ROLLBACK COMPLETED SUCCESSFULLY")
+                print(f"{'='*80}\n")
+            
+            return success
         
         # Step 1-4: Authentication
         if not self.fetch_azure_credentials():
@@ -1174,29 +1297,50 @@ Generated: {self.datetime_utc.isoformat()}Z"""
         if not self.issue_card():
             return False
         
-        # Step 10: Execute escrow drawdown
-        if not self.execute_escrow_drawdown():
-            return False
+        # Step 10-12: Handle escrow action based on mode
+        if escrow_action == "hold":
+            print(f"\n{'='*80}")
+            print("ESCROW HOLD MODE - Funds reserved in escrow, awaiting release decision")
+            print(f"{'='*80}\n")
+            print(f"Escrow ID: {self.escrow_id}")
+            print(f"UETR: {self.drawdown_uetr}")
+            print(f"Amount: {DRAWDOWN_CONFIG['amount']:,.2f} {DRAWDOWN_CONFIG['currency']}")
+            print("\nTo release funds later, set BHB_ESCROW_ACTION=release or run with 'release' argument")
+            print("To return funds to vault, set BHB_ESCROW_ID and BHB_ESCROW_ACTION=rollback_only")
+            
+        elif escrow_action == "release":
+            # Step 10: Execute escrow drawdown
+            if not self.execute_escrow_drawdown():
+                return False
+            
+            # Step 11: Broadcast to ULL
+            if not self.broadcast_to_ull_systems():
+                return False
+            
+            # Step 12: Generate documentation
+            doc_package = self.generate_comprehensive_documentation()
+            
+        elif escrow_action == "rollback":
+            if not self.rollback_escrow():
+                return False
         
-        # Step 11: Broadcast to ULL
-        if not self.broadcast_to_ull_systems():
+        else:
+            print(f"\n✗ Unknown escrow_action: {escrow_action}")
+            print("Valid options: 'hold', 'release', 'rollback', 'rollback_only'")
             return False
-        
-        # Step 12: Generate documentation
-        doc_package = self.generate_comprehensive_documentation()
         
         print(f"\n{'='*80}")
         print("ORCHESTRATION COMPLETED SUCCESSFULLY")
         print(f"{'='*80}\n")
         
         print("SUMMARY:")
+        print(f"  Escrow Action: {escrow_action}")
         print(f"  Credit Facility: {self.credit_facility_id}")
         print(f"  Sovereign Vault: {self.vault_id}")
         print(f"  Joint Escrow: {self.escrow_id}")
         print(f"  Card Issued: {self.card_id}")
         print(f"  Drawdown UETR: {self.drawdown_uetr}")
         print(f"  Transaction PID: {self.transaction_pid}")
-        print(f"  Documentation: Beautiful_Heavens_Bank_Comprehensive_Documentation_{self.timestamp}.json")
         
         return True
 
@@ -1207,8 +1351,23 @@ Generated: {self.datetime_utc.isoformat()}Z"""
 
 def main():
     """Main execution function"""
+    import sys
+    
+    # Get escrow action from environment variable or command line argument
+    escrow_action = os.getenv("BHB_ESCROW_ACTION", "hold")
+    if len(sys.argv) > 1:
+        escrow_action = sys.argv[1]
+    
     orchestrator = BeautifulHeavensBankOrchestrator()
-    success = orchestrator.execute_complete_workflow()
+    
+    # For rollback_only mode, allow setting escrow_id from environment
+    if escrow_action == "rollback_only":
+        escrow_id = os.getenv("BHB_ESCROW_ID")
+        if escrow_id:
+            orchestrator.escrow_id = escrow_id
+            print(f"Using escrow ID from environment: {escrow_id}\n")
+    
+    success = orchestrator.execute_complete_workflow(escrow_action=escrow_action)
     
     if success:
         print("\n✓ Beautiful Heaven Commerce Bank and Trust orchestration completed successfully")
