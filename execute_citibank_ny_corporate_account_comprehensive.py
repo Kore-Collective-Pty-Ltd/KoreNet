@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Citibank New York Corporate Account Registration for Kore Collective
-=====================================================================
+---------------------------------------------------------------------
 
 This script orchestrates the complete registration of a corporate account at Citibank New York
 with the following specifications:
@@ -305,10 +305,10 @@ class CitibankCorporateAccountOrchestrator:
                     "achNumber": "021000089",
                     "swiftCode": "CITIUS33XXX",
                     "address": {
-                        "street": "388 Greenwich Street",
-                        "city": "New York",
+                        "street": "550 Hunts Point Ave.",
+                        "city": "Bronx",
                         "state": "NY",
-                        "postalCode": "10013",
+                        "postalCode": "10474",
                         "country": "United States"
                     }
                 },
@@ -320,10 +320,10 @@ class CitibankCorporateAccountOrchestrator:
                     "email": "corporate@korecollective.com",
                     "phoneNumber": "+1-212-555-0199",
                     "address": {
-                        "street": "388 Greenwich Street",
-                        "city": "New York",
+                        "street": "550 Hunts Point Ave.",
+                        "city": "Bronx",
                         "state": "NY",
-                        "postalCode": "10013",
+                        "postalCode": "10474",
                         "country": "United States"
                     },
                     "kyc": {
