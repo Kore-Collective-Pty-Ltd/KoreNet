@@ -172,8 +172,8 @@ The script generates:
 ### Bank Officer
 - **Name**: Manuela Ortiz Burgos
 - **Title**: Corporate Account Officer - Level 26
-- **Email**: manuela.ortiz.burgos@citi.com
-- **Phone**: +1-718-542-3000
+- **Email**: manuela.ortizburgos@citi.com
+- **Phone**: +1-718-328-2672
 - **Department**: Account Services - Bronx Branch
 
 ## Production Configuration
