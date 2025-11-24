@@ -7,8 +7,7 @@ using System.Text.Json;
 namespace CardManagementPortal.Module.Controllers;
 
 [ApiController]
-[Route("api/bff")]
-[Authorize]
+[Route("api")]
 public class CardPortalBFFController : ControllerBase
 {
     private readonly IHttpClientFactory _httpClientFactory;
@@ -27,7 +26,149 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
-    [HttpGet("whoami")]
+    [HttpPost("auth/activation/validate")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ValidateActivationToken([FromBody] ValidateTokenRequest request)
+    {
+        try
+        {
+            var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var response = await apiClient.PostAsync(
+                "Auth/activation/validate",
+                new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json")
+            );
+
+            var content = await response.Content.ReadAsStringAsync();
+            
+            if (response.IsSuccessStatusCode)
+            {
+                return Content(content, "application/json");
+            }
+            
+            return StatusCode((int)response.StatusCode, content);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error validating activation token");
+            return StatusCode(500, new { success = false, error = "Failed to validate token" });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpPost("auth/activation/complete")]
+    [AllowAnonymous]
+    public async Task<IActionResult> CompleteActivation([FromBody] CompleteActivationRequest request)
+    {
+        try
+        {
+            var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var response = await apiClient.PostAsync(
+                "Auth/activation/complete",
+                new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json")
+            );
+
+            var content = await response.Content.ReadAsStringAsync();
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var data = JsonSerializer.Deserialize<JsonElement>(content);
+                
+                if (data.TryGetProperty("sessionToken", out var tokenProp))
+                {
+                    var sessionToken = tokenProp.GetString();
+                    if (!string.IsNullOrEmpty(sessionToken))
+                    {
+                        Response.Cookies.Append("korenet_auth", sessionToken, new Microsoft.AspNetCore.Http.CookieOptions
+                        {
+                            HttpOnly = true,
+                            Secure = true,
+                            SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Lax,
+                            Path = "/",
+                            MaxAge = TimeSpan.FromDays(7)
+                        });
+                        
+                        _logger.LogInformation("Set authentication cookie for user activation");
+                    }
+                }
+                
+                return Content(content, "application/json");
+            }
+            
+            return StatusCode((int)response.StatusCode, content);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error completing activation");
+            return StatusCode(500, new { success = false, error = "Failed to complete activation" });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpPost("auth/login")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Login([FromBody] LoginRequest request)
+    {
+        try
+        {
+            var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var response = await apiClient.PostAsync(
+                "Auth/login",
+                new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json")
+            );
+
+            var content = await response.Content.ReadAsStringAsync();
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var data = JsonSerializer.Deserialize<JsonElement>(content);
+                
+                if (data.TryGetProperty("token", out var tokenProp) || data.TryGetProperty("sessionToken", out tokenProp))
+                {
+                    var token = tokenProp.GetString();
+                    if (!string.IsNullOrEmpty(token))
+                    {
+                        Response.Cookies.Append("korenet_auth", token, new Microsoft.AspNetCore.Http.CookieOptions
+                        {
+                            HttpOnly = true,
+                            Secure = true,
+                            SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Lax,
+                            Path = "/",
+                            MaxAge = TimeSpan.FromDays(7)
+                        });
+                        
+                        _logger.LogInformation("Set authentication cookie for user login");
+                    }
+                }
+                
+                return Content(content, "application/json");
+            }
+            
+            return StatusCode((int)response.StatusCode, content);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error during login");
+            return StatusCode(500, new { success = false, error = "Login failed" });
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpPost("auth/logout")]
+    [AllowAnonymous]
+    public IActionResult Logout()
+    {
+        Response.Cookies.Delete("korenet_auth");
+        _logger.LogInformation("User logged out, cookie deleted");
+        return Ok(new { success = true, message = "Logged out successfully" });
+    }
+
+    /// <summary>
+    /// </summary>
+    [HttpGet("bff/whoami")]
+    [Authorize]
     public IActionResult WhoAmI()
     {
         var claims = User.Claims.Select(c => new { c.Type, c.Value }).ToList();
@@ -47,7 +188,8 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
-    [HttpGet("cards")]
+    [HttpGet("bff/cards")]
+    [Authorize]
     public async Task<IActionResult> GetUserCards()
     {
         try
@@ -85,7 +227,7 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
-    [HttpGet("cards/{cardId}")]
+    [HttpGet("bff/cards/{cardId}")]
     public async Task<IActionResult> GetCardDetails(string cardId)
     {
         try
@@ -198,7 +340,7 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
-    [HttpPost("cards/{cardId}/cvv")]
+    [HttpPost("bff/cards/{cardId}/cvv")]
     public async Task<IActionResult> GenerateDynamicCVV(string cardId)
     {
         try
@@ -249,7 +391,7 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
-    [HttpPost("cards/{cardId}/activate")]
+    [HttpPost("bff/cards/{cardId}/activate")]
     public async Task<IActionResult> ActivateCard(string cardId)
     {
         try
@@ -301,7 +443,7 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
-    [HttpPost("cards/{cardId}/freeze")]
+    [HttpPost("bff/cards/{cardId}/freeze")]
     public async Task<IActionResult> FreezeCard(string cardId, [FromBody] FreezeRequest request)
     {
         try
@@ -354,7 +496,7 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
-    [HttpPost("cards/{cardId}/limits")]
+    [HttpPost("bff/cards/{cardId}/limits")]
     public async Task<IActionResult> UpdateLimits(string cardId, [FromBody] LimitsRequest request)
     {
         try
@@ -406,7 +548,7 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
-    [HttpGet("ecosystem/status")]
+    [HttpGet("bff/ecosystem/status")]
     public async Task<IActionResult> GetEcosystemStatus()
     {
         try
@@ -462,7 +604,7 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
-    [HttpPost("cards")]
+    [HttpPost("bff/cards")]
     public async Task<IActionResult> RequestCard([FromBody] RequestCardRequest request)
     {
         try
@@ -507,7 +649,7 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
-    [HttpPost("banks/link")]
+    [HttpPost("bff/banks/link")]
     public async Task<IActionResult> LinkBank([FromBody] LinkBankRequest request)
     {
         try
@@ -570,7 +712,7 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
-    [HttpGet("banks")]
+    [HttpGet("bff/banks")]
     public async Task<IActionResult> GetLinkedBanks()
     {
         try
@@ -687,7 +829,7 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
-    [HttpPost("vaults")]
+    [HttpPost("bff/vaults")]
     public async Task<IActionResult> CreateVault([FromBody] CreateVaultRequest request)
     {
         try
@@ -731,7 +873,7 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
-    [HttpPost("vaults/{vaultId}/pair-card")]
+    [HttpPost("bff/vaults/{vaultId}/pair-card")]
     public async Task<IActionResult> PairCardToVault(string vaultId, [FromBody] PairCardRequest request)
     {
         try
@@ -773,7 +915,7 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
-    [HttpPost("payments/card-load")]
+    [HttpPost("bff/payments/card-load")]
     public async Task<IActionResult> LoadCard([FromBody] CardLoadRequest request)
     {
         try
@@ -817,7 +959,7 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
-    [HttpPost("payments/transfer")]
+    [HttpPost("bff/payments/transfer")]
     public async Task<IActionResult> InitiatePayment([FromBody] PaymentRequest request)
     {
         try
@@ -981,7 +1123,7 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
-    [HttpGet("vaults")]
+    [HttpGet("bff/vaults")]
     public async Task<IActionResult> GetUserVaults()
     {
         try
@@ -1019,7 +1161,7 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
-    [HttpGet("vaults/{vaultId}")]
+    [HttpGet("bff/vaults/{vaultId}")]
     public async Task<IActionResult> GetVaultDetails(string vaultId)
     {
         try
@@ -1062,7 +1204,7 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
-    [HttpPost("vaults/{vaultId}/transfer")]
+    [HttpPost("bff/vaults/{vaultId}/transfer")]
     public async Task<IActionResult> InitiateVaultTransfer(string vaultId, [FromBody] VaultTransferRequest request)
     {
         try
@@ -1098,7 +1240,7 @@ public class CardPortalBFFController : ControllerBase
 
     /// <summary>
     /// </summary>
-    [HttpGet("cards/{cardId}/settings")]
+    [HttpGet("bff/cards/{cardId}/settings")]
     public async Task<IActionResult> GetCardSettings(string cardId)
     {
         try
@@ -1529,7 +1671,7 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
-    [HttpGet("vaults/{vaultId}/settings")]
+    [HttpGet("bff/vaults/{vaultId}/settings")]
     public async Task<IActionResult> GetVaultSettings(string vaultId)
     {
         try
@@ -1599,3 +1741,22 @@ public record PaymentSettingsRequest(string? DefaultFundingSource, bool EnableRi
 public record BondSettingsRequest(string? PayoutBankAccount, bool EnableTrading, string? TradingSchedule, decimal? MinimumHolding);
 public record SubdomainSettingsRequest(bool EnableTLS, string? CustomBranding, List<string>? AllowedIntegrations, string? RoutingRules);
 public record VaultSettingsRequest(string? PrimaryFundingSource, bool EnableDrawdown, decimal? DrawdownLimit, decimal? DailyTransferLimit, List<string>? LinkedEntities);
+
+// Request models for authentication endpoints
+public class ValidateTokenRequest
+{
+    public string Token { get; set; } = string.Empty;
+}
+
+public class CompleteActivationRequest
+{
+    public string Token { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+    public string MfaMethod { get; set; } = string.Empty;
+}
+
+public class LoginRequest
+{
+    public string Email { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+}
