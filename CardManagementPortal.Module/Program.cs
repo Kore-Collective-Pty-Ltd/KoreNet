@@ -77,6 +77,8 @@ builder.Services.AddHttpClient("QuantumAPI", client =>
     client.BaseAddress = new Uri(builder.Configuration["QUANTUM_API_URL"] ?? "http://quantum-handshake.korenet-prod.svc.cluster.local:8080");
 });
 
+builder.Services.AddHttpContextAccessor();
+
 builder.Services.AddTransient<CardManagementPortal.Module.Handlers.AuthorizationHeaderHandler>();
 
 builder.Services.AddHttpClient("KoreNetAPI", client =>
