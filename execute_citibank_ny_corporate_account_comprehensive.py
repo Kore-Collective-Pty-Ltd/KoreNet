@@ -348,8 +348,8 @@ class CitibankCorporateAccountOrchestrator:
                 "bankOfficer": {
                     "fullName": "Manuela Ortiz Burgos",
                     "title": "Corporate Account Officer - Level 26",
-                    "email": "manuela.ortiz.burgos@citi.com",
-                    "phone": "+1-718-542-3000",
+                    "email": "manuela.ortizburgos@citi.com",
+                    "phone": "+1-718-328-2672",
                     "department": "Account Services - Bronx Branch"
                 },
                 "fundingAmount": 1000000000000.00,  # 1T USD initial transfer
