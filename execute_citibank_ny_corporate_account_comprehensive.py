@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Citibank New York Corporate Account Registration for Kore Collective
-=====================================================================
+---------------------------------------------------------------------
 
 This script orchestrates the complete registration of a corporate account at Citibank New York
 with the following specifications:
