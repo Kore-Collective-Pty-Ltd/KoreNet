@@ -114,3 +114,4 @@ diagnostic_final_output.log
 credit_line_activations/
 **/*.tgz
 *.tgz
+citibank_ny_confirmations/
