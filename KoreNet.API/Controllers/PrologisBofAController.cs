@@ -10,7 +10,6 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/prologis-bofa")]
-    [Authorize]
     public class PrologisBofAController : ControllerBase
     {
         private readonly IPrologisBankOfAmericaService _prologisService;
@@ -25,6 +24,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("create-vault")]
+        [AllowAnonymous]
         public async Task<IActionResult> CreateVault([FromBody] BofAVaultCreationRequest request)
         {
             try
