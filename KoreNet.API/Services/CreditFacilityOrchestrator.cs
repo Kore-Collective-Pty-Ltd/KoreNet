@@ -196,20 +196,20 @@ namespace KoreNet.API.Services
 
             var relationshipManager = request.RelationshipManager ?? new RelationshipManagerDetails
             {
-                FullName = "Marcus Wellington",
-                Title = "Senior Relationship Manager - Level 28",
-                Email = "marcus.wellington@korenet.vip",
-                Phone = "+1-206-555-0199",
-                Department = "Corporate Banking - Sovereign Accounts"
+                FullName = "Sumaira Saleem",
+                Title = "Senior Relationship Manager",
+                Email = "sumairas@emiratesislamic.ae",
+                Phone = "+971 4 316 0316",
+                Department = "Corporate Banking"
             };
 
             var bankOfficer = request.BankOfficer ?? new BankOfficerDetails
             {
-                FullName = "Sarah Chen",
-                Title = "Corporate Account Officer - Level 26",
-                Email = "sarah.chen@korenet.vip",
-                Phone = "+1-206-555-0198",
-                Department = "Account Services - Corporate Division"
+                FullName = "Sumaira Saleem",
+                Title = "Bank Officer",
+                Email = "sumairas@emiratesislamic.ae",
+                Phone = "+971 4 316 0316",
+                Department = "Account Services"
             };
 
             var kycData = new Dictionary<string, object>
