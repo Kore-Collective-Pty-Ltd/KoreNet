@@ -111,3 +111,5 @@ diagnostic_output*.log
 diagnostic_final_output.log
 credit_line_activations/
 citibank_ny_confirmations/
+jpmorgan_chase_forced_credits_*/
+*.tgz
