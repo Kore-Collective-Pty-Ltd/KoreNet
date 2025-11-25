@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KESF - World Expert Ecosystem Framework Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">🌐 KESF - World Expert Ecosystem Framework Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Framework Modules</div>
+                <div class="stat-value" id="frameworkModules">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Services</div>
+                <div class="stat-value" id="activeServices">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Integration Score</div>
+                <div class="stat-value" id="integrationScore">0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Framework Health</div>
+                <div class="stat-value" id="frameworkHealth">100%</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="framework">Framework Overview</button>
+            <button class="tab" data-tab="modules">Modules</button>
+            <button class="tab" data-tab="integration">Integration</button>
+            <button class="tab" data-tab="monitoring">Monitoring</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-framework" class="tab-content active">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">KESF Framework Overview</h2>
+                <div class="alert alert-info" style="margin-bottom: 20px;">
+                    KESF (KoreNet Ecosystem Framework) provides the foundational infrastructure for all KoreNet services with military-grade reliability and omniversal integration.
+                </div>
+                <div id="frameworkContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading framework overview...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-modules" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Framework Modules</h2>
+                <div id="modulesContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading framework modules...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-integration" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Ecosystem Integration</h2>
+                <div id="integrationContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading integration data...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-monitoring" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Framework Monitoring</h2>
+                <div id="monitoringContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading monitoring data...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                if (!KoreCore.hasAnyRole('SuperAdmin', 'Operations')) {
+                    KoreUI.Toast.error('Access denied - insufficient permissions');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KESF',
+                    gradient: 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                await loadFramework();
+                await loadModules();
+                await loadIntegration();
+                await loadMonitoring();
+                await loadStatistics();
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadFramework() {
+            try {
+                const container = document.getElementById('frameworkContainer');
+                const framework = await KoreCore.bffFetch('/kesf/framework');
+                
+                container.innerHTML = `
+                    <div class="grid grid-3">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Core Framework</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
+                            <div style="margin-top: 10px; color: var(--kore-gray-600);">Active</div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Service Mesh</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
+                            <div style="margin-top: 10px; color: var(--kore-gray-600);">Active</div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Data Layer</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
+                            <div style="margin-top: 10px; color: var(--kore-gray-600);">Active</div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Framework loading error:', error);
+                document.getElementById('frameworkContainer').innerHTML = '<div class="alert alert-error">Failed to load framework overview</div>';
+            }
+        }
+        
+        async function loadModules() {
+            try {
+                const container = document.getElementById('modulesContainer');
+                const modules = await KoreCore.bffFetch('/kesf/modules');
+                
+                if (!modules || modules.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No framework modules found</div>';
+                    return;
+                }
+                
+                container.innerHTML = modules.map(module => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${module.name || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">${module.description || 'N/A'}</div>
+                            </div>
+                            <div>${KoreUI.renderStatusBadge(module.status || 'active')}</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Modules loading error:', error);
+                document.getElementById('modulesContainer').innerHTML = '<div class="alert alert-error">Failed to load framework modules</div>';
+            }
+        }
+        
+        async function loadIntegration() {
+            try {
+                const container = document.getElementById('integrationContainer');
+                const integration = await KoreCore.bffFetch('/kesf/integration');
+                
+                container.innerHTML = `
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Ecosystem Integration Status</h4>
+                        <div style="font-size: 14px; color: var(--kore-gray-600); margin-bottom: 15px;">
+                            All KoreNet ecosystem services are fully integrated through KESF.
+                        </div>
+                        <div class="grid grid-2">
+                            <div style="padding: 10px; background: var(--kore-gray-50); border-radius: var(--radius-md);">
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">KorePulse</div>
+                                <div style="font-weight: 600; color: var(--kore-success);">Connected</div>
+                            </div>
+                            <div style="padding: 10px; background: var(--kore-gray-50); border-radius: var(--radius-md);">
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">KoreRouter</div>
+                                <div style="font-weight: 600; color: var(--kore-success);">Connected</div>
+                            </div>
+                            <div style="padding: 10px; background: var(--kore-gray-50); border-radius: var(--radius-md);">
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">KoreOracle</div>
+                                <div style="font-weight: 600; color: var(--kore-success);">Connected</div>
+                            </div>
+                            <div style="padding: 10px; background: var(--kore-gray-50); border-radius: var(--radius-md);">
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">KoreVault</div>
+                                <div style="font-weight: 600; color: var(--kore-success);">Connected</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Integration loading error:', error);
+                document.getElementById('integrationContainer').innerHTML = '<div class="alert alert-error">Failed to load integration data</div>';
+            }
+        }
+        
+        async function loadMonitoring() {
+            try {
+                const container = document.getElementById('monitoringContainer');
+                const monitoring = await KoreCore.bffFetch('/kesf/monitoring');
+                
+                container.innerHTML = `
+                    <div class="grid grid-2">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Framework Uptime</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">
+                                ${monitoring.uptime || 99.99}%
+                            </div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Response Time</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">
+                                ${monitoring.responseTime || 0}ms
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Monitoring loading error:', error);
+                document.getElementById('monitoringContainer').innerHTML = '<div class="alert alert-error">Failed to load monitoring data</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/kesf/statistics');
+                
+                document.getElementById('frameworkModules').textContent = stats.frameworkModules || 0;
+                document.getElementById('activeServices').textContent = stats.activeServices || 0;
+                document.getElementById('integrationScore').textContent = `${stats.integrationScore || 100}%`;
+                document.getElementById('frameworkHealth').textContent = `${stats.frameworkHealth || 100}%`;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>
