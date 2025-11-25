@@ -1,0 +1,87 @@
+{
+  "kip_resync": null,
+  "settlement": null,
+  "ull_broadcast": {
+    "koreId": "KORE-b64d8a08-6662-4d24-801e-7ccefd7227d7",
+    "status": "failed",
+    "success": false,
+    "broadcastedAt": "2025-11-25T05:46:31.2306965Z",
+    "systemResults": [
+      {
+        "systemName": "KoreNetwork",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T05:46:31.2459828Z",
+        "messageId": "MSG-KORENETWORK-20251125054631-6392e86de4984f2ba2c2137608ee1a53",
+        "errorMessage": null
+      },
+      {
+        "systemName": "KorePulse",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T05:46:31.2584807Z",
+        "messageId": "MSG-KOREPULSE-20251125054631-60bb6b3b0b5a4bfcbd069521d42b9dbc",
+        "errorMessage": null
+      },
+      {
+        "systemName": "KoreGuard",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T05:46:31.2591524Z",
+        "messageId": "MSG-KOREGUARD-20251125054631-1726ce450cd84d2fa264e80ca2cf3480",
+        "errorMessage": null
+      },
+      {
+        "systemName": "KoreRouter",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T05:46:31.2599206Z",
+        "messageId": "MSG-KOREROUTER-20251125054631-fec37b1482a44aba991a39154decee08",
+        "errorMessage": null
+      },
+      {
+        "systemName": "KoreSettlement",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T05:46:31.260553Z",
+        "messageId": "MSG-KORESETTLEMENT-20251125054631-ee5c86bce78f47df881aa46acf776049",
+        "errorMessage": null
+      },
+      {
+        "systemName": "BALKC",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T05:46:31.2612175Z",
+        "messageId": "MSG-BALKC-20251125054631-ac17da2683594efb8f0b7f957f1929cd",
+        "errorMessage": null
+      },
+      {
+        "systemName": "KoreLedger",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T05:46:31.2616878Z",
+        "messageId": "MSG-KORELEDGER-20251125054631-8932166ae4db4850ac462b2551196fa8",
+        "errorMessage": null
+      },
+      {
+        "systemName": "KoreOracle",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T05:46:31.2621365Z",
+        "messageId": "MSG-KOREORACLE-20251125054631-7f869e422cd0417fbd7e8e84272495be",
+        "errorMessage": null
+      },
+      {
+        "systemName": "KoreOrchestrator",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T05:46:31.262733Z",
+        "messageId": "MSG-KOREORCHESTRATOR-20251125054631-57fce41461c24bcabc59668128f2142d",
+        "errorMessage": null
+      },
+      {
+        "systemName": "ULL",
+        "status": "broadcasted",
+        "broadcastedAt": "2025-11-25T05:46:31.2633409Z",
+        "messageId": "MSG-ULL-20251125054631-43c0f0bef6cd44b1a04a28a89190dcbd",
+        "errorMessage": null
+      }
+    ],
+    "txHash": null,
+    "errors": [
+      "ULL broadcast failed: KoreChain endpoint is not configured (KoreChain:Endpoint is empty)."
+    ]
+  },
+  "release_workflow": null
+}
