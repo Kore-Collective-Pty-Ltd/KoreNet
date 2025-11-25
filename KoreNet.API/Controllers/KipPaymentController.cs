@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
@@ -17,15 +18,18 @@ namespace KoreNet.API.Controllers
         private readonly IKipPaymentService _kipPaymentService;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<KipPaymentController> _logger;
+        private readonly IKipResyncOrchestrator _kipResyncOrchestrator;
 
         public KipPaymentController(
             IKipPaymentService kipPaymentService,
             IAuditTrail auditTrail,
-            ILogger<KipPaymentController> logger)
+            ILogger<KipPaymentController> logger,
+            IKipResyncOrchestrator kipResyncOrchestrator)
         {
             _kipPaymentService = kipPaymentService;
             _auditTrail = auditTrail;
             _logger = logger;
+            _kipResyncOrchestrator = kipResyncOrchestrator;
         }
 
         [HttpPost("execute-payment")]
@@ -143,6 +147,29 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogError(ex, "Failed to retrieve payments");
                 return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("resync")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ExecuteKipResync([FromBody] KipResyncRequest request, CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Executing KIP resync workflow: {ResyncId}", request.ResyncId);
+
+                var result = await _kipResyncOrchestrator.ExecuteAsync(request, ct);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error executing KIP resync workflow");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
             }
         }
     }
