@@ -655,51 +655,11 @@
                 
                 document.getElementById('loadingIndicator').style.display = 'none';
                 document.getElementById('walletsGrid').style.display = 'grid';
-                displayPlaceholderWallets();
             } catch (error) {
                 console.error('Error loading crypto settings:', error);
                 document.getElementById('loadingIndicator').style.display = 'none';
-                showAlert('Failed to load crypto settings. Showing placeholder data.', 'info');
-                displayPlaceholderWallets();
+                showAlert('Failed to load crypto settings from server.', 'error');
             }
-        }
-
-        function displayPlaceholderWallets() {
-            const grid = document.getElementById('walletsGrid');
-            grid.innerHTML = `
-                <div class="wallet-card">
-                    <div class="wallet-header">
-                        <div class="wallet-name">Bitcoin Wallet</div>
-                        <div class="wallet-network">BTC</div>
-                    </div>
-                    <div class="wallet-balance">0.00000000 BTC</div>
-                    <div class="wallet-usd">≈ $0.00 USD</div>
-                    <div class="wallet-address">
-                        <span>bc1q...placeholder</span>
-                        <button class="copy-btn" onclick="copyAddress('bc1q...placeholder')">Copy</button>
-                    </div>
-                    <div class="wallet-actions">
-                        <button class="btn btn-success">Receive</button>
-                        <button class="btn">Send</button>
-                    </div>
-                </div>
-                <div class="wallet-card">
-                    <div class="wallet-header">
-                        <div class="wallet-name">Ethereum Wallet</div>
-                        <div class="wallet-network">ETH</div>
-                    </div>
-                    <div class="wallet-balance">0.000000 ETH</div>
-                    <div class="wallet-usd">≈ $0.00 USD</div>
-                    <div class="wallet-address">
-                        <span>0x...placeholder</span>
-                        <button class="copy-btn" onclick="copyAddress('0x...placeholder')">Copy</button>
-                    </div>
-                    <div class="wallet-actions">
-                        <button class="btn btn-success">Receive</button>
-                        <button class="btn">Send</button>
-                    </div>
-                </div>
-            `;
         }
 
         function displayWhitelist() {
