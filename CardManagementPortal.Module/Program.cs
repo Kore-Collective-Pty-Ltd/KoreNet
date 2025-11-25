@@ -219,6 +219,34 @@ app.Use(async (ctx, next) =>
         {
             ctx.Request.Path = "/orchestration.html";
         }
+        else if (ctx.Request.Path.Equals("/banking", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/banking.html";
+        }
+        else if (ctx.Request.Path.Equals("/crypto", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/crypto.html";
+        }
+        else if (ctx.Request.Path.Equals("/payments", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/payments.html";
+        }
+        else if (ctx.Request.Path.Equals("/treasury", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/treasury.html";
+        }
+        else if (ctx.Request.Path.Equals("/settlement", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/settlement.html";
+        }
+        else if (ctx.Request.Path.Equals("/ops", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/ops.html";
+        }
+        else if (ctx.Request.Path.Equals("/vaults", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/vaults.html";
+        }
     }
     await next();
 });
