@@ -75,7 +75,6 @@ app.UseRouting();
 app.MapGrpcService<VaultGrpcService>();
 app.MapGrpcService<PaymentsGrpcService>();
 app.MapGrpcService<CardOperationsGrpcService>();
-app.MapGrpcService<NostroGrpcService>();
 app.MapGrpcReflectionService();
 
 var logger = app.Services.GetRequiredService<ILogger<Program>>();
