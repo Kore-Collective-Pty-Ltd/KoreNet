@@ -311,6 +311,34 @@ app.Use(async (ctx, next) =>
         {
             ctx.Request.Path = "/exchange.html";
         }
+        else if (ctx.Request.Path.Equals("/configuration", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/configuration.html";
+        }
+        else if (ctx.Request.Path.Equals("/governance", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/governance.html";
+        }
+        else if (ctx.Request.Path.Equals("/korenation", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/korenation.html";
+        }
+        else if (ctx.Request.Path.Equals("/omniversal", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/omniversal.html";
+        }
+        else if (ctx.Request.Path.Equals("/cryptohost", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/cryptohost.html";
+        }
+        else if (ctx.Request.Path.Equals("/kesf", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/kesf.html";
+        }
+        else if (ctx.Request.Path.Equals("/korenow", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/korenow.html";
+        }
     }
     await next();
 });
