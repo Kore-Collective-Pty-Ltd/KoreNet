@@ -103,15 +103,11 @@ secrets/
 var/
 wheels/
 *.tgz
-*.tgz
+**/*.tgz
 transaction_repair_summary_*.json
 live_repair_execution.log
 deep_payment_diagnostic_report_*.json
 diagnostic_output*.log
 diagnostic_final_output.log
-*.tgz
-*.tgz
 credit_line_activations/
-**/*.tgz
-*.tgz
 citibank_ny_confirmations/
