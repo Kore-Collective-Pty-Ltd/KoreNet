@@ -1,0 +1,151 @@
+replicaCount: 3
+
+image:
+  repository: korenetsacr.azurecr.io/cardportal
+  pullPolicy: Always
+  tag: "7.7.7"
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: "cardportal"
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: "cardportal-sa"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+  allowPrivilegeEscalation: false
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+  annotations: {}
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+  hosts:
+    - host: cards.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - cards.korenet.cloud
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+  requests:
+    cpu: 500m
+    memory: 1Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values:
+                  - cardportal
+          topologyKey: kubernetes.io/hostname
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: JWT_SECRET_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-secret
+  - name: KORECARD_API_URL
+    value: "https://korecard.korenet.cloud"
+  - name: QUANTUM_API_URL
+    value: "https://quantum-handshake.korenet.cloud"
+  - name: KORENET_API_URL
+    value: "https://api.korenet.cloud/api"
+  - name: BLOCKCHAIN_API_URL
+    value: "https://korechain.korenet.cloud"
+  - name: ORACLE_API_URL
+    value: "https://oracle.korenet.cloud"
+  - name: SETTLEMENT_API_URL
+    value: "https://settlement.korenet.cloud"
+  - name: TREASURY_API_URL
+    value: "https://treasury.korenet.cloud"
+  - name: GOVERNANCE_API_URL
+    value: "https://governance.korenet.cloud"
+  - name: COMPLIANCE_API_URL
+    value: "https://compliance.korenet.cloud"
+  - name: ESCROW_API_URL
+    value: "https://escrow.korenet.cloud"
+  - name: KOREROUTER_API_URL
+    value: "https://korerouter.korenet.cloud"
+  - name: KORENOW_API_URL
+    value: "https://korenow.korenet.cloud"
+  - name: KOREID_API_URL
+    value: "https://koreid.korenet.cloud"
+  - name: KOREPULSE_API_URL
+    value: "https://korepulse.korenet.cloud"
+  - name: PAYLOCKX_API_URL
+    value: "https://paylockx.korenet.cloud"
+  - name: FRAUD_API_URL
+    value: "https://card-fraud-detection.korenet.cloud"
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3

@@ -13,6 +13,7 @@ namespace KoreNet.API.Services
         Task SendMigrationCompletedEmailAsync(string email, string migrationId, string productionUserId, string accessToken, CancellationToken ct = default);
         Task SendMigrationFailedEmailAsync(string email, string migrationId, string errorMessage, CancellationToken ct = default);
         Task SendKycAmlValidationEmailAsync(string email, bool isValid, string certificateId, CancellationToken ct = default);
+        Task SendAccountActivationEmailAsync(string email, string fullName, string activationUrl, string[] linkedAccounts, CancellationToken ct = default);
     }
 
     public class EmailNotificationService : IEmailNotificationService
@@ -211,6 +212,69 @@ KoreNet Compliance Team
             });
         }
 
+        public async Task SendAccountActivationEmailAsync(string email, string fullName, string activationUrl, string[] linkedAccounts, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Sending account activation email to {Email}", email);
+
+            var accountsList = string.Join("\n", linkedAccounts.Select(a => $"  • {a}"));
+
+            var emailContent = $@"
+Dear {fullName},
+
+Welcome to KoreNet Online Banking!
+
+Your account profile has been created and linked to the following bank accounts:
+
+{accountsList}
+
+To activate your online banking access, please click the button below:
+
+{activationUrl}
+
+This activation link is valid for 24 hours and can only be used once.
+
+After clicking the link, you will be prompted to:
+1. Set your secure password
+2. Enroll in multi-factor authentication (MFA)
+3. Verify your devices
+4. Review and accept terms of service
+
+Security Notes:
+• Never share this activation link with anyone
+• KoreNet will never ask for your password via email
+• If you didn't request this activation, please contact support immediately
+
+Mobile App Access:
+After activating your account on the web, you can download the KoreNet mobile app:
+• iOS: App Store
+• Android: Google Play Store
+
+Use the same credentials to sign in to the mobile app.
+
+Support Information:
+• Email: support@korenet.cloud
+• Phone: +27 (0) 11 123 4567
+• Documentation: https://docs.korenet.cloud
+
+Best regards,
+KoreNet Onboarding Team
+
+---
+This is an automated message. Please do not reply to this email.
+";
+
+            await SendEmailAsync(email, "KoreNet Online Banking - Activate Your Account", emailContent, ct);
+
+            await _auditTrail.LogAsync("ACTIVATION_EMAIL_SENT", new
+            {
+                recipient = email,
+                fullName,
+                linkedAccountsCount = linkedAccounts.Length,
+                emailType = "ACCOUNT_ACTIVATION",
+                timestamp = DateTime.UtcNow
+            });
+        }
+
         private async Task SendEmailAsync(string to, string subject, string body, CancellationToken ct)
         {
             _logger.LogInformation("Email prepared for {To}", to);
@@ -220,6 +284,7 @@ KoreNet Compliance Team
             await Task.Delay(100, ct);
 
             // TODO: Implement actual email sending with SendGrid/AWS SES/Azure Communication Services
+            _logger.LogWarning("EMAIL DELIVERY: Email sending not yet implemented. Email content logged for manual delivery.");
         }
     }
 }
