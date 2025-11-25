@@ -135,6 +135,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IUllBroadcastOrchestrator, KoreN
 builder.Services.AddScoped<KoreNet.API.Services.IReleaseWorkflowOrchestrator, KoreNet.API.Services.ReleaseWorkflowOrchestrator>();
 builder.Services.AddScoped<UCC.Module.Services.IUCCDeedService, UCC.Module.Services.UCCDeedService>();
 builder.Services.AddScoped<Common.Fabric.ULL.IULLComplianceBroadcastService, Common.Fabric.ULL.ULLComplianceBroadcastService>();
+builder.Services.AddScoped<Common.Fabric.Services.IGlobalContextService, Common.Fabric.Services.GlobalContextService>();
 
 builder.Services.AddFabricData(builder.Configuration);
 
