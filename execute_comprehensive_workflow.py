@@ -126,7 +126,7 @@ JWT Token: {'✓ Present' if JWT_TOKEN else '✗ Missing'}
     
     kip_result = make_request(
         "POST",
-        "/kip/resync",
+        "/v1/workflows/kip-resync",
         kip_request,
         "Executing KIP Resync - Comprehensive Documentation Generation"
     )
