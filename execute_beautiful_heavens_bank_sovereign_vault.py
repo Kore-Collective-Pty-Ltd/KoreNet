@@ -89,7 +89,7 @@ BEAUTIFUL_HEAVENS_VAULT_CONFIG = {
     "organization_type": "SOVEREIGN_BANKING_INSTITUTION",
     "vault_amount": 500_000_000_000.0,  # 500B EUR
     "currency": "EUR",
-    "jurisdiction": "INTERNATIONAL",
+    "jurisdiction": "US",  # US jurisdiction (valid enum value)
     "weekly_limit": 500_000_000_000.0,
     "authorized_signers": ["BW Maiden Governor", "Kore Society Sovereign DAO Cooperative", "General Benjii", "Eddie"],
     "multi_signature_threshold": 3,
