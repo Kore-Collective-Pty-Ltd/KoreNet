@@ -381,74 +381,89 @@ class BeautifulHeavensBankOrchestrator:
         
         result = self.make_authenticated_request("POST", "/credit-facilities/register-and-fund", payload)
         
-        if result and result.get("success"):
-            self.credit_facility_id = result.get("operationKoreId", f"CF-{self.timestamp}")
-            self.transaction_pid = result.get("primaryPID", f"PID-{self.timestamp}")
-            print(f"✓ Credit facility created: {self.credit_facility_id}")
-            print(f"✓ Primary PID: {self.transaction_pid}")
-            self.log_operation("Credit Facility Creation", "SUCCESS", {
-                "facility_id": self.credit_facility_id,
-                "pid": self.transaction_pid,
-                "amount": KAZAKHSTAN_BANK_CONFIG["credit_line_amount"],
-                "currency": KAZAKHSTAN_BANK_CONFIG["currency"]
-            })
-            self.party_interactions.append(f"Kazakhstan Freedom Bank: Credit facility registered ({self.credit_facility_id})")
-            return True
-        else:
-            print(f"✗ Credit facility creation failed")
-            self.log_operation("Credit Facility Creation", "FAILED", {"error": "API returned failure"})
+        if not (result and result.get("success")):
+            print(f"✗ Credit facility creation failed: API returned failure")
+            self.log_operation("Credit Facility Creation", "FAILED", {"error": result})
             return False
+        
+        # Extract IDs - fail hard if missing (no simulation)
+        credit_facility_id = result.get("operationKoreId")
+        transaction_pid = result.get("primaryPID")
+        
+        if not credit_facility_id:
+            print(f"✗ Credit facility creation failed: backend did not return operationKoreId")
+            self.log_operation("Credit Facility Creation", "FAILED", {"error": "Missing operationKoreId in response"})
+            return False
+        
+        if not transaction_pid:
+            print(f"✗ Credit facility creation failed: backend did not return primaryPID")
+            self.log_operation("Credit Facility Creation", "FAILED", {"error": "Missing primaryPID in response"})
+            return False
+        
+        self.credit_facility_id = credit_facility_id
+        self.transaction_pid = transaction_pid
+        print(f"✓ Credit facility created: {self.credit_facility_id}")
+        print(f"✓ Primary PID: {self.transaction_pid}")
+        self.log_operation("Credit Facility Creation", "SUCCESS", {
+            "facility_id": self.credit_facility_id,
+            "pid": self.transaction_pid,
+            "amount": KAZAKHSTAN_BANK_CONFIG["credit_line_amount"],
+            "currency": KAZAKHSTAN_BANK_CONFIG["currency"]
+        })
+        self.party_interactions.append(f"Kazakhstan Freedom Bank: Credit facility registered ({self.credit_facility_id})")
+        return True
     
     def create_sovereign_vault(self):
         """Create 500B EUR sovereign callable perpetual vault for Beautiful Heaven Commerce Bank and Trust"""
         print("\n[6/12] Creating 500B EUR sovereign vault for Beautiful Heaven Commerce Bank and Trust...")
         
+        # Match CreateInstitutionalVaultRequest DTO exactly - no extra fields
         payload = {
-            "custodianId": BEAUTIFUL_HEAVENS_VAULT_CONFIG["custodian"],
-            "vaultAmount": BEAUTIFUL_HEAVENS_VAULT_CONFIG["vault_amount"],
-            "vaultName": BEAUTIFUL_HEAVENS_VAULT_CONFIG["vault_name"],
-            "organizationType": BEAUTIFUL_HEAVENS_VAULT_CONFIG["organization_type"],
+            "ownerId": BEAUTIFUL_HEAVENS_VAULT_CONFIG["owner"],  # Use owner as ownerId (not custodian)
+            "initialBalance": BEAUTIFUL_HEAVENS_VAULT_CONFIG["vault_amount"],
             "currency": BEAUTIFUL_HEAVENS_VAULT_CONFIG["currency"],
+            "vaultName": BEAUTIFUL_HEAVENS_VAULT_CONFIG["vault_name"],
+            "multiSigThreshold": BEAUTIFUL_HEAVENS_VAULT_CONFIG["multi_signature_threshold"],
+            "authorizedSigners": BEAUTIFUL_HEAVENS_VAULT_CONFIG["authorized_signers"],
+            "vaultType": "institutional",  # Use institutional type for sovereign vaults
             "jurisdiction": BEAUTIFUL_HEAVENS_VAULT_CONFIG["jurisdiction"],
             "weeklyLimit": BEAUTIFUL_HEAVENS_VAULT_CONFIG["weekly_limit"],
-            "authorizedSigners": BEAUTIFUL_HEAVENS_VAULT_CONFIG["authorized_signers"],
-            "multiSignatureThreshold": BEAUTIFUL_HEAVENS_VAULT_CONFIG["multi_signature_threshold"],
-            "enableInfinityFeatures": BEAUTIFUL_HEAVENS_VAULT_CONFIG["enable_infinity_features"],
-            "enableDrawdownManagement": BEAUTIFUL_HEAVENS_VAULT_CONFIG["enable_drawdown_management"],
-            "enableImmediateSettlement": BEAUTIFUL_HEAVENS_VAULT_CONFIG["enable_immediate_settlement"],
-            "isCallable": BEAUTIFUL_HEAVENS_VAULT_CONFIG["is_callable"],
-            "isPerpetual": BEAUTIFUL_HEAVENS_VAULT_CONFIG["is_perpetual"],
-            "generateCallableBond": BEAUTIFUL_HEAVENS_VAULT_CONFIG["generate_callable_bond"],
-            "bankName": BEAUTIFUL_HEAVENS_VAULT_CONFIG["owner"],
-            "swiftCode": "BHBKUS33XXX",  # Beautiful Heaven Commerce Bank and Trust SWIFT
-            "integrationTags": INTEGRATION_TAGS,
+            "regulatoryComplianceLevel": "INSTITUTIONAL_GRADE"
         }
         
-        # Note: This endpoint may not exist directly - using institutional vault endpoint as fallback
         result = self.make_authenticated_request("POST", "/vault/create-institutional", payload)
         
-        if result and result.get("success"):
-            self.vault_id = result.get("vaultId", f"SOVEREIGN-BHB-{self.timestamp}")
-            print(f"✓ Sovereign vault created: {self.vault_id}")
-            print(f"✓ Owner: {BEAUTIFUL_HEAVENS_VAULT_CONFIG['owner']}")
-            print(f"✓ Custodian: {BEAUTIFUL_HEAVENS_VAULT_CONFIG['custodian']}")
-            print(f"✓ Callable Bond ID: {result.get('callableInsuranceBondId', 'BOND-' + self.vault_id)}")
-            self.log_operation("Sovereign Vault Creation", "SUCCESS", {
-                "vault_id": self.vault_id,
-                "owner": BEAUTIFUL_HEAVENS_VAULT_CONFIG["owner"],
-                "custodian": BEAUTIFUL_HEAVENS_VAULT_CONFIG["custodian"],
-                "amount": BEAUTIFUL_HEAVENS_VAULT_CONFIG["vault_amount"],
-                "currency": BEAUTIFUL_HEAVENS_VAULT_CONFIG["currency"],
-                "callable": True,
-                "perpetual": True
-            })
-            self.party_interactions.append(f"Beautiful Heaven Commerce Bank and Trust: Sovereign vault created ({self.vault_id})")
-            self.party_interactions.append(f"Eddie (Custodian): Assigned as vault custodian")
-            return True
-        else:
-            print(f"✗ Sovereign vault creation failed")
-            self.log_operation("Sovereign Vault Creation", "FAILED", {"error": "API returned failure"})
+        if not (result and result.get("success")):
+            print(f"✗ Sovereign vault creation failed: API returned failure")
+            self.log_operation("Sovereign Vault Creation", "FAILED", {"error": result})
             return False
+        
+        # Extract vault ID - fail hard if missing (no simulation)
+        vault_id = result.get("vaultId")
+        if not vault_id:
+            print(f"✗ Sovereign vault creation failed: backend did not return vaultId")
+            self.log_operation("Sovereign Vault Creation", "FAILED", {"error": "Missing vaultId in response"})
+            return False
+        
+        self.vault_id = vault_id
+        print(f"✓ Sovereign vault created: {self.vault_id}")
+        print(f"✓ Owner: {BEAUTIFUL_HEAVENS_VAULT_CONFIG['owner']}")
+        print(f"✓ Custodian: {BEAUTIFUL_HEAVENS_VAULT_CONFIG['custodian']}")
+        
+        # Only log callable bond ID if actually returned by API (no simulation)
+        if result.get("callableInsuranceBondId"):
+            print(f"✓ Callable Bond ID: {result.get('callableInsuranceBondId')}")
+        
+        self.log_operation("Sovereign Vault Creation", "SUCCESS", {
+            "vault_id": self.vault_id,
+            "owner": BEAUTIFUL_HEAVENS_VAULT_CONFIG["owner"],
+            "custodian": BEAUTIFUL_HEAVENS_VAULT_CONFIG["custodian"],
+            "amount": BEAUTIFUL_HEAVENS_VAULT_CONFIG["vault_amount"],
+            "currency": BEAUTIFUL_HEAVENS_VAULT_CONFIG["currency"]
+        })
+        self.party_interactions.append(f"Beautiful Heaven Commerce Bank and Trust: Sovereign vault created ({self.vault_id})")
+        self.party_interactions.append(f"Eddie (Custodian): Assigned as vault custodian")
+        return True
     
     def create_joint_escrow(self):
         """Initiate escrow settlement for 485,287.77 EUR payment to Kazakhstan Freedom Bank"""
