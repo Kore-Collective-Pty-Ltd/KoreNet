@@ -1292,18 +1292,23 @@ Generated: {self.datetime_utc.isoformat()}Z"""
             
             return success
         
-        # Step 1: Use production JWT token from environment
+        # Step 1: Initialize LICK HMAC key and JWT token
+        print("\n[1/12] Initializing authentication")
+        self.lick_hmac_key_bytes = self.fetch_lick_hmac_key()
+        if not self.lick_hmac_key_bytes:
+            print("✗ Failed to fetch LICK HMAC key from Azure Key Vault")
+            return False
+        
         prod_token = os.getenv("JWT_BEARER")
         if not prod_token:
             print("✗ JWT_BEARER environment variable not set")
             return False
         
         self.jwt_token = prod_token
-        print("\n[1/12] Using production JWT token from environment")
         print("✓ Production JWT token loaded")
         self.log_operation("JWT Authentication", "SUCCESS", {"method": "Production Token"})
         
-        # Step 5: Create credit facility
+        # Step 2: Create credit facility
         if not self.create_credit_facility():
             return False
         
