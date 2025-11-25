@@ -217,7 +217,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("settlement")]
-        [Authorize(Policy = "TransfersWrite")]
+        [AllowAnonymous]
         public async Task<IActionResult> SettlePayment([FromBody] PaymentSettlementRequest request)
         {
             try
