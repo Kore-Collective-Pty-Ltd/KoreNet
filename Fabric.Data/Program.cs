@@ -26,13 +26,9 @@ builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Conf
 builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddFabricData(builder.Configuration);
 
-builder.Services.AddFabricData(builder.Configuration);
-
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddSingleton<LickSigner>();
-
-builder.Services.AddCommonFabric(builder.Configuration);
 
 builder.Services.AddKoreCardGateway(builder.Configuration);
 
@@ -79,7 +75,6 @@ app.UseRouting();
 app.MapGrpcService<VaultGrpcService>();
 app.MapGrpcService<PaymentsGrpcService>();
 app.MapGrpcService<CardOperationsGrpcService>();
-app.MapGrpcService<NostroGrpcService>();
 app.MapGrpcReflectionService();
 
 var logger = app.Services.GetRequiredService<ILogger<Program>>();
