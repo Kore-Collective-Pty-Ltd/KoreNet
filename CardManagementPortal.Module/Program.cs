@@ -169,6 +169,21 @@ builder.Services.AddHttpClient("KoreOracleAPI", client =>
     client.BaseAddress = new Uri(builder.Configuration["KOREORACLE_API_URL"] ?? "https://koreoracle.korenet.cloud");
 });
 
+builder.Services.AddHttpClient("KoreVaultAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KOREVAULT_API_URL"] ?? "https://vault.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KorePayAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KOREPAY_API_URL"] ?? "https://korepay.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KoreTreasuryAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KORETREASURY_API_URL"] ?? "https://koretreasury.korenet.cloud");
+});
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
