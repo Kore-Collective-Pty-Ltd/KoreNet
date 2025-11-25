@@ -25,6 +25,7 @@ namespace KoreCard.Module.Controllers
         private readonly ICardholderControlService _cardholderControlService;
         private readonly ICardReportingService _reportingService;
         private readonly ICardAdminMaintenanceService _adminMaintenanceService;
+        private readonly ILogger<KoreCardController> _logger;
 
         public KoreCardController(
             ICardIssuanceService issuanceService,
@@ -38,7 +39,8 @@ namespace KoreCard.Module.Controllers
             ICardComplianceService complianceService,
             ICardholderControlService cardholderControlService,
             ICardReportingService reportingService,
-            ICardAdminMaintenanceService adminMaintenanceService)
+            ICardAdminMaintenanceService adminMaintenanceService,
+            ILogger<KoreCardController> logger)
         {
             _issuanceService = issuanceService;
             _lifecycleService = lifecycleService;
@@ -52,6 +54,7 @@ namespace KoreCard.Module.Controllers
             _cardholderControlService = cardholderControlService;
             _reportingService = reportingService;
             _adminMaintenanceService = adminMaintenanceService;
+            _logger = logger;
         }
 
         #region L1: Card Issuance & Product Setup
@@ -653,6 +656,70 @@ namespace KoreCard.Module.Controllers
             catch (Exception ex)
             {
                 return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        #endregion
+
+        #region Card Listing & Search
+
+        [HttpPost("import")]
+        [ProducesResponseType(typeof(Card), 200)]
+        public async Task<IActionResult> ImportCard([FromBody] Card card)
+        {
+            try
+            {
+                var existingCard = await _lifecycleService.GetCardAsync(card.CardKoreId);
+                if (existingCard != null)
+                {
+                    _logger.LogInformation("Card {CardId} already exists, skipping import", card.CardKoreId);
+                    return Ok(existingCard);
+                }
+                
+                var importedCard = await _issuanceService.ImportCardAsync(card);
+                return Ok(importedCard);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error importing card");
+                return StatusCode(500, new { error = "Failed to import card", message = ex.Message });
+            }
+        }
+
+        [HttpGet]
+        [ProducesResponseType(typeof(List<Card>), 200)]
+        public async Task<IActionResult> GetCards([FromQuery] string? email = null, [FromQuery] string? cardholderEmail = null)
+        {
+            try
+            {
+                var searchEmail = email ?? cardholderEmail;
+                if (string.IsNullOrEmpty(searchEmail))
+                {
+                    return BadRequest(new { error = "email or cardholderEmail query parameter is required" });
+                }
+
+                var cards = await _reportingService.GetCardsByEmailAsync(searchEmail);
+                return Ok(new { cards = cards ?? new List<Card>() });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching cards for email");
+                return Ok(new { cards = new List<Card>() });
+            }
+        }
+
+        [HttpGet("{cardId}")]
+        [ProducesResponseType(typeof(Card), 200)]
+        public async Task<IActionResult> GetCard(string cardId)
+        {
+            try
+            {
+                var card = await _lifecycleService.GetCardAsync(cardId);
+                return Ok(card);
+            }
+            catch (Exception ex)
+            {
+                return NotFound(new { error = ex.Message });
             }
         }
 

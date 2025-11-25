@@ -514,6 +514,97 @@ namespace KoreCard.Module.Services
                 throw;
             }
         }
+
+        public async Task<Card> ImportCardAsync(Card card)
+        {
+            try
+            {
+                _logger.LogInformation("Importing card {CardKoreId}", card.CardKoreId);
+
+                var cardRecord = new Fabric.Data.Data.Models.CardRecord
+                {
+                    Id = card.CardKoreId,
+                    CardNumberHash = $"IMPORTED_{card.CardKoreId}",
+                    CardLast4 = card.Last4,
+                    CardNetwork = card.Network.ToString(),
+                    VaultId = card.HolderKoreId,
+                    IsPrimaryFunding = false,
+                    Balance = (double)card.Balance,
+                    Currency = card.Currency,
+                    AvailableBalance = (double)card.Balance,
+                    PendingBalance = 0,
+                    IsActive = card.Status == CardStatus.Active,
+                    IsLocked = card.Status == CardStatus.Suspended || card.Status == CardStatus.BlockedPermanent,
+                    DailyLimit = 10000,
+                    WeeklyLimit = 50000,
+                    MonthlyLimit = 200000,
+                    PerTransactionLimit = 5000,
+                    AtmDailyLimit = 1000,
+                    ThreeDSecureEnabled = true,
+                    ContactlessEnabled = true,
+                    OnlineTransactionsEnabled = true,
+                    InternationalTransactionsEnabled = true,
+                    AtmWithdrawalsEnabled = true,
+                    LedgerSyncEnabled = true,
+                    BalanceSyncEnabled = true,
+                    CreatedAt = card.CreatedAt,
+                    LastModified = DateTime.UtcNow,
+                    AuditTrail = $"Imported from JSON at {DateTime.UtcNow:O}"
+                };
+
+                _dbContext.CardRecords.Add(cardRecord);
+                await _dbContext.SaveChangesAsync();
+
+                await _auditTrail.LogAsync("CardImported", new
+                {
+                    cardKoreId = card.CardKoreId,
+                    holderEmail = card.Metadata?.GetValueOrDefault("holderEmail"),
+                    importedAt = DateTime.UtcNow
+                });
+
+                return card;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error importing card {CardKoreId}: {Message}", card.CardKoreId, ex.Message);
+                throw;
+            }
+        }
+
+        public async Task<Card> GetCardAsync(string cardKoreId)
+        {
+            try
+            {
+                var cardRecord = await _dbContext.CardRecords
+                    .FirstOrDefaultAsync(c => c.Id == cardKoreId);
+
+                if (cardRecord == null)
+                    return null;
+
+                return new Card
+                {
+                    CardKoreId = cardRecord.Id,
+                    ProductKoreId = "PRODUCT-" + cardRecord.CardNetwork,
+                    HolderKoreId = cardRecord.VaultId ?? "UNKNOWN",
+                    Type = CardType.Virtual,
+                    Network = ParseCardNetwork(cardRecord.CardNetwork),
+                    Status = cardRecord.IsActive ? CardStatus.Active : CardStatus.Pending,
+                    Last4 = cardRecord.CardLast4,
+                    ExpiryMonth = "12",
+                    ExpiryYear = "28",
+                    Balance = (decimal)cardRecord.Balance,
+                    Currency = cardRecord.Currency,
+                    CreatedAt = cardRecord.CreatedAt,
+                    ActivatedAt = cardRecord.IsActive ? cardRecord.CreatedAt : null,
+                    Metadata = new Dictionary<string, object>()
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting card {CardKoreId}: {Message}", cardKoreId, ex.Message);
+                return null;
+            }
+        }
     }
 
     public interface ICardNetworkIntegrationService
