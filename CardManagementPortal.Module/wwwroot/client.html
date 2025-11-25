@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet Client - World Expert Client Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">👤 World Expert Client Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Account Balance</div>
+                <div class="stat-value" id="accountBalance">$0.00</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Cards</div>
+                <div class="stat-value" id="activeCards">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Transactions (30d)</div>
+                <div class="stat-value" id="transactions">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Rewards Points</div>
+                <div class="stat-value" id="rewardsPoints">0</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="overview">Overview</button>
+            <button class="tab" data-tab="cards">My Cards</button>
+            <button class="tab" data-tab="transactions">Transactions</button>
+            <button class="tab" data-tab="profile">Profile</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-overview" class="tab-content active">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Account Overview</h2>
+                <div id="overviewContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading overview...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-cards" class="tab-content">
+            <div class="kore-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">My Cards</h2>
+                    <button class="btn" onclick="requestCard()">+ Request New Card</button>
+                </div>
+                <div id="cardsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading cards...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-transactions" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Recent Transactions</h2>
+                <div id="transactionsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading transactions...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-profile" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">My Profile</h2>
+                <div id="profileContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading profile...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KORENET CLIENT',
+                    gradient: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                await loadOverview();
+                await loadCards();
+                await loadTransactions();
+                await loadProfile();
+                await loadStatistics();
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadOverview() {
+            try {
+                const container = document.getElementById('overviewContainer');
+                const overview = await KoreCore.bffFetch('/client/overview');
+                
+                container.innerHTML = `
+                    <div class="grid grid-2">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Account Status</h4>
+                            <div>${KoreUI.renderStatusBadge(overview.accountStatus || 'active')}</div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Verification Status</h4>
+                            <div>${KoreUI.renderStatusBadge(overview.verificationStatus || 'verified')}</div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Overview loading error:', error);
+                document.getElementById('overviewContainer').innerHTML = '<div class="alert alert-error">Failed to load overview</div>';
+            }
+        }
+        
+        async function loadCards() {
+            try {
+                const container = document.getElementById('cardsContainer');
+                const cards = await KoreCore.bffFetch('/client/cards');
+                
+                if (!cards || cards.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No cards found</div>';
+                    return;
+                }
+                
+                container.innerHTML = cards.map(card => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="font-weight: 600;">${card.type || 'N/A'} Card</div>
+                        <div style="font-size: 13px; color: var(--kore-gray-500);">****  ${card.last4 || 'N/A'}</div>
+                        <div style="margin-top: 10px;">${KoreUI.renderStatusBadge(card.status || 'active')}</div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Cards loading error:', error);
+                document.getElementById('cardsContainer').innerHTML = '<div class="alert alert-error">Failed to load cards</div>';
+            }
+        }
+        
+        async function loadTransactions() {
+            try {
+                const container = document.getElementById('transactionsContainer');
+                const transactions = await KoreCore.bffFetch('/client/transactions');
+                
+                if (!transactions || transactions.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No transactions found</div>';
+                    return;
+                }
+                
+                container.innerHTML = transactions.map(tx => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <div>
+                                <div style="font-weight: 600;">${tx.merchant || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">
+                                    ${tx.date ? KoreCore.formatDateTime(tx.date) : 'N/A'}
+                                </div>
+                            </div>
+                            <div style="font-weight: 700; color: ${tx.amount < 0 ? 'var(--kore-error)' : 'var(--kore-success)'};">
+                                ${tx.amount ? KoreCore.formatCurrency(tx.amount, tx.currency || 'USD') : 'N/A'}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Transactions loading error:', error);
+                document.getElementById('transactionsContainer').innerHTML = '<div class="alert alert-error">Failed to load transactions</div>';
+            }
+        }
+        
+        async function loadProfile() {
+            try {
+                const container = document.getElementById('profileContainer');
+                const profile = await KoreCore.bffFetch('/client/profile');
+                
+                container.innerHTML = `
+                    <div class="kore-card">
+                        <div style="margin-bottom: 15px;">
+                            <div style="font-size: 12px; color: var(--kore-gray-500);">Name</div>
+                            <div style="font-weight: 600;">${profile.name || 'N/A'}</div>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <div style="font-size: 12px; color: var(--kore-gray-500);">Email</div>
+                            <div style="font-weight: 600;">${profile.email || 'N/A'}</div>
+                        </div>
+                        <button class="btn" onclick="editProfile()">Edit Profile</button>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Profile loading error:', error);
+                document.getElementById('profileContainer').innerHTML = '<div class="alert alert-error">Failed to load profile</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/client/statistics');
+                
+                document.getElementById('accountBalance').textContent = KoreCore.formatCurrency(stats.accountBalance || 0, 'USD');
+                document.getElementById('activeCards').textContent = stats.activeCards || 0;
+                document.getElementById('transactions').textContent = stats.transactions || 0;
+                document.getElementById('rewardsPoints').textContent = stats.rewardsPoints || 0;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        function requestCard() {
+            KoreUI.Toast.info('Card request form would open here');
+        }
+        
+        function editProfile() {
+            KoreUI.Toast.info('Profile edit form would open here');
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>
