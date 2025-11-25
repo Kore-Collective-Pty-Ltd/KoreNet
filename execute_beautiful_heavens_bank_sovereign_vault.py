@@ -386,27 +386,28 @@ class BeautifulHeavensBankOrchestrator:
             self.log_operation("Credit Facility Creation", "FAILED", {"error": result})
             return False
         
-        # Extract IDs - fail hard if missing (no simulation)
+        # Extract operationKoreId - fail hard if missing (no simulation)
         credit_facility_id = result.get("operationKoreId")
-        transaction_pid = result.get("primaryPID")
         
         if not credit_facility_id:
             print(f"✗ Credit facility creation failed: backend did not return operationKoreId")
             self.log_operation("Credit Facility Creation", "FAILED", {"error": "Missing operationKoreId in response"})
             return False
         
-        if not transaction_pid:
-            print(f"✗ Credit facility creation failed: backend did not return primaryPID")
-            self.log_operation("Credit Facility Creation", "FAILED", {"error": "Missing primaryPID in response"})
-            return False
-        
         self.credit_facility_id = credit_facility_id
-        self.transaction_pid = transaction_pid
-        print(f"✓ Credit facility created: {self.credit_facility_id}")
-        print(f"✓ Primary PID: {self.transaction_pid}")
+        
+        # Extract UETR from funding result if available (optional)
+        funding = result.get("funding", {})
+        if funding and funding.get("uetr"):
+            self.transaction_pid = funding.get("uetr")
+            print(f"✓ Credit facility created: {self.credit_facility_id}")
+            print(f"✓ Funding UETR: {self.transaction_pid}")
+        else:
+            self.transaction_pid = credit_facility_id  # Use operationKoreId as fallback for tracking
+            print(f"✓ Credit facility created: {self.credit_facility_id}")
+        
         self.log_operation("Credit Facility Creation", "SUCCESS", {
             "facility_id": self.credit_facility_id,
-            "pid": self.transaction_pid,
             "amount": KAZAKHSTAN_BANK_CONFIG["credit_line_amount"],
             "currency": KAZAKHSTAN_BANK_CONFIG["currency"]
         })
