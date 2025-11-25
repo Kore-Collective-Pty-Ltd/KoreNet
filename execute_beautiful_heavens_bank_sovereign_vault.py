@@ -220,13 +220,27 @@ class BeautifulHeavensBankOrchestrator:
             return False
     
     def fetch_lick_hmac_key(self):
-        """Fetch LICK HMAC key from Azure Key Vault"""
-        print("\n[2/12] Fetching LICK HMAC key from Azure Key Vault...")
+        """Fetch LICK HMAC key from environment or Azure Key Vault"""
+        print("\n[2/12] Fetching LICK HMAC key...")
         
         try:
             import base64
             import binascii
             
+            # First try environment variable (for Kubernetes pods)
+            raw_key = os.getenv("KORE_LICK_HMAC_KEY")
+            if raw_key:
+                print("✓ Using LICK HMAC key from environment")
+                # Backend tries base64 decode first (strict), then falls back to UTF-8
+                try:
+                    self.lick_hmac_key_bytes = base64.b64decode(raw_key, validate=True)
+                except (binascii.Error, ValueError):
+                    self.lick_hmac_key_bytes = raw_key.encode("utf-8")
+                self.log_operation("LICK Key Retrieval", "SUCCESS", {"source": "environment"})
+                return True
+            
+            # Fall back to Azure Key Vault
+            print("Fetching from Azure Key Vault...")
             vault_url = f"https://{VAULT_NAME}.vault.azure.net"
             client = SecretClient(vault_url=vault_url, credential=self.azure_credential)
             secret = client.get_secret(LICK_SECRET_NAME)
