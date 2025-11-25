@@ -30,6 +30,11 @@ namespace CardManagementPortal.Module.Handlers
                     request.Headers.Authorization = AuthenticationHeaderValue.Parse(authHeader);
                     _logger.LogDebug("Forwarded Authorization header to downstream request");
                 }
+                else if (httpContext.Request.Cookies.TryGetValue("korenet_auth", out var sessionToken))
+                {
+                    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", sessionToken);
+                    _logger.LogDebug("Forwarded korenet_auth cookie as Bearer token to downstream request");
+                }
             }
 
             return await base.SendAsync(request, cancellationToken);
