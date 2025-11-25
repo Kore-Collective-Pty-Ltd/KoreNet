@@ -25,7 +25,6 @@ namespace Fabric.Data
             services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
             services.AddScoped<INostroRepository, NostroRepository>();
 
-            services.AddGrpc();
             services.AddScoped<VaultGrpcService>();
             services.AddScoped<IdentityGrpcService>();
             services.AddScoped<ValuesGrpcService>();
@@ -34,8 +33,6 @@ namespace Fabric.Data
             services.AddScoped<IKoreGuidRegistryService, KoreGuidRegistryService>();
             services.AddHttpClient<IMinimalSamosSettlementClient, MinimalSamosSettlementClient>();
             services.AddScoped<RealTreasuryTransferService>();
-            
-            services.AddCommonFabric(cfg);
 
             return services;
         }
