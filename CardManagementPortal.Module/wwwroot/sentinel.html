@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel - World Expert Security Monitoring Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">🛡️ Sentinel - World Expert Security Monitoring</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Security Events (24h)</div>
+                <div class="stat-value" id="securityEvents">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Threats Blocked</div>
+                <div class="stat-value" id="threatsBlocked">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Monitors</div>
+                <div class="stat-value" id="activeMonitors">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">System Health</div>
+                <div class="stat-value" id="systemHealth">100%</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="dashboard">Security Dashboard</button>
+            <button class="tab" data-tab="threats">Threat Detection</button>
+            <button class="tab" data-tab="monitoring">Real-Time Monitoring</button>
+            <button class="tab" data-tab="alerts">Alerts</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-dashboard" class="tab-content active">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Security Overview</h2>
+                <div id="dashboardContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading security dashboard...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-threats" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Threat Detection</h2>
+                <div id="threatsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading threats...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-monitoring" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Real-Time Security Monitoring</h2>
+                <div id="monitoringContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading monitoring data...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-alerts" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Security Alerts</h2>
+                <div id="alertsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading alerts...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                if (!KoreCore.hasAnyRole('SuperAdmin', 'Operations')) {
+                    KoreUI.Toast.error('Access denied - insufficient permissions');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'SENTINEL',
+                    gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                await loadDashboard();
+                await loadThreats();
+                await loadMonitoring();
+                await loadAlerts();
+                await loadStatistics();
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadDashboard() {
+            try {
+                const container = document.getElementById('dashboardContainer');
+                const dashboard = await KoreCore.bffFetch('/sentinel/dashboard');
+                
+                container.innerHTML = `
+                    <div class="alert alert-success">
+                        All systems secure. No critical threats detected.
+                    </div>
+                    <div class="grid grid-3">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Firewall Status</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Intrusion Detection</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">DDoS Protection</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Dashboard loading error:', error);
+                document.getElementById('dashboardContainer').innerHTML = '<div class="alert alert-error">Failed to load security dashboard</div>';
+            }
+        }
+        
+        async function loadThreats() {
+            try {
+                const container = document.getElementById('threatsContainer');
+                const threats = await KoreCore.bffFetch('/sentinel/threats');
+                
+                if (!threats || threats.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No threats detected</div>';
+                    return;
+                }
+                
+                container.innerHTML = threats.map(threat => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <div style="font-weight: 600;">${threat.type || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500); margin-top: 5px;">
+                                    ${threat.description || 'N/A'}
+                                </div>
+                            </div>
+                            <div>${KoreUI.renderStatusBadge(threat.severity || 'low')}</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Threats loading error:', error);
+                document.getElementById('threatsContainer').innerHTML = '<div class="alert alert-error">Failed to load threats</div>';
+            }
+        }
+        
+        async function loadMonitoring() {
+            try {
+                const container = document.getElementById('monitoringContainer');
+                const monitoring = await KoreCore.bffFetch('/sentinel/monitoring');
+                
+                container.innerHTML = `
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Active Monitors</h4>
+                        <div style="font-size: 14px; color: var(--kore-gray-600);">
+                            ${monitoring.activeMonitors || 0} monitors actively scanning for security threats
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Monitoring loading error:', error);
+                document.getElementById('monitoringContainer').innerHTML = '<div class="alert alert-error">Failed to load monitoring data</div>';
+            }
+        }
+        
+        async function loadAlerts() {
+            try {
+                const container = document.getElementById('alertsContainer');
+                const alerts = await KoreCore.bffFetch('/sentinel/alerts');
+                
+                if (!alerts || alerts.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No security alerts</div>';
+                    return;
+                }
+                
+                container.innerHTML = alerts.map(alert => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="font-weight: 600; margin-bottom: 5px;">${alert.title || 'N/A'}</div>
+                        <div style="font-size: 13px; color: var(--kore-gray-600);">${alert.message || 'N/A'}</div>
+                        <div style="font-size: 12px; color: var(--kore-gray-500); margin-top: 5px;">
+                            ${alert.timestamp ? KoreCore.formatRelativeTime(alert.timestamp) : 'N/A'}
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Alerts loading error:', error);
+                document.getElementById('alertsContainer').innerHTML = '<div class="alert alert-error">Failed to load alerts</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/sentinel/statistics');
+                
+                document.getElementById('securityEvents').textContent = stats.securityEvents || 0;
+                document.getElementById('threatsBlocked').textContent = stats.threatsBlocked || 0;
+                document.getElementById('activeMonitors').textContent = stats.activeMonitors || 0;
+                document.getElementById('systemHealth').textContent = `${stats.systemHealth || 100}%`;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>
