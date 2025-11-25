@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet Treasury - World Expert Treasury Management Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .liquidity-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: var(--radius-xl);
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-xl);
+        }
+        
+        .liquidity-amount {
+            font-size: 48px;
+            font-weight: 800;
+            margin: 20px 0;
+        }
+        
+        .fx-rate-card {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform var(--transition-base);
+        }
+        
+        .fx-rate-card:hover {
+            transform: translateX(5px);
+        }
+        
+        .fx-pair {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--kore-gray-700);
+        }
+        
+        .fx-rate {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--kore-primary);
+            font-family: var(--font-mono);
+        }
+        
+        .fx-change {
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        
+        .fx-change.positive {
+            color: var(--kore-success);
+        }
+        
+        .fx-change.negative {
+            color: var(--kore-error);
+        }
+        
+        .drawdown-item {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 15px;
+            border-left: 4px solid var(--kore-accent);
+        }
+        
+        .bank-bridge-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-xl);
+            padding: 25px;
+            box-shadow: var(--shadow-xl);
+            margin-bottom: 20px;
+        }
+        
+        .bridge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .bridge-active {
+            background: var(--kore-success-bg);
+            color: var(--kore-success-text);
+        }
+        
+        .bridge-inactive {
+            background: var(--kore-gray-200);
+            color: var(--kore-gray-600);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">💰 World Expert Treasury Management Portal</h1>
+        
+        <!-- Liquidity Overview -->
+        <div class="liquidity-card">
+            <div style="font-size: 16px; opacity: 0.9;">Total Liquidity</div>
+            <div class="liquidity-amount" id="totalLiquidity">$0.00</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; margin-top: 20px;">
+                <div>
+                    <div style="opacity: 0.8; font-size: 14px;">Available</div>
+                    <div style="font-size: 24px; font-weight: 700;" id="availableLiquidity">$0.00</div>
+                </div>
+                <div>
+                    <div style="opacity: 0.8; font-size: 14px;">Reserved</div>
+                    <div style="font-size: 24px; font-weight: 700;" id="reservedLiquidity">$0.00</div>
+                </div>
+                <div>
+                    <div style="opacity: 0.8; font-size: 14px;">Deployed</div>
+                    <div style="font-size: 24px; font-weight: 700;" id="deployedLiquidity">$0.00</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Statistics Dashboard -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Active Credit Lines</div>
+                <div class="stat-value" id="activeCreditLines">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Drawdowns (30d)</div>
+                <div class="stat-value" id="totalDrawdowns">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">FX Exposure</div>
+                <div class="stat-value" id="fxExposure">$0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Bank Bridges Active</div>
+                <div class="stat-value" id="activeBridges">0</div>
+            </div>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="liquidity">Liquidity Management</button>
+            <button class="tab" data-tab="fx">FX Rates & Conversion</button>
+            <button class="tab" data-tab="drawdowns">Drawdowns</button>
+            <button class="tab" data-tab="bridges">Bank Bridges</button>
+            <button class="tab" data-tab="policies">Funding Policies</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <!-- Liquidity Management Tab -->
+        <div id="tab-liquidity" class="tab-content active">
+            <div class="bank-bridge-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Liquidity by Currency</h2>
+                <div id="liquidityByCurrency">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading liquidity data...</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bank-bridge-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Liquidity by Account</h2>
+                <div id="liquidityByAccount">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading account data...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- FX Rates Tab -->
+        <div id="tab-fx" class="tab-content">
+            <div class="bank-bridge-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Live FX Rates (via KoreOracle)</h2>
+                <div id="fxRatesContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading FX rates...</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bank-bridge-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Currency Converter</h2>
+                <form id="converterForm">
+                    <div class="grid grid-3">
+                        <div class="form-group">
+                            <label class="form-label">Amount</label>
+                            <input type="number" name="amount" id="convertAmount" class="form-input" placeholder="0.00" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">From Currency</label>
+                            <select name="fromCurrency" id="fromCurrency" class="form-select" required>
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
+                                <option value="GBP">GBP</option>
+                                <option value="ZAR">ZAR</option>
+                                <option value="AED">AED</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">To Currency</label>
+                            <select name="toCurrency" id="toCurrency" class="form-select" required>
+                                <option value="EUR">EUR</option>
+                                <option value="USD">USD</option>
+                                <option value="GBP">GBP</option>
+                                <option value="ZAR">ZAR</option>
+                                <option value="AED">AED</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%;">Convert</button>
+                </form>
+                <div id="conversionResult" style="margin-top: 20px; display: none;">
+                    <div style="background: var(--kore-gray-50); padding: 20px; border-radius: var(--radius-md); text-align: center;">
+                        <div style="font-size: 14px; color: var(--kore-gray-600); margin-bottom: 10px;">Converted Amount</div>
+                        <div id="convertedAmount" style="font-size: 36px; font-weight: 800; color: var(--kore-primary);"></div>
+                        <div id="conversionRate" style="font-size: 14px; color: var(--kore-gray-600); margin-top: 10px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Drawdowns Tab -->
+        <div id="tab-drawdowns" class="tab-content">
+            <div class="bank-bridge-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">Credit Line Drawdowns</h2>
+                    <button class="btn btn-success" onclick="showDrawdownModal()">+ New Drawdown</button>
+                </div>
+                <div id="drawdownsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading drawdowns...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bank Bridges Tab -->
+        <div id="tab-bridges" class="tab-content">
+            <div class="bank-bridge-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Bank Bridge Integrations</h2>
+                <div id="bridgesContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading bank bridges...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Funding Policies Tab -->
+        <div id="tab-policies" class="tab-content">
+            <div class="bank-bridge-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Funding Policies Configuration</h2>
+                <form id="policiesForm">
+                    <div class="form-group">
+                        <label class="form-label">Minimum Liquidity Threshold</label>
+                        <input type="number" name="minLiquidity" class="form-input" placeholder="0.00" step="0.01">
+                        <small style="color: var(--kore-gray-500);">Alert when total liquidity falls below this amount</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Auto-Drawdown Trigger</label>
+                        <select name="autoDrawdown" class="form-select">
+                            <option value="disabled">Disabled</option>
+                            <option value="threshold">When below threshold</option>
+                            <option value="scheduled">Scheduled</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">FX Hedging Strategy</label>
+                        <select name="fxHedging" class="form-select">
+                            <option value="none">No Hedging</option>
+                            <option value="partial">Partial Hedging (50%)</option>
+                            <option value="full">Full Hedging (100%)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Preferred Funding Source</label>
+                        <select name="fundingSource" class="form-select">
+                            <option value="credit-line">Credit Lines</option>
+                            <option value="reserves">Cash Reserves</option>
+                            <option value="mixed">Mixed Strategy</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success" style="width: 100%;">Save Policies</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Drawdown Modal -->
+    <div id="drawdownModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Request Credit Line Drawdown</h2>
+                <button class="modal-close" onclick="KoreUI.ModalManager.close('drawdownModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="drawdownForm">
+                    <div class="form-group">
+                        <label class="form-label">Credit Line</label>
+                        <select name="creditLineId" class="form-select" required>
+                            <option value="">Select credit line</option>
+                            <option value="barclays-500m">Barclays - £500M</option>
+                            <option value="hsbc-250m">HSBC - $250M</option>
+                            <option value="jpmorgan-500m">JPMorgan - $500M</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Drawdown Amount</label>
+                        <input type="number" name="amount" class="form-input" placeholder="0.00" step="0.01" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Purpose</label>
+                        <textarea name="purpose" class="form-textarea" placeholder="Enter drawdown purpose" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Repayment Term (days)</label>
+                        <input type="number" name="repaymentTerm" class="form-input" placeholder="30" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="KoreUI.ModalManager.close('drawdownModal')">Cancel</button>
+                <button class="btn btn-success" onclick="submitDrawdown()">Request Drawdown</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        // Initialize portal
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                // Authenticate user
+                const user = await KoreCore.whoAmI();
+                
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                // Check RBAC - only SuperAdmin and Operations can access
+                if (!KoreCore.hasAnyRole('SuperAdmin', 'Operations')) {
+                    KoreUI.Toast.error('Access denied - insufficient permissions');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                // Inject header
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KORENET TREASURY',
+                    gradient: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)'
+                });
+                
+                // Initialize tabs
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                // Setup forms
+                setupConverterForm();
+                setupPoliciesForm();
+                
+                // Load data
+                await loadLiquidityData();
+                await loadFxRates();
+                await loadDrawdowns();
+                await loadBankBridges();
+                await loadStatistics();
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadLiquidityData() {
+            try {
+                const liquidity = await KoreCore.bffFetch('/treasury/liquidity');
+                
+                // Update totals
+                document.getElementById('totalLiquidity').textContent = KoreCore.formatCurrency(liquidity.total || 0, 'USD');
+                document.getElementById('availableLiquidity').textContent = KoreCore.formatCurrency(liquidity.available || 0, 'USD');
+                document.getElementById('reservedLiquidity').textContent = KoreCore.formatCurrency(liquidity.reserved || 0, 'USD');
+                document.getElementById('deployedLiquidity').textContent = KoreCore.formatCurrency(liquidity.deployed || 0, 'USD');
+                
+                // Load liquidity by currency
+                const byCurrencyContainer = document.getElementById('liquidityByCurrency');
+                if (liquidity.byCurrency && liquidity.byCurrency.length > 0) {
+                    byCurrencyContainer.innerHTML = liquidity.byCurrency.map(item => `
+                        <div style="background: white; padding: 20px; border-radius: var(--radius-md); margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: 14px; color: var(--kore-gray-500);">${item.currency}</div>
+                                    <div style="font-size: 28px; font-weight: 800; color: var(--kore-primary);">
+                                        ${KoreCore.formatCurrency(item.amount, item.currency)}
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 14px; color: var(--kore-gray-500);">USD Equivalent</div>
+                                    <div style="font-size: 18px; font-weight: 700;">
+                                        ${KoreCore.formatCurrency(item.usdEquivalent || 0, 'USD')}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    byCurrencyContainer.innerHTML = '<div class="empty-state">No liquidity data available</div>';
+                }
+                
+                // Load liquidity by account
+                const byAccountContainer = document.getElementById('liquidityByAccount');
+                if (liquidity.byAccount && liquidity.byAccount.length > 0) {
+                    byAccountContainer.innerHTML = liquidity.byAccount.map(account => `
+                        <div style="background: white; padding: 20px; border-radius: var(--radius-md); margin-bottom: 15px;">
+                            <div style="font-size: 16px; font-weight: 700; color: var(--kore-gray-700); margin-bottom: 10px;">
+                                ${account.bankName}
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Account Number</div>
+                                    <div style="font-family: var(--font-mono); font-size: 14px;">${account.accountNumber}</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Balance</div>
+                                    <div style="font-size: 18px; font-weight: 700; color: var(--kore-primary);">
+                                        ${KoreCore.formatCurrency(account.balance, account.currency)}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Status</div>
+                                    <div>${KoreUI.renderStatusBadge(account.status || 'active')}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    byAccountContainer.innerHTML = '<div class="empty-state">No account data available</div>';
+                }
+                
+            } catch (error) {
+                console.error('Liquidity loading error:', error);
+                KoreUI.Toast.error('Failed to load liquidity data');
+            }
+        }
+        
+        async function loadFxRates() {
+            try {
+                const rates = await KoreCore.bffFetch('/fx-rates');
+                
+                const container = document.getElementById('fxRatesContainer');
+                
+                if (!rates || Object.keys(rates).length === 0) {
+                    container.innerHTML = '<div class="empty-state">No FX rates available</div>';
+                    return;
+                }
+                
+                const pairs = [
+                    { from: 'USD', to: 'EUR' },
+                    { from: 'USD', to: 'GBP' },
+                    { from: 'USD', to: 'ZAR' },
+                    { from: 'EUR', to: 'USD' },
+                    { from: 'EUR', to: 'GBP' },
+                    { from: 'GBP', to: 'USD' },
+                    { from: 'GBP', to: 'EUR' }
+                ];
+                
+                container.innerHTML = pairs.map(pair => {
+                    const rate = rates[pair.from] && rates[pair.from][pair.to] ? rates[pair.from][pair.to] : 0;
+                    const change = Math.random() * 2 - 1; // Mock change for now
+                    const changeClass = change >= 0 ? 'positive' : 'negative';
+                    const changeSymbol = change >= 0 ? '↑' : '↓';
+                    
+                    return `
+                        <div class="fx-rate-card">
+                            <div>
+                                <div class="fx-pair">${pair.from}/${pair.to}</div>
+                                <div class="fx-change ${changeClass}">${changeSymbol} ${Math.abs(change).toFixed(2)}%</div>
+                            </div>
+                            <div class="fx-rate">${rate.toFixed(4)}</div>
+                        </div>
+                    `;
+                }).join('');
+                
+            } catch (error) {
+                console.error('FX rates loading error:', error);
+                const container = document.getElementById('fxRatesContainer');
+                container.innerHTML = '<div class="alert alert-error">Failed to load FX rates</div>';
+            }
+        }
+        
+        function setupConverterForm() {
+            const form = document.getElementById('converterForm');
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await convertCurrency();
+            });
+        }
+        
+        async function convertCurrency() {
+            try {
+                const formData = KoreUI.FormHelpers.getFormData('converterForm');
+                const amount = parseFloat(formData.amount);
+                const fromCurrency = formData.fromCurrency;
+                const toCurrency = formData.toCurrency;
+                
+                const convertedAmount = await KoreCore.convertCurrency(amount, fromCurrency, toCurrency);
+                const rate = await KoreCore.getFxRate(fromCurrency, toCurrency);
+                
+                document.getElementById('convertedAmount').textContent = KoreCore.formatCurrency(convertedAmount, toCurrency);
+                document.getElementById('conversionRate').textContent = `1 ${fromCurrency} = ${rate.toFixed(4)} ${toCurrency}`;
+                document.getElementById('conversionResult').style.display = 'block';
+                
+            } catch (error) {
+                console.error('Conversion error:', error);
+                KoreUI.Toast.error('Conversion failed: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadDrawdowns() {
+            try {
+                const container = document.getElementById('drawdownsContainer');
+                container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Loading drawdowns...</p></div>';
+                
+                const drawdowns = await KoreCore.bffFetch('/treasury/drawdowns');
+                
+                if (!drawdowns || drawdowns.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No drawdowns found</div>';
+                    return;
+                }
+                
+                container.innerHTML = drawdowns.map(drawdown => `
+                    <div class="drawdown-item">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                            <div>
+                                <div style="font-size: 18px; font-weight: 700; color: var(--kore-gray-700);">
+                                    ${KoreCore.formatCurrency(drawdown.amount, drawdown.currency)}
+                                </div>
+                                <div style="color: var(--kore-gray-500); font-size: 14px;">
+                                    ${drawdown.creditLineName || 'N/A'}
+                                </div>
+                            </div>
+                            <div>
+                                ${KoreUI.renderStatusBadge(drawdown.status || 'pending')}
+                            </div>
+                        </div>
+                        <div style="font-size: 13px; color: var(--kore-gray-600); margin-bottom: 10px;">
+                            <strong>Purpose:</strong> ${drawdown.purpose || 'N/A'}
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; font-size: 13px; color: var(--kore-gray-600);">
+                            <div><strong>Requested:</strong> ${KoreCore.formatDateTime(drawdown.requestedAt)}</div>
+                            <div><strong>Term:</strong> ${drawdown.repaymentTerm || 0} days</div>
+                            ${drawdown.approvedAt ? `<div><strong>Approved:</strong> ${KoreCore.formatDateTime(drawdown.approvedAt)}</div>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Drawdowns loading error:', error);
+                const container = document.getElementById('drawdownsContainer');
+                container.innerHTML = '<div class="alert alert-error">Failed to load drawdowns</div>';
+            }
+        }
+        
+        async function loadBankBridges() {
+            try {
+                const container = document.getElementById('bridgesContainer');
+                container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Loading bank bridges...</p></div>';
+                
+                const bridges = await KoreCore.bffFetch('/treasury/bank-bridges');
+                
+                if (!bridges || bridges.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No bank bridges configured</div>';
+                    return;
+                }
+                
+                container.innerHTML = bridges.map(bridge => `
+                    <div style="background: white; padding: 20px; border-radius: var(--radius-md); margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <div>
+                                <div style="font-size: 18px; font-weight: 700; color: var(--kore-gray-700);">
+                                    ${bridge.name}
+                                </div>
+                                <div style="color: var(--kore-gray-500); font-size: 14px;">
+                                    ${bridge.provider || 'N/A'}
+                                </div>
+                            </div>
+                            <span class="bridge-status ${bridge.active ? 'bridge-active' : 'bridge-inactive'}">
+                                ${bridge.active ? '● Active' : '○ Inactive'}
+                            </span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; font-size: 13px; color: var(--kore-gray-600);">
+                            <div><strong>Type:</strong> ${bridge.type || 'N/A'}</div>
+                            <div><strong>Supported Currencies:</strong> ${bridge.currencies ? bridge.currencies.join(', ') : 'N/A'}</div>
+                            <div><strong>Last Sync:</strong> ${bridge.lastSync ? KoreCore.formatRelativeTime(bridge.lastSync) : 'Never'}</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Bank bridges loading error:', error);
+                const container = document.getElementById('bridgesContainer');
+                container.innerHTML = '<div class="alert alert-error">Failed to load bank bridges</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/treasury/statistics');
+                
+                document.getElementById('activeCreditLines').textContent = stats.activeCreditLines || 0;
+                document.getElementById('totalDrawdowns').textContent = stats.totalDrawdowns || 0;
+                document.getElementById('fxExposure').textContent = KoreCore.formatCurrency(stats.fxExposure || 0, 'USD');
+                document.getElementById('activeBridges').textContent = stats.activeBridges || 0;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+                // Silently fail - statistics are not critical
+            }
+        }
+        
+        function setupPoliciesForm() {
+            const form = document.getElementById('policiesForm');
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await savePolicies();
+            });
+        }
+        
+        async function savePolicies() {
+            try {
+                const formData = KoreUI.FormHelpers.getFormData('policiesForm');
+                
+                await KoreCore.bffFetch('/treasury/policies', {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+                
+                KoreUI.Toast.success('Funding policies saved successfully');
+                
+            } catch (error) {
+                console.error('Policies save error:', error);
+                KoreUI.Toast.error('Failed to save policies: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        function showDrawdownModal() {
+            KoreUI.ModalManager.open('drawdownModal');
+        }
+        
+        async function submitDrawdown() {
+            try {
+                const formData = KoreUI.FormHelpers.getFormData('drawdownForm');
+                
+                await KoreCore.bffFetch('/treasury/drawdowns', {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+                
+                KoreUI.Toast.success('Drawdown request submitted successfully');
+                KoreUI.ModalManager.close('drawdownModal');
+                KoreUI.FormHelpers.clearForm('drawdownForm');
+                
+                await loadDrawdowns();
+                await loadStatistics();
+                
+            } catch (error) {
+                console.error('Drawdown submission error:', error);
+                KoreUI.Toast.error('Drawdown request failed: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        // Setup tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>
