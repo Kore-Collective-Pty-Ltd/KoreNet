@@ -33,6 +33,7 @@ namespace KoreNet.API.Controllers
         private readonly IPdfConfirmationService _pdfConfirmationService;
         private readonly ILogger<WorkflowsController> _logger;
         private readonly IAuditTrail _auditTrail;
+        private readonly IReleaseWorkflowOrchestrator _releaseWorkflowOrchestrator;
 
         public WorkflowsController(
             IReleaseGuardService guard,
@@ -44,7 +45,8 @@ namespace KoreNet.API.Controllers
             ILickSignatureService lickSignatureService,
             IPdfConfirmationService pdfConfirmationService,
             ILogger<WorkflowsController> logger,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            IReleaseWorkflowOrchestrator releaseWorkflowOrchestrator)
         {
             _guard = guard;
             _vaultHandler = vaultHandler;
@@ -56,6 +58,7 @@ namespace KoreNet.API.Controllers
             _pdfConfirmationService = pdfConfirmationService;
             _logger = logger;
             _auditTrail = auditTrail;
+            _releaseWorkflowOrchestrator = releaseWorkflowOrchestrator;
         }
 
         public class ReleaseRequest
@@ -80,7 +83,7 @@ namespace KoreNet.API.Controllers
             public bool? SuperadminOverride { get; set; }
         }
 
-        public class KipResyncRequest
+        public class WorkflowKipResyncRequest
         {
             [Required] public string Mode { get; set; } = "swift"; // swift|iso
             public string? BankStyle { get; set; }
