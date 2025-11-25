@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet Admin - World Expert Administration Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">⚙️ World Expert Administration Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Tenants</div>
+                <div class="stat-value" id="totalTenants">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Users</div>
+                <div class="stat-value" id="activeUsers">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">System Uptime</div>
+                <div class="stat-value" id="systemUptime">99.9%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">API Calls (24h)</div>
+                <div class="stat-value" id="apiCalls">0</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="tenants">Tenant Management</button>
+            <button class="tab" data-tab="users">User Management</button>
+            <button class="tab" data-tab="roles">Role Management</button>
+            <button class="tab" data-tab="config">System Configuration</button>
+            <button class="tab" data-tab="logs">System Logs</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-tenants" class="tab-content active">
+            <div class="kore-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">Tenant Management</h2>
+                    <button class="btn" onclick="createTenant()">+ Create Tenant</button>
+                </div>
+                <div id="tenantsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading tenants...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-users" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">User Management</h2>
+                <div id="usersContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading users...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-roles" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Role Management</h2>
+                <div id="rolesContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading roles...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-config" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">System Configuration</h2>
+                <div id="configContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading configuration...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-logs" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">System Logs</h2>
+                <div id="logsContainer" style="background: var(--kore-gray-900); color: var(--kore-gray-100); padding: 20px; border-radius: var(--radius-md); font-family: var(--font-mono); font-size: 13px; max-height: 500px; overflow-y: auto;">
+                    <div style="opacity: 0.7;">Loading logs...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                if (!KoreCore.hasRole('SuperAdmin')) {
+                    KoreUI.Toast.error('Access denied - SuperAdmin role required');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KORENET ADMIN',
+                    gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                await loadTenants();
+                await loadUsers();
+                await loadRoles();
+                await loadConfig();
+                await loadLogs();
+                await loadStatistics();
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadTenants() {
+            try {
+                const container = document.getElementById('tenantsContainer');
+                const tenants = await KoreCore.bffFetch('/admin/tenants');
+                
+                if (!tenants || tenants.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No tenants found</div>';
+                    return;
+                }
+                
+                container.innerHTML = tenants.map(tenant => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <div style="font-size: 18px; font-weight: 700; color: var(--kore-gray-700);">
+                                    ${tenant.name || 'N/A'}
+                                </div>
+                                <div style="color: var(--kore-gray-500); font-size: 14px; margin-top: 5px;">
+                                    ${tenant.domain || 'N/A'} • ${tenant.userCount || 0} users
+                                </div>
+                            </div>
+                            <div>
+                                ${KoreUI.renderStatusBadge(tenant.status || 'active')}
+                            </div>
+                        </div>
+                        <div style="margin-top: 15px; display: flex; gap: 10px;">
+                            <button class="btn btn-small" onclick="editTenant('${tenant.id}')">Edit</button>
+                            <button class="btn btn-small btn-error" onclick="deleteTenant('${tenant.id}')">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Tenants loading error:', error);
+                document.getElementById('tenantsContainer').innerHTML = '<div class="alert alert-error">Failed to load tenants</div>';
+            }
+        }
+        
+        async function loadUsers() {
+            try {
+                const container = document.getElementById('usersContainer');
+                const users = await KoreCore.bffFetch('/admin/users');
+                
+                if (!users || users.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No users found</div>';
+                    return;
+                }
+                
+                container.innerHTML = users.map(user => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="font-weight: 600;">${user.name || 'N/A'}</div>
+                        <div style="font-size: 13px; color: var(--kore-gray-500);">${user.email || 'N/A'}</div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Users loading error:', error);
+                document.getElementById('usersContainer').innerHTML = '<div class="alert alert-error">Failed to load users</div>';
+            }
+        }
+        
+        async function loadRoles() {
+            try {
+                const container = document.getElementById('rolesContainer');
+                const roles = await KoreCore.bffFetch('/admin/roles');
+                
+                if (!roles || roles.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No roles found</div>';
+                    return;
+                }
+                
+                container.innerHTML = roles.map(role => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="font-weight: 600;">${role.name || 'N/A'}</div>
+                        <div style="font-size: 13px; color: var(--kore-gray-500);">${role.description || 'N/A'}</div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Roles loading error:', error);
+                document.getElementById('rolesContainer').innerHTML = '<div class="alert alert-error">Failed to load roles</div>';
+            }
+        }
+        
+        async function loadConfig() {
+            try {
+                const container = document.getElementById('configContainer');
+                const config = await KoreCore.bffFetch('/admin/config');
+                
+                container.innerHTML = `
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">System Configuration</h4>
+                        <pre style="background: var(--kore-gray-50); padding: 15px; border-radius: var(--radius-md); overflow-x: auto;">
+${JSON.stringify(config, null, 2)}
+                        </pre>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Config loading error:', error);
+                document.getElementById('configContainer').innerHTML = '<div class="alert alert-error">Failed to load configuration</div>';
+            }
+        }
+        
+        async function loadLogs() {
+            try {
+                const container = document.getElementById('logsContainer');
+                const logs = await KoreCore.bffFetch('/admin/logs');
+                
+                if (!logs || logs.length === 0) {
+                    container.innerHTML = '<div style="opacity: 0.7;">No logs available</div>';
+                    return;
+                }
+                
+                container.innerHTML = logs.map(log => `
+                    <div style="margin-bottom: 5px;">
+                        <span style="color: var(--kore-gray-500);">[${log.timestamp || 'N/A'}]</span>
+                        <span style="color: ${log.level === 'ERROR' ? 'var(--kore-error)' : 'var(--kore-success)'};">[${log.level || 'INFO'}]</span>
+                        ${log.message || 'N/A'}
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Logs loading error:', error);
+                document.getElementById('logsContainer').innerHTML = '<div style="opacity: 0.7;">Failed to load logs</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/admin/statistics');
+                
+                document.getElementById('totalTenants').textContent = stats.totalTenants || 0;
+                document.getElementById('activeUsers').textContent = stats.activeUsers || 0;
+                document.getElementById('systemUptime').textContent = stats.systemUptime || '99.9%';
+                document.getElementById('apiCalls').textContent = stats.apiCalls || 0;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        function createTenant() {
+            KoreUI.Toast.info('Create tenant form would open here');
+        }
+        
+        function editTenant(tenantId) {
+            window.location.href = `/admin/tenants/${tenantId}/edit`;
+        }
+        
+        async function deleteTenant(tenantId) {
+            if (!confirm('Are you sure you want to delete this tenant?')) return;
+            
+            try {
+                await KoreCore.bffFetch(`/admin/tenants/${tenantId}`, {
+                    method: 'DELETE'
+                });
+                
+                KoreUI.Toast.success('Tenant deleted');
+                await loadTenants();
+                
+            } catch (error) {
+                console.error('Delete tenant error:', error);
+                KoreUI.Toast.error('Failed to delete tenant');
+            }
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>

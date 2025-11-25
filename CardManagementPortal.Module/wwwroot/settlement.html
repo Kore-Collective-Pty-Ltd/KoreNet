@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet Settlement - World Expert Settlement Rails Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .rail-card {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 15px;
+            border-left: 4px solid var(--kore-primary);
+            transition: all var(--transition-base);
+        }
+        
+        .rail-card:hover {
+            transform: translateX(5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .rail-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .rail-operational {
+            background: var(--kore-success-bg);
+            color: var(--kore-success-text);
+        }
+        
+        .rail-degraded {
+            background: var(--kore-warning-bg);
+            color: var(--kore-warning-text);
+        }
+        
+        .rail-down {
+            background: var(--kore-error-bg);
+            color: var(--kore-error-text);
+        }
+        
+        .routing-path {
+            background: var(--kore-gray-50);
+            padding: 15px;
+            border-radius: var(--radius-md);
+            margin: 10px 0;
+            font-family: var(--font-mono);
+            font-size: 13px;
+        }
+        
+        .finality-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .finality-final {
+            background: var(--kore-success);
+        }
+        
+        .finality-provisional {
+            background: var(--kore-warning);
+        }
+        
+        .finality-pending {
+            background: var(--kore-gray-400);
+        }
+        
+        .settlement-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-bottom: 20px;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 0;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--kore-primary);
+        }
+        
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: -18px;
+            top: 12px;
+            width: 2px;
+            height: calc(100% - 12px);
+            background: var(--kore-gray-300);
+        }
+        
+        .timeline-item:last-child::after {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">⚖️ World Expert Settlement Rails Portal</h1>
+        
+        <!-- Statistics Dashboard -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Active Settlement Rails</div>
+                <div class="stat-value" id="activeRails">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Settlements Today</div>
+                <div class="stat-value" id="settlementsToday">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Volume (24h)</div>
+                <div class="stat-value" id="totalVolume">$0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Avg Settlement Time</div>
+                <div class="stat-value" id="avgSettlementTime">0s</div>
+            </div>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="rails">Settlement Rails</button>
+            <button class="tab" data-tab="routing">Routing Intelligence</button>
+            <button class="tab" data-tab="finality">Settlement Finality</button>
+            <button class="tab" data-tab="reconciliation">Reconciliation</button>
+            <button class="tab" data-tab="analytics">Analytics</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <!-- Settlement Rails Tab -->
+        <div id="tab-rails" class="tab-content active">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Available Settlement Rails</h2>
+                <div id="railsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading settlement rails...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Routing Intelligence Tab -->
+        <div id="tab-routing" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Intelligent Routing via KoreRouter</h2>
+                <p style="color: var(--kore-gray-600); margin-bottom: 20px;">
+                    KoreRouter automatically selects the optimal settlement rail based on cost, speed, and reliability.
+                </p>
+                
+                <form id="routingForm">
+                    <div class="grid grid-3">
+                        <div class="form-group">
+                            <label class="form-label">Amount</label>
+                            <input type="number" name="amount" class="form-input" placeholder="0.00" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Currency</label>
+                            <select name="currency" class="form-select" required>
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
+                                <option value="GBP">GBP</option>
+                                <option value="ZAR">ZAR</option>
+                                <option value="AED">AED</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Destination Country</label>
+                            <select name="country" class="form-select" required>
+                                <option value="US">United States</option>
+                                <option value="GB">United Kingdom</option>
+                                <option value="EU">European Union</option>
+                                <option value="ZA">South Africa</option>
+                                <option value="AE">United Arab Emirates</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Priority</label>
+                        <select name="priority" class="form-select" required>
+                            <option value="cost">Lowest Cost</option>
+                            <option value="speed">Fastest Speed</option>
+                            <option value="balanced">Balanced</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn" style="width: 100%;">Get Optimal Route</button>
+                </form>
+                
+                <div id="routingResult" style="margin-top: 30px; display: none;">
+                    <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Recommended Route</h3>
+                    <div id="routingResultContent"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Settlement Finality Tab -->
+        <div id="tab-finality" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Settlement Finality Tracking</h2>
+                
+                <form id="finalityForm">
+                    <div class="form-group">
+                        <label class="form-label">Transaction Reference (UETR/PID)</label>
+                        <input type="text" name="reference" class="form-input" placeholder="Enter transaction reference" required>
+                    </div>
+                    
+                    <button type="submit" class="btn" style="width: 100%;">Check Finality Status</button>
+                </form>
+                
+                <div id="finalityResult" style="margin-top: 30px; display: none;">
+                    <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Finality Status</h3>
+                    <div id="finalityResultContent"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Reconciliation Tab -->
+        <div id="tab-reconciliation" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Settlement Reconciliation</h2>
+                
+                <div style="margin-bottom: 20px;">
+                    <button class="btn btn-success" onclick="runReconciliation()">Run Reconciliation</button>
+                    <button class="btn" onclick="exportReconciliation()">Export Report</button>
+                </div>
+                
+                <div id="reconciliationContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading reconciliation data...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Analytics Tab -->
+        <div id="tab-analytics" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Settlement Analytics</h2>
+                
+                <div class="grid grid-2">
+                    <div class="kore-card">
+                        <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Settlement Volume by Rail</h3>
+                        <div id="volumeByRail"></div>
+                    </div>
+                    
+                    <div class="kore-card">
+                        <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Average Settlement Times</h3>
+                        <div id="settlementTimes"></div>
+                    </div>
+                </div>
+                
+                <div class="kore-card" style="margin-top: 20px;">
+                    <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Settlement Success Rate</h3>
+                    <div id="successRate"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        // Initialize portal
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                // Authenticate user
+                const user = await KoreCore.whoAmI();
+                
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                // Check RBAC - only SuperAdmin and Operations can access
+                if (!KoreCore.hasAnyRole('SuperAdmin', 'Operations')) {
+                    KoreUI.Toast.error('Access denied - insufficient permissions');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                // Inject header
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KORENET SETTLEMENT',
+                    gradient: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)'
+                });
+                
+                // Initialize tabs
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                // Setup forms
+                setupRoutingForm();
+                setupFinalityForm();
+                
+                // Load data
+                await loadSettlementRails();
+                await loadReconciliation();
+                await loadAnalytics();
+                await loadStatistics();
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadSettlementRails() {
+            try {
+                const container = document.getElementById('railsContainer');
+                container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Loading settlement rails...</p></div>';
+                
+                const rails = await KoreCore.bffFetch('/settlement/rails');
+                
+                if (!rails || rails.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No settlement rails available</div>';
+                    return;
+                }
+                
+                container.innerHTML = rails.map(rail => {
+                    const statusClass = rail.status === 'operational' ? 'rail-operational' : 
+                                       rail.status === 'degraded' ? 'rail-degraded' : 'rail-down';
+                    
+                    return `
+                        <div class="rail-card">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                                <div>
+                                    <div style="font-size: 20px; font-weight: 700; color: var(--kore-gray-700);">
+                                        ${rail.name}
+                                    </div>
+                                    <div style="color: var(--kore-gray-500); font-size: 14px; margin-top: 5px;">
+                                        ${rail.type || 'N/A'} • ${rail.provider || 'N/A'}
+                                    </div>
+                                </div>
+                                <span class="rail-status ${statusClass}">
+                                    ${rail.status === 'operational' ? '● Operational' : 
+                                      rail.status === 'degraded' ? '⚠ Degraded' : '✗ Down'}
+                                </span>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px;">
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Supported Currencies</div>
+                                    <div style="font-size: 14px; font-weight: 600;">${rail.currencies ? rail.currencies.join(', ') : 'N/A'}</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Avg Settlement Time</div>
+                                    <div style="font-size: 14px; font-weight: 600;">${rail.avgSettlementTime || 'N/A'}</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Fee Structure</div>
+                                    <div style="font-size: 14px; font-weight: 600;">${rail.feeStructure || 'N/A'}</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Daily Limit</div>
+                                    <div style="font-size: 14px; font-weight: 600;">${rail.dailyLimit ? KoreCore.formatCurrency(rail.dailyLimit, 'USD') : 'Unlimited'}</div>
+                                </div>
+                            </div>
+                            
+                            ${rail.capabilities && rail.capabilities.length > 0 ? `
+                                <div style="margin-top: 15px;">
+                                    <div style="font-size: 12px; color: var(--kore-gray-500); margin-bottom: 8px;">Capabilities</div>
+                                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                        ${rail.capabilities.map(cap => `
+                                            <span style="background: var(--kore-gray-100); padding: 4px 12px; border-radius: var(--radius-full); font-size: 12px;">
+                                                ${cap}
+                                            </span>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+                
+            } catch (error) {
+                console.error('Settlement rails loading error:', error);
+                const container = document.getElementById('railsContainer');
+                container.innerHTML = '<div class="alert alert-error">Failed to load settlement rails</div>';
+            }
+        }
+        
+        function setupRoutingForm() {
+            const form = document.getElementById('routingForm');
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await getOptimalRoute();
+            });
+        }
+        
+        async function getOptimalRoute() {
+            try {
+                const formData = KoreUI.FormHelpers.getFormData('routingForm');
+                
+                KoreUI.Toast.info('Calculating optimal route...');
+                
+                const route = await KoreCore.bffFetch('/routing/intelligence', {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+                
+                const resultContainer = document.getElementById('routingResult');
+                const resultContent = document.getElementById('routingResultContent');
+                
+                resultContent.innerHTML = `
+                    <div class="kore-card">
+                        <div style="margin-bottom: 20px;">
+                            <div style="font-size: 24px; font-weight: 800; color: var(--kore-primary); margin-bottom: 10px;">
+                                ${route.railName || 'N/A'}
+                            </div>
+                            <div style="color: var(--kore-gray-600);">
+                                ${route.railType || 'N/A'} via ${route.provider || 'N/A'}
+                            </div>
+                        </div>
+                        
+                        <div class="routing-path">
+                            ${route.path || 'Direct settlement'}
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 20px;">
+                            <div>
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">Estimated Time</div>
+                                <div style="font-size: 18px; font-weight: 700; color: var(--kore-success);">
+                                    ${route.estimatedTime || 'N/A'}
+                                </div>
+                            </div>
+                            <div>
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">Estimated Fee</div>
+                                <div style="font-size: 18px; font-weight: 700;">
+                                    ${route.estimatedFee ? KoreCore.formatCurrency(route.estimatedFee, formData.currency) : 'N/A'}
+                                </div>
+                            </div>
+                            <div>
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">Confidence</div>
+                                <div style="font-size: 18px; font-weight: 700; color: var(--kore-primary);">
+                                    ${route.confidence || 95}%
+                                </div>
+                            </div>
+                        </div>
+                        
+                        ${route.alternativeRoutes && route.alternativeRoutes.length > 0 ? `
+                            <div style="margin-top: 20px;">
+                                <h4 style="color: var(--kore-gray-700); margin-bottom: 10px;">Alternative Routes</h4>
+                                ${route.alternativeRoutes.map(alt => `
+                                    <div style="background: var(--kore-gray-50); padding: 10px; border-radius: var(--radius-md); margin-bottom: 8px;">
+                                        <strong>${alt.railName}</strong> - ${alt.estimatedTime} - ${KoreCore.formatCurrency(alt.estimatedFee, formData.currency)}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                
+                resultContainer.style.display = 'block';
+                
+            } catch (error) {
+                console.error('Routing error:', error);
+                KoreUI.Toast.error('Routing calculation failed: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        function setupFinalityForm() {
+            const form = document.getElementById('finalityForm');
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await checkFinality();
+            });
+        }
+        
+        async function checkFinality() {
+            try {
+                const formData = KoreUI.FormHelpers.getFormData('finalityForm');
+                
+                KoreUI.Toast.info('Checking settlement finality...');
+                
+                const finality = await KoreCore.bffFetch(`/settlement/finality/${formData.reference}`);
+                
+                const resultContainer = document.getElementById('finalityResult');
+                const resultContent = document.getElementById('finalityResultContent');
+                
+                const finalityClass = finality.status === 'final' ? 'finality-final' : 
+                                     finality.status === 'provisional' ? 'finality-provisional' : 'finality-pending';
+                
+                resultContent.innerHTML = `
+                    <div class="kore-card">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+                            <span class="finality-indicator ${finalityClass}"></span>
+                            <div>
+                                <div style="font-size: 20px; font-weight: 700; color: var(--kore-gray-700);">
+                                    ${finality.status === 'final' ? 'Final Settlement' : 
+                                      finality.status === 'provisional' ? 'Provisional Settlement' : 'Pending Settlement'}
+                                </div>
+                                <div style="color: var(--kore-gray-500); font-size: 14px;">
+                                    Reference: ${formData.reference}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        ${finality.timeline && finality.timeline.length > 0 ? `
+                            <div class="settlement-timeline">
+                                ${finality.timeline.map(event => `
+                                    <div class="timeline-item">
+                                        <div style="font-weight: 600; color: var(--kore-gray-700);">${event.event}</div>
+                                        <div style="font-size: 13px; color: var(--kore-gray-500);">
+                                            ${KoreCore.formatDateTime(event.timestamp)}
+                                        </div>
+                                        ${event.details ? `<div style="font-size: 13px; color: var(--kore-gray-600); margin-top: 5px;">${event.details}</div>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                        
+                        <div style="margin-top: 20px; padding: 15px; background: var(--kore-gray-50); border-radius: var(--radius-md);">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Settlement Rail</div>
+                                    <div style="font-size: 14px; font-weight: 600;">${finality.rail || 'N/A'}</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Amount</div>
+                                    <div style="font-size: 14px; font-weight: 600;">
+                                        ${finality.amount ? KoreCore.formatCurrency(finality.amount, finality.currency) : 'N/A'}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Initiated</div>
+                                    <div style="font-size: 14px; font-weight: 600;">
+                                        ${finality.initiatedAt ? KoreCore.formatDateTime(finality.initiatedAt) : 'N/A'}
+                                    </div>
+                                </div>
+                                ${finality.finalizedAt ? `
+                                    <div>
+                                        <div style="font-size: 12px; color: var(--kore-gray-500);">Finalized</div>
+                                        <div style="font-size: 14px; font-weight: 600;">
+                                            ${KoreCore.formatDateTime(finality.finalizedAt)}
+                                        </div>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                resultContainer.style.display = 'block';
+                
+            } catch (error) {
+                console.error('Finality check error:', error);
+                KoreUI.Toast.error('Finality check failed: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadReconciliation() {
+            try {
+                const container = document.getElementById('reconciliationContainer');
+                container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Loading reconciliation data...</p></div>';
+                
+                const reconciliation = await KoreCore.bffFetch('/settlement/reconciliation');
+                
+                if (!reconciliation || !reconciliation.items || reconciliation.items.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No reconciliation items found</div>';
+                    return;
+                }
+                
+                const matched = reconciliation.items.filter(item => item.status === 'matched').length;
+                const unmatched = reconciliation.items.filter(item => item.status === 'unmatched').length;
+                const pending = reconciliation.items.filter(item => item.status === 'pending').length;
+                
+                container.innerHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-label">Matched</div>
+                                <div class="stat-value" style="color: var(--kore-success);">${matched}</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Unmatched</div>
+                                <div class="stat-value" style="color: var(--kore-error);">${unmatched}</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Pending</div>
+                                <div class="stat-value" style="color: var(--kore-warning);">${pending}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    ${reconciliation.items.map(item => `
+                        <div style="background: white; padding: 15px; border-radius: var(--radius-md); margin-bottom: 10px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-weight: 600;">${item.reference || 'N/A'}</div>
+                                    <div style="font-size: 13px; color: var(--kore-gray-500);">
+                                        ${item.amount ? KoreCore.formatCurrency(item.amount, item.currency) : 'N/A'}
+                                    </div>
+                                </div>
+                                <div>
+                                    ${KoreUI.renderStatusBadge(item.status || 'pending')}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+                
+            } catch (error) {
+                console.error('Reconciliation loading error:', error);
+                const container = document.getElementById('reconciliationContainer');
+                container.innerHTML = '<div class="alert alert-error">Failed to load reconciliation data</div>';
+            }
+        }
+        
+        async function loadAnalytics() {
+            try {
+                const analytics = await KoreCore.bffFetch('/settlement/analytics');
+                
+                // Volume by rail
+                const volumeContainer = document.getElementById('volumeByRail');
+                if (analytics.volumeByRail && analytics.volumeByRail.length > 0) {
+                    volumeContainer.innerHTML = analytics.volumeByRail.map(item => `
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span style="font-size: 14px; font-weight: 600;">${item.rail}</span>
+                                <span style="font-size: 14px; font-weight: 700; color: var(--kore-primary);">
+                                    ${KoreCore.formatCurrency(item.volume, 'USD')}
+                                </span>
+                            </div>
+                            <div style="background: var(--kore-gray-200); height: 8px; border-radius: var(--radius-full); overflow: hidden;">
+                                <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); height: 100%; width: ${item.percentage || 0}%;"></div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    volumeContainer.innerHTML = '<div class="empty-state">No data available</div>';
+                }
+                
+                // Settlement times
+                const timesContainer = document.getElementById('settlementTimes');
+                if (analytics.settlementTimes && analytics.settlementTimes.length > 0) {
+                    timesContainer.innerHTML = analytics.settlementTimes.map(item => `
+                        <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--kore-gray-200);">
+                            <span style="font-size: 14px;">${item.rail}</span>
+                            <span style="font-size: 14px; font-weight: 700; color: var(--kore-success);">${item.avgTime}</span>
+                        </div>
+                    `).join('');
+                } else {
+                    timesContainer.innerHTML = '<div class="empty-state">No data available</div>';
+                }
+                
+                // Success rate
+                const successContainer = document.getElementById('successRate');
+                const successRate = analytics.successRate || 0;
+                successContainer.innerHTML = `
+                    <div style="text-align: center; padding: 20px;">
+                        <div style="font-size: 48px; font-weight: 800; color: var(--kore-success);">${successRate}%</div>
+                        <div style="font-size: 14px; color: var(--kore-gray-500); margin-top: 10px;">Overall Success Rate</div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Analytics loading error:', error);
+                // Silently fail - analytics are not critical
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/settlement/statistics');
+                
+                document.getElementById('activeRails').textContent = stats.activeRails || 0;
+                document.getElementById('settlementsToday').textContent = stats.settlementsToday || 0;
+                document.getElementById('totalVolume').textContent = KoreCore.formatCurrency(stats.totalVolume || 0, 'USD');
+                document.getElementById('avgSettlementTime').textContent = stats.avgSettlementTime || '0s';
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+                // Silently fail - statistics are not critical
+            }
+        }
+        
+        async function runReconciliation() {
+            try {
+                KoreUI.Toast.info('Running reconciliation...');
+                
+                await KoreCore.bffFetch('/settlement/reconciliation/run', {
+                    method: 'POST'
+                });
+                
+                KoreUI.Toast.success('Reconciliation completed');
+                await loadReconciliation();
+                
+            } catch (error) {
+                console.error('Reconciliation error:', error);
+                KoreUI.Toast.error('Reconciliation failed: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        function exportReconciliation() {
+            window.open('/api/bff/settlement/reconciliation/export', '_blank');
+        }
+        
+        // Setup tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>
