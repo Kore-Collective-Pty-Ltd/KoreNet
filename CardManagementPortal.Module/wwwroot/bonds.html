@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet Bonds - World Expert Bond Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">📜 World Expert Bond Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Bonds</div>
+                <div class="stat-value" id="totalBonds">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Value</div>
+                <div class="stat-value" id="totalValue">$0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Bonds</div>
+                <div class="stat-value" id="activeBonds">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Matured Bonds</div>
+                <div class="stat-value" id="maturedBonds">0</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="bonds">Bonds</button>
+            <button class="tab" data-tab="issuance">Bond Issuance</button>
+            <button class="tab" data-tab="custody">Custody</button>
+            <button class="tab" data-tab="redemption">Redemption</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-bonds" class="tab-content active">
+            <div class="kore-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">Bond Portfolio</h2>
+                    <button class="btn" onclick="issueBond()">+ Issue New Bond</button>
+                </div>
+                <div id="bondsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading bonds...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-issuance" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Bond Issuance</h2>
+                <form id="issuanceForm">
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Bond Name</label>
+                            <input type="text" name="name" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Face Value</label>
+                            <input type="number" name="faceValue" class="form-input" step="0.01" required>
+                        </div>
+                    </div>
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Currency</label>
+                            <select name="currency" class="form-select" required>
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
+                                <option value="GBP">GBP</option>
+                                <option value="ZAR">ZAR</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Maturity Date</label>
+                            <input type="date" name="maturityDate" class="form-input" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Interest Rate (%)</label>
+                        <input type="number" name="interestRate" class="form-input" step="0.01" required>
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%;">Issue Bond</button>
+                </form>
+            </div>
+        </div>
+        
+        <div id="tab-custody" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Bond Custody</h2>
+                <div id="custodyContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading custody information...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-redemption" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Bond Redemption</h2>
+                <div id="redemptionContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading redemption information...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                if (!KoreCore.hasAnyRole('SuperAdmin', 'Operations', 'CorporateAdmin')) {
+                    KoreUI.Toast.error('Access denied - insufficient permissions');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KORENET BONDS',
+                    gradient: 'linear-gradient(135deg, #30cfd0 0%, #330867 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                await loadBonds();
+                await loadCustody();
+                await loadRedemption();
+                await loadStatistics();
+                
+                document.getElementById('issuanceForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    await issueBondSubmit();
+                });
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadBonds() {
+            try {
+                const container = document.getElementById('bondsContainer');
+                const bonds = await KoreCore.bffFetch('/bonds');
+                
+                if (!bonds || bonds.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No bonds found</div>';
+                    return;
+                }
+                
+                container.innerHTML = bonds.map(bond => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <div style="font-size: 18px; font-weight: 700; color: var(--kore-gray-700);">
+                                    ${bond.name || 'N/A'}
+                                </div>
+                                <div style="color: var(--kore-gray-500); font-size: 14px; margin-top: 5px;">
+                                    ${bond.faceValue ? KoreCore.formatCurrency(bond.faceValue, bond.currency) : 'N/A'} • ${bond.interestRate || 0}% interest
+                                </div>
+                            </div>
+                            <div>${KoreUI.renderStatusBadge(bond.status || 'active')}</div>
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <button class="btn btn-small" onclick="viewBond('${bond.id}')">View Details</button>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Bonds loading error:', error);
+                document.getElementById('bondsContainer').innerHTML = '<div class="alert alert-error">Failed to load bonds</div>';
+            }
+        }
+        
+        async function loadCustody() {
+            try {
+                const container = document.getElementById('custodyContainer');
+                const custody = await KoreCore.bffFetch('/bonds/custody');
+                
+                container.innerHTML = `
+                    <div class="alert alert-info">
+                        All bonds are held in secure custody with military-grade protection and blockchain verification.
+                    </div>
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Custody Statistics</h4>
+                        <div style="font-size: 14px; color: var(--kore-gray-600);">
+                            Total bonds in custody: ${custody.totalBonds || 0}
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Custody loading error:', error);
+                document.getElementById('custodyContainer').innerHTML = '<div class="alert alert-error">Failed to load custody information</div>';
+            }
+        }
+        
+        async function loadRedemption() {
+            try {
+                const container = document.getElementById('redemptionContainer');
+                const redemption = await KoreCore.bffFetch('/bonds/redemption');
+                
+                if (!redemption || redemption.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No bonds eligible for redemption</div>';
+                    return;
+                }
+                
+                container.innerHTML = redemption.map(bond => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="font-weight: 600;">${bond.name || 'N/A'}</div>
+                        <div style="font-size: 13px; color: var(--kore-gray-500);">
+                            Maturity: ${bond.maturityDate ? KoreCore.formatDate(bond.maturityDate) : 'N/A'}
+                        </div>
+                        <button class="btn btn-small" style="margin-top: 10px;" onclick="redeemBond('${bond.id}')">Redeem</button>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Redemption loading error:', error);
+                document.getElementById('redemptionContainer').innerHTML = '<div class="alert alert-error">Failed to load redemption information</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/bonds/statistics');
+                
+                document.getElementById('totalBonds').textContent = stats.totalBonds || 0;
+                document.getElementById('totalValue').textContent = KoreCore.formatCurrency(stats.totalValue || 0, 'USD');
+                document.getElementById('activeBonds').textContent = stats.activeBonds || 0;
+                document.getElementById('maturedBonds').textContent = stats.maturedBonds || 0;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        function issueBond() {
+            KoreUI.TabManager.switchTab('issuance', 'tab-');
+        }
+        
+        async function issueBondSubmit() {
+            try {
+                const formData = KoreUI.FormHelpers.getFormData('issuanceForm');
+                
+                await KoreCore.bffFetch('/bonds', {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+                
+                KoreUI.Toast.success('Bond issued successfully');
+                document.getElementById('issuanceForm').reset();
+                KoreUI.TabManager.switchTab('bonds', 'tab-');
+                await loadBonds();
+                
+            } catch (error) {
+                console.error('Bond issuance error:', error);
+                KoreUI.Toast.error('Failed to issue bond');
+            }
+        }
+        
+        function viewBond(bondId) {
+            window.location.href = `/bonds/${bondId}`;
+        }
+        
+        async function redeemBond(bondId) {
+            try {
+                await KoreCore.bffFetch(`/bonds/${bondId}/redeem`, {
+                    method: 'POST'
+                });
+                
+                KoreUI.Toast.success('Bond redeemed successfully');
+                await loadBonds();
+                await loadRedemption();
+                
+            } catch (error) {
+                console.error('Bond redemption error:', error);
+                KoreUI.Toast.error('Failed to redeem bond');
+            }
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>
