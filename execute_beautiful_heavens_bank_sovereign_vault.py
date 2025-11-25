@@ -68,7 +68,7 @@ from azure.keyvault.secrets import SecretClient
 VAULT_NAME = "koreconfigsa"
 LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 JWT_SECRET_NAME = "jwt-secret"
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+API_BASE_URL = os.getenv("KORENET_API_URL", "http://korenet-api:8080/api")
 
 # Kazakhstan Freedom Bank Account Configuration
 KAZAKHSTAN_BANK_CONFIG = {
@@ -224,10 +224,21 @@ class BeautifulHeavensBankOrchestrator:
         print("\n[2/12] Fetching LICK HMAC key from Azure Key Vault...")
         
         try:
+            import base64
+            import binascii
+            
             vault_url = f"https://{VAULT_NAME}.vault.azure.net"
             client = SecretClient(vault_url=vault_url, credential=self.azure_credential)
             secret = client.get_secret(LICK_SECRET_NAME)
-            self.lick_hmac_key = secret.value
+            raw_key = secret.value
+            
+            # Backend tries base64 decode first (strict), then falls back to UTF-8
+            # This matches .NET's Convert.FromBase64String behavior
+            try:
+                self.lick_hmac_key_bytes = base64.b64decode(raw_key, validate=True)
+            except (binascii.Error, ValueError):
+                self.lick_hmac_key_bytes = raw_key.encode("utf-8")
+            
             print(f"✓ Retrieved LICK HMAC key from Azure Key Vault")
             self.log_operation("LICK Key Retrieval", "SUCCESS", {"vault": VAULT_NAME})
             return True
@@ -280,20 +291,32 @@ class BeautifulHeavensBankOrchestrator:
             self.log_operation("JWT Token Generation", "FAILED", {"error": str(e)})
             return False
     
-    def generate_lick_signature(self, payload: Dict[str, Any]) -> tuple:
-        """Generate LICK signature for request authentication"""
+    def generate_lick_signature(self, body_json: str) -> tuple:
+        """Generate LICK signature for request authentication
+        
+        Backend validation logic (from LickHmac.cs):
+        1. Parse the received JSON body and re-serialize (minify)
+        2. Compute HMAC-SHA256 of: canonical_json + "\n" + timestamp
+        3. Return hex string (lowercase)
+        
+        Client must sign the EXACT JSON string that will be sent on the wire.
+        """
         timestamp = str(int(time.time()))
-        canonical_json = json.dumps(payload, separators=(",", ":"))
-        message = f"{canonical_json}\n{timestamp}"
+        
+        # Build message: body_json + "\n" + timestamp
+        message = f"{body_json}\n{timestamp}"
+        
+        # Compute HMAC-SHA256 using the key bytes (base64 decoded or UTF-8)
         signature = hmac.new(
-            self.lick_hmac_key.encode("utf-8"),
+            self.lick_hmac_key_bytes,
             message.encode("utf-8"),
             hashlib.sha256
         ).hexdigest().lower()
+        
         return timestamp, signature
     
     def make_authenticated_request(self, method: str, endpoint: str, payload: Dict[str, Any] = None) -> Optional[Dict[str, Any]]:
-        """Make authenticated request to KoreNet API with LICK and JWT"""
+        """Make authenticated request to KoreNet API with production JWT token"""
         url = f"{API_BASE_URL}{endpoint}"
         
         headers = {
@@ -303,11 +326,6 @@ class BeautifulHeavensBankOrchestrator:
             "x-krpt-route": "production",
             "idempotency-key": str(uuid.uuid4()),
         }
-        
-        if payload:
-            timestamp, signature = self.generate_lick_signature(payload)
-            headers["x-lick-ts"] = timestamp
-            headers["x-lick-sig"] = signature
         
         try:
             if method == "POST":
@@ -327,7 +345,7 @@ class BeautifulHeavensBankOrchestrator:
     
     def create_credit_facility(self):
         """Create 150B EUR credit facility for Kazakhstan Freedom Bank"""
-        print("\n[5/12] Creating 150B EUR credit facility for Kazakhstan Freedom Bank...")
+        print("\n[2/12] Creating 150B EUR credit facility for Kazakhstan Freedom Bank...")
         
         payload = {
             "bankName": KAZAKHSTAN_BANK_CONFIG["bank_name"],
@@ -1248,15 +1266,16 @@ Generated: {self.datetime_utc.isoformat()}Z"""
                 print("✗ rollback_only mode requires escrow_id to be set")
                 return False
             
-            # Step 1-4: Authentication
-            if not self.fetch_azure_credentials():
+            # Step 1: Use production JWT token from environment
+            prod_token = os.getenv("JWT_BEARER")
+            if not prod_token:
+                print("✗ JWT_BEARER environment variable not set")
                 return False
-            if not self.fetch_lick_hmac_key():
-                return False
-            if not self.fetch_jwt_secret():
-                return False
-            if not self.generate_superadmin_jwt_token():
-                return False
+            
+            self.jwt_token = prod_token
+            print("\n[1/12] Using production JWT token from environment")
+            print("✓ Production JWT token loaded")
+            self.log_operation("JWT Authentication", "SUCCESS", {"method": "Production Token"})
             
             success = self.rollback_escrow()
             
@@ -1267,15 +1286,16 @@ Generated: {self.datetime_utc.isoformat()}Z"""
             
             return success
         
-        # Step 1-4: Authentication
-        if not self.fetch_azure_credentials():
+        # Step 1: Use production JWT token from environment
+        prod_token = os.getenv("JWT_BEARER")
+        if not prod_token:
+            print("✗ JWT_BEARER environment variable not set")
             return False
-        if not self.fetch_lick_hmac_key():
-            return False
-        if not self.fetch_jwt_secret():
-            return False
-        if not self.generate_superadmin_jwt_token():
-            return False
+        
+        self.jwt_token = prod_token
+        print("\n[1/12] Using production JWT token from environment")
+        print("✓ Production JWT token loaded")
+        self.log_operation("JWT Authentication", "SUCCESS", {"method": "Production Token"})
         
         # Step 5: Create credit facility
         if not self.create_credit_facility():
