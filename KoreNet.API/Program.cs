@@ -265,6 +265,17 @@ builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
     return svc.IsConfigured ? svc : new KoreNet.API.Services.NoOpBlobStorageService();
 });
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("CardPortalPolicy", policy =>
+    {
+        policy.WithOrigins("https://cards.korenet.cloud", "http://localhost:3000")
+              .AllowAnyMethod()
+              .AllowAnyHeader()
+              .AllowCredentials();
+    });
+});
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -528,7 +539,9 @@ builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fab
 builder.Services.AddScoped<Common.Fabric.Audit.IAuditTrail, Common.Fabric.Audit.AuditTrail>();
 // builder.Services.AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNet.API.Services.ComplianceDigestService>(); // Service not implemented
 
-// builder.Services.AddScoped<KoreNet.API.Services.IOpenBankingService, KoreNet.API.Services.OpenBankingService>(); // Service not implemented
+builder.Services.AddHttpClient("TrueLayer");
+builder.Services.AddScoped<KoreNet.API.Services.IOpenBankingProvider, KoreNet.API.Services.TrueLayerOpenBankingProvider>();
+builder.Services.AddScoped<KoreNet.API.Services.IOpenBankingService, KoreNet.API.Services.OpenBankingServiceWithProvider>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IEscrowSettlementService, KoreNet.API.Services.EscrowSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.INotificationService, KoreNet.API.Services.NotificationService>();
@@ -584,10 +597,10 @@ builder.Services.AddScoped<Common.Fabric.Services.IKoreIdDisplayService, Common.
 builder.Services.AddScoped<Common.Fabric.Services.IDeploymentConfigurationService, Common.Fabric.Services.DeploymentConfigurationService>();
 
 builder.Services.AddSingleton<KoreNet.API.Services.EnterpriseOrchestrationService>();
-builder.Services.AddScoped<KoreNet.API.Services.AdvancedOrchestrationService>();
-builder.Services.AddScoped<KoreNet.API.Services.ValidationMonitoringService>();
-builder.Services.AddScoped<KoreNet.API.Services.ExpertFeaturesService>();
-builder.Services.AddScoped<KoreNet.API.Services.EnhancementsService>();
+builder.Services.AddScoped<IAdvancedOrchestrationService, AdvancedOrchestrationService>();
+builder.Services.AddScoped<IValidationMonitoringService, ValidationMonitoringService>();
+builder.Services.AddScoped<IExpertFeaturesService, ExpertFeaturesService>();
+builder.Services.AddScoped<IEnhancementsService, EnhancementsService>();
 builder.Services.AddSingleton<KoreNet.API.Services.WorldExpertService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IInvestecOnboardingService, KoreNet.API.Services.InvestecOnboardingService>();
@@ -673,6 +686,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IForcedCreditService, KoreNet.AP
 // builder.Services.AddScoped<KoreNet.API.Services.IRbzFicComplianceService, KoreNet.API.Services.RbzFicComplianceService>(); // Service not implemented
 
 builder.Services.AddScoped<KoreNet.API.Services.IInvestecNostroService, KoreNet.API.Services.InvestecNostroService>();
+builder.Services.AddScoped<KoreNet.API.Services.ICreditLineActivationService, KoreNet.API.Services.CreditLineActivationService>();
 
 // builder.Services.AddScoped<KoreNet.API.Services.IUserMigrationService, KoreNet.API.Services.UserMigrationService>(); // Service not implemented
 builder.Services.AddScoped<KoreNet.API.Services.IProductionTokenGenerator, KoreNet.API.Services.ProductionTokenGenerator>();
@@ -728,9 +742,6 @@ builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
 // builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>(); // Service not implemented (duplicate registration)
 
 builder.Services.AddHttpClient("ConsensusService");
-builder.Services.AddSingleton<Common.Fabric.Crypto.IPQKeyProvider, Common.Fabric.Crypto.KyberProvider>();
-builder.Services.AddSingleton<Common.Fabric.Crypto.IKeyManager, Common.Fabric.Crypto.KeyManager>();
-builder.Services.AddSingleton<Common.Fabric.Crypto.IKeyRotationPolicy, Common.Fabric.Crypto.DefaultKeyRotationPolicy>();
 
 builder.Services.AddSingleton<Common.Fabric.Consensus.IConsensusService, Common.Fabric.Consensus.ConsensusService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.IULLLiquidityService, KoreNet.API.Services.ULLLiquidityService>();
@@ -1042,6 +1053,8 @@ app.UseStaticFiles(new StaticFileOptions
 app.UseCertificateForwarding();
 
 app.UseRateLimiter();
+
+app.UseCors("CardPortalPolicy");
 
 app.UseRouting();
 
