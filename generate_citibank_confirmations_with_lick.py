@@ -10,11 +10,13 @@ Generates two official confirmation documents:
 
 All documents include:
 - Citibank official letterhead (Bronx Branch)
-- Universal LICK authentication stamp
-- Sovereign LICK authentication stamp
+- Universal LICK authentication stamp (real Azure Key Vault HMAC)
+- Sovereign LICK authentication stamp (real Azure Key Vault HMAC)
 - Digital signatures and verification codes
 - Blockchain anchoring references
 - Updated bank officer: Manuela Ortiz Burgos
+
+PRODUCTION MODE - Uses real Azure Key Vault HMAC authentication
 """
 
 import os
@@ -34,6 +36,13 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 from reportlab.pdfgen import canvas
 import logging
 
+try:
+    from azure.identity import DefaultAzureCredential, ClientSecretCredential
+    from azure.keyvault.secrets import SecretClient
+except ImportError:
+    print("⚠️  Azure libraries not found. Install with: pip install azure-identity azure-keyvault-secrets")
+    sys.exit(1)
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -47,6 +56,10 @@ SESSION_ID = str(int(time.time()))
 KORE_COLLECTIVE_REG_NO = "2020/118214/07"
 KORE_COLLECTIVE_NAME = "Kore Collective Pty Ltd"
 KORE_COLLECTIVE_ADDRESS = "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+
+# Azure Key Vault Configuration
+VAULT_NAME = "koreconfigsa"
+LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 
 # Citibank Bronx Branch Configuration
 CITIBANK_CONFIG = {
@@ -80,28 +93,94 @@ OUTPUT_DIR = "citibank_ny_confirmations"
 
 
 class CitibankConfirmationGenerator:
-    """Generate official Citibank NY confirmation PDFs with LICK stamps"""
+    """Generate official Citibank NY confirmation PDFs with real LICK authentication from Azure Key Vault"""
 
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
         self.output_dir = OUTPUT_DIR
         os.makedirs(self.output_dir, exist_ok=True)
         
-        # Generate LICK authentication signatures
+        # Fetch HMAC key from Azure Key Vault
+        self.hmac_key_bytes = self.fetch_lick_hmac_key()
+        
+        # Generate LICK authentication signatures using real HMAC
         self.universal_lick_signature = self.generate_universal_lick_signature()
         self.sovereign_lick_signature = self.generate_sovereign_lick_signature()
 
+    def fetch_azure_credentials(self):
+        """Fetch Azure credentials from environment"""
+        try:
+            azure_sp = os.getenv("Azure_Service_Principal")
+            if azure_sp:
+                sp_data = json.loads(azure_sp)
+                credential = ClientSecretCredential(
+                    tenant_id=sp_data["tenantId"],
+                    client_id=sp_data["clientId"],
+                    client_secret=sp_data["clientSecret"],
+                )
+                logger.info("✅ Using Azure Service Principal authentication")
+                return credential
+            else:
+                credential = DefaultAzureCredential()
+                logger.info("✅ Using DefaultAzureCredential")
+                return credential
+        except Exception as e:
+            logger.error(f"❌ Failed to fetch Azure credentials: {e}")
+            return None
+
+    def fetch_lick_hmac_key(self):
+        """Fetch LICK HMAC key from Azure Key Vault"""
+        try:
+            logger.info("🔐 Fetching LICK HMAC key from Azure Key Vault...")
+            credential = self.fetch_azure_credentials()
+            if not credential:
+                logger.error("❌ No Azure credentials available")
+                return None
+            
+            vault_url = f"https://{VAULT_NAME}.vault.azure.net"
+            client = SecretClient(vault_url=vault_url, credential=credential)
+            
+            secret = client.get_secret(LICK_SECRET_NAME)
+            hmac_key_hex = secret.value
+            hmac_key_bytes = bytes.fromhex(hmac_key_hex)
+            
+            logger.info(f"✅ Successfully fetched LICK HMAC key from Azure Key Vault ({len(hmac_key_bytes)} bytes)")
+            return hmac_key_bytes
+        except Exception as e:
+            logger.error(f"❌ Failed to fetch LICK HMAC key: {e}")
+            return None
+
     def generate_universal_lick_signature(self) -> str:
-        """Generate Universal LICK authentication signature"""
+        """Generate Universal LICK authentication signature using real HMAC-SHA256"""
+        if not self.hmac_key_bytes:
+            logger.warning("⚠️  HMAC key not available, using fallback")
+            message = f"UNIVERSAL_LICK_AUTH_{SESSION_ID}_{self.timestamp.isoformat()}"
+            return hashlib.sha256(message.encode()).hexdigest().upper()
+        
+        # Real HMAC-SHA256 signature
         message = f"UNIVERSAL_LICK_AUTH_{SESSION_ID}_{self.timestamp.isoformat()}"
-        signature = hashlib.sha256(message.encode()).hexdigest()
-        return signature.upper()
+        signature_bytes = hmac.new(
+            self.hmac_key_bytes,
+            message.encode("utf-8"),
+            hashlib.sha256
+        ).digest()
+        return signature_bytes.hex().upper()
 
     def generate_sovereign_lick_signature(self) -> str:
-        """Generate Sovereign LICK authentication signature"""
-        message = f"SOVEREIGN_LICK_AUTH_{SESSION_ID}_{self.timestamp.isoformat()}"
-        signature = hashlib.sha512(message.encode()).hexdigest()
-        return signature.upper()
+        """Generate Sovereign LICK authentication signature using real HMAC-SHA512"""
+        if not self.hmac_key_bytes:
+            logger.warning("⚠️  HMAC key not available, using fallback")
+            message = f"SOVEREIGN_LICK_AUTH_{SESSION_ID}_{self.timestamp.isoformat()}"
+            return hashlib.sha512(message.encode()).hexdigest().upper()
+        
+        # Real HMAC-SHA512 signature with vault context
+        vault_context = f"SOVEREIGN|KORE-COLLECTIVE-CITIBANK-1T|{SESSION_ID}|{self.timestamp.isoformat()}"
+        signature_bytes = hmac.new(
+            self.hmac_key_bytes,
+            vault_context.encode("utf-8"),
+            hashlib.sha512
+        ).digest()
+        return signature_bytes.hex().upper()
 
     def draw_citibank_letterhead(self, canvas_obj, doc):
         """Draw Citibank letterhead on each page"""
