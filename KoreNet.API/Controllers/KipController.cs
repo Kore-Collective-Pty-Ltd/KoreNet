@@ -132,29 +132,4 @@ namespace KoreNet.API.Controllers
             }
         }
     }
-
-    public class KipResyncRequest
-    {
-        public string ResyncId { get; set; } = string.Empty;
-        public string Mode { get; set; } = string.Empty;
-        public List<string> TransactionReferences { get; set; } = new();
-        public List<string> Uetrs { get; set; } = new();
-        public List<string> Phases { get; set; } = new();
-        public bool DetectMissingStages { get; set; }
-        public bool RebuildMissing { get; set; }
-        public bool ReconcileAndReport { get; set; }
-        public List<string> GenerateArtifacts { get; set; } = new();
-        public bool AnchorToUll { get; set; }
-        public bool IncludeKyc { get; set; }
-        public bool IncludeAml { get; set; }
-    }
-
-    public class KipResyncPhaseResult
-    {
-        public string Phase { get; set; } = string.Empty;
-        public string Status { get; set; } = string.Empty;
-        public DateTime Timestamp { get; set; }
-        public int ArtifactsGenerated { get; set; }
-        public string Details { get; set; } = string.Empty;
-    }
 }
