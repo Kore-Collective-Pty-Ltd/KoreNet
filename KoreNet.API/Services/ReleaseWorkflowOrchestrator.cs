@@ -5,14 +5,18 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
-using KoreNet.API.Models;
 using Fabric.Data.Repositories;
+using KoreNet.API.Models;
+using ReleaseWorkflowResultModel = KoreNet.API.Models.ReleaseWorkflowResult;
+using ReleaseWorkflowRequestModel = KoreNet.API.Models.ReleaseWorkflowRequest;
+using ReleaseWorkflowStepModel = KoreNet.API.Models.ReleaseWorkflowStep;
+using UllBroadcastRequestModel = KoreNet.API.Models.UllBroadcastRequest;
 
 namespace KoreNet.API.Services
 {
     public interface IReleaseWorkflowOrchestrator
     {
-        Task<ReleaseWorkflowResult> ExecuteAsync(ReleaseWorkflowRequest request, CancellationToken ct = default);
+        Task<ReleaseWorkflowResultModel> ExecuteAsync(ReleaseWorkflowRequestModel request, CancellationToken ct = default);
     }
 
     public class ReleaseWorkflowOrchestrator : IReleaseWorkflowOrchestrator
@@ -49,7 +53,7 @@ namespace KoreNet.API.Services
             _documentConsolidator = documentConsolidator;
         }
 
-        public async Task<ReleaseWorkflowResult> ExecuteAsync(ReleaseWorkflowRequest request, CancellationToken ct = default)
+        public async Task<ReleaseWorkflowResultModel> ExecuteAsync(ReleaseWorkflowRequestModel request, CancellationToken ct = default)
         {
             if (string.IsNullOrEmpty(request.Type))
             {
@@ -71,11 +75,11 @@ namespace KoreNet.API.Services
 
             var workflowId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
 
-            var result = new ReleaseWorkflowResult
+            var result = new ReleaseWorkflowResultModel
             {
                 WorkflowId = workflowId,
                 StartedAt = DateTime.UtcNow,
-                Steps = new List<ReleaseWorkflowStep>(),
+                Steps = new List<ReleaseWorkflowStepModel>(),
                 DocumentsGenerated = new List<string>(),
                 Errors = new List<string>()
             };
@@ -155,7 +159,7 @@ namespace KoreNet.API.Services
             }
         }
 
-        private async Task ReleaseFundsAsync(ReleaseWorkflowRequest request, CancellationToken ct)
+        private async Task ReleaseFundsAsync(ReleaseWorkflowRequestModel request, CancellationToken ct)
         {
             _logger.LogInformation("Releasing funds: {Amount} {Currency} from {TargetId}", 
                 request.Amount, request.Currency, request.TargetId);
@@ -171,7 +175,7 @@ namespace KoreNet.API.Services
             await Task.Delay(50, ct);
         }
 
-        private async Task DissolvePairingsAsync(ReleaseWorkflowRequest request, CancellationToken ct)
+        private async Task DissolvePairingsAsync(ReleaseWorkflowRequestModel request, CancellationToken ct)
         {
             _logger.LogInformation("Dissolving vault pairings for: {TargetId}", request.TargetId);
 
@@ -187,7 +191,7 @@ namespace KoreNet.API.Services
             await Task.Delay(50, ct);
         }
 
-        private async Task SyncMasterVaultAsync(ReleaseWorkflowRequest request, CancellationToken ct)
+        private async Task SyncMasterVaultAsync(ReleaseWorkflowRequestModel request, CancellationToken ct)
         {
             _logger.LogInformation("Syncing master vault for: {TargetId}", request.TargetId);
 
@@ -205,11 +209,11 @@ namespace KoreNet.API.Services
             });
         }
 
-        private async Task<string> BroadcastToUllAsync(ReleaseWorkflowRequest request, string workflowId, CancellationToken ct)
+        private async Task<string> BroadcastToUllAsync(ReleaseWorkflowRequestModel request, string workflowId, CancellationToken ct)
         {
             _logger.LogInformation("Broadcasting release to ULL: {WorkflowId}", workflowId);
 
-            var broadcastRequest = new UllBroadcastRequest
+            var broadcastRequest = new UllBroadcastRequestModel
             {
                 KoreId = workflowId,
                 BroadcastSystems = new List<string> 
@@ -240,7 +244,7 @@ namespace KoreNet.API.Services
             return broadcastResult.TxHash ?? "no-hash";
         }
 
-        private async Task ReinstatePairingsAsync(ReleaseWorkflowRequest request, CancellationToken ct)
+        private async Task ReinstatePairingsAsync(ReleaseWorkflowRequestModel request, CancellationToken ct)
         {
             _logger.LogInformation("Reinstating vault pairings for: {TargetId}", request.TargetId);
 
@@ -253,7 +257,7 @@ namespace KoreNet.API.Services
             await Task.Delay(50, ct);
         }
 
-        private async Task<List<string>> GenerateDocumentationAsync(ReleaseWorkflowRequest request, string workflowId, CancellationToken ct)
+        private async Task<List<string>> GenerateDocumentationAsync(ReleaseWorkflowRequestModel request, string workflowId, CancellationToken ct)
         {
             _logger.LogInformation("Generating documentation for release workflow: {WorkflowId}", workflowId);
 
@@ -293,9 +297,9 @@ namespace KoreNet.API.Services
             return documentIds;
         }
 
-        private async Task AddStepAsync(ReleaseWorkflowResult result, string stepName, string status, string details)
+        private async Task AddStepAsync(ReleaseWorkflowResultModel result, string stepName, string status, string details)
         {
-            var step = new ReleaseWorkflowStep
+            var step = new ReleaseWorkflowStepModel
             {
                 StepName = stepName,
                 Status = status,
@@ -315,7 +319,7 @@ namespace KoreNet.API.Services
             });
         }
 
-        private async Task UpdateStepAsync(ReleaseWorkflowResult result, string stepName, string status, string details)
+        private async Task UpdateStepAsync(ReleaseWorkflowResultModel result, string stepName, string status, string details)
         {
             var step = result.Steps.Find(s => s.StepName == stepName);
             if (step != null)
