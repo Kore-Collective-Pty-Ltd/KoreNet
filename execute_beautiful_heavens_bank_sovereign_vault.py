@@ -316,12 +316,18 @@ class BeautifulHeavensBankOrchestrator:
         return timestamp, signature
     
     def make_authenticated_request(self, method: str, endpoint: str, payload: Dict[str, Any] = None) -> Optional[Dict[str, Any]]:
-        """Make authenticated request to KoreNet API with production JWT token"""
+        """Make authenticated request to KoreNet API with LICK signature and JWT token"""
         url = f"{API_BASE_URL}{endpoint}"
+        
+        # Generate LICK signature
+        body_json = json.dumps(payload, separators=(',', ':')) if payload else ""
+        timestamp, signature = self.generate_lick_signature(body_json)
         
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
+            "x-lick-ts": timestamp,
+            "x-lick-sig": signature,
             "x-sentinel-trace": str(uuid.uuid4()),
             "x-krpt-route": "production",
             "idempotency-key": str(uuid.uuid4()),
