@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 JP Morgan / Chase Forced Credit Execution with Universal LICK and Sovereign LICK Authentication
-================================================================================================
+------------------------------------------------------------------------------------------------
 
 This script executes forced credits for all JP Morgan and Chase payments using:
 1. Universal LICK Authentication - Cross-system integration with distributed ledger sync
