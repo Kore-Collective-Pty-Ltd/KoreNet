@@ -136,6 +136,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IReleaseWorkflowOrchestrator, Ko
 builder.Services.AddScoped<UCC.Module.Services.IUCCDeedService, UCC.Module.Services.UCCDeedService>();
 builder.Services.AddScoped<Common.Fabric.ULL.IULLComplianceBroadcastService, Common.Fabric.ULL.ULLComplianceBroadcastService>();
 builder.Services.AddScoped<Common.Fabric.Services.IGlobalContextService, Common.Fabric.Services.GlobalContextService>();
+builder.Services.AddScoped<KoreNet.API.Services.IAtomicSettlementService, KoreNet.API.Services.AtomicSettlementService>();
+builder.Services.AddScoped<KoreNet.API.Services.IRealTimeSettlementService, KoreNet.API.Services.RealTimeSettlementService>();
 
 builder.Services.AddFabricData(builder.Configuration);
 
