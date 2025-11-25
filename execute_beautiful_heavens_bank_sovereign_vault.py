@@ -233,11 +233,11 @@ class BeautifulHeavensBankOrchestrator:
                 print("✓ Using LICK HMAC key from environment")
                 # Backend tries base64 decode first (strict), then falls back to UTF-8
                 try:
-                    self.lick_hmac_key_bytes = base64.b64decode(raw_key, validate=True)
+                    lick_key_bytes = base64.b64decode(raw_key, validate=True)
                 except (binascii.Error, ValueError):
-                    self.lick_hmac_key_bytes = raw_key.encode("utf-8")
+                    lick_key_bytes = raw_key.encode("utf-8")
                 self.log_operation("LICK Key Retrieval", "SUCCESS", {"source": "environment"})
-                return True
+                return lick_key_bytes
             
             # Fall back to Azure Key Vault
             print("Fetching from Azure Key Vault...")
@@ -249,17 +249,17 @@ class BeautifulHeavensBankOrchestrator:
             # Backend tries base64 decode first (strict), then falls back to UTF-8
             # This matches .NET's Convert.FromBase64String behavior
             try:
-                self.lick_hmac_key_bytes = base64.b64decode(raw_key, validate=True)
+                lick_key_bytes = base64.b64decode(raw_key, validate=True)
             except (binascii.Error, ValueError):
-                self.lick_hmac_key_bytes = raw_key.encode("utf-8")
+                lick_key_bytes = raw_key.encode("utf-8")
             
             print(f"✓ Retrieved LICK HMAC key from Azure Key Vault")
             self.log_operation("LICK Key Retrieval", "SUCCESS", {"vault": VAULT_NAME})
-            return True
+            return lick_key_bytes
         except Exception as e:
             print(f"✗ LICK key retrieval error: {e}")
             self.log_operation("LICK Key Retrieval", "FAILED", {"error": str(e)})
-            return False
+            return None
     
     def fetch_jwt_secret(self):
         """Fetch JWT secret from Azure Key Vault"""
