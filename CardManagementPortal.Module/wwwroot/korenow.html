@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNow - World Expert Real-Time Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">⚡ KoreNow - World Expert Real-Time Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Real-Time Events</div>
+                <div class="stat-value" id="realtimeEvents">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Streams</div>
+                <div class="stat-value" id="activeStreams">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Latency</div>
+                <div class="stat-value" id="latency">0ms</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">System Status</div>
+                <div class="stat-value" id="systemStatus">Live</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="live">Live Dashboard</button>
+            <button class="tab" data-tab="events">Real-Time Events</button>
+            <button class="tab" data-tab="streams">Data Streams</button>
+            <button class="tab" data-tab="analytics">Live Analytics</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-live" class="tab-content active">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">KoreNow Live Dashboard</h2>
+                <div class="alert alert-success" style="margin-bottom: 20px;">
+                    All systems operational. Real-time data streaming active.
+                </div>
+                <div id="liveContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading live dashboard...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-events" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Real-Time Events</h2>
+                <div id="eventsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading real-time events...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-streams" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Data Streams</h2>
+                <div id="streamsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading data streams...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-analytics" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Live Analytics</h2>
+                <div id="analyticsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading live analytics...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        let refreshInterval;
+        
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        window.addEventListener('beforeunload', () => {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+            }
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KORENOW',
+                    gradient: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                await loadLive();
+                await loadEvents();
+                await loadStreams();
+                await loadAnalytics();
+                await loadStatistics();
+                
+                refreshInterval = setInterval(async () => {
+                    await loadEvents();
+                    await loadStatistics();
+                }, 5000);
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadLive() {
+            try {
+                const container = document.getElementById('liveContainer');
+                const live = await KoreCore.bffFetch('/korenow/live');
+                
+                container.innerHTML = `
+                    <div class="grid grid-3">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Active Transactions</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">
+                                ${live.activeTransactions || 0}
+                            </div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Active Users</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">
+                                ${live.activeUsers || 0}
+                            </div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">System Load</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-warning);">
+                                ${live.systemLoad || 0}%
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Live loading error:', error);
+                document.getElementById('liveContainer').innerHTML = '<div class="alert alert-error">Failed to load live dashboard</div>';
+            }
+        }
+        
+        async function loadEvents() {
+            try {
+                const container = document.getElementById('eventsContainer');
+                const events = await KoreCore.bffFetch('/korenow/events');
+                
+                if (!events || events.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No real-time events</div>';
+                    return;
+                }
+                
+                container.innerHTML = events.map(event => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${event.type || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">${event.description || 'N/A'}</div>
+                            </div>
+                            <div style="font-size: 12px; color: var(--kore-gray-500);">
+                                ${event.timestamp ? KoreCore.formatRelativeTime(event.timestamp) : 'N/A'}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Events loading error:', error);
+                document.getElementById('eventsContainer').innerHTML = '<div class="alert alert-error">Failed to load real-time events</div>';
+            }
+        }
+        
+        async function loadStreams() {
+            try {
+                const container = document.getElementById('streamsContainer');
+                const streams = await KoreCore.bffFetch('/korenow/streams');
+                
+                if (!streams || streams.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No data streams active</div>';
+                    return;
+                }
+                
+                container.innerHTML = streams.map(stream => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${stream.name || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">${stream.type || 'N/A'}</div>
+                            </div>
+                            <div>${KoreUI.renderStatusBadge(stream.status || 'active')}</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Streams loading error:', error);
+                document.getElementById('streamsContainer').innerHTML = '<div class="alert alert-error">Failed to load data streams</div>';
+            }
+        }
+        
+        async function loadAnalytics() {
+            try {
+                const container = document.getElementById('analyticsContainer');
+                const analytics = await KoreCore.bffFetch('/korenow/analytics');
+                
+                container.innerHTML = `
+                    <div class="grid grid-2">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Events/Second</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">
+                                ${analytics.eventsPerSecond || 0}
+                            </div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Throughput</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">
+                                ${analytics.throughput || 0} MB/s
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Analytics loading error:', error);
+                document.getElementById('analyticsContainer').innerHTML = '<div class="alert alert-error">Failed to load live analytics</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/korenow/statistics');
+                
+                document.getElementById('realtimeEvents').textContent = stats.realtimeEvents || 0;
+                document.getElementById('activeStreams').textContent = stats.activeStreams || 0;
+                document.getElementById('latency').textContent = `${stats.latency || 0}ms`;
+                document.getElementById('systemStatus').textContent = stats.systemStatus || 'Live';
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>
