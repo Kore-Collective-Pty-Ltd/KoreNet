@@ -201,7 +201,12 @@ namespace Fabric.Data.Data
                 .HasIndex(n => new { n.Status, n.CreatedAt });
 
             model.Entity<CardRecord>()
+                .ToTable("CardRecords")
                 .HasKey(c => c.Id);
+            
+            model.Entity<CardRecord>()
+                .Property(c => c.Id)
+                .HasColumnName("Id");
 
             model.Entity<CardRecord>()
                 .HasIndex(c => c.CardNumberHash)
@@ -211,6 +216,7 @@ namespace Fabric.Data.Data
                 .HasIndex(c => c.VaultId);
 
             model.Entity<CardVaultPairing>()
+                .ToTable("CardVaultPairings")
                 .HasKey(p => p.Id);
 
             model.Entity<CardVaultPairing>()
@@ -223,6 +229,7 @@ namespace Fabric.Data.Data
                 .HasIndex(p => new { p.CardId, p.VaultId });
 
             model.Entity<CardTransaction>()
+                .ToTable("CardTransactions")
                 .HasKey(t => t.Id);
 
             model.Entity<CardTransaction>()
