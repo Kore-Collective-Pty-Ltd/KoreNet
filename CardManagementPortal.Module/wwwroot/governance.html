@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Governance & Compliance - World Expert Governance Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">📋 World Expert Governance & Compliance Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Compliance Score</div>
+                <div class="stat-value" id="complianceScore">0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Policies</div>
+                <div class="stat-value" id="activePolicies">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Audits (30d)</div>
+                <div class="stat-value" id="audits">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Violations</div>
+                <div class="stat-value" id="violations">0</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="compliance">Compliance</button>
+            <button class="tab" data-tab="policies">Policies</button>
+            <button class="tab" data-tab="audits">Audits</button>
+            <button class="tab" data-tab="reporting">Reporting</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-compliance" class="tab-content active">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Compliance Overview</h2>
+                <div id="complianceContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading compliance data...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-policies" class="tab-content">
+            <div class="kore-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">Governance Policies</h2>
+                    <button class="btn" onclick="createPolicy()">+ Create Policy</button>
+                </div>
+                <div id="policiesContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading policies...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-audits" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Compliance Audits</h2>
+                <div id="auditsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading audits...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-reporting" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Compliance Reporting</h2>
+                <div id="reportingContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading reports...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                if (!KoreCore.hasAnyRole('SuperAdmin', 'Operations')) {
+                    KoreUI.Toast.error('Access denied - insufficient permissions');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'GOVERNANCE & COMPLIANCE',
+                    gradient: 'linear-gradient(135deg, #30cfd0 0%, #330867 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                await loadCompliance();
+                await loadPolicies();
+                await loadAudits();
+                await loadReporting();
+                await loadStatistics();
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadCompliance() {
+            try {
+                const container = document.getElementById('complianceContainer');
+                const compliance = await KoreCore.bffFetch('/governance/compliance');
+                
+                container.innerHTML = `
+                    <div class="alert alert-success" style="margin-bottom: 20px;">
+                        System is ${compliance.score || 0}% compliant with all regulatory requirements.
+                    </div>
+                    <div class="grid grid-3">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">AML Compliance</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">
+                                ${compliance.aml || 0}%
+                            </div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">KYC Compliance</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">
+                                ${compliance.kyc || 0}%
+                            </div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Data Protection</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">
+                                ${compliance.dataProtection || 0}%
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Compliance loading error:', error);
+                document.getElementById('complianceContainer').innerHTML = '<div class="alert alert-error">Failed to load compliance data</div>';
+            }
+        }
+        
+        async function loadPolicies() {
+            try {
+                const container = document.getElementById('policiesContainer');
+                const policies = await KoreCore.bffFetch('/governance/policies');
+                
+                if (!policies || policies.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No policies found</div>';
+                    return;
+                }
+                
+                container.innerHTML = policies.map(policy => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <div style="font-weight: 600;">${policy.name || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500); margin-top: 5px;">
+                                    ${policy.description || 'N/A'}
+                                </div>
+                            </div>
+                            <div>${KoreUI.renderStatusBadge(policy.status || 'active')}</div>
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <button class="btn btn-small" onclick="viewPolicy('${policy.id}')">View</button>
+                            <button class="btn btn-small" onclick="editPolicy('${policy.id}')">Edit</button>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Policies loading error:', error);
+                document.getElementById('policiesContainer').innerHTML = '<div class="alert alert-error">Failed to load policies</div>';
+            }
+        }
+        
+        async function loadAudits() {
+            try {
+                const container = document.getElementById('auditsContainer');
+                const audits = await KoreCore.bffFetch('/governance/audits');
+                
+                if (!audits || audits.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No audits found</div>';
+                    return;
+                }
+                
+                container.innerHTML = audits.map(audit => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${audit.name || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">
+                                    ${audit.date ? KoreCore.formatDateTime(audit.date) : 'N/A'}
+                                </div>
+                            </div>
+                            <div>${KoreUI.renderStatusBadge(audit.status || 'completed')}</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Audits loading error:', error);
+                document.getElementById('auditsContainer').innerHTML = '<div class="alert alert-error">Failed to load audits</div>';
+            }
+        }
+        
+        async function loadReporting() {
+            try {
+                const container = document.getElementById('reportingContainer');
+                const reports = await KoreCore.bffFetch('/governance/reports');
+                
+                container.innerHTML = `
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Available Reports</h4>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button class="btn" onclick="generateReport('compliance')">Compliance Report</button>
+                            <button class="btn" onclick="generateReport('audit')">Audit Report</button>
+                            <button class="btn" onclick="generateReport('violations')">Violations Report</button>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Reporting loading error:', error);
+                document.getElementById('reportingContainer').innerHTML = '<div class="alert alert-error">Failed to load reporting</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/governance/statistics');
+                
+                document.getElementById('complianceScore').textContent = `${stats.complianceScore || 0}%`;
+                document.getElementById('activePolicies').textContent = stats.activePolicies || 0;
+                document.getElementById('audits').textContent = stats.audits || 0;
+                document.getElementById('violations').textContent = stats.violations || 0;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        function createPolicy() {
+            KoreUI.Toast.info('Create policy form would open here');
+        }
+        
+        function viewPolicy(policyId) {
+            window.location.href = `/governance/policies/${policyId}`;
+        }
+        
+        function editPolicy(policyId) {
+            window.location.href = `/governance/policies/${policyId}/edit`;
+        }
+        
+        function generateReport(reportType) {
+            window.open(`/api/bff/governance/reports/${reportType}`, '_blank');
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>
