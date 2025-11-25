@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "data": {
+    "cardKoreId": "KORE-CRD-0352CD92-1729",
+    "productKoreId": "KOREONE-GLOBAL-BLACK-SERIES",
+    "holderKoreId": "Bryan W Maiden",
+    "type": 1,
+    "network": 1,
+    "status": 4,
+    "last4": "0979",
+    "expiryMonth": "11",
+    "expiryYear": "30",
+    "balance": 0,
+    "currency": "USD",
+    "createdAt": "2025-11-17T13:16:54.5686763Z",
+    "activatedAt": null,
+    "metadata": {
+      "cardSeries": "Black Series",
+      "cardProduct": "KoreOne Global Black",
+      "holderEmail": "bryan@korenet.cloud",
+      "issuedBy": "KoreNet Production System",
+      "issuedAt": "2025-11-17T13:16:53.958204",
+      "productionMode": "true",
+      "network": "MasterCard"
+    }
+  }
+}
