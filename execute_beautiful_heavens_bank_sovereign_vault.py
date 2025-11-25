@@ -220,13 +220,27 @@ class BeautifulHeavensBankOrchestrator:
             return False
     
     def fetch_lick_hmac_key(self):
-        """Fetch LICK HMAC key from Azure Key Vault"""
-        print("\n[2/12] Fetching LICK HMAC key from Azure Key Vault...")
+        """Fetch LICK HMAC key from environment or Azure Key Vault"""
+        print("\n[2/12] Fetching LICK HMAC key...")
         
         try:
             import base64
             import binascii
             
+            # First try environment variable (for Kubernetes pods)
+            raw_key = os.getenv("KORE_LICK_HMAC_KEY")
+            if raw_key:
+                print("✓ Using LICK HMAC key from environment")
+                # Backend tries base64 decode first (strict), then falls back to UTF-8
+                try:
+                    lick_key_bytes = base64.b64decode(raw_key, validate=True)
+                except (binascii.Error, ValueError):
+                    lick_key_bytes = raw_key.encode("utf-8")
+                self.log_operation("LICK Key Retrieval", "SUCCESS", {"source": "environment"})
+                return lick_key_bytes
+            
+            # Fall back to Azure Key Vault
+            print("Fetching from Azure Key Vault...")
             vault_url = f"https://{VAULT_NAME}.vault.azure.net"
             client = SecretClient(vault_url=vault_url, credential=self.azure_credential)
             secret = client.get_secret(LICK_SECRET_NAME)
@@ -235,17 +249,17 @@ class BeautifulHeavensBankOrchestrator:
             # Backend tries base64 decode first (strict), then falls back to UTF-8
             # This matches .NET's Convert.FromBase64String behavior
             try:
-                self.lick_hmac_key_bytes = base64.b64decode(raw_key, validate=True)
+                lick_key_bytes = base64.b64decode(raw_key, validate=True)
             except (binascii.Error, ValueError):
-                self.lick_hmac_key_bytes = raw_key.encode("utf-8")
+                lick_key_bytes = raw_key.encode("utf-8")
             
             print(f"✓ Retrieved LICK HMAC key from Azure Key Vault")
             self.log_operation("LICK Key Retrieval", "SUCCESS", {"vault": VAULT_NAME})
-            return True
+            return lick_key_bytes
         except Exception as e:
             print(f"✗ LICK key retrieval error: {e}")
             self.log_operation("LICK Key Retrieval", "FAILED", {"error": str(e)})
-            return False
+            return None
     
     def fetch_jwt_secret(self):
         """Fetch JWT secret from Azure Key Vault"""
@@ -316,12 +330,18 @@ class BeautifulHeavensBankOrchestrator:
         return timestamp, signature
     
     def make_authenticated_request(self, method: str, endpoint: str, payload: Dict[str, Any] = None) -> Optional[Dict[str, Any]]:
-        """Make authenticated request to KoreNet API with production JWT token"""
+        """Make authenticated request to KoreNet API with LICK signature and JWT token"""
         url = f"{API_BASE_URL}{endpoint}"
+        
+        # Generate LICK signature
+        body_json = json.dumps(payload, separators=(',', ':')) if payload else ""
+        timestamp, signature = self.generate_lick_signature(body_json)
         
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
+            "x-lick-ts": timestamp,
+            "x-lick-sig": signature,
             "x-sentinel-trace": str(uuid.uuid4()),
             "x-krpt-route": "production",
             "idempotency-key": str(uuid.uuid4()),
@@ -1286,18 +1306,23 @@ Generated: {self.datetime_utc.isoformat()}Z"""
             
             return success
         
-        # Step 1: Use production JWT token from environment
+        # Step 1: Initialize LICK HMAC key and JWT token
+        print("\n[1/12] Initializing authentication")
+        self.lick_hmac_key_bytes = self.fetch_lick_hmac_key()
+        if not self.lick_hmac_key_bytes:
+            print("✗ Failed to fetch LICK HMAC key from Azure Key Vault")
+            return False
+        
         prod_token = os.getenv("JWT_BEARER")
         if not prod_token:
             print("✗ JWT_BEARER environment variable not set")
             return False
         
         self.jwt_token = prod_token
-        print("\n[1/12] Using production JWT token from environment")
         print("✓ Production JWT token loaded")
         self.log_operation("JWT Authentication", "SUCCESS", {"method": "Production Token"})
         
-        # Step 5: Create credit facility
+        # Step 2: Create credit facility
         if not self.create_credit_facility():
             return False
         
