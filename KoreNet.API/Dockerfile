@@ -27,7 +27,6 @@ COPY ["LICK.Module/LICK.Module.csproj", "LICK.Module/"]
 COPY ["KoreSettlement.Module/KoreSettlement.Module.csproj", "KoreSettlement.Module/"]
 COPY ["KoreVault.Module/KoreVault.Module.csproj", "KoreVault.Module/"]
 COPY ["KoreVault.Master/KoreVault.Master.csproj", "KoreVault.Master/"]
-COPY ["KoreNet.Data/KoreNet.Data.csproj", "KoreNet.Data/"]
 
 # Restore all projects
 RUN dotnet restore "KoreNet.API/KoreNet.API.csproj"
