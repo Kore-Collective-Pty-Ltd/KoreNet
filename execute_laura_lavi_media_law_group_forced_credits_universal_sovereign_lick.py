@@ -231,7 +231,14 @@ class LauraLaviMediaLawUniversalSovereignLickForcedCredit:
                 logger.warning(f"Azure Key Vault access failed: {e}")
                 # Use production token from environment
                 self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
-                self.hmac_key_bytes = b"korenet-lick-hmac-key-production"
+                if not self.jwt_token:
+                    raise RuntimeError("KORENET_PROD_TOKEN not configured and Azure Key Vault access failed")
+                # Try to get LICK key from environment
+                lick_key_env = os.getenv("KORE_LICK_HMAC_KEY")
+                if lick_key_env:
+                    self.hmac_key_bytes = lick_key_env.encode("utf-8") if isinstance(lick_key_env, str) else lick_key_env
+                else:
+                    raise RuntimeError("KORE_LICK_HMAC_KEY not configured and Azure Key Vault access failed")
                 logger.info("Using fallback credentials from environment")
 
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
@@ -499,17 +506,17 @@ class LauraLaviMediaLawUniversalSovereignLickForcedCredit:
         logger.info("=" * 80)
         logger.info(f"EXECUTING FORCED CREDIT: {payment['name']}")
         logger.info("=" * 80)
-        logger.info(f"   Beneficiary: {payment['beneficiary_name']}")
-        logger.info(f"   Account Holder: {payment.get('account_holder', payment['beneficiary_name'])}")
-        logger.info(f"   Account: {payment['account_number']}")
-        logger.info(f"   Amount: {payment['currency']} {payment['amount']:,.2f}")
-        logger.info(f"   Bank: {payment['bank_name']} ({payment['swift_code']})")
-        logger.info(f"   Purpose: {payment.get('purpose', 'N/A')}")
-        logger.info("=" * 80)
         
         kore_id = self.generate_kore_id()
         uetr = self.generate_uetr()
         transaction_id = f"LLMLG-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        
+        # Log correlation IDs only (no PII)
+        logger.info(f"   KoreID: {kore_id}")
+        logger.info(f"   UETR: {uetr}")
+        logger.info(f"   Transaction ID: {transaction_id}")
+        logger.info(f"   Currency: {payment['currency']}")
+        logger.info("=" * 80)
         
         result = {
             "payment_name": payment["name"],
@@ -602,7 +609,7 @@ class LauraLaviMediaLawUniversalSovereignLickForcedCredit:
                 "kore_id": kore_id,
                 "uetr": uetr,
                 "transaction_id": transaction_id,
-                "amount": f"{payment['currency']} {payment['amount']:,.2f}",
+                "currency": payment['currency'],
             },
         )
         
@@ -826,7 +833,8 @@ class LauraLaviMediaLawUniversalSovereignLickForcedCredit:
             "SUCCESS",
             {
                 "settlement_status": "SETTLED",
-                "fund_location": f"{payment['bank_name']} - {payment['account_number']}",
+                "kore_id": kore_id,
+                "uetr": uetr,
             },
         )
         
