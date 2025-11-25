@@ -129,6 +129,11 @@ builder.Services.AddScoped<KoreNet.API.Services.IBankOfAmericaService, KoreNet.A
 builder.Services.AddScoped<KoreNet.API.Services.IPrologisBankOfAmericaService, KoreNet.API.Services.PrologisBankOfAmericaService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultProofOfFundsGenerator, KoreNet.API.Services.VaultProofOfFundsGenerator>();
 
+builder.Services.AddScoped<KoreNet.API.Services.IKipResyncOrchestrator, KoreNet.API.Services.KipResyncOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.ISettlementOrchestrator, KoreNet.API.Services.SettlementOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.IUllBroadcastOrchestrator, KoreNet.API.Services.UllBroadcastOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.IReleaseWorkflowOrchestrator, KoreNet.API.Services.ReleaseWorkflowOrchestrator>();
+
 builder.Services.AddFabricData(builder.Configuration);
 
 var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb") ?? builder.Configuration.GetConnectionString("FabricDb");
