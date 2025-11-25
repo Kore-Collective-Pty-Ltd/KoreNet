@@ -7,14 +7,17 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
 using Common.Fabric.Messaging;
-using KoreNet.API.Models;
 using Fabric.Data.Repositories;
+using ComprehensiveSettlementResultModel = KoreNet.API.Models.ComprehensiveSettlementResult;
+using ComprehensiveSettlementRequestModel = KoreNet.API.Models.ComprehensiveSettlementRequest;
+using LedgerSettlementResultModel = KoreNet.API.Models.LedgerSettlementResult;
+using ReconciliationResultModel = KoreNet.API.Models.ReconciliationResult;
 
 namespace KoreNet.API.Services
 {
     public interface ISettlementOrchestrator
     {
-        Task<ComprehensiveSettlementResult> ExecuteAsync(ComprehensiveSettlementRequest request, CancellationToken ct = default);
+        Task<ComprehensiveSettlementResultModel> ExecuteAsync(ComprehensiveSettlementRequestModel request, CancellationToken ct = default);
     }
 
     public class SettlementOrchestrator : ISettlementOrchestrator
@@ -48,15 +51,15 @@ namespace KoreNet.API.Services
             _realTimeSettlement = realTimeSettlement;
         }
 
-        public async Task<ComprehensiveSettlementResult> ExecuteAsync(ComprehensiveSettlementRequest request, CancellationToken ct = default)
+        public async Task<ComprehensiveSettlementResultModel> ExecuteAsync(ComprehensiveSettlementRequestModel request, CancellationToken ct = default)
         {
             _logger.LogInformation("Executing comprehensive settlement: {SettlementId}", request.SettlementId);
 
-            var result = new ComprehensiveSettlementResult
+            var result = new ComprehensiveSettlementResultModel
             {
                 SettlementId = request.SettlementId,
                 StartedAt = DateTime.UtcNow,
-                LedgerResults = new List<LedgerSettlementResult>(),
+                LedgerResults = new List<LedgerSettlementResultModel>(),
                 ReportsGenerated = new List<string>(),
                 CertificatesGenerated = new List<string>(),
                 Errors = new List<string>()
@@ -162,14 +165,14 @@ namespace KoreNet.API.Services
             }
         }
 
-        private async Task<LedgerSettlementResult> SettleToLedgerAsync(
-            ComprehensiveSettlementRequest request, 
+        private async Task<LedgerSettlementResultModel> SettleToLedgerAsync(
+            ComprehensiveSettlementRequestModel request, 
             string ledgerTarget, 
             CancellationToken ct)
         {
             _logger.LogInformation("Settling to ledger: {LedgerTarget}", ledgerTarget);
 
-            var ledgerResult = new LedgerSettlementResult
+            var ledgerResult = new LedgerSettlementResultModel
             {
                 LedgerName = ledgerTarget,
                 PostingIds = new List<string>()
@@ -234,9 +237,9 @@ namespace KoreNet.API.Services
             }
         }
 
-        private async Task<ReconciliationResult> RunReconciliationAsync(
-            ComprehensiveSettlementRequest request,
-            ComprehensiveSettlementResult result,
+        private async Task<ReconciliationResultModel> RunReconciliationAsync(
+            ComprehensiveSettlementRequestModel request,
+            ComprehensiveSettlementResultModel result,
             CancellationToken ct)
         {
             _logger.LogInformation("Running reconciliation for settlement: {SettlementId}", request.SettlementId);
@@ -248,7 +251,7 @@ namespace KoreNet.API.Services
             var variance = request.TotalAmount - actualTotal;
             var reconciled = Math.Abs(variance) < 0.01m;
 
-            var reconciliation = new ReconciliationResult
+            var reconciliation = new ReconciliationResultModel
             {
                 Reconciled = reconciled,
                 ExpectedTotal = request.TotalAmount,
@@ -282,8 +285,8 @@ namespace KoreNet.API.Services
         }
 
         private async Task<List<string>> GenerateSettlementReportsAsync(
-            ComprehensiveSettlementRequest request,
-            ComprehensiveSettlementResult result,
+            ComprehensiveSettlementRequestModel request,
+            ComprehensiveSettlementResultModel result,
             CancellationToken ct)
         {
             _logger.LogInformation("Generating settlement reports for: {SettlementId}", request.SettlementId);
@@ -305,8 +308,8 @@ namespace KoreNet.API.Services
         }
 
         private async Task<List<string>> GenerateCertificatesAsync(
-            ComprehensiveSettlementRequest request,
-            ComprehensiveSettlementResult result,
+            ComprehensiveSettlementRequestModel request,
+            ComprehensiveSettlementResultModel result,
             CancellationToken ct)
         {
             _logger.LogInformation("Generating certificates for: {SettlementId}", request.SettlementId);
@@ -328,8 +331,8 @@ namespace KoreNet.API.Services
         }
 
         private async Task<string> GenerateProofOfReservesAsync(
-            ComprehensiveSettlementRequest request,
-            ComprehensiveSettlementResult result,
+            ComprehensiveSettlementRequestModel request,
+            ComprehensiveSettlementResultModel result,
             CancellationToken ct)
         {
             _logger.LogInformation("Generating proof of reserves for: {SettlementId}", request.SettlementId);
