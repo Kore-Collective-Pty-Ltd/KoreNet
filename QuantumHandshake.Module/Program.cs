@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.Security.Cryptography;
+using QuantumHandshake.Module.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,6 +42,9 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddSingleton<IQuantumHandshakeService, QuantumHandshakeService>();
+
+builder.Services.AddHttpClient<IBarclaysOpenBankingService, BarclaysOpenBankingService>();
+builder.Services.AddHttpClient<ICardNetworkApiService, CardNetworkApiService>();
 
 builder.Services.AddHealthChecks();
 
