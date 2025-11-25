@@ -17,7 +17,7 @@ serviceAccount:
 podAnnotations: {}
 
 podSecurityContext:
-  fsGroup: 2000
+  fsGroup: 101
 
 securityContext:
   capabilities:
@@ -27,8 +27,6 @@ securityContext:
   runAsNonRoot: true
   runAsUser: 101
   allowPrivilegeEscalation: false
-  seccompProfile:
-    type: RuntimeDefault
 
 service:
   type: ClusterIP
