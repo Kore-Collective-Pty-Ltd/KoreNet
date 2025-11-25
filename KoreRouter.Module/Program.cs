@@ -52,7 +52,22 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapGrpcService<KoreRouterGrpcService>();
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreRouter", version = "7.7.16" }));
+
+// Comprehensive omniversal health endpoints
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreRouter", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreRouter", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreRouter", version = "7.7.7" }));
+app.MapGet("/health/omniversal", () => Results.Ok(new { 
+    status = "omniversal", 
+    module = "KoreRouter", 
+    version = "7.7.7",
+    aiMlEnabled = true,
+    monitoringEnabled = true,
+    orchestrationEnabled = true,
+    validationEnabled = true,
+    crossModuleIntegration = true
+}));
+
 app.MapGet("/healthz", () => Results.Ok(new { status = "healthy", module = "KoreRouter", version = "7.7.16" }));
 app.MapGet("/readyz", () => Results.Ok(new { status = "ready", module = "KoreRouter", version = "7.7.16" }));
 

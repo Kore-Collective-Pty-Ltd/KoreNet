@@ -1,0 +1,46 @@
+using System;
+using System.Collections.Generic;
+
+namespace KoreNet.API.Models
+{
+    public class KipResyncRequest
+    {
+        public string ResyncId { get; set; } = string.Empty;
+        public string Mode { get; set; } = "detect-and-complete";
+        public List<string>? TransactionReferences { get; set; }
+        public List<string>? Uetrs { get; set; }
+        public List<string>? Phases { get; set; }
+        public bool DetectMissingStages { get; set; } = true;
+        public bool RebuildMissing { get; set; } = true;
+        public bool ReconcileAndReport { get; set; } = true;
+        public List<string>? GenerateArtifacts { get; set; }
+        public bool AnchorToUll { get; set; } = true;
+        public bool IncludeKyc { get; set; } = true;
+        public bool IncludeAml { get; set; } = true;
+    }
+
+    public class KipResyncResult
+    {
+        public string ResyncId { get; set; } = string.Empty;
+        public string Mode { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public DateTime StartedAt { get; set; }
+        public DateTime CompletedAt { get; set; }
+        public List<KipResyncPhaseResult> PhaseResults { get; set; } = new List<KipResyncPhaseResult>();
+        public Dictionary<string, string> ArtifactsGenerated { get; set; } = new Dictionary<string, string>();
+        public List<string>? MissingStagesDetected { get; set; }
+        public string? ReconciliationReport { get; set; }
+        public string? UllAnchorHash { get; set; }
+        public List<string> Errors { get; set; } = new List<string>();
+    }
+
+    public class KipResyncPhaseResult
+    {
+        public string Phase { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; }
+        public int ArtifactsGenerated { get; set; }
+        public string Details { get; set; } = string.Empty;
+    }
+}

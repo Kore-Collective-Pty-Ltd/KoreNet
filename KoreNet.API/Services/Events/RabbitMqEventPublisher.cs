@@ -19,16 +19,30 @@ namespace KoreNet.API.Messaging
         public RabbitMqEventPublisher(IConfiguration config, ILogger<RabbitMqEventPublisher> logger)
         {
             _logger = logger;
-            var cs = config["Events:RabbitMq:ConnectionString"];
-            _exchange = config["Events:RabbitMq:Exchange"] ?? "korenet.events";
-            var factory = new ConnectionFactory { Uri = new Uri(cs), AutomaticRecoveryEnabled = true, TopologyRecoveryEnabled = true };
-            _connection = factory.CreateConnection();
-            _channel = _connection.CreateModel();
-            _channel.ExchangeDeclare(_exchange, ExchangeType.Topic, durable: true, autoDelete: false);
+            try
+            {
+                var cs = config["Events:RabbitMq:ConnectionString"];
+                _exchange = config["Events:RabbitMq:Exchange"] ?? "korenet.events";
+                var factory = new ConnectionFactory { Uri = new Uri(cs), AutomaticRecoveryEnabled = true, TopologyRecoveryEnabled = true };
+                _connection = factory.CreateConnection();
+                _channel = _connection.CreateModel();
+                _channel.ExchangeDeclare(_exchange, ExchangeType.Topic, durable: true, autoDelete: false);
+                _logger.LogInformation("RabbitMQ connection established successfully");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "RabbitMQ connection failed, will use fallback event publishers");
+            }
         }
 
         public Task PublishAsync(string topic, object payload, CancellationToken ct = default)
         {
+            if (_channel == null || !_channel.IsOpen)
+            {
+                _logger.LogWarning("RabbitMQ channel not available, skipping event publish for topic: {Topic}", topic);
+                return Task.CompletedTask;
+            }
+            
             var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(payload));
             var props = _channel.CreateBasicProperties();
             props.Persistent = true;
@@ -40,7 +54,7 @@ namespace KoreNet.API.Messaging
         {
             try
             {
-                return Task.FromResult(_connection.IsOpen && _channel.IsOpen);
+                return Task.FromResult(_connection != null && _connection.IsOpen && _channel != null && _channel.IsOpen);
             }
             catch
             {

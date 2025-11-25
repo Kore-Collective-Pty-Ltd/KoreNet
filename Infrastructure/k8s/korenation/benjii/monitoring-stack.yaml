@@ -208,7 +208,7 @@ spec:
   - hosts:
     - prometheus.korenet.cloud
     - alertmanager.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: korenetcloud
   rules:
   - host: prometheus.korenet.cloud
     http:

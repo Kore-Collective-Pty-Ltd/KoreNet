@@ -132,7 +132,7 @@ spec:
           name: vault-deployment-config-${VAULT_ID}
       - name: tls-certs
         secret:
-          secretName: wildcardcloudcert
+          secretName: korenetcloud
       - name: fabric-config
         secret:
           secretName: fabric-config
