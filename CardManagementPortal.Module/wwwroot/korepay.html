@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KorePay - World Expert Payment Gateway Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">💳 World Expert Payment Gateway Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Payments</div>
+                <div class="stat-value" id="totalPayments">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Payment Volume</div>
+                <div class="stat-value" id="paymentVolume">$0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Success Rate</div>
+                <div class="stat-value" id="successRate">0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Gateways</div>
+                <div class="stat-value" id="activeGateways">0</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="gateways">Payment Gateways</button>
+            <button class="tab" data-tab="transactions">Transactions</button>
+            <button class="tab" data-tab="integration">Integration</button>
+            <button class="tab" data-tab="analytics">Analytics</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-gateways" class="tab-content active">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Payment Gateway Integration</h2>
+                <div class="alert alert-info" style="margin-bottom: 20px;">
+                    KorePay integrates with Stripe, Wise, and other payment gateways for seamless payment processing.
+                </div>
+                <div id="gatewaysContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading payment gateways...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-transactions" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Payment Transactions</h2>
+                <div id="transactionsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading transactions...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-integration" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Gateway Integration Setup</h2>
+                <div id="integrationContainer">
+                    <div class="grid grid-2">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Stripe Integration</h4>
+                            <div style="margin-bottom: 15px;">
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">Status</div>
+                                <div>${KoreUI.renderStatusBadge('active')}</div>
+                            </div>
+                            <button class="btn btn-small" onclick="configureStripe()">Configure</button>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Wise Integration</h4>
+                            <div style="margin-bottom: 15px;">
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">Status</div>
+                                <div>${KoreUI.renderStatusBadge('active')}</div>
+                            </div>
+                            <button class="btn btn-small" onclick="configureWise()">Configure</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-analytics" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Payment Analytics</h2>
+                <div id="analyticsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading analytics...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                if (!KoreCore.hasAnyRole('SuperAdmin', 'Operations', 'CorporateAdmin')) {
+                    KoreUI.Toast.error('Access denied - insufficient permissions');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KOREPAY',
+                    gradient: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                await loadGateways();
+                await loadTransactions();
+                await loadAnalytics();
+                await loadStatistics();
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadGateways() {
+            try {
+                const container = document.getElementById('gatewaysContainer');
+                const gateways = await KoreCore.bffFetch('/korepay/gateways');
+                
+                if (!gateways || gateways.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No payment gateways configured</div>';
+                    return;
+                }
+                
+                container.innerHTML = gateways.map(gateway => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${gateway.name || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">${gateway.type || 'N/A'}</div>
+                            </div>
+                            <div>${KoreUI.renderStatusBadge(gateway.status || 'active')}</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Gateways loading error:', error);
+                document.getElementById('gatewaysContainer').innerHTML = '<div class="alert alert-error">Failed to load payment gateways</div>';
+            }
+        }
+        
+        async function loadTransactions() {
+            try {
+                const container = document.getElementById('transactionsContainer');
+                const transactions = await KoreCore.bffFetch('/korepay/transactions');
+                
+                if (!transactions || transactions.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No transactions found</div>';
+                    return;
+                }
+                
+                container.innerHTML = transactions.map(tx => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <div style="font-weight: 600;">${tx.description || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500); margin-top: 5px;">
+                                    ${tx.gateway || 'N/A'} • ${tx.timestamp ? KoreCore.formatRelativeTime(tx.timestamp) : 'N/A'}
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: 700; color: var(--kore-primary);">
+                                    ${tx.amount ? KoreCore.formatCurrency(tx.amount, tx.currency || 'USD') : 'N/A'}
+                                </div>
+                                <div style="margin-top: 5px;">
+                                    ${KoreUI.renderStatusBadge(tx.status || 'completed')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Transactions loading error:', error);
+                document.getElementById('transactionsContainer').innerHTML = '<div class="alert alert-error">Failed to load transactions</div>';
+            }
+        }
+        
+        async function loadAnalytics() {
+            try {
+                const container = document.getElementById('analyticsContainer');
+                const analytics = await KoreCore.bffFetch('/korepay/analytics');
+                
+                container.innerHTML = `
+                    <div class="grid grid-3">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Total Volume</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">
+                                ${KoreCore.formatCurrency(analytics.totalVolume || 0, 'USD')}
+                            </div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Avg Transaction</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">
+                                ${KoreCore.formatCurrency(analytics.avgTransaction || 0, 'USD')}
+                            </div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Failed Payments</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-error);">
+                                ${analytics.failedPayments || 0}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Analytics loading error:', error);
+                document.getElementById('analyticsContainer').innerHTML = '<div class="alert alert-error">Failed to load analytics</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/korepay/statistics');
+                
+                document.getElementById('totalPayments').textContent = stats.totalPayments || 0;
+                document.getElementById('paymentVolume').textContent = KoreCore.formatCurrency(stats.paymentVolume || 0, 'USD');
+                document.getElementById('successRate').textContent = `${stats.successRate || 0}%`;
+                document.getElementById('activeGateways').textContent = stats.activeGateways || 0;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        function configureStripe() {
+            KoreUI.Toast.info('Stripe configuration would open here');
+        }
+        
+        function configureWise() {
+            KoreUI.Toast.info('Wise configuration would open here');
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>
