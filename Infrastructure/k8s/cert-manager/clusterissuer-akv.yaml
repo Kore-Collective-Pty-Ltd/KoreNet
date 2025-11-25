@@ -30,7 +30,7 @@ spec:
     objects: |
       array:
         - |
-          objectName: wildcardcloudcert
+          objectName: korenetcloud
           objectType: secret
         - |
           objectName: wildcardvipcert
@@ -39,9 +39,9 @@ spec:
   - secretName: wildcard-korenet-tls
     type: kubernetes.io/tls
     data:
-      - objectName: wildcardcloudcert
+      - objectName: korenetcloud
         key: tls.crt
-      - objectName: wildcardcloudcert
+      - objectName: korenetcloud
         key: tls.key
   - secretName: wildcard-vip-tls
     type: kubernetes.io/tls

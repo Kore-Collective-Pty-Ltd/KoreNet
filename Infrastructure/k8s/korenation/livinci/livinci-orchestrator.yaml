@@ -146,7 +146,7 @@ spec:
   tls:
   - hosts:
     - livinci.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: korenetcloud
   rules:
   - host: livinci.korenet.cloud
     http:

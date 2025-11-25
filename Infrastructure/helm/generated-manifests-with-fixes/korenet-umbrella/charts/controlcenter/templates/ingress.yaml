@@ -22,7 +22,7 @@ spec:
         - "payments.korenet.cloud"
         - "control.korenet.cloud"
         - "command.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: korenetcloud
   rules:
     - host: "admin.korenet.cloud"
       http:

@@ -4,6 +4,22 @@ global:
   namespace: korenet
   tlsSecret: wildcardcloudcert
   tlsVipSecret: wildcardvipcert
+  omega777Enabled: true  # AlphaOmega (Omega777) v7.7.7 - GLOBALLY ACTIVATED
+  militarySovereignMode: true  # Military-grade sovereign capabilities
+  omniversalWorkloadExpert: true  # Omniversal workload orchestration
+  enhancedIntegration: true  # Enhanced cross-module integration
+  productionMode: true
+  allowMocks: false
+  strictProduction: true
+  aiMlEnabled: true  # AI/ML fraud detection and anomaly detection
+  omniversalOrchestration: true  # KoreOmni event orchestration across all services
+  questIntegration: true  # Quest system integration
+  oneKoreIntegration: true  # OneKore unified account integration
+  koreHQIntegration: true  # KoreHQ command center integration
+  kesfIntegration: true  # KESF compliance framework integration
+  symbolicIntegration: true  # Symbolic transaction processing
+  passportIntegration: true  # Global passport identity system
+  universalMonitoring: true  # Universal monitoring across all tiers
   serviceNamespaces:
     fabricData: default
     korenetApi: default
@@ -134,7 +150,7 @@ korevaultdao:
 sentinelcli:
   enabled: true
 morrison:
-  enabled: false
+  enabled: true
 lick:
   enabled: true
 licksovereign:
@@ -303,7 +319,7 @@ globalmeshDashboard:
     tls:
     - hosts:
       - globalmesh.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: korenetcloud
 kores2siban:
   enabled: true
   replicaCount: 2
@@ -321,7 +337,7 @@ kores2siban:
     tls:
     - hosts:
       - s2siban.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: korenetcloud
   env:
     - name: JWT__Issuer
       value: "sovereign-gateway"
@@ -337,3 +353,9 @@ credit-reconciler:
   enabled: true
 credit-settlement:
   enabled: true
+admin-portal:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/admin-portal
+    tag: 7.7.7
