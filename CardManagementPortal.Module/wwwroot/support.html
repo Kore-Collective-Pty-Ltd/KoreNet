@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet Support - World Expert Support Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">🎫 World Expert Support Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Open Tickets</div>
+                <div class="stat-value" id="openTickets">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Avg Response Time</div>
+                <div class="stat-value" id="avgResponseTime">0h</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Resolved Today</div>
+                <div class="stat-value" id="resolvedToday">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Satisfaction Rate</div>
+                <div class="stat-value" id="satisfactionRate">0%</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="tickets">Support Tickets</button>
+            <button class="tab" data-tab="create">Create Ticket</button>
+            <button class="tab" data-tab="kb">Knowledge Base</button>
+            <button class="tab" data-tab="chat">Live Chat</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-tickets" class="tab-content active">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Support Tickets</h2>
+                <div id="ticketsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading tickets...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-create" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Create Support Ticket</h2>
+                <form id="createTicketForm">
+                    <div class="form-group">
+                        <label class="form-label">Subject</label>
+                        <input type="text" name="subject" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select name="category" class="form-select" required>
+                            <option value="technical">Technical Issue</option>
+                            <option value="billing">Billing</option>
+                            <option value="account">Account</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Priority</label>
+                        <select name="priority" class="form-select" required>
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-input" rows="6" required></textarea>
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%;">Create Ticket</button>
+                </form>
+            </div>
+        </div>
+        
+        <div id="tab-kb" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Knowledge Base</h2>
+                <div id="kbContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading knowledge base...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-chat" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Live Chat Support</h2>
+                <div class="alert alert-info">
+                    Live chat support is available 24/7. Click the button below to start a chat session.
+                </div>
+                <button class="btn" onclick="startChat()">Start Live Chat</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KORENET SUPPORT',
+                    gradient: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                await loadTickets();
+                await loadKnowledgeBase();
+                await loadStatistics();
+                
+                document.getElementById('createTicketForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    await createTicket();
+                });
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadTickets() {
+            try {
+                const container = document.getElementById('ticketsContainer');
+                const tickets = await KoreCore.bffFetch('/support/tickets');
+                
+                if (!tickets || tickets.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No support tickets found</div>';
+                    return;
+                }
+                
+                container.innerHTML = tickets.map(ticket => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <div style="font-weight: 600;">${ticket.subject || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500); margin-top: 5px;">
+                                    #${ticket.id || 'N/A'} • ${ticket.category || 'N/A'}
+                                </div>
+                            </div>
+                            <div>
+                                ${KoreUI.renderStatusBadge(ticket.status || 'open')}
+                            </div>
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <button class="btn btn-small" onclick="viewTicket('${ticket.id}')">View Details</button>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Tickets loading error:', error);
+                document.getElementById('ticketsContainer').innerHTML = '<div class="alert alert-error">Failed to load tickets</div>';
+            }
+        }
+        
+        async function loadKnowledgeBase() {
+            try {
+                const container = document.getElementById('kbContainer');
+                const articles = await KoreCore.bffFetch('/support/kb');
+                
+                if (!articles || articles.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No articles found</div>';
+                    return;
+                }
+                
+                container.innerHTML = articles.map(article => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="font-weight: 600; margin-bottom: 5px;">${article.title || 'N/A'}</div>
+                        <div style="font-size: 13px; color: var(--kore-gray-600);">${article.summary || 'N/A'}</div>
+                        <button class="btn btn-small" style="margin-top: 10px;" onclick="viewArticle('${article.id}')">Read More</button>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('KB loading error:', error);
+                document.getElementById('kbContainer').innerHTML = '<div class="alert alert-error">Failed to load knowledge base</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/support/statistics');
+                
+                document.getElementById('openTickets').textContent = stats.openTickets || 0;
+                document.getElementById('avgResponseTime').textContent = `${stats.avgResponseTime || 0}h`;
+                document.getElementById('resolvedToday').textContent = stats.resolvedToday || 0;
+                document.getElementById('satisfactionRate').textContent = `${stats.satisfactionRate || 0}%`;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        async function createTicket() {
+            try {
+                const formData = KoreUI.FormHelpers.getFormData('createTicketForm');
+                
+                await KoreCore.bffFetch('/support/tickets', {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+                
+                KoreUI.Toast.success('Ticket created successfully');
+                document.getElementById('createTicketForm').reset();
+                KoreUI.TabManager.switchTab('tickets', 'tab-');
+                await loadTickets();
+                
+            } catch (error) {
+                console.error('Create ticket error:', error);
+                KoreUI.Toast.error('Failed to create ticket');
+            }
+        }
+        
+        function viewTicket(ticketId) {
+            window.location.href = `/support/tickets/${ticketId}`;
+        }
+        
+        function viewArticle(articleId) {
+            window.location.href = `/support/kb/${articleId}`;
+        }
+        
+        function startChat() {
+            KoreUI.Toast.info('Live chat would open here');
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>
