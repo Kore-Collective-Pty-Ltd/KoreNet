@@ -42,7 +42,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: korenetcloud
     hosts:
     - globalmesh.korenet.cloud
   backend:
@@ -95,3 +95,33 @@ env:
   value: api.korenet.cloud
 metrics:
   enabled: false
+
+# Omniversal Integration Configuration
+omniversalIntegration:
+  enabled: true
+  aiMl:
+    enabled: true
+    sniffSniff: true
+    hummingbird: true
+    koreAI: true
+    devinAI: true
+    nvidiaAI: true
+  monitoring:
+    enabled: true
+    korePulse: true
+    structuredLogging: true
+    auditTrail: true
+  orchestration:
+    enabled: true
+    messageBus: true
+    eventDriven: true
+  validation:
+    enabled: true
+    koreId: true
+    compliance: true
+    policy: true
+  crossModule:
+    enabled: true
+    grpc: true
+    rabbitmq: true
+    redis: true

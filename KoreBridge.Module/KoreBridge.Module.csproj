@@ -12,6 +12,7 @@
     <PackageReference Include="Microsoft.Extensions.Configuration"  Version="9.0.9" />
     <PackageReference Include="Microsoft.Extensions.Logging"  Version="9.0.9" />
     <PackageReference Include="Grpc.AspNetCore" Version="2.67.0" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.*" />
     <PackageReference Include="Grpc.Tools">
       <Version>2.67.0</Version>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

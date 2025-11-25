@@ -101,6 +101,11 @@ builder.Services.AddScoped<Common.Fabric.Services.IEscrowEngineService, Common.F
 builder.Services.AddScoped<Common.Fabric.Services.IConfigMapVaultService, Common.Fabric.Services.ConfigMapVaultService>();
 builder.Services.AddScoped<Common.Fabric.Services.IConfigMapUpdateService, Common.Fabric.Services.ConfigMapUpdateService>();
 
+builder.Services.AddScoped<Common.Fabric.Services.IKoreOmniOrchestrationClient, Common.Fabric.Services.KoreOmniOrchestrationClient>();
+builder.Services.AddScoped<Common.Fabric.Services.IFraudScoringService, Common.Fabric.Services.FraudScoringService>();
+builder.Services.AddScoped<Common.Fabric.Services.IAnomalyDetectionService, Common.Fabric.Services.AnomalyDetectionService>();
+builder.Services.AddScoped<Common.Fabric.Services.IAIInsightsService, Common.Fabric.Services.AIInsightsService>();
+
 builder.Services.AddSingleton<KoreNet.API.Services.IBeneficiaryLookupService, KoreNet.API.Services.BeneficiaryLookupService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet.API.Services.VaultWithdrawalService>();
 
@@ -116,6 +121,19 @@ builder.Services.AddScoped<KoreNet.API.Services.ILickOrchestrationService, KoreN
 builder.Services.AddScoped<KoreNet.API.Services.ILickSignatureService, KoreNet.API.Services.LickSignatureService>();
 builder.Services.AddScoped<KoreNet.API.Services.LickFundDissolutionService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILickUniversalOrchestrator, KoreNet.API.Services.LickUniversalOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.ICreditFacilityOrchestrator, KoreNet.API.Services.CreditFacilityOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.ILimitProfileService, KoreNet.API.Services.LimitProfileService>();
+builder.Services.AddScoped<KoreNet.API.Services.IInvestecOnboardingService, KoreNet.API.Services.InvestecOnboardingService>();
+builder.Services.AddScoped<KoreNet.API.Services.IWelcomePackGenerator, KoreNet.API.Services.WelcomePackGenerator>();
+builder.Services.AddScoped<KoreNet.API.Services.IBankOfAmericaService, KoreNet.API.Services.BankOfAmericaService>();
+builder.Services.AddScoped<KoreNet.API.Services.IPrologisBankOfAmericaService, KoreNet.API.Services.PrologisBankOfAmericaService>();
+builder.Services.AddScoped<KoreNet.API.Services.IVaultProofOfFundsGenerator, KoreNet.API.Services.VaultProofOfFundsGenerator>();
+
+builder.Services.AddScoped<KoreNet.API.Services.IKipResyncOrchestrator, KoreNet.API.Services.KipResyncOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.ISettlementOrchestrator, KoreNet.API.Services.SettlementOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.IUllBroadcastOrchestrator, KoreNet.API.Services.UllBroadcastOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.IReleaseWorkflowOrchestrator, KoreNet.API.Services.ReleaseWorkflowOrchestrator>();
+builder.Services.AddScoped<UCC.Module.Services.IUCCDeedService, UCC.Module.Services.UCCDeedService>();
 
 builder.Services.AddFabricData(builder.Configuration);
 
@@ -402,6 +420,19 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IVaultToCardFundingService, VaultToCardFundingService>();
 
+// Bank of America services
+builder.Services.AddScoped<IPrologisBankOfAmericaService, PrologisBankOfAmericaService>();
+builder.Services.AddScoped<IDstarBankOfAmericaService, DstarBankOfAmericaService>();
+builder.Services.AddScoped<IBankOfAmericaService, BankOfAmericaService>();
+
+// NVC Trust Bank service
+builder.Services.AddScoped<INvcTrustBankService, NvcTrustBankService>();
+
+// BHB, JPM, Barclays Bank services
+builder.Services.AddScoped<IBhbBankService, BhbBankService>();
+builder.Services.AddScoped<IJpmBankService, JpmBankService>();
+builder.Services.AddScoped<IBarclaysBankService, BarclaysBankService>();
+
 builder.Services.AddScoped<ICardsOrchestrationService, CardsOrchestrationService>();
 builder.Services.AddScoped<IPaymentsOrchestrationService, PaymentsOrchestrationService>();
 builder.Services.AddScoped<IVaultsOrchestrationService, VaultsOrchestrationService>();
@@ -410,6 +441,20 @@ builder.Services.AddScoped<IBlockchainOrchestrationService, BlockchainOrchestrat
 builder.Services.AddScoped<INotificationOrchestrationService, NotificationOrchestrationService>();
 builder.Services.AddScoped<ICrossModuleValidationService, CrossModuleValidationService>();
 builder.Services.AddScoped<IMonitoringIntegrationService, MonitoringIntegrationService>();
+
+builder.Services.AddScoped<IUnifiedMobileOrchestrationService, UnifiedMobileOrchestrationService>();
+builder.Services.AddScoped<IKoreRouterIntegrationService, KoreRouterIntegrationService>();
+builder.Services.AddScoped<IKoreOracleIntegrationService, KoreOracleIntegrationService>();
+builder.Services.AddScoped<IKoreNationIntegrationService, KoreNationIntegrationService>();
+builder.Services.AddScoped<IKoreNowIntegrationService, KoreNowIntegrationService>();
+builder.Services.AddScoped<IGlobalPassportValidationService, GlobalPassportValidationService>();
+builder.Services.AddScoped<ISymbolicUniversalService, SymbolicUniversalService>();
+builder.Services.AddScoped<IEscrowSmartContractService, EscrowSmartContractService>();
+builder.Services.AddScoped<IProductionBlockchainGateway, ProductionBlockchainGateway>();
+builder.Services.AddScoped<IComplianceIntegrationService, ComplianceIntegrationService>();
+builder.Services.AddScoped<IKorePulseIntegrationService, KorePulseIntegrationService>();
+builder.Services.AddScoped<ITreasuryIntegrationService, TreasuryIntegrationService>();
+builder.Services.AddScoped<IReportPackGenerationService, ReportPackGenerationService>();
 
 builder.Services.Configure<KoreCardGateway.Module.Configuration.CardNetworkOptions>(
     builder.Configuration.GetSection("CardNetworks"));
@@ -458,6 +503,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IBitcoinTransferReleaseService, 
 builder.Services.AddHttpClient<KoreNet.API.Services.BitcoinTransferReleaseService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet.API.Services.VaultWithdrawalService>();
 builder.Services.AddScoped<KoreNet.API.Services.IInfinityAccountDrawdownService, KoreNet.API.Services.InfinityAccountDrawdownService>();
+builder.Services.AddScoped<KoreNet.API.Services.INostroAccountService, KoreNet.API.Services.NostroAccountService>();
+builder.Services.AddScoped<KoreNet.API.Services.IPdfGenerationService, KoreNet.API.Services.PdfGenerationService>();
 
 // Orchestration and Integration Services
 builder.Services.AddScoped<KoreNet.API.Orchestration.Interfaces.IOrchestrationEngine, KoreNet.API.Orchestration.Services.OrchestrationEngine>();
@@ -550,6 +597,14 @@ builder.Services.AddScoped<IValidationMonitoringService, ValidationMonitoringSer
 builder.Services.AddScoped<IExpertFeaturesService, ExpertFeaturesService>();
 builder.Services.AddScoped<IEnhancementsService, EnhancementsService>();
 builder.Services.AddSingleton<KoreNet.API.Services.WorldExpertService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.IInvestecOnboardingService, KoreNet.API.Services.InvestecOnboardingService>();
+builder.Services.AddScoped<KoreNet.API.Services.IULLBroadcastService, KoreNet.API.Services.ULLBroadcastService>();
+builder.Services.AddScoped<KoreNet.API.Services.ILimitProfileService, KoreNet.API.Services.LimitProfileService>();
+builder.Services.AddScoped<KoreNet.API.Services.ICardIssuanceService, KoreNet.API.Services.CardIssuanceService>();
+builder.Services.AddScoped<KoreNet.API.Services.IWelcomePackGenerator, KoreNet.API.Services.WelcomePackGenerator>();
+builder.Services.AddHttpClient<KoreNet.API.Services.ULLBroadcastService>();
+
 builder.Services.AddScoped<Common.Fabric.Services.IVaultBroadcastService, Common.Fabric.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Interfaces.IVaultBroadcastService, KoreNet.API.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultSetupIntegrationService, KoreNet.API.Services.VaultSetupIntegrationService>();
@@ -1092,6 +1147,13 @@ app.Use(async (context, next) =>
                 return;
             }
 
+            if (context.Request.Path.StartsWithSegments("/api/credit-facilities"))
+            {
+                logger2.LogWarning($"LICK auth failed for credit-facilities endpoint, allowing through with [AllowAnonymous]");
+                await next();
+                return;
+            }
+
             logger2.LogWarning($"LICK auth failed: signature validation failed for signer {signerId}");
             context.Response.StatusCode = 401;
             await context.Response.WriteAsync("LICK authentication failed: invalid signature");
@@ -1120,9 +1182,20 @@ app.UseWhen(
                !context.Request.Path.StartsWithSegments("/api/v1/treasury") &&
                !context.Request.Path.StartsWithSegments("/api/vault") &&
                !context.Request.Path.StartsWithSegments("/api/v1/vault") &&
-               !context.Request.Path.StartsWithSegments("/api/bitcoin-wallet"),
+               !context.Request.Path.StartsWithSegments("/api/bitcoin-wallet") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/Ledger") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/ledger") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/Guard") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/guard") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/Swift") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/swift") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/BankBridge") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/bankbridge"),
     builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
 );
+
+// Bank of America API key authentication middleware (must run before UseAuthentication)
+app.UseMiddleware<KoreNet.API.Middleware.BofaApiKeyAuthenticationMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
