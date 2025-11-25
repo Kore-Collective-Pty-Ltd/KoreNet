@@ -38,7 +38,7 @@ jobs:
     needs: discover-and-set-matrix
     runs-on: ubuntu-latest
     env:
-      IMAGE_TAG: "7.7.7"
+      IMAGE_TAG: "7.7.16"
       DEPLOY_TO_AKS: ${{ github.ref == 'refs/heads/main' }}
     strategy:
       matrix:
@@ -140,8 +140,14 @@ jobs:
       - name: Set container version
         id: chart-version
         run: |
-          VERSION="${{ env.IMAGE_TAG }}"
+          # Get version from modules.json for the current service, fallback to IMAGE_TAG env var
+          SERVICE="${{ matrix.service }}"
+          VERSION=$(jq -r ".[] | select(.name==\"$SERVICE\") | .version" modules.json 2>/dev/null || echo "")
+          if [[ -z "$VERSION" || "$VERSION" == "null" ]]; then
+            VERSION="${{ env.IMAGE_TAG }}"
+          fi
           echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Building $SERVICE with version $VERSION"
 
       - name: Build Docker Image
         if: steps.docs-check.outputs.skip_build == 'false'
@@ -381,10 +387,24 @@ jobs:
         with:
           version: '3.12.0'
 
+      - name: Install kubelogin
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
+        run: |
+          az aks install-cli
+          echo "/usr/local/bin" >> $GITHUB_PATH
+          export PATH="/usr/local/bin:$PATH"
+          which kubelogin || echo "kubelogin not found in PATH"
+
       - name: Get AKS credentials
         if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
         run: |
           az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
+
+      - name: Verify kubectl connectivity
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
+        run: |
+          kubectl version --client
+          kubectl get ns
 
       - name: Check chart type and skip library charts
         if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
