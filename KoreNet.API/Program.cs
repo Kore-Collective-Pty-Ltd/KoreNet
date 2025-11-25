@@ -138,6 +138,7 @@ builder.Services.AddScoped<Common.Fabric.ULL.IULLComplianceBroadcastService, Com
 builder.Services.AddScoped<Common.Fabric.Services.IGlobalContextService, Common.Fabric.Services.GlobalContextService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAtomicSettlementService, KoreNet.API.Services.AtomicSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRealTimeSettlementService, KoreNet.API.Services.RealTimeSettlementService>();
+builder.Services.AddScoped<Common.Fabric.Services.IValidationPipelineService, Common.Fabric.Services.ValidationPipelineService>();
 
 builder.Services.AddFabricData(builder.Configuration);
 
