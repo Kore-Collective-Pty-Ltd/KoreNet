@@ -4,125 +4,101 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Fabric.Data.Data.Models
 {
-    [Table("cards")]
+    [Table("CardRecords")]
     public class CardRecord
     {
         [Key]
-        [Column("id")]
+        [Column("Id")]
         public string Id { get; set; }
 
         [Required]
-        [Column("card_number_hash")]
+        [Column("CardNumberHash")]
         public string CardNumberHash { get; set; }
 
         [Required]
-        [Column("card_last_4")]
+        [Column("CardLast4")]
         public string CardLast4 { get; set; }
 
         [Required]
-        [Column("card_network")]
+        [Column("CardNetwork")]
         public string CardNetwork { get; set; }
 
-        [Column("vault_id")]
+        [Column("VaultId")]
         public string VaultId { get; set; }
 
-        [Column("is_primary_funding")]
+        [Column("IsPrimaryFunding")]
         public bool IsPrimaryFunding { get; set; }
 
-        [Column("balance")]
+        [Column("Balance")]
         public double Balance { get; set; }
 
-        [Column("currency")]
+        [Column("Currency")]
         public string Currency { get; set; } = "ZAR";
 
-        [Column("available_balance")]
+        [Column("AvailableBalance")]
         public double AvailableBalance { get; set; }
 
-        [Column("pending_balance")]
+        [Column("PendingBalance")]
         public double PendingBalance { get; set; }
 
-        [Column("is_active")]
+        [Column("IsActive")]
         public bool IsActive { get; set; } = true;
 
-        [Column("is_locked")]
+        [Column("IsLocked")]
         public bool IsLocked { get; set; } = false;
 
-        [Column("lock_reason")]
-        public string LockReason { get; set; }
-
-        [Column("auto_topup_enabled")]
+        [Column("AutoTopupEnabled")]
         public bool AutoTopupEnabled { get; set; }
 
-        [Column("auto_topup_threshold")]
+        [Column("AutoTopupThreshold")]
         public double AutoTopupThreshold { get; set; }
 
-        [Column("auto_topup_amount")]
+        [Column("AutoTopupAmount")]
         public double AutoTopupAmount { get; set; }
 
-        [Column("daily_limit")]
+        [Column("DailyLimit")]
         public double? DailyLimit { get; set; }
 
-        [Column("weekly_limit")]
+        [Column("WeeklyLimit")]
         public double? WeeklyLimit { get; set; }
 
-        [Column("monthly_limit")]
+        [Column("MonthlyLimit")]
         public double? MonthlyLimit { get; set; }
 
-        [Column("per_transaction_limit")]
+        [Column("PerTransactionLimit")]
         public double? PerTransactionLimit { get; set; }
 
-        [Column("atm_daily_limit")]
+        [Column("AtmDailyLimit")]
         public double? AtmDailyLimit { get; set; }
 
-        [Column("three_d_secure_enabled")]
+        [Column("ThreeDSecureEnabled")]
         public bool ThreeDSecureEnabled { get; set; } = true;
 
-        [Column("contactless_enabled")]
+        [Column("ContactlessEnabled")]
         public bool ContactlessEnabled { get; set; } = true;
 
-        [Column("online_transactions_enabled")]
+        [Column("OnlineTransactionsEnabled")]
         public bool OnlineTransactionsEnabled { get; set; } = true;
 
-        [Column("international_transactions_enabled")]
+        [Column("InternationalTransactionsEnabled")]
         public bool InternationalTransactionsEnabled { get; set; } = true;
 
-        [Column("atm_withdrawals_enabled")]
+        [Column("AtmWithdrawalsEnabled")]
         public bool AtmWithdrawalsEnabled { get; set; } = true;
 
-        [Column("ledger_sync_enabled")]
+        [Column("LedgerSyncEnabled")]
         public bool LedgerSyncEnabled { get; set; } = true;
 
-        [Column("balance_sync_enabled")]
+        [Column("BalanceSyncEnabled")]
         public bool BalanceSyncEnabled { get; set; } = true;
 
-        [Column("issuer_registration_id")]
-        public string IssuerRegistrationId { get; set; }
-
-        [Column("issuer_registration_status")]
-        public string IssuerRegistrationStatus { get; set; }
-
-        [Column("issuer_registration_date")]
-        public DateTime? IssuerRegistrationDate { get; set; }
-
-        [Column("created_at")]
+        [Column("CreatedAt")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        [Column("last_modified")]
+        [Column("LastModified")]
         public DateTime LastModified { get; set; } = DateTime.UtcNow;
 
-        [Column("last_transaction_date")]
-        public DateTime? LastTransactionDate { get; set; }
-
-        [Column("audit_trail")]
+        [Column("AuditTrail")]
         public string AuditTrail { get; set; }
-
-        [Column("card_number")]
-        public string CardNumber { get; set; }
-
-        [Column("issuer")]
-        public string Issuer { get; set; }
-
-        [Column("card_status")]
-        public string CardStatus { get; set; }
     }
 }

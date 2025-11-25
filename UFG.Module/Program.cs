@@ -44,8 +44,10 @@ app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestamp = DateTime.UtcNow }));
+
 app.MapControllers();
-app.MapGrpcService<HealthService>();
 
 
 // Comprehensive omniversal health endpoints
@@ -64,17 +66,3 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
 }));
 
 app.Run();
-
-// Health check service
-public class HealthService : Grpc.Health.V1.Health.HealthBase
-{
-    public override Task<Grpc.Health.V1.HealthCheckResponse> Check(
-        Grpc.Health.V1.HealthCheckRequest request,
-        Grpc.Core.ServerCallContext context)
-    {
-        return Task.FromResult(new Grpc.Health.V1.HealthCheckResponse
-        {
-            Status = Grpc.Health.V1.HealthCheckResponse.Types.ServingStatus.Serving
-        });
-    }
-}
