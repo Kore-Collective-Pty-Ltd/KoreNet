@@ -83,7 +83,7 @@ namespace KoreNet.API.Controllers
             public bool? SuperadminOverride { get; set; }
         }
 
-        public class KipResyncRequest
+        public class WorkflowKipResyncRequest
         {
             [Required] public string Mode { get; set; } = "swift"; // swift|iso
             public string? BankStyle { get; set; }
