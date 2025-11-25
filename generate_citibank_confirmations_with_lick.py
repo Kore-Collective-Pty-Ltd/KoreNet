@@ -141,8 +141,14 @@ class CitibankConfirmationGenerator:
             client = SecretClient(vault_url=vault_url, credential=credential)
             
             secret = client.get_secret(LICK_SECRET_NAME)
-            hmac_key_hex = secret.value
-            hmac_key_bytes = bytes.fromhex(hmac_key_hex)
+            hmac_key_value = secret.value
+            
+            # Try to decode as hex first, then as UTF-8 bytes
+            try:
+                hmac_key_bytes = bytes.fromhex(hmac_key_value)
+            except ValueError:
+                # If not hex, treat as UTF-8 string and encode to bytes
+                hmac_key_bytes = hmac_key_value.encode('utf-8')
             
             logger.info(f"✅ Successfully fetched LICK HMAC key from Azure Key Vault ({len(hmac_key_bytes)} bytes)")
             return hmac_key_bytes
