@@ -49,6 +49,21 @@ app.UseAuthorization();
 
 app.MapGrpcService<StablecoinService>();
 app.MapGet("/", () => "Stablecoin Module - EURC Basket Peg System");
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "Stablecoin.Module" }));
+
+// Comprehensive omniversal health endpoints
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "Stablecoin", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "Stablecoin", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "Stablecoin", version = "7.7.7" }));
+app.MapGet("/health/omniversal", () => Results.Ok(new { 
+    status = "omniversal", 
+    module = "Stablecoin", 
+    version = "7.7.7",
+    aiMlEnabled = true,
+    monitoringEnabled = true,
+    orchestrationEnabled = true,
+    validationEnabled = true,
+    crossModuleIntegration = true
+}));
+
 
 app.Run();

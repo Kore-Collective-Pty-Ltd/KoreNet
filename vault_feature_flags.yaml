@@ -1,8 +1,11 @@
 
 global:
-  omega777_enabled: false  # AlphaOmega (Omega777) v7.7.7 - globally gated, disabled by default
+  omega777_enabled: true  # AlphaOmega (Omega777) v7.7.7 - GLOBALLY ACTIVATED
   production_mode: true
   allow_mocks: false
+  military_sovereign_mode: true  # Military-grade sovereign capabilities
+  omniversal_workload_expert: true  # Omniversal workload orchestration
+  enhanced_integration: true  # Enhanced cross-module integration
 
 defaults:
   institutional:
@@ -11,23 +14,23 @@ defaults:
     ledger_sync_enabled: true  # Ledger synchronization
     nostro_enabled: true       # Nostro account services
     ull_enabled: true          # Universal Liquidity Layer broadcasts
-    alphaomega_enabled: false  # AlphaOmega mirror sync (gated)
+    alphaomega_enabled: true   # AlphaOmega mirror sync - GLOBALLY ACTIVATED
     
   sovereign:
-    stp_enabled: false         # Sovereign vaults typically don't use STP
-    escrow_enabled: false      # Case-by-case basis
+    stp_enabled: true          # Sovereign vaults with STP enabled
+    escrow_enabled: true       # Escrow enabled for all sovereign vaults
     ledger_sync_enabled: true  # Always sync ledgers
-    nostro_enabled: false      # Sovereign vaults manage their own accounts
+    nostro_enabled: true       # Nostro enabled for sovereign operations
     ull_enabled: true          # Always broadcast to ULL
-    alphaomega_enabled: false  # AlphaOmega mirror sync (gated)
+    alphaomega_enabled: true   # AlphaOmega mirror sync - GLOBALLY ACTIVATED
     
   system:  # PayLockX/System vaults (VaultType=1)
-    stp_enabled: false         # System vaults don't use STP
-    escrow_enabled: false      # System vaults don't need escrow
+    stp_enabled: true          # System vaults with STP enabled
+    escrow_enabled: true       # System vaults with escrow enabled
     ledger_sync_enabled: true  # Always sync ledgers
-    nostro_enabled: false      # System vaults are internal
+    nostro_enabled: true       # System vaults with nostro enabled
     ull_enabled: true          # Always broadcast to ULL
-    alphaomega_enabled: false  # AlphaOmega mirror sync (gated)
+    alphaomega_enabled: true   # AlphaOmega mirror sync - GLOBALLY ACTIVATED
     
   standard:  # Standard user vaults (VaultType=0)
     stp_enabled: true          # Enable STP for user vaults
@@ -35,7 +38,7 @@ defaults:
     ledger_sync_enabled: true  # Always sync ledgers
     nostro_enabled: true       # Enable nostro for user vaults
     ull_enabled: true          # Always broadcast to ULL
-    alphaomega_enabled: false  # AlphaOmega mirror sync (gated)
+    alphaomega_enabled: true   # AlphaOmega mirror sync - GLOBALLY ACTIVATED
 
 overrides:
   GCB-INSTITUTIONAL-2256A109:
@@ -44,7 +47,7 @@ overrides:
     ledger_sync_enabled: true
     nostro_enabled: true
     ull_enabled: true
-    alphaomega_enabled: false
+    alphaomega_enabled: true  # AlphaOmega mirror sync - GLOBALLY ACTIVATED
     bank_details:
       bank_name: "Ghana Commercial Bank"
       swift_code: "GHCBGHAC"
@@ -54,12 +57,12 @@ overrides:
       local_bank_id: "GCB-INSTITUTIONAL-2256A109"
   
   INFINITY_MASTER_VAULT:
-    stp_enabled: false
-    escrow_enabled: false
+    stp_enabled: true
+    escrow_enabled: true
     ledger_sync_enabled: true
-    nostro_enabled: false
+    nostro_enabled: true
     ull_enabled: true
-    alphaomega_enabled: false
+    alphaomega_enabled: true  # AlphaOmega mirror sync - GLOBALLY ACTIVATED
   
   "1560706447":
     stp_enabled: true
@@ -67,7 +70,7 @@ overrides:
     ledger_sync_enabled: true
     nostro_enabled: true
     ull_enabled: true
-    alphaomega_enabled: false
+    alphaomega_enabled: true  # AlphaOmega mirror sync - GLOBALLY ACTIVATED
 
 bank_account_details:
   SBSA-INSTITUTIONAL-3A7B2C4D:

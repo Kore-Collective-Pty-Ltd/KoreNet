@@ -147,4 +147,20 @@ app.MapGrpcService<OmniversalOrchestratorGrpcService>();
 app.MapGrpcReflectionService();
 
 Log.Information("Kore Orchestrator v7.7.7 starting with Omniversal Integration...");
+
+// Comprehensive omniversal health endpoints
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreOrchestrator", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreOrchestrator", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreOrchestrator", version = "7.7.7" }));
+app.MapGet("/health/omniversal", () => Results.Ok(new { 
+    status = "omniversal", 
+    module = "KoreOrchestrator", 
+    version = "7.7.7",
+    aiMlEnabled = true,
+    monitoringEnabled = true,
+    orchestrationEnabled = true,
+    validationEnabled = true,
+    crossModuleIntegration = true
+}));
+
 app.Run();

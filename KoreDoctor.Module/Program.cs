@@ -60,22 +60,22 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-app.MapGet("/health", () => new
-{
-    Status = "Healthy",
-    Service = "KoreDoctor.Module",
-    Timestamp = DateTime.UtcNow,
-    Version = "2.0.0",
-    Components = new
-    {
-        DiagnosticEngine = "Online",
-        TreatmentProtocol = "Online",
-        PharmacyVault = "Connected",
-        ImmuneSystem = "Active",
-        SurgicalAutofixer = "Ready",
-        RecoveryICU = "Standby",
-        GlobalCompliance = "Monitoring"
-    }
-});
 
-app.Run();
+// Comprehensive omniversal health endpoints
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreDoctor", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreDoctor", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreDoctor", version = "7.7.7" }));
+app.MapGet("/health/omniversal", () => Results.Ok(new { 
+    status = "omniversal", 
+    module = "KoreDoctor", 
+    version = "7.7.7",
+    aiMlEnabled = true,
+    monitoringEnabled = true,
+    orchestrationEnabled = true,
+    validationEnabled = true,
+    crossModuleIntegration = true
+}));
+
+
+app.Run();
+

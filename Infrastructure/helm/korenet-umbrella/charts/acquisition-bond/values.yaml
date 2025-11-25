@@ -59,7 +59,7 @@ ingress:
         - path: /acquisition
           pathType: Prefix
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: korenetcloud
       hosts:
         - acquisition-bond.korenet.cloud
         - bonds.korenet.cloud
@@ -78,7 +78,7 @@ grpcIngress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: korenetcloud
       hosts:
         - acquisition-bond-grpc.korenet.cloud
 

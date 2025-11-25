@@ -38,7 +38,13 @@ ingress:
     nginx.ingress.kubernetes.io/rate-limit: '1000'
     nginx.ingress.kubernetes.io/rate-limit-window: 1m
     nginx.ingress.kubernetes.io/enable-http2: 'true'
-    nginx.ingress.kubernetes.io/backend-protocol: GRPC
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+  clientAuth:
+    enabled: false
+    verifyClient: optional
+    secretName: korenet-client-mtls
+    verifyDepth: 1
+    passCertToUpstream: true
   hosts:
   - host: api.korenet.cloud
     paths:
@@ -68,6 +74,46 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
+  - host: bank.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: prologis.bank.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: dstar.bank.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: nvc.bank.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: bhb.bank.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: jpm.bank.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: barclays.bank.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: eib.bank.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: fidelity.bank.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: jpmorgan.bank.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
   - secretName: wildcardcloudcert
     hosts:
@@ -78,6 +124,16 @@ ingress:
     - api.korecollective.co.za
     - auth.korenet.cloud
     - fabric.korenet.cloud
+    - bank.korenet.cloud
+    - prologis.bank.korenet.cloud
+    - dstar.bank.korenet.cloud
+    - nvc.bank.korenet.cloud
+    - bhb.bank.korenet.cloud
+    - jpm.bank.korenet.cloud
+    - jpmorgan.bank.korenet.cloud
+    - barclays.bank.korenet.cloud
+    - eib.bank.korenet.cloud
+    - fidelity.bank.korenet.cloud
   backend:
     service:
       name: '{{ include "korenet-api.fullname" . }}'
@@ -242,7 +298,7 @@ networkPolicy:
           name: ingress-nginx
     ports:
     - protocol: TCP
-      port: 8081
+      port: 8080
   egress:
   - to:
     - namespaceSelector:
