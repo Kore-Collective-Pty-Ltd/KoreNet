@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet Monitoring - World Expert Real-Time Monitoring Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .service-card {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 15px;
+            transition: all var(--transition-base);
+        }
+        
+        .service-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .service-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-healthy {
+            background: var(--kore-success-bg);
+            color: var(--kore-success-text);
+        }
+        
+        .status-degraded {
+            background: var(--kore-warning-bg);
+            color: var(--kore-warning-text);
+        }
+        
+        .status-down {
+            background: var(--kore-error-bg);
+            color: var(--kore-error-text);
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: var(--radius-xl);
+            padding: 25px;
+            margin-bottom: 15px;
+        }
+        
+        .metric-value {
+            font-size: 36px;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+        
+        .alert-item {
+            background: white;
+            padding: 15px;
+            border-radius: var(--radius-md);
+            margin-bottom: 10px;
+            border-left: 4px solid var(--kore-error);
+        }
+        
+        .alert-critical {
+            border-left-color: var(--kore-error);
+        }
+        
+        .alert-warning {
+            border-left-color: var(--kore-warning);
+        }
+        
+        .alert-info {
+            border-left-color: var(--kore-info);
+        }
+        
+        .uptime-bar {
+            height: 8px;
+            background: var(--kore-gray-200);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .uptime-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--kore-success) 0%, var(--kore-secondary) 100%);
+            transition: width var(--transition-slow);
+        }
+        
+        .pulse-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+        
+        .pulse-healthy {
+            background: var(--kore-success);
+        }
+        
+        .pulse-degraded {
+            background: var(--kore-warning);
+        }
+        
+        .pulse-down {
+            background: var(--kore-error);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">📡 World Expert Real-Time Monitoring Portal</h1>
+        
+        <!-- System Health Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">System Health</div>
+                <div class="stat-value" id="systemHealth" style="color: var(--kore-success);">100%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Services</div>
+                <div class="stat-value" id="activeServices">0/0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Alerts</div>
+                <div class="stat-value" id="activeAlerts">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Avg Response Time</div>
+                <div class="stat-value" id="avgResponseTime">0ms</div>
+            </div>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="services">Services Status</button>
+            <button class="tab" data-tab="metrics">System Metrics</button>
+            <button class="tab" data-tab="alerts">Alerts & Incidents</button>
+            <button class="tab" data-tab="logs">Live Logs</button>
+            <button class="tab" data-tab="performance">Performance</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <!-- Services Status Tab -->
+        <div id="tab-services" class="tab-content active">
+            <div class="kore-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">KoreNet Services Status (via KorePulse)</h2>
+                    <button class="btn btn-small" onclick="refreshServices()">🔄 Refresh</button>
+                </div>
+                <div id="servicesContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading services status...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- System Metrics Tab -->
+        <div id="tab-metrics" class="tab-content">
+            <div class="grid grid-2">
+                <div class="metric-card">
+                    <div style="opacity: 0.9;">CPU Usage</div>
+                    <div class="metric-value" id="cpuUsage">0%</div>
+                    <div style="font-size: 14px; opacity: 0.8;">Across all nodes</div>
+                </div>
+                <div class="metric-card">
+                    <div style="opacity: 0.9;">Memory Usage</div>
+                    <div class="metric-value" id="memoryUsage">0%</div>
+                    <div style="font-size: 14px; opacity: 0.8;">Across all nodes</div>
+                </div>
+                <div class="metric-card">
+                    <div style="opacity: 0.9;">Network I/O</div>
+                    <div class="metric-value" id="networkIO">0 MB/s</div>
+                    <div style="font-size: 14px; opacity: 0.8;">Total throughput</div>
+                </div>
+                <div class="metric-card">
+                    <div style="opacity: 0.9;">Disk Usage</div>
+                    <div class="metric-value" id="diskUsage">0%</div>
+                    <div style="font-size: 14px; opacity: 0.8;">Across all volumes</div>
+                </div>
+            </div>
+            
+            <div class="kore-card" style="margin-top: 20px;">
+                <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Request Rate</h3>
+                <div id="requestRateChart">
+                    <div style="text-align: center; padding: 40px; color: var(--kore-gray-500);">
+                        Real-time request rate chart would be displayed here
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Alerts & Incidents Tab -->
+        <div id="tab-alerts" class="tab-content">
+            <div class="kore-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">Active Alerts & Incidents</h2>
+                    <button class="btn btn-small btn-success" onclick="acknowledgeAllAlerts()">✓ Acknowledge All</button>
+                </div>
+                <div id="alertsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading alerts...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Live Logs Tab -->
+        <div id="tab-logs" class="tab-content">
+            <div class="kore-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">Live System Logs</h2>
+                    <div>
+                        <select id="logLevel" class="form-select" style="display: inline-block; width: auto; margin-right: 10px;">
+                            <option value="all">All Levels</option>
+                            <option value="error">Errors Only</option>
+                            <option value="warning">Warnings Only</option>
+                            <option value="info">Info Only</option>
+                        </select>
+                        <button class="btn btn-small" onclick="clearLogs()">Clear</button>
+                    </div>
+                </div>
+                <div id="logsContainer" style="background: var(--kore-gray-900); color: var(--kore-gray-100); padding: 20px; border-radius: var(--radius-md); font-family: var(--font-mono); font-size: 13px; max-height: 500px; overflow-y: auto;">
+                    <div style="opacity: 0.7;">Waiting for logs...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Performance Tab -->
+        <div id="tab-performance" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Performance Metrics</h2>
+                
+                <div class="grid grid-3">
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">API Response Times</h4>
+                        <div id="apiResponseTimes"></div>
+                    </div>
+                    
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Database Query Times</h4>
+                        <div id="dbQueryTimes"></div>
+                    </div>
+                    
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Cache Hit Rate</h4>
+                        <div id="cacheHitRate"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        let refreshInterval = null;
+        let logsBuffer = [];
+        
+        // Initialize portal
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                // Authenticate user
+                const user = await KoreCore.whoAmI();
+                
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                // Check RBAC - only SuperAdmin and Operations can access
+                if (!KoreCore.hasAnyRole('SuperAdmin', 'Operations')) {
+                    KoreUI.Toast.error('Access denied - insufficient permissions');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                // Inject header
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KORENET MONITORING',
+                    gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                });
+                
+                // Initialize tabs
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                // Load initial data
+                await loadServicesStatus();
+                await loadSystemMetrics();
+                await loadAlerts();
+                await loadPerformanceMetrics();
+                
+                // Start auto-refresh (every 10 seconds)
+                startAutoRefresh();
+                
+                // Setup log level filter
+                document.getElementById('logLevel').addEventListener('change', filterLogs);
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        function startAutoRefresh() {
+            refreshInterval = setInterval(async () => {
+                await loadServicesStatus();
+                await loadSystemMetrics();
+                await loadAlerts();
+            }, 10000); // Refresh every 10 seconds
+        }
+        
+        window.addEventListener('beforeunload', () => {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+            }
+        });
+        
+        async function loadServicesStatus() {
+            try {
+                const services = await KoreCore.bffFetch('/monitoring/services');
+                
+                const container = document.getElementById('servicesContainer');
+                
+                if (!services || services.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No services found</div>';
+                    return;
+                }
+                
+                const healthyCount = services.filter(s => s.status === 'healthy').length;
+                const totalCount = services.length;
+                
+                document.getElementById('activeServices').textContent = `${healthyCount}/${totalCount}`;
+                
+                const healthPercentage = totalCount > 0 ? Math.round((healthyCount / totalCount) * 100) : 100;
+                document.getElementById('systemHealth').textContent = `${healthPercentage}%`;
+                document.getElementById('systemHealth').style.color = healthPercentage >= 90 ? 'var(--kore-success)' : 
+                                                                       healthPercentage >= 70 ? 'var(--kore-warning)' : 'var(--kore-error)';
+                
+                container.innerHTML = services.map(service => {
+                    const statusClass = service.status === 'healthy' ? 'status-healthy' : 
+                                       service.status === 'degraded' ? 'status-degraded' : 'status-down';
+                    const pulseClass = service.status === 'healthy' ? 'pulse-healthy' : 
+                                      service.status === 'degraded' ? 'pulse-degraded' : 'pulse-down';
+                    
+                    return `
+                        <div class="service-card">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                                <div>
+                                    <div style="display: flex; align-items: center;">
+                                        <span class="pulse-indicator ${pulseClass}"></span>
+                                        <div style="font-size: 18px; font-weight: 700; color: var(--kore-gray-700);">
+                                            ${service.name}
+                                        </div>
+                                    </div>
+                                    <div style="color: var(--kore-gray-500); font-size: 14px; margin-top: 5px; margin-left: 18px;">
+                                        ${service.description || 'N/A'}
+                                    </div>
+                                </div>
+                                <span class="service-status ${statusClass}">
+                                    ${service.status === 'healthy' ? '● Healthy' : 
+                                      service.status === 'degraded' ? '⚠ Degraded' : '✗ Down'}
+                                </span>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 10px;">
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Response Time</div>
+                                    <div style="font-size: 14px; font-weight: 600;">${service.responseTime || 'N/A'}</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Uptime</div>
+                                    <div style="font-size: 14px; font-weight: 600;">${service.uptime || 'N/A'}</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Last Check</div>
+                                    <div style="font-size: 14px; font-weight: 600;">
+                                        ${service.lastCheck ? KoreCore.formatRelativeTime(service.lastCheck) : 'N/A'}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            ${service.uptime ? `
+                                <div class="uptime-bar">
+                                    <div class="uptime-fill" style="width: ${parseFloat(service.uptime) || 0}%;"></div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+                
+            } catch (error) {
+                console.error('Services status loading error:', error);
+                const container = document.getElementById('servicesContainer');
+                container.innerHTML = '<div class="alert alert-error">Failed to load services status</div>';
+            }
+        }
+        
+        async function loadSystemMetrics() {
+            try {
+                const metrics = await KoreCore.bffFetch('/monitoring/metrics');
+                
+                document.getElementById('cpuUsage').textContent = `${metrics.cpuUsage || 0}%`;
+                document.getElementById('memoryUsage').textContent = `${metrics.memoryUsage || 0}%`;
+                document.getElementById('networkIO').textContent = `${metrics.networkIO || 0} MB/s`;
+                document.getElementById('diskUsage').textContent = `${metrics.diskUsage || 0}%`;
+                document.getElementById('avgResponseTime').textContent = `${metrics.avgResponseTime || 0}ms`;
+                
+            } catch (error) {
+                console.error('System metrics loading error:', error);
+                // Silently fail - metrics are not critical
+            }
+        }
+        
+        async function loadAlerts() {
+            try {
+                const container = document.getElementById('alertsContainer');
+                container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Loading alerts...</p></div>';
+                
+                const alerts = await KoreCore.bffFetch('/monitoring/alerts');
+                
+                if (!alerts || alerts.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No active alerts</div>';
+                    document.getElementById('activeAlerts').textContent = '0';
+                    return;
+                }
+                
+                document.getElementById('activeAlerts').textContent = alerts.length;
+                
+                container.innerHTML = alerts.map(alert => {
+                    const alertClass = alert.severity === 'critical' ? 'alert-critical' : 
+                                      alert.severity === 'warning' ? 'alert-warning' : 'alert-info';
+                    
+                    return `
+                        <div class="alert-item ${alertClass}">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                                <div>
+                                    <div style="font-size: 16px; font-weight: 700; color: var(--kore-gray-700);">
+                                        ${alert.title || 'Alert'}
+                                    </div>
+                                    <div style="color: var(--kore-gray-600); font-size: 14px; margin-top: 5px;">
+                                        ${alert.message || 'N/A'}
+                                    </div>
+                                </div>
+                                <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: ${
+                                    alert.severity === 'critical' ? 'var(--kore-error)' : 
+                                    alert.severity === 'warning' ? 'var(--kore-warning)' : 'var(--kore-info)'
+                                };">
+                                    ${alert.severity || 'info'}
+                                </span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--kore-gray-500);">
+                                <div>
+                                    <strong>Service:</strong> ${alert.service || 'N/A'} • 
+                                    <strong>Time:</strong> ${alert.timestamp ? KoreCore.formatRelativeTime(alert.timestamp) : 'N/A'}
+                                </div>
+                                <button class="btn btn-small" onclick="acknowledgeAlert('${alert.id}')">Acknowledge</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+            } catch (error) {
+                console.error('Alerts loading error:', error);
+                const container = document.getElementById('alertsContainer');
+                container.innerHTML = '<div class="alert alert-error">Failed to load alerts</div>';
+            }
+        }
+        
+        async function loadPerformanceMetrics() {
+            try {
+                const performance = await KoreCore.bffFetch('/monitoring/performance');
+                
+                // API Response Times
+                const apiContainer = document.getElementById('apiResponseTimes');
+                if (performance.apiResponseTimes && performance.apiResponseTimes.length > 0) {
+                    apiContainer.innerHTML = performance.apiResponseTimes.map(api => `
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span style="font-size: 13px;">${api.endpoint}</span>
+                                <span style="font-size: 13px; font-weight: 700; color: var(--kore-primary);">${api.avgTime}ms</span>
+                            </div>
+                            <div style="background: var(--kore-gray-200); height: 6px; border-radius: var(--radius-full); overflow: hidden;">
+                                <div style="background: linear-gradient(90deg, var(--kore-success) 0%, var(--kore-warning) 100%); height: 100%; width: ${Math.min((api.avgTime / 1000) * 100, 100)}%;"></div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    apiContainer.innerHTML = '<div class="empty-state">No data available</div>';
+                }
+                
+                // Database Query Times
+                const dbContainer = document.getElementById('dbQueryTimes');
+                if (performance.dbQueryTimes) {
+                    dbContainer.innerHTML = `
+                        <div style="text-align: center; padding: 20px;">
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">${performance.dbQueryTimes.avg || 0}ms</div>
+                            <div style="font-size: 13px; color: var(--kore-gray-500); margin-top: 5px;">Average Query Time</div>
+                        </div>
+                    `;
+                } else {
+                    dbContainer.innerHTML = '<div class="empty-state">No data available</div>';
+                }
+                
+                // Cache Hit Rate
+                const cacheContainer = document.getElementById('cacheHitRate');
+                const cacheHitRate = performance.cacheHitRate || 0;
+                cacheContainer.innerHTML = `
+                    <div style="text-align: center; padding: 20px;">
+                        <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">${cacheHitRate}%</div>
+                        <div style="font-size: 13px; color: var(--kore-gray-500); margin-top: 5px;">Cache Hit Rate</div>
+                        <div class="uptime-bar" style="margin-top: 15px;">
+                            <div class="uptime-fill" style="width: ${cacheHitRate}%;"></div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Performance metrics loading error:', error);
+                // Silently fail - performance metrics are not critical
+            }
+        }
+        
+        async function refreshServices() {
+            KoreUI.Toast.info('Refreshing services status...');
+            await loadServicesStatus();
+            KoreUI.Toast.success('Services status refreshed');
+        }
+        
+        async function acknowledgeAlert(alertId) {
+            try {
+                await KoreCore.bffFetch(`/monitoring/alerts/${alertId}/acknowledge`, {
+                    method: 'POST'
+                });
+                
+                KoreUI.Toast.success('Alert acknowledged');
+                await loadAlerts();
+                
+            } catch (error) {
+                console.error('Alert acknowledgment error:', error);
+                KoreUI.Toast.error('Failed to acknowledge alert');
+            }
+        }
+        
+        async function acknowledgeAllAlerts() {
+            try {
+                await KoreCore.bffFetch('/monitoring/alerts/acknowledge-all', {
+                    method: 'POST'
+                });
+                
+                KoreUI.Toast.success('All alerts acknowledged');
+                await loadAlerts();
+                
+            } catch (error) {
+                console.error('Alert acknowledgment error:', error);
+                KoreUI.Toast.error('Failed to acknowledge alerts');
+            }
+        }
+        
+        function clearLogs() {
+            logsBuffer = [];
+            document.getElementById('logsContainer').innerHTML = '<div style="opacity: 0.7;">Logs cleared. Waiting for new logs...</div>';
+        }
+        
+        function filterLogs() {
+            const level = document.getElementById('logLevel').value;
+            const container = document.getElementById('logsContainer');
+            
+            if (level === 'all') {
+                container.innerHTML = logsBuffer.join('<br>') || '<div style="opacity: 0.7;">No logs available</div>';
+            } else {
+                const filtered = logsBuffer.filter(log => log.toLowerCase().includes(level.toLowerCase()));
+                container.innerHTML = filtered.join('<br>') || '<div style="opacity: 0.7;">No logs matching filter</div>';
+            }
+        }
+        
+        // Simulate live logs (in production, this would be a WebSocket or SSE connection)
+        setInterval(() => {
+            const logLevels = ['INFO', 'WARNING', 'ERROR'];
+            const logMessages = [
+                'Payment processed successfully',
+                'Database connection pool exhausted',
+                'API request completed',
+                'Cache miss for key',
+                'Settlement finalized',
+                'FX rate updated'
+            ];
+            
+            const level = logLevels[Math.floor(Math.random() * logLevels.length)];
+            const message = logMessages[Math.floor(Math.random() * logMessages.length)];
+            const timestamp = new Date().toISOString();
+            
+            const logEntry = `<span style="color: var(--kore-gray-500);">[${timestamp}]</span> <span style="color: ${
+                level === 'ERROR' ? 'var(--kore-error)' : 
+                level === 'WARNING' ? 'var(--kore-warning)' : 'var(--kore-success)'
+            };">[${level}]</span> ${message}`;
+            
+            logsBuffer.push(logEntry);
+            
+            // Keep only last 100 logs
+            if (logsBuffer.length > 100) {
+                logsBuffer.shift();
+            }
+            
+            // Update display if on logs tab
+            const logsTab = document.getElementById('tab-logs');
+            if (logsTab.classList.contains('active')) {
+                filterLogs();
+            }
+        }, 3000); // Add new log every 3 seconds
+        
+        // Setup tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>
