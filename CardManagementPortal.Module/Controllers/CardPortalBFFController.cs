@@ -2008,6 +2008,537 @@ public class CardPortalBFFController : ControllerBase
             return StatusCode(500, new { error = "Internal server error", message = ex.Message });
         }
     }
+
+    [HttpGet("bff/monitoring/summary")]
+    [Authorize]
+    public async Task<IActionResult> GetMonitoringSummary()
+    {
+        try
+        {
+            var pulseClient = _httpClientFactory.CreateClient("KorePulseAPI");
+            var response = await pulseClient.GetAsync("/api/monitoring/summary");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new { services = new object[] { }, overallHealth = "unknown" });
+            }
+
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching monitoring summary");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/monitoring/audit")]
+    [Authorize]
+    public async Task<IActionResult> GetAuditLogs([FromQuery] string? cardId, [FromQuery] int limit = 50)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var pulseClient = _httpClientFactory.CreateClient("KorePulseAPI");
+            var query = $"/api/audit?userEmail={userEmail}&limit={limit}";
+            if (!string.IsNullOrEmpty(cardId)) query += $"&cardId={cardId}";
+            
+            var response = await pulseClient.GetAsync(query);
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new { auditLogs = new object[] { } });
+            }
+
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching audit logs");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/routing/routes")]
+    [Authorize]
+    public async Task<IActionResult> GetRoutingIntelligence()
+    {
+        try
+        {
+            var routerClient = _httpClientFactory.CreateClient("KoreRouterAPI");
+            var response = await routerClient.GetAsync("/api/routes/active");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new { routes = new object[] { }, failoverState = "unknown" });
+            }
+
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching routing intelligence");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/oracle/fx")]
+    [Authorize]
+    public async Task<IActionResult> GetFXRates([FromQuery] string baseCurrency, [FromQuery] string quoteCurrency)
+    {
+        try
+        {
+            var oracleClient = _httpClientFactory.CreateClient("OracleAPI");
+            var response = await oracleClient.GetAsync($"/api/fx?base={baseCurrency}&quote={quoteCurrency}");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to fetch FX rates" });
+            }
+
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching FX rates");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpPost("bff/crypto/transfers")]
+    [Authorize]
+    public async Task<IActionResult> InitiateCryptoTransfer([FromBody] CryptoTransferRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var vaultClient = _httpClientFactory.CreateClient("KoreVaultAPI");
+            var requestBody = new
+            {
+                fromVaultId = request.FromVaultId,
+                toAddress = request.ToAddress,
+                amount = request.Amount,
+                currency = request.Currency,
+                network = request.Network,
+                userEmail = userEmail
+            };
+
+            var response = await vaultClient.PostAsync(
+                "/api/crypto/transfer",
+                new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to initiate crypto transfer" });
+            }
+
+            await LogAuditEvent("CRYPTO_TRANSFER_INITIATED", $"{request.Amount} {request.Currency}", userEmail);
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error initiating crypto transfer");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/crypto/transfers/{transferId}/status")]
+    [Authorize]
+    public async Task<IActionResult> GetCryptoTransferStatus(string transferId)
+    {
+        try
+        {
+            var vaultClient = _httpClientFactory.CreateClient("KoreVaultAPI");
+            var response = await vaultClient.GetAsync($"/api/crypto/transfer/{transferId}/status");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Transfer not found" });
+            }
+
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error fetching crypto transfer status for {transferId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpPost("bff/payments/stripe/charge")]
+    [Authorize]
+    public async Task<IActionResult> CreateStripeCharge([FromBody] StripeChargeRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var korePayClient = _httpClientFactory.CreateClient("KorePayAPI");
+            var requestBody = new
+            {
+                amount = request.Amount,
+                currency = request.Currency,
+                cardId = request.CardId,
+                description = request.Description,
+                userEmail = userEmail
+            };
+
+            var response = await korePayClient.PostAsync(
+                "/api/stripe/charge",
+                new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to create Stripe charge" });
+            }
+
+            await LogAuditEvent("STRIPE_CHARGE_CREATED", $"{request.Amount} {request.Currency}", userEmail);
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating Stripe charge");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpPost("bff/escrow/contracts")]
+    [Authorize]
+    public async Task<IActionResult> CreateEscrowContract([FromBody] EscrowContractRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var escrowClient = _httpClientFactory.CreateClient("EscrowAPI");
+            var requestBody = new
+            {
+                amount = request.Amount,
+                currency = request.Currency,
+                beneficiary = request.Beneficiary,
+                conditions = request.Conditions,
+                createdBy = userEmail
+            };
+
+            var response = await escrowClient.PostAsync(
+                "/api/contracts",
+                new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to create escrow contract" });
+            }
+
+            await LogAuditEvent("ESCROW_CONTRACT_CREATED", $"{request.Amount} {request.Currency}", userEmail);
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating escrow contract");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/escrow/contracts/{contractId}")]
+    [Authorize]
+    public async Task<IActionResult> GetEscrowContract(string contractId)
+    {
+        try
+        {
+            var escrowClient = _httpClientFactory.CreateClient("EscrowAPI");
+            var response = await escrowClient.GetAsync($"/api/contracts/{contractId}");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Contract not found" });
+            }
+
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error fetching escrow contract {contractId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpPost("bff/cards/{cardId}/production/run")]
+    [Authorize]
+    public async Task<IActionResult> RunProductionWorkflow(string cardId)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
+            var requestBody = new
+            {
+                cardId = cardId,
+                workflow = new[] { "production", "reload", "release", "pairing", "sync", "initialize" },
+                initiatedBy = userEmail
+            };
+
+            var response = await koreCardClient.PostAsync(
+                $"/v1/cards/{cardId}/production/workflow",
+                new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to start production workflow" });
+            }
+
+            await LogAuditEvent("PRODUCTION_WORKFLOW_STARTED", cardId, userEmail);
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error running production workflow for card {cardId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/cards/{cardId}/production/status")]
+    [Authorize]
+    public async Task<IActionResult> GetProductionWorkflowStatus(string cardId)
+    {
+        try
+        {
+            var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
+            var response = await koreCardClient.GetAsync($"/v1/cards/{cardId}/production/status");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new { status = "unknown", steps = new object[] { } });
+            }
+
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error fetching production workflow status for card {cardId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpPost("bff/pairing/validate")]
+    [Authorize]
+    public async Task<IActionResult> ValidatePairing([FromBody] PairingValidationRequest request)
+    {
+        try
+        {
+            var isValid = true;
+            var reason = "";
+
+            if (request.CardType?.ToLower().Contains("tyme") == true && request.Bank?.ToLower() != "morrison")
+            {
+                isValid = false;
+                reason = "Tyme cards can only be paired with Morrison bank";
+            }
+
+            if (request.CardType?.ToLower().Contains("capitec") == true && request.Bank?.ToLower() == "morrison")
+            {
+                isValid = false;
+                reason = "Capitec cards cannot be paired with Morrison bank";
+            }
+
+            return Ok(new { valid = isValid, reason = reason });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error validating pairing");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/delivery/{trackingNumber}")]
+    [Authorize]
+    public async Task<IActionResult> GetDeliveryStatus(string trackingNumber)
+    {
+        try
+        {
+            var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
+            var response = await koreCardClient.GetAsync($"/v1/delivery/track/{trackingNumber}");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new { status = "unknown", trackingNumber = trackingNumber });
+            }
+
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error fetching delivery status for {trackingNumber}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/ops-center/summary")]
+    [Authorize]
+    public async Task<IActionResult> GetOpsCenterSummary()
+    {
+        try
+        {
+            if (!User.IsInRole("SuperAdmin") && !User.IsInRole("Operations"))
+            {
+                return Forbid();
+            }
+
+            var pulseClient = _httpClientFactory.CreateClient("KorePulseAPI");
+            var response = await pulseClient.GetAsync("/api/ops-center/summary");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new { 
+                    workflowStates = new object[] { },
+                    pairingExceptions = new object[] { },
+                    stuckDeliveries = new object[] { },
+                    reconciliationMismatches = new object[] { },
+                    activeAlerts = new object[] { }
+                });
+            }
+
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching ops center summary");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/postpaymentreport")]
+    [Authorize]
+    public async Task<IActionResult> GetPostPaymentReport([FromQuery] string uetr, [FromQuery] string pid)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var settlementClient = _httpClientFactory.CreateClient("SettlementAPI");
+            var response = await settlementClient.GetAsync($"/api/postpaymentreport?uetr={uetr}&pid={pid}");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to generate post-payment report" });
+            }
+
+            await LogAuditEvent("POST_PAYMENT_REPORT_GENERATED", $"UETR: {uetr}, PID: {pid}", userEmail);
+
+            var content = await response.Content.ReadAsByteArrayAsync();
+            return File(content, "application/pdf", $"PostPaymentReport_{uetr}_{pid}.pdf");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error generating post-payment report for UETR {uetr}, PID {pid}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/treasury/liquidity")]
+    [Authorize]
+    public async Task<IActionResult> GetTreasuryLiquidity()
+    {
+        try
+        {
+            if (!User.IsInRole("SuperAdmin") && !User.IsInRole("Operations") && !User.IsInRole("CorporateAdmin"))
+            {
+                return Forbid();
+            }
+
+            var treasuryClient = _httpClientFactory.CreateClient("KoreTreasuryAPI");
+            var response = await treasuryClient.GetAsync("/api/liquidity/summary");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new { balances = new object[] { }, totalLiquidity = 0m });
+            }
+
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching treasury liquidity");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/settlement/rails")]
+    [Authorize]
+    public async Task<IActionResult> GetSettlementRails()
+    {
+        try
+        {
+            if (!User.IsInRole("SuperAdmin") && !User.IsInRole("Operations"))
+            {
+                return Forbid();
+            }
+
+            var settlementClient = _httpClientFactory.CreateClient("SettlementAPI");
+            var response = await settlementClient.GetAsync("/api/rails/status");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new { rails = new object[] { } });
+            }
+
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching settlement rails");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
 }
 
 public record FreezeRequest(bool Freeze, string? Reason);
@@ -2073,3 +2604,8 @@ public class PairCardRequest
     public decimal? AutoLoadThreshold { get; set; }
     public decimal? AutoLoadAmount { get; set; }
 }
+
+public record CryptoTransferRequest(string FromVaultId, string ToAddress, decimal Amount, string Currency, string? Network);
+public record StripeChargeRequest(decimal Amount, string Currency, string CardId, string? Description);
+public record EscrowContractRequest(decimal Amount, string Currency, string Beneficiary, List<string>? Conditions);
+public record PairingValidationRequest(string? CardType, string? Bank, string? Custodian);
