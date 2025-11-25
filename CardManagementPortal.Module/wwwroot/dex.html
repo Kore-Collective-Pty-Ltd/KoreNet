@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet DEX - World Expert Decentralized Exchange Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">🔄 World Expert DEX Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">24h Volume</div>
+                <div class="stat-value" id="volume24h">$0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Trades</div>
+                <div class="stat-value" id="totalTrades">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Pairs</div>
+                <div class="stat-value" id="activePairs">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Liquidity</div>
+                <div class="stat-value" id="totalLiquidity">$0</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="trade">Trade</button>
+            <button class="tab" data-tab="liquidity">Liquidity</button>
+            <button class="tab" data-tab="pools">Pools</button>
+            <button class="tab" data-tab="history">Trade History</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-trade" class="tab-content active">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Decentralized Exchange</h2>
+                <div class="grid grid-2">
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Swap</h4>
+                        <form id="swapForm">
+                            <div class="form-group">
+                                <label class="form-label">From</label>
+                                <div style="display: flex; gap: 10px;">
+                                    <input type="number" name="fromAmount" class="form-input" placeholder="0.0" step="0.000001" required>
+                                    <select name="fromCurrency" class="form-select" style="width: 120px;">
+                                        <option value="BTC">BTC</option>
+                                        <option value="ETH">ETH</option>
+                                        <option value="USDT">USDT</option>
+                                        <option value="USDC">USDC</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div style="text-align: center; margin: 15px 0;">
+                                <button type="button" class="btn btn-small" onclick="swapCurrencies()">⇅ Swap</button>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">To</label>
+                                <div style="display: flex; gap: 10px;">
+                                    <input type="number" name="toAmount" class="form-input" placeholder="0.0" step="0.000001" readonly>
+                                    <select name="toCurrency" class="form-select" style="width: 120px;">
+                                        <option value="ETH">ETH</option>
+                                        <option value="BTC">BTC</option>
+                                        <option value="USDT">USDT</option>
+                                        <option value="USDC">USDC</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn" style="width: 100%;">Execute Swap</button>
+                        </form>
+                    </div>
+                    
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Market Overview</h4>
+                        <div id="marketOverview">
+                            <div class="loading-spinner">
+                                <div class="spinner"></div>
+                                <p>Loading market data...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-liquidity" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Liquidity Provision</h2>
+                <div id="liquidityContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading liquidity pools...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-pools" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Liquidity Pools</h2>
+                <div id="poolsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading pools...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-history" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Trade History</h2>
+                <div id="historyContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading trade history...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KORENET DEX',
+                    gradient: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                await loadMarketOverview();
+                await loadLiquidity();
+                await loadPools();
+                await loadHistory();
+                await loadStatistics();
+                
+                document.getElementById('swapForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    await executeSwap();
+                });
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadMarketOverview() {
+            try {
+                const container = document.getElementById('marketOverview');
+                const market = await KoreCore.bffFetch('/dex/market');
+                
+                container.innerHTML = `
+                    <div style="margin-bottom: 15px;">
+                        <div style="font-size: 12px; color: var(--kore-gray-500);">BTC/USD</div>
+                        <div style="font-size: 24px; font-weight: 800; color: var(--kore-primary);">
+                            ${market.btcPrice ? KoreCore.formatCurrency(market.btcPrice, 'USD') : 'N/A'}
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div style="font-size: 12px; color: var(--kore-gray-500);">ETH/USD</div>
+                        <div style="font-size: 24px; font-weight: 800; color: var(--kore-success);">
+                            ${market.ethPrice ? KoreCore.formatCurrency(market.ethPrice, 'USD') : 'N/A'}
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Market loading error:', error);
+                document.getElementById('marketOverview').innerHTML = '<div class="alert alert-error">Failed to load market data</div>';
+            }
+        }
+        
+        async function loadLiquidity() {
+            try {
+                const container = document.getElementById('liquidityContainer');
+                const liquidity = await KoreCore.bffFetch('/dex/liquidity');
+                
+                container.innerHTML = `
+                    <div class="alert alert-info">
+                        Provide liquidity to earn trading fees and rewards.
+                    </div>
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Your Liquidity</h4>
+                        <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">
+                            ${KoreCore.formatCurrency(liquidity.totalValue || 0, 'USD')}
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Liquidity loading error:', error);
+                document.getElementById('liquidityContainer').innerHTML = '<div class="alert alert-error">Failed to load liquidity</div>';
+            }
+        }
+        
+        async function loadPools() {
+            try {
+                const container = document.getElementById('poolsContainer');
+                const pools = await KoreCore.bffFetch('/dex/pools');
+                
+                if (!pools || pools.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No liquidity pools found</div>';
+                    return;
+                }
+                
+                container.innerHTML = pools.map(pool => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${pool.pair || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">
+                                    TVL: ${pool.tvl ? KoreCore.formatCurrency(pool.tvl, 'USD') : 'N/A'}
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: 700; color: var(--kore-success);">
+                                    ${pool.apy || 0}% APY
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Pools loading error:', error);
+                document.getElementById('poolsContainer').innerHTML = '<div class="alert alert-error">Failed to load pools</div>';
+            }
+        }
+        
+        async function loadHistory() {
+            try {
+                const container = document.getElementById('historyContainer');
+                const history = await KoreCore.bffFetch('/dex/history');
+                
+                if (!history || history.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No trade history found</div>';
+                    return;
+                }
+                
+                container.innerHTML = history.map(trade => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${trade.pair || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">
+                                    ${trade.timestamp ? KoreCore.formatRelativeTime(trade.timestamp) : 'N/A'}
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: 700;">
+                                    ${trade.amount ? KoreCore.formatCurrency(trade.amount, trade.currency || 'USD') : 'N/A'}
+                                </div>
+                                <div>${KoreUI.renderStatusBadge(trade.status || 'completed')}</div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('History loading error:', error);
+                document.getElementById('historyContainer').innerHTML = '<div class="alert alert-error">Failed to load trade history</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/dex/statistics');
+                
+                document.getElementById('volume24h').textContent = KoreCore.formatCurrency(stats.volume24h || 0, 'USD');
+                document.getElementById('totalTrades').textContent = stats.totalTrades || 0;
+                document.getElementById('activePairs').textContent = stats.activePairs || 0;
+                document.getElementById('totalLiquidity').textContent = KoreCore.formatCurrency(stats.totalLiquidity || 0, 'USD');
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        function swapCurrencies() {
+            const form = document.getElementById('swapForm');
+            const fromCurrency = form.fromCurrency.value;
+            const toCurrency = form.toCurrency.value;
+            
+            form.fromCurrency.value = toCurrency;
+            form.toCurrency.value = fromCurrency;
+        }
+        
+        async function executeSwap() {
+            try {
+                const formData = KoreUI.FormHelpers.getFormData('swapForm');
+                
+                await KoreCore.bffFetch('/dex/swap', {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+                
+                KoreUI.Toast.success('Swap executed successfully');
+                document.getElementById('swapForm').reset();
+                await loadHistory();
+                
+            } catch (error) {
+                console.error('Swap error:', error);
+                KoreUI.Toast.error('Failed to execute swap');
+            }
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>

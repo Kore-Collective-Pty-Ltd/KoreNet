@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet Unified - World Expert Unified Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">🌐 World Expert Unified Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Services</div>
+                <div class="stat-value" id="totalServices">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Integrations</div>
+                <div class="stat-value" id="activeIntegrations">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Data Sources</div>
+                <div class="stat-value" id="dataSources">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">System Health</div>
+                <div class="stat-value" id="systemHealth">100%</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="overview">Unified Overview</button>
+            <button class="tab" data-tab="services">Services</button>
+            <button class="tab" data-tab="data">Data Aggregation</button>
+            <button class="tab" data-tab="analytics">Analytics</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-overview" class="tab-content active">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Unified System Overview</h2>
+                <div id="overviewContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading unified overview...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-services" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Cross-Service Integration</h2>
+                <div id="servicesContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading services...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-data" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Data Aggregation</h2>
+                <div id="dataContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading data sources...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-analytics" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Unified Analytics</h2>
+                <div id="analyticsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading analytics...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                if (!KoreCore.hasAnyRole('SuperAdmin', 'Operations')) {
+                    KoreUI.Toast.error('Access denied - insufficient permissions');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KORENET UNIFIED',
+                    gradient: 'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                await loadOverview();
+                await loadServices();
+                await loadData();
+                await loadAnalytics();
+                await loadStatistics();
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadOverview() {
+            try {
+                const container = document.getElementById('overviewContainer');
+                const overview = await KoreCore.bffFetch('/unified/overview');
+                
+                container.innerHTML = `
+                    <div class="alert alert-info">
+                        Unified portal aggregates data from all KoreNet services including KorePulse, KoreRouter, KoreOracle, KoreVault, KoreID, escrow, blockchain, and payment gateways.
+                    </div>
+                    <div class="grid grid-3">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Services Status</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">
+                                ${overview.servicesHealthy || 0}/${overview.totalServices || 0}
+                            </div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Data Sync</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">
+                                ${overview.dataSyncStatus || 'Active'}
+                            </div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Integration Health</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">
+                                ${overview.integrationHealth || '100%'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Overview loading error:', error);
+                document.getElementById('overviewContainer').innerHTML = '<div class="alert alert-error">Failed to load overview</div>';
+            }
+        }
+        
+        async function loadServices() {
+            try {
+                const container = document.getElementById('servicesContainer');
+                const services = await KoreCore.bffFetch('/unified/services');
+                
+                if (!services || services.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No services found</div>';
+                    return;
+                }
+                
+                container.innerHTML = services.map(service => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${service.name || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">${service.description || 'N/A'}</div>
+                            </div>
+                            <div>${KoreUI.renderStatusBadge(service.status || 'active')}</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Services loading error:', error);
+                document.getElementById('servicesContainer').innerHTML = '<div class="alert alert-error">Failed to load services</div>';
+            }
+        }
+        
+        async function loadData() {
+            try {
+                const container = document.getElementById('dataContainer');
+                const data = await KoreCore.bffFetch('/unified/data');
+                
+                container.innerHTML = `
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Aggregated Data Sources</h4>
+                        <div style="font-size: 14px; color: var(--kore-gray-600);">
+                            Data is aggregated from ${data.sourceCount || 0} sources across the KoreNet ecosystem.
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Data loading error:', error);
+                document.getElementById('dataContainer').innerHTML = '<div class="alert alert-error">Failed to load data</div>';
+            }
+        }
+        
+        async function loadAnalytics() {
+            try {
+                const container = document.getElementById('analyticsContainer');
+                const analytics = await KoreCore.bffFetch('/unified/analytics');
+                
+                container.innerHTML = `
+                    <div class="grid grid-2">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Total Transactions</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">
+                                ${analytics.totalTransactions || 0}
+                            </div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Total Volume</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">
+                                ${KoreCore.formatCurrency(analytics.totalVolume || 0, 'USD')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Analytics loading error:', error);
+                document.getElementById('analyticsContainer').innerHTML = '<div class="alert alert-error">Failed to load analytics</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/unified/statistics');
+                
+                document.getElementById('totalServices').textContent = stats.totalServices || 0;
+                document.getElementById('activeIntegrations').textContent = stats.activeIntegrations || 0;
+                document.getElementById('dataSources').textContent = stats.dataSources || 0;
+                document.getElementById('systemHealth').textContent = `${stats.systemHealth || 100}%`;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>
