@@ -102,8 +102,20 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
+  - host: eib.bank.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: fidelity.bank.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: jpmorgan.bank.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-  - secretName: korenetcloud
+  - secretName: wildcardcloudcert
     hosts:
     - api.korenet.cloud
     - hooks.korenet.cloud
@@ -118,7 +130,10 @@ ingress:
     - nvc.bank.korenet.cloud
     - bhb.bank.korenet.cloud
     - jpm.bank.korenet.cloud
+    - jpmorgan.bank.korenet.cloud
     - barclays.bank.korenet.cloud
+    - eib.bank.korenet.cloud
+    - fidelity.bank.korenet.cloud
   backend:
     service:
       name: '{{ include "korenet-api.fullname" . }}'
