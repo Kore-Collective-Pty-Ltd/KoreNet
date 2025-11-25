@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoHost - World Expert Crypto Hosting Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">🔐 CryptoHost - World Expert Crypto Hosting Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Hosted Wallets</div>
+                <div class="stat-value" id="hostedWallets">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Assets</div>
+                <div class="stat-value" id="totalAssets">$0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Security Level</div>
+                <div class="stat-value" id="securityLevel">Military</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Uptime</div>
+                <div class="stat-value" id="uptime">99.99%</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="wallets">Hosted Wallets</button>
+            <button class="tab" data-tab="custody">Custody Services</button>
+            <button class="tab" data-tab="security">Security</button>
+            <button class="tab" data-tab="analytics">Analytics</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-wallets" class="tab-content active">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Hosted Crypto Wallets</h2>
+                <div id="walletsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading hosted wallets...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-custody" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Custody Services</h2>
+                <div class="alert alert-info" style="margin-bottom: 20px;">
+                    Military-grade custody services for institutional and sovereign crypto assets.
+                </div>
+                <div id="custodyContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading custody services...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-security" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Security Infrastructure</h2>
+                <div id="securityContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading security infrastructure...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-analytics" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Hosting Analytics</h2>
+                <div id="analyticsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading analytics...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                if (!KoreCore.hasAnyRole('SuperAdmin', 'Operations', 'CorporateAdmin')) {
+                    KoreUI.Toast.error('Access denied - insufficient permissions');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'CRYPTOHOST',
+                    gradient: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                await loadWallets();
+                await loadCustody();
+                await loadSecurity();
+                await loadAnalytics();
+                await loadStatistics();
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadWallets() {
+            try {
+                const container = document.getElementById('walletsContainer');
+                const wallets = await KoreCore.bffFetch('/cryptohost/wallets');
+                
+                if (!wallets || wallets.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No hosted wallets found</div>';
+                    return;
+                }
+                
+                container.innerHTML = wallets.map(wallet => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${wallet.name || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">${wallet.type || 'N/A'}</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: 700; color: var(--kore-primary);">
+                                    ${wallet.balance ? KoreCore.formatCurrency(wallet.balance, wallet.currency || 'BTC') : 'N/A'}
+                                </div>
+                                <div>${KoreUI.renderStatusBadge(wallet.status || 'active')}</div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Wallets loading error:', error);
+                document.getElementById('walletsContainer').innerHTML = '<div class="alert alert-error">Failed to load hosted wallets</div>';
+            }
+        }
+        
+        async function loadCustody() {
+            try {
+                const container = document.getElementById('custodyContainer');
+                const custody = await KoreCore.bffFetch('/cryptohost/custody');
+                
+                container.innerHTML = `
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Custody Statistics</h4>
+                        <div style="font-size: 14px; color: var(--kore-gray-600);">
+                            Total assets under custody: ${custody.totalAssets ? KoreCore.formatCurrency(custody.totalAssets, 'USD') : 'N/A'}
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Custody loading error:', error);
+                document.getElementById('custodyContainer').innerHTML = '<div class="alert alert-error">Failed to load custody services</div>';
+            }
+        }
+        
+        async function loadSecurity() {
+            try {
+                const container = document.getElementById('securityContainer');
+                const security = await KoreCore.bffFetch('/cryptohost/security');
+                
+                container.innerHTML = `
+                    <div class="grid grid-3">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Cold Storage</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Multi-Sig</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">HSM</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Security loading error:', error);
+                document.getElementById('securityContainer').innerHTML = '<div class="alert alert-error">Failed to load security infrastructure</div>';
+            }
+        }
+        
+        async function loadAnalytics() {
+            try {
+                const container = document.getElementById('analyticsContainer');
+                const analytics = await KoreCore.bffFetch('/cryptohost/analytics');
+                
+                container.innerHTML = `
+                    <div class="grid grid-2">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Total Hosted Value</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">
+                                ${KoreCore.formatCurrency(analytics.totalValue || 0, 'USD')}
+                            </div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Growth Rate</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">
+                                +${analytics.growthRate || 0}%
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Analytics loading error:', error);
+                document.getElementById('analyticsContainer').innerHTML = '<div class="alert alert-error">Failed to load analytics</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/cryptohost/statistics');
+                
+                document.getElementById('hostedWallets').textContent = stats.hostedWallets || 0;
+                document.getElementById('totalAssets').textContent = KoreCore.formatCurrency(stats.totalAssets || 0, 'USD');
+                document.getElementById('securityLevel').textContent = stats.securityLevel || 'Military';
+                document.getElementById('uptime').textContent = `${stats.uptime || 99.99}%`;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>

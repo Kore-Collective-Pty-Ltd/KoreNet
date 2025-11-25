@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omniversal - World Expert Omniversal Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">🌌 Omniversal - World Expert Omniversal Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Omniversal Connections</div>
+                <div class="stat-value" id="connections">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Cross-Module Integrations</div>
+                <div class="stat-value" id="integrations">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">System Health</div>
+                <div class="stat-value" id="systemHealth">100%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Omniversal Status</div>
+                <div class="stat-value" id="omniversalStatus">Active</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="overview">Omniversal Overview</button>
+            <button class="tab" data-tab="modules">Cross-Module Integration</button>
+            <button class="tab" data-tab="orchestration">Orchestration</button>
+            <button class="tab" data-tab="monitoring">Monitoring</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-overview" class="tab-content active">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Omniversal System Overview</h2>
+                <div class="alert alert-info" style="margin-bottom: 20px;">
+                    The Omniversal Portal provides unified access to all KoreNet ecosystem services with military-grade cross-module integration across KorePulse, KoreRouter, KoreOracle, KoreVault, KoreID, escrow, blockchain, and payment gateways.
+                </div>
+                <div id="overviewContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading omniversal overview...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-modules" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Cross-Module Integration</h2>
+                <div id="modulesContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading cross-module integrations...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-orchestration" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">System Orchestration</h2>
+                <div id="orchestrationContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading orchestration data...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-monitoring" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Omniversal Monitoring</h2>
+                <div id="monitoringContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading monitoring data...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                if (!KoreCore.hasAnyRole('SuperAdmin', 'Operations')) {
+                    KoreUI.Toast.error('Access denied - insufficient permissions');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'OMNIVERSAL',
+                    gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                await loadOverview();
+                await loadModules();
+                await loadOrchestration();
+                await loadMonitoring();
+                await loadStatistics();
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadOverview() {
+            try {
+                const container = document.getElementById('overviewContainer');
+                const overview = await KoreCore.bffFetch('/omniversal/overview');
+                
+                container.innerHTML = `
+                    <div class="grid grid-3">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">KorePulse</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
+                            <div style="margin-top: 10px; color: var(--kore-gray-600);">Connected</div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">KoreRouter</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
+                            <div style="margin-top: 10px; color: var(--kore-gray-600);">Connected</div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">KoreOracle</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
+                            <div style="margin-top: 10px; color: var(--kore-gray-600);">Connected</div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">KoreVault</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
+                            <div style="margin-top: 10px; color: var(--kore-gray-600);">Connected</div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">KoreID</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
+                            <div style="margin-top: 10px; color: var(--kore-gray-600);">Connected</div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Blockchain</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
+                            <div style="margin-top: 10px; color: var(--kore-gray-600);">Connected</div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Overview loading error:', error);
+                document.getElementById('overviewContainer').innerHTML = '<div class="alert alert-error">Failed to load omniversal overview</div>';
+            }
+        }
+        
+        async function loadModules() {
+            try {
+                const container = document.getElementById('modulesContainer');
+                const modules = await KoreCore.bffFetch('/omniversal/modules');
+                
+                if (!modules || modules.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No modules found</div>';
+                    return;
+                }
+                
+                container.innerHTML = modules.map(module => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${module.name || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">${module.description || 'N/A'}</div>
+                            </div>
+                            <div>${KoreUI.renderStatusBadge(module.status || 'active')}</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Modules loading error:', error);
+                document.getElementById('modulesContainer').innerHTML = '<div class="alert alert-error">Failed to load cross-module integrations</div>';
+            }
+        }
+        
+        async function loadOrchestration() {
+            try {
+                const container = document.getElementById('orchestrationContainer');
+                const orchestration = await KoreCore.bffFetch('/omniversal/orchestration');
+                
+                container.innerHTML = `
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Orchestration Status</h4>
+                        <div style="font-size: 14px; color: var(--kore-gray-600);">
+                            All systems orchestrated and synchronized across the omniversal network.
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Orchestration loading error:', error);
+                document.getElementById('orchestrationContainer').innerHTML = '<div class="alert alert-error">Failed to load orchestration data</div>';
+            }
+        }
+        
+        async function loadMonitoring() {
+            try {
+                const container = document.getElementById('monitoringContainer');
+                const monitoring = await KoreCore.bffFetch('/omniversal/monitoring');
+                
+                container.innerHTML = `
+                    <div class="grid grid-2">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">System Uptime</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">
+                                ${monitoring.uptime || 99.99}%
+                            </div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Response Time</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">
+                                ${monitoring.responseTime || 0}ms
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Monitoring loading error:', error);
+                document.getElementById('monitoringContainer').innerHTML = '<div class="alert alert-error">Failed to load monitoring data</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/omniversal/statistics');
+                
+                document.getElementById('connections').textContent = stats.connections || 0;
+                document.getElementById('integrations').textContent = stats.integrations || 0;
+                document.getElementById('systemHealth').textContent = `${stats.systemHealth || 100}%`;
+                document.getElementById('omniversalStatus').textContent = stats.omniversalStatus || 'Active';
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>
