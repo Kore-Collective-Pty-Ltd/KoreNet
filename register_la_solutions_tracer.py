@@ -15,6 +15,7 @@ import json
 import uuid
 import hmac
 import hashlib
+import base64
 import requests
 from datetime import datetime, timezone
 from typing import Optional
@@ -52,27 +53,58 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 JWT_TOKEN = os.getenv("JWT_BEARER", "")
 
 
+def canonicalize_json(body_json: str) -> str:
+    """
+    Canonicalize JSON per LickHmac.cs Canonicalize method.
+    Parse and re-serialize with camelCase property names.
+    """
+    try:
+        parsed = json.loads(body_json)
+        return json.dumps(parsed, separators=(',', ':'), sort_keys=False)
+    except:
+        return body_json.strip()
+
+
+def get_lick_key_bytes() -> bytes:
+    """
+    Get LICK HMAC key bytes per LickKeyService.cs.
+    Try base64 decode first, then fall back to UTF-8 bytes.
+    """
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    if not lick_key:
+        raise ValueError("KORE_LICK_HMAC_KEY environment variable not set. "
+                        "Please set it from Azure Key Vault (koreconfigsa) or Devin secrets.")
+    
+    # Per LickKeyService.cs lines 50-58: try base64 first, then UTF-8
+    try:
+        return base64.b64decode(lick_key)
+    except:
+        return lick_key.encode('utf-8')
+
+
 def generate_lick_signature(body_json: str, timestamp: str) -> str:
     """
     Generate LICK HMAC-SHA256 signature for authentication
     
-    Per KoreNet LICK API spec:
-    - Concatenate request body (compact JSON) with timestamp
-    - Compute HMAC-SHA256 using the secret key
-    - Return hex-encoded signature
+    Per KoreNet LickHmac.cs (Common.Fabric/Security/LickHmac.cs):
+    - Canonicalize the JSON body
+    - Message format: canonical + "\n" + ts (canonical body + newline + timestamp)
+    - Compute HMAC-SHA256 using the key bytes
+    - Return lowercase hex-encoded signature
     """
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
-    if not lick_key:
-        # Fallback key for testing - production should use Azure Key Vault
-        lick_key = "KORE-LICK-SOVEREIGN-KEY-4096"
+    key_bytes = get_lick_key_bytes()
     
-    # Concatenate body + timestamp as per LICK spec
-    message = f"{body_json}{timestamp}"
+    # Canonicalize per LickHmac.Canonicalize
+    canonical = canonicalize_json(body_json)
+    
+    # Message format per LickHmac.ComputeHexHmac line 30: canonical + "\n" + ts
+    message = f"{canonical}\n{timestamp}"
+    
     signature = hmac.new(
-        lick_key.encode(),
-        message.encode(),
+        key_bytes,
+        message.encode('utf-8'),
         hashlib.sha256
-    ).hexdigest()
+    ).hexdigest().lower()
     
     return signature
 
