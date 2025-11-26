@@ -67,8 +67,12 @@ def canonicalize_json(body_json: str) -> str:
 
 def get_lick_key_bytes() -> bytes:
     """
-    Get LICK HMAC key bytes per LickKeyService.cs.
+    Get LICK HMAC key bytes per LickKeyService.cs lines 50-58.
     Try base64 decode first, then fall back to UTF-8 bytes.
+    
+    Note: The server uses Convert.FromBase64String() first, which will succeed
+    even for hex-looking strings (since hex chars are valid base64 chars).
+    We must match this behavior exactly.
     """
     lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     if not lick_key:
@@ -76,6 +80,7 @@ def get_lick_key_bytes() -> bytes:
                         "Please set it from Azure Key Vault (koreconfigsa) or Devin secrets.")
     
     # Per LickKeyService.cs lines 50-58: try base64 first, then UTF-8
+    # This matches server behavior exactly
     try:
         return base64.b64decode(lick_key)
     except:
@@ -109,7 +114,7 @@ def generate_lick_signature(body_json: str, timestamp: str) -> str:
     return signature
 
 
-def get_auth_headers_with_body(body_dict: dict) -> tuple:
+def get_auth_headers_with_body(body_dict: dict, signer_id: str = "bryan-maiden") -> tuple:
     """
     Get authentication headers with LICK signature based on request body
     
@@ -130,6 +135,7 @@ def get_auth_headers_with_body(body_dict: dict) -> tuple:
         "Content-Type": "application/json",
         "x-lick-ts": timestamp,
         "x-lick-sig": lick_sig,
+        "x-lick-signer": signer_id,
         "x-sentinel-trace": sentinel_trace,
         "x-idempotency-key": idempotency_key,
         "x-koreid": LA_SOLUTIONS_DATA["kore_id"],
