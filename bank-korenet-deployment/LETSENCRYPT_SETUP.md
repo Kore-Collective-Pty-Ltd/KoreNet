@@ -219,17 +219,17 @@ Test that all bank subdomains now have valid Let's Encrypt certificates:
 
 ```bash
 # Test a few subdomains
-curl -I https://prologis.bank.korenet.cloud
+curl -I https://prologis.korenet.cloud
 curl -I https://nvc.bank.korenet.cloud
 curl -I https://grpc.bank.korenet.cloud
 
 # Verify certificate details
-openssl s_client -connect prologis.bank.korenet.cloud:443 -servername prologis.bank.korenet.cloud < /dev/null 2>/dev/null | \
+openssl s_client -connect prologis.korenet.cloud:443 -servername prologis.korenet.cloud < /dev/null 2>/dev/null | \
   openssl x509 -noout -text | \
   grep -A 5 "Subject Alternative Name"
 
 # Check certificate issuer
-openssl s_client -connect prologis.bank.korenet.cloud:443 -servername prologis.bank.korenet.cloud < /dev/null 2>/dev/null | \
+openssl s_client -connect prologis.korenet.cloud:443 -servername prologis.korenet.cloud < /dev/null 2>/dev/null | \
   openssl x509 -noout -issuer
 ```
 
@@ -312,8 +312,8 @@ When the certificate is close to expiration (60 days or less):
 - Verify ingress is using correct secret: `kubectl get ingress -n default -o yaml | grep -A 5 "tls:"`
 - Check secret exists in correct namespace: `kubectl get secret wildcardbankcert -n default`
 - Restart ingress controller pods: `kubectl rollout restart deployment -n ingress-nginx nginx-ingress-controller`
-- Clear browser cache and test with `curl -I https://prologis.bank.korenet.cloud`
-- Verify DNS points to correct IP: `dig prologis.bank.korenet.cloud A` (should be 4.236.240.87)
+- Clear browser cache and test with `curl -I https://prologis.korenet.cloud`
+- Verify DNS points to correct IP: `dig prologis.korenet.cloud A` (should be 4.236.240.87)
 
 ## Summary
 
@@ -335,7 +335,7 @@ After completing these steps:
 
 **Affected Subdomains** (all now have Let's Encrypt TLS):
 - bank.korenet.cloud
-- prologis.bank.korenet.cloud
+- prologis.korenet.cloud
 - dstar.bank.korenet.cloud
 - nvc.bank.korenet.cloud
 - bhb.bank.korenet.cloud
