@@ -140,6 +140,10 @@ builder.Services.AddScoped<KoreNet.API.Services.IAtomicSettlementService, KoreNe
 builder.Services.AddScoped<KoreNet.API.Services.IRealTimeSettlementService, KoreNet.API.Services.RealTimeSettlementService>();
 builder.Services.AddScoped<Common.Fabric.Services.IValidationPipelineService, Common.Fabric.Services.ValidationPipelineService>();
 
+// Blackscreen Validation Service - for verify.korenet.cloud
+builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
+builder.Services.AddScoped<KoreNet.API.Services.IBlackscreenValidationService, KoreNet.API.Services.BlackscreenValidationService>();
+
 builder.Services.AddFabricData(builder.Configuration);
 
 var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb") ?? builder.Configuration.GetConnectionString("FabricDb");
