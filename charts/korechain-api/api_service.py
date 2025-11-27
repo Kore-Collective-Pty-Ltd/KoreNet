@@ -49,7 +49,11 @@ class AnchorResponse(BaseModel):
 
 
 class BroadcastRequest(BaseModel):
-    anchorHash: str
+    koreId: Optional[str] = None
+    uetr: Optional[str] = None
+    pid: Optional[str] = None
+    txHash: Optional[str] = None
+    anchorHash: Optional[str] = None
     targetNetworks: Optional[List[str]] = ["korechain", "ull"]
 
 
@@ -164,18 +168,30 @@ async def anchor_transaction(request: AnchorRequest):
 async def broadcast_anchor(request: BroadcastRequest):
     """Broadcast an anchor to target networks"""
     try:
-        logger.info(f"Broadcasting anchor {request.anchorHash} to networks: {request.targetNetworks}")
+        # Support both anchorHash and txHash (KoreChainHttpClient sends txHash)
+        anchor_hash = request.anchorHash or request.txHash
+        logger.info(f"Broadcasting anchor {anchor_hash} to networks: {request.targetNetworks}")
         
-        # Find the anchor
+        # Find the anchor by anchorHash, txHash, or uetr
         anchor_found = None
-        for uetr, anchor in blockchain_store["anchors"].items():
-            if anchor["anchorHash"] == request.anchorHash:
-                anchor_found = anchor
-                anchor_found["uetr"] = uetr
-                break
+        if request.uetr and request.uetr in blockchain_store["anchors"]:
+            anchor_found = blockchain_store["anchors"][request.uetr]
+            anchor_found["uetr"] = request.uetr
+        elif anchor_hash:
+            for uetr, anchor in blockchain_store["anchors"].items():
+                if anchor["anchorHash"] == anchor_hash:
+                    anchor_found = anchor
+                    anchor_found["uetr"] = uetr
+                    break
         
-        if not anchor_found:
-            raise HTTPException(status_code=404, detail="Anchor not found")
+        # If no anchor found but we have uetr/koreId, create a broadcast record anyway
+        if not anchor_found and (request.uetr or request.koreId):
+            anchor_found = {
+                "anchorHash": anchor_hash or f"broadcast-{uuid.uuid4().hex[:16]}",
+                "uetr": request.uetr,
+                "koreId": request.koreId,
+                "pid": request.pid
+            }
         
         # Simulate broadcast to networks
         broadcast_results = {}
