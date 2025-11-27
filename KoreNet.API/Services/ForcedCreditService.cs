@@ -252,8 +252,10 @@ namespace KoreNet.API.Services
 
         public async Task<List<ForcedCreditListItem>> GetForcedCreditsByLookbackAsync(int lookbackHours, string? currency = null, string? bankName = null)
         {
+            var sanitizedCurrency = SanitizeLogInput(currency);
+            var sanitizedBankName = SanitizeLogInput(bankName);
             _logger.LogInformation("Fetching forced credits with lookback {LookbackHours}h, currency={Currency}, bank={Bank}", 
-                lookbackHours, currency, bankName);
+                lookbackHours, sanitizedCurrency, sanitizedBankName);
 
             List<VaultForcedCreditEntity> entities;
             
@@ -441,6 +443,17 @@ namespace KoreNet.API.Services
                 SettledAt = entity.SettledAt,
                 IsSpendable = entity.IsSpendable
             };
+        }
+
+        private static string? SanitizeLogInput(string? input)
+        {
+            if (string.IsNullOrEmpty(input))
+                return input;
+            
+            return input
+                .Replace("\r", "")
+                .Replace("\n", "")
+                .Replace("\t", " ");
         }
 
         private ForcedCreditDetailResponse MapToDetailResponse(VaultForcedCreditEntity entity)
