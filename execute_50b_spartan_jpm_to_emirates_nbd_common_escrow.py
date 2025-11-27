@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 $50B USD Escrow Settlement - Spartan Vault JPM to Emirates NBD Common Account
-==============================================================================
+------------------------------------------------------------------------------
 
 Production escrow settlement with:
 - Pre-execution compliance checks (KYC/AML, sanctions, source of funds)
