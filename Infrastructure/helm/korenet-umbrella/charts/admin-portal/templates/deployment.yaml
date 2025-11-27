@@ -47,10 +47,18 @@ spec:
         - name: config
           mountPath: /usr/share/nginx/html/config.json
           subPath: config.json
+        - name: nginx-cache
+          mountPath: /var/cache/nginx
+        - name: nginx-run
+          mountPath: /var/run
       volumes:
       - name: config
         configMap:
           name: {{ include "admin-portal.fullname" . }}-config
+      - name: nginx-cache
+        emptyDir: {}
+      - name: nginx-run
+        emptyDir: {}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

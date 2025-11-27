@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreChain - World Expert Blockchain Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">⛓️ World Expert Blockchain Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Blocks</div>
+                <div class="stat-value" id="totalBlocks">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Transactions</div>
+                <div class="stat-value" id="totalTransactions">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Network Hash Rate</div>
+                <div class="stat-value" id="hashRate">0 TH/s</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Nodes</div>
+                <div class="stat-value" id="activeNodes">0</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="blocks">Blocks</button>
+            <button class="tab" data-tab="transactions">Transactions</button>
+            <button class="tab" data-tab="nodes">Nodes</button>
+            <button class="tab" data-tab="contracts">Smart Contracts</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-blocks" class="tab-content active">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Recent Blocks</h2>
+                <div id="blocksContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading blocks...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-transactions" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Recent Transactions</h2>
+                <div id="transactionsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading transactions...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-nodes" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Network Nodes</h2>
+                <div id="nodesContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading nodes...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-contracts" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Smart Contracts</h2>
+                <div id="contractsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading smart contracts...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                if (!KoreCore.hasAnyRole('SuperAdmin', 'Operations')) {
+                    KoreUI.Toast.error('Access denied - insufficient permissions');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KORECHAIN',
+                    gradient: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                await loadBlocks();
+                await loadTransactions();
+                await loadNodes();
+                await loadContracts();
+                await loadStatistics();
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadBlocks() {
+            try {
+                const container = document.getElementById('blocksContainer');
+                const blocks = await KoreCore.bffFetch('/korechain/blocks');
+                
+                if (!blocks || blocks.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No blocks found</div>';
+                    return;
+                }
+                
+                container.innerHTML = blocks.map(block => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <div style="font-weight: 600;">Block #${block.height || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500); margin-top: 5px; font-family: var(--font-mono);">
+                                    ${block.hash || 'N/A'}
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">
+                                    ${block.timestamp ? KoreCore.formatRelativeTime(block.timestamp) : 'N/A'}
+                                </div>
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">
+                                    ${block.txCount || 0} transactions
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Blocks loading error:', error);
+                document.getElementById('blocksContainer').innerHTML = '<div class="alert alert-error">Failed to load blocks</div>';
+            }
+        }
+        
+        async function loadTransactions() {
+            try {
+                const container = document.getElementById('transactionsContainer');
+                const transactions = await KoreCore.bffFetch('/korechain/transactions');
+                
+                if (!transactions || transactions.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No transactions found</div>';
+                    return;
+                }
+                
+                container.innerHTML = transactions.map(tx => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="font-family: var(--font-mono); font-size: 13px; color: var(--kore-gray-600); margin-bottom: 10px;">
+                            ${tx.hash || 'N/A'}
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div style="font-size: 13px; color: var(--kore-gray-500);">
+                                ${tx.from ? tx.from.substring(0, 10) + '...' : 'N/A'} → ${tx.to ? tx.to.substring(0, 10) + '...' : 'N/A'}
+                            </div>
+                            <div style="font-weight: 700; color: var(--kore-primary);">
+                                ${tx.value ? KoreCore.formatCurrency(tx.value, tx.currency || 'ETH') : 'N/A'}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Transactions loading error:', error);
+                document.getElementById('transactionsContainer').innerHTML = '<div class="alert alert-error">Failed to load transactions</div>';
+            }
+        }
+        
+        async function loadNodes() {
+            try {
+                const container = document.getElementById('nodesContainer');
+                const nodes = await KoreCore.bffFetch('/korechain/nodes');
+                
+                if (!nodes || nodes.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No nodes found</div>';
+                    return;
+                }
+                
+                container.innerHTML = nodes.map(node => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${node.name || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">${node.address || 'N/A'}</div>
+                            </div>
+                            <div>${KoreUI.renderStatusBadge(node.status || 'active')}</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Nodes loading error:', error);
+                document.getElementById('nodesContainer').innerHTML = '<div class="alert alert-error">Failed to load nodes</div>';
+            }
+        }
+        
+        async function loadContracts() {
+            try {
+                const container = document.getElementById('contractsContainer');
+                const contracts = await KoreCore.bffFetch('/korechain/contracts');
+                
+                if (!contracts || contracts.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No smart contracts found</div>';
+                    return;
+                }
+                
+                container.innerHTML = contracts.map(contract => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="font-weight: 600; margin-bottom: 5px;">${contract.name || 'N/A'}</div>
+                        <div style="font-size: 13px; color: var(--kore-gray-500); font-family: var(--font-mono);">
+                            ${contract.address || 'N/A'}
+                        </div>
+                        <button class="btn btn-small" style="margin-top: 10px;" onclick="viewContract('${contract.address}')">View Contract</button>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Contracts loading error:', error);
+                document.getElementById('contractsContainer').innerHTML = '<div class="alert alert-error">Failed to load smart contracts</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/korechain/statistics');
+                
+                document.getElementById('totalBlocks').textContent = stats.totalBlocks || 0;
+                document.getElementById('totalTransactions').textContent = stats.totalTransactions || 0;
+                document.getElementById('hashRate').textContent = `${stats.hashRate || 0} TH/s`;
+                document.getElementById('activeNodes').textContent = stats.activeNodes || 0;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        function viewContract(address) {
+            window.location.href = `/korechain/contracts/${address}`;
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sahara Sands/RRR - World Expert Resource Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">🏜️ Sahara Sands/RRR - World Expert Resource Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Resources</div>
+                <div class="stat-value" id="totalResources">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Resource Value</div>
+                <div class="stat-value" id="resourceValue">$0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Projects</div>
+                <div class="stat-value" id="activeProjects">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">RRR Status</div>
+                <div class="stat-value" id="rrrStatus">Active</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="resources">Resources</button>
+            <button class="tab" data-tab="projects">Projects</button>
+            <button class="tab" data-tab="rrr">RRR Management</button>
+            <button class="tab" data-tab="analytics">Analytics</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-resources" class="tab-content active">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Resource Management</h2>
+                <div id="resourcesContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading resources...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-projects" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Active Projects</h2>
+                <div id="projectsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading projects...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-rrr" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">RRR (Resource Recovery & Redistribution)</h2>
+                <div id="rrrContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading RRR data...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-analytics" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Resource Analytics</h2>
+                <div id="analyticsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading analytics...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                if (!KoreCore.hasAnyRole('SuperAdmin', 'Operations', 'CorporateAdmin')) {
+                    KoreUI.Toast.error('Access denied - insufficient permissions');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'SAHARA SANDS/RRR',
+                    gradient: 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                await loadResources();
+                await loadProjects();
+                await loadRRR();
+                await loadAnalytics();
+                await loadStatistics();
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadResources() {
+            try {
+                const container = document.getElementById('resourcesContainer');
+                const resources = await KoreCore.bffFetch('/sahara/resources');
+                
+                if (!resources || resources.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No resources found</div>';
+                    return;
+                }
+                
+                container.innerHTML = resources.map(resource => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${resource.name || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">${resource.type || 'N/A'}</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: 700; color: var(--kore-primary);">
+                                    ${resource.value ? KoreCore.formatCurrency(resource.value, resource.currency || 'USD') : 'N/A'}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Resources loading error:', error);
+                document.getElementById('resourcesContainer').innerHTML = '<div class="alert alert-error">Failed to load resources</div>';
+            }
+        }
+        
+        async function loadProjects() {
+            try {
+                const container = document.getElementById('projectsContainer');
+                const projects = await KoreCore.bffFetch('/sahara/projects');
+                
+                if (!projects || projects.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No projects found</div>';
+                    return;
+                }
+                
+                container.innerHTML = projects.map(project => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="font-weight: 600; margin-bottom: 5px;">${project.name || 'N/A'}</div>
+                        <div style="font-size: 13px; color: var(--kore-gray-600);">${project.description || 'N/A'}</div>
+                        <div style="margin-top: 10px;">${KoreUI.renderStatusBadge(project.status || 'active')}</div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Projects loading error:', error);
+                document.getElementById('projectsContainer').innerHTML = '<div class="alert alert-error">Failed to load projects</div>';
+            }
+        }
+        
+        async function loadRRR() {
+            try {
+                const container = document.getElementById('rrrContainer');
+                const rrr = await KoreCore.bffFetch('/sahara/rrr');
+                
+                container.innerHTML = `
+                    <div class="alert alert-info">
+                        RRR (Resource Recovery & Redistribution) manages resource allocation and optimization across the Sahara Sands ecosystem.
+                    </div>
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">RRR Statistics</h4>
+                        <div style="font-size: 14px; color: var(--kore-gray-600);">
+                            Total resources managed: ${rrr.totalResources || 0}
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('RRR loading error:', error);
+                document.getElementById('rrrContainer').innerHTML = '<div class="alert alert-error">Failed to load RRR data</div>';
+            }
+        }
+        
+        async function loadAnalytics() {
+            try {
+                const container = document.getElementById('analyticsContainer');
+                const analytics = await KoreCore.bffFetch('/sahara/analytics');
+                
+                container.innerHTML = `
+                    <div class="grid grid-2">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Resource Utilization</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">
+                                ${analytics.utilization || 0}%
+                            </div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Efficiency Score</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">
+                                ${analytics.efficiency || 0}%
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Analytics loading error:', error);
+                document.getElementById('analyticsContainer').innerHTML = '<div class="alert alert-error">Failed to load analytics</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/sahara/statistics');
+                
+                document.getElementById('totalResources').textContent = stats.totalResources || 0;
+                document.getElementById('resourceValue').textContent = KoreCore.formatCurrency(stats.resourceValue || 0, 'USD');
+                document.getElementById('activeProjects').textContent = stats.activeProjects || 0;
+                document.getElementById('rrrStatus').textContent = stats.rrrStatus || 'Active';
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>
