@@ -50,6 +50,7 @@ namespace Fabric.Data.Data
         public DbSet<NostroAccountEntity> NostroAccounts { get; set; }
         public DbSet<NostroPaymentAuthorizationEntity> NostroPaymentAuthorizations { get; set; }
         public DbSet<NostroTransactionEntity> NostroTransactions { get; set; }
+        public DbSet<VaultForcedCreditEntity> VaultForcedCredits { get; set; }
 
         protected override void OnModelCreating(ModelBuilder model)
         {
@@ -357,6 +358,44 @@ namespace Fabric.Data.Data
 
             model.Entity<NostroTransactionEntity>()
                 .HasIndex(t => t.Status);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasKey(f => f.Id);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.VaultId);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.CorrelationId)
+                .IsUnique();
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.Uetr);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.Status);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.Classification);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.CreatedAt);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.TargetBankName);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.Currency);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => new { f.VaultId, f.Status });
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => new { f.CreatedAt, f.Status });
+
+            model.Entity<VaultForcedCreditEntity>()
+                .Property(f => f.Amount)
+                .HasPrecision(18, 2);
         }
     }
 }
