@@ -196,4 +196,32 @@ namespace KoreNet.API.Models
         public string? Details { get; set; }
         public string? ErrorMessage { get; set; }
     }
+
+    public class ForcedCreditFixResult
+    {
+        public bool Success { get; set; }
+        public string? Error { get; set; }
+        public Guid ForcedCreditId { get; set; }
+        public string Operation { get; set; } = string.Empty;
+        public string PreviousClassification { get; set; } = string.Empty;
+        public string NewClassification { get; set; } = string.Empty;
+        public string? SettlementReference { get; set; }
+        public string? LickSignature { get; set; }
+        public string? BankReference { get; set; }
+        public string? ApiResponse { get; set; }
+        public List<FixStep> Steps { get; set; } = new();
+        public DateTime ExecutedAt { get; set; }
+    }
+
+    public class FixStep
+    {
+        public int StepNumber { get; set; }
+        public string StepName { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string? Details { get; set; }
+        public string? ApiEndpoint { get; set; }
+        public int? HttpStatusCode { get; set; }
+        public string? ErrorMessage { get; set; }
+        public DateTime ExecutedAt { get; set; }
+    }
 }

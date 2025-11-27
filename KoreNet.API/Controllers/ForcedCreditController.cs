@@ -295,5 +295,167 @@ namespace KoreNet.API.Controllers
 
             return Ok(new { success = true, trace });
         }
+
+        // Fix/Repair Endpoints - Production Operations
+
+        /// <summary>
+        /// Auto-fix a forced credit based on its current classification.
+        /// Routes to appropriate fix method (push-to-settlement, release-from-suspense, etc.)
+        /// </summary>
+        [HttpPost("{id:guid}/fix")]
+        public async Task<IActionResult> FixForcedCredit(Guid id)
+        {
+            _logger.LogInformation("Fix requested for forced credit {Id}", id);
+
+            var result = await _forcedCreditService.FixForcedCreditAsync(id);
+
+            await _auditTrail.LogAsync("ForcedCreditFixAttempted", new
+            {
+                forcedCreditId = id,
+                operation = result.Operation,
+                success = result.Success,
+                previousClassification = result.PreviousClassification,
+                newClassification = result.NewClassification,
+                error = result.Error
+            });
+
+            if (!result.Success)
+            {
+                return BadRequest(new { success = false, error = result.Error, result });
+            }
+
+            return Ok(new { success = true, result });
+        }
+
+        /// <summary>
+        /// Push a forced credit to Universal Settlement with LICK signing.
+        /// </summary>
+        [HttpPost("{id:guid}/push-to-settlement")]
+        public async Task<IActionResult> PushToUniversalSettlement(Guid id)
+        {
+            _logger.LogInformation("Push to Universal Settlement requested for forced credit {Id}", id);
+
+            var result = await _forcedCreditService.PushToUniversalSettlementAsync(id);
+
+            await _auditTrail.LogAsync("ForcedCreditPushToSettlement", new
+            {
+                forcedCreditId = id,
+                success = result.Success,
+                settlementReference = result.SettlementReference,
+                error = result.Error
+            });
+
+            if (!result.Success)
+            {
+                return BadRequest(new { success = false, error = result.Error, result });
+            }
+
+            return Ok(new { success = true, result });
+        }
+
+        /// <summary>
+        /// Release a forced credit from bank suspense to customer ledger.
+        /// </summary>
+        [HttpPost("{id:guid}/release-from-suspense")]
+        public async Task<IActionResult> ReleaseFromSuspense(Guid id)
+        {
+            _logger.LogInformation("Release from suspense requested for forced credit {Id}", id);
+
+            var result = await _forcedCreditService.ReleaseFromSuspenseAsync(id);
+
+            await _auditTrail.LogAsync("ForcedCreditReleaseFromSuspense", new
+            {
+                forcedCreditId = id,
+                success = result.Success,
+                bankReference = result.BankReference,
+                error = result.Error
+            });
+
+            if (!result.Success)
+            {
+                return BadRequest(new { success = false, error = result.Error, result });
+            }
+
+            return Ok(new { success = true, result });
+        }
+
+        /// <summary>
+        /// Trigger posting authority for a forced credit on customer ledger.
+        /// </summary>
+        [HttpPost("{id:guid}/trigger-posting-authority")]
+        public async Task<IActionResult> TriggerPostingAuthority(Guid id)
+        {
+            _logger.LogInformation("Trigger posting authority requested for forced credit {Id}", id);
+
+            var result = await _forcedCreditService.TriggerPostingAuthorityAsync(id);
+
+            await _auditTrail.LogAsync("ForcedCreditTriggerPostingAuthority", new
+            {
+                forcedCreditId = id,
+                success = result.Success,
+                bankReference = result.BankReference,
+                error = result.Error
+            });
+
+            if (!result.Success)
+            {
+                return BadRequest(new { success = false, error = result.Error, result });
+            }
+
+            return Ok(new { success = true, result });
+        }
+
+        /// <summary>
+        /// Sync visibility for a forced credit and verify via OpenBanking.
+        /// </summary>
+        [HttpPost("{id:guid}/sync-visibility")]
+        public async Task<IActionResult> SyncVisibility(Guid id)
+        {
+            _logger.LogInformation("Sync visibility requested for forced credit {Id}", id);
+
+            var result = await _forcedCreditService.SyncVisibilityAsync(id);
+
+            await _auditTrail.LogAsync("ForcedCreditSyncVisibility", new
+            {
+                forcedCreditId = id,
+                success = result.Success,
+                newClassification = result.NewClassification,
+                error = result.Error
+            });
+
+            if (!result.Success)
+            {
+                return BadRequest(new { success = false, error = result.Error, result });
+            }
+
+            return Ok(new { success = true, result });
+        }
+
+        /// <summary>
+        /// Apply LICK signatures (Sovereign, Standard, Universal) to a forced credit.
+        /// </summary>
+        [HttpPost("{id:guid}/apply-lick-signatures")]
+        public async Task<IActionResult> ApplyLickSignatures(Guid id, [FromQuery] string vaultType = "standard")
+        {
+            _logger.LogInformation("Apply LICK signatures requested for forced credit {Id} with vault type {VaultType}", id, vaultType);
+
+            var result = await _forcedCreditService.ApplyLickSignaturesAsync(id, vaultType);
+
+            await _auditTrail.LogAsync("ForcedCreditApplyLickSignatures", new
+            {
+                forcedCreditId = id,
+                vaultType,
+                success = result.Success,
+                lickSignature = result.LickSignature,
+                error = result.Error
+            });
+
+            if (!result.Success)
+            {
+                return BadRequest(new { success = false, error = result.Error, result });
+            }
+
+            return Ok(new { success = true, result });
+        }
     }
 }
