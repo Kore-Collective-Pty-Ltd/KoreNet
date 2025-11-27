@@ -3296,6 +3296,461 @@ public class CardPortalBFFController : ControllerBase
             return StatusCode(500, new { error = "Internal server error", message = ex.Message });
         }
     }
+
+    [HttpGet("bff/expert/banking/comprehensive")]
+    [Authorize]
+    public async Task<IActionResult> GetComprehensiveBanking()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var tasks = new List<Task<(string module, JsonElement? data)>>
+            {
+                FetchDashboardModule("accounts", "KoreNetAPI", $"/api/banking/accounts?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("transactions", "KoreNetAPI", $"/api/banking/transactions?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("linkedBanks", "KoreNetAPI", $"/api/banking/linked?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("balances", "KoreNetAPI", $"/api/banking/balances?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("statements", "KoreNetAPI", $"/api/banking/statements?email={Uri.EscapeDataString(userEmail)}")
+            };
+            
+            var results = await Task.WhenAll(tasks);
+            
+            var banking = new
+            {
+                email = userEmail,
+                timestamp = DateTime.UtcNow,
+                expertLevel = true,
+                militaryGrade = true,
+                banking = results.Select(r => new
+                {
+                    category = r.module,
+                    data = r.data
+                }).ToList()
+            };
+            
+            return Ok(banking);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching comprehensive banking");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpPost("bff/expert/military/orchestrate")]
+    [Authorize]
+    public async Task<IActionResult> MilitaryOrchestrate([FromBody] MilitaryOrchestrationRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            
+            var orchestrationData = new
+            {
+                initiator = userEmail,
+                operation = request.Operation,
+                targets = request.Targets ?? new[] { "cards", "vaults", "banking", "crypto", "treasury", "payments" },
+                parameters = request.Parameters,
+                militaryGrade = true,
+                expertLevel = true,
+                crossModuleIntegration = true,
+                timestamp = DateTime.UtcNow
+            };
+            
+            var response = await orchestratorClient.PostAsync(
+                "/api/military/orchestrate",
+                new StringContent(JsonSerializer.Serialize(orchestrationData), Encoding.UTF8, "application/json")
+            );
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("Military orchestration failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                return StatusCode((int)response.StatusCode, new { error = "Failed to execute military orchestration", details = errorContent });
+            }
+            
+            await LogAuditEvent("MILITARY_ORCHESTRATION", request.Operation ?? "unknown", userEmail);
+            
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error executing military orchestration");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/expert/payments/global")]
+    [Authorize]
+    public async Task<IActionResult> GetGlobalPayments()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var korePayClient = _httpClientFactory.CreateClient("KorePayAPI");
+            var response = await korePayClient.GetAsync($"/api/payments/global?email={Uri.EscapeDataString(userEmail)}");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new { payments = new object[] { }, total = 0, pending = 0, completed = 0 });
+            }
+            
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching global payments");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/expert/ledger/comprehensive")]
+    [Authorize]
+    public async Task<IActionResult> GetComprehensiveLedger()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var tasks = new List<Task<(string module, JsonElement? data)>>
+            {
+                FetchDashboardModule("cardLedger", "KoreCardAPI", $"/v1/ledger?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("vaultLedger", "KoreVaultAPI", $"/api/ledger?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("treasuryLedger", "KoreTreasuryAPI", $"/api/ledger?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("paymentLedger", "KorePayAPI", $"/api/ledger?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("settlementLedger", "SettlementAPI", $"/api/ledger?email={Uri.EscapeDataString(userEmail)}")
+            };
+            
+            var results = await Task.WhenAll(tasks);
+            
+            var ledger = new
+            {
+                email = userEmail,
+                timestamp = DateTime.UtcNow,
+                expertLevel = true,
+                militaryGrade = true,
+                ledgers = results.Select(r => new
+                {
+                    source = r.module,
+                    entries = r.data
+                }).ToList()
+            };
+            
+            return Ok(ledger);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching comprehensive ledger");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/expert/kesf/status")]
+    [Authorize]
+    public async Task<IActionResult> GetKESFStatus()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var response = await koreNetClient.GetAsync($"/api/kesf/status?email={Uri.EscapeDataString(userEmail)}");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new { kesf = "unavailable", funds = 0, allocations = new object[] { } });
+            }
+            
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching KESF status");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/expert/onekore/unified")]
+    [Authorize]
+    public async Task<IActionResult> GetOneKoreUnified()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var response = await koreNetClient.GetAsync($"/api/onekore/unified?email={Uri.EscapeDataString(userEmail)}");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new { unified = false, modules = new object[] { }, integration = "unavailable" });
+            }
+            
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching OneKore unified status");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/expert/korehq/command")]
+    [Authorize]
+    public async Task<IActionResult> GetKoreHQCommand()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var response = await koreNetClient.GetAsync($"/api/korehq/command?email={Uri.EscapeDataString(userEmail)}");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new { command = "unavailable", operations = new object[] { }, status = "offline" });
+            }
+            
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching KoreHQ command status");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/expert/korenation/sovereign")]
+    [Authorize]
+    public async Task<IActionResult> GetKoreNationSovereign()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreNationClient = _httpClientFactory.CreateClient("KoreNationAPI");
+            var response = await koreNationClient.GetAsync($"/api/nation/sovereign?email={Uri.EscapeDataString(userEmail)}");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new { sovereign = false, citizenship = "none", rights = new object[] { } });
+            }
+            
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching KoreNation sovereign status");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpPost("bff/expert/transactions/orchestrate")]
+    [Authorize]
+    public async Task<IActionResult> OrchestrateTransactions([FromBody] TransactionOrchestrationRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            
+            var transactionData = new
+            {
+                initiator = userEmail,
+                transactions = request.Transactions,
+                orchestrationType = request.OrchestrationType ?? "parallel",
+                crossModule = true,
+                militaryGrade = true,
+                expertLevel = true,
+                timestamp = DateTime.UtcNow
+            };
+            
+            var response = await orchestratorClient.PostAsync(
+                "/api/transactions/orchestrate",
+                new StringContent(JsonSerializer.Serialize(transactionData), Encoding.UTF8, "application/json")
+            );
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("Transaction orchestration failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                return StatusCode((int)response.StatusCode, new { error = "Failed to orchestrate transactions", details = errorContent });
+            }
+            
+            await LogAuditEvent("TRANSACTIONS_ORCHESTRATED", $"{request.Transactions?.Count ?? 0} transactions", userEmail);
+            
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error orchestrating transactions");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/expert/omniversal/unified")]
+    [Authorize]
+    public async Task<IActionResult> GetOmniversalUnified()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var tasks = new List<Task<(string module, JsonElement? data)>>
+            {
+                FetchDashboardModule("cards", "KoreCardAPI", $"/v1/cards?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("vaults", "KoreVaultAPI", $"/api/vaults?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("banking", "KoreNetAPI", $"/api/banking/summary?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("crypto", "BlockchainAPI", $"/api/crypto/wallets?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("bonds", "GovernanceAPI", $"/api/bonds/portfolio?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("payments", "KorePayAPI", $"/api/payments/summary?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("treasury", "KoreTreasuryAPI", $"/api/treasury/position?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("settlement", "SettlementAPI", $"/api/settlement/history?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("escrow", "EscrowAPI", $"/api/escrow/contracts?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("sovereign", "KoreNationAPI", $"/api/nation/sovereign?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("kesf", "KoreNetAPI", $"/api/kesf/status?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("onekore", "KoreNetAPI", $"/api/onekore/unified?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("pulse", "KorePulseAPI", $"/api/pulse/metrics?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("router", "KoreRouterAPI", $"/api/routes/summary?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("oracle", "KoreOracleAPI", "/api/oracle/rates"),
+                FetchDashboardModule("governance", "GovernanceAPI", "/api/governance/status"),
+                FetchDashboardModule("compliance", "ComplianceAPI", $"/api/compliance/status?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("fraud", "FraudDetectionAPI", $"/api/fraud/summary?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("blockchain", "BlockchainAPI", "/api/blockchain/summary"),
+                FetchDashboardModule("quantum", "QuantumAPI", "/api/quantum/status")
+            };
+            
+            var results = await Task.WhenAll(tasks);
+            
+            var omniversal = new
+            {
+                email = userEmail,
+                timestamp = DateTime.UtcNow,
+                expertLevel = true,
+                militaryGrade = true,
+                omniversalIntegration = true,
+                crossModuleIntegration = true,
+                modules = results.Select(r => new
+                {
+                    name = r.module,
+                    data = r.data,
+                    integrated = r.data != null
+                }).ToList(),
+                totalModules = results.Length,
+                integratedModules = results.Count(r => r.data != null)
+            };
+            
+            return Ok(omniversal);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching omniversal unified dashboard");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpPost("bff/expert/cross-module/execute")]
+    [Authorize]
+    public async Task<IActionResult> ExecuteCrossModule([FromBody] CrossModuleExecutionRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            
+            var executionData = new
+            {
+                initiator = userEmail,
+                modules = request.Modules ?? new[] { "cards", "vaults", "banking", "crypto", "treasury", "payments", "bonds", "settlement", "escrow" },
+                action = request.Action,
+                parameters = request.Parameters,
+                crossModuleIntegration = true,
+                militaryGrade = true,
+                expertLevel = true,
+                omniversal = true,
+                timestamp = DateTime.UtcNow
+            };
+            
+            var response = await orchestratorClient.PostAsync(
+                "/api/cross-module/execute",
+                new StringContent(JsonSerializer.Serialize(executionData), Encoding.UTF8, "application/json")
+            );
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("Cross-module execution failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                return StatusCode((int)response.StatusCode, new { error = "Failed to execute cross-module operation", details = errorContent });
+            }
+            
+            await LogAuditEvent("CROSS_MODULE_EXECUTED", request.Action ?? "unknown", userEmail);
+            
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error executing cross-module operation");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
 }
 
 public record FreezeRequest(bool Freeze, string? Reason);
@@ -3370,3 +3825,6 @@ public record SovereignRegistrationRequest(string? SovereignType, string? Jurisd
 public record OrchestratorWorkflowRequest(string? WorkflowType, Dictionary<string, object>? Parameters);
 public record BondIssuanceRequest(decimal Amount, string? Currency, DateTime MaturityDate, decimal InterestRate, string? BondType);
 public record SettlementRequest(string FromAccount, string ToAccount, decimal Amount, string? Currency, string? SettlementType);
+public record MilitaryOrchestrationRequest(string? Operation, string[]? Targets, Dictionary<string, object>? Parameters);
+public record TransactionOrchestrationRequest(List<object>? Transactions, string? OrchestrationType);
+public record CrossModuleExecutionRequest(string[]? Modules, string? Action, Dictionary<string, object>? Parameters);
