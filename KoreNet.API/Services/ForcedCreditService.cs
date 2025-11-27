@@ -268,15 +268,19 @@ namespace KoreNet.API.Services
                 _logger.LogInformation("LICK signature generated for forced credit {RequestId}", request.RequestId);
 
                 // Create settlement via Universal Settlement Service
-                var settlementRequest = new Common.Fabric.Models.SettlementRequest
+                var settlementRequest = new Common.Fabric.Services.SettlementRequest
                 {
                     SettlementId = request.RequestId,
-                    Amount = (double)request.TotalAmount,
+                    Amount = request.TotalAmount,
                     Currency = request.Currency,
-                    Priority = request.Priority,
-                    SettlementMode = request.SettlementMode,
-                    InitiatorKoreId = request.InitiatorKoreId,
-                    LickSignature = lickSignature
+                    SourceAccount = request.InitiatorKoreId ?? "forced-credit-source",
+                    DestinationAccount = "forced-credit-destination",
+                    Metadata = new Dictionary<string, object>
+                    {
+                        ["priority"] = request.Priority,
+                        ["settlementMode"] = request.SettlementMode,
+                        ["lickSignature"] = lickSignature
+                    }
                 };
 
                 var settlementResult = await _universalSettlementService.InitiateSettlementAsync(settlementRequest);
@@ -287,6 +291,10 @@ namespace KoreNet.API.Services
                 }
 
                 // Record in settlement transaction repository
+                var settlementReference = !string.IsNullOrEmpty(settlementResult.TransactionHash) 
+                    ? settlementResult.TransactionHash 
+                    : $"FC_{request.Priority}_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}";
+                    
                 var settlementEntity = new SettlementTransactionEntity
                 {
                     PaymentId = request.RequestId,
@@ -295,7 +303,7 @@ namespace KoreNet.API.Services
                     Amount = request.TotalAmount,
                     Currency = request.Currency,
                     Description = $"FORCED_CREDIT - Priority: {request.Priority} - Mode: {request.SettlementMode}",
-                    SettlementReference = settlementResult.SettlementReference ?? $"FC_{request.Priority}_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}",
+                    SettlementReference = settlementReference,
                     SettledAt = DateTime.UtcNow,
                     Metadata = JsonSerializer.Serialize(new
                     {
@@ -613,15 +621,20 @@ namespace KoreNet.API.Services
                     ExecutedAt = DateTime.UtcNow
                 });
 
-                var settlementRequest = new Common.Fabric.Models.SettlementRequest
+                var settlementRequest = new Common.Fabric.Services.SettlementRequest
                 {
                     SettlementId = entity.CorrelationId,
-                    Amount = (double)entity.Amount,
+                    Amount = entity.Amount,
                     Currency = entity.Currency,
-                    Priority = entity.Priority ?? "NORMAL",
-                    SettlementMode = "T+0",
-                    InitiatorKoreId = entity.InitiatorKoreId ?? "forced-credit-fix",
-                    LickSignature = lickSignature
+                    SourceAccount = entity.VaultId ?? "forced-credit-source",
+                    DestinationAccount = entity.BeneficiaryAccountNumber ?? entity.BeneficiaryIban ?? "forced-credit-destination",
+                    Metadata = new Dictionary<string, object>
+                    {
+                        ["priority"] = entity.Priority ?? "NORMAL",
+                        ["settlementMode"] = "T+0",
+                        ["initiatorKoreId"] = entity.InitiatorKoreId ?? "forced-credit-fix",
+                        ["lickSignature"] = lickSignature
+                    }
                 };
 
                 var settlementResult = await _universalSettlementService.InitiateSettlementAsync(settlementRequest);
@@ -635,13 +648,17 @@ namespace KoreNet.API.Services
                     return result;
                 }
 
+                var settlementRef = !string.IsNullOrEmpty(settlementResult.TransactionHash) 
+                    ? settlementResult.TransactionHash 
+                    : settlementResult.SettlementId;
+
                 result.Steps[1].Status = "COMPLETED";
-                result.Steps[1].Details = $"Settlement initiated: {settlementResult.SettlementReference}";
+                result.Steps[1].Details = $"Settlement initiated: {settlementRef}";
                 result.Steps[1].HttpStatusCode = 200;
-                result.SettlementReference = settlementResult.SettlementReference;
+                result.SettlementReference = settlementRef;
 
                 // Update entity
-                entity.SettlementReference = settlementResult.SettlementReference;
+                entity.SettlementReference = settlementRef;
                 entity.UsiId = settlementResult.SettlementId;
                 entity.Classification = "IN_UNIVERSAL_SETTLEMENT_PENDING_BANK";
                 entity.UniversalLickSignature = lickSignature;
@@ -656,7 +673,7 @@ namespace KoreNet.API.Services
                 await _auditTrail.LogAsync("ForcedCreditPushedToSettlement", new
                 {
                     forcedCreditId = id,
-                    settlementReference = settlementResult.SettlementReference,
+                    settlementReference = settlementRef,
                     lickSignature
                 });
 
