@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 $800K USD Escrow Settlement - Banque Nationale du Canada
-=========================================================
+---------------------------------------------------------
 
 Production escrow settlement with:
 - Pre-execution compliance checks (KYC/AML, sanctions, source of funds)
