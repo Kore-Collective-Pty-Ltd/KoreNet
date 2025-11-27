@@ -247,6 +247,98 @@ app.Use(async (ctx, next) =>
         {
             ctx.Request.Path = "/vaults.html";
         }
+        else if (ctx.Request.Path.Equals("/monitoring", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/monitoring.html";
+        }
+        else if (ctx.Request.Path.Equals("/security", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/security.html";
+        }
+        else if (ctx.Request.Path.Equals("/verifications", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/verifications.html";
+        }
+        else if (ctx.Request.Path.Equals("/admin", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/admin.html";
+        }
+        else if (ctx.Request.Path.Equals("/support", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/support.html";
+        }
+        else if (ctx.Request.Path.Equals("/client", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/client.html";
+        }
+        else if (ctx.Request.Path.Equals("/unified", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/unified.html";
+        }
+        else if (ctx.Request.Path.Equals("/onekore", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/onekore.html";
+        }
+        else if (ctx.Request.Path.Equals("/benjii", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/benjii.html";
+        }
+        else if (ctx.Request.Path.Equals("/sentinel", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/sentinel.html";
+        }
+        else if (ctx.Request.Path.Equals("/bonds", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/bonds.html";
+        }
+        else if (ctx.Request.Path.Equals("/korechain", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/korechain.html";
+        }
+        else if (ctx.Request.Path.Equals("/korepay", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/korepay.html";
+        }
+        else if (ctx.Request.Path.Equals("/sahara", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/sahara.html";
+        }
+        else if (ctx.Request.Path.Equals("/dex", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/dex.html";
+        }
+        else if (ctx.Request.Path.Equals("/exchange", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/exchange.html";
+        }
+        else if (ctx.Request.Path.Equals("/configuration", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/configuration.html";
+        }
+        else if (ctx.Request.Path.Equals("/governance", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/governance.html";
+        }
+        else if (ctx.Request.Path.Equals("/korenation", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/korenation.html";
+        }
+        else if (ctx.Request.Path.Equals("/omniversal", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/omniversal.html";
+        }
+        else if (ctx.Request.Path.Equals("/cryptohost", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/cryptohost.html";
+        }
+        else if (ctx.Request.Path.Equals("/kesf", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/kesf.html";
+        }
+        else if (ctx.Request.Path.Equals("/korenow", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/korenow.html";
+        }
     }
     await next();
 });

@@ -25,10 +25,10 @@ spec:
   ingressClassName: nginx
   tls:
   - hosts:
-    - prologis.bank.korenet.cloud
+    - prologis.korenet.cloud
     secretName: wildcardbankcert
   rules:
-  - host: prologis.bank.korenet.cloud
+  - host: prologis.korenet.cloud
     http:
       paths:
       - path: /
