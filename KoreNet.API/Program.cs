@@ -142,6 +142,10 @@ builder.Services.AddScoped<Common.Fabric.Services.IValidationPipelineService, Co
 builder.Services.AddScoped<Common.Fabric.Services.IMonitoringEventService, Common.Fabric.Services.MonitoringEventService>();
 builder.Services.AddScoped<Common.Fabric.Services.IKorePassportService, Common.Fabric.Services.KorePassportService>();
 
+// Blackscreen Validation Service - for verify.korenet.cloud
+builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
+builder.Services.AddScoped<KoreNet.API.Services.IBlackscreenValidationService, KoreNet.API.Services.BlackscreenValidationService>();
+
 builder.Services.AddFabricData(builder.Configuration);
 
 var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb") ?? builder.Configuration.GetConnectionString("FabricDb");
