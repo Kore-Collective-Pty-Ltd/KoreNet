@@ -2887,6 +2887,415 @@ public class CardPortalBFFController : ControllerBase
             return StatusCode(500, new { error = "Internal server error", message = ex.Message });
         }
     }
+
+    [HttpGet("bff/expert/blockchain/status")]
+    [Authorize]
+    public async Task<IActionResult> GetBlockchainExpertStatus()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var blockchainClient = _httpClientFactory.CreateClient("BlockchainAPI");
+            var response = await blockchainClient.GetAsync($"/api/blockchain/status?email={Uri.EscapeDataString(userEmail)}");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new { status = "unavailable", blocks = 0, transactions = 0, peers = 0 });
+            }
+            
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching blockchain expert status");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/expert/quantum/status")]
+    [Authorize]
+    public async Task<IActionResult> GetQuantumExpertStatus()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var quantumClient = _httpClientFactory.CreateClient("QuantumAPI");
+            var response = await quantumClient.GetAsync($"/api/quantum/status?email={Uri.EscapeDataString(userEmail)}");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new { status = "unavailable", quantumReady = false, entanglementActive = false });
+            }
+            
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching quantum expert status");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/expert/korenow/realtime")]
+    [Authorize]
+    public async Task<IActionResult> GetKoreNowRealtimeExpert()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreNowClient = _httpClientFactory.CreateClient("KoreNowAPI");
+            var response = await koreNowClient.GetAsync($"/api/realtime/status?email={Uri.EscapeDataString(userEmail)}");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new { realtime = false, latency = 0, throughput = 0 });
+            }
+            
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching KoreNow realtime expert status");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/expert/paylockx/security")]
+    [Authorize]
+    public async Task<IActionResult> GetPayLockXSecurityExpert()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var payLockXClient = _httpClientFactory.CreateClient("PayLockXAPI");
+            var response = await payLockXClient.GetAsync($"/api/security/status?email={Uri.EscapeDataString(userEmail)}");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new { secured = false, locks = 0, escrows = 0 });
+            }
+            
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching PayLockX security expert status");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/expert/fraud/detection")]
+    [Authorize]
+    public async Task<IActionResult> GetFraudDetectionExpert()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var fraudClient = _httpClientFactory.CreateClient("FraudDetectionAPI");
+            var response = await fraudClient.GetAsync($"/api/fraud/analysis?email={Uri.EscapeDataString(userEmail)}");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new { riskScore = 0, alerts = new object[] { }, blocked = 0 });
+            }
+            
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching fraud detection expert status");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpPost("bff/expert/orchestrator/execute")]
+    [Authorize]
+    public async Task<IActionResult> ExecuteOrchestratorWorkflow([FromBody] OrchestratorWorkflowRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            
+            var workflowData = new
+            {
+                email = userEmail,
+                workflowType = request.WorkflowType,
+                parameters = request.Parameters,
+                militaryGrade = true,
+                expertLevel = true,
+                timestamp = DateTime.UtcNow
+            };
+            
+            var response = await orchestratorClient.PostAsync(
+                "/api/orchestrator/execute",
+                new StringContent(JsonSerializer.Serialize(workflowData), Encoding.UTF8, "application/json")
+            );
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("Orchestrator workflow execution failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                return StatusCode((int)response.StatusCode, new { error = "Failed to execute orchestrator workflow", details = errorContent });
+            }
+            
+            await LogAuditEvent("ORCHESTRATOR_WORKFLOW_EXECUTED", request.WorkflowType ?? "unknown", userEmail);
+            
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error executing orchestrator workflow");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/expert/comprehensive/dashboard")]
+    [Authorize]
+    public async Task<IActionResult> GetComprehensiveDashboard()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var tasks = new List<Task<(string module, JsonElement? data)>>
+            {
+                FetchDashboardModule("cards", "KoreCardAPI", $"/v1/cards?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("vaults", "KoreVaultAPI", $"/api/vaults?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("pulse", "KorePulseAPI", $"/api/pulse/metrics?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("router", "KoreRouterAPI", $"/api/routes/summary?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("oracle", "KoreOracleAPI", "/api/oracle/rates"),
+                FetchDashboardModule("treasury", "KoreTreasuryAPI", "/api/treasury/summary"),
+                FetchDashboardModule("governance", "GovernanceAPI", "/api/governance/proposals"),
+                FetchDashboardModule("compliance", "ComplianceAPI", $"/api/compliance/status?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("escrow", "EscrowAPI", $"/api/escrow/summary?email={Uri.EscapeDataString(userEmail)}"),
+                FetchDashboardModule("settlement", "SettlementAPI", "/api/settlement/status"),
+                FetchDashboardModule("blockchain", "BlockchainAPI", "/api/blockchain/summary"),
+                FetchDashboardModule("fraud", "FraudDetectionAPI", $"/api/fraud/summary?email={Uri.EscapeDataString(userEmail)}")
+            };
+            
+            var results = await Task.WhenAll(tasks);
+            
+            var dashboard = new
+            {
+                email = userEmail,
+                timestamp = DateTime.UtcNow,
+                expertLevel = true,
+                militaryGrade = true,
+                modules = results.Select(r => new
+                {
+                    name = r.module,
+                    data = r.data
+                }).ToList()
+            };
+            
+            return Ok(dashboard);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching comprehensive dashboard");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    private async Task<(string module, JsonElement? data)> FetchDashboardModule(string moduleName, string clientName, string endpoint)
+    {
+        try
+        {
+            var client = _httpClientFactory.CreateClient(clientName);
+            var response = await client.GetAsync(endpoint);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+                var data = JsonSerializer.Deserialize<JsonElement>(content);
+                return (moduleName, data);
+            }
+            
+            return (moduleName, null);
+        }
+        catch
+        {
+            return (moduleName, null);
+        }
+    }
+
+    [HttpPost("bff/expert/bonds/issue")]
+    [Authorize]
+    public async Task<IActionResult> IssueBondExpert([FromBody] BondIssuanceRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var governanceClient = _httpClientFactory.CreateClient("GovernanceAPI");
+            
+            var bondData = new
+            {
+                issuer = userEmail,
+                amount = request.Amount,
+                currency = request.Currency ?? "USD",
+                maturityDate = request.MaturityDate,
+                interestRate = request.InterestRate,
+                bondType = request.BondType ?? "corporate",
+                expertLevel = true,
+                timestamp = DateTime.UtcNow
+            };
+            
+            var response = await governanceClient.PostAsync(
+                "/api/bonds/issue",
+                new StringContent(JsonSerializer.Serialize(bondData), Encoding.UTF8, "application/json")
+            );
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("Bond issuance failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                return StatusCode((int)response.StatusCode, new { error = "Failed to issue bond", details = errorContent });
+            }
+            
+            await LogAuditEvent("BOND_ISSUED", $"{request.Amount} {request.Currency}", userEmail);
+            
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error issuing bond");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/expert/monitoring/advanced")]
+    [Authorize]
+    public async Task<IActionResult> GetAdvancedMonitoring()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var pulseClient = _httpClientFactory.CreateClient("KorePulseAPI");
+            var response = await pulseClient.GetAsync($"/api/monitoring/advanced?email={Uri.EscapeDataString(userEmail)}");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new 
+                { 
+                    monitoring = "unavailable", 
+                    metrics = new object[] { },
+                    alerts = new object[] { },
+                    health = "unknown"
+                });
+            }
+            
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching advanced monitoring");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpPost("bff/expert/settlement/execute")]
+    [Authorize]
+    public async Task<IActionResult> ExecuteSettlementExpert([FromBody] SettlementRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var settlementClient = _httpClientFactory.CreateClient("SettlementAPI");
+            
+            var settlementData = new
+            {
+                initiator = userEmail,
+                fromAccount = request.FromAccount,
+                toAccount = request.ToAccount,
+                amount = request.Amount,
+                currency = request.Currency ?? "USD",
+                settlementType = request.SettlementType ?? "instant",
+                expertLevel = true,
+                militaryGrade = true,
+                timestamp = DateTime.UtcNow
+            };
+            
+            var response = await settlementClient.PostAsync(
+                "/api/settlement/execute",
+                new StringContent(JsonSerializer.Serialize(settlementData), Encoding.UTF8, "application/json")
+            );
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("Settlement execution failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                return StatusCode((int)response.StatusCode, new { error = "Failed to execute settlement", details = errorContent });
+            }
+            
+            await LogAuditEvent("SETTLEMENT_EXECUTED", $"{request.Amount} {request.Currency}", userEmail);
+            
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error executing settlement");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
 }
 
 public record FreezeRequest(bool Freeze, string? Reason);
@@ -2958,3 +3367,6 @@ public record StripeChargeRequest(decimal Amount, string Currency, string CardId
 public record EscrowContractRequest(decimal Amount, string Currency, string Beneficiary, List<string>? Conditions);
 public record PairingValidationRequest(string? CardType, string? Bank, string? Custodian);
 public record SovereignRegistrationRequest(string? SovereignType, string? Jurisdiction, string[]? Permissions);
+public record OrchestratorWorkflowRequest(string? WorkflowType, Dictionary<string, object>? Parameters);
+public record BondIssuanceRequest(decimal Amount, string? Currency, DateTime MaturityDate, decimal InterestRate, string? BondType);
+public record SettlementRequest(string FromAccount, string ToAccount, decimal Amount, string? Currency, string? SettlementType);
