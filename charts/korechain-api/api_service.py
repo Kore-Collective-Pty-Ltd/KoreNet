@@ -26,22 +26,26 @@ blockchain_store: Dict[str, Any] = {
 
 class AnchorRequest(BaseModel):
     uetr: str
-    trn: str
+    trn: Optional[str] = None
     pid: Optional[str] = None
     koreId: Optional[str] = None
     amount: Optional[float] = None
     currency: Optional[str] = None
     beneficiary: Optional[str] = None
     metadata: Optional[Dict[str, Any]] = None
+    artifacts: Optional[List[Dict[str, Any]]] = None
 
 
 class AnchorResponse(BaseModel):
     success: bool
     anchorHash: str
+    txId: str
     blockHeight: int
     timestamp: str
     uetr: str
     trn: str
+    network: Optional[str] = "korechain"
+    certificateJson: Optional[str] = None
 
 
 class BroadcastRequest(BaseModel):
@@ -105,19 +109,22 @@ async def root():
 async def anchor_transaction(request: AnchorRequest):
     """Anchor a transaction to the KoreChain blockchain for ULL"""
     try:
-        logger.info(f"Anchoring transaction UETR: {request.uetr}, TRN: {request.trn}")
+        # Use koreId as fallback for trn if trn is not provided
+        trn = request.trn or request.koreId or f"TRN-{request.uetr[:8]}"
+        logger.info(f"Anchoring transaction UETR: {request.uetr}, TRN: {trn}")
         
         # Create anchor data
         anchor_data = {
             "type": "ULL_ANCHOR",
             "uetr": request.uetr,
-            "trn": request.trn,
+            "trn": trn,
             "pid": request.pid,
             "koreId": request.koreId,
             "amount": request.amount,
             "currency": request.currency,
             "beneficiary": request.beneficiary,
             "metadata": request.metadata or {},
+            "artifacts": request.artifacts or [],
             "anchoredAt": datetime.utcnow().isoformat() + "Z"
         }
         
@@ -128,19 +135,25 @@ async def anchor_transaction(request: AnchorRequest):
         blockchain_store["anchors"][request.uetr] = {
             "anchorHash": block["hash"],
             "blockHeight": block["index"],
-            "trn": request.trn,
+            "trn": trn,
             "timestamp": block["timestamp"]
         }
         
         logger.info(f"Transaction anchored successfully: {block['hash']}")
         
+        # Generate txId from block hash
+        tx_id = f"korechain-{block['hash'][:16]}"
+        
+        # Return response with txId field that KoreChainHttpClient expects
         return AnchorResponse(
             success=True,
             anchorHash=block["hash"],
+            txId=tx_id,
             blockHeight=block["index"],
             timestamp=block["timestamp"],
             uetr=request.uetr,
-            trn=request.trn
+            trn=trn,
+            network="korechain"
         )
     except Exception as e:
         logger.error(f"Failed to anchor transaction: {e}")
