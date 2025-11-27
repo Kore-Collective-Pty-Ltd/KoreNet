@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using Common.Fabric.Audit;
-// using KoreGuard.Module.Protos;
 
 namespace KoreNet.API.Controllers
 {
@@ -144,6 +143,155 @@ namespace KoreNet.API.Controllers
 
             var result = await _forcedCreditService.ExecuteEmergencyOverrideAsync(request);
             return Ok(result);
+        }
+
+        /// <summary>
+        /// List forced credits within a lookback window with optional filtering by currency or bank.
+        /// </summary>
+        [HttpGet("list")]
+        public async Task<IActionResult> ListForcedCredits(
+            [FromQuery] int lookbackHours = 72,
+            [FromQuery] string? currency = null,
+            [FromQuery] string? bankName = null)
+        {
+            _logger.LogInformation("Listing forced credits: lookback={LookbackHours}h, currency={Currency}, bank={Bank}",
+                lookbackHours, currency, bankName);
+
+            var credits = await _forcedCreditService.GetForcedCreditsByLookbackAsync(lookbackHours, currency, bankName);
+
+            await _auditTrail.LogAsync("ForcedCreditListQueried", new
+            {
+                lookbackHours,
+                currency,
+                bankName,
+                resultCount = credits.Count
+            });
+
+            return Ok(new
+            {
+                success = true,
+                lookbackHours,
+                currency,
+                bankName,
+                count = credits.Count,
+                credits
+            });
+        }
+
+        /// <summary>
+        /// Get detailed information about a specific forced credit by ID.
+        /// </summary>
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> GetForcedCreditById(Guid id)
+        {
+            var credit = await _forcedCreditService.GetForcedCreditByIdAsync(id);
+            if (credit == null)
+            {
+                return NotFound(new { success = false, error = $"Forced credit with ID {id} not found" });
+            }
+
+            await _auditTrail.LogAsync("ForcedCreditDetailQueried", new
+            {
+                forcedCreditId = id,
+                correlationId = credit.CorrelationId
+            });
+
+            return Ok(new { success = true, credit });
+        }
+
+        /// <summary>
+        /// Get detailed information about a forced credit by correlation ID.
+        /// </summary>
+        [HttpGet("by-correlation/{correlationId}")]
+        public async Task<IActionResult> GetForcedCreditByCorrelationId(string correlationId)
+        {
+            var credit = await _forcedCreditService.GetForcedCreditByCorrelationIdAsync(correlationId);
+            if (credit == null)
+            {
+                return NotFound(new { success = false, error = $"Forced credit with correlation ID {correlationId} not found" });
+            }
+
+            await _auditTrail.LogAsync("ForcedCreditDetailQueried", new
+            {
+                correlationId,
+                forcedCreditId = credit.Id
+            });
+
+            return Ok(new { success = true, credit });
+        }
+
+        /// <summary>
+        /// List forced credits by status (e.g., PENDING, SETTLED, COMPLETED).
+        /// </summary>
+        [HttpGet("by-status/{status}")]
+        public async Task<IActionResult> GetForcedCreditsByStatus(string status)
+        {
+            var credits = await _forcedCreditService.GetForcedCreditsByStatusAsync(status);
+
+            return Ok(new
+            {
+                success = true,
+                status,
+                count = credits.Count,
+                credits
+            });
+        }
+
+        /// <summary>
+        /// List forced credits by classification (e.g., IN_VAULT_ONLY, IN_BANK_COMMON_OR_SUSPENSE).
+        /// </summary>
+        [HttpGet("by-classification/{classification}")]
+        public async Task<IActionResult> GetForcedCreditsByClassification(string classification)
+        {
+            var credits = await _forcedCreditService.GetForcedCreditsByClassificationAsync(classification);
+
+            return Ok(new
+            {
+                success = true,
+                classification,
+                count = credits.Count,
+                credits
+            });
+        }
+
+        /// <summary>
+        /// Get a summary of forced credits within a lookback window.
+        /// </summary>
+        [HttpGet("summary")]
+        public async Task<IActionResult> GetForcedCreditSummary([FromQuery] int lookbackHours = 72)
+        {
+            var summary = await _forcedCreditService.GetForcedCreditSummaryAsync(lookbackHours);
+
+            await _auditTrail.LogAsync("ForcedCreditSummaryQueried", new
+            {
+                lookbackHours,
+                totalCount = summary.TotalCount
+            });
+
+            return Ok(new { success = true, summary });
+        }
+
+        /// <summary>
+        /// Trace a forced credit end-to-end through the settlement pipeline.
+        /// </summary>
+        [HttpGet("{id:guid}/trace")]
+        public async Task<IActionResult> TraceForcedCredit(Guid id)
+        {
+            var trace = await _forcedCreditService.TraceForcedCreditAsync(id);
+            if (trace == null)
+            {
+                return NotFound(new { success = false, error = $"Forced credit with ID {id} not found" });
+            }
+
+            await _auditTrail.LogAsync("ForcedCreditTraced", new
+            {
+                forcedCreditId = id,
+                correlationId = trace.CorrelationId,
+                currentState = trace.CurrentState,
+                isComplete = trace.IsComplete
+            });
+
+            return Ok(new { success = true, trace });
         }
     }
 }
