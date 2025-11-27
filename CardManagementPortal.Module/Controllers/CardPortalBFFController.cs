@@ -2539,6 +2539,354 @@ public class CardPortalBFFController : ControllerBase
             return StatusCode(500, new { error = "Internal server error", message = ex.Message });
         }
     }
+
+    [HttpGet("bff/passport/omniversal")]
+    [Authorize]
+    public async Task<IActionResult> GetOmniversalPassport()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreIdClient = _httpClientFactory.CreateClient("KoreIDAPI");
+            var koreNationClient = _httpClientFactory.CreateClient("KoreNationAPI");
+            
+            var identityTask = koreIdClient.GetAsync($"/api/identity/{Uri.EscapeDataString(userEmail)}");
+            var sovereignTask = koreNationClient.GetAsync($"/api/sovereign/status/{Uri.EscapeDataString(userEmail)}");
+            
+            await Task.WhenAll(identityTask, sovereignTask);
+            
+            var identityResponse = await identityTask;
+            var sovereignResponse = await sovereignTask;
+            
+            JsonElement? identity = null;
+            if (identityResponse.IsSuccessStatusCode)
+            {
+                var identityContent = await identityResponse.Content.ReadAsStringAsync();
+                identity = JsonSerializer.Deserialize<JsonElement>(identityContent);
+            }
+            
+            JsonElement? sovereign = null;
+            if (sovereignResponse.IsSuccessStatusCode)
+            {
+                var sovereignContent = await sovereignResponse.Content.ReadAsStringAsync();
+                sovereign = JsonSerializer.Deserialize<JsonElement>(sovereignContent);
+            }
+            
+            var passport = new
+            {
+                email = userEmail,
+                identity = identity,
+                sovereign = sovereign,
+                universalAccess = new
+                {
+                    cards = true,
+                    vaults = true,
+                    banking = true,
+                    crypto = true,
+                    treasury = true,
+                    governance = true,
+                    compliance = true,
+                    escrow = true,
+                    oracle = true,
+                    router = true,
+                    pulse = true,
+                    nation = true
+                },
+                timestamp = DateTime.UtcNow
+            };
+            
+            return Ok(passport);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching omniversal passport");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpPost("bff/passport/sovereign/register")]
+    [Authorize]
+    public async Task<IActionResult> RegisterSovereignIdentity([FromBody] SovereignRegistrationRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreNationClient = _httpClientFactory.CreateClient("KoreNationAPI");
+            
+            var registrationData = new
+            {
+                email = userEmail,
+                sovereignType = request.SovereignType ?? "individual",
+                jurisdiction = request.Jurisdiction ?? "global",
+                permissions = request.Permissions ?? new[] { "cards", "vaults", "banking", "crypto" },
+                militaryGrade = true,
+                omniversalAccess = true,
+                timestamp = DateTime.UtcNow
+            };
+            
+            var response = await koreNationClient.PostAsync(
+                "/api/sovereign/register",
+                new StringContent(JsonSerializer.Serialize(registrationData), Encoding.UTF8, "application/json")
+            );
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("Sovereign registration failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                return StatusCode((int)response.StatusCode, new { error = "Failed to register sovereign identity", details = errorContent });
+            }
+            
+            await LogAuditEvent("SOVEREIGN_REGISTERED", userEmail, $"Type: {request.SovereignType}, Jurisdiction: {request.Jurisdiction}");
+            
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error registering sovereign identity");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/orchestration/cross-integrate")]
+    [Authorize]
+    public async Task<IActionResult> GetCrossIntegrationStatus()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var tasks = new List<Task<(string module, JsonElement? data, bool success)>>
+            {
+                FetchModuleData("KoreCard", "KoreCardAPI", $"/v1/cards?email={Uri.EscapeDataString(userEmail)}"),
+                FetchModuleData("KoreVault", "KoreVaultAPI", $"/api/vaults?email={Uri.EscapeDataString(userEmail)}"),
+                FetchModuleData("KorePulse", "KorePulseAPI", $"/api/pulse/status?email={Uri.EscapeDataString(userEmail)}"),
+                FetchModuleData("KoreRouter", "KoreRouterAPI", $"/api/routes?email={Uri.EscapeDataString(userEmail)}"),
+                FetchModuleData("KoreOracle", "KoreOracleAPI", "/api/oracle/status"),
+                FetchModuleData("KoreNation", "KoreNationAPI", $"/api/nation/status/{Uri.EscapeDataString(userEmail)}"),
+                FetchModuleData("KorePay", "KorePayAPI", $"/api/payments/status?email={Uri.EscapeDataString(userEmail)}"),
+                FetchModuleData("KoreTreasury", "KoreTreasuryAPI", "/api/treasury/status"),
+                FetchModuleData("Escrow", "EscrowAPI", $"/api/escrow/contracts?email={Uri.EscapeDataString(userEmail)}"),
+                FetchModuleData("Governance", "GovernanceAPI", "/api/governance/status"),
+                FetchModuleData("Compliance", "ComplianceAPI", $"/api/compliance/status?email={Uri.EscapeDataString(userEmail)}")
+            };
+            
+            var results = await Task.WhenAll(tasks);
+            
+            var integration = new
+            {
+                email = userEmail,
+                modules = results.Select(r => new
+                {
+                    name = r.module,
+                    integrated = r.success,
+                    data = r.data
+                }).ToList(),
+                militaryGradeIntegration = true,
+                omniversalAccess = true,
+                crossIntegrated = results.All(r => r.success),
+                timestamp = DateTime.UtcNow
+            };
+            
+            return Ok(integration);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching cross-integration status");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    private async Task<(string module, JsonElement? data, bool success)> FetchModuleData(string moduleName, string clientName, string endpoint)
+    {
+        try
+        {
+            var client = _httpClientFactory.CreateClient(clientName);
+            var response = await client.GetAsync(endpoint);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+                var data = JsonSerializer.Deserialize<JsonElement>(content);
+                return (moduleName, data, true);
+            }
+            
+            return (moduleName, null, false);
+        }
+        catch
+        {
+            return (moduleName, null, false);
+        }
+    }
+
+    [HttpPost("bff/orchestration/sync-all")]
+    [Authorize]
+    public async Task<IActionResult> SyncAllModules()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            
+            var syncRequest = new
+            {
+                email = userEmail,
+                modules = new[] { "cards", "vaults", "banking", "crypto", "treasury", "governance", "compliance", "escrow", "oracle", "router", "pulse", "nation" },
+                syncType = "full",
+                militaryGrade = true,
+                omniversal = true,
+                timestamp = DateTime.UtcNow
+            };
+            
+            var response = await orchestratorClient.PostAsync(
+                "/api/orchestration/sync",
+                new StringContent(JsonSerializer.Serialize(syncRequest), Encoding.UTF8, "application/json")
+            );
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("Module sync failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                return StatusCode((int)response.StatusCode, new { error = "Failed to sync modules", details = errorContent });
+            }
+            
+            await LogAuditEvent("MODULES_SYNCED", userEmail, "Full omniversal sync");
+            
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error syncing modules");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpGet("bff/symbolic/universal-access")]
+    [Authorize]
+    public async Task<IActionResult> GetUniversalAccess()
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreIdClient = _httpClientFactory.CreateClient("KoreIDAPI");
+            var response = await koreIdClient.GetAsync($"/api/access/universal/{Uri.EscapeDataString(userEmail)}");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                return Ok(new
+                {
+                    email = userEmail,
+                    universalAccess = new
+                    {
+                        cards = true,
+                        vaults = true,
+                        banking = true,
+                        crypto = true,
+                        treasury = false,
+                        governance = false,
+                        compliance = false,
+                        escrow = true,
+                        oracle = false,
+                        router = true,
+                        pulse = true,
+                        nation = false
+                    },
+                    symbolicPassport = true,
+                    militaryGrade = false
+                });
+            }
+            
+            var content = await response.Content.ReadAsStringAsync();
+            return Content(content, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching universal access");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    [HttpPost("bff/cards/{cardId}/production/comprehensive")]
+    [Authorize]
+    public async Task<IActionResult> RunComprehensiveProduction(string cardId)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
+            
+            var productionWorkflow = new
+            {
+                cardId = cardId,
+                email = userEmail,
+                workflow = new[]
+                {
+                    "move_to_production",
+                    "execute_reload",
+                    "execute_release",
+                    "execute_pairing",
+                    "execute_sync",
+                    "initialize_all_features"
+                },
+                militaryGrade = true,
+                omniversal = true,
+                realDataOnly = true,
+                timestamp = DateTime.UtcNow
+            };
+            
+            var response = await koreCardClient.PostAsync(
+                $"/v1/cards/{cardId}/production/comprehensive",
+                new StringContent(JsonSerializer.Serialize(productionWorkflow), Encoding.UTF8, "application/json")
+            );
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("Comprehensive production workflow failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                return StatusCode((int)response.StatusCode, new { error = "Failed to run comprehensive production workflow", details = errorContent });
+            }
+            
+            await LogAuditEvent("COMPREHENSIVE_PRODUCTION_EXECUTED", cardId, userEmail);
+            
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error running comprehensive production for card {cardId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
 }
 
 public record FreezeRequest(bool Freeze, string? Reason);
@@ -2609,3 +2957,4 @@ public record CryptoTransferRequest(string FromVaultId, string ToAddress, decima
 public record StripeChargeRequest(decimal Amount, string Currency, string CardId, string? Description);
 public record EscrowContractRequest(decimal Amount, string Currency, string Beneficiary, List<string>? Conditions);
 public record PairingValidationRequest(string? CardType, string? Bank, string? Custodian);
+public record SovereignRegistrationRequest(string? SovereignType, string? Jurisdiction, string[]? Permissions);
