@@ -6,9 +6,13 @@ using Common.Fabric.Audit;
 
 namespace KoreNet.API.Controllers
 {
+    /// <summary>
+    /// Controller for forced credit operations including trace, fix, and settlement operations.
+    /// Read-only endpoints (list, summary, trace, status) allow anonymous access for internal operations.
+    /// Write operations (fix, push-to-settlement, etc.) require authorization.
+    /// </summary>
     [ApiController]
     [Route("api/v1/forced-credit")]
-    [Authorize]
     public class ForcedCreditController : ControllerBase
     {
         private readonly IForcedCreditService _forcedCreditService;
@@ -31,6 +35,7 @@ namespace KoreNet.API.Controllers
             _logger = logger;
         }
 
+        [Authorize]
         [HttpPost("apply-all")]
         public async Task<IActionResult> ApplyForcedCreditAll([FromBody] ForcedCreditRequest request)
         {
@@ -104,6 +109,7 @@ namespace KoreNet.API.Controllers
             return Ok(result);
         }
 
+        [AllowAnonymous]
         [HttpGet("status")]
         public async Task<IActionResult> GetForcedCreditStatus()
         {
@@ -118,6 +124,7 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        [Authorize]
         [HttpPost("emergency-override")]
         public async Task<IActionResult> EmergencyOverride([FromBody] EmergencyOverrideRequest request)
         {
@@ -148,6 +155,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// List forced credits within a lookback window with optional filtering by currency or bank.
         /// </summary>
+        [AllowAnonymous]
         [HttpGet("list")]
         public async Task<IActionResult> ListForcedCredits(
             [FromQuery] int lookbackHours = 72,
@@ -183,6 +191,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Get detailed information about a specific forced credit by ID.
         /// </summary>
+        [AllowAnonymous]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetForcedCreditById(Guid id)
         {
@@ -204,6 +213,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Get detailed information about a forced credit by correlation ID.
         /// </summary>
+        [AllowAnonymous]
         [HttpGet("by-correlation/{correlationId}")]
         public async Task<IActionResult> GetForcedCreditByCorrelationId(string correlationId)
         {
@@ -225,6 +235,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// List forced credits by status (e.g., PENDING, SETTLED, COMPLETED).
         /// </summary>
+        [AllowAnonymous]
         [HttpGet("by-status/{status}")]
         public async Task<IActionResult> GetForcedCreditsByStatus(string status)
         {
@@ -242,6 +253,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// List forced credits by classification (e.g., IN_VAULT_ONLY, IN_BANK_COMMON_OR_SUSPENSE).
         /// </summary>
+        [AllowAnonymous]
         [HttpGet("by-classification/{classification}")]
         public async Task<IActionResult> GetForcedCreditsByClassification(string classification)
         {
@@ -259,6 +271,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Get a summary of forced credits within a lookback window.
         /// </summary>
+        [AllowAnonymous]
         [HttpGet("summary")]
         public async Task<IActionResult> GetForcedCreditSummary([FromQuery] int lookbackHours = 72)
         {
@@ -276,6 +289,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Trace a forced credit end-to-end through the settlement pipeline.
         /// </summary>
+        [AllowAnonymous]
         [HttpGet("{id:guid}/trace")]
         public async Task<IActionResult> TraceForcedCredit(Guid id)
         {
@@ -302,6 +316,7 @@ namespace KoreNet.API.Controllers
         /// Auto-fix a forced credit based on its current classification.
         /// Routes to appropriate fix method (push-to-settlement, release-from-suspense, etc.)
         /// </summary>
+        [Authorize]
         [HttpPost("{id:guid}/fix")]
         public async Task<IActionResult> FixForcedCredit(Guid id)
         {
@@ -330,6 +345,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Push a forced credit to Universal Settlement with LICK signing.
         /// </summary>
+        [Authorize]
         [HttpPost("{id:guid}/push-to-settlement")]
         public async Task<IActionResult> PushToUniversalSettlement(Guid id)
         {
@@ -356,6 +372,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Release a forced credit from bank suspense to customer ledger.
         /// </summary>
+        [Authorize]
         [HttpPost("{id:guid}/release-from-suspense")]
         public async Task<IActionResult> ReleaseFromSuspense(Guid id)
         {
@@ -382,6 +399,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Trigger posting authority for a forced credit on customer ledger.
         /// </summary>
+        [Authorize]
         [HttpPost("{id:guid}/trigger-posting-authority")]
         public async Task<IActionResult> TriggerPostingAuthority(Guid id)
         {
@@ -408,6 +426,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Sync visibility for a forced credit and verify via OpenBanking.
         /// </summary>
+        [Authorize]
         [HttpPost("{id:guid}/sync-visibility")]
         public async Task<IActionResult> SyncVisibility(Guid id)
         {
@@ -434,6 +453,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Apply LICK signatures (Sovereign, Standard, Universal) to a forced credit.
         /// </summary>
+        [Authorize]
         [HttpPost("{id:guid}/apply-lick-signatures")]
         public async Task<IActionResult> ApplyLickSignatures(Guid id, [FromQuery] string vaultType = "standard")
         {
