@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Benjii Command Center - World Expert Command Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">⚡ Benjii Command Center - World Expert Command Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Active Commands</div>
+                <div class="stat-value" id="activeCommands">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Commands Executed (24h)</div>
+                <div class="stat-value" id="commandsExecuted">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Success Rate</div>
+                <div class="stat-value" id="successRate">0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">System Status</div>
+                <div class="stat-value" id="systemStatus">Active</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="command">Command Center</button>
+            <button class="tab" data-tab="operations">Operations</button>
+            <button class="tab" data-tab="automation">Automation</button>
+            <button class="tab" data-tab="logs">Command Logs</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-command" class="tab-content active">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Benjii Command Center</h2>
+                <div class="alert alert-info" style="margin-bottom: 20px;">
+                    Execute PayBlockX commands and orchestrate system-wide operations with military-grade precision.
+                </div>
+                <div id="commandContainer">
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Execute Command</h4>
+                        <form id="commandForm">
+                            <div class="form-group">
+                                <label class="form-label">Command Type</label>
+                                <select name="commandType" class="form-select" required>
+                                    <option value="activate">System Activation</option>
+                                    <option value="orchestrate">Orchestration</option>
+                                    <option value="deploy">Deployment</option>
+                                    <option value="monitor">Monitoring</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Target</label>
+                                <input type="text" name="target" class="form-input" placeholder="e.g., all-services" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Parameters (JSON)</label>
+                                <textarea name="parameters" class="form-input" rows="4" placeholder='{"key": "value"}'></textarea>
+                            </div>
+                            <button type="submit" class="btn" style="width: 100%;">Execute Command</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-operations" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Active Operations</h2>
+                <div id="operationsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading operations...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-automation" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Automation Rules</h2>
+                <div id="automationContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading automation rules...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-logs" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Command Logs</h2>
+                <div id="logsContainer" style="background: var(--kore-gray-900); color: var(--kore-gray-100); padding: 20px; border-radius: var(--radius-md); font-family: var(--font-mono); font-size: 13px; max-height: 500px; overflow-y: auto;">
+                    <div style="opacity: 0.7;">Loading logs...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                if (!KoreCore.hasRole('SuperAdmin')) {
+                    KoreUI.Toast.error('Access denied - SuperAdmin role required');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'BENJII COMMAND CENTER',
+                    gradient: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                await loadOperations();
+                await loadAutomation();
+                await loadLogs();
+                await loadStatistics();
+                
+                document.getElementById('commandForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    await executeCommand();
+                });
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadOperations() {
+            try {
+                const container = document.getElementById('operationsContainer');
+                const operations = await KoreCore.bffFetch('/benjii/operations');
+                
+                if (!operations || operations.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No active operations</div>';
+                    return;
+                }
+                
+                container.innerHTML = operations.map(op => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${op.name || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">${op.description || 'N/A'}</div>
+                            </div>
+                            <div>${KoreUI.renderStatusBadge(op.status || 'active')}</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Operations loading error:', error);
+                document.getElementById('operationsContainer').innerHTML = '<div class="alert alert-error">Failed to load operations</div>';
+            }
+        }
+        
+        async function loadAutomation() {
+            try {
+                const container = document.getElementById('automationContainer');
+                const automation = await KoreCore.bffFetch('/benjii/automation');
+                
+                if (!automation || automation.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No automation rules configured</div>';
+                    return;
+                }
+                
+                container.innerHTML = automation.map(rule => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="font-weight: 600; margin-bottom: 5px;">${rule.name || 'N/A'}</div>
+                        <div style="font-size: 13px; color: var(--kore-gray-600);">${rule.description || 'N/A'}</div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Automation loading error:', error);
+                document.getElementById('automationContainer').innerHTML = '<div class="alert alert-error">Failed to load automation rules</div>';
+            }
+        }
+        
+        async function loadLogs() {
+            try {
+                const container = document.getElementById('logsContainer');
+                const logs = await KoreCore.bffFetch('/benjii/logs');
+                
+                if (!logs || logs.length === 0) {
+                    container.innerHTML = '<div style="opacity: 0.7;">No logs available</div>';
+                    return;
+                }
+                
+                container.innerHTML = logs.map(log => `
+                    <div style="margin-bottom: 5px;">
+                        <span style="color: var(--kore-gray-500);">[${log.timestamp || 'N/A'}]</span>
+                        <span style="color: ${log.level === 'ERROR' ? 'var(--kore-error)' : 'var(--kore-success)'};">[${log.level || 'INFO'}]</span>
+                        ${log.message || 'N/A'}
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Logs loading error:', error);
+                document.getElementById('logsContainer').innerHTML = '<div style="opacity: 0.7;">Failed to load logs</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/benjii/statistics');
+                
+                document.getElementById('activeCommands').textContent = stats.activeCommands || 0;
+                document.getElementById('commandsExecuted').textContent = stats.commandsExecuted || 0;
+                document.getElementById('successRate').textContent = `${stats.successRate || 0}%`;
+                document.getElementById('systemStatus').textContent = stats.systemStatus || 'Active';
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        async function executeCommand() {
+            try {
+                const formData = KoreUI.FormHelpers.getFormData('commandForm');
+                
+                KoreUI.Toast.info('Executing command...');
+                
+                await KoreCore.bffFetch('/benjii/execute', {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+                
+                KoreUI.Toast.success('Command executed successfully');
+                document.getElementById('commandForm').reset();
+                await loadOperations();
+                await loadLogs();
+                
+            } catch (error) {
+                console.error('Command execution error:', error);
+                KoreUI.Toast.error('Failed to execute command');
+            }
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>

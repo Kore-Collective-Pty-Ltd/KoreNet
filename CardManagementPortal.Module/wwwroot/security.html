@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet Security - World Expert Security & Authorization Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+        }
+        
+        .security-card {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 15px;
+            transition: all var(--transition-base);
+        }
+        
+        .security-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .permission-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 600;
+            margin: 3px;
+            background: var(--kore-gray-100);
+            color: var(--kore-gray-700);
+        }
+        
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .role-superadmin {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .role-operations {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .role-corporate {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        .role-cardholder {
+            background: var(--kore-gray-200);
+            color: var(--kore-gray-700);
+        }
+        
+        .audit-log {
+            background: var(--kore-gray-50);
+            padding: 15px;
+            border-radius: var(--radius-md);
+            margin-bottom: 10px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+        }
+        
+        .security-level {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: var(--radius-full);
+            font-size: 14px;
+            font-weight: 700;
+        }
+        
+        .level-military {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+        
+        .level-enterprise {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+            color: white;
+        }
+        
+        .level-standard {
+            background: var(--kore-gray-200);
+            color: var(--kore-gray-700);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">🔒 World Expert Security & Authorization Portal</h1>
+        
+        <!-- Statistics Dashboard -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Users</div>
+                <div class="stat-value" id="totalUsers">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Roles</div>
+                <div class="stat-value" id="activeRoles">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Security Events (24h)</div>
+                <div class="stat-value" id="securityEvents">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Failed Logins (24h)</div>
+                <div class="stat-value" id="failedLogins">0</div>
+            </div>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="users">Users & Roles</button>
+            <button class="tab" data-tab="permissions">Permissions</button>
+            <button class="tab" data-tab="koreid">KoreID Integration</button>
+            <button class="tab" data-tab="audit">Audit Logs</button>
+            <button class="tab" data-tab="mfa">MFA & Security</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <!-- Users & Roles Tab -->
+        <div id="tab-users" class="tab-content active">
+            <div class="kore-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">Users & Role Management</h2>
+                    <button class="btn" onclick="openUserModal()">+ Add User</button>
+                </div>
+                <div id="usersContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading users...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Permissions Tab -->
+        <div id="tab-permissions" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Role-Based Access Control (RBAC)</h2>
+                
+                <div class="grid grid-2">
+                    <div class="kore-card">
+                        <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">SuperAdmin</h3>
+                        <div class="security-level level-military">🛡️ Military Grade</div>
+                        <div id="superadminPermissions" style="margin-top: 15px;"></div>
+                    </div>
+                    
+                    <div class="kore-card">
+                        <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Operations</h3>
+                        <div class="security-level level-enterprise">🏢 Enterprise Grade</div>
+                        <div id="operationsPermissions" style="margin-top: 15px;"></div>
+                    </div>
+                    
+                    <div class="kore-card">
+                        <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">CorporateAdmin</h3>
+                        <div class="security-level level-enterprise">🏢 Enterprise Grade</div>
+                        <div id="corporatePermissions" style="margin-top: 15px;"></div>
+                    </div>
+                    
+                    <div class="kore-card">
+                        <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Cardholder</h3>
+                        <div class="security-level level-standard">👤 Standard</div>
+                        <div id="cardholderPermissions" style="margin-top: 15px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- KoreID Integration Tab -->
+        <div id="tab-koreid" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">KoreID Integration & SSO</h2>
+                
+                <div class="alert alert-info" style="margin-bottom: 20px;">
+                    <strong>KoreID Status:</strong> Integrated with military-grade authentication and universal identity management
+                </div>
+                
+                <div class="grid grid-2">
+                    <div class="kore-card">
+                        <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">SSO Configuration</h3>
+                        <div style="margin-top: 15px;">
+                            <div style="margin-bottom: 15px;">
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">SSO Provider</div>
+                                <div style="font-size: 14px; font-weight: 600;">KoreID</div>
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">Authentication Method</div>
+                                <div style="font-size: 14px; font-weight: 600;">OAuth 2.0 + OpenID Connect</div>
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">Token Expiry</div>
+                                <div style="font-size: 14px; font-weight: 600;">24 hours</div>
+                            </div>
+                        </div>
+                        <button class="btn" onclick="testKoreIDConnection()">Test Connection</button>
+                    </div>
+                    
+                    <div class="kore-card">
+                        <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Identity Providers</h3>
+                        <div id="identityProviders"></div>
+                    </div>
+                </div>
+                
+                <div class="kore-card" style="margin-top: 20px;">
+                    <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Active Sessions</h3>
+                    <div id="activeSessions">
+                        <div class="loading-spinner">
+                            <div class="spinner"></div>
+                            <p>Loading active sessions...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Audit Logs Tab -->
+        <div id="tab-audit" class="tab-content">
+            <div class="kore-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">Security Audit Logs</h2>
+                    <div>
+                        <select id="auditFilter" class="form-select" style="display: inline-block; width: auto; margin-right: 10px;">
+                            <option value="all">All Events</option>
+                            <option value="login">Login Events</option>
+                            <option value="permission">Permission Changes</option>
+                            <option value="security">Security Events</option>
+                        </select>
+                        <button class="btn btn-small" onclick="exportAuditLogs()">Export</button>
+                    </div>
+                </div>
+                <div id="auditLogsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading audit logs...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MFA & Security Tab -->
+        <div id="tab-mfa" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Multi-Factor Authentication & Security</h2>
+                
+                <div class="grid grid-2">
+                    <div class="kore-card">
+                        <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">MFA Status</h3>
+                        <div style="margin-top: 15px;">
+                            <div style="margin-bottom: 15px;">
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">MFA Enabled Users</div>
+                                <div style="font-size: 24px; font-weight: 800; color: var(--kore-success);" id="mfaEnabledUsers">0</div>
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">MFA Methods</div>
+                                <div style="font-size: 14px; font-weight: 600;">TOTP, SMS, Email, Biometric</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kore-card">
+                        <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Security Policies</h3>
+                        <div style="margin-top: 15px;">
+                            <div style="margin-bottom: 10px;">
+                                <span class="permission-badge">✓ Password Complexity Required</span>
+                            </div>
+                            <div style="margin-bottom: 10px;">
+                                <span class="permission-badge">✓ Session Timeout: 24h</span>
+                            </div>
+                            <div style="margin-bottom: 10px;">
+                                <span class="permission-badge">✓ IP Whitelisting Enabled</span>
+                            </div>
+                            <div style="margin-bottom: 10px;">
+                                <span class="permission-badge">✓ Brute Force Protection</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="kore-card" style="margin-top: 20px;">
+                    <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Security Recommendations</h3>
+                    <div id="securityRecommendations"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        // Initialize portal
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                // Authenticate user
+                const user = await KoreCore.whoAmI();
+                
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                // Check RBAC - only SuperAdmin can access
+                if (!KoreCore.hasRole('SuperAdmin')) {
+                    KoreUI.Toast.error('Access denied - SuperAdmin role required');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                // Inject header
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KORENET SECURITY',
+                    gradient: 'linear-gradient(135deg, #30cfd0 0%, #330867 100%)'
+                });
+                
+                // Initialize tabs
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                // Load data
+                await loadUsers();
+                await loadPermissions();
+                await loadActiveSessions();
+                await loadAuditLogs();
+                await loadStatistics();
+                await loadSecurityRecommendations();
+                
+                // Setup audit filter
+                document.getElementById('auditFilter').addEventListener('change', loadAuditLogs);
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadUsers() {
+            try {
+                const container = document.getElementById('usersContainer');
+                container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Loading users...</p></div>';
+                
+                const users = await KoreCore.bffFetch('/security/users');
+                
+                if (!users || users.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No users found</div>';
+                    return;
+                }
+                
+                container.innerHTML = users.map(user => {
+                    const roleClass = user.role === 'SuperAdmin' ? 'role-superadmin' : 
+                                     user.role === 'Operations' ? 'role-operations' : 
+                                     user.role === 'CorporateAdmin' ? 'role-corporate' : 'role-cardholder';
+                    
+                    return `
+                        <div class="security-card">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                                <div>
+                                    <div style="font-size: 18px; font-weight: 700; color: var(--kore-gray-700);">
+                                        ${user.name || 'N/A'}
+                                    </div>
+                                    <div style="color: var(--kore-gray-500); font-size: 14px; margin-top: 5px;">
+                                        ${user.email || 'N/A'}
+                                    </div>
+                                </div>
+                                <span class="role-badge ${roleClass}">
+                                    ${user.role || 'N/A'}
+                                </span>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 15px;">
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Last Login</div>
+                                    <div style="font-size: 14px; font-weight: 600;">
+                                        ${user.lastLogin ? KoreCore.formatRelativeTime(user.lastLogin) : 'Never'}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">MFA Status</div>
+                                    <div style="font-size: 14px; font-weight: 600;">
+                                        ${user.mfaEnabled ? '✓ Enabled' : '✗ Disabled'}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Status</div>
+                                    <div style="font-size: 14px; font-weight: 600;">
+                                        ${user.active ? '✓ Active' : '✗ Inactive'}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            ${user.permissions && user.permissions.length > 0 ? `
+                                <div style="margin-top: 15px;">
+                                    ${user.permissions.slice(0, 5).map(perm => `
+                                        <span class="permission-badge">${perm}</span>
+                                    `).join('')}
+                                    ${user.permissions.length > 5 ? `<span class="permission-badge">+${user.permissions.length - 5} more</span>` : ''}
+                                </div>
+                            ` : ''}
+                            
+                            <div style="margin-top: 15px; display: flex; gap: 10px;">
+                                <button class="btn btn-small" onclick="editUser('${user.id}')">Edit</button>
+                                <button class="btn btn-small" onclick="viewUserAudit('${user.id}')">View Audit</button>
+                                ${!user.active ? `
+                                    <button class="btn btn-small btn-success" onclick="activateUser('${user.id}')">Activate</button>
+                                ` : `
+                                    <button class="btn btn-small btn-error" onclick="deactivateUser('${user.id}')">Deactivate</button>
+                                `}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+            } catch (error) {
+                console.error('Users loading error:', error);
+                const container = document.getElementById('usersContainer');
+                container.innerHTML = '<div class="alert alert-error">Failed to load users</div>';
+            }
+        }
+        
+        async function loadPermissions() {
+            try {
+                const permissions = await KoreCore.bffFetch('/security/permissions');
+                
+                // SuperAdmin permissions
+                const superadminContainer = document.getElementById('superadminPermissions');
+                if (permissions.SuperAdmin && permissions.SuperAdmin.length > 0) {
+                    superadminContainer.innerHTML = permissions.SuperAdmin.map(perm => `
+                        <span class="permission-badge">${perm}</span>
+                    `).join('');
+                }
+                
+                // Operations permissions
+                const operationsContainer = document.getElementById('operationsPermissions');
+                if (permissions.Operations && permissions.Operations.length > 0) {
+                    operationsContainer.innerHTML = permissions.Operations.map(perm => `
+                        <span class="permission-badge">${perm}</span>
+                    `).join('');
+                }
+                
+                // CorporateAdmin permissions
+                const corporateContainer = document.getElementById('corporatePermissions');
+                if (permissions.CorporateAdmin && permissions.CorporateAdmin.length > 0) {
+                    corporateContainer.innerHTML = permissions.CorporateAdmin.map(perm => `
+                        <span class="permission-badge">${perm}</span>
+                    `).join('');
+                }
+                
+                // Cardholder permissions
+                const cardholderContainer = document.getElementById('cardholderPermissions');
+                if (permissions.Cardholder && permissions.Cardholder.length > 0) {
+                    cardholderContainer.innerHTML = permissions.Cardholder.map(perm => `
+                        <span class="permission-badge">${perm}</span>
+                    `).join('');
+                }
+                
+            } catch (error) {
+                console.error('Permissions loading error:', error);
+                // Silently fail - permissions are not critical for display
+            }
+        }
+        
+        async function loadActiveSessions() {
+            try {
+                const container = document.getElementById('activeSessions');
+                container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Loading active sessions...</p></div>';
+                
+                const sessions = await KoreCore.bffFetch('/security/sessions');
+                
+                if (!sessions || sessions.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No active sessions</div>';
+                    return;
+                }
+                
+                container.innerHTML = sessions.map(session => `
+                    <div style="background: white; padding: 15px; border-radius: var(--radius-md); margin-bottom: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${session.userEmail || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">
+                                    ${session.ipAddress || 'N/A'} • ${session.userAgent || 'N/A'}
+                                </div>
+                                <div style="font-size: 12px; color: var(--kore-gray-500); margin-top: 5px;">
+                                    Started: ${session.startedAt ? KoreCore.formatRelativeTime(session.startedAt) : 'N/A'}
+                                </div>
+                            </div>
+                            <button class="btn btn-small btn-error" onclick="terminateSession('${session.id}')">Terminate</button>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Sessions loading error:', error);
+                const container = document.getElementById('activeSessions');
+                container.innerHTML = '<div class="alert alert-error">Failed to load active sessions</div>';
+            }
+        }
+        
+        async function loadAuditLogs() {
+            try {
+                const container = document.getElementById('auditLogsContainer');
+                container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Loading audit logs...</p></div>';
+                
+                const filter = document.getElementById('auditFilter').value;
+                const logs = await KoreCore.bffFetch(`/security/audit?filter=${filter}`);
+                
+                if (!logs || logs.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No audit logs found</div>';
+                    return;
+                }
+                
+                container.innerHTML = logs.map(log => `
+                    <div class="audit-log">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span style="color: var(--kore-gray-500);">[${log.timestamp ? KoreCore.formatDateTime(log.timestamp) : 'N/A'}]</span>
+                            <span style="font-weight: 600;">${log.eventType || 'N/A'}</span>
+                        </div>
+                        <div style="margin-bottom: 5px;">
+                            <strong>User:</strong> ${log.userEmail || 'N/A'} • 
+                            <strong>IP:</strong> ${log.ipAddress || 'N/A'}
+                        </div>
+                        <div style="color: var(--kore-gray-600);">
+                            ${log.description || 'N/A'}
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Audit logs loading error:', error);
+                const container = document.getElementById('auditLogsContainer');
+                container.innerHTML = '<div class="alert alert-error">Failed to load audit logs</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/security/statistics');
+                
+                document.getElementById('totalUsers').textContent = stats.totalUsers || 0;
+                document.getElementById('activeRoles').textContent = stats.activeRoles || 0;
+                document.getElementById('securityEvents').textContent = stats.securityEvents || 0;
+                document.getElementById('failedLogins').textContent = stats.failedLogins || 0;
+                document.getElementById('mfaEnabledUsers').textContent = stats.mfaEnabledUsers || 0;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+                // Silently fail - statistics are not critical
+            }
+        }
+        
+        async function loadSecurityRecommendations() {
+            try {
+                const container = document.getElementById('securityRecommendations');
+                const recommendations = await KoreCore.bffFetch('/security/recommendations');
+                
+                if (!recommendations || recommendations.length === 0) {
+                    container.innerHTML = '<div class="alert alert-success">No security recommendations at this time</div>';
+                    return;
+                }
+                
+                container.innerHTML = recommendations.map(rec => `
+                    <div class="alert alert-${rec.severity || 'info'}" style="margin-bottom: 10px;">
+                        <strong>${rec.title || 'Recommendation'}</strong>
+                        <div style="margin-top: 5px;">${rec.description || 'N/A'}</div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Recommendations loading error:', error);
+                // Silently fail
+            }
+        }
+        
+        async function testKoreIDConnection() {
+            try {
+                KoreUI.Toast.info('Testing KoreID connection...');
+                
+                const result = await KoreCore.bffFetch('/security/koreid/test');
+                
+                if (result.success) {
+                    KoreUI.Toast.success('KoreID connection successful');
+                } else {
+                    KoreUI.Toast.error('KoreID connection failed');
+                }
+                
+            } catch (error) {
+                console.error('KoreID test error:', error);
+                KoreUI.Toast.error('KoreID connection test failed');
+            }
+        }
+        
+        function openUserModal() {
+            KoreUI.Toast.info('Add user form would open here');
+        }
+        
+        function editUser(userId) {
+            window.location.href = `/security/users/${userId}/edit`;
+        }
+        
+        function viewUserAudit(userId) {
+            window.location.href = `/security/users/${userId}/audit`;
+        }
+        
+        async function activateUser(userId) {
+            try {
+                await KoreCore.bffFetch(`/security/users/${userId}/activate`, {
+                    method: 'POST'
+                });
+                
+                KoreUI.Toast.success('User activated');
+                await loadUsers();
+                
+            } catch (error) {
+                console.error('Activation error:', error);
+                KoreUI.Toast.error('Failed to activate user');
+            }
+        }
+        
+        async function deactivateUser(userId) {
+            try {
+                await KoreCore.bffFetch(`/security/users/${userId}/deactivate`, {
+                    method: 'POST'
+                });
+                
+                KoreUI.Toast.success('User deactivated');
+                await loadUsers();
+                
+            } catch (error) {
+                console.error('Deactivation error:', error);
+                KoreUI.Toast.error('Failed to deactivate user');
+            }
+        }
+        
+        async function terminateSession(sessionId) {
+            try {
+                await KoreCore.bffFetch(`/security/sessions/${sessionId}/terminate`, {
+                    method: 'POST'
+                });
+                
+                KoreUI.Toast.success('Session terminated');
+                await loadActiveSessions();
+                
+            } catch (error) {
+                console.error('Session termination error:', error);
+                KoreUI.Toast.error('Failed to terminate session');
+            }
+        }
+        
+        function exportAuditLogs() {
+            const filter = document.getElementById('auditFilter').value;
+            window.open(`/api/bff/security/audit/export?filter=${filter}`, '_blank');
+        }
+        
+        // Setup tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>

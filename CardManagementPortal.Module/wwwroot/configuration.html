@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuration - World Expert Configuration Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">⚙️ World Expert Configuration Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Configurations</div>
+                <div class="stat-value" id="totalConfigs">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Services</div>
+                <div class="stat-value" id="activeServices">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Last Updated</div>
+                <div class="stat-value" id="lastUpdated">N/A</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Config Health</div>
+                <div class="stat-value" id="configHealth">100%</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="system">System Config</button>
+            <button class="tab" data-tab="services">Services Config</button>
+            <button class="tab" data-tab="security">Security Config</button>
+            <button class="tab" data-tab="integration">Integration Config</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-system" class="tab-content active">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">System Configuration</h2>
+                <div id="systemConfigContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading system configuration...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-services" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Services Configuration</h2>
+                <div id="servicesConfigContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading services configuration...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-security" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Security Configuration</h2>
+                <div id="securityConfigContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading security configuration...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-integration" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Integration Configuration</h2>
+                <div class="alert alert-info" style="margin-bottom: 20px;">
+                    Configure integrations with KorePulse, KoreRouter, KoreOracle, KoreVault, KoreID, escrow, blockchain, and payment gateways.
+                </div>
+                <div id="integrationConfigContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading integration configuration...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                if (!KoreCore.hasRole('SuperAdmin')) {
+                    KoreUI.Toast.error('Access denied - SuperAdmin role required');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'CONFIGURATION',
+                    gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                await loadSystemConfig();
+                await loadServicesConfig();
+                await loadSecurityConfig();
+                await loadIntegrationConfig();
+                await loadStatistics();
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadSystemConfig() {
+            try {
+                const container = document.getElementById('systemConfigContainer');
+                const config = await KoreCore.bffFetch('/configuration/system');
+                
+                container.innerHTML = `
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">System Settings</h4>
+                        <pre style="background: var(--kore-gray-50); padding: 15px; border-radius: var(--radius-md); overflow-x: auto; font-size: 13px;">
+${JSON.stringify(config, null, 2)}
+                        </pre>
+                        <button class="btn" style="margin-top: 15px;" onclick="editSystemConfig()">Edit Configuration</button>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('System config loading error:', error);
+                document.getElementById('systemConfigContainer').innerHTML = '<div class="alert alert-error">Failed to load system configuration</div>';
+            }
+        }
+        
+        async function loadServicesConfig() {
+            try {
+                const container = document.getElementById('servicesConfigContainer');
+                const services = await KoreCore.bffFetch('/configuration/services');
+                
+                if (!services || services.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No services configured</div>';
+                    return;
+                }
+                
+                container.innerHTML = services.map(service => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${service.name || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">${service.endpoint || 'N/A'}</div>
+                            </div>
+                            <div>
+                                ${KoreUI.renderStatusBadge(service.status || 'active')}
+                                <button class="btn btn-small" style="margin-left: 10px;" onclick="editServiceConfig('${service.id}')">Edit</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Services config loading error:', error);
+                document.getElementById('servicesConfigContainer').innerHTML = '<div class="alert alert-error">Failed to load services configuration</div>';
+            }
+        }
+        
+        async function loadSecurityConfig() {
+            try {
+                const container = document.getElementById('securityConfigContainer');
+                const config = await KoreCore.bffFetch('/configuration/security');
+                
+                container.innerHTML = `
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Security Settings</h4>
+                        <div style="margin-bottom: 15px;">
+                            <div style="font-size: 12px; color: var(--kore-gray-500);">MFA Enforcement</div>
+                            <div style="font-weight: 600;">${config.mfaEnforced ? 'Enabled' : 'Disabled'}</div>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <div style="font-size: 12px; color: var(--kore-gray-500);">Session Timeout</div>
+                            <div style="font-weight: 600;">${config.sessionTimeout || 'N/A'} minutes</div>
+                        </div>
+                        <button class="btn" onclick="editSecurityConfig()">Edit Security Configuration</button>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Security config loading error:', error);
+                document.getElementById('securityConfigContainer').innerHTML = '<div class="alert alert-error">Failed to load security configuration</div>';
+            }
+        }
+        
+        async function loadIntegrationConfig() {
+            try {
+                const container = document.getElementById('integrationConfigContainer');
+                const integrations = await KoreCore.bffFetch('/configuration/integrations');
+                
+                if (!integrations || integrations.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No integrations configured</div>';
+                    return;
+                }
+                
+                container.innerHTML = integrations.map(integration => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${integration.name || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">${integration.type || 'N/A'}</div>
+                            </div>
+                            <div>
+                                ${KoreUI.renderStatusBadge(integration.status || 'active')}
+                                <button class="btn btn-small" style="margin-left: 10px;" onclick="editIntegrationConfig('${integration.id}')">Configure</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Integration config loading error:', error);
+                document.getElementById('integrationConfigContainer').innerHTML = '<div class="alert alert-error">Failed to load integration configuration</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/configuration/statistics');
+                
+                document.getElementById('totalConfigs').textContent = stats.totalConfigs || 0;
+                document.getElementById('activeServices').textContent = stats.activeServices || 0;
+                document.getElementById('lastUpdated').textContent = stats.lastUpdated ? KoreCore.formatRelativeTime(stats.lastUpdated) : 'N/A';
+                document.getElementById('configHealth').textContent = `${stats.configHealth || 100}%`;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        function editSystemConfig() {
+            KoreUI.Toast.info('System configuration editor would open here');
+        }
+        
+        function editServiceConfig(serviceId) {
+            window.location.href = `/configuration/services/${serviceId}/edit`;
+        }
+        
+        function editSecurityConfig() {
+            KoreUI.Toast.info('Security configuration editor would open here');
+        }
+        
+        function editIntegrationConfig(integrationId) {
+            window.location.href = `/configuration/integrations/${integrationId}/edit`;
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>

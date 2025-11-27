@@ -15,7 +15,7 @@ This script creates a comprehensive Bank of America institutional vault for:
 Features:
 - 25B USD joint escrow between vault and account
 - Account sync pairing
-- Bridge to prologis.bank.korenet.cloud
+- Bridge to prologis.korenet.cloud
 - All vault features enabled (escrow, STP, ledger sync, primary funding)
 - Comprehensive PDF documentation package
 
@@ -69,7 +69,7 @@ BOFA_PROLOGIS_DETAILS = {
     "currency": "USD",
     "vault_type": "institutional_bank_vault",
     "jurisdiction": "USA",
-    "subdomain": "prologis.bank.korenet.cloud"
+    "subdomain": "prologis.korenet.cloud"
 }
 
 # Escrow Configuration
@@ -388,10 +388,10 @@ class BofAPrologisVaultCreator:
             raise
     
     def configure_bridge_and_subdomain(self) -> bool:
-        """Configure prologis.bank.korenet.cloud bridge"""
+        """Configure prologis.korenet.cloud bridge"""
         try:
             logger.info("=" * 80)
-            logger.info("STEP 4: Configuring Bridge to prologis.bank.korenet.cloud")
+            logger.info("STEP 4: Configuring Bridge to prologis.korenet.cloud")
             logger.info("=" * 80)
             
             bridge_config = {
