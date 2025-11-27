@@ -25,7 +25,7 @@ spec:
     - jpm.bank.korenet.cloud
     - fidelity.bank.korenet.cloud
     - eib.bank.korenet.cloud
-    - prologis.bank.korenet.cloud
+    - prologis.korenet.cloud
     - dstar.bank.korenet.cloud
     - bhb.bank.korenet.cloud
     - barclays.bank.korenet.cloud
@@ -126,7 +126,7 @@ spec:
             port:
               number: 8080
   
-  - host: prologis.bank.korenet.cloud
+  - host: prologis.korenet.cloud
     http:
       paths:
       - path: /

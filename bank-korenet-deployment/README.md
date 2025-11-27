@@ -10,7 +10,7 @@ The bank portal provides bank-level admin access to KoreNet services for integra
 - **JP Morgan Chicago** - https://jpmorgan.bank.korenet.cloud / https://jpm.bank.korenet.cloud
 - **Fidelity New York** - https://fidelity.bank.korenet.cloud
 - **EIB** - https://eib.bank.korenet.cloud
-- **Prologis Bank** - https://prologis.bank.korenet.cloud
+- **Prologis Bank** - https://prologis.korenet.cloud
 - **D-Star Bank** - https://dstar.bank.korenet.cloud
 - **BHB Bank** - https://bhb.bank.korenet.cloud
 - **Barclays** - https://barclays.bank.korenet.cloud
@@ -147,7 +147,7 @@ dig jpmorgan.bank.korenet.cloud
 dig jpm.bank.korenet.cloud
 dig fidelity.bank.korenet.cloud
 dig eib.bank.korenet.cloud
-dig prologis.bank.korenet.cloud
+dig prologis.korenet.cloud
 dig dstar.bank.korenet.cloud
 dig bhb.bank.korenet.cloud
 dig barclays.bank.korenet.cloud
@@ -166,7 +166,7 @@ curl -I https://jpmorgan.bank.korenet.cloud
 curl -I https://jpm.bank.korenet.cloud
 curl -I https://fidelity.bank.korenet.cloud
 curl -I https://eib.bank.korenet.cloud
-curl -I https://prologis.bank.korenet.cloud
+curl -I https://prologis.korenet.cloud
 curl -I https://dstar.bank.korenet.cloud
 curl -I https://bhb.bank.korenet.cloud
 curl -I https://barclays.bank.korenet.cloud
@@ -327,8 +327,8 @@ cd ../Infrastructure/helm/scripts
 ./create-tls-secrets-from-keyvault.sh --namespace default
 
 # Test TLS connectivity
-curl -I https://prologis.bank.korenet.cloud
-openssl s_client -connect prologis.bank.korenet.cloud:443 -servername prologis.bank.korenet.cloud < /dev/null 2>/dev/null | openssl x509 -noout -text | grep -A 3 "Subject Alternative Name"
+curl -I https://prologis.korenet.cloud
+openssl s_client -connect prologis.korenet.cloud:443 -servername prologis.korenet.cloud < /dev/null 2>/dev/null | openssl x509 -noout -text | grep -A 3 "Subject Alternative Name"
 ```
 
 ### Issue: DNS Resolution Failure
