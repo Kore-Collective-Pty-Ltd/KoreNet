@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KORENET - ULL Anchoring FULL KIT
-================================
+-------------------------------
 Complete operational kit for:
 (A) Configure KoreChain endpoint and anchor ULLs
 (B) Validate and monitor anchors
