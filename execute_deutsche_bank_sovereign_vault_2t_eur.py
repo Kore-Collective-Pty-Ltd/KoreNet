@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Deutsche Bank Sovereign Perpetual Vault & Corporate Account Creation Script
-============================================================================
+----------------------------------------------------------------------------
 
 Creates:
 1. Deutsche Bank Sovereign Perpetual Vault with 2T EUR balance
