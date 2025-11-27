@@ -15,6 +15,7 @@ namespace KoreNet.API.Services
         private readonly IEncryptionService _encryption;
         private readonly ILogger<ForcedCreditService> _logger;
         private readonly ISettlementTransactionRepository _settlementRepo;
+        private readonly IVaultForcedCreditRepository _forcedCreditRepo;
         private readonly IConfiguration _configuration;
 
         public ForcedCreditService(
@@ -22,12 +23,14 @@ namespace KoreNet.API.Services
             IEncryptionService encryption,
             ILogger<ForcedCreditService> logger,
             ISettlementTransactionRepository settlementRepo,
+            IVaultForcedCreditRepository forcedCreditRepo,
             IConfiguration configuration)
         {
             _auditTrail = auditTrail;
             _encryption = encryption;
             _logger = logger;
             _settlementRepo = settlementRepo;
+            _forcedCreditRepo = forcedCreditRepo;
             _configuration = configuration;
         }
 
@@ -245,6 +248,257 @@ namespace KoreNet.API.Services
                 _logger.LogError(ex, "Failed to execute forced credit settlement for request {RequestId}", request.RequestId);
                 throw new InvalidOperationException($"Forced credit settlement failed: {ex.Message}", ex);
             }
+        }
+
+        public async Task<List<ForcedCreditListItem>> GetForcedCreditsByLookbackAsync(int lookbackHours, string? currency = null, string? bankName = null)
+        {
+            var hasCurrencyFilter = !string.IsNullOrWhiteSpace(currency);
+            var hasBankFilter = !string.IsNullOrWhiteSpace(bankName);
+            _logger.LogInformation("Fetching forced credits with lookback {LookbackHours}h, hasCurrencyFilter={HasCurrencyFilter}, hasBankFilter={HasBankFilter}", 
+                lookbackHours, hasCurrencyFilter, hasBankFilter);
+
+            List<VaultForcedCreditEntity> entities;
+            
+            if (!string.IsNullOrEmpty(currency))
+            {
+                entities = await _forcedCreditRepo.GetByLookbackAndCurrencyAsync(lookbackHours, currency);
+            }
+            else if (!string.IsNullOrEmpty(bankName))
+            {
+                entities = await _forcedCreditRepo.GetByLookbackAndBankAsync(lookbackHours, bankName);
+            }
+            else
+            {
+                entities = await _forcedCreditRepo.GetByLookbackAsync(lookbackHours);
+            }
+
+            return entities.Select(MapToListItem).ToList();
+        }
+
+        public async Task<ForcedCreditDetailResponse?> GetForcedCreditByIdAsync(Guid id)
+        {
+            var entity = await _forcedCreditRepo.GetAsync(id);
+            if (entity == null)
+                return null;
+
+            return MapToDetailResponse(entity);
+        }
+
+        public async Task<ForcedCreditDetailResponse?> GetForcedCreditByCorrelationIdAsync(string correlationId)
+        {
+            var entity = await _forcedCreditRepo.GetByCorrelationIdAsync(correlationId);
+            if (entity == null)
+                return null;
+
+            return MapToDetailResponse(entity);
+        }
+
+        public async Task<List<ForcedCreditListItem>> GetForcedCreditsByStatusAsync(string status)
+        {
+            var entities = await _forcedCreditRepo.GetByStatusAsync(status);
+            return entities.Select(MapToListItem).ToList();
+        }
+
+        public async Task<List<ForcedCreditListItem>> GetForcedCreditsByClassificationAsync(string classification)
+        {
+            var entities = await _forcedCreditRepo.GetByClassificationAsync(classification);
+            return entities.Select(MapToListItem).ToList();
+        }
+
+        public async Task<ForcedCreditSummaryResponse> GetForcedCreditSummaryAsync(int lookbackHours)
+        {
+            var entities = await _forcedCreditRepo.GetByLookbackAsync(lookbackHours);
+            var fromDate = DateTime.UtcNow.AddHours(-lookbackHours);
+
+            var summary = new ForcedCreditSummaryResponse
+            {
+                TotalCount = entities.Count,
+                LookbackHours = lookbackHours,
+                FromDate = fromDate,
+                ToDate = DateTime.UtcNow,
+                CountByStatus = entities.GroupBy(e => e.Status).ToDictionary(g => g.Key, g => g.Count()),
+                CountByClassification = entities.Where(e => e.Classification != null).GroupBy(e => e.Classification!).ToDictionary(g => g.Key, g => g.Count()),
+                TotalAmountByCurrency = entities.GroupBy(e => e.Currency).ToDictionary(g => g.Key, g => g.Sum(e => e.Amount)),
+                CountByBank = entities.Where(e => e.TargetBankName != null).GroupBy(e => e.TargetBankName!).ToDictionary(g => g.Key, g => g.Count()),
+                FixedCount = entities.Count(e => e.Classification == "VISIBLE_AND_SPENDABLE"),
+                PendingCount = entities.Count(e => e.Status == "PENDING" || e.Status == "IN_PROGRESS"),
+                BlockedCount = entities.Count(e => e.Classification == "BLOCKED_BY_COMPLIANCE_OR_AML")
+            };
+
+            return summary;
+        }
+
+        public async Task<ForcedCreditTraceResponse?> TraceForcedCreditAsync(Guid id)
+        {
+            var entity = await _forcedCreditRepo.GetAsync(id);
+            if (entity == null)
+                return null;
+
+            var trace = new ForcedCreditTraceResponse
+            {
+                Id = entity.Id,
+                CorrelationId = entity.CorrelationId,
+                Uetr = entity.Uetr,
+                CurrentState = entity.Classification ?? entity.Status,
+                IsComplete = entity.Classification == "VISIBLE_AND_SPENDABLE",
+                TraceSteps = new List<TraceStep>()
+            };
+
+            trace.TraceSteps.Add(new TraceStep
+            {
+                StepNumber = 1,
+                StepName = "Vault Creation",
+                Status = "COMPLETED",
+                CompletedAt = entity.CreatedAt,
+                Details = $"Forced credit created in vault {entity.VaultId}"
+            });
+
+            if (entity.SovereignLickSignature != null || entity.StandardLickSignature != null || entity.UniversalLickSignature != null)
+            {
+                trace.TraceSteps.Add(new TraceStep
+                {
+                    StepNumber = 2,
+                    StepName = "LICK Signing",
+                    Status = "COMPLETED",
+                    CompletedAt = entity.UpdatedAt ?? entity.CreatedAt,
+                    Details = $"Sovereign: {(entity.SovereignLickSignature != null ? "Yes" : "No")}, Standard: {(entity.StandardLickSignature != null ? "Yes" : "No")}, Universal: {(entity.UniversalLickSignature != null ? "Yes" : "No")}"
+                });
+            }
+
+            if (entity.SettlementReference != null)
+            {
+                trace.TraceSteps.Add(new TraceStep
+                {
+                    StepNumber = 3,
+                    StepName = "Universal Settlement",
+                    Status = entity.SettledAt != null ? "COMPLETED" : "PENDING",
+                    CompletedAt = entity.SettledAt,
+                    Details = $"Settlement Reference: {entity.SettlementReference}"
+                });
+            }
+
+            if (entity.BankCommonAccountStatus != null || entity.BankSuspenseStatus != null)
+            {
+                trace.TraceSteps.Add(new TraceStep
+                {
+                    StepNumber = 4,
+                    StepName = "Bank Processing",
+                    Status = entity.CustomerLedgerStatus == "POSTED" ? "COMPLETED" : "IN_PROGRESS",
+                    CompletedAt = entity.PostedAt,
+                    Details = $"Common: {entity.BankCommonAccountStatus ?? "N/A"}, Suspense: {entity.BankSuspenseStatus ?? "N/A"}, Ledger: {entity.CustomerLedgerStatus ?? "N/A"}"
+                });
+            }
+
+            if (entity.VisibilityStatus != null)
+            {
+                trace.TraceSteps.Add(new TraceStep
+                {
+                    StepNumber = 5,
+                    StepName = "Visibility Sync",
+                    Status = entity.IsSpendable ? "COMPLETED" : "PENDING",
+                    CompletedAt = entity.VisibleAt,
+                    Details = $"Visibility: {entity.VisibilityStatus}, Spendable: {entity.IsSpendable}"
+                });
+            }
+
+            if (!trace.IsComplete)
+            {
+                trace.NextAction = DetermineNextAction(entity);
+            }
+
+            return trace;
+        }
+
+        private string DetermineNextAction(VaultForcedCreditEntity entity)
+        {
+            return entity.Classification switch
+            {
+                "IN_VAULT_ONLY" => "Push to Universal Settlement",
+                "IN_UNIVERSAL_SETTLEMENT_PENDING_BANK" => "Retry bank push or regenerate settlement confirmation",
+                "IN_BANK_COMMON_OR_SUSPENSE" => "Call bank /coreledger/suspense/release-to-customer",
+                "ON_CUSTOMER_LEDGER_NOT_VISIBLE" => "Trigger posting authority and visibility sync",
+                "BLOCKED_BY_COMPLIANCE_OR_AML" => "Manual review required - compliance block",
+                _ => "Review status and determine appropriate action"
+            };
+        }
+
+        private ForcedCreditListItem MapToListItem(VaultForcedCreditEntity entity)
+        {
+            return new ForcedCreditListItem
+            {
+                Id = entity.Id,
+                VaultId = entity.VaultId,
+                CorrelationId = entity.CorrelationId,
+                Uetr = entity.Uetr,
+                Amount = entity.Amount,
+                Currency = entity.Currency,
+                Status = entity.Status,
+                Classification = entity.Classification,
+                BeneficiaryName = entity.BeneficiaryName,
+                BeneficiaryAccountNumber = entity.BeneficiaryAccountNumber,
+                BeneficiaryIban = entity.BeneficiaryIban,
+                TargetBankName = entity.TargetBankName,
+                TargetBankSwift = entity.TargetBankSwift,
+                CreatedAt = entity.CreatedAt,
+                SettledAt = entity.SettledAt,
+                IsSpendable = entity.IsSpendable
+            };
+        }
+
+        private ForcedCreditDetailResponse MapToDetailResponse(VaultForcedCreditEntity entity)
+        {
+            return new ForcedCreditDetailResponse
+            {
+                Id = entity.Id,
+                VaultId = entity.VaultId,
+                CorrelationId = entity.CorrelationId,
+                Uetr = entity.Uetr,
+                Amount = entity.Amount,
+                Currency = entity.Currency,
+                Status = entity.Status,
+                Classification = entity.Classification,
+                Beneficiary = new ForcedCreditBeneficiaryInfo
+                {
+                    Name = entity.BeneficiaryName,
+                    AccountNumber = entity.BeneficiaryAccountNumber,
+                    Iban = entity.BeneficiaryIban,
+                    BankName = entity.TargetBankName,
+                    BankSwift = entity.TargetBankSwift,
+                    BankBranch = entity.TargetBankBranch
+                },
+                Settlement = new SettlementInfo
+                {
+                    Reference = entity.SettlementReference,
+                    UsiId = entity.UsiId,
+                    InitiatorKoreId = entity.InitiatorKoreId,
+                    Priority = entity.Priority
+                },
+                LickSignatures = new LickSignatureInfo
+                {
+                    SovereignLick = entity.SovereignLickSignature,
+                    StandardLick = entity.StandardLickSignature,
+                    UniversalLick = entity.UniversalLickSignature
+                },
+                BankStatus = new BankStatusInfo
+                {
+                    CommonAccountStatus = entity.BankCommonAccountStatus,
+                    SuspenseStatus = entity.BankSuspenseStatus,
+                    CustomerLedgerStatus = entity.CustomerLedgerStatus,
+                    VisibilityStatus = entity.VisibilityStatus,
+                    IsSpendable = entity.IsSpendable
+                },
+                Timestamps = new TimestampInfo
+                {
+                    CreatedAt = entity.CreatedAt,
+                    UpdatedAt = entity.UpdatedAt,
+                    SettledAt = entity.SettledAt,
+                    PostedAt = entity.PostedAt,
+                    VisibleAt = entity.VisibleAt
+                },
+                LastError = entity.LastError,
+                RetryCount = entity.RetryCount,
+                Metadata = entity.Metadata
+            };
         }
     }
 
