@@ -154,10 +154,10 @@ namespace KoreNet.API.Controllers
             [FromQuery] string? currency = null,
             [FromQuery] string? bankName = null)
         {
-            var sanitizedCurrency = SanitizeLogInput(currency);
-            var sanitizedBankName = SanitizeLogInput(bankName);
-            _logger.LogInformation("Listing forced credits: lookback={LookbackHours}h, currency={Currency}, bank={Bank}",
-                lookbackHours, sanitizedCurrency, sanitizedBankName);
+            var hasCurrencyFilter = !string.IsNullOrWhiteSpace(currency);
+            var hasBankFilter = !string.IsNullOrWhiteSpace(bankName);
+            _logger.LogInformation("Listing forced credits: lookback={LookbackHours}h, hasCurrencyFilter={HasCurrencyFilter}, hasBankFilter={HasBankFilter}",
+                lookbackHours, hasCurrencyFilter, hasBankFilter);
 
             var credits = await _forcedCreditService.GetForcedCreditsByLookbackAsync(lookbackHours, currency, bankName);
 
@@ -294,17 +294,6 @@ namespace KoreNet.API.Controllers
             });
 
             return Ok(new { success = true, trace });
-        }
-
-        private static string? SanitizeLogInput(string? input)
-        {
-            if (string.IsNullOrEmpty(input))
-                return input;
-            
-            return input
-                .Replace("\r", "")
-                .Replace("\n", "")
-                .Replace("\t", " ");
         }
     }
 }
