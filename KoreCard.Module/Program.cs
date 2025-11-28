@@ -4,7 +4,6 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
 using Serilog;
 using KoreCard.Module.Services;
 using KoreCard.Module.Webhooks;
@@ -13,6 +12,7 @@ using Common.Fabric.Services;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Compliance;
+using Common.Fabric.Auth;
 // using KoreGuard.Module.Services; // Temporarily disabled for card pairing deployment
 
 var builder = WebApplication.CreateBuilder(args);
@@ -44,20 +44,16 @@ var connectionString = builder.Configuration.GetConnectionString("FabricDb")
 builder.Services.AddDbContext<FabricDbContext>(options =>
     options.UseNpgsql(connectionString));
 
+// JWT Authentication with centralized HMAC validation
+builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        var jwtKey = builder.Configuration["Jwt:Key"] ?? "KoreNet-Super-Secret-Key-For-JWT-Authentication-2024";
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "korenet.cloud",
-            ValidAudience = builder.Configuration["Jwt:Audience"] ?? "korenet.cloud",
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
-        };
+        var jwtSection = builder.Configuration.GetSection("JwtValidation");
+        var jwtOpts = jwtSection.Get<JwtValidationOptions>() ?? new JwtValidationOptions();
+        options.RequireHttpsMetadata = false;
+        options.SaveToken = true;
+        options.TokenValidationParameters = JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
     });
 
 builder.Services.AddAuthorization();
