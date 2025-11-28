@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Pan Pasific Maritime HSBC HK to Bank of America E2E Escrow Settlement with Omega Omega Force Settlement
-========================================================================================================
+--------------------------------------------------------------------------------------------------------
 
 Redirect 4 payments from PAN PASIFIC MARITIME CO., LIMITED (HSBC HK Account: 801289026838)
 to ETRANZUSA, INC. (Bank of America Account: 280-02587)
