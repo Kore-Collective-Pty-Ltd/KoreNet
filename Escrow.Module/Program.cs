@@ -1,10 +1,10 @@
 using Grpc.Health.V1;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
 using Escrow.Module.Services;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using Common.Fabric.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,21 +15,16 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHttpClient();
 
-// JWT Authentication
-var jwtSecret = builder.Configuration["JWT:SecretKey"] ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+// JWT Authentication with centralized HMAC validation
+builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = "korenet.cloud",
-            ValidAudience = "api.korenet.cloud",
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
-        };
+        var jwtSection = builder.Configuration.GetSection("JwtValidation");
+        var jwtOpts = jwtSection.Get<JwtValidationOptions>() ?? new JwtValidationOptions();
+        options.RequireHttpsMetadata = false;
+        options.SaveToken = true;
+        options.TokenValidationParameters = JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
     });
 
 // Military-Grade Security
