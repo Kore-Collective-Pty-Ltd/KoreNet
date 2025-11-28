@@ -93,6 +93,8 @@ SOURCE_ACCOUNT = {
     "bank_officer_name": "JOHN NELSON",
     "bank_officer_email": "JOHN.KELSON@ML.COM",
     "bank_telephone": "+001 510.208.3819",
+    "signatory_name": "JOHN NELSON",
+    "signatory_title": "BANK OFFICER",
     "country": "US",
 }
 
@@ -105,6 +107,7 @@ DESTINATION_ACCOUNT = {
     "swift_code": "HSBCHKHHHKH",
     "signatory_name": "WANG JUAN",
     "signatory_title": "CHIEF FINANCIAL OFFICER/DIRECTOR",
+    "bank_officer_name": "WANG JUAN",
     "country": "HK",
 }
 
