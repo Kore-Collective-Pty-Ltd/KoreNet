@@ -39,17 +39,48 @@ builder.Services.AddCors(options =>
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        var envSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+                        ?? Environment.GetEnvironmentVariable("JWT__SecretKey");
+        var cfgSecret = builder.Configuration["JWT:SecretKey"];
+        var jwtSecret = envSecret ?? cfgSecret ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+        byte[] keyBytes;
+
+        try
+        {
+            var decodedSecret = Convert.FromBase64String(jwtSecret);
+            var secretString = System.Text.Encoding.UTF8.GetString(decodedSecret);
+            keyBytes = Convert.FromBase64String(secretString);
+        }
+        catch
+        {
+            try
+            {
+                keyBytes = Convert.FromBase64String(jwtSecret);
+            }
+            catch
+            {
+                keyBytes = System.Text.Encoding.UTF8.GetBytes(jwtSecret);
+            }
+        }
+
+        if (keyBytes.Length != 16 && keyBytes.Length != 24 && keyBytes.Length != 32)
+        {
+            using var sha256 = System.Security.Cryptography.SHA256.Create();
+            keyBytes = sha256.ComputeHash(keyBytes);
+        }
+
         options.RequireHttpsMetadata = false;
         options.SaveToken = true;
         options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
         {
-            ValidateIssuerSigningKey = false,
-            ValidateIssuer = false,
-            ValidateAudience = false,
-            ValidateLifetime = false,
-            RequireExpirationTime = false,
-            SignatureValidator = (token, parameters) => new Microsoft.IdentityModel.JsonWebTokens.JsonWebToken(token),
-            ClockSkew = TimeSpan.Zero
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(keyBytes),
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["JWT:Issuer"] ?? "korenet.cloud",
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud",
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(5)
         };
     });
 
