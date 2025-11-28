@@ -73,6 +73,10 @@ namespace Common.Fabric
             
             services.AddScoped<IOmniversalIntegrationService, OmniversalIntegrationService>();
             
+            // Omega KESF OneKore Quest KoreNation Escrow Smart Contract Services
+            services.AddScoped<IOmegaEscrowOrchestrator, OmegaEscrowOrchestrator>();
+            services.AddScoped<IQuestOrchestrationBridge, QuestOrchestrationBridge>();
+            
             // Universal Module Integration Services
             // Note: UniversalModuleBase is an abstract base class and should not be registered directly
             // Concrete module implementations should inherit from it but register themselves
