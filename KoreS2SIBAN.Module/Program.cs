@@ -1,10 +1,10 @@
 using Common.Fabric;
 using Common.Fabric.Security;
+using Common.Fabric.Auth;
 using KoreS2SIBAN.Module.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.Certificate;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
 using System.Security.Cryptography.X509Certificates;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
@@ -44,20 +44,8 @@ var keyVaultUri = builder.Configuration["Azure:KeyVaultUri"] ?? "https://korecon
 var secretClient = new SecretClient(new Uri(keyVaultUri), new DefaultAzureCredential());
 var certificateClient = new CertificateClient(new Uri(keyVaultUri), new DefaultAzureCredential());
 
-string jwtSecret;
-try
-{
-    var jwtSecretResponse = await secretClient.GetSecretAsync("JWT-API-KEY");
-    jwtSecret = jwtSecretResponse.Value.Value;
-}
-catch
-{
-    jwtSecret = builder.Configuration["JWT:SecretKey"] ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
-}
-
-var jwtIssuer = builder.Configuration["JWT:Issuer"] ?? "sovereign-gateway";
-var jwtAudience = builder.Configuration["JWT:Audience"] ?? "bank-core";
-
+// JWT Authentication with centralized HMAC validation
+builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -65,17 +53,11 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
-    options.TokenValidationParameters = new TokenValidationParameters
-    {
-        ValidateIssuer = true,
-        ValidateAudience = true,
-        ValidateLifetime = true,
-        ValidateIssuerSigningKey = true,
-        ValidIssuer = jwtIssuer,
-        ValidAudience = jwtAudience,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
-        ClockSkew = TimeSpan.FromMinutes(10)
-    };
+    var jwtSection = builder.Configuration.GetSection("JwtValidation");
+    var jwtOpts = jwtSection.Get<JwtValidationOptions>() ?? new JwtValidationOptions();
+    options.RequireHttpsMetadata = false;
+    options.SaveToken = true;
+    options.TokenValidationParameters = JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
 })
 .AddCertificate(options =>
 {

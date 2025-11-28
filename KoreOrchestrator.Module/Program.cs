@@ -2,9 +2,9 @@ using KoreOrchestrator.Module;
 using KoreOrchestrator.Module.Services;
 using KoreOrchestrator.Module.Configuration;
 using Common.Fabric;
+using Common.Fabric.Auth;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
 using Serilog;
 using RabbitMQ.Client;
 
@@ -29,23 +29,16 @@ builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddComprehensiveSwagger();
 
-var jwtKey = builder.Configuration["Jwt:Key"] ?? "kore-orchestrator-secret-key-change-in-production";
-var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "KoreOrchestrator";
-var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "KoreNet";
-
+// JWT Authentication with centralized HMAC validation
+builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = jwtIssuer,
-            ValidAudience = jwtAudience,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
-        };
+        var jwtSection = builder.Configuration.GetSection("JwtValidation");
+        var jwtOpts = jwtSection.Get<JwtValidationOptions>() ?? new JwtValidationOptions();
+        options.RequireHttpsMetadata = false;
+        options.SaveToken = true;
+        options.TokenValidationParameters = JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
     });
 
 builder.Services.AddAuthorization();
