@@ -15,7 +15,6 @@ public class HealthController : ControllerBase
         _logger = logger;
     }
 
-    [HttpGet]
     [HttpGet("/health")]
     public IActionResult GetHealth()
     {
