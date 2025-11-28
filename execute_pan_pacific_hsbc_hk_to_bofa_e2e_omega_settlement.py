@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Pan Pasific Maritime HSBC HK to Bank of America E2E Escrow Settlement with Omega Omega Force Settlement
---------------------------------------------------------------------------------------------------------
+Bank of America to HSBC HK E2E Escrow Settlement with Omega Omega Force Settlement
+----------------------------------------------------------------------------------
 
-Redirect 4 payments from PAN PASIFIC MARITIME CO., LIMITED (HSBC HK Account: 801289026838)
-to ETRANZUSA, INC. (Bank of America Account: 280-02587)
+Redirect 4 payments from ETRANZUSA, INC. (Bank of America Account: 280-02587)
+to PAN PASIFIC MARITIME CO., LIMITED (HSBC HK Account: 801289026838)
 
 Comprehensive E2E Settlement with:
 - All 7 LICK Authentication Types: Standard, Universal, Sovereign, Symbolic, Passport, Omniversal, OMEGA
@@ -83,20 +83,8 @@ VAULT_NAME = "koreconfigsa"
 LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 JWT_SECRET_NAME = "JWT-API-KEY"
 
-# Source Account - Pan Pasific Maritime Co., Limited (from user attachment)
+# Source Account - Bank of America (ETRANZUSA, INC.)
 SOURCE_ACCOUNT = {
-    "account_name": "PAN PASIFIC MARITIME CO., LIMITED",
-    "account_number": "801289026838",
-    "bank_name": "THE HSBC (HK) LIMITED",
-    "bank_address": "HEAD OFFICE 1 QUEEN'S ROAD CENTRAL HONG KONG",
-    "swift_code": "HSBCHKHHHKH",
-    "signatory_name": "WANG JUAN",
-    "signatory_title": "CHIEF FINANCIAL OFFICER/DIRECTOR",
-    "country": "HK",
-}
-
-# Destination Account - Bank of America
-DESTINATION_ACCOUNT = {
     "bank_name": "BANK OF AMERICA",
     "bank_address": "100 WEST 33RD STREET NEW YORK, NY 10001",
     "swift_code": "BOFAUS3N",
@@ -105,7 +93,22 @@ DESTINATION_ACCOUNT = {
     "bank_officer_name": "JOHN NELSON",
     "bank_officer_email": "JOHN.KELSON@ML.COM",
     "bank_telephone": "+001 510.208.3819",
+    "signatory_name": "JOHN NELSON",
+    "signatory_title": "BANK OFFICER",
     "country": "US",
+}
+
+# Destination Account - Pan Pasific Maritime Co., Limited (HSBC HK)
+DESTINATION_ACCOUNT = {
+    "account_name": "PAN PASIFIC MARITIME CO., LIMITED",
+    "account_number": "801289026838",
+    "bank_name": "THE HSBC (HK) LIMITED",
+    "bank_address": "HEAD OFFICE 1 QUEEN'S ROAD CENTRAL HONG KONG",
+    "swift_code": "HSBCHKHHHKH",
+    "signatory_name": "WANG JUAN",
+    "signatory_title": "CHIEF FINANCIAL OFFICER/DIRECTOR",
+    "bank_officer_name": "WANG JUAN",
+    "country": "HK",
 }
 
 PAYMENT_PURPOSE = "Cooperation"
@@ -1168,8 +1171,8 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         <br/><br/>
         <b>1. POSTING INSTRUCTION:</b><br/>
         Treat the ULL (Universal Liquidity Ledger) and UV (Universal Visibility) broadcasts as 
-        authoritative posting instructions. Post credits to the named Bank of America account 
-        ({DESTINATION_ACCOUNT['account_number']}) so that they are visible and spendable immediately 
+        authoritative posting instructions. Post credits to the named HSBC HK account 
+        ({DESTINATION_ACCOUNT['account_number']}) for {DESTINATION_ACCOUNT['account_name']} so that they are visible and spendable immediately 
         (T+0, "Omega Omega" finality).
         <br/><br/>
         <b>2. LICK AUTHENTICATION:</b><br/>
@@ -1278,7 +1281,7 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         logger.info("GENERATING COMPREHENSIVE PDF DOCUMENTATION")
         logger.info("=" * 100)
 
-        pdf_filename = str(self.output_dir / f"Pan_Pacific_HSBC_HK_to_BofA_Omega_Settlement_{self.timestamp}.pdf")
+        pdf_filename = str(self.output_dir / f"BofA_to_HSBC_HK_Pan_Pacific_Omega_Settlement_{self.timestamp}.pdf")
         doc = SimpleDocTemplate(
             pdf_filename,
             pagesize=letter,
@@ -1298,7 +1301,7 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         story.append(Spacer(1, 12))
         story.append(Paragraph("OMEGA OMEGA FORCE SETTLEMENT", self.styles["KoreSubtitle"]))
         story.append(Spacer(1, 12))
-        story.append(Paragraph("Pan Pasific Maritime HSBC HK to Bank of America", self.styles["KoreSubtitle"]))
+        story.append(Paragraph("Bank of America to HSBC HK (Pan Pasific Maritime)", self.styles["KoreSubtitle"]))
         story.append(Spacer(1, 24))
 
         # Executive Summary
@@ -1488,7 +1491,7 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
     def execute_full_workflow(self):
         """Execute the complete E2E escrow settlement workflow with Omega Omega"""
         logger.info("\n" + "=" * 100)
-        logger.info("PAN PASIFIC MARITIME HSBC HK TO BANK OF AMERICA")
+        logger.info("BANK OF AMERICA TO HSBC HK (PAN PASIFIC MARITIME)")
         logger.info("E2E ESCROW SETTLEMENT WITH OMEGA OMEGA FORCE SETTLEMENT")
         logger.info("=" * 100)
         logger.info(f"Session ID: {self.session_id}")
