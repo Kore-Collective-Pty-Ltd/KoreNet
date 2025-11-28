@@ -5,7 +5,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
+using Common.Fabric.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,18 +36,8 @@ builder.Services.AddCors(options =>
     });
 });
 
-var jwtSecret = builder.Configuration["JWT__SecretKey"]
-    ?? builder.Configuration["JWT_SECRET"]
-    ?? builder.Configuration["JWT_SECRET_KEY"]
-    ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
-    ?? Environment.GetEnvironmentVariable("JWT_SECRET")
-    ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY");
-
-if (string.IsNullOrEmpty(jwtSecret))
-{
-    throw new InvalidOperationException("JWT secret key is required but not configured. Please set JWT__SecretKey, JWT_SECRET, or JWT_SECRET_KEY environment variable.");
-}
-
+// JWT Authentication with centralized HMAC validation
+builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -55,16 +45,11 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
-    options.TokenValidationParameters = new TokenValidationParameters
-    {
-        ValidateIssuer = true,
-        ValidateAudience = true,
-        ValidateLifetime = true,
-        ValidateIssuerSigningKey = true,
-        ValidIssuer = "korenet.cloud",
-        ValidAudiences = new[] { "api.korenet.cloud", "omega.korenet.cloud", "cards.korenet.cloud" },
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
-    };
+    var jwtSection = builder.Configuration.GetSection("JwtValidation");
+    var jwtOpts = jwtSection.Get<JwtValidationOptions>() ?? new JwtValidationOptions();
+    options.RequireHttpsMetadata = false;
+    options.SaveToken = true;
+    options.TokenValidationParameters = JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
 
     options.Events = new JwtBearerEvents
     {

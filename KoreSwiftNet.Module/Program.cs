@@ -1,9 +1,9 @@
 using Common.Fabric;
 using Common.Fabric.Security;
+using Common.Fabric.Auth;
 using KoreSwiftNet.Module.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 
@@ -31,23 +31,16 @@ builder.Services.AddHttpClient("SwiftNet", client =>
     client.DefaultRequestHeaders.Add("Accept", "application/xml");
 });
 
-var jwtSecret = builder.Configuration["JWT:SecretKey"] ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
-var jwtIssuer = builder.Configuration["JWT:Issuer"] ?? "korenet.cloud";
-var jwtAudience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud";
-
+// JWT Authentication with centralized HMAC validation
+builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = jwtIssuer,
-            ValidAudience = jwtAudience,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
-        };
+        var jwtSection = builder.Configuration.GetSection("JwtValidation");
+        var jwtOpts = jwtSection.Get<JwtValidationOptions>() ?? new JwtValidationOptions();
+        options.RequireHttpsMetadata = false;
+        options.SaveToken = true;
+        options.TokenValidationParameters = JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
     });
 
 builder.Services.AddAuthorization(options =>
