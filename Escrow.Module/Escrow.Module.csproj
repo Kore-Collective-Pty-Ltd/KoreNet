@@ -6,6 +6,13 @@
     <RootNamespace>Escrow.Module</RootNamespace>
   </PropertyGroup>
 
+  <!-- Prevent appsettings.json from conflicting when referenced by other projects (NETSDK1152 fix) -->
+  <ItemGroup>
+    <Content Update="appsettings.json">
+      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Grpc.AspNetCore" Version="2.67.0" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.0" />
