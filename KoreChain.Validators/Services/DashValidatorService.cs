@@ -28,24 +28,52 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealDashTransaction(string toAddress, double amount, string currency)
         {
+            // PRODUCTION: Real Dash transaction requires blockchain integration
+            var dashRpcUrl = Environment.GetEnvironmentVariable("DASH_RPC_URL");
+            var dashRpcUser = Environment.GetEnvironmentVariable("DASH_RPC_USER");
+            
+            if (string.IsNullOrEmpty(dashRpcUrl) || string.IsNullOrEmpty(dashRpcUser))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("DashValidatorService", new
+                    {
+                        action = "CreateRealDashTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Dash RPC credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Dash transaction requires DASH_RPC_URL and DASH_RPC_USER. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("DashValidatorService", new
+                {
+                    action = "CreateSimulatedDashTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-dash_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Dash-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("DashValidatorService", new
             {
                 action = "CreateRealDashTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"dash_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Dash"
-            };
+            throw new NotImplementedException(
+                "Real Dash RPC transaction not yet implemented. " +
+                "Configure Dash Core node and implement sendtoaddress RPC call.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
