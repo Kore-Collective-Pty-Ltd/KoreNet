@@ -403,7 +403,7 @@ public class OmegaKoreCardService : IOmegaKoreCardService
                 currency = request.Currency,
                 sovereignLevel = request.SovereignLevel,
                 approvalCode,
-                lickSignature = lickSignature.Signature
+                lickSignature = lickSignatureValue
             });
 
             return new SovereignAuthorizationResult
@@ -415,7 +415,7 @@ public class OmegaKoreCardService : IOmegaKoreCardService
                 ApprovalCode = approvalCode,
                 RemainingBalance = (decimal)cardRecord.AvailableBalance,
                 SovereignLevel = request.SovereignLevel,
-                LickSignature = lickSignature.Signature,
+                LickSignature = lickSignatureValue,
                 Metadata = new Dictionary<string, object>
                 {
                     ["transactionId"] = transaction.Id,
