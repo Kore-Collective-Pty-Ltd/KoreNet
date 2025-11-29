@@ -90,7 +90,7 @@ builder.Services.AddScoped<ICardAdminMaintenanceService, CardAdminMaintenanceSer
 
 // World Expert Military Omniversal Sovereign Global Omega KoreCard Service
 builder.Services.AddScoped<ILickSigner, LickSigner>();
-builder.Services.AddScoped<IMilitaryGradeSecurity, MilitaryGradeSecurityService>();
+builder.Services.AddScoped<IMilitaryGradeSecurity, MilitaryGradeSecurity>();
 builder.Services.AddScoped<IOmegaKoreCardService, OmegaKoreCardService>();
 
 builder.Services.AddScoped<IWebhookService, WebhookService>();
