@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net9.0": {
+      "omegaomega.korenet.core": {
+        "type": "Project"
+      },
+      "omegaomega.korenet.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "OmegaOmega.KoreNet.Core": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}
