@@ -11,7 +11,7 @@ global:
   universal_mode: true  # Universal mode across all systems - GLOBALLY ACTIVATED
   passport_integration: true  # Global passport identity system - GLOBALLY ACTIVATED
   symbolic_integration: true  # Symbolic transaction processing - GLOBALLY ACTIVATED
-  kore_orches_integration: true  # KoreOrches orchestration system - GLOBALLY ACTIVATED
+  kore_orchestrator_integration: true  # KoreOrchestrator orchestration system - GLOBALLY ACTIVATED
   enhanced_integration: true  # Enhanced cross-module integration
 
 defaults:
