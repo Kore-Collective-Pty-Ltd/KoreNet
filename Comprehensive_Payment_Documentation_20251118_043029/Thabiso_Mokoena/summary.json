@@ -1,0 +1,16 @@
+{
+  "entity": "Thabiso Mokoena",
+  "account_number": "1049722300",
+  "region": "ZA",
+  "uetr": "49eb9309-2d5f-4794-9f2c-29ea04eaf013",
+  "trn": "PAY-20251118-2300",
+  "test_payment_amount": "ZAR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T04:30:29.513433"
+}
