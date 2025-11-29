@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealThorchainTransaction(string toAddress, double amount, string currency)
         {
+            var thorchainNodeUrl = Environment.GetEnvironmentVariable("THORCHAIN_NODE_URL");
+            var thorchainMnemonic = Environment.GetEnvironmentVariable("THORCHAIN_MNEMONIC");
+            
+            if (string.IsNullOrEmpty(thorchainNodeUrl) || string.IsNullOrEmpty(thorchainMnemonic))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("ThorchainValidatorService", new
+                    {
+                        action = "CreateRealThorchainTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Thorchain credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Thorchain transaction requires THORCHAIN_NODE_URL and THORCHAIN_MNEMONIC. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("ThorchainValidatorService", new
+                {
+                    action = "CreateSimulatedThorchainTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-thorchain_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Thorchain-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("ThorchainValidatorService", new
             {
                 action = "CreateRealThorchainTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"thorchain_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Thorchain"
-            };
+            throw new NotImplementedException(
+                "Real Thorchain transaction not yet implemented. " +
+                "Configure xchainjs SDK and implement RUNE transfer.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

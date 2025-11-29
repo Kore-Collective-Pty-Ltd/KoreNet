@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealInjectiveTransaction(string toAddress, double amount, string currency)
         {
+            var injectiveGrpcUrl = Environment.GetEnvironmentVariable("INJECTIVE_GRPC_URL");
+            var injectivePrivateKey = Environment.GetEnvironmentVariable("INJECTIVE_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(injectiveGrpcUrl) || string.IsNullOrEmpty(injectivePrivateKey))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("InjectiveValidatorService", new
+                    {
+                        action = "CreateRealInjectiveTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Injective credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Injective transaction requires INJECTIVE_GRPC_URL and INJECTIVE_PRIVATE_KEY. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("InjectiveValidatorService", new
+                {
+                    action = "CreateSimulatedInjectiveTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-injective_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Injective-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("InjectiveValidatorService", new
             {
                 action = "CreateRealInjectiveTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"injective_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Injective"
-            };
+            throw new NotImplementedException(
+                "Real Injective transaction not yet implemented. " +
+                "Configure Injective SDK and implement INJ transfer.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

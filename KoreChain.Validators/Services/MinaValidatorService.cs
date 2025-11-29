@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealMinaTransaction(string toAddress, double amount, string currency)
         {
+            var minaGraphqlUrl = Environment.GetEnvironmentVariable("MINA_GRAPHQL_URL");
+            var minaPrivateKey = Environment.GetEnvironmentVariable("MINA_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(minaGraphqlUrl) || string.IsNullOrEmpty(minaPrivateKey))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("MinaValidatorService", new
+                    {
+                        action = "CreateRealMinaTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Mina credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Mina transaction requires MINA_GRAPHQL_URL and MINA_PRIVATE_KEY. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("MinaValidatorService", new
+                {
+                    action = "CreateSimulatedMinaTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-mina_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Mina-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("MinaValidatorService", new
             {
                 action = "CreateRealMinaTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"mina_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Mina"
-            };
+            throw new NotImplementedException(
+                "Real Mina transaction not yet implemented. " +
+                "Configure Mina SDK and implement payment transaction.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
