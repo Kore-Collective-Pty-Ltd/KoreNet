@@ -1249,7 +1249,7 @@ namespace KoreNet.API.Handlers
                     certificateType
                 });
 
-                var koreId = await _koreIdService.GenerateKoreIdAsync();
+                var koreId = _koreIdService.GenerateCertificateKoreId();
                 var certificateId = $"GC-{certificateType.ToUpper()}-{koreId}";
                 var certificateNumber = $"GOLD-CERT-{DateTime.UtcNow:yyyyMMdd}-{certificateId[..8]}";
                 
@@ -1261,9 +1261,9 @@ namespace KoreNet.API.Handlers
                         "Real blockchain addresses required - no mock addresses allowed in production.");
                 }
 
-                var blockchainAnchorKoreId = await _koreIdService.GenerateKoreIdAsync();
+                var blockchainAnchorKoreId = _koreIdService.GenerateTransactionKoreId();
                 var blockchainAddress = $"KORE-GOLD-{blockchainAnchorKoreId}";
-                var smartContractKoreId = await _koreIdService.GenerateKoreIdAsync();
+                var smartContractKoreId = _koreIdService.GenerateTransactionKoreId();
                 var smartContractHash = $"KORE-CONTRACT-{smartContractKoreId}";
 
                 await _auditTrail.LogAsync("GoldCertificateBlockchainAnchored", new
@@ -2987,15 +2987,15 @@ namespace KoreNet.API.Handlers
                         "Real blockchain anchoring required - no mock addresses allowed in production.");
                 }
 
-                var escrowKoreId = await _koreIdService.GenerateKoreIdAsync();
+                var escrowKoreId = _koreIdService.GenerateEntityKoreId();
                 var escrowId = $"ESCROW-JOINT-{escrowKoreId}";
-                var transferKoreId = await _koreIdService.GenerateKoreIdAsync();
+                var transferKoreId = _koreIdService.GenerateTransactionKoreId();
                 var transferId = $"TRANSFER-{transferKoreId}";
-                var contractKoreId = await _koreIdService.GenerateKoreIdAsync();
+                var contractKoreId = _koreIdService.GenerateTransactionKoreId();
                 var smartContractAddress = $"KORE-ESCROW-CONTRACT-{contractKoreId}";
-                var anchorKoreId = await _koreIdService.GenerateKoreIdAsync();
+                var anchorKoreId = _koreIdService.GenerateTransactionKoreId();
                 var blockchainAnchor = $"ANCHOR-{anchorKoreId}";
-                var complianceKoreId = await _koreIdService.GenerateKoreIdAsync();
+                var complianceKoreId = _koreIdService.GenerateCertificateKoreId();
                 var complianceCert = $"COMP-{complianceKoreId}";
 
                 await _auditTrail.LogAsync("JointEscrowCreationInitiated", new
