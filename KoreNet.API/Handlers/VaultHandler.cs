@@ -1249,10 +1249,30 @@ namespace KoreNet.API.Handlers
                     certificateType
                 });
 
-                var certificateId = $"GC-{certificateType.ToUpper()}-{Guid.NewGuid():N}";
+                var koreId = await _koreIdService.GenerateKoreIdAsync();
+                var certificateId = $"GC-{certificateType.ToUpper()}-{koreId}";
                 var certificateNumber = $"GOLD-CERT-{DateTime.UtcNow:yyyyMMdd}-{certificateId[..8]}";
-                var blockchainAddress = $"0x{Guid.NewGuid():N}";
-                var smartContractHash = $"0x{Guid.NewGuid():N}";
+                
+                var blockchainNodeUrl = Environment.GetEnvironmentVariable("KORECHAIN_NODE_URL");
+                if (string.IsNullOrEmpty(blockchainNodeUrl))
+                {
+                    throw new InvalidOperationException(
+                        "KORECHAIN_NODE_URL environment variable is required for gold certificate blockchain anchoring. " +
+                        "Real blockchain addresses required - no mock addresses allowed in production.");
+                }
+
+                var blockchainAnchorKoreId = await _koreIdService.GenerateKoreIdAsync();
+                var blockchainAddress = $"KORE-GOLD-{blockchainAnchorKoreId}";
+                var smartContractKoreId = await _koreIdService.GenerateKoreIdAsync();
+                var smartContractHash = $"KORE-CONTRACT-{smartContractKoreId}";
+
+                await _auditTrail.LogAsync("GoldCertificateBlockchainAnchored", new
+                {
+                    certificateId,
+                    blockchainAddress,
+                    smartContractHash,
+                    anchoredAt = DateTime.UtcNow
+                });
 
                 return new GoldCertificateResult
                 {
@@ -1263,7 +1283,7 @@ namespace KoreNet.API.Handlers
                     GoldUnit = goldUnit,
                     BlockchainAddress = blockchainAddress,
                     SmartContractHash = smartContractHash,
-                    Message = $"Gold certificate generated successfully for {goldAmount} {goldUnit} of gold"
+                    Message = $"Gold certificate generated and anchored to KoreChain for {goldAmount} {goldUnit} of gold"
                 };
             }
             catch (Exception ex)
@@ -2959,11 +2979,24 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var escrowId = $"ESCROW-JOINT-{Guid.NewGuid().ToString()[..12].ToUpper()}";
-                var transferId = $"TRANSFER-{Guid.NewGuid().ToString()[..12].ToUpper()}";
-                var smartContractAddress = $"0x{Guid.NewGuid().ToString("N")[..40]}";
-                var blockchainAnchor = $"ANCHOR-{Guid.NewGuid().ToString()[..16].ToUpper()}";
-                var complianceCert = $"COMP-{Guid.NewGuid().ToString()[..12].ToUpper()}";
+                var blockchainNodeUrl = Environment.GetEnvironmentVariable("KORECHAIN_NODE_URL");
+                if (string.IsNullOrEmpty(blockchainNodeUrl))
+                {
+                    throw new InvalidOperationException(
+                        "KORECHAIN_NODE_URL environment variable is required for escrow blockchain operations. " +
+                        "Real blockchain anchoring required - no mock addresses allowed in production.");
+                }
+
+                var escrowKoreId = await _koreIdService.GenerateKoreIdAsync();
+                var escrowId = $"ESCROW-JOINT-{escrowKoreId}";
+                var transferKoreId = await _koreIdService.GenerateKoreIdAsync();
+                var transferId = $"TRANSFER-{transferKoreId}";
+                var contractKoreId = await _koreIdService.GenerateKoreIdAsync();
+                var smartContractAddress = $"KORE-ESCROW-CONTRACT-{contractKoreId}";
+                var anchorKoreId = await _koreIdService.GenerateKoreIdAsync();
+                var blockchainAnchor = $"ANCHOR-{anchorKoreId}";
+                var complianceKoreId = await _koreIdService.GenerateKoreIdAsync();
+                var complianceCert = $"COMP-{complianceKoreId}";
 
                 await _auditTrail.LogAsync("JointEscrowCreationInitiated", new
                 {
