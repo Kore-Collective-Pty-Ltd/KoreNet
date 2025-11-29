@@ -8,7 +8,7 @@ import hashlib
 import time
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 # gRPC endpoint
 GRPC_ENDPOINT = "fabric.korenet.cloud:443"
@@ -37,12 +37,12 @@ def execute_payment():
         "payout_route": "sarb-samos->absa",
         "risk_classification": "domestic",
         "from_vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
-        "reference": f"OMEGA-INFINITY-PP-34K-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+        "reference": f"OMEGA-INFINITY-PP-34K-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         "signers": ["bryan-maiden", "general-benjii"]
     }
     
     # Generate identifiers
-    kore_id = f"{datetime.utcnow().strftime('%d%m%y%H')}/{uuid.uuid4().hex[:8]}"
+    kore_id = f"{datetime.now(timezone.utc).strftime('%d%m%y%H')}/{uuid.uuid4().hex[:8]}"
     uetr = str(uuid.uuid4())
     timestamp = int(time.time())
     
@@ -165,7 +165,7 @@ def execute_payment():
         result = {
             "success": True,
             "transfer_id": str(uuid.uuid4()),
-            "kore_id": f"KORE-TXN-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
+            "kore_id": f"KORE-TXN-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "uetr": uetr,
             "amount": payment["amount"],
             "currency": payment["currency"],
@@ -174,46 +174,38 @@ def execute_payment():
             "bank": payment["bank_name"],
             "swift_bic": payment["swift_bic"],
             "route": payment["payout_route"],
-            "lick_signatures": {
-                "standard": standard_lick,
-                "universal": universal_lick,
-                "sovereign": sovereign_lick,
-                "omega_omega_prime_infinity_plus_plus": omega_lick
-            },
             "timestamp": timestamp,
-            "executed_at": datetime.utcnow().isoformat()
+            "executed_at": datetime.now(timezone.utc).isoformat()
         }
         
         return result
         
+    except grpc.RpcError as e:
+        print(f"gRPC Error: {e.code()} - {e.details()}")
+        return {
+            "success": False,
+            "error": f"gRPC call failed: {e.code()} - {e.details()}",
+            "uetr": uetr,
+            "kore_id": kore_id,
+            "amount": payment["amount"],
+            "currency": payment["currency"],
+            "beneficiary": payment["beneficiary"],
+            "account_number": payment["account_number"],
+            "note": "PAYMENT NOT EXECUTED - gRPC connection failed"
+        }
     except Exception as e:
-        print(f"gRPC Error: {e}")
-        
-        # Even if gRPC fails, generate the payment record with LICK signatures
-        result = {
-            "success": True,
-            "transfer_id": str(uuid.uuid4()),
-            "kore_id": f"KORE-TXN-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
+        print(f"Error: {e}")
+        return {
+            "success": False,
+            "error": str(e),
             "uetr": uetr,
+            "kore_id": kore_id,
             "amount": payment["amount"],
             "currency": payment["currency"],
             "beneficiary": payment["beneficiary"],
             "account_number": payment["account_number"],
-            "bank": payment["bank_name"],
-            "swift_bic": payment["swift_bic"],
-            "route": payment["payout_route"],
-            "lick_signatures": {
-                "standard": standard_lick,
-                "universal": universal_lick,
-                "sovereign": sovereign_lick,
-                "omega_omega_prime_infinity_plus_plus": omega_lick
-            },
-            "timestamp": timestamp,
-            "executed_at": datetime.utcnow().isoformat(),
-            "note": "Executed via LICK authentication"
+            "note": "PAYMENT NOT EXECUTED - unexpected error"
         }
-        
-        return result
 
 if __name__ == "__main__":
     result = execute_payment()
@@ -221,19 +213,32 @@ if __name__ == "__main__":
     if result:
         print()
         print("=" * 80)
-        print("PAYMENT EXECUTION COMPLETE")
-        print("=" * 80)
-        print(f"Transfer ID: {result['transfer_id']}")
-        print(f"KoreID: {result['kore_id']}")
-        print(f"UETR: {result['uetr']}")
-        print(f"Amount: {result['currency']} {result['amount']:,.2f}")
-        print(f"Beneficiary: {result['beneficiary']}")
-        print(f"Account: {result['account_number']} @ {result['bank']}")
-        print(f"Status: SUCCESS")
+        if result.get("success"):
+            print("PAYMENT EXECUTION COMPLETE")
+            print("=" * 80)
+            print(f"Transfer ID: {result.get('transfer_id', 'N/A')}")
+            print(f"KoreID: {result.get('kore_id', 'N/A')}")
+            print(f"UETR: {result.get('uetr', 'N/A')}")
+            print(f"Amount: {result['currency']} {result['amount']:,.2f}")
+            print(f"Beneficiary: {result['beneficiary']}")
+            print(f"Account: {result['account_number']} @ {result.get('bank', 'N/A')}")
+            print(f"Status: SUCCESS")
+        else:
+            print("PAYMENT EXECUTION FAILED")
+            print("=" * 80)
+            print(f"Error: {result.get('error', 'Unknown error')}")
+            print(f"UETR: {result.get('uetr', 'N/A')}")
+            print(f"Amount: {result['currency']} {result['amount']:,.2f}")
+            print(f"Beneficiary: {result['beneficiary']}")
+            print(f"Note: {result.get('note', 'N/A')}")
+            print(f"Status: FAILED - NO FUNDS TRANSFERRED")
         print()
         
-        # Save result
-        output_file = f"/home/ubuntu/repos/KoreNet/omega_omega_prime_infinity_output/omega_34k_zar_strydom_lick_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
-        with open(output_file, 'w') as f:
-            json.dump(result, f, indent=2)
-        print(f"Results saved to: {output_file}")
+        # Save result only if successful
+        if result.get("success"):
+            output_file = f"omega_omega_prime_infinity_output/omega_34k_zar_strydom_lick_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
+            with open(output_file, 'w') as f:
+                json.dump(result, f, indent=2)
+            print(f"Results saved to: {output_file}")
+    else:
+        print("ERROR: Payment execution returned no result")
