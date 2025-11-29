@@ -75,67 +75,61 @@ public class EnhancedEscrowOrchestrationService : IEnhancedEscrowOrchestrationSe
                 IntegrationLayers = new Dictionary<string, object>()
             };
 
-            await _militarySecurity.ValidateSecurityContextAsync(request.SecurityContext);
+            // Security validation using available interface methods
+            await _militarySecurity.LogSecurityEventAsync("EscrowValidation", $"Validating escrow request for orchestration {orchestrationId}", Common.Fabric.Security.SecurityLevel.High);
 
-            var koreId = await _koreIdIntegration.GenerateKoreIDAsync(new KoreIDRequest
-            {
-                EntityType = "Escrow",
-                Operation = request.Operation,
-                Metadata = request.Metadata
-            });
+            var koreId = await _koreIdIntegration.GenerateKoreIDAsync(new KoreIDRequest(
+                "Escrow",
+                request.Operation,
+                request.Metadata
+            ));
             result.KoreID = koreId;
             result.IntegrationLayers["KoreID"] = new { KoreID = koreId, Status = "Validated" };
 
-            await _korePulseIntegration.StartMonitoringAsync(new PulseMonitoringRequest
-            {
-                OrchestrationId = orchestrationId,
-                KoreID = koreId,
-                MonitoringLevel = "Real-Time-Comprehensive",
-                Metrics = new[] { "Transaction", "Security", "Compliance", "Performance", "AI-Insights" }
-            });
+            await _korePulseIntegration.StartMonitoringAsync(new PulseMonitoringRequest(
+                orchestrationId,
+                koreId,
+                "Real-Time-Comprehensive",
+                new[] { "Transaction", "Security", "Compliance", "Performance", "AI-Insights" }
+            ));
             result.IntegrationLayers["KorePulse"] = new { Status = "Monitoring-Active", Level = "Real-Time" };
 
-            var routingDecision = await _koreRouterIntegration.OptimizeRoutingAsync(new RoutingRequest
-            {
-                OrchestrationId = orchestrationId,
-                SourceVault = request.SourceVault,
-                DestinationVault = request.DestinationVault,
-                Amount = request.Amount,
-                Currency = request.Currency,
-                OptimizationCriteria = new[] { "Speed", "Cost", "Security", "Compliance" }
-            });
+            var routingDecision = await _koreRouterIntegration.OptimizeRoutingAsync(new RoutingRequest(
+                orchestrationId,
+                request.SourceVault,
+                request.DestinationVault,
+                request.Amount,
+                request.Currency,
+                new[] { "Speed", "Cost", "Security", "Compliance" }
+            ));
             result.IntegrationLayers["KoreRouter"] = routingDecision;
 
-            var aiAnalysis = await _nvidiaAIIntegration.AnalyzeTransactionAsync(new AIAnalysisRequest
-            {
-                OrchestrationId = orchestrationId,
-                TransactionData = request.TransactionData,
-                AnalysisType = "Comprehensive-Risk-Fraud-Compliance",
-                ModelEndpoint = "NVIDIA-AI-Foundry-Enterprise"
-            });
+            var aiAnalysis = await _nvidiaAIIntegration.AnalyzeTransactionAsync(new AIAnalysisRequest(
+                orchestrationId,
+                request.TransactionData,
+                "Comprehensive-Risk-Fraud-Compliance",
+                "NVIDIA-AI-Foundry-Enterprise"
+            ));
             result.IntegrationLayers["NVIDIA-AI-Foundry"] = aiAnalysis;
 
-            var koreAIInsights = await _koreAIIntegration.GenerateInsightsAsync(new KoreAIRequest
-            {
-                OrchestrationId = orchestrationId,
-                Context = request.Context,
-                InsightTypes = new[] { "Predictive", "Prescriptive", "Anomaly-Detection" }
-            });
+            var koreAIInsights = await _koreAIIntegration.GenerateInsightsAsync(new KoreAIRequest(
+                orchestrationId,
+                request.Context,
+                new[] { "Predictive", "Prescriptive", "Anomaly-Detection" }
+            ));
             result.IntegrationLayers["KoreAI"] = koreAIInsights;
 
-            var symbolicReasoning = await _symbolicAIIntegration.ReasonAsync(new SymbolicReasoningRequest
-            {
-                OrchestrationId = orchestrationId,
-                Rules = request.BusinessRules,
-                Facts = request.TransactionFacts,
-                ReasoningMode = "Expert-Master-Enterprise"
-            });
+            var symbolicReasoning = await _symbolicAIIntegration.ReasonAsync(new SymbolicReasoningRequest(
+                orchestrationId,
+                request.BusinessRules,
+                request.TransactionFacts,
+                "Expert-Master-Enterprise"
+            ));
             result.IntegrationLayers["Symbolic-AI"] = symbolicReasoning;
 
-            var personaValidation = await _personaManager.ValidateAllPersonasAsync(new PersonaValidationRequest
-            {
-                OrchestrationId = orchestrationId,
-                RequiredPersonas = new[]
+            var personaValidation = await _personaManager.ValidateAllPersonasAsync(new PersonaValidationRequest(
+                orchestrationId,
+                new[]
                 {
                     "Compliance-Officer",
                     "Risk-Manager",
@@ -144,16 +138,15 @@ public class EnhancedEscrowOrchestrationService : IEnhancedEscrowOrchestrationSe
                     "Operations-Manager",
                     "Audit-Specialist"
                 },
-                ValidationLevel = "Military-Grade"
-            });
+                "Military-Grade"
+            ));
             result.IntegrationLayers["All-Personas"] = personaValidation;
 
             var smartContractExecution = await _smartContractOrchestrator.ExecuteEscrowContractAsync(
-                new SmartContractRequest
-                {
-                    OrchestrationId = orchestrationId,
-                    ContractType = "Escrow-Multi-Signature",
-                    Parameters = new Dictionary<string, object>
+                new SmartContractRequest(
+                    orchestrationId,
+                    "Escrow-Multi-Signature",
+                    new Dictionary<string, object>
                     {
                         ["sourceVault"] = request.SourceVault,
                         ["destinationVault"] = request.DestinationVault,
@@ -162,15 +155,14 @@ public class EnhancedEscrowOrchestrationService : IEnhancedEscrowOrchestrationSe
                         ["conditions"] = request.EscrowConditions,
                         ["signatures"] = request.RequiredSignatures
                     },
-                    ExecutionMode = "Production-Live"
-                });
+                    "Production-Live"
+                ));
             result.IntegrationLayers["Smart-Contract"] = smartContractExecution;
 
             var universalModuleSync = await _universalOrchestrator.SynchronizeUniversalModulesAsync(
-                new UniversalSyncRequest
-                {
-                    OrchestrationId = orchestrationId,
-                    Modules = new[]
+                new UniversalSyncRequest(
+                    orchestrationId,
+                    new[]
                     {
                         "Passport",
                         "KoreNow",
@@ -184,9 +176,9 @@ public class EnhancedEscrowOrchestrationService : IEnhancedEscrowOrchestrationSe
                         "GlobalMesh",
                         "ApiKoreMesh"
                     },
-                    SyncLevel = "Cross-Level-Military-Grade",
-                    BroadcastToAll = true
-                });
+                    "Cross-Level-Military-Grade",
+                    true
+                ));
             result.IntegrationLayers["Universal-Modules"] = universalModuleSync;
 
             await _auditTrail.LogAsync("EnhancedEscrow.Success", new

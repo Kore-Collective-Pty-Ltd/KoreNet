@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealRippleTransaction(string toAddress, double amount, string currency)
         {
+            var rippleServerUrl = Environment.GetEnvironmentVariable("RIPPLE_SERVER_URL");
+            var rippleSecret = Environment.GetEnvironmentVariable("RIPPLE_SECRET");
+            
+            if (string.IsNullOrEmpty(rippleServerUrl) || string.IsNullOrEmpty(rippleSecret))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("RippleValidatorService", new
+                    {
+                        action = "CreateRealRippleTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Ripple credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Ripple/XRP transaction requires RIPPLE_SERVER_URL and RIPPLE_SECRET. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("RippleValidatorService", new
+                {
+                    action = "CreateSimulatedRippleTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-ripple_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Ripple-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("RippleValidatorService", new
             {
                 action = "CreateRealRippleTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"ripple_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Ripple"
-            };
+            throw new NotImplementedException(
+                "Real Ripple/XRP transaction not yet implemented. " +
+                "Configure xrpl-py or ripple-lib and implement Payment transaction.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

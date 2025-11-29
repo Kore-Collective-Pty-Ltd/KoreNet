@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealArkTransaction(string toAddress, double amount, string currency)
         {
+            var arkApiUrl = Environment.GetEnvironmentVariable("ARK_API_URL");
+            var arkPassphrase = Environment.GetEnvironmentVariable("ARK_PASSPHRASE");
+            
+            if (string.IsNullOrEmpty(arkApiUrl) || string.IsNullOrEmpty(arkPassphrase))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("ArkValidatorService", new
+                    {
+                        action = "CreateRealArkTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Ark credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Ark transaction requires ARK_API_URL and ARK_PASSPHRASE. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("ArkValidatorService", new
+                {
+                    action = "CreateSimulatedArkTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-ark_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Ark-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("ArkValidatorService", new
             {
                 action = "CreateRealArkTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"ark_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Ark"
-            };
+            throw new NotImplementedException(
+                "Real Ark transaction not yet implemented. " +
+                "Configure Ark API and implement transaction submission.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
