@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Common.Fabric.Auth;
+using ULL.Module.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -40,7 +41,7 @@ app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<HealthService>();
+app.MapGrpcService<ULLGrpcService>();
 
 
 // Comprehensive omniversal health endpoints
@@ -59,17 +60,3 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
 }));
 
 app.Run();
-
-// Health check service
-public class HealthService : Grpc.Health.V1.Health.HealthBase
-{
-    public override Task<Grpc.Health.V1.HealthCheckResponse> Check(
-        Grpc.Health.V1.HealthCheckRequest request,
-        Grpc.Core.ServerCallContext context)
-    {
-        return Task.FromResult(new Grpc.Health.V1.HealthCheckResponse
-        {
-            Status = Grpc.Health.V1.HealthCheckResponse.Types.ServingStatus.Serving
-        });
-    }
-}
