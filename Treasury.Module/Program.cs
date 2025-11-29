@@ -1,5 +1,6 @@
 using Treasury.Module.Services;
 using Common.Fabric;
+using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,7 +22,7 @@ builder.Services.AddScoped<ITreasuryService, TreasuryService>();
 builder.Services.AddOpenTelemetry()
     .WithTracing(tracing => tracing
         .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
+        // .AddHttpClientInstrumentation() // Commented out - missing OpenTelemetry.Instrumentation.Http package
         .AddOtlpExporter());
 
 var app = builder.Build();
