@@ -1,0 +1,82 @@
+{
+  "successful": [
+    {
+      "success": true,
+      "transfer_name": "5M EUR Sohar Bank to Kings Queens TV Ltd",
+      "transferId": "KORE-TXN-1628D1C2-EF67",
+      "koreId": "KORE-TXN-1628D1C2-EF67",
+      "status": "initiated",
+      "result": {
+        "success": true,
+        "koreId": "KORE-TXN-1628D1C2-EF67",
+        "transferId": "KORE-TXN-1628D1C2-EF67",
+        "status": "initiated",
+        "amount": 5000000,
+        "currency": "EUR",
+        "fromVaultId": "sohar-bank-oman-reserve-vault",
+        "toAccountNumber": "BE44967234903145",
+        "toAccountName": "Kings Queens TV Ltd",
+        "toRoutingNumber": "TRWIBEB1XXX",
+        "settlementType": "T+0",
+        "paymentMethod": "SWIFT",
+        "pdfEnqueued": true,
+        "message": "Vault-to-account transfer initiated: 5000000 EUR from sohar-bank-oman-reserve-vault to account BE44967234903145",
+        "timestamp": "2025-11-16T20:49:14.8786397Z"
+      }
+    },
+    {
+      "success": true,
+      "transfer_name": "R67,045 ZAR to BW Maiden",
+      "transferId": "KORE-TXN-3D1495D7-8019",
+      "koreId": "KORE-TXN-3D1495D7-8019",
+      "status": "initiated",
+      "result": {
+        "success": true,
+        "koreId": "KORE-TXN-3D1495D7-8019",
+        "transferId": "KORE-TXN-3D1495D7-8019",
+        "status": "initiated",
+        "amount": 67045,
+        "currency": "ZAR",
+        "fromVaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "toAccountNumber": "63143136273",
+        "toAccountName": "BW Maiden",
+        "toRoutingNumber": "IVESZAJJXXX",
+        "settlementType": "T+0",
+        "paymentMethod": "LOCAL",
+        "pdfEnqueued": true,
+        "message": "Vault-to-account transfer initiated: 67045 ZAR from INVESTEC-NOSTRO-MARJORIE-20B to account 63143136273",
+        "timestamp": "2025-11-16T20:49:15.9174749Z"
+      }
+    },
+    {
+      "success": true,
+      "transfer_name": "2M EUR Vale to Wise to Kings Queens TV Ltd",
+      "transferId": "KORE-TXN-0280A45E-EC14",
+      "koreId": "KORE-TXN-0280A45E-EC14",
+      "status": "initiated",
+      "result": {
+        "success": true,
+        "koreId": "KORE-TXN-0280A45E-EC14",
+        "transferId": "KORE-TXN-0280A45E-EC14",
+        "status": "initiated",
+        "amount": 2000000,
+        "currency": "EUR",
+        "fromVaultId": "VALE_LIQUIDITY_BRIDGE",
+        "toAccountNumber": "BE44967234903145",
+        "toAccountName": "Kings Queens TV Ltd",
+        "toRoutingNumber": "TRWIBEB1XXX",
+        "settlementType": "T+0",
+        "paymentMethod": "WISE",
+        "pdfEnqueued": true,
+        "message": "Vault-to-account transfer initiated: 2000000 EUR from VALE_LIQUIDITY_BRIDGE to account BE44967234903145",
+        "timestamp": "2025-11-16T20:49:16.7449507Z"
+      }
+    }
+  ],
+  "failed": [],
+  "summary": {
+    "total": 3,
+    "successful": 3,
+    "failed": 0
+  }
+}
