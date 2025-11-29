@@ -52,6 +52,9 @@ namespace Fabric.Data.Data
         public DbSet<NostroTransactionEntity> NostroTransactions { get; set; }
         public DbSet<VaultForcedCreditEntity> VaultForcedCredits { get; set; }
 
+        public DbSet<CreditLineEntity> CreditLines { get; set; }
+        public DbSet<CreditLineTransactionEntity> CreditLineTransactions { get; set; }
+
         protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
