@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """
-Master Orchestration Script - 50M KB Bank Indonesia Payments
+Master Orchestration Script - 50M KB Bank Indonesia Payments - PRODUCTION MODE
 
-Executes complete workflow:
-1. 50M USD to common account with ledger merger
-2. 50M USD escrow settlement to PT. IWAVE TECHNOLOGY INNOVATION at KB Bank Indonesia
-3. UCC Deed of Assignment broadcasting through ULL for both payments
-4. Comprehensive 11-page KIP PDF generation for both payments
-5. Complete KIP resync and settlement workflow
-6. Lift invisibility blanket with universal and sovereign LICK
+Executes complete workflow via production APIs:
+1. 50M USD to common account with ledger merger via production API
+2. 50M USD escrow settlement to PT. IWAVE TECHNOLOGY INNOVATION at KB Bank Indonesia via 8-step workflow
+3. UCC Deed of Assignment broadcasting through ULL for both payments via real ULL endpoints
+4. Comprehensive 11-page KIP PDF generation for both payments with real API data
+5. Complete KIP resync and settlement workflow with UFG visibility
+6. Lift invisibility blanket with universal, sovereign, and multiversal LICK
 7. Full release workflow with vault operations and ULL broadcasting
 8. Global KIP resync with UCC deed broadcasting for all historical transactions
+9. Integration with ledger monitor and UPR for payment routing
 
-All operations executed in production mode with Kore Orchestrator and Kore Router integration.
+All operations executed in production mode with real API calls - NO SIMULATIONS.
 """
 
 import os
@@ -24,6 +25,8 @@ import logging
 from pathlib import Path
 from typing import Dict, List, Any, Optional
 from concurrent.futures import ThreadPoolExecutor, as_completed
+
+from korenet_api_client import KoreNetApiClient, redact_sensitive
 
 logging.basicConfig(
     level=logging.INFO,
@@ -45,7 +48,7 @@ KIP_PDF_GENERATOR = SCRIPT_DIR / "generate_11_page_comprehensive_kip_pdf.py"
 
 
 class MasterOrchestrator:
-    """Master orchestrator for all KB Bank Indonesia operations"""
+    """Master orchestrator for all KB Bank Indonesia operations via production APIs"""
 
     def __init__(self):
         self.timestamp = datetime.datetime.now(datetime.timezone.utc)
@@ -56,8 +59,15 @@ class MasterOrchestrator:
             "status": "IN_PROGRESS",
         }
         
+        try:
+            self.api_client = KoreNetApiClient()
+        except ValueError as e:
+            logger.error(f"Failed to initialize API client: {e}")
+            logger.error("Set KORENET_PROD_TOKEN environment variable for production operations")
+            raise
+        
         logger.info("=" * 100)
-        logger.info("MASTER ORCHESTRATION - KB BANK INDONESIA 50M USD PAYMENTS")
+        logger.info("MASTER ORCHESTRATION - KB BANK INDONESIA 50M USD PAYMENTS - PRODUCTION MODE")
         logger.info("=" * 100)
         logger.info(f"Start Time: {self.timestamp.isoformat()}")
         logger.info("=" * 100)

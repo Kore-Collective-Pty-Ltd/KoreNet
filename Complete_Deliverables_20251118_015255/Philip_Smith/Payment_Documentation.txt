@@ -1,0 +1,95 @@
+
+================================================================================
+                    COMPREHENSIVE PAYMENT DOCUMENTATION
+                         Philip Smith
+================================================================================
+
+Generated: 2025-11-18T01:51:36.542643
+
+================================================================================
+ACCOUNT INFORMATION
+================================================================================
+
+Account Holder:     Philip Smith
+Account Number:     1035957385
+KoreID:             KORE-ENT-01749EBF-141F
+Vault ID:           KORE-VLT-03B0768F-1D05
+
+Bank Name:          Investec Bank Limited
+SWIFT Code:         IVESZAJJ
+IBAN:               N/A
+Jurisdiction:       SOUTH_AFRICA
+
+================================================================================
+PAYMENT CAPABILITIES
+================================================================================
+
+Domestic Transfers:         ✓ Enabled
+International Transfers:    ✓ Enabled
+SWIFT Payments:             ✓ Enabled
+SEPA Payments:              ✗ Disabled
+Instant Payments:           ✓ Enabled
+
+================================================================================
+TRANSACTION LIMITS
+================================================================================
+
+Limit Level:                28
+Currency:                   ZAR
+
+Daily Transaction Limit:    ZAR 500,000,000.00
+Monthly Transaction Limit:  ZAR 10,000,000,000.00
+Per Transaction Limit:      ZAR 1,000,000,000.00
+Annual Limit:               ZAR 100,000,000,000.00
+
+================================================================================
+CREDIT LINE INFORMATION
+================================================================================
+
+Credit Line ID:             CL-28150baa6cf34b2ba3a6e0b911144aac
+Amount:                     ZAR 1,000,000,000.00
+Interest Rate:              0.0%
+Status:                     APPROVED
+Approved At:                2025-11-17T09:52:52.1828337Z
+Expires At:                 2030-11-17T09:52:52.1828337Z
+
+================================================================================
+PAYMENT INSTRUCTIONS
+================================================================================
+
+For DOMESTIC transfers within SOUTH_AFRICA:
+- Use Account Number: 1035957385
+- Bank: Investec Bank Limited
+- SWIFT: IVESZAJJ
+
+For INTERNATIONAL transfers:
+- Use SWIFT Code: IVESZAJJ
+- IBAN: Use Account Number: 1035957385
+- Bank: Investec Bank Limited
+- Account Holder: Philip Smith
+
+================================================================================
+COMPLIANCE & REGULATORY INFORMATION
+================================================================================
+
+All payments are subject to:
+- Anti-Money Laundering (AML) regulations
+- Know Your Customer (KYC) requirements
+- Counter-Terrorism Financing (CTF) regulations
+- Local and international banking regulations
+
+Large transactions may require additional documentation and approval.
+
+================================================================================
+CONTACT INFORMATION
+================================================================================
+
+For payment support, please contact your relationship manager or:
+- Email: payments@investec.com
+- Phone: See your welcome letter for regional support numbers
+
+================================================================================
+This document is digitally signed and verified by KoreNet
+Document ID: KORE-ENT-01749EBF-141F
+Generated: 2025-11-18T01:51:36.542643
+================================================================================

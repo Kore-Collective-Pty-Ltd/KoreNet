@@ -350,7 +350,9 @@ namespace KoreNet.API.Services
 
         private async Task SubmitToBankAsync(TransactionItem transaction, double? delaySeconds)
         {
-            var enableRealSubmission = _configuration.GetValue<bool>("ENABLE_REAL_BANK_SUBMISSION", false);
+            var enableRealSubmission = _configuration.GetValue<bool>("ENABLE_REAL_BANK_SUBMISSION", true);
+            var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            var allowSimulation = string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase);
             
             if (enableRealSubmission)
             {
@@ -396,22 +398,30 @@ namespace KoreNet.API.Services
                     _logger.LogError(ex, "Bank submission error for {TransactionId}", transaction.Id);
                 }
             }
-            else
+            else if (allowSimulation)
             {
-                // Simulate bank submission delay
+                // Simulation mode - only allowed when KORENET_DEMO_ACK=yes
+                _logger.LogWarning("⚠️ SIMULATION MODE - Bank submission simulated (KORENET_DEMO_ACK=yes)");
+                
                 if (delaySeconds.HasValue && delaySeconds.Value > 0)
                 {
                     await Task.Delay(TimeSpan.FromSeconds(delaySeconds.Value));
                 }
 
-                // Simulate bank submission - fallback mode
-                await Task.CompletedTask;
                 transaction.BankAck = true;
                 transaction.Status = "submitted_to_bank";
                 transaction.BankReference = $"SIM{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 _logger.LogInformation("Simulated bank submission for {TransactionId} -> {BankAccount}", 
                     transaction.Id, transaction.BankAccount);
+            }
+            else
+            {
+                // Production mode - simulation not allowed without explicit acknowledgement
+                _logger.LogError("Bank submission disabled but KORENET_DEMO_ACK not set. Cannot simulate in production.");
+                throw new InvalidOperationException(
+                    "Real bank submission is disabled (ENABLE_REAL_BANK_SUBMISSION=false) but simulation mode is not allowed. " +
+                    "Either enable real bank submission or set KORENET_DEMO_ACK=yes to explicitly acknowledge demo/simulation mode.");
             }
         }
 

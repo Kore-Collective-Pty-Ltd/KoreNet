@@ -53,17 +53,12 @@ namespace KoreNet.API.Services
 
                 if (string.IsNullOrWhiteSpace(apiKey))
                 {
-                    var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
-                    if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
-                    {
-                        _logger.LogError("SWIFT gpi API key not configured and KORENET_DEMO_ACK not set");
-                        throw new InvalidOperationException(
-                            "SWIFT gpi API key is required for production tracking. " +
-                            "Configure SwiftGpi:ApiKey in appsettings.json or set KORENET_DEMO_ACK=yes for simulation mode.");
-                    }
-                    
-                    _logger.LogWarning("⚠️ SIMULATION MODE - SWIFT gpi API key not configured, returning simulated tracking data");
-                    return await GetSimulatedTrackingInfoAsync(uetr);
+                    // PRODUCTION: API key is required - no simulation fallback allowed
+                    _logger.LogError("SWIFT gpi API key not configured - production tracking requires valid API credentials");
+                    throw new InvalidOperationException(
+                        "PRODUCTION ERROR: SWIFT gpi API key is required for payment tracking. " +
+                        "Configure SwiftGpi:ApiKey in appsettings.json or environment variables. " +
+                        "Simulation mode is NOT allowed in production.");
                 }
 
                 var requestUrl = $"{gpiApiUrl}/payments/{uetr}";
@@ -97,34 +92,36 @@ namespace KoreNet.API.Services
                 }
                 else
                 {
-                    _logger.LogWarning("Failed to retrieve gpi tracking info for UETR: {UETR}, Status: {StatusCode}", 
+                    // PRODUCTION: API errors should be logged and returned as null - no simulation fallback
+                    _logger.LogError("Failed to retrieve gpi tracking info for UETR: {UETR}, Status: {StatusCode}", 
                         uetr, response.StatusCode);
                     
-                    var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
-                    if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+                    var errorContent = await response.Content.ReadAsStringAsync();
+                    await _auditTrail.LogAsync("SwiftGpiTrackingFailed", new
                     {
-                        _logger.LogError("SWIFT gpi API returned error and KORENET_DEMO_ACK not set");
-                        return null;
-                    }
+                        uetr,
+                        statusCode = response.StatusCode,
+                        error = errorContent
+                    });
                     
-                    _logger.LogWarning("⚠️ SIMULATION MODE - SWIFT gpi API failed, returning simulated tracking data");
-                    return await GetSimulatedTrackingInfoAsync(uetr);
+                    return null;
                 }
 
                 return null;
             }
             catch (Exception ex)
             {
+                // PRODUCTION: Exceptions should be logged and re-thrown - no simulation fallback
                 _logger.LogError(ex, "Error tracking payment with UETR: {UETR}", uetr);
                 
-                var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
-                if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+                await _auditTrail.LogAsync("SwiftGpiTrackingException", new
                 {
-                    throw;
-                }
+                    uetr,
+                    error = ex.Message,
+                    stackTrace = ex.StackTrace
+                });
                 
-                _logger.LogWarning("⚠️ SIMULATION MODE - Exception occurred, returning simulated tracking data");
-                return await GetSimulatedTrackingInfoAsync(uetr);
+                throw;
             }
         }
 

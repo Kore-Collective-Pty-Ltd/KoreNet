@@ -3,6 +3,7 @@ syntax = "proto3";
 package korenet.database;
 
 option go_package = "github.com/korenet/database/proto";
+option csharp_namespace = "Korenet.Database";
 
 // Database service for KoreNet operations
 service DatabaseService {
