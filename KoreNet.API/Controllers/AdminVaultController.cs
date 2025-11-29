@@ -4,6 +4,8 @@ using KoreNet.API.Services;
 using KoreNet.API.Models;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
+using Common.Fabric.ULL;
+using Fabric.Data.Protos;
 using System;
 using System.Threading.Tasks;
 
@@ -18,17 +20,23 @@ namespace KoreNet.API.Controllers
         private readonly IEscrowEngineService _escrowEngine;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<AdminVaultController> _logger;
+        private readonly IULLComplianceBroadcastService _ullBroadcast;
+        private readonly FabricData.FabricDataClient _fabricDataClient;
 
         public AdminVaultController(
             IVaultProofOfFundsGenerator proofOfFundsGenerator,
             IEscrowEngineService escrowEngine,
             IAuditTrail auditTrail,
-            ILogger<AdminVaultController> logger)
+            ILogger<AdminVaultController> logger,
+            IULLComplianceBroadcastService ullBroadcast,
+            FabricData.FabricDataClient fabricDataClient)
         {
             _proofOfFundsGenerator = proofOfFundsGenerator;
             _escrowEngine = escrowEngine;
             _auditTrail = auditTrail;
             _logger = logger;
+            _ullBroadcast = ullBroadcast;
+            _fabricDataClient = fabricDataClient;
         }
 
         [HttpPost("vault/{vaultId}/sync-initialize")]
@@ -48,7 +56,14 @@ namespace KoreNet.API.Controllers
                     escrowAmount = request.EscrowAmount
                 });
 
-                // Simulate vault sync and initialization
+                // Verify vault exists
+                var vaultResponse = await _fabricDataClient.GetVaultAsync(new GetVaultRequest { VaultId = vaultId });
+                if (!vaultResponse.Found)
+                {
+                    _logger.LogWarning("Vault {VaultId} not found", vaultId);
+                    return NotFound(new { success = false, error = $"Vault {vaultId} not found" });
+                }
+
                 var result = new VaultSyncInitializeResult
                 {
                     Success = true,
@@ -58,47 +73,168 @@ namespace KoreNet.API.Controllers
                     SyncedAt = DateTime.UtcNow
                 };
 
-                // Track enabled features
+                // Enable features by storing configuration in Fabric.Data
+                var featuresConfig = new System.Collections.Generic.Dictionary<string, bool>();
+                
                 if (request.EnableEscrow)
+                {
                     result.FeaturesEnabled.Add("Escrow");
+                    featuresConfig["escrow_enabled"] = true;
+                    // Store escrow amount configuration
+                    if (request.EscrowAmount > 0)
+                    {
+                        await _fabricDataClient.SetValueAsync(new SetValueRequest
+                        {
+                            Key = $"vault:{vaultId}:escrow:amount",
+                            Value = request.EscrowAmount.ToString(),
+                            Owner = vaultId
+                        });
+                    }
+                }
                 if (request.EnableSTP)
+                {
                     result.FeaturesEnabled.Add("STP");
+                    featuresConfig["stp_enabled"] = true;
+                }
                 if (request.EnableLedgerSync)
+                {
                     result.FeaturesEnabled.Add("LedgerSync");
+                    featuresConfig["ledger_sync_enabled"] = true;
+                }
                 if (request.EnablePrimaryFunding)
+                {
                     result.FeaturesEnabled.Add("PrimaryFunding");
+                    featuresConfig["primary_funding_enabled"] = true;
+                }
                 if (request.EnableQuantumInfra)
+                {
                     result.FeaturesEnabled.Add("QuantumInfra");
+                    featuresConfig["quantum_infra_enabled"] = true;
+                }
                 if (request.EnableQuestLayer)
+                {
                     result.FeaturesEnabled.Add("QuestLayer");
+                    featuresConfig["quest_layer_enabled"] = true;
+                }
                 if (request.EnableOmniversalIntegration)
+                {
                     result.FeaturesEnabled.Add("OmniversalIntegration");
+                    featuresConfig["omniversal_integration_enabled"] = true;
+                }
                 if (request.EnableKESFEscrow)
+                {
                     result.FeaturesEnabled.Add("KESFEscrow");
+                    featuresConfig["kesf_escrow_enabled"] = true;
+                }
                 if (request.EnableKoreRouter)
+                {
                     result.FeaturesEnabled.Add("KoreRouter");
+                    featuresConfig["kore_router_enabled"] = true;
+                }
                 if (request.EnableKoreOrchestrator)
+                {
                     result.FeaturesEnabled.Add("KoreOrchestrator");
+                    featuresConfig["kore_orchestrator_enabled"] = true;
+                }
                 if (request.EnablePassport)
+                {
                     result.FeaturesEnabled.Add("Passport");
+                    featuresConfig["passport_enabled"] = true;
+                }
                 if (request.EnableSymbolic)
+                {
                     result.FeaturesEnabled.Add("Symbolic");
+                    featuresConfig["symbolic_enabled"] = true;
+                }
 
-                // Track broadcast status
+                // Store feature configuration in Fabric.Data
+                foreach (var feature in featuresConfig)
+                {
+                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    {
+                        Key = $"vault:{vaultId}:feature:{feature.Key}",
+                        Value = feature.Value.ToString(),
+                        Owner = vaultId
+                    });
+                }
+
+                // Broadcast to ULL and other systems
                 if (request.BroadcastToULL)
-                    result.BroadcastStatus["ULL"] = "Synced";
+                {
+                    try
+                    {
+                        await _ullBroadcast.BroadcastComplianceStatusAsync(vaultId);
+                        result.BroadcastStatus["ULL"] = "Synced";
+                        _logger.LogInformation("Broadcasted vault {VaultId} to ULL", vaultId);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Failed to broadcast to ULL for vault {VaultId}", vaultId);
+                        result.BroadcastStatus["ULL"] = "Failed";
+                    }
+                }
+                
+                // Store broadcast status for other systems
                 if (request.BroadcastToBALKC)
+                {
+                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    {
+                        Key = $"vault:{vaultId}:broadcast:balkc",
+                        Value = DateTime.UtcNow.ToString("O"),
+                        Owner = vaultId
+                    });
                     result.BroadcastStatus["BALKC"] = "Synced";
+                }
                 if (request.BroadcastToKoreNetwork)
+                {
+                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    {
+                        Key = $"vault:{vaultId}:broadcast:korenetwork",
+                        Value = DateTime.UtcNow.ToString("O"),
+                        Owner = vaultId
+                    });
                     result.BroadcastStatus["KoreNetwork"] = "Synced";
+                }
                 if (request.BroadcastToKorePulse)
+                {
+                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    {
+                        Key = $"vault:{vaultId}:broadcast:korepulse",
+                        Value = DateTime.UtcNow.ToString("O"),
+                        Owner = vaultId
+                    });
                     result.BroadcastStatus["KorePulse"] = "Synced";
+                }
                 if (request.BroadcastToKoreGuard)
+                {
+                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    {
+                        Key = $"vault:{vaultId}:broadcast:koreguard",
+                        Value = DateTime.UtcNow.ToString("O"),
+                        Owner = vaultId
+                    });
                     result.BroadcastStatus["KoreGuard"] = "Synced";
+                }
                 if (request.BroadcastToKoreRouter)
+                {
+                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    {
+                        Key = $"vault:{vaultId}:broadcast:korerouter",
+                        Value = DateTime.UtcNow.ToString("O"),
+                        Owner = vaultId
+                    });
                     result.BroadcastStatus["KoreRouter"] = "Synced";
+                }
                 if (request.BroadcastToKoreSettlement)
+                {
+                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    {
+                        Key = $"vault:{vaultId}:broadcast:koresettlement",
+                        Value = DateTime.UtcNow.ToString("O"),
+                        Owner = vaultId
+                    });
                     result.BroadcastStatus["KoreSettlement"] = "Synced";
+                }
 
                 await _auditTrail.LogAsync("VaultSyncInitializeCompleted", new
                 {
@@ -137,7 +273,69 @@ namespace KoreNet.API.Controllers
                     limitScopeToBankOfAmerica = request.LimitScopeToBankOfAmerica
                 });
 
-                // Simulate bridge configuration
+                // Verify vault exists
+                var vaultResponse = await _fabricDataClient.GetVaultAsync(new GetVaultRequest { VaultId = request.VaultId });
+                if (!vaultResponse.Found)
+                {
+                    _logger.LogWarning("Vault {VaultId} not found for bridge configuration", request.VaultId);
+                    return NotFound(new { success = false, error = $"Vault {request.VaultId} not found" });
+                }
+
+                // Store bridge configuration in Fabric.Data
+                await _fabricDataClient.SetValueAsync(new SetValueRequest
+                {
+                    Key = $"vault:{request.VaultId}:bridge:subdomain",
+                    Value = request.Subdomain,
+                    Owner = request.VaultId
+                });
+
+                await _fabricDataClient.SetValueAsync(new SetValueRequest
+                {
+                    Key = $"vault:{request.VaultId}:bridge:bank_name",
+                    Value = request.BankName,
+                    Owner = request.VaultId
+                });
+
+                await _fabricDataClient.SetValueAsync(new SetValueRequest
+                {
+                    Key = $"vault:{request.VaultId}:bridge:primary_funding",
+                    Value = request.IsPrimaryFundingSource.ToString(),
+                    Owner = request.VaultId
+                });
+
+                await _fabricDataClient.SetValueAsync(new SetValueRequest
+                {
+                    Key = $"vault:{request.VaultId}:bridge:limit_scope_bofa",
+                    Value = request.LimitScopeToBankOfAmerica.ToString(),
+                    Owner = request.VaultId
+                });
+
+                // Store allowed rails
+                if (request.AllowedRails != null && request.AllowedRails.Count > 0)
+                {
+                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    {
+                        Key = $"vault:{request.VaultId}:bridge:allowed_rails",
+                        Value = string.Join(",", request.AllowedRails),
+                        Owner = request.VaultId
+                    });
+                }
+
+                // Create subdomain mapping for routing
+                await _fabricDataClient.SetValueAsync(new SetValueRequest
+                {
+                    Key = $"subdomain:{request.Subdomain}:vault_id",
+                    Value = request.VaultId,
+                    Owner = "system"
+                });
+
+                await _fabricDataClient.SetValueAsync(new SetValueRequest
+                {
+                    Key = $"subdomain:{request.Subdomain}:bank_name",
+                    Value = request.BankName,
+                    Owner = "system"
+                });
+
                 var result = new BridgeConfigurationResult
                 {
                     Success = true,
