@@ -116,6 +116,7 @@ namespace Fabric.Data.Services
                 var vault = new VaultRecord
                 {
                     Id = vaultId,
+                    OwnerId = request.OwnerId,
                     EncryptedOwnerId = encryptedOwnerId,
 
                     VaultType = VaultType.PayLockX,
@@ -390,6 +391,7 @@ namespace Fabric.Data.Services
                 var vault = new VaultRecord
                 {
                     Id = vaultKoreId,
+                    OwnerId = req.OwnerId,
                     Balance = req.InitialBalance,
                     EncryptedOwnerId = encryptedOwnerId,
                     VaultType = vaultType,
@@ -450,6 +452,7 @@ namespace Fabric.Data.Services
                 var vault = new VaultRecord
                 {
                     Id = vaultKoreId,
+                    OwnerId = req.OwnerId,
                     Balance = req.InitialBalance,
                     EncryptedOwnerId = encryptedOwnerId,
                     VaultType = VaultType.Sovereign,

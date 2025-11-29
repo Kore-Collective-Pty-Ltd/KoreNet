@@ -22,6 +22,7 @@
     <Protobuf Include="Protos/payments.proto" GrpcServices="Both" />
     <Protobuf Include="Protos/card_operations.proto" GrpcServices="Both" />
     <Protobuf Include="Protos/omniversal_integration.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos/database_service.proto" GrpcServices="Both" />
   </ItemGroup>  <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
     <ProjectReference Include="../KoreCardGateway.Module/KoreCardGateway.Module.csproj" />
