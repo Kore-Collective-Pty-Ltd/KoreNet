@@ -6,11 +6,11 @@ KoreNet Omega Omega Prime Infinity ++ — Universal Payment Gateway & Settlement
 
 <!-- Repository access verified -->
 <!-- Verification test: repo access, lint, and PR workflow confirmed -->
-<!-- Omega Omega Prime Infinity ++ - Military Sovereign Omniversal Universal Passport Symbolic KoreOrches -->
+<!-- Omega Omega Prime Infinity ++ - Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator -->
 
 Overview
 --------
-KoreNet Omega Omega Prime Infinity ++ v7.7.7 is a comprehensive military-sovereign omniversal universal payment gateway and settlement system featuring a 6-layer payment processing architecture with optional escrow smart contract (ESC) integration. The system supports both legacy transaction completion and modern ESC-protected processing with full passport integration, symbolic transaction processing, and KoreOrches orchestration capabilities. Outputs supported: JSON, PDF, XLSX, CSV.
+KoreNet Omega Omega Prime Infinity ++ v7.7.7 is a comprehensive military-sovereign omniversal universal payment gateway and settlement system featuring a 6-layer payment processing architecture with optional escrow smart contract (ESC) integration. The system supports both legacy transaction completion and modern ESC-protected processing with full passport integration, symbolic transaction processing, and KoreOrchestrator orchestration capabilities. Outputs supported: JSON, PDF, XLSX, CSV.
 
 ### Omega Omega Prime Infinity ++ Features
 - **Military Sovereign Mode**: Military-grade sovereign capabilities for secure financial operations
@@ -18,7 +18,7 @@ KoreNet Omega Omega Prime Infinity ++ v7.7.7 is a comprehensive military-soverei
 - **Universal Mode**: Universal mode across all systems and tiers
 - **Passport Integration**: Global passport identity system integration
 - **Symbolic Integration**: Symbolic transaction processing capabilities
-- **KoreOrches**: Advanced orchestration system for cross-module integration
+- **KoreOrchestrator**: Advanced orchestration system for cross-module integration
 
 Key files
 ---------
