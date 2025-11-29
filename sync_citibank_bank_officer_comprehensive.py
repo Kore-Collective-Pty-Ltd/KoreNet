@@ -80,13 +80,20 @@ class CitibankBankOfficerSync:
             "department": "Corporate Banking - Sovereign Accounts Division"
         }
         
-        # Citibank account details
+        # Citibank account details - account number from environment variable
+        citibank_account_number = os.getenv("CITIBANK_KORE_COLLECTIVE_ACCOUNT_NUMBER")
+        if not citibank_account_number:
+            logger.warning("CITIBANK_KORE_COLLECTIVE_ACCOUNT_NUMBER not set - account number will be empty")
+        
         self.citibank_account = {
             "entityName": "Kore Collective Pty Ltd",
             "bank": "Citibank N.A. New York",
             "branch": "Bronx Branch",
             "branchAddress": "550 Hunts Point Ave., Bronx, NY 10474",
-            "registrationNumber": "2020/118214/07"
+            "registrationNumber": "2020/118214/07",
+            "accountNumber": citibank_account_number or "",
+            "swiftCode": "CITIUS33XXX",
+            "routingNumber": "021000089"
         }
     
     def _fetch_azure_secret(self, secret_name: str) -> Optional[str]:

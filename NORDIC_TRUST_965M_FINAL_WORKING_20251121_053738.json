@@ -1,0 +1,93 @@
+{
+  "transfer_execution": {
+    "transfer_id": "8ff47df2-fda7-4235-84e2-30d7be4bf2cb",
+    "escrow_id": "ESC-NORDIC-20251121-B5889FB8",
+    "kore_id": "21112505/da0a3008-d3df-4e7e-90d2-e33e20288bb3",
+    "uetr": "03d50793-a531-4fc2-b4c2-de22b903e20f",
+    "transaction_reference": "PAY-20251121-DEB1",
+    "idempotency_key": "15e16770-9f00-4ab0-9018-4aae69f08e4e",
+    "execution_timestamp": "2025-11-21T05:37:38.605317+00:00",
+    "execution_mode": "PRODUCTION_REAL_WITH_AZURE_LICK_KEY",
+    "status": "HTTP_ERROR"
+  },
+  "transfer_details": {
+    "amount": 965850000.0,
+    "currency": "USD",
+    "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "beneficiary": {
+      "account_name": "Nordic Trust Alliance KB",
+      "account_number": "NTA392635429",
+      "routing_number": "026708413",
+      "aba": "026708413",
+      "swift_code": "CHASUS33",
+      "bank_name": "JPMorgan Chase Bank, N.A.",
+      "bank_address": "345 Park Avenue, New York, NY 10154",
+      "beneficiary_address": "121 S Orange Ave, Suite 1527, Orlando, FL 32801"
+    },
+    "purpose": "Local book transfer escrow settlement with release workflow",
+    "settlement_type": "T+0",
+    "risk_assessment": "international"
+  },
+  "authentication": {
+    "jwt_token": "Production Superadmin JWT",
+    "lick_key_source": "Azure Key Vault koreconfigsa/KORE-LICK-HMAC-KEY",
+    "lick_authentication": "HMAC-SHA256 with base64-decoded key",
+    "lick_pattern": "METHOD\\nPATH\\nTIMESTAMP\\nBODY",
+    "superadmin_override": true,
+    "production_mode": true
+  },
+  "workflow_integration": {
+    "kore_orchestrator": "ENABLED",
+    "escrow_smart_contract": {
+      "escrow_id": "ESC-NORDIC-20251121-B5889FB8",
+      "release_conditions": [
+        "bank_credit_confirmation_received",
+        "auto_approved",
+        "treasury_release_approved"
+      ],
+      "multisig_required": 4,
+      "required_signers": [
+        "BW Maiden Governor",
+        "General Benjii",
+        "Kore Society Sovereign DAO Cooperative",
+        "Notary Public"
+      ]
+    },
+    "kore_router": "ENABLED",
+    "auto_approval": "ENABLED"
+  },
+  "swift_messages": {
+    "mt103": {
+      "transaction_reference": "PAY-20251121-DEB1",
+      "uetr": "03d50793-a531-4fc2-b4c2-de22b903e20f",
+      "kore_id": "21112505/da0a3008-d3df-4e7e-90d2-e33e20288bb3",
+      "message_type": "MT103",
+      "value_date": "251121",
+      "ordering_institution": "IVESZAJJXXX",
+      "beneficiary_institution": "CHASUS33",
+      "charge_details": "OUR",
+      "ack_request": true
+    },
+    "pacs008": {
+      "document_type": "PACS.008.001.08",
+      "message_id": "PAY-20251121-DEB1",
+      "uetr": "03d50793-a531-4fc2-b4c2-de22b903e20f",
+      "kore_id": "21112505/da0a3008-d3df-4e7e-90d2-e33e20288bb3",
+      "settlement_method": "CLRG"
+    }
+  },
+  "result": {
+    "status": "HTTP_ERROR",
+    "status_code": 401,
+    "error": "LICK authentication failed: invalid signature"
+  },
+  "next_steps": [
+    "Monitor settlement status via UETR tracking",
+    "Wait for bank credit confirmation (T+0)",
+    "Execute multisig release workflow",
+    "Broadcast to ULL (Universal Ledger Layer)",
+    "Generate comprehensive KIP documentation pack",
+    "Execute complete vault release workflow",
+    "Sync with master vault and all ledger systems"
+  ]
+}

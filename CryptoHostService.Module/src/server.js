@@ -13,6 +13,8 @@ const { collectMetrics, metricsCollector } = require('./middleware/metrics');
 
 const authRoutes = require('./routes/authRoutes');
 const korehostRoutes = require('./routes/korehostRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -80,6 +82,8 @@ const limiter = rateLimit({
 
 app.use('/api/v1/cryptohost', limiter, authRoutes);
 app.use('/api/korehost', limiter, korehostRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/admin', limiter, adminRoutes);
 
 app.use('/dashboard', express.static(path.join(__dirname, '../dashboard')));
 
@@ -95,6 +99,8 @@ app.get('/api', (req, res) => {
     patented_by: 'Livinci Codex • General Benjii • KoreID',
     endpoints: {
       dashboard: '/',
+      dashboardApi: '/api/dashboard',
+      admin: '/api/admin',
       auth: '/api/v1/cryptohost',
       korehost: '/api/korehost',
       health: '/health',

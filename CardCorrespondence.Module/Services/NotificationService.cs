@@ -1,15 +1,35 @@
 using CardCorrespondence.Module.Models;
 using Microsoft.Extensions.Logging;
+using System.Text.Json;
 
 namespace CardCorrespondence.Module.Services;
 
 public class NotificationService : INotificationService
 {
     private readonly ILogger<NotificationService> _logger;
+    private readonly HttpClient _httpClient;
+    private readonly string _sendGridApiKey;
+    private readonly string _twilioAccountSid;
+    private readonly string _twilioAuthToken;
+    private readonly string _twilioFromNumber;
+    private readonly string _firebaseServerKey;
 
-    public NotificationService(ILogger<NotificationService> logger)
+    public NotificationService(ILogger<NotificationService> logger, IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
+        _httpClient = httpClientFactory.CreateClient("Notifications");
+        
+        // PRODUCTION: Load credentials from environment variables
+        _sendGridApiKey = Environment.GetEnvironmentVariable("SENDGRID_API_KEY") 
+            ?? throw new InvalidOperationException("SENDGRID_API_KEY environment variable is required for production email notifications");
+        _twilioAccountSid = Environment.GetEnvironmentVariable("TWILIO_ACCOUNT_SID")
+            ?? throw new InvalidOperationException("TWILIO_ACCOUNT_SID environment variable is required for production SMS notifications");
+        _twilioAuthToken = Environment.GetEnvironmentVariable("TWILIO_AUTH_TOKEN")
+            ?? throw new InvalidOperationException("TWILIO_AUTH_TOKEN environment variable is required for production SMS notifications");
+        _twilioFromNumber = Environment.GetEnvironmentVariable("TWILIO_FROM_NUMBER")
+            ?? throw new InvalidOperationException("TWILIO_FROM_NUMBER environment variable is required for production SMS notifications");
+        _firebaseServerKey = Environment.GetEnvironmentVariable("FIREBASE_SERVER_KEY")
+            ?? throw new InvalidOperationException("FIREBASE_SERVER_KEY environment variable is required for production push notifications");
     }
 
     public async Task<SendNotificationResponse> SendNotificationAsync(SendNotificationRequest request, CancellationToken cancellationToken = default)
@@ -43,8 +63,30 @@ public class NotificationService : INotificationService
         try
         {
             _logger.LogInformation("Sending email to user {UserId}: {Subject}", userId, subject);
-            // TODO: Integrate with SendGrid or similar email service
-            await Task.Delay(100, cancellationToken); // Simulate API call
+            
+            // PRODUCTION: SendGrid API integration
+            var request = new HttpRequestMessage(HttpMethod.Post, "https://api.sendgrid.com/v3/mail/send");
+            request.Headers.Add("Authorization", $"Bearer {_sendGridApiKey}");
+            
+            var emailPayload = new
+            {
+                personalizations = new[] { new { to = new[] { new { email = userId } } } },
+                from = new { email = "notifications@korenet.cloud", name = "KoreNet Notifications" },
+                subject = subject,
+                content = new[] { new { type = "text/html", value = message } }
+            };
+            
+            request.Content = new StringContent(JsonSerializer.Serialize(emailPayload), System.Text.Encoding.UTF8, "application/json");
+            var response = await _httpClient.SendAsync(request, cancellationToken);
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
+                _logger.LogError("SendGrid API error: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                return false;
+            }
+            
+            _logger.LogInformation("Email sent successfully to {UserId}", userId);
             return true;
         }
         catch (Exception ex)
@@ -59,8 +101,30 @@ public class NotificationService : INotificationService
         try
         {
             _logger.LogInformation("Sending SMS to user {UserId}", userId);
-            // TODO: Integrate with Twilio or similar SMS service
-            await Task.Delay(100, cancellationToken); // Simulate API call
+            
+            // PRODUCTION: Twilio API integration
+            var request = new HttpRequestMessage(HttpMethod.Post, $"https://api.twilio.com/2010-04-01/Accounts/{_twilioAccountSid}/Messages.json");
+            var authBytes = System.Text.Encoding.ASCII.GetBytes($"{_twilioAccountSid}:{_twilioAuthToken}");
+            request.Headers.Add("Authorization", $"Basic {Convert.ToBase64String(authBytes)}");
+            
+            var formContent = new FormUrlEncodedContent(new[]
+            {
+                new KeyValuePair<string, string>("To", userId),
+                new KeyValuePair<string, string>("From", _twilioFromNumber),
+                new KeyValuePair<string, string>("Body", message)
+            });
+            request.Content = formContent;
+            
+            var response = await _httpClient.SendAsync(request, cancellationToken);
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
+                _logger.LogError("Twilio API error: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                return false;
+            }
+            
+            _logger.LogInformation("SMS sent successfully to {UserId}", userId);
             return true;
         }
         catch (Exception ex)
@@ -75,8 +139,37 @@ public class NotificationService : INotificationService
         try
         {
             _logger.LogInformation("Sending push notification to user {UserId}: {Title}", userId, title);
-            // TODO: Integrate with Firebase or similar push service
-            await Task.Delay(100, cancellationToken); // Simulate API call
+            
+            // PRODUCTION: Firebase Cloud Messaging API integration
+            var request = new HttpRequestMessage(HttpMethod.Post, "https://fcm.googleapis.com/fcm/send");
+            request.Headers.Add("Authorization", $"key={_firebaseServerKey}");
+            
+            var pushPayload = new
+            {
+                to = userId, // This should be the FCM device token
+                notification = new
+                {
+                    title = title,
+                    body = message
+                },
+                data = new
+                {
+                    click_action = "FLUTTER_NOTIFICATION_CLICK",
+                    source = "KoreNet"
+                }
+            };
+            
+            request.Content = new StringContent(JsonSerializer.Serialize(pushPayload), System.Text.Encoding.UTF8, "application/json");
+            var response = await _httpClient.SendAsync(request, cancellationToken);
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
+                _logger.LogError("Firebase FCM API error: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                return false;
+            }
+            
+            _logger.LogInformation("Push notification sent successfully to {UserId}", userId);
             return true;
         }
         catch (Exception ex)
