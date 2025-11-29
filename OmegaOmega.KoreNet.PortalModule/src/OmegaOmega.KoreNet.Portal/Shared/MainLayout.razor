@@ -1,0 +1,29 @@
+@inherits LayoutComponentBase
+
+<PageTitle>Omega Omega Prime Infinity++ Portal</PageTitle>
+
+<div class="app-shell">
+    <header class="app-header">
+        <div class="logo">ΩΩ Prime Infinity++</div>
+        <RoleSelector />
+        <CinematicToggle />
+    </header>
+
+    <div class="app-body">
+        <nav class="app-nav">
+            <NavLink href="" Match="NavLinkMatch.All">Home</NavLink>
+            <NavLink href="visibility">Visibility Matrix</NavLink>
+            <NavLink href="infinity">Infinity Dashboard</NavLink>
+            <NavLink href="regulators">Regulator Compendium</NavLink>
+            <NavLink href="bank-ops">Bank Ops Queue</NavLink>
+            <NavLink href="triggers">KRPT / Triggers</NavLink>
+        </nav>
+        <main class="app-main">
+            @Body
+        </main>
+        <aside class="app-context">
+            <h3>Context Panel</h3>
+            <p>Use the Infinity Dashboard and Visibility Matrix to inspect and unblock flows.</p>
+        </aside>
+    </div>
+</div>
