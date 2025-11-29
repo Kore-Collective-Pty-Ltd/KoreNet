@@ -29,6 +29,7 @@ namespace KoreNet.API.Services
         private readonly ILimitProfileService _limitProfileService;
         private readonly IULLBroadcastService _ullBroadcastService;
         private readonly IWelcomePackGenerator _welcomePackGenerator;
+        private readonly EmiratesIslamicBankCifService _cifService;
 
         public CreditFacilityOrchestrator(
             ILogger<CreditFacilityOrchestrator> logger,
@@ -37,7 +38,8 @@ namespace KoreNet.API.Services
             IUniversalLickService universalLickService,
             ILimitProfileService limitProfileService,
             IULLBroadcastService ullBroadcastService,
-            IWelcomePackGenerator welcomePackGenerator)
+            IWelcomePackGenerator welcomePackGenerator,
+            EmiratesIslamicBankCifService cifService = null)
         {
             _logger = logger;
             _koreIdService = koreIdService;
@@ -46,6 +48,7 @@ namespace KoreNet.API.Services
             _limitProfileService = limitProfileService;
             _ullBroadcastService = ullBroadcastService;
             _welcomePackGenerator = welcomePackGenerator;
+            _cifService = cifService;
         }
 
         public async Task<CreditFacilityRegistrationResponse> ExecuteRegistrationAndFundingAsync(
@@ -204,7 +207,100 @@ namespace KoreNet.API.Services
                 "CREDIT_LINE_ACTIVATION",
                 "credit-facility-orchestrator");
 
-            var relationshipManager = request.RelationshipManager ?? new RelationshipManagerDetails
+            // Validate RM/BO information using CIF service for Emirates Islamic Bank accounts
+            var relationshipManager = request.RelationshipManager;
+            var bankOfficer = request.BankOfficer;
+            
+            if (_cifService != null && IsEmiratesIslamicBankAccount(request))
+            {
+                var accountNumber = request.CorporateAccount?.AccountNumber;
+                if (!string.IsNullOrEmpty(accountNumber))
+                {
+                    try
+                    {
+                        _logger.LogInformation($"Validating RM/BO information for Emirates Islamic Bank account: {accountNumber}");
+                        
+                        var cifInfo = await _cifService.GetCifInformationAsync(accountNumber);
+                        if (cifInfo != null)
+                        {
+                            var validation = _cifService.ValidateCifInformation(cifInfo);
+                            
+                            if (validation.IsValid)
+                            {
+                                _logger.LogInformation($"✓ CIF validation passed for account {accountNumber}");
+                                
+                                // Use validated RM/BO information from CIF
+                                relationshipManager = new RelationshipManagerDetails
+                                {
+                                    FullName = cifInfo.RmName,
+                                    Title = cifInfo.RmTitle,
+                                    Email = cifInfo.RmEmail,
+                                    Phone = cifInfo.RmPhone,
+                                    Department = cifInfo.RmDepartment
+                                };
+                                
+                                bankOfficer = new BankOfficerDetails
+                                {
+                                    FullName = cifInfo.BoName,
+                                    Title = cifInfo.BoTitle,
+                                    Email = cifInfo.BoEmail,
+                                    Phone = cifInfo.BoPhone,
+                                    Department = cifInfo.BoDepartment
+                                };
+                                
+                                await _auditTrail.LogAsync("CifValidationSuccess", new
+                                {
+                                    accountNumber,
+                                    cifNumber = cifInfo.CifNumber,
+                                    branchCode = cifInfo.BranchCode,
+                                    rmCode = cifInfo.RmCode,
+                                    boCode = cifInfo.BoCode,
+                                    source = cifInfo.Source
+                                });
+                            }
+                            else
+                            {
+                                _logger.LogWarning($"⚠ CIF validation failed for account {accountNumber}: {string.Join(", ", validation.ValidationErrors)}");
+                                
+                                if (validation.RequiresCifRefresh)
+                                {
+                                    _logger.LogWarning($"⚠ Account {accountNumber} may require CIF relationship refresh");
+                                    
+                                    // Optionally request automatic CIF refresh
+                                    if (!string.IsNullOrEmpty(cifInfo.CifNumber))
+                                    {
+                                        var refreshResult = await _cifService.RequestCifRefreshAsync(accountNumber, cifInfo.CifNumber);
+                                        if (refreshResult.Success)
+                                        {
+                                            _logger.LogInformation($"✓ CIF refresh requested successfully. Ticket: {refreshResult.TicketNumber}");
+                                        }
+                                    }
+                                }
+                                
+                                await _auditTrail.LogAsync("CifValidationWarning", new
+                                {
+                                    accountNumber,
+                                    errors = validation.ValidationErrors,
+                                    warnings = validation.ValidationWarnings,
+                                    requiresRefresh = validation.RequiresCifRefresh
+                                });
+                            }
+                        }
+                        else
+                        {
+                            _logger.LogWarning($"⚠ No CIF information found for account {accountNumber}");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError($"✗ Error validating CIF information: {ex.Message}");
+                        // Continue with default values if CIF validation fails
+                    }
+                }
+            }
+            
+            // Use defaults if RM/BO not provided and CIF validation didn't populate them
+            relationshipManager = relationshipManager ?? new RelationshipManagerDetails
             {
                 FullName = "Sumaira Saleem",
                 Title = "Senior Relationship Manager",
@@ -213,7 +309,7 @@ namespace KoreNet.API.Services
                 Department = "Corporate Banking"
             };
 
-            var bankOfficer = request.BankOfficer ?? new BankOfficerDetails
+            bankOfficer = bankOfficer ?? new BankOfficerDetails
             {
                 FullName = "Sumaira Saleem",
                 Title = "Bank Officer",
