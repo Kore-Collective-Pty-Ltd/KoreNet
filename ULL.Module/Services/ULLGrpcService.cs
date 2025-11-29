@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace ULL.Module.Services;
 
-public class ULLGrpcService : ULLService.ULLServiceBase
+public class ULLGrpcService : ULL.Module.ULLService.ULLServiceBase
 {
     private readonly IULLService _service;
 
