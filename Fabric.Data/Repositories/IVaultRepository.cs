@@ -8,6 +8,8 @@ namespace Fabric.Data.Repositories
     public interface IVaultRepository
     {
         Task<VaultRecord?> GetByIdAsync(string koreId);
+        Task<VaultRecord?> GetByNameAsync(string vaultName);
+        Task<VaultRecord?> GetByIdOrNameAsync(string identifier);
         Task<VaultRecord> CreateAsync(VaultRecord vault);
         Task UpdateAsync(VaultRecord vault);
         Task<List<VaultRecord>> GetAllAsync();
