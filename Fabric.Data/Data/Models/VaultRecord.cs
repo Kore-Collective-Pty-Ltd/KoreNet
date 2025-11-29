@@ -5,6 +5,7 @@ namespace Fabric.Data.Data.Models
     public class VaultRecord
     {
         [Key] public string Id { get; set; } = string.Empty;
+        public string OwnerId { get; set; } = string.Empty;
         public double Balance { get; set; }
         public string EncryptedOwnerId { get; set; } = string.Empty;
         public VaultType VaultType { get; set; } = VaultType.Standard;
