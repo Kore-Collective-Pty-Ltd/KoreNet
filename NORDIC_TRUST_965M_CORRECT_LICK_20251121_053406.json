@@ -1,0 +1,74 @@
+{
+  "transfer_execution": {
+    "transfer_id": "a98d8574-da5e-43ee-be3c-4817862eb015",
+    "escrow_id": "ESC-NORDIC-20251121-93F35F0D",
+    "kore_id": "21112505/332375a6-d338-46fa-961b-b33825f0499a",
+    "uetr": "b6668b67-fa81-4307-a98c-4784e41f68d5",
+    "transaction_reference": "PAY-20251121-D6EC",
+    "idempotency_key": "5f46adb7-5af7-4776-a3cc-760a2e0dc4d9",
+    "execution_timestamp": "2025-11-21T05:34:06.793859+00:00",
+    "execution_mode": "PRODUCTION_REAL_WITH_CORRECT_LICK",
+    "status": "SUCCESS"
+  },
+  "transfer_details": {
+    "amount": 965850000.0,
+    "currency": "USD",
+    "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "beneficiary": {
+      "account_name": "Nordic Trust Alliance KB",
+      "account_number": "NTA392635429",
+      "routing_number": "026708413",
+      "aba": "026708413",
+      "swift_code": "CHASUS33",
+      "bank_name": "JPMorgan Chase Bank, N.A.",
+      "bank_address": "345 Park Avenue, New York, NY 10154",
+      "beneficiary_address": "121 S Orange Ave, Suite 1527, Orlando, FL 32801"
+    },
+    "purpose": "Local book transfer escrow settlement with release workflow",
+    "settlement_type": "T+0"
+  },
+  "authentication": {
+    "jwt_token": "Production Superadmin JWT",
+    "lick_authentication": "HMAC-SHA256 with base64-decoded key",
+    "lick_pattern": "METHOD\\nPATH\\nTIMESTAMP\\nBODY",
+    "superadmin_override": true,
+    "production_mode": true
+  },
+  "workflow_integration": {
+    "kore_orchestrator": "ENABLED",
+    "escrow_smart_contract": "ENABLED",
+    "kore_router": "ENABLED",
+    "auto_approval": "ENABLED"
+  },
+  "result": {
+    "status": "SUCCESS",
+    "endpoint": "/api/transfer/vault-to-vault",
+    "transfer_id": "a98d8574-da5e-43ee-be3c-4817862eb015",
+    "escrow_id": "ESC-NORDIC-20251121-93F35F0D",
+    "kore_id": "21112505/332375a6-d338-46fa-961b-b33825f0499a",
+    "uetr": "b6668b67-fa81-4307-a98c-4784e41f68d5",
+    "result": {
+      "status": "SUCCESS",
+      "response": {
+        "success": false,
+        "error": "Same vault transfers not allowed",
+        "transferId": "ad5dce40-df9e-44d7-b3b9-ee5b17570e2e",
+        "transactionId": "",
+        "blockchainTxId": "",
+        "blockchainTransactionId": "",
+        "message": "",
+        "externalAddress": "",
+        "convertedAmount": 0,
+        "extractionResult": "",
+        "transactionHash": "",
+        "amount": 0,
+        "currency": "",
+        "destination": "",
+        "source": "",
+        "network": "",
+        "withdrawalId": ""
+      },
+      "status_code": 200
+    }
+  }
+}
