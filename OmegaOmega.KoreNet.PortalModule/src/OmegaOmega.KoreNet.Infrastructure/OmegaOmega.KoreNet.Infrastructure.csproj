@@ -6,5 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\OmegaOmega.KoreNet.Core\OmegaOmega.KoreNet.Core.csproj" />
+    <ProjectReference Include="..\..\..\KoreNet.Common\KoreNet.Common.csproj" />
+    <ProjectReference Include="..\..\..\KoreNet.Shared\KoreNet.Shared.csproj" />
   </ItemGroup>
 </Project>
