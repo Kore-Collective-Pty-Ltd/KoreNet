@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealZilliqaTransaction(string toAddress, double amount, string currency)
         {
+            var zilliqaApiUrl = Environment.GetEnvironmentVariable("ZILLIQA_API_URL");
+            var zilliqaPrivateKey = Environment.GetEnvironmentVariable("ZILLIQA_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(zilliqaApiUrl) || string.IsNullOrEmpty(zilliqaPrivateKey))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("ZilliqaValidatorService", new
+                    {
+                        action = "CreateRealZilliqaTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Zilliqa credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Zilliqa transaction requires ZILLIQA_API_URL and ZILLIQA_PRIVATE_KEY. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("ZilliqaValidatorService", new
+                {
+                    action = "CreateSimulatedZilliqaTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-zilliqa_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Zilliqa-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("ZilliqaValidatorService", new
             {
                 action = "CreateRealZilliqaTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"zilliqa_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Zilliqa"
-            };
+            throw new NotImplementedException(
+                "Real Zilliqa transaction not yet implemented. " +
+                "Configure Zilliqa SDK and implement transaction submission.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
