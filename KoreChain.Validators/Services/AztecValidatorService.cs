@@ -36,24 +36,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealAztecTransaction(string toAddress, double amount, string currency)
         {
+            var aztecRpcUrl = Environment.GetEnvironmentVariable("AZTEC_RPC_URL");
+            var aztecPrivateKey = Environment.GetEnvironmentVariable("AZTEC_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(aztecRpcUrl) || string.IsNullOrEmpty(aztecPrivateKey))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("AztecValidatorService", new
+                    {
+                        action = "CreateRealAztecTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Aztec credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Aztec transaction requires AZTEC_RPC_URL and AZTEC_PRIVATE_KEY. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("AztecValidatorService", new
+                {
+                    action = "CreateSimulatedAztecTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-aztec_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Aztec-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("AztecValidatorService", new
             {
                 action = "CreateRealAztecTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"aztec_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Aztec"
-            };
+            throw new NotImplementedException(
+                "Real Aztec transaction not yet implemented. " +
+                "Configure Aztec.js SDK and implement private transfer.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
