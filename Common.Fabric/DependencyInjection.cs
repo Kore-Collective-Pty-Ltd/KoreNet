@@ -77,6 +77,9 @@ namespace Common.Fabric
             services.AddScoped<IOmegaEscrowOrchestrator, OmegaEscrowOrchestrator>();
             services.AddScoped<IQuestOrchestrationBridge, QuestOrchestrationBridge>();
             
+            // Omega Prime Infinity++ Service - Military-grade transaction processing
+            services.AddScoped<IOmegaPrimeInfinityService, OmegaPrimeInfinityService>();
+            
             // Universal Module Integration Services
             // Note: UniversalModuleBase is an abstract base class and should not be registered directly
             // Concrete module implementations should inherit from it but register themselves
