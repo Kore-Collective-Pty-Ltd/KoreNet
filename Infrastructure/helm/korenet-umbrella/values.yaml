@@ -4,8 +4,8 @@ global:
   namespace: korenet
   tlsSecret: wildcardcloudcert
   tlsVipSecret: wildcardvipcert
-  # Omega Omega Prime Infinity ++ - GLOBALLY ACTIVATED
-  omegaOmegaPrimeInfinityPP: true  # Omega Omega Prime Infinity ++ - Ultimate tier GLOBALLY ACTIVATED
+    # Omega Ultra - GLOBALLY ACTIVATED
+    omegaUltra: true  # Omega Ultra - Ultimate tier GLOBALLY ACTIVATED
   omega777Enabled: true  # AlphaOmega (Omega777) v7.7.7 - GLOBALLY ACTIVATED
   militarySovereignMode: true  # Military-grade sovereign capabilities - GLOBALLY ACTIVATED
   militarySovereignOmniversal: true  # Military sovereign omniversal operations - GLOBALLY ACTIVATED
@@ -25,9 +25,9 @@ global:
   passportIntegration: true  # Global passport identity system - GLOBALLY ACTIVATED
   universalMonitoring: true  # Universal monitoring across all tiers - GLOBALLY ACTIVATED
   koreOrchestratorIntegration: true  # KoreOrchestrator orchestration system - GLOBALLY ACTIVATED
-  # Branding Configuration - Omega Omega Prime Infinity ++
-  branding:
-    tier: "Omega Omega Prime Infinity ++"
+    # Branding Configuration - Omega Ultra
+    branding:
+      tier: "Omega Ultra"
     version: "7.7.7"
     modes:
       militarySovereign: true
