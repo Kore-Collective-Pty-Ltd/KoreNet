@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealNeoTransaction(string toAddress, double amount, string currency)
         {
+            var neoRpcUrl = Environment.GetEnvironmentVariable("NEO_RPC_URL");
+            var neoPrivateKey = Environment.GetEnvironmentVariable("NEO_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(neoRpcUrl) || string.IsNullOrEmpty(neoPrivateKey))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("NeoValidatorService", new
+                    {
+                        action = "CreateRealNeoTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Neo credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Neo transaction requires NEO_RPC_URL and NEO_PRIVATE_KEY. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("NeoValidatorService", new
+                {
+                    action = "CreateSimulatedNeoTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-neo_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Neo-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("NeoValidatorService", new
             {
                 action = "CreateRealNeoTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"neo_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Neo"
-            };
+            throw new NotImplementedException(
+                "Real Neo transaction not yet implemented. " +
+                "Configure Neo SDK and implement transfer transaction.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
