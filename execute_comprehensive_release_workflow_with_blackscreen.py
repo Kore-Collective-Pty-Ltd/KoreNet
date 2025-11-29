@@ -45,7 +45,6 @@ def sync_with_master_vault_enhanced(auth_token, vault_id):
             f"{API_BASE_URL}/vault/{vault_id}/sync-master-vault",
             json=sync_payload,
             headers=headers,
-            verify=False,
             timeout=60,
         )
 
@@ -105,7 +104,6 @@ def broadcast_to_ull_enhanced(auth_token, transfer_id, vault_id, blackscreen_dat
             f"{API_BASE_URL}/ull/broadcast-completion",
             json=broadcast_payload,
             headers=headers,
-            verify=False,
             timeout=60,
         )
 
