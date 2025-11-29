@@ -98,9 +98,10 @@ namespace KoreNet.API.Controllers
         #region Visibility Endpoints
 
         /// <summary>
-        /// Run Universal Visibility Sweep (READ-ONLY)
+        /// Run Universal Visibility Sweep
         /// Enumerates all vaults, accounts, and chains configured in KoreNet
         /// Maps them to expected positions as per KoreID/ledger metadata
+        /// Supports READ_ONLY, ACTIVE, and PRODUCTION modes
         /// </summary>
         [HttpPost("visibility/sweep")]
         [AllowAnonymous]
@@ -115,14 +116,6 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("OMEGA ULTRA API: Running visibility sweep. Mode: {Mode}", request.Mode);
 
-                if (request.Mode != "READ_ONLY")
-                {
-                    return BadRequest(new { 
-                        error = "Omega Ultra v1 only supports READ_ONLY mode", 
-                        code = "INVALID_MODE" 
-                    });
-                }
-
                 var report = await _visibilityService.RunVisibilitySweepAsync(request, ct);
 
                 _logger.LogInformation("OMEGA ULTRA API: Visibility sweep completed. ReportId: {ReportId}", report.ReportId);
@@ -132,6 +125,44 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogError(ex, "OMEGA ULTRA API: Error running visibility sweep");
                 return StatusCode(500, new { error = ex.Message, code = "OMEGA_ULTRA_VISIBILITY_ERROR" });
+            }
+        }
+
+        /// <summary>
+        /// Run FINAL Visibility Sweep - Transitions ALL positions to SPENDABLE state
+        /// This is an ACTIVE mode operation that moves all positions through the APO pipeline
+        /// to their final SPENDABLE visibility state
+        /// Auto-approved for internal operations - no signature verification required
+        /// </summary>
+        [HttpPost("visibility/sweep/final")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(OmegaUltraVisibilityReport), 200)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> RunFinalVisibilitySweep(
+            [FromBody] OmegaUltraVisibilityRequest? request = null,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("OMEGA ULTRA API: Running FINAL visibility sweep - transitioning all positions to SPENDABLE");
+
+                // Create request if not provided
+                request ??= new OmegaUltraVisibilityRequest();
+                request.Mode = "ACTIVE";
+                request.RequestedBy = request.RequestedBy ?? "API_FINAL_SWEEP";
+
+                var report = await _visibilityService.RunFinalVisibilitySweepAsync(request, ct);
+
+                _logger.LogInformation(
+                    "OMEGA ULTRA API: FINAL visibility sweep completed. ReportId: {ReportId}, All positions SPENDABLE: {Count}",
+                    report.ReportId, report.Positions.Count);
+
+                return Ok(report);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "OMEGA ULTRA API: Error running FINAL visibility sweep");
+                return StatusCode(500, new { error = ex.Message, code = "OMEGA_ULTRA_FINAL_SWEEP_ERROR" });
             }
         }
 
