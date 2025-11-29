@@ -249,7 +249,6 @@ public class EscrowLockRequest
 
 public class EscrowLockResponse
 {
-    public bool Success { get; set; }
     public string Status { get; set; }
     public bool Success => Status == "LOCKED" || Status == "COMPLETED";
     public string ContractAddress { get; set; }
@@ -271,7 +270,6 @@ public class EscrowReleaseRequest
 
 public class EscrowReleaseResponse
 {
-    public bool Success { get; set; }
     public string Status { get; set; }
     public bool Success => Status == "RELEASED" || Status == "COMPLETED";
     public string TransactionHash { get; set; }
