@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealHederaTransaction(string toAddress, double amount, string currency)
         {
+            var hederaAccountId = Environment.GetEnvironmentVariable("HEDERA_ACCOUNT_ID");
+            var hederaPrivateKey = Environment.GetEnvironmentVariable("HEDERA_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(hederaAccountId) || string.IsNullOrEmpty(hederaPrivateKey))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("HederaValidatorService", new
+                    {
+                        action = "CreateRealHederaTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Hedera credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Hedera transaction requires HEDERA_ACCOUNT_ID and HEDERA_PRIVATE_KEY. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("HederaValidatorService", new
+                {
+                    action = "CreateSimulatedHederaTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-hedera_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Hedera-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("HederaValidatorService", new
             {
                 action = "CreateRealHederaTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"hedera_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Hedera"
-            };
+            throw new NotImplementedException(
+                "Real Hedera transaction not yet implemented. " +
+                "Configure Hedera SDK and implement transfer transaction.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
