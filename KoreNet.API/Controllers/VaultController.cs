@@ -908,6 +908,74 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpGet("deals")]
+        public async Task<IActionResult> GetDeals([FromQuery] string vault_id = null)
+        {
+            try
+            {
+                var vaults = await _vaultHandler.GetAllVaultsAsync();
+                var deals = new List<object>();
+
+                foreach (var vault in vaults)
+                {
+                    if (!string.IsNullOrEmpty(vault_id) && vault.VaultId != vault_id)
+                        continue;
+
+                    deals.Add(new
+                    {
+                        deal_id = $"DEAL-{vault.VaultId}-{DateTime.UtcNow:yyyyMMdd}",
+                        vault_id = vault.VaultId,
+                        vault_name = vault.VaultName,
+                        balance = vault.Balance,
+                        currency = vault.Currency ?? "USD",
+                        status = "ACTIVE",
+                        created_at = vault.CreatedAt,
+                        last_updated = DateTime.UtcNow
+                    });
+                }
+
+                return Ok(new { deals });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("{vaultId}/deals")]
+        public async Task<IActionResult> GetVaultDeals(string vaultId)
+        {
+            try
+            {
+                var vaults = await _vaultHandler.GetAllVaultsAsync();
+                var vault = vaults.FirstOrDefault(v => v.VaultId == vaultId);
+                
+                if (vault == null)
+                    return NotFound(new { error = "Vault not found" });
+
+                var deals = new List<object>
+                {
+                    new
+                    {
+                        deal_id = $"DEAL-{vault.VaultId}-{DateTime.UtcNow:yyyyMMdd}",
+                        vault_id = vault.VaultId,
+                        vault_name = vault.VaultName,
+                        balance = vault.Balance,
+                        currency = vault.Currency ?? "USD",
+                        status = "ACTIVE",
+                        created_at = vault.CreatedAt,
+                        last_updated = DateTime.UtcNow
+                    }
+                };
+
+                return Ok(new { deals });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
         [HttpPost("{vaultId}/compliance/ucc-filing/{filingId}/validate")]
         public async Task<IActionResult> ValidateUccFiling(string vaultId, string filingId)
         {
