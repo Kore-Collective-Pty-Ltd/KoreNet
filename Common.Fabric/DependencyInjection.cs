@@ -26,6 +26,7 @@ namespace Common.Fabric
 
             services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
             services.AddScoped<ICISVerificationService, CISVerificationService>();
+            services.AddScoped<IUccFilingVerificationService, UccFilingVerificationService>();
             services.AddScoped<IRegulatoryComplianceService, RegulatoryComplianceService>();
             services.AddScoped<IULLComplianceBroadcastService, ULLComplianceBroadcastService>();
             services.AddScoped<IStructuredLogger, StructuredLogger>();
