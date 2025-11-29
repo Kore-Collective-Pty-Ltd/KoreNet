@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KoreNet Omega Omega Prime Infinity ++ Universal Payment Gateway v7.7.7 - Comprehensive Integration Test Suite
+KoreNet Omega Ultra Universal Payment Gateway v7.7.7 - Comprehensive Integration Test Suite
 ==============================================================================================================
 Tests the complete v7.7.7 system with hybrid ESC/legacy processing mode,
 ensuring all components are version-aligned and functionality is validated.
