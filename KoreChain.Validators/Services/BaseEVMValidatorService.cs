@@ -33,36 +33,21 @@ namespace KoreChain.Validators.Services
 
         protected async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateSimulatedTransaction(string toAddress, double amount, string currency)
         {
-            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
-            if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
-            {
-                throw new InvalidOperationException(
-                    $"Real {_blockchainName} blockchain integration required for production transactions. " +
-                    "Configure blockchain node credentials or set KORENET_DEMO_ACK=yes for simulation mode.");
-            }
-
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var transactionData = $"SIMULATED-{toAddress}_{amount}_{currency}_{timestamp}";
-            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
-            var transactionHash = $"SIM-0x{Convert.ToHexString(hash).ToLower()}";
-
+            // PRODUCTION: Simulation is NOT allowed - all transactions must be real blockchain operations
+            // This method should NEVER be called in production - fail hard with clear error
             await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new { 
-                action = "CreateSimulatedTransaction", 
+                action = "CreateSimulatedTransaction_BLOCKED", 
                 toAddress, 
                 amount, 
-                currency, 
-                transactionHash,
-                simulationMode = true
+                currency,
+                error = "Simulation blocked in production mode",
+                timestamp = DateTime.UtcNow
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = transactionHash,
-                Amount = (decimal)amount,
-                Currency = currency,
-                NetworkName = $"{_blockchainName}-SIMULATED"
-            };
+            throw new InvalidOperationException(
+                $"PRODUCTION ERROR: Simulated transactions are NOT allowed for {_blockchainName}. " +
+                $"All blockchain transactions must be real operations with actual blockchain connectivity. " +
+                $"Configure proper blockchain node credentials and implement real transaction broadcasting.");
         }
 
         protected async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateStandardEVMTransaction(string toAddress, double amount, string currency, string contractAddress)
