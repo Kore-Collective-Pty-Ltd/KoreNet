@@ -11,7 +11,7 @@ global:
   universalMode: true
   passportIntegration: true
   symbolicIntegration: true
-  koreOrchesIntegration: true
+  koreOrchestratorIntegration: true
   company:
     name: "Kore Collective Pty Ltd"
     registration: "2020/118214/07"
