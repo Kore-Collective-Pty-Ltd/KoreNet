@@ -90,12 +90,17 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
       
+      - name: Install kubelogin
+        run: |
+          az aks install-cli
+
       - name: Get AKS credentials
         run: |
           az aks get-credentials \
             --resource-group ${{ env.AZURE_RESOURCE_GROUP }} \
             --name ${{ env.AKS_CLUSTER_NAME }} \
             --overwrite-existing
+          kubelogin convert-kubeconfig -l spn
       
       - name: Create Azure SP credentials secret
         run: |
@@ -150,12 +155,17 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
       
+      - name: Install kubelogin
+        run: |
+          az aks install-cli
+
       - name: Get AKS credentials
         run: |
           az aks get-credentials \
             --resource-group ${{ env.AZURE_RESOURCE_GROUP }} \
             --name ${{ env.AKS_CLUSTER_NAME }} \
             --overwrite-existing
+          kubelogin convert-kubeconfig -l spn
       
       - name: Run Stripe webhook injection
         run: |
