@@ -400,6 +400,11 @@ jobs:
         run: |
           az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
 
+      - name: Convert kubeconfig for non-interactive auth
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
+        run: |
+          kubelogin convert-kubeconfig -l spn
+
       - name: Verify kubectl connectivity
         if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
         run: |
