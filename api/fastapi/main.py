@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 app = FastAPI(
     title="KoreNet API Gateway",
     description="KoreNet PASSPORT Financial Settlement System - Main API Gateway",
-    version="7.7.7",
+    version="7.7.16",
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url="/openapi.json",
@@ -49,6 +49,27 @@ try:
     logger.info("✅ Visibility management endpoints loaded successfully")
 except Exception as e:
     logger.warning(f"⚠️ Could not load visibility endpoints: {e}")
+
+try:
+    from orchestration_endpoints import router as orchestration_router
+    app.include_router(orchestration_router)
+    logger.info("✅ Orchestration endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load orchestration endpoints: {e}")
+
+try:
+    from settlement_endpoints import router as settlement_router
+    app.include_router(settlement_router)
+    logger.info("✅ Settlement endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load settlement endpoints: {e}")
+
+try:
+    from kip_endpoints import router as kip_router
+    app.include_router(kip_router)
+    logger.info("✅ KIP documentation endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load KIP endpoints: {e}")
 
 # Security
 security = HTTPBearer()
@@ -163,8 +184,8 @@ class ErrorResponse(BaseModel):
     error: str
     message: str
     code: int
-    timestamp: datetime
-    request_id: UUID
+    timestamp: str
+    request_id: str
 
 
 # Global variables for demo purposes
@@ -199,8 +220,8 @@ def create_error_response(error: str, message: str, code: int) -> JSONResponse:
             error=error,
             message=message,
             code=code,
-            timestamp=datetime.utcnow(),
-            request_id=uuid4(),
+            timestamp=datetime.utcnow().isoformat(),
+            request_id=str(uuid4()),
         ).dict(),
     )
 
