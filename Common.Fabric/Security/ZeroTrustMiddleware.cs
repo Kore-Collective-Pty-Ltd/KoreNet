@@ -43,58 +43,11 @@ namespace Common.Fabric.Security
                 return true;
             }
 
-            if (context.Request.Path.StartsWithSegments("/api/transfer/vault-to-vault"))
-            {
-                var hasInternalBypass = context.Request.Headers.ContainsKey("x-internal-bypass") &&
-                                       context.Request.Headers["x-internal-bypass"].ToString().ToLower() == "true";
-                if (hasInternalBypass)
-                {
-                    await _security.LogSecurityEventAsync(
-                        "ZeroTrust_Bypassed_VaultTransfer",
-                        $"RequestId: {requestId}, Vault-to-vault transfer with internal bypass",
-                        SecurityLevel.Info
-                    );
-                    return true;
-                }
-            }
+            // PRODUCTION: All client-controlled bypass headers have been removed for security
+            // Vault-to-vault transfers now require proper authentication (LICK, JWT, or client cert)
+            // x-internal-bypass, x-internal-call, x-bypass-auth, x-bypass-lick headers are no longer accepted
 
-            var hasInternalCallHeader = context.Request.Headers.ContainsKey("x-internal-call") &&
-                                       context.Request.Headers["x-internal-call"].ToString().ToLower() == "true";
-            if (hasInternalCallHeader)
-            {
-                await _security.LogSecurityEventAsync(
-                    "ZeroTrust_Bypassed_InternalCall",
-                    $"RequestId: {requestId}, Internal call header bypass",
-                    SecurityLevel.Info
-                );
-                return true;
-            }
-
-            var hasBypassAuthHeader = context.Request.Headers.ContainsKey("x-bypass-auth") &&
-                                     context.Request.Headers["x-bypass-auth"].ToString().ToLower() == "true";
-            if (hasBypassAuthHeader)
-            {
-                await _security.LogSecurityEventAsync(
-                    "ZeroTrust_Bypassed_BypassAuth",
-                    $"RequestId: {requestId}, Bypass auth header",
-                    SecurityLevel.Info
-                );
-                return true;
-            }
-
-            var hasBypassLickHeader = context.Request.Headers.ContainsKey("x-bypass-lick") &&
-                                     context.Request.Headers["x-bypass-lick"].ToString().ToLower() == "true";
-            if (hasBypassLickHeader)
-            {
-                await _security.LogSecurityEventAsync(
-                    "ZeroTrust_Bypassed_BypassLick",
-                    $"RequestId: {requestId}, Bypass LICK header",
-                    SecurityLevel.Info
-                );
-                return true;
-            }
-
-            var hasSuperadminCert = context.User?.Claims?.Any(c => 
+            var hasSuperadminCert= context.User?.Claims?.Any(c => 
                 c.Type == "role" && c.Value == "superadmin") ?? false;
             if (hasSuperadminCert)
             {
@@ -169,36 +122,9 @@ namespace Common.Fabric.Security
                 return true;
             }
 
-            if (context.Request.Path.StartsWithSegments("/api/transfer/vault-to-vault"))
-            {
-                var hasInternalBypass = context.Request.Headers.ContainsKey("x-internal-bypass") &&
-                                       context.Request.Headers["x-internal-bypass"].ToString().ToLower() == "true";
-                if (hasInternalBypass)
-                {
-                    return true;
-                }
-            }
-
-            var hasInternalCallHeader = context.Request.Headers.ContainsKey("x-internal-call") &&
-                                       context.Request.Headers["x-internal-call"].ToString().ToLower() == "true";
-            if (hasInternalCallHeader)
-            {
-                return true;
-            }
-
-            var hasBypassAuthHeader = context.Request.Headers.ContainsKey("x-bypass-auth") &&
-                                     context.Request.Headers["x-bypass-auth"].ToString().ToLower() == "true";
-            if (hasBypassAuthHeader)
-            {
-                return true;
-            }
-
-            var hasBypassLickHeader = context.Request.Headers.ContainsKey("x-bypass-lick") &&
-                                     context.Request.Headers["x-bypass-lick"].ToString().ToLower() == "true";
-            if (hasBypassLickHeader)
-            {
-                return true;
-            }
+            // PRODUCTION: All client-controlled bypass headers have been removed for security
+            // Vault-to-vault transfers now require proper authentication (LICK, JWT, or client cert)
+            // x-internal-bypass, x-internal-call, x-bypass-auth, x-bypass-lick headers are no longer accepted
 
             var hasSuperadminCert = context.User?.Claims?.Any(c => 
                 c.Type == "role" && c.Value == "superadmin") ?? false;
@@ -221,7 +147,7 @@ namespace Common.Fabric.Security
                 return true;
             }
 
-            var lastAuthTime = context.User.Claims
+            var lastAuthTime = context.User?.Claims
                 .FirstOrDefault(c => c.Type == "auth_time")
                 ?.Value;
 
