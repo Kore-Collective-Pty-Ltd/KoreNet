@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace Treasury.Module.Services;
 
-public class TreasuryGrpcService : TreasuryService.TreasuryServiceBase
+public class TreasuryGrpcService : Treasury.Module.TreasuryService.TreasuryServiceBase
 {
     private readonly ITreasuryService _service;
 
