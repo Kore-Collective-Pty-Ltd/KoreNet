@@ -16,6 +16,7 @@ using UCC.Module.Models;
 using UCC.Module.Services;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
+using UllReq = KoreNet.API.Models.ULLBroadcastRequest;
 
 namespace KoreNet.API.Controllers
 {
@@ -294,11 +295,10 @@ namespace KoreNet.API.Controllers
                     30,
                     true
                 );
-                var escrowId = escrowResult.EscrowId;
-                result.EscrowId = escrowId;
-                result.ExecutionSteps.Add($"Created joint escrow: {escrowId}");
+                result.EscrowId = escrowResult.EscrowId;
+                result.ExecutionSteps.Add($"Created joint escrow: {escrowResult.EscrowId}");
 
-                var escrowSignature = await _lickSignatureService.GenerateLickSignature($"escrow|{escrowId}|{req.EscrowAmount}", "General Benjii");
+                var escrowSignature = await _lickSignatureService.GenerateLickSignature($"escrow|{escrowResult.EscrowId}|{req.EscrowAmount}", "General Benjii");
                 result.LickSignatures["escrow_creation"] = escrowSignature;
 
                 _logger.LogInformation("[ABSA-WORKFLOW] Step 8: Creating deed of assignment");
@@ -308,7 +308,7 @@ namespace KoreNet.API.Controllers
                     UccFilingNumber = $"UCC-ABSA-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}",
                     DebtorName = req.AccountHolder ?? "Martin Hennig Attorneys",
                     SecuredParty = "KoreNet ABSA Sovereign Vault",
-                    CollateralDescription = $"Escrow funds in vault {vaultId}, escrow contract {escrowId}, paired with ABSA account {req.BankAccountNumber}",
+                    CollateralDescription = $"Escrow funds in vault {vaultId}, escrow contract {escrowResult.EscrowId}, paired with ABSA account {req.BankAccountNumber}",
                     AssignmentAmount = req.EscrowAmount,
                     Currency = req.Currency,
                     AssignmentDate = DateTime.UtcNow,
@@ -327,7 +327,7 @@ namespace KoreNet.API.Controllers
                     Metadata = new Dictionary<string, object>
                     {
                         { "vaultId", vaultId },
-                        { "escrowId", escrowId },
+                        { "escrowId", escrowResult.EscrowId },
                         { "treasuryHoldId", result.TreasuryHoldId },
                         { "bankPairingId", pairingId },
                         { "accountNumber", req.BankAccountNumber },
@@ -345,7 +345,7 @@ namespace KoreNet.API.Controllers
                 result.LickSignatures["deed_creation"] = deedSignature;
 
                 _logger.LogInformation("[ABSA-WORKFLOW] Step 9: Phase A ULL Broadcast - Deed + PoR + KYC validation");
-                var ullBroadcastRequest = new Models.ULLBroadcastRequest
+                var ullBroadcastRequest = new UllReq
                 {
                     EntityId = req.BankAccountNumber,
                     EntityType = "ABSA_SOVEREIGN_ACCOUNT",
@@ -358,7 +358,7 @@ namespace KoreNet.API.Controllers
                         { "deedId", result.DeedId },
                         { "proofOfReservesHash", balanceHash },
                         { "treasuryHoldId", result.TreasuryHoldId },
-                        { "escrowId", escrowId },
+                        { "escrowId", escrowResult.EscrowId },
                         { "vaultId", vaultId },
                         { "validationType", "PRE_TRANSFER_VALIDATION" }
                     },
@@ -402,7 +402,6 @@ namespace KoreNet.API.Controllers
                     },
                     EscrowContract = new EscrowContractSpec
                     {
-                        EscrowId = escrowId,
                         ContractType = "Joint Escrow",
                         Platform = "KoreNet Escrow Framework"
                     },
@@ -427,27 +426,27 @@ namespace KoreNet.API.Controllers
 
                 _logger.LogInformation("[ABSA-WORKFLOW] Step 11: Executing {Amount} {Currency} T+0 drawdown", req.DrawdownAmount, req.Currency);
                 var drawdownResult = await _vaultHandler.DrawdownFromEscrowWithSettlementAsync(
-                    escrowId,
+                    escrowResult.EscrowId,
                     req.BankAccountNumber,
                     req.AccountHolder ?? "Martin Hennig Attorneys",
                     req.DrawdownAmount,
                     true,
                     true
                 );
-                result.DrawdownUetr = drawdownResult.Uetr ?? "";
+                result.DrawdownUetr = drawdownResult.UETR ?? "";
                 result.ExecutionSteps.Add($"Executed T+0 drawdown: {req.DrawdownAmount} {req.Currency}");
 
                 var drawdownSignature = await _lickSignatureService.GenerateLickSignature($"drawdown|{result.DrawdownUetr}|{req.DrawdownAmount}", "General Benjii");
                 result.LickSignatures["drawdown_execution"] = drawdownSignature;
 
                 _logger.LogInformation("[ABSA-WORKFLOW] Step 12: Phase B ULL Broadcast - Final settlement");
-                var phaseBBroadcastRequest = new Models.ULLBroadcastRequest
+                var phaseBBroadcastRequest = new UllReq
                 {
                     EntityId = req.BankAccountNumber,
                     EntityType = "ABSA_SOVEREIGN_SETTLEMENT",
                     KYCData = new Dictionary<string, object>
                     {
-                        { "escrowId", escrowId },
+                        { "escrowId", escrowResult.EscrowId },
                         { "uetr", result.Uetr },
                         { "drawdownUetr", result.DrawdownUetr },
                         { "treasuryHoldId", result.TreasuryHoldId },
@@ -471,7 +470,7 @@ namespace KoreNet.API.Controllers
 
                 _logger.LogInformation("[ABSA-WORKFLOW] Step 13: Generating comprehensive KIP documentation pack");
                 var kipPdfPath = await _pdfConfirmationService.GenerateComprehensiveEscrowPackAsync(
-                    escrowId,
+                    escrowResult.EscrowId,
                     result.Uetr,
                     operationId,
                     req.EscrowAmount,
@@ -498,7 +497,7 @@ namespace KoreNet.API.Controllers
                 {
                     operationId,
                     vaultId,
-                    escrowId,
+                    escrowId = escrowResult.EscrowId,
                     deedId = result.DeedId,
                     uetr = result.Uetr,
                     treasuryHoldId = result.TreasuryHoldId,
