@@ -377,10 +377,12 @@ namespace KoreNet.SuperAdmin.Authentication
                 
                 return code == expectedCode;
             }
-            catch
+            catch (Exception ex)
             {
-                // For development, accept bypass code
-                return code == "999999" || code == "000000";
+                // PRODUCTION: No bypass codes allowed - MFA validation must succeed
+                // Log the failure for security audit
+                Console.WriteLine($"MFA validation failed for {email}: {ex.Message}");
+                return false;
             }
         }
 
