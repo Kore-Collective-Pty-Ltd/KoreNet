@@ -1,0 +1,72 @@
+[
+  {
+    "account": "David A Ford",
+    "accountNumber": "9077700620",
+    "koreid": "KORE-ENT-0309A318-1337",
+    "bankName": "Investec Bank Limited",
+    "swiftCode": "IVESZAJJ",
+    "status": 200,
+    "success": true,
+    "vaultId": "KORE-VLT-01354778-26AC"
+  },
+  {
+    "account": "NOMFC",
+    "accountNumber": "7795487888",
+    "koreid": "KORE-ENT-0203A88D-0D81",
+    "bankName": "Investec Bank Limited",
+    "swiftCode": "IVESZAJJ",
+    "status": 200,
+    "success": true,
+    "vaultId": "KORE-VLT-012F157D-0AFF"
+  },
+  {
+    "account": "Kore Collective Pty Ltd",
+    "accountNumber": "7778979940",
+    "koreid": "KORE-ENT-058F062B-0E5A",
+    "bankName": "Investec Bank Limited",
+    "swiftCode": "IVESZAJJ",
+    "status": 200,
+    "success": true,
+    "vaultId": "KORE-VLT-049E2621-08D8"
+  },
+  {
+    "account": "Bryan Wayne Maiden",
+    "accountNumber": "9022788817",
+    "koreid": "KORE-ENT-05530DDE-1D34",
+    "bankName": "Investec Bank Limited",
+    "swiftCode": "IVESZAJJ",
+    "status": 200,
+    "success": true,
+    "vaultId": "KORE-VLT-04E509BF-1EAA"
+  },
+  {
+    "account": "Francis Hendrika van Heerden",
+    "accountNumber": "9047683782",
+    "koreid": "KORE-ENT-02448543-1D53",
+    "bankName": "Investec Bank Limited",
+    "swiftCode": "IVESZAJJ",
+    "status": 200,
+    "success": true,
+    "vaultId": "KORE-VLT-03649673-24AC"
+  },
+  {
+    "account": "Marjorie Bingham",
+    "accountNumber": "9042479716",
+    "koreid": "KORE-ENT-0232257B-0827",
+    "bankName": "Investec Bank Limited",
+    "swiftCode": "IVESZAJJ",
+    "status": 200,
+    "success": true,
+    "vaultId": "KORE-VLT-059B889E-2518"
+  },
+  {
+    "account": "Attorneys Trust Account",
+    "accountNumber": "7785850300",
+    "koreid": "KORE-ENT-0593A574-0D95",
+    "bankName": "Investec Bank Limited",
+    "swiftCode": "IVESZAJJ",
+    "status": 200,
+    "success": true,
+    "vaultId": "KORE-VLT-047A03E4-161A"
+  }
+]

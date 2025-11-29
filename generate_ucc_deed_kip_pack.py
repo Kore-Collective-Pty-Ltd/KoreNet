@@ -68,7 +68,7 @@ def generate_ucc_deed_kip_pack():
         "assignee": {
             "name": "Kore Collective Pty Ltd",
             "registrationNumber": "2020/118214/07",
-            "contact": "Bryan Wayne Maiden",
+            "contact": os.getenv("UCC_ASSIGNEE_CONTACT", "Assignee Contact"),
             "email": os.getenv("UCC_ASSIGNEE_EMAIL", "assignee@example.com"),
             "phone": os.getenv("UCC_ASSIGNEE_PHONE", "REDACTED")
         },
@@ -133,7 +133,7 @@ def generate_ucc_deed_kip_pack():
     print(f"   Filing Number: {deed_data['uccFilingNumber']}")
     print(f"   Assignment Amount: €100,000,000,000,000.00 (€100 Trillion)")
     print(f"   Assignee: Kore Collective Pty Ltd")
-    print(f"   Contact: Bryan Wayne Maiden")
+    print(f"   Contact: {deed_data['assignee']['contact']}")
     print(f"   Filing Date: 2024-07-23")
     print(f"   Filing State: Colorado")
     
@@ -321,7 +321,7 @@ def generate_kip_report_pack(deed_data):
             "classification": "Financial - High Value",
             "orchestrationLevel": "Military",
             "accessLevel": "World Expert",
-            "generatedFor": "Bryan Wayne Maiden",
+            "generatedFor": os.getenv("UCC_ASSIGNEE_CONTACT", "Assignee Contact"),
             "contactEmail": os.getenv("UCC_ASSIGNEE_EMAIL", "assignee@example.com"),
             "contactPhone": os.getenv("UCC_ASSIGNEE_PHONE", "REDACTED")
         }
@@ -345,7 +345,7 @@ This document provides comprehensive documentation for UCC Deed of Assignment **
 
 **Assignment Amount:** €100,000,000,000,000.00 (One Hundred Trillion Euros)  
 **Assignee:** Kore Collective Pty Ltd  
-**Contact:** Bryan Wayne Maiden ({deed_data['assignee']['email']})
+**Contact:** {deed_data['assignee']['contact']} ({deed_data['assignee']['email']})
 
 ---
 
@@ -543,7 +543,7 @@ The Assignor warrants and represents to the Assignee that:
 - **Classification:** Financial - High Value
 - **Orchestration Level:** Military
 - **Access Level:** World Expert
-- **Generated For:** Bryan Wayne Maiden
+- **Generated For:** {kip_pack['metadata']['generatedFor']}
 - **Contact Email:** {kip_pack['metadata']['contactEmail']}
 - **Contact Phone:** {kip_pack['metadata']['contactPhone']}
 
