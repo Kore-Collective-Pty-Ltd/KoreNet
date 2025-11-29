@@ -65,7 +65,6 @@ class MasterVaultBlackscreenCapture:
                 f"{self.api_base_url}/api/vault/{vault_id}",
                 headers=headers,
                 timeout=30,
-                verify=False,
             )
 
             if response.status_code == 200:
@@ -110,7 +109,6 @@ class MasterVaultBlackscreenCapture:
                 f"{self.api_base_url}/api/vault/{vault_id}/balance",
                 headers=headers,
                 timeout=30,
-                verify=False,
             )
 
             if response.status_code == 200:
@@ -246,7 +244,7 @@ class MasterVaultBlackscreenCapture:
         """Get KoreNet system status"""
         try:
             response = requests.get(
-                f"{self.api_base_url}/health", timeout=30, verify=False
+                f"{self.api_base_url}/health", timeout=30
             )
             if response.status_code == 200:
                 return response.json()
@@ -499,7 +497,6 @@ class MasterVaultBlackscreenCapture:
                 json=broadcast_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
             )
 
             if response.status_code == 200:
