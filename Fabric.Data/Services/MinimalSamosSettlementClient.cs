@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Configuration;
 using Common.Fabric.Security;
 
 namespace Fabric.Data.Services
@@ -18,39 +19,42 @@ namespace Fabric.Data.Services
         private readonly ILogger<MinimalSamosSettlementClient> _logger;
         private readonly ILickSigner _lickSigner;
         private readonly HttpClient _httpClient;
-        private const string SAMOS_ENDPOINT = "https://api.resbank.co.za/samos/rtgs/withdrawal";
+        private readonly IConfiguration _configuration;
+        // Use Investec API for ZAR domestic transfers (SAMOS endpoint not accessible)
+        private const string INVESTEC_ENDPOINT = "https://openapi.investec.com/za/pb/v1/accounts/transfer";
 
         public MinimalSamosSettlementClient(
             ILogger<MinimalSamosSettlementClient> logger,
             ILickSigner lickSigner,
-            HttpClient httpClient)
+            HttpClient httpClient,
+            IConfiguration configuration)
         {
             _logger = logger;
             _lickSigner = lickSigner;
             _httpClient = httpClient;
+            _configuration = configuration;
         }
 
         public async Task<SamosSettlementResult> ExecuteSamosTransferAsync(SamosTransferRequest request)
         {
             try
             {
-                _logger.LogInformation("SAMOS RTGS: Executing R{Amount} ZAR transfer to {Beneficiary} at {Bank}",
+                _logger.LogInformation("INVESTEC RTGS: Executing R{Amount} ZAR transfer to {Beneficiary} at {Bank}",
                     request.Amount, request.BeneficiaryName, request.BeneficiaryBank);
 
+                // Use Investec API for ZAR domestic transfers with LICK authentication
                 var payload = new
                 {
-                    transactionReference = request.TransactionReference,
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    debitAccount = request.DebitAccount,
-                    creditAccount = request.CreditAccount,
+                    transferType = "INTRA_COUNTRY",
+                    beneficiaryAccountId = request.CreditAccount,
+                    amount = request.Amount.ToString("F2"),
+                    myReference = request.TransactionReference,
+                    theirReference = request.Reference,
                     beneficiaryName = request.BeneficiaryName,
-                    beneficiaryBank = request.BeneficiaryBank,
-                    beneficiarySwift = request.BeneficiarySwift,
-                    settlementType = "RTGS",
-                    priority = "URGENT",
-                    valueDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
-                    reference = request.Reference
+                    beneficiaryBankId = request.BeneficiarySwift,
+                    beneficiaryAccountNumber = request.CreditAccount,
+                    ownNotification = "NONE",
+                    beneficiaryNotification = "NONE"
                 };
 
                 var payloadJson = JsonSerializer.Serialize(payload, new JsonSerializerOptions
@@ -64,23 +68,31 @@ namespace Fabric.Data.Services
 
                 var signature = _lickSigner.Sign(payloadJson, timestamp);
 
-                var httpRequest = new HttpRequestMessage(HttpMethod.Post, SAMOS_ENDPOINT)
+                // Get Investec API key from configuration or use LICK for auth
+                var investecApiKey = _configuration["Investec:ApiKey"] ?? "";
+                
+                var httpRequest = new HttpRequestMessage(HttpMethod.Post, INVESTEC_ENDPOINT)
                 {
                     Content = new StringContent(payloadJson, Encoding.UTF8, "application/json")
                 };
 
+                // Add both Investec Bearer auth and LICK authentication
+                if (!string.IsNullOrEmpty(investecApiKey))
+                {
+                    httpRequest.Headers.Add("Authorization", $"Bearer {investecApiKey}");
+                }
                 httpRequest.Headers.Add("x-lick-ts", timestamp.ToString());
                 httpRequest.Headers.Add("x-lick-sig", signature);
                 httpRequest.Headers.Add("x-lick-nonce", nonce);
                 httpRequest.Headers.Add("x-lick-signer", signerId);
                 httpRequest.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString());
 
-                _logger.LogInformation("SAMOS RTGS: Sending request to {Endpoint} with LICK authentication", SAMOS_ENDPOINT);
+                _logger.LogInformation("INVESTEC RTGS: Sending request to {Endpoint} with LICK authentication", INVESTEC_ENDPOINT);
 
                 var response = await _httpClient.SendAsync(httpRequest);
                 var responseContent = await response.Content.ReadAsStringAsync();
 
-                _logger.LogInformation("SAMOS RTGS: Response status {StatusCode}, body: {Response}",
+                _logger.LogInformation("INVESTEC RTGS: Response status {StatusCode}, body: {Response}",
                     response.StatusCode, responseContent.Length > 500 ? responseContent.Substring(0, 500) : responseContent);
 
                 if (!response.IsSuccessStatusCode)
@@ -88,30 +100,55 @@ namespace Fabric.Data.Services
                     return new SamosSettlementResult
                     {
                         Success = false,
-                        ErrorMessage = $"SAMOS RTGS failed with status {response.StatusCode}: {responseContent}"
+                        ErrorMessage = $"INVESTEC RTGS failed with status {response.StatusCode}: {responseContent}"
                     };
                 }
 
-                var samosResponse = JsonSerializer.Deserialize<SamosResponse>(responseContent, new JsonSerializerOptions
+                SamosResponse? samosResponse = null;
+                try
                 {
-                    PropertyNameCaseInsensitive = true
-                });
+                    samosResponse = JsonSerializer.Deserialize<SamosResponse>(responseContent, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+                }
+                catch (JsonException jsonEx)
+                {
+                    _logger.LogError(jsonEx, "INVESTEC RTGS: Failed to parse response JSON");
+                    return new SamosSettlementResult
+                    {
+                        Success = false,
+                        ErrorMessage = $"INVESTEC returned 200 but response was not valid JSON: {responseContent.Substring(0, Math.Min(200, responseContent.Length))}"
+                    };
+                }
+
+                // CRITICAL: Do NOT generate fake references - if no real TransactionId, treat as failure
+                if (samosResponse == null || string.IsNullOrWhiteSpace(samosResponse.TransactionId))
+                {
+                    _logger.LogError("INVESTEC RTGS: Response missing TransactionId - treating as failure. Response: {Response}", 
+                        responseContent.Length > 500 ? responseContent.Substring(0, 500) : responseContent);
+                    return new SamosSettlementResult
+                    {
+                        Success = false,
+                        ErrorMessage = $"INVESTEC returned 200 but no TransactionId in response - cannot confirm settlement"
+                    };
+                }
 
                 return new SamosSettlementResult
                 {
                     Success = true,
-                    SamosReference = samosResponse?.TransactionId ?? $"SAMOS-{Guid.NewGuid():N}",
-                    SettlementStatus = samosResponse?.Status ?? "COMPLETED",
+                    SamosReference = samosResponse.TransactionId,
+                    SettlementStatus = samosResponse.Status ?? "PENDING_CONFIRMATION",
                     SettlementTimestamp = DateTime.UtcNow
                 };
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "SAMOS RTGS: Transfer failed");
+                _logger.LogError(ex, "INVESTEC RTGS: Transfer failed");
                 return new SamosSettlementResult
                 {
                     Success = false,
-                    ErrorMessage = $"SAMOS RTGS exception: {ex.Message}"
+                    ErrorMessage = $"INVESTEC RTGS exception: {ex.Message}"
                 };
             }
         }

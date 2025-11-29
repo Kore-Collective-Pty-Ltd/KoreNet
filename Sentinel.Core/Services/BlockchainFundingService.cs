@@ -48,10 +48,36 @@ public class BlockchainFundingService : IBlockchainFundingService
 
     private async Task<string> ExecuteUSDTTransfer(string toAddress, decimal amount)
     {
+        // PRODUCTION: Real USDT transfer requires blockchain integration
+        var ethereumRpcUrl = Environment.GetEnvironmentVariable("ETHEREUM_RPC_ENDPOINT");
+        var privateKey = Environment.GetEnvironmentVariable("KORENET_WALLET_PRIVATE_KEY");
+        
+        if (!string.IsNullOrEmpty(ethereumRpcUrl) && !string.IsNullOrEmpty(privateKey))
+        {
+            // TODO: Implement real USDT transfer using Web3/Nethereum
+            // This would connect to Ethereum network and broadcast actual transaction
+            _logger.LogError("Real USDT transfer not yet implemented. Configure blockchain integration.");
+            throw new NotImplementedException(
+                "Real USDT transfer requires full blockchain integration. " +
+                "Implement using Nethereum with ETHEREUM_RPC_ENDPOINT and KORENET_WALLET_PRIVATE_KEY.");
+        }
+        
+        // Check if simulation mode is explicitly allowed
+        var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+        if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+        {
+            _logger.LogError("USDT transfer requires blockchain credentials or KORENET_DEMO_ACK=yes for simulation");
+            throw new InvalidOperationException(
+                "Real USDT transfer requires ETHEREUM_RPC_ENDPOINT and KORENET_WALLET_PRIVATE_KEY environment variables. " +
+                "Set KORENET_DEMO_ACK=yes to explicitly acknowledge simulation mode.");
+        }
+        
+        // SIMULATION MODE - only reachable when KORENET_DEMO_ACK=yes
+        _logger.LogWarning("⚠️ SIMULATION MODE - Generating simulated USDT transfer (KORENET_DEMO_ACK=yes)");
         await Task.Delay(2000);
         
-        var transactionHash = $"0x{Guid.NewGuid().ToString("N")}{Guid.NewGuid().ToString("N")}";
-        _logger.LogInformation("Simulated USDT transfer: {Amount} to {Address}, TxHash: {Hash}", 
+        var transactionHash = $"SIM-0x{Guid.NewGuid():N}{Guid.NewGuid():N}";
+        _logger.LogInformation("⚠️ SIMULATED USDT transfer: {Amount} to {Address}, TxHash: {Hash}", 
             amount, toAddress, transactionHash);
         
         return transactionHash;

@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealIotaTransaction(string toAddress, double amount, string currency)
         {
+            var iotaNodeUrl = Environment.GetEnvironmentVariable("IOTA_NODE_URL");
+            var iotaSeed = Environment.GetEnvironmentVariable("IOTA_SEED");
+            
+            if (string.IsNullOrEmpty(iotaNodeUrl) || string.IsNullOrEmpty(iotaSeed))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("IotaValidatorService", new
+                    {
+                        action = "CreateRealIotaTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "IOTA credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real IOTA transaction requires IOTA_NODE_URL and IOTA_SEED. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("IotaValidatorService", new
+                {
+                    action = "CreateSimulatedIotaTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-iota_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Iota-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("IotaValidatorService", new
             {
                 action = "CreateRealIotaTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"iota_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Iota"
-            };
+            throw new NotImplementedException(
+                "Real IOTA transaction not yet implemented. " +
+                "Configure IOTA SDK and implement value transfer.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
