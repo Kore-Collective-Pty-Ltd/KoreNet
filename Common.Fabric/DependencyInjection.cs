@@ -81,6 +81,9 @@ namespace Common.Fabric
             // Omega Prime Infinity++ Service - Military-grade transaction processing
             services.AddScoped<IOmegaPrimeInfinityService, OmegaPrimeInfinityService>();
             
+            // Omega-Ultra-Prime-Infinity Service - Global orchestration with full visibility and reconciliation
+            services.AddScoped<IOmegaUltraPrimeInfinityService, OmegaUltraPrimeInfinityService>();
+            
             // Universal Module Integration Services
             // Note: UniversalModuleBase is an abstract base class and should not be registered directly
             // Concrete module implementations should inherit from it but register themselves
