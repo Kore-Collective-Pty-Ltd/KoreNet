@@ -57,6 +57,21 @@ class OmegaOmegaPrimeInfinityPlusPlus:
         # Create output directory
         OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
         
+    def _safe_float(self, value) -> float:
+        """Safely convert value to float"""
+        if value is None:
+            return 0.0
+        if isinstance(value, (int, float)):
+            return float(value)
+        if isinstance(value, str):
+            # Remove commas and currency symbols
+            cleaned = value.replace(',', '').replace('$', '').replace('R', '').replace('€', '').replace('£', '').strip()
+            try:
+                return float(cleaned)
+            except ValueError:
+                return 0.0
+        return 0.0
+    
     def generate_lick_signature(self, data: str, domain: str = "settlement") -> str:
         """Generate LICK HMAC-SHA256 signature"""
         key = f"LICK-{domain}-{self.execution_id}".encode()
@@ -82,9 +97,20 @@ class OmegaOmegaPrimeInfinityPlusPlus:
         print("PHASE 1: GLOBAL INGEST (NO FILTERS)")
         print("=" * 80)
         
-        # Scan all JSON files for transaction data
-        json_files = list(KORENET_ROOT.glob("*.json"))
-        print(f"Found {len(json_files)} JSON files to process")
+        # Scan all JSON files RECURSIVELY for transaction data
+        # Exclude build artifacts, node_modules, obj, bin directories
+        all_json_files = list(KORENET_ROOT.rglob("*.json"))
+        json_files = [
+            f for f in all_json_files 
+            if not any(exclude in str(f) for exclude in [
+                'node_modules', '/obj/', '/bin/', 'packages.lock', 
+                'project.assets', 'appsettings', 'launchSettings',
+                'tsconfig', 'package.json', 'package-lock', '.deps.json',
+                '.runtimeconfig.json', 'staticwebassets', 'nuget.dgspec',
+                'omega_omega_prime_infinity_output'  # Exclude our own output
+            ])
+        ]
+        print(f"Found {len(json_files)} JSON files to process (excluding build artifacts)")
         
         for json_file in json_files:
             try:
@@ -131,6 +157,22 @@ class OmegaOmegaPrimeInfinityPlusPlus:
                 "execution_time": data.get("executionTime")
             })
             return txn
+        
+        # Handle config.beneficiary structure (Payment_*.json files)
+        elif "config" in data and isinstance(data.get("config"), dict):
+            config = data.get("config", {})
+            txn.update({
+                "transaction_id": data.get("transfer_id") or data.get("transaction_id") or config.get("transfer_id"),
+                "kore_id": data.get("kore_id") or config.get("kore_id"),
+                "uetr": data.get("uetr") or config.get("uetr"),
+                "amount": config.get("amount"),
+                "currency": config.get("currency"),
+                "config": config,
+                "beneficiary": config.get("beneficiary", {}),
+                "status": data.get("status") or config.get("status"),
+                "execution_time": data.get("timestamp") or data.get("execution_time")
+            })
+            return txn
             
         elif "transaction_summary" in data:
             summary = data.get("transaction_summary", {})
@@ -142,6 +184,8 @@ class OmegaOmegaPrimeInfinityPlusPlus:
                 "source_details": data.get("source_details", {}),
                 "destination_details": data.get("destination_details", {}),
                 "transfer_details": data.get("transfer_details", {}),
+                "amount": data.get("transfer_details", {}).get("amount"),
+                "currency": data.get("transfer_details", {}).get("currency"),
                 "compliance": data.get("compliance_and_security", {})
             })
             return txn
@@ -174,6 +218,64 @@ class OmegaOmegaPrimeInfinityPlusPlus:
                 "escrow_id": workflow.get("escrow_creation", {}).get("escrow_id"),
                 "release_workflow": workflow.get("release_workflow", {}),
                 "audit_update": workflow.get("audit_update", {})
+            })
+            return txn
+        
+        # Handle direct beneficiary structure (fnb_*.json, chase_*.json files)
+        elif "beneficiary" in data and isinstance(data.get("beneficiary"), dict):
+            txn.update({
+                "transaction_id": data.get("transfer_id") or data.get("transaction_id") or data.get("payment_id"),
+                "kore_id": data.get("kore_id"),
+                "uetr": data.get("uetr"),
+                "amount": data.get("amount"),
+                "currency": data.get("currency"),
+                "beneficiary": data.get("beneficiary", {}),
+                "status": data.get("status"),
+                "execution_time": data.get("timestamp") or data.get("execution_time")
+            })
+            return txn
+        
+        # Handle results structure (E2E workflow files)
+        elif "results" in data and isinstance(data.get("results"), dict):
+            results = data.get("results", {})
+            pi = results.get("payment_instruction", {})
+            txn.update({
+                "transaction_id": data.get("transfer_id") or results.get("transfer_id"),
+                "kore_id": pi.get("kore_id"),
+                "uetr": pi.get("uetr"),
+                "amount": pi.get("amount"),
+                "currency": pi.get("currency"),
+                "results": results,
+                "beneficiary": pi.get("beneficiary", {}),
+                "status": data.get("status") or results.get("status")
+            })
+            return txn
+        
+        # Handle payment_id structure
+        elif "payment_id" in data:
+            txn.update({
+                "transaction_id": data.get("payment_id"),
+                "kore_id": data.get("kore_id"),
+                "uetr": data.get("uetr"),
+                "amount": data.get("amount"),
+                "currency": data.get("currency"),
+                "beneficiary": data.get("beneficiary", {}),
+                "status": data.get("status"),
+                "execution_time": data.get("timestamp")
+            })
+            return txn
+        
+        # Handle transfer_id structure
+        elif "transfer_id" in data:
+            txn.update({
+                "transaction_id": data.get("transfer_id"),
+                "kore_id": data.get("kore_id"),
+                "uetr": data.get("uetr"),
+                "amount": data.get("amount"),
+                "currency": data.get("currency"),
+                "beneficiary": data.get("beneficiary", {}),
+                "status": data.get("status"),
+                "execution_time": data.get("timestamp")
             })
             return txn
             
@@ -317,14 +419,61 @@ class OmegaOmegaPrimeInfinityPlusPlus:
         return self.beneficiaries
     
     def _extract_beneficiary_name(self, txn: Dict) -> str:
+        # Check direct beneficiary_name field first
+        if txn.get("beneficiary_name"):
+            return txn["beneficiary_name"]
+        
+        # Check beneficiary dict with various field names
         if isinstance(txn.get("beneficiary"), dict):
-            return txn["beneficiary"].get("account_name") or txn["beneficiary"].get("name") or txn["beneficiary"].get("account_holder", "")
-        return txn.get("beneficiary_name", "")
+            ben = txn["beneficiary"]
+            return (ben.get("account_name") or ben.get("name") or 
+                    ben.get("account_holder") or ben.get("beneficiary_name") or "")
+        
+        # Check config.beneficiary structure (Payment_*.json files)
+        if isinstance(txn.get("config"), dict) and isinstance(txn["config"].get("beneficiary"), dict):
+            ben = txn["config"]["beneficiary"]
+            return ben.get("account_name") or ben.get("name") or ""
+        
+        # Check results.payment_instruction.beneficiary (E2E workflow files)
+        if isinstance(txn.get("results"), dict):
+            pi = txn["results"].get("payment_instruction", {})
+            if isinstance(pi.get("beneficiary"), dict):
+                return pi["beneficiary"].get("account_name") or pi["beneficiary"].get("name") or ""
+        
+        # Check destination_details for crypto transfers
+        if isinstance(txn.get("destination_details"), dict):
+            return txn["destination_details"].get("exchange") or ""
+        
+        return ""
     
     def _extract_account_number(self, txn: Dict) -> str:
+        # Check direct account_number field first
+        if txn.get("account_number"):
+            return str(txn["account_number"])
+        
+        # Check beneficiary dict with various field names
         if isinstance(txn.get("beneficiary"), dict):
-            return txn["beneficiary"].get("account_number", "")
-        return txn.get("account_number", "")
+            ben = txn["beneficiary"]
+            acct = (ben.get("account_number") or ben.get("account") or 
+                    ben.get("iban") or ben.get("accountNo") or "")
+            return str(acct) if acct else ""
+        
+        # Check config.beneficiary structure (Payment_*.json files)
+        if isinstance(txn.get("config"), dict) and isinstance(txn["config"].get("beneficiary"), dict):
+            ben = txn["config"]["beneficiary"]
+            return str(ben.get("account_number") or "")
+        
+        # Check results.payment_instruction.beneficiary (E2E workflow files)
+        if isinstance(txn.get("results"), dict):
+            pi = txn["results"].get("payment_instruction", {})
+            if isinstance(pi.get("beneficiary"), dict):
+                return str(pi["beneficiary"].get("account_number") or "")
+        
+        # Check destination_details for crypto transfers
+        if isinstance(txn.get("destination_details"), dict):
+            return txn["destination_details"].get("bitcoin_address") or ""
+        
+        return ""
     
     def _extract_iban(self, txn: Dict) -> str:
         if isinstance(txn.get("beneficiary"), dict):
@@ -337,14 +486,54 @@ class OmegaOmegaPrimeInfinityPlusPlus:
         return ""
     
     def _extract_bank_name(self, txn: Dict) -> str:
+        # Check direct bank field first
+        if txn.get("bank"):
+            return txn["bank"]
+        
+        # Check beneficiary dict with various field names
         if isinstance(txn.get("beneficiary"), dict):
-            return txn["beneficiary"].get("bank_name", "")
-        return txn.get("bank", "")
+            ben = txn["beneficiary"]
+            return ben.get("bank_name") or ben.get("bank") or ""
+        
+        # Check config.beneficiary structure (Payment_*.json files)
+        if isinstance(txn.get("config"), dict) and isinstance(txn["config"].get("beneficiary"), dict):
+            ben = txn["config"]["beneficiary"]
+            return ben.get("bank_name") or ""
+        
+        # Check results.payment_instruction.beneficiary (E2E workflow files)
+        if isinstance(txn.get("results"), dict):
+            pi = txn["results"].get("payment_instruction", {})
+            if isinstance(pi.get("beneficiary"), dict):
+                return pi["beneficiary"].get("bank_name") or ""
+        
+        # Check destination_details for crypto transfers
+        if isinstance(txn.get("destination_details"), dict):
+            return txn["destination_details"].get("exchange") or ""
+        
+        return ""
     
     def _extract_swift(self, txn: Dict) -> str:
+        # Check direct swift field first
+        if txn.get("swift"):
+            return txn["swift"]
+        
+        # Check beneficiary dict with various field names
         if isinstance(txn.get("beneficiary"), dict):
-            return txn["beneficiary"].get("swift_code") or txn["beneficiary"].get("swift", "")
-        return txn.get("swift", "")
+            ben = txn["beneficiary"]
+            return ben.get("swift_code") or ben.get("swift") or ""
+        
+        # Check config.beneficiary structure (Payment_*.json files)
+        if isinstance(txn.get("config"), dict) and isinstance(txn["config"].get("beneficiary"), dict):
+            ben = txn["config"]["beneficiary"]
+            return ben.get("swift_code") or ""
+        
+        # Check results.payment_instruction.beneficiary (E2E workflow files)
+        if isinstance(txn.get("results"), dict):
+            pi = txn["results"].get("payment_instruction", {})
+            if isinstance(pi.get("beneficiary"), dict):
+                return pi["beneficiary"].get("swift_code") or ""
+        
+        return ""
     
     def _extract_vault_origin(self, txn: Dict) -> str:
         if isinstance(txn.get("source_vault"), dict):
@@ -370,10 +559,10 @@ class OmegaOmegaPrimeInfinityPlusPlus:
         print("=" * 80)
         
         for beneficiary in self.beneficiaries:
-            original_status = beneficiary.get("visibility_status", "PENDING")
+            original_status = beneficiary.get("visibility_status") or "PENDING"
             
             # Override any hold states
-            if original_status.lower() in [h.lower() for h in HOLD_STATES_TO_OVERRIDE]:
+            if original_status and original_status.lower() in [h.lower() for h in HOLD_STATES_TO_OVERRIDE]:
                 original_status = "HOLD_OVERRIDDEN"
             
             apo_record = {
@@ -608,12 +797,12 @@ class OmegaOmegaPrimeInfinityPlusPlus:
             "total_transactions": len(self.transactions),
             "total_beneficiaries": len(self.beneficiaries),
             "summary": {
-                "total_value_usd": sum(t.get("amount", 0) for t in self.transactions if t.get("currency") == "USD"),
-                "total_value_zar": sum(t.get("amount", 0) for t in self.transactions if t.get("currency") == "ZAR"),
-                "total_value_gbp": sum(t.get("amount", 0) for t in self.transactions if t.get("currency") == "GBP"),
-                "total_value_eur": sum(t.get("amount", 0) for t in self.transactions if t.get("currency") == "EUR"),
-                "total_value_aed": sum(t.get("amount", 0) for t in self.transactions if t.get("currency") == "AED"),
-                "total_value_btc": sum(t.get("transfer_details", {}).get("amount_btc", 0) if isinstance(t.get("transfer_details"), dict) else 0 for t in self.transactions),
+                "total_value_usd": sum(self._safe_float(t.get("amount")) for t in self.transactions if t.get("currency") == "USD"),
+                "total_value_zar": sum(self._safe_float(t.get("amount")) for t in self.transactions if t.get("currency") == "ZAR"),
+                "total_value_gbp": sum(self._safe_float(t.get("amount")) for t in self.transactions if t.get("currency") == "GBP"),
+                "total_value_eur": sum(self._safe_float(t.get("amount")) for t in self.transactions if t.get("currency") == "EUR"),
+                "total_value_aed": sum(self._safe_float(t.get("amount")) for t in self.transactions if t.get("currency") == "AED"),
+                "total_value_btc": sum(self._safe_float(t.get("transfer_details", {}).get("amount_btc", 0)) if isinstance(t.get("transfer_details"), dict) else 0 for t in self.transactions),
                 "banks_covered": list(set(b["bank_name"] for b in self.beneficiaries if b["bank_name"])),
                 "corridors_processed": len(set(b["swift_code"] for b in self.beneficiaries if b["swift_code"]))
             },

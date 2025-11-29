@@ -1,0 +1,103 @@
+{
+  "entity": "Zaheer Sheikh",
+  "account_number": "1092398196",
+  "region": "UK",
+  "welcome_pack": {
+    "entity": "Zaheer Sheikh",
+    "account_number": "1092398196",
+    "kore_id": "KORE-ENT-034A4887-1502",
+    "region": "UK",
+    "bank_details": {
+      "bank_name": "Investec Bank plc",
+      "swift_code": "IVESGB2X",
+      "iban": "GB07IVES1234561092398196",
+      "jurisdiction": "UNITED_KINGDOM",
+      "country": "United Kingdom"
+    },
+    "online_banking": {
+      "url": "https://online.investec.co.uk",
+      "username": "zaheer.sheikh@korenet.cloud",
+      "initial_password": "ChangeMe123!@#",
+      "pin": "1234"
+    },
+    "support": {
+      "email": "support@investec.co.uk",
+      "phone": "+44 20 7597 4000"
+    },
+    "vault_pairing": {
+      "vault_id": "KORE-VLT-05B29A95-1537",
+      "pairing_id": "PAIR-CCF7F36B42D680C6",
+      "authorized_signers": "zaheer-sheikh"
+    },
+    "generated_at": "2025-11-18T01:51:35.616631"
+  },
+  "payment_documentation": {
+    "account_holder": "Zaheer Sheikh",
+    "account_number": "1092398196",
+    "kore_id": "KORE-ENT-034A4887-1502",
+    "vault_id": "KORE-VLT-05B29A95-1537",
+    "swift_code": "IVESGB2X",
+    "iban": "GB07IVES1234561092398196",
+    "bank_name": "Investec Bank plc",
+    "jurisdiction": "UNITED_KINGDOM",
+    "payment_capabilities": {
+      "domestic_transfers": true,
+      "international_transfers": true,
+      "swift_payments": true,
+      "sepa_payments": true,
+      "instant_payments": true
+    },
+    "limits": {
+      "level": 28,
+      "dailyTransactionLimit": 500000000,
+      "monthlyTransactionLimit": 10000000000,
+      "perTransactionLimit": 1000000000,
+      "annualLimit": 100000000000,
+      "currency": "ZAR"
+    },
+    "credit_line": {
+      "creditLineId": "CL-fd85e3540f904357897f1e780f476cb8",
+      "amount": 1000000000,
+      "currency": "ZAR",
+      "interestRate": 0.0,
+      "status": "APPROVED",
+      "approvedAt": "2025-11-17T09:52:51.9923128Z",
+      "expiresAt": "2030-11-17T09:52:51.9923128Z"
+    },
+    "generated_at": "2025-11-18T01:51:35.616640"
+  },
+  "account_statement": {
+    "account_holder": "Zaheer Sheikh",
+    "account_number": "1092398196",
+    "kore_id": "KORE-ENT-034A4887-1502",
+    "vault_id": "KORE-VLT-05B29A95-1537",
+    "statement_period": {
+      "from": "2025-11-01",
+      "to": "2025-11-18"
+    },
+    "opening_balance": 0.0,
+    "closing_balance": 0.0,
+    "currency": "ZAR",
+    "transactions": [],
+    "status": "ACTIVE",
+    "generated_at": "2025-11-18T01:51:35.616650"
+  },
+  "online_banking_test": {
+    "entity": "Zaheer Sheikh",
+    "account_number": "1092398196",
+    "online_banking_url": "https://online.investec.co.uk",
+    "connectivity_test": "FAILED",
+    "username": "zaheer.sheikh@korenet.cloud",
+    "test_timestamp": "2025-11-18T01:51:35.616653",
+    "notes": "Credentials provided in welcome pack - requires user activation",
+    "error": "HTTPSConnectionPool(host='online.investec.co.uk', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f9800c01d10>: Failed to resolve 'online.investec.co.uk' ([Errno -2] Name or service not known)\"))"
+  },
+  "vault_pairing_test": {
+    "account_number": "1092398196",
+    "vault_id": "KORE-VLT-05B29A95-1537",
+    "pairing_id": "PAIR-CCF7F36B42D680C6",
+    "test_timestamp": "2025-11-18T01:51:35.638445",
+    "status": "CONFIGURED",
+    "notes": "Vault pairing exists in database"
+  }
+}

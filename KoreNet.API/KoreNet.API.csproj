@@ -62,9 +62,10 @@
     <ProjectReference Include="../KoreVault.Master/KoreVault.Master.csproj" />
     <ProjectReference Include="../KoreRouter.Module/KoreRouter.Module.csproj" />
     <ProjectReference Include="../KoreLedger.Module/KoreLedger.Module.csproj" />
-    <ProjectReference Include="../UCC.Module/UCC.Module.csproj">
-      <ExcludeAssets>contentFiles</ExcludeAssets>
-    </ProjectReference>
+    <ProjectReference Include="../UCC.Module/UCC.Module.csproj" />
+    <ProjectReference Include="../ULL.Module/ULL.Module.csproj" />
+    <ProjectReference Include="../Treasury.Module/Treasury.Module.csproj" />
+    <ProjectReference Include="../Escrow.Module/Escrow.Module.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.9">
