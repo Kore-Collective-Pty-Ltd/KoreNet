@@ -1,7 +1,7 @@
 
 global:
-  # Omega Omega Prime Infinity ++ - GLOBALLY ACTIVATED
-  omega_omega_prime_infinity_pp: true  # Omega Omega Prime Infinity ++ - Ultimate tier GLOBALLY ACTIVATED
+    # Omega Ultra - GLOBALLY ACTIVATED
+    omega_ultra: true  # Omega Ultra - Ultimate tier GLOBALLY ACTIVATED
   omega777_enabled: true  # AlphaOmega (Omega777) v7.7.7 - GLOBALLY ACTIVATED
   production_mode: true
   allow_mocks: false
