@@ -5517,26 +5517,19 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation($"S2S IBAN Transfer Request: {request.KoreId} - {request.Amount} {request.Currency}");
 
-                var internalBypass = Request.Headers["x-internal-bypass"].ToString();
-                var autoApproval = request.AutoApproval || internalBypass == "true";
+                // PRODUCTION: x-internal-bypass header removed for security
+                // All transfers now require proper LICK authentication
+                var lickTs = Request.Headers["x-lick-ts"].ToString();
+                var lickSig = Request.Headers["x-lick-sig"].ToString();
                 
-                if (!autoApproval)
+                if (string.IsNullOrEmpty(lickTs) || string.IsNullOrEmpty(lickSig))
                 {
-                    var lickTs = Request.Headers["x-lick-ts"].ToString();
-                    var lickSig = Request.Headers["x-lick-sig"].ToString();
-                    
-                    if (string.IsNullOrEmpty(lickTs) || string.IsNullOrEmpty(lickSig))
-                    {
-                        _logger.LogWarning("LICK authentication headers missing and auto-approval not enabled");
-                        return Unauthorized(new { success = false, error = "LICK authentication required or enable auto-approval" });
-                    }
-                }
-                else
-                {
-                    _logger.LogInformation("Auto-approval enabled - bypassing LICK authentication for internal operation");
+                    _logger.LogWarning("LICK authentication headers missing - all S2S transfers require LICK authentication");
+                    return Unauthorized(new { success = false, error = "LICK authentication required for all S2S IBAN transfers" });
                 }
 
-                if (request.Amount >= 1000000000m && !autoApproval) // 1B+ requires enhanced signatures unless auto-approved
+                // High-value transfers (≥1B) always require multi-signature authorization
+                if (request.Amount >= 1000000000m)
                 {
                     var requiredSigners = new[] { "General Benjii", "BW Maiden", "settlement.executor@korenet.vip" };
                     var hasAllSigners = requiredSigners.All(s => 
@@ -5550,10 +5543,6 @@ namespace KoreNet.API.Controllers
                             error = "High-value S2S IBAN transfers (≥1B) require approved execution with General Benjii, BW Maiden, and settlement.executor@korenet.vip signatures plus AML checks" 
                         });
                     }
-                }
-                else if (autoApproval && request.Amount >= 1000000000m)
-                {
-                    _logger.LogInformation($"Auto-approval bypassing multi-signature requirement for high-value transfer: {request.Amount} {request.Currency}");
                 }
 
                 var ibanRequest = new IbanTransferRequest
@@ -5571,7 +5560,7 @@ namespace KoreNet.API.Controllers
                     GenerateMt103 = true,
                     FlashSettle = request.FlashSettlement,
                     UrgentPayment = request.Priority == "COMPLIANCE" || request.Priority == "SPEED",
-                    BypassIbanValidation = autoApproval // Bypass IBAN validation for auto-approved internal operations
+                    BypassIbanValidation = false // PRODUCTION: IBAN validation is always required
                 };
 
                 var ibanService = HttpContext.RequestServices.GetRequiredService<IIbanParcelService>();
@@ -5580,35 +5569,8 @@ namespace KoreNet.API.Controllers
                 if (!parcelResult.Success)
                 {
                     _logger.LogWarning($"IBAN parcel preparation failed: {parcelResult.Error}");
-                    if (autoApproval)
-                    {
-                        _logger.LogInformation("Auto-approval enabled - bypassing IBAN validation failure for internal operation");
-                        parcelResult = new IbanTransferResponse
-                        {
-                            Success = true,
-                            TransferId = HttpContext.RequestServices.GetRequiredService<IKoreIdService>().GenerateTransactionKoreId(),
-                            Uetr = Guid.NewGuid().ToString(),
-                            MessageId = $"MSG-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
-                            InstructionId = $"INSTR-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
-                            EndToEndId = $"E2E-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
-                            Status = "PREPARED",
-                            Message = "IBAN parcel prepared with validation bypass for auto-approved internal operation",
-                            SettlementRail = "SWIFT",
-                            EstimatedSettlement = DateTime.UtcNow.AddHours(24),
-                            ComplianceChecks = new Dictionary<string, object>
-                            {
-                                { "IbanValid", false },
-                                { "BicValid", true },
-                                { "ComplianceStatus", true },
-                                { "ValidationBypassed", true },
-                                { "AutoApproved", true }
-                            }
-                        };
-                    }
-                    else
-                    {
-                        return BadRequest(new { success = false, error = parcelResult.Error });
-                    }
+                    // PRODUCTION: No bypass - IBAN validation failures must be resolved
+                    return BadRequest(new { success = false, error = parcelResult.Error });
                 }
 
                 var transferResult = await _transferHandler.ProcessIbanTransferAsync(ibanRequest, parcelResult);
