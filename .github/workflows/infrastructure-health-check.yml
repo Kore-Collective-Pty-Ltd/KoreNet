@@ -38,6 +38,9 @@ jobs:
           curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
           sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
           
+          # Install kubelogin for AAD authentication
+          az aks install-cli
+          
           # Install helm
           curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
           
@@ -51,6 +54,7 @@ jobs:
             --resource-group korenetprod \
             --name akskoreneet \
             --overwrite-existing
+          kubelogin convert-kubeconfig -l spn
       
       - name: Run Infrastructure Health Check
         env:
