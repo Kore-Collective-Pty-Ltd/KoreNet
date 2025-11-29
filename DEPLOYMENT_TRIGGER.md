@@ -40,3 +40,4 @@ Generated: 2025-08-30T19:38:52Z
 ## Trigger AKS Deployment
 This commit triggers the AKS deployment workflow for version 7.7.7.
 Branch: devin/1756582732-trigger-aks-deployment-7.7.7
+# Trigger Fabric.Data deployment - Sat Nov 29 13:20:59 UTC 2025
