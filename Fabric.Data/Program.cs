@@ -70,6 +70,21 @@ else
 
 var app = builder.Build();
 
+// Apply pending migrations on startup
+try
+{
+    using var scope = app.Services.CreateScope();
+    var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
+    await dbContext.Database.MigrateAsync();
+    var startupLogger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    startupLogger.LogInformation("Database migrations applied successfully");
+}
+catch (Exception ex)
+{
+    var startupLogger = app.Services.GetRequiredService<ILogger<Program>>();
+    startupLogger.LogError(ex, "Error applying database migrations");
+}
+
 app.UseRouting();
 
 app.MapGrpcService<VaultGrpcService>();
