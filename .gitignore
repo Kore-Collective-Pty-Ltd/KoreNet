@@ -114,3 +114,4 @@ citibank_ny_confirmations/
 jpmorgan_chase_forced_credits_*/
 *.tgz
 jpmorgan_chase_post_settlement_*/
+*.tgz
