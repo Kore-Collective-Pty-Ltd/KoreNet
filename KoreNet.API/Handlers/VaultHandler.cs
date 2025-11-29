@@ -3211,10 +3211,21 @@ namespace KoreNet.API.Handlers
                 {
                     var kycRequest = new Common.Fabric.Models.ComplianceRequest
                     {
-                        EntityId = destinationAccountNumber,
-                        EntityName = destinationAccountName,
-                        ComplianceType = "KYC_AML_SANCTIONS",
-                        RequestedBy = "SYSTEM_AUTO_APPROVAL"
+                        VaultId = escrowId,
+                        Amount = drawdownAmount,
+                        Currency = "USD",
+                        Jurisdiction = "US",
+                        OperationType = "KYC_AML_SANCTIONS",
+                        TransactionId = transactionId,
+                        Region = "GLOBAL",
+                        CounterpartyType = "BANK_ACCOUNT",
+                        KycData = new Dictionary<string, string>
+                        {
+                            { "entityId", destinationAccountNumber },
+                            { "entityName", destinationAccountName },
+                            { "complianceType", "KYC_AML_SANCTIONS" },
+                            { "requestedBy", "SYSTEM_AUTO_APPROVAL" }
+                        }
                     };
 
                     await _auditTrail.LogAsync("KYCAMLValidationCompleted", new
