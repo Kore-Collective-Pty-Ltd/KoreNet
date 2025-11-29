@@ -3,6 +3,15 @@ global:
   version: "7.7.7"
   registry: korenetsacr.azurecr.io
   namespace: default
+  # Omega Omega Prime Infinity ++ - GLOBALLY ACTIVATED
+  tier: "Omega Omega Prime Infinity ++"
+  omegaOmegaPrimeInfinityPP: true
+  militarySovereignMode: true
+  omniversalMode: true
+  universalMode: true
+  passportIntegration: true
+  symbolicIntegration: true
+  koreOrchesIntegration: true
   company:
     name: "Kore Collective Pty Ltd"
     registration: "2020/118214/07"
