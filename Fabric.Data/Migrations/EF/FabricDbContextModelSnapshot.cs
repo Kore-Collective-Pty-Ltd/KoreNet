@@ -873,8 +873,8 @@ namespace Fabric.Data.Migrations.EF
                     b.Property<string>("AuditTrail")
                         .HasColumnType("text");
 
-                    b.Property<string>("AuthorizedSigners")
-                        .HasColumnType("text");
+                    b.Property<string[]>("AuthorizedSigners")
+                        .HasColumnType("text[]");
 
                     b.Property<double>("Balance")
                         .HasColumnType("double precision");
@@ -888,11 +888,27 @@ namespace Fabric.Data.Migrations.EF
                     b.Property<string>("Currency")
                         .HasColumnType("text");
 
+                    b.Property<string>("Custodian")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<double>("DailyLimit")
                         .HasColumnType("double precision");
 
+                    b.Property<bool>("EnableDrawdownManagement")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("EnableImmediateSettlement")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("EnableInfinityFeatures")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("EncryptedOwnerId")
                         .HasColumnType("text");
+
+                    b.Property<string[]>("IntegrationTags")
+                        .HasColumnType("text[]");
 
                     b.Property<bool>("IsLocked")
                         .HasColumnType("boolean");
@@ -900,8 +916,8 @@ namespace Fabric.Data.Migrations.EF
                     b.Property<bool>("IsPayLockXVault")
                         .HasColumnType("boolean");
 
-                    b.Property<string>("IssuedCards")
-                        .HasColumnType("text");
+                    b.Property<string[]>("IssuedCards")
+                        .HasColumnType("text[]");
 
                     b.Property<int?>("Jurisdiction")
                         .HasColumnType("integer");
@@ -912,8 +928,15 @@ namespace Fabric.Data.Migrations.EF
                     b.Property<int>("MultiSigThreshold")
                         .HasColumnType("integer");
 
-                    b.Property<string>("PairedWallets")
+                    b.Property<int>("OrganizationType")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("OwnerId")
+                        .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<string[]>("PairedWallets")
+                        .HasColumnType("text[]");
 
                     b.Property<double>("PerTxLimit")
                         .HasColumnType("double precision");
