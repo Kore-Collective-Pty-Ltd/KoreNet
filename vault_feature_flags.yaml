@@ -1,10 +1,17 @@
 
 global:
+  # Omega Omega Prime Infinity ++ - GLOBALLY ACTIVATED
+  omega_omega_prime_infinity_pp: true  # Omega Omega Prime Infinity ++ - Ultimate tier GLOBALLY ACTIVATED
   omega777_enabled: true  # AlphaOmega (Omega777) v7.7.7 - GLOBALLY ACTIVATED
   production_mode: true
   allow_mocks: false
-  military_sovereign_mode: true  # Military-grade sovereign capabilities
-  omniversal_workload_expert: true  # Omniversal workload orchestration
+  military_sovereign_mode: true  # Military-grade sovereign capabilities - GLOBALLY ACTIVATED
+  military_sovereign_omniversal: true  # Military sovereign omniversal operations - GLOBALLY ACTIVATED
+  omniversal_workload_expert: true  # Omniversal workload orchestration - GLOBALLY ACTIVATED
+  universal_mode: true  # Universal mode across all systems - GLOBALLY ACTIVATED
+  passport_integration: true  # Global passport identity system - GLOBALLY ACTIVATED
+  symbolic_integration: true  # Symbolic transaction processing - GLOBALLY ACTIVATED
+  kore_orchestrator_integration: true  # KoreOrchestrator orchestration system - GLOBALLY ACTIVATED
   enhanced_integration: true  # Enhanced cross-module integration
 
 defaults:
