@@ -20,10 +20,16 @@ public class OvexApiService : IOvexApiService
     {
         _httpClient = httpClient;
         _logger = logger;
-        _apiKey = Environment.GetEnvironmentVariable("OVEX_API_KEY") ?? "OVEX_LIVE_API_ULTRA_SECURE";
-        _apiSecret = Environment.GetEnvironmentVariable("OVEX_API_SECRET") ?? "OVEX_SECRET_ULTRA_SECURE";
-        _jwtToken = Environment.GetEnvironmentVariable("OVEX_JWT_TOKEN") ?? "OVEX_JWT_TOKEN_PLACEHOLDER";
-        _webhookSecret = Environment.GetEnvironmentVariable("OVEX_WEBHOOK_SECRET") ?? "OVEX_WEBHOOK_SECRET";
+        
+        // PRODUCTION: Require all OVEX API credentials - no placeholders allowed
+        _apiKey = Environment.GetEnvironmentVariable("OVEX_API_KEY") 
+            ?? throw new InvalidOperationException("OVEX_API_KEY environment variable is required for production OVEX integration");
+        _apiSecret = Environment.GetEnvironmentVariable("OVEX_API_SECRET") 
+            ?? throw new InvalidOperationException("OVEX_API_SECRET environment variable is required for production OVEX integration");
+        _jwtToken = Environment.GetEnvironmentVariable("OVEX_JWT_TOKEN") 
+            ?? throw new InvalidOperationException("OVEX_JWT_TOKEN environment variable is required for production OVEX integration");
+        _webhookSecret = Environment.GetEnvironmentVariable("OVEX_WEBHOOK_SECRET") 
+            ?? throw new InvalidOperationException("OVEX_WEBHOOK_SECRET environment variable is required for production OVEX webhook verification");
     }
 
     public async Task<OvexTransferResponse> TransferVaultToWalletAsync(string vaultId, string walletAddress, decimal amount, string currency)
