@@ -3,9 +3,9 @@ global:
   version: "7.7.7"
   registry: korenetsacr.azurecr.io
   namespace: default
-  # Omega Omega Prime Infinity ++ - GLOBALLY ACTIVATED
-  tier: "Omega Omega Prime Infinity ++"
-  omegaOmegaPrimeInfinityPP: true
+    # Omega Ultra - GLOBALLY ACTIVATED
+    tier: "Omega Ultra"
+    omegaUltra: true
   militarySovereignMode: true
   omniversalMode: true
   universalMode: true
