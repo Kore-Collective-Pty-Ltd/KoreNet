@@ -498,7 +498,7 @@
                 
                 container.innerHTML = pairs.map(pair => {
                     const rate = rates[pair.from] && rates[pair.from][pair.to] ? rates[pair.from][pair.to] : 0;
-                    const change = Math.random() * 2 - 1; // Mock change for now
+                    const change = rates[pair.from] && rates[pair.from][pair.to + '_change'] ? rates[pair.from][pair.to + '_change'] : 0;
                     const changeClass = change >= 0 ? 'positive' : 'negative';
                     const changeSymbol = change >= 0 ? '↑' : '↓';
                     

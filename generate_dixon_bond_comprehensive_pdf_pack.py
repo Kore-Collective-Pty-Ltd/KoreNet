@@ -11,6 +11,7 @@ import json
 import datetime
 import os
 import sys
+from xml.sax.saxutils import escape as xml_escape
 from reportlab.lib.pagesizes import A4, letter
 from reportlab.lib.units import inch
 from reportlab.lib import colors
@@ -42,30 +43,44 @@ class DixonBondComprehensivePDFGenerator:
         self.timestamp = datetime.datetime.utcnow()
         
     def create_kore_letterhead(self, canvas_obj, doc):
-        """Create Kore Collective letterhead on each page"""
+        """Create Kore Collective letterhead on each page using template images"""
         canvas_obj.saveState()
         
-        canvas_obj.setFont('Helvetica-Bold', 16)
-        canvas_obj.drawCentredString(letter[0] / 2, letter[1] - 0.5*inch, 
-                                     "KORE COLLECTIVE PTY LTD")
-        canvas_obj.setFont('Helvetica', 10)
-        canvas_obj.drawCentredString(letter[0] / 2, letter[1] - 0.7*inch,
-                                     "Registration Number: 2020/118214/07")
-        canvas_obj.drawCentredString(letter[0] / 2, letter[1] - 0.85*inch,
-                                     "KoreNet Sovereign Treasury")
+        letterhead_path = os.path.join(os.path.dirname(__file__), 'image2.png')
+        if os.path.exists(letterhead_path):
+            page_width = letter[0]
+            page_height = letter[1]
+            img_width = 1869
+            img_height = 2419
+            
+            scale = page_width / img_width
+            scaled_height = img_height * scale
+            
+            canvas_obj.drawImage(letterhead_path, 0, 0, 
+                               width=page_width, height=page_height,
+                               preserveAspectRatio=True, mask='auto')
+        
+        page_width, page_height = doc.pagesize
+        x_left = doc.leftMargin
+        x_right = page_width - doc.rightMargin
+        y_header = page_height - doc.topMargin
         
         canvas_obj.setStrokeColor(colors.HexColor('#003366'))
-        canvas_obj.setLineWidth(2)
-        canvas_obj.line(0.5*inch, letter[1] - 1*inch, letter[0] - 0.5*inch, letter[1] - 1*inch)
+        canvas_obj.setLineWidth(1.2)
+        y1 = y_header + 0.10*inch
+        canvas_obj.line(x_left, y1, x_right, y1)
         
-        canvas_obj.setFont('Helvetica', 8)
-        canvas_obj.drawCentredString(letter[0] / 2, 0.5*inch,
-                                     "This document is confidential and intended solely for the addressee.")
-        canvas_obj.drawCentredString(letter[0] / 2, 0.35*inch,
-                                     f"Generated: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}")
+        canvas_obj.setLineWidth(0.6)
+        y2 = y_header + 0.16*inch
+        canvas_obj.line(x_left, y2, x_right, y2)
         
         page_num = canvas_obj.getPageNumber()
-        canvas_obj.drawRightString(letter[0] - 0.5*inch, 0.5*inch, f"Page {page_num}")
+        canvas_obj.setFont('Helvetica', 8)
+        canvas_obj.setFillColor(colors.white)
+        canvas_obj.drawRightString(letter[0] - 0.5*inch, 0.3*inch, f"Page {page_num}")
+        
+        canvas_obj.drawCentredString(letter[0] / 2, 0.3*inch,
+                                     f"Generated: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}")
         
         canvas_obj.restoreState()
     
@@ -264,6 +279,59 @@ BOND ID: {bond_id}
             fontName='Helvetica'
         )
         
+        table_normal = ParagraphStyle(
+            'TableNormal',
+            parent=styles['Normal'],
+            fontSize=9,
+            leading=11,
+            fontName='Helvetica'
+        )
+        
+        table_bold = ParagraphStyle(
+            'TableBold',
+            parent=table_normal,
+            fontName='Helvetica-Bold'
+        )
+        
+        table_cjk = ParagraphStyle(
+            'TableCJK',
+            parent=table_normal,
+            wordWrap='CJK'  # Allows breaking long unbroken strings
+        )
+        
+        table_cjk_bold = ParagraphStyle(
+            'TableCJKBold',
+            parent=table_cjk,
+            fontName='Helvetica-Bold'
+        )
+        
+        table_header = ParagraphStyle(
+            'TableHeader',
+            parent=table_bold,
+            textColor=colors.whitesmoke
+        )
+        
+        def P(txt, bold=False, cjk=False, header=False):
+            """Convert text to Paragraph with proper escaping and style"""
+            if txt is None:
+                txt = ''
+            txt = str(txt)
+            txt = xml_escape(txt)
+            txt = txt.replace('\n', '<br/>')
+            
+            if header:
+                style = table_header
+            elif cjk and bold:
+                style = table_cjk_bold
+            elif cjk:
+                style = table_cjk
+            elif bold:
+                style = table_bold
+            else:
+                style = table_normal
+            
+            return Paragraph(txt, style)
+        
         story.append(Spacer(1, 0.5*inch))
         story.append(Paragraph("KIP TRANSACTION REPORT PACK", title_style))
         story.append(Spacer(1, 0.2*inch))
@@ -271,15 +339,15 @@ BOND ID: {bond_id}
         story.append(Spacer(1, 0.3*inch))
         
         summary_data = [
-            ['Bond ID:', self.bond_details['bond_id']],
-            ['KoreID:', self.bond_details['kore_id']],
-            ['Face Value:', f"R{self.bond_details['face_value']:,.2f} ZAR"],
-            ['Insurance Coverage:', f"R{self.lloyd_insurance['coverage_amount']:,.2f} ZAR (200%)"],
-            ['Beneficiary:', self.callable_drawdown['beneficiary']['account_name']],
-            ['FNB Account:', self.callable_drawdown['beneficiary']['account_number']],
-            ['UETR:', self.callable_drawdown['uetr']],
-            ['Settlement ID:', self.callable_drawdown['settlement_id']],
-            ['Status:', 'PROCESSED - T+0 SETTLEMENT']
+            [P('Bond ID:', bold=True), P(self.bond_details['bond_id'], cjk=True)],
+            [P('KoreID:', bold=True), P(self.bond_details['kore_id'], cjk=True)],
+            [P('Face Value:', bold=True), P(f"R{self.bond_details['face_value']:,.2f} ZAR")],
+            [P('Insurance Coverage:', bold=True), P(f"R{self.lloyd_insurance['coverage_amount']:,.2f} ZAR (200%)")],
+            [P('Beneficiary:', bold=True), P(self.callable_drawdown['beneficiary']['account_name'])],
+            [P('FNB Account:', bold=True), P(self.callable_drawdown['beneficiary']['account_number'])],
+            [P('UETR:', bold=True), P(self.callable_drawdown['uetr'], cjk=True)],
+            [P('Settlement ID:', bold=True), P(self.callable_drawdown['settlement_id'], cjk=True)],
+            [P('Status:', bold=True), P('PROCESSED - T+0 SETTLEMENT')]
         ]
         
         summary_table = Table(summary_data, colWidths=[2*inch, 5*inch])
@@ -287,11 +355,8 @@ BOND ID: {bond_id}
             ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#E6F2FF')),
             ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('LEFTPADDING', (0, 0), (-1, -1), 8),
             ('RIGHTPADDING', (0, 0), (-1, -1), 8),
             ('TOPPADDING', (0, 0), (-1, -1), 6),
@@ -341,23 +406,22 @@ BOND ID: {bond_id}
         story.append(Paragraph("3.1 Bond Certificate Details", subheading_style))
         
         vault_data = [
-            ['Bond ID:', self.bond_details['bond_id']],
-            ['Bond Type:', self.bond_details['bond_type']],
-            ['Face Value:', f"R{self.bond_details['face_value']:,.2f} ZAR"],
-            ['Issue Date:', self.bond_details['issue_date']],
-            ['Maturity Date:', self.bond_details['maturity_date']],
-            ['Callable Status:', self.bond_details['callable_status']],
-            ['Settlement Terms:', self.bond_details['settlement_terms']],
-            ['Backing Vault:', self.bond_details['issuer']['backing_vault']],
-            ['Nostro Account:', self.bond_details['issuer']['nostro_account']],
+            [P('Bond ID:', bold=True), P(self.bond_details['bond_id'], cjk=True)],
+            [P('Bond Type:', bold=True), P(self.bond_details['bond_type'])],
+            [P('Face Value:', bold=True), P(f"R{self.bond_details['face_value']:,.2f} ZAR")],
+            [P('Issue Date:', bold=True), P(self.bond_details['issue_date'])],
+            [P('Maturity Date:', bold=True), P(self.bond_details['maturity_date'])],
+            [P('Callable Status:', bold=True), P(self.bond_details['callable_status'])],
+            [P('Settlement Terms:', bold=True), P(self.bond_details['settlement_terms'])],
+            [P('Backing Vault:', bold=True), P(self.bond_details['issuer']['backing_vault'])],
+            [P('Nostro Account:', bold=True), P(self.bond_details['issuer']['nostro_account'])],
         ]
         
         vault_table = Table(vault_data, colWidths=[2.5*inch, 4.5*inch])
         vault_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#F0F0F0')),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('LEFTPADDING', (0, 0), (-1, -1), 6),
             ('RIGHTPADDING', (0, 0), (-1, -1), 6),
         ]))
@@ -386,26 +450,23 @@ BOND ID: {bond_id}
 """
         story.append(Paragraph(auth_text, body_style))
         
-        auth_data = [['Signatory', 'Role', 'Status', 'Timestamp']]
+        auth_data = [[P('Signatory', header=True), P('Role', header=True), P('Status', header=True), P('Timestamp', header=True)]]
         for signer in self.authorization['signers']:
             auth_data.append([
-                signer['name'],
-                signer['role'].replace('_', ' '),
-                signer['signature_status'],
-                signer['timestamp'][:19]
+                P(signer['name']),
+                P(signer['role'].replace('_', ' ')),
+                P(signer['signature_status']),
+                P(signer['timestamp'][:19])
             ])
         
         auth_table = Table(auth_data, colWidths=[2*inch, 1.8*inch, 1*inch, 2.2*inch])
         auth_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003366')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, 0), 10),
             ('BOTTOMPADDING', (0, 0), (-1, 0), 8),
             ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTSIZE', (0, 1), (-1, -1), 9),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
         ]))
         story.append(auth_table)
         story.append(PageBreak())
@@ -413,26 +474,25 @@ BOND ID: {bond_id}
         story.append(Paragraph("SECTION 5: LLOYD'S INSURANCE WRAPPER (200% COVERAGE)", heading_style))
         
         lloyd_data = [
-            ['Policy ID:', self.lloyd_insurance['policy_id']],
-            ['Coverage Amount:', f"R{self.lloyd_insurance['coverage_amount']:,.2f} ZAR"],
-            ['Coverage Percentage:', f"{self.lloyd_insurance['coverage_percentage']}%"],
-            ['Premium:', f"R{self.lloyd_insurance['premium']:,.2f} ZAR"],
-            ['Lead Syndicate:', self.lloyd_insurance['lead_syndicate']],
-            ['Reinsurance Layer 1:', self.lloyd_insurance['reinsurance_layer_1']],
-            ['Reinsurance Layer 2:', self.lloyd_insurance['reinsurance_layer_2']],
-            ['Coverage Type:', self.lloyd_insurance['coverage_type']],
-            ['Policy Term:', self.lloyd_insurance['policy_term']],
-            ['Underwriter:', self.lloyd_insurance['underwriter']],
-            ['Policy Effective:', self.lloyd_insurance['policy_effective_date'][:10]],
-            ['Policy Expiry:', self.lloyd_insurance['policy_expiry_date'][:10]],
+            [P('Policy ID:', bold=True), P(self.lloyd_insurance['policy_id'], cjk=True)],
+            [P('Coverage Amount:', bold=True), P(f"R{self.lloyd_insurance['coverage_amount']:,.2f} ZAR")],
+            [P('Coverage Percentage:', bold=True), P(f"{self.lloyd_insurance['coverage_percentage']}%")],
+            [P('Premium:', bold=True), P(f"R{self.lloyd_insurance['premium']:,.2f} ZAR")],
+            [P('Lead Syndicate:', bold=True), P(self.lloyd_insurance['lead_syndicate'])],
+            [P('Reinsurance Layer 1:', bold=True), P(self.lloyd_insurance['reinsurance_layer_1'])],
+            [P('Reinsurance Layer 2:', bold=True), P(self.lloyd_insurance['reinsurance_layer_2'])],
+            [P('Coverage Type:', bold=True), P(self.lloyd_insurance['coverage_type'])],
+            [P('Policy Term:', bold=True), P(self.lloyd_insurance['policy_term'])],
+            [P('Underwriter:', bold=True), P(self.lloyd_insurance['underwriter'])],
+            [P('Policy Effective:', bold=True), P(self.lloyd_insurance['policy_effective_date'][:10])],
+            [P('Policy Expiry:', bold=True), P(self.lloyd_insurance['policy_expiry_date'][:10])],
         ]
         
         lloyd_table = Table(lloyd_data, colWidths=[2.5*inch, 4.5*inch])
         lloyd_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#FFE6E6')),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('LEFTPADDING', (0, 0), (-1, -1), 6),
         ]))
         story.append(lloyd_table)
@@ -441,24 +501,23 @@ BOND ID: {bond_id}
         story.append(Paragraph("SECTION 6: BINANCE SMART CHAIN REGISTRATION", heading_style))
         
         bsc_data = [
-            ['Registration ID:', self.bsc_registration['registration_id']],
-            ['Network:', self.bsc_registration['network']],
-            ['Chain ID:', str(self.bsc_registration['chain_id'])],
-            ['Certificate Hash:', self.bsc_registration['certificate_hash']],
-            ['Smart Contract:', self.bsc_registration['smart_contract_address']],
-            ['Transaction Hash:', self.bsc_registration['transaction_hash']],
-            ['Block Number:', str(self.bsc_registration['block_number'])],
-            ['Gas Used:', str(self.bsc_registration['gas_used'])],
-            ['Confirmations:', str(self.bsc_registration['confirmations'])],
-            ['Status:', self.bsc_registration['confirmation_status']],
+            [P('Registration ID:', bold=True), P(self.bsc_registration['registration_id'], cjk=True)],
+            [P('Network:', bold=True), P(self.bsc_registration['network'])],
+            [P('Chain ID:', bold=True), P(str(self.bsc_registration['chain_id']))],
+            [P('Certificate Hash:', bold=True), P(self.bsc_registration['certificate_hash'], cjk=True)],
+            [P('Smart Contract:', bold=True), P(self.bsc_registration['smart_contract_address'], cjk=True)],
+            [P('Transaction Hash:', bold=True), P(self.bsc_registration['transaction_hash'], cjk=True)],
+            [P('Block Number:', bold=True), P(str(self.bsc_registration['block_number']))],
+            [P('Gas Used:', bold=True), P(str(self.bsc_registration['gas_used']))],
+            [P('Confirmations:', bold=True), P(str(self.bsc_registration['confirmations']))],
+            [P('Status:', bold=True), P(self.bsc_registration['confirmation_status'])],
         ]
         
         bsc_table = Table(bsc_data, colWidths=[2.5*inch, 4.5*inch])
         bsc_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#FFF4E6')),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('LEFTPADDING', (0, 0), (-1, -1), 6),
         ]))
         story.append(bsc_table)
@@ -467,22 +526,21 @@ BOND ID: {bond_id}
         story.append(Paragraph("SECTION 7: ESCROW SMART CONTRACT", heading_style))
         
         escrow_data = [
-            ['Escrow ID:', self.escrow_contract['escrow_id']],
-            ['Platform:', self.escrow_contract['platform']],
-            ['Contract Type:', self.escrow_contract['contract_type']],
-            ['Settlement Policy:', self.escrow_contract['settlement_policy']],
-            ['Required Signers:', f"{self.escrow_contract['signers_count']} ({', '.join(self.escrow_contract['required_signers'])})"],
-            ['Dispute Window:', f"{self.escrow_contract['dispute_window_hours']} hours"],
-            ['Treasury Hold ID:', self.escrow_contract['treasury_hold_id']],
-            ['Audit Trail:', self.escrow_contract['audit_trail']],
+            [P('Escrow ID:', bold=True), P(self.escrow_contract['escrow_id'], cjk=True)],
+            [P('Platform:', bold=True), P(self.escrow_contract['platform'])],
+            [P('Contract Type:', bold=True), P(self.escrow_contract['contract_type'])],
+            [P('Settlement Policy:', bold=True), P(self.escrow_contract['settlement_policy'])],
+            [P('Required Signers:', bold=True), P(f"{self.escrow_contract['signers_count']} ({', '.join(self.escrow_contract['required_signers'])})")],
+            [P('Dispute Window:', bold=True), P(f"{self.escrow_contract['dispute_window_hours']} hours")],
+            [P('Treasury Hold ID:', bold=True), P(self.escrow_contract['treasury_hold_id'], cjk=True)],
+            [P('Audit Trail:', bold=True), P(self.escrow_contract['audit_trail'])],
         ]
         
         escrow_table = Table(escrow_data, colWidths=[2.5*inch, 4.5*inch])
         escrow_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#E6F9FF')),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('LEFTPADDING', (0, 0), (-1, -1), 6),
         ]))
         story.append(escrow_table)
@@ -503,21 +561,20 @@ BOND ID: {bond_id}
         story.append(Paragraph("SECTION 8: RELEASE CODES & VERIFICATION", heading_style))
         
         release_data = [
-            ['Certificate Hash:', self.release_codes['certificate_hash'][:64]],
-            ['Settlement Transaction ID:', self.release_codes['settlement_transaction_id']],
-            ['Escrow ID:', self.escrow_contract['escrow_id']],
-            ['Compliance Certificate Number:', self.release_codes['compliance_certificate_number']],
-            ['Primary PID Code:', self.release_codes['primary_pid_code']],
-            ['Secondary PID Code:', self.release_codes['secondary_pid_code']],
-            ['Verification Hash:', self.release_codes['verification_hash'][:64]],
+            [P('Certificate Hash:', bold=True), P(self.release_codes['certificate_hash'][:64], cjk=True)],
+            [P('Settlement Transaction ID:', bold=True), P(self.release_codes['settlement_transaction_id'], cjk=True)],
+            [P('Escrow ID:', bold=True), P(self.escrow_contract['escrow_id'], cjk=True)],
+            [P('Compliance Certificate Number:', bold=True), P(self.release_codes['compliance_certificate_number'], cjk=True)],
+            [P('Primary PID Code:', bold=True), P(self.release_codes['primary_pid_code'], cjk=True)],
+            [P('Secondary PID Code:', bold=True), P(self.release_codes['secondary_pid_code'], cjk=True)],
+            [P('Verification Hash:', bold=True), P(self.release_codes['verification_hash'][:64], cjk=True)],
         ]
         
         release_table = Table(release_data, colWidths=[2.5*inch, 4.5*inch])
         release_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#F0FFF0')),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('LEFTPADDING', (0, 0), (-1, -1), 6),
         ]))
         story.append(release_table)
@@ -567,26 +624,23 @@ KoreNet Sovereign Treasury protocols and South African Reserve Bank (SARB) regul
         
         story.append(Paragraph("DIGITAL SIGNATURES & NOTARIZATION", subheading_style))
         
-        sig_data = [['Signatory', 'Role', 'Signature', 'Timestamp']]
+        sig_data = [[P('Signatory', header=True), P('Role', header=True), P('Signature', header=True), P('Timestamp', header=True)]]
         for signer in self.authorization['signers']:
             sig_data.append([
-                signer['name'],
-                signer['role'].replace('_', ' '),
-                signer['signature'],
-                signer['timestamp'][:19]
+                P(signer['name']),
+                P(signer['role'].replace('_', ' ')),
+                P(signer['signature'], cjk=True),
+                P(signer['timestamp'][:19])
             ])
         
         sig_table = Table(sig_data, colWidths=[2*inch, 1.8*inch, 1.7*inch, 1.5*inch])
         sig_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003366')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, 0), 9),
             ('BOTTOMPADDING', (0, 0), (-1, 0), 8),
             ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#E6F2FF')),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTSIZE', (0, 1), (-1, -1), 8),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
         ]))
         story.append(sig_table)
         story.append(Spacer(1, 0.3*inch))
