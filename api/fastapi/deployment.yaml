@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
       - name: korenet-fastapi
-        image: korenetsacr.azurecr.io/korenet-fastapi:7.7.12
+        image: korenetsacr.azurecr.io/korenet-fastapi:7.7.16
         ports:
         - containerPort: 8080
           name: http
@@ -47,9 +47,20 @@ spec:
         - name: RABBITMQ_PORT
           value: "5672"
         - name: RABBITMQ_USER
-          value: "user"
+          valueFrom:
+            secretKeyRef:
+              name: korenet-backend-secrets
+              key: rabbitmq-user
         - name: RABBITMQ_PASS
-          value: "guest"
+          valueFrom:
+            secretKeyRef:
+              name: korenet-backend-secrets
+              key: rabbitmq-password
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: korenet-backend-secrets
+              key: redis-password
         - name: POSTGRES_HOST
           value: "korenet-postgresql.korenet-prod.svc.cluster.local"
         - name: POSTGRES_PORT
@@ -61,9 +72,8 @@ spec:
         - name: POSTGRES_PASSWORD
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
+              name: korenet-backend-secrets
               key: postgres-password
-              optional: true
         resources:
           requests:
             memory: "256Mi"
