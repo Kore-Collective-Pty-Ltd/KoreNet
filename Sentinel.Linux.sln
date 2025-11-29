@@ -8,7 +8,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SentinelWebApi", "SentinelW
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SentinelWebApp", "SentinelWebApp\SentinelWebApp.csproj", "{C3D4E5F6-G7H8-9012-CDEF-345678901234}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "KorePulse", "KorePulse\KorePulse.csproj", "{F7G8H9I0-J1K2-3456-GH12-678901234567}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "KorePulse.Module", "KorePulse.Module\KorePulse.Module.csproj", "{F7G8H9I0-J1K2-3456-GH12-678901234567}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

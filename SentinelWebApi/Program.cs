@@ -84,7 +84,36 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    // SovereignTransfer policy for internal KoreNet operations
+    // Uses auto-approval mechanism for authorized sovereign users
+    options.AddPolicy("SovereignTransfer", policy =>
+    {
+        policy.RequireAssertion(context =>
+        {
+            // Allow authenticated users with sovereign transfer claim
+            if (context.User.HasClaim("sovereign_transfer_authorized", "true"))
+                return true;
+            
+            // Auto-approve for authorized sovereign users by email
+            var email = context.User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value
+                     ?? context.User.FindFirst("email")?.Value
+                     ?? context.User.Identity?.Name;
+            
+            var authorizedSovereignUsers = new[]
+            {
+                "bryan@korenet.vip",
+                "general.benjii@korenet.vip",
+                "lara@korenet.vip",
+                "luke@korenet.vip",
+                "kore.collective@korenet.vip"
+            };
+            
+            return email != null && authorizedSovereignUsers.Contains(email, StringComparer.OrdinalIgnoreCase);
+        });
+    });
+});
 
 
 builder.Services.AddHttpClient();
@@ -169,6 +198,7 @@ builder.Services.AddHostedService<TelemetryCollector>();
 builder.Services.AddScoped<IEnhancedKeyVaultMonitoringService, EnhancedKeyVaultMonitoringService>();
 builder.Services.AddHostedService<AutomatedSecretRotationService>();
 builder.Services.AddScoped<ICallableVaultService, CallableVaultService>();
+builder.Services.AddScoped<ISovereignTransferAuthorizationService, SovereignTransferAuthorizationService>();
 
 builder.Services.AddCors(options =>
 {
