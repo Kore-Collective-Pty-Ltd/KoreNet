@@ -139,8 +139,8 @@ def main():
     all_json_files = set()
     for pattern in json_patterns:
         for f in base_dir.glob(pattern):
-            # Skip node_modules, obj, bin directories
-            if any(skip in str(f) for skip in ['node_modules', '/obj/', '/bin/', 'packages.lock', 'project.assets', 'appsettings', 'launchSettings', 'staticwebassets']):
+            # Skip node_modules, obj, bin directories, and our own output directories
+            if any(skip in str(f) for skip in ['node_modules', '/obj/', '/bin/', 'packages.lock', 'project.assets', 'appsettings', 'launchSettings', 'staticwebassets', 'all_payments_omega_lick_uv_output', 'global_visibility_reports']):
                 continue
             all_json_files.add(str(f))
     
