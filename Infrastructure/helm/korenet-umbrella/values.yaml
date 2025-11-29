@@ -24,7 +24,7 @@ global:
   symbolicIntegration: true  # Symbolic transaction processing - GLOBALLY ACTIVATED
   passportIntegration: true  # Global passport identity system - GLOBALLY ACTIVATED
   universalMonitoring: true  # Universal monitoring across all tiers - GLOBALLY ACTIVATED
-  koreOrchesIntegration: true  # KoreOrches orchestration system - GLOBALLY ACTIVATED
+  koreOrchestratorIntegration: true  # KoreOrchestrator orchestration system - GLOBALLY ACTIVATED
   # Branding Configuration - Omega Omega Prime Infinity ++
   branding:
     tier: "Omega Omega Prime Infinity ++"
@@ -35,7 +35,7 @@ global:
       universal: true
       passport: true
       symbolic: true
-      koreOrches: true
+      koreOrchestrator: true
   serviceNamespaces:
     fabricData: default
     korenetApi: default
