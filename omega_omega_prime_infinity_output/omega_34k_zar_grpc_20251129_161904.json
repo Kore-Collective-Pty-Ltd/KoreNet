@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "transfer_id": "e2249236-7066-4863-a0d7-8f004694b4db",
+  "status": "success",
+  "kore_id": "KORE-TXN-20251129-B10A3F9C",
+  "uetr": "03d29633-0b02-48e5-be98-fe8f960abac8",
+  "provider_reference": "NOSTRO_BANK_TRANSFER-20251129-82538D88",
+  "amount": 34000.0,
+  "currency": "ZAR",
+  "beneficiary": "DR LI STRYDOM",
+  "account": "4051895797",
+  "bank": "ABSA Bank Limited",
+  "executed_at": "2025-11-29T16:19:04.040828+00:00"
+}
