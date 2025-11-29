@@ -106,21 +106,22 @@ namespace KoreNet.API.Orchestration.Adapters
             try
             {
                 var key = await _lickKeyService.GetLickKeyAsync(request.SignerId);
+                var keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
                 var nonce = Guid.NewGuid().ToString("N");
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 
-                var signaturePayload = $"{request.Payload}|{timestamp}|{nonce}|{request.SignerId}";
-                
-                using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(key));
-                var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(signaturePayload));
-                var signature = Convert.ToBase64String(hash);
+                // Use canonical LICK format: body + newline + timestamp, hex output
+                // This matches LickSigner, LickHmac, and Fabric gRPC requirements
+                var canonical = LickHmac.Canonicalize(request.Payload);
+                var signature = LickHmac.ComputeHexHmac(canonical, timestamp, keyBytes);
                 
                 await _auditTrail.LogAsync("OrchestrationUniversalLickSigned", new
                 {
                     signerId = request.SignerId,
                     timestamp,
                     nonce,
-                    payloadHash = LogSanitizer.Hash(request.Payload)
+                    payloadHash = LogSanitizer.Hash(request.Payload),
+                    signatureFormat = "canonical-hex"
                 });
                 
                 return new OrchestrationResult 
