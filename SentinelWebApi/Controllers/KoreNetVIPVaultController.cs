@@ -13,17 +13,20 @@ public class KoreNetVIPVaultController : ControllerBase
     private readonly ICallableVaultService _callableVaultService;
     private readonly IAuditLogService _auditLogService;
     private readonly IKoreIDValidationService _koreIDValidation;
+    private readonly ISovereignTransferAuthorizationService _sovereignAuth;
 
     public KoreNetVIPVaultController(
         ILogger<KoreNetVIPVaultController> logger,
         ICallableVaultService callableVaultService,
         IAuditLogService auditLogService,
-        IKoreIDValidationService koreIDValidation)
+        IKoreIDValidationService koreIDValidation,
+        ISovereignTransferAuthorizationService sovereignAuth)
     {
         _logger = logger;
         _callableVaultService = callableVaultService;
         _auditLogService = auditLogService;
         _koreIDValidation = koreIDValidation;
+        _sovereignAuth = sovereignAuth;
     }
 
     [HttpPost("create-vip-vault")]
@@ -1070,31 +1073,57 @@ public class KoreNetVIPVaultController : ControllerBase
     }
 
     [HttpPost("force-transfer-to-barclays")]
+    [Authorize(Policy = "SovereignTransfer")]
     public async Task<IActionResult> ForceTransferToBarclaysAccount([FromBody] VaultTransferRequest request)
     {
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
             
-            var transferId = $"FORCED-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            var authResult = await _sovereignAuth.AuthorizeSovereignTransferAsync(
+                userId,
+                request.VaultId,
+                request.Amount,
+                request.TargetAccount,
+                "SOVEREIGN_BARCLAYS_TRANSFER");
+
+            if (!authResult.IsAuthorized)
+            {
+                _logger.LogWarning("Sovereign transfer denied for user {UserId}: {Reason}", userId, authResult.DenialReason);
+                return Unauthorized(new { 
+                    error = "Sovereign transfer authorization denied",
+                    reason = authResult.DenialReason
+                });
+            }
+
+            var transferId = $"SOVEREIGN-{DateTime.UtcNow:yyyyMMdd}-{authResult.AuthorizationId}";
             
             var mt103Trace = await GenerateForcedTransferMT103(transferId, request.Amount, request.TargetAccount);
             
-            await _auditLogService.LogAsync("FORCED_VAULT_BARCLAYS_TRANSFER", 
-                $"FORCED transfer of {request.Amount:C} from vault {request.VaultId} to Barclays account {request.TargetAccount} executed by {userId} - BYPASSED APPROVAL", 
+            await _sovereignAuth.RecordSovereignTransferAsync(
+                transferId,
+                userId,
+                request.VaultId,
+                request.Amount,
+                request.TargetAccount,
+                authResult.AuthorizationMethod);
+
+            await _auditLogService.LogAsync("SOVEREIGN_VAULT_BARCLAYS_TRANSFER", 
+                $"Authorized sovereign transfer of {request.Amount:C} from vault {request.VaultId} to Barclays account {request.TargetAccount} executed by {userId} - Authorization: {authResult.AuthorizationId}", 
                 userId);
 
-            _logger.LogInformation("FORCED vault to Barclays transfer executed: {TransferId} for amount {Amount}", 
-                transferId, request.Amount);
+            _logger.LogInformation("Sovereign vault to Barclays transfer executed: {TransferId} for amount {Amount} with authorization {AuthId}", 
+                transferId, request.Amount, authResult.AuthorizationId);
 
             return Ok(new
             {
                 success = true,
                 transferId = transferId,
+                authorizationId = authResult.AuthorizationId,
                 amount = request.Amount,
                 targetAccount = request.TargetAccount,
                 mt103Trace = mt103Trace,
-                message = "FORCED vault to Barclays transfer executed successfully"
+                message = "Sovereign vault to Barclays transfer executed with proper authorization"
             });
         }
         catch (Exception ex)
@@ -1106,8 +1135,6 @@ public class KoreNetVIPVaultController : ControllerBase
 
     private async Task<object> CreateSovereignVault(string bankName, string swiftCode, string currency, decimal amount, string branchCode, string fullBankName)
     {
-        await Task.Delay(100); // Simulate vault creation time
-        
         var vaultId = Guid.NewGuid();
         var vaultName = $"{bankName}-Sovereign-Vault-{DateTime.UtcNow:yyyyMMdd}";
         var koreId = await _koreIDValidation.GenerateKoreIDAsync();
