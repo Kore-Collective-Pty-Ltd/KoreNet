@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealAlgorandTransaction(string toAddress, double amount, string currency)
         {
+            var algorandNodeUrl = Environment.GetEnvironmentVariable("ALGORAND_NODE_URL");
+            var algorandApiKey = Environment.GetEnvironmentVariable("ALGORAND_API_KEY");
+            
+            if (string.IsNullOrEmpty(algorandNodeUrl) || string.IsNullOrEmpty(algorandApiKey))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("AlgorandValidatorService", new
+                    {
+                        action = "CreateRealAlgorandTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Algorand credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Algorand transaction requires ALGORAND_NODE_URL and ALGORAND_API_KEY. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("AlgorandValidatorService", new
+                {
+                    action = "CreateSimulatedAlgorandTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-algorand_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Algorand-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("AlgorandValidatorService", new
             {
                 action = "CreateRealAlgorandTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"algorand_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Algorand"
-            };
+            throw new NotImplementedException(
+                "Real Algorand transaction not yet implemented. " +
+                "Configure Algorand node API and implement transaction submission.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
