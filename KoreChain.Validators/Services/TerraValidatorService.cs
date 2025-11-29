@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealTerraTransaction(string toAddress, double amount, string currency)
         {
+            var terraLcdUrl = Environment.GetEnvironmentVariable("TERRA_LCD_URL");
+            var terraMnemonic = Environment.GetEnvironmentVariable("TERRA_MNEMONIC");
+            
+            if (string.IsNullOrEmpty(terraLcdUrl) || string.IsNullOrEmpty(terraMnemonic))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("TerraValidatorService", new
+                    {
+                        action = "CreateRealTerraTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Terra credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Terra transaction requires TERRA_LCD_URL and TERRA_MNEMONIC. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("TerraValidatorService", new
+                {
+                    action = "CreateSimulatedTerraTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-terra_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Terra-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("TerraValidatorService", new
             {
                 action = "CreateRealTerraTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"terra_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Terra"
-            };
+            throw new NotImplementedException(
+                "Real Terra transaction not yet implemented. " +
+                "Configure Terra LCD API and implement transaction submission.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

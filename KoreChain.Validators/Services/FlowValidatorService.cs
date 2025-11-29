@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealFlowTransaction(string toAddress, double amount, string currency)
         {
+            var flowAccessNode = Environment.GetEnvironmentVariable("FLOW_ACCESS_NODE");
+            var flowPrivateKey = Environment.GetEnvironmentVariable("FLOW_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(flowAccessNode) || string.IsNullOrEmpty(flowPrivateKey))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("FlowValidatorService", new
+                    {
+                        action = "CreateRealFlowTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Flow credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Flow transaction requires FLOW_ACCESS_NODE and FLOW_PRIVATE_KEY. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("FlowValidatorService", new
+                {
+                    action = "CreateSimulatedFlowTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-flow_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Flow-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("FlowValidatorService", new
             {
                 action = "CreateRealFlowTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"flow_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Flow"
-            };
+            throw new NotImplementedException(
+                "Real Flow transaction not yet implemented. " +
+                "Configure Flow SDK and implement Cadence transaction.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
