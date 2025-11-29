@@ -92,16 +92,41 @@ namespace Fabric.Data.Services
                     };
                 }
 
-                var samosResponse = JsonSerializer.Deserialize<SamosResponse>(responseContent, new JsonSerializerOptions
+                SamosResponse? samosResponse = null;
+                try
                 {
-                    PropertyNameCaseInsensitive = true
-                });
+                    samosResponse = JsonSerializer.Deserialize<SamosResponse>(responseContent, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+                }
+                catch (JsonException jsonEx)
+                {
+                    _logger.LogError(jsonEx, "SAMOS RTGS: Failed to parse response JSON");
+                    return new SamosSettlementResult
+                    {
+                        Success = false,
+                        ErrorMessage = $"SAMOS returned 200 but response was not valid JSON: {responseContent.Substring(0, Math.Min(200, responseContent.Length))}"
+                    };
+                }
+
+                // CRITICAL: Do NOT generate fake SAMOS references - if no real TransactionId, treat as failure
+                if (samosResponse == null || string.IsNullOrWhiteSpace(samosResponse.TransactionId))
+                {
+                    _logger.LogError("SAMOS RTGS: Response missing TransactionId - treating as failure. Response: {Response}", 
+                        responseContent.Length > 500 ? responseContent.Substring(0, 500) : responseContent);
+                    return new SamosSettlementResult
+                    {
+                        Success = false,
+                        ErrorMessage = $"SAMOS returned 200 but no TransactionId in response - cannot confirm settlement"
+                    };
+                }
 
                 return new SamosSettlementResult
                 {
                     Success = true,
-                    SamosReference = samosResponse?.TransactionId ?? $"SAMOS-{Guid.NewGuid():N}",
-                    SettlementStatus = samosResponse?.Status ?? "COMPLETED",
+                    SamosReference = samosResponse.TransactionId,
+                    SettlementStatus = samosResponse.Status ?? "PENDING_CONFIRMATION",
                     SettlementTimestamp = DateTime.UtcNow
                 };
             }
