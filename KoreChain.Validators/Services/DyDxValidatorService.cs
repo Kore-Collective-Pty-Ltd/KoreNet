@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealDyDxTransaction(string toAddress, double amount, string currency)
         {
+            var dydxApiUrl = Environment.GetEnvironmentVariable("DYDX_API_URL");
+            var dydxApiKey = Environment.GetEnvironmentVariable("DYDX_API_KEY");
+            
+            if (string.IsNullOrEmpty(dydxApiUrl) || string.IsNullOrEmpty(dydxApiKey))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("DyDxValidatorService", new
+                    {
+                        action = "CreateRealDyDxTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "dYdX credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real dYdX transaction requires DYDX_API_URL and DYDX_API_KEY. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("DyDxValidatorService", new
+                {
+                    action = "CreateSimulatedDyDxTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-dydx_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "DyDx-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("DyDxValidatorService", new
             {
                 action = "CreateRealDyDxTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"dydx_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "DyDx"
-            };
+            throw new NotImplementedException(
+                "Real dYdX transaction not yet implemented. " +
+                "Configure dYdX v4 SDK and implement transfer.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
