@@ -34,6 +34,19 @@
         "resolved": "17.9.0",
         "contentHash": "RGD37ZSrratfScYXm7M0HjvxMxZyWZL4jm+XgMZbkIY1UPgjUpbNA/t+WTGj/rC/0Hm9A3IrH3ywbKZkOCnoZA=="
       },
+      "Microsoft.Extensions.DependencyInjection.Abstractions": {
+        "type": "Transitive",
+        "resolved": "9.0.0",
+        "contentHash": "+6f2qv2a3dLwd5w6JanPIPs47CxRbnk+ZocMJUhv9NxP88VlOcJYZs9jY+MYSjxvady08bUZn6qgiNh7DadGgg=="
+      },
+      "Microsoft.Extensions.Logging.Abstractions": {
+        "type": "Transitive",
+        "resolved": "9.0.0",
+        "contentHash": "g0UfujELzlLbHoVG8kPKVBaW470Ewi+jnptGS9KUi6jcb+k2StujtK3m26DFSGGwQ/+bVgZfsWqNzlP6YOejvw==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.0"
+        }
+      },
       "Microsoft.TestPlatform.ObjectModel": {
         "type": "Transitive",
         "resolved": "17.9.0",
@@ -60,6 +73,11 @@
         "type": "Transitive",
         "resolved": "1.6.0",
         "contentHash": "COC1aiAJjCoA5GBF+QKL2uLqEBew4JsCkQmoHKbN3TlOZKa2fKLz5CpiRQKDz0RsAOEGsVKqOD5bomsXq/4STQ=="
+      },
+      "System.Text.Json": {
+        "type": "Transitive",
+        "resolved": "9.0.0",
+        "contentHash": "js7+qAu/9mQvnhA4EfGMZNEzXtJCDxgkgj8ohuxq/Qxv+R56G+ljefhiJHOxTNiw54q8vmABCWUwkMulNdlZ4A=="
       },
       "xunit.abstractions": {
         "type": "Transitive",
@@ -101,12 +119,32 @@
           "xunit.extensibility.core": "[2.9.0]"
         }
       },
+      "korenet.common": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[9.0.0, )",
+          "System.Text.Json": "[9.0.0, )"
+        }
+      },
+      "korenet.shared": {
+        "type": "Project",
+        "dependencies": {
+          "KoreNet.Common": "[7.7.7, )",
+          "Microsoft.Extensions.Logging.Abstractions": "[9.0.0, )",
+          "System.Text.Json": "[9.0.0, )"
+        }
+      },
       "omegaomega.korenet.core": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "KoreNet.Common": "[7.7.7, )"
+        }
       },
       "omegaomega.korenet.infrastructure": {
         "type": "Project",
         "dependencies": {
+          "KoreNet.Common": "[7.7.7, )",
+          "KoreNet.Shared": "[7.7.7, )",
           "OmegaOmega.KoreNet.Core": "[1.0.0, )"
         }
       }
