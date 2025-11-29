@@ -181,11 +181,6 @@
           "Azure.Core": "1.46.2"
         }
       },
-      "Google.Protobuf": {
-        "type": "Transitive",
-        "resolved": "3.28.3",
-        "contentHash": "OewySX3aQCdKfMJsj2DzBMXQJPI+lm0CBzamU9ViFu3CU9tXYrQWqJ1CZ+/UWtkwOjUeIzbXmoOjRc7B8pbMrA=="
-      },
       "Grpc.AspNetCore.Server": {
         "type": "Transitive",
         "resolved": "2.67.0",
