@@ -244,18 +244,10 @@ class BeautifulHeavensBankOrchestrator:
             vault_url = f"https://{VAULT_NAME}.vault.azure.net"
             client = SecretClient(vault_url=vault_url, credential=self.azure_credential)
             secret = client.get_secret(LICK_SECRET_NAME)
-            raw_key = secret.value
-            
-            # Backend tries base64 decode first (strict), then falls back to UTF-8
-            # This matches .NET's Convert.FromBase64String behavior
-            try:
-                lick_key_bytes = base64.b64decode(raw_key, validate=True)
-            except (binascii.Error, ValueError):
-                lick_key_bytes = raw_key.encode("utf-8")
-            
+            self.lick_hmac_key = secret.value
             print(f"✓ Retrieved LICK HMAC key from Azure Key Vault")
             self.log_operation("LICK Key Retrieval", "SUCCESS", {"vault": VAULT_NAME})
-            return lick_key_bytes
+            return True
         except Exception as e:
             print(f"✗ LICK key retrieval error: {e}")
             self.log_operation("LICK Key Retrieval", "FAILED", {"error": str(e)})
