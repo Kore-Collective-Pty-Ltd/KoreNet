@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealWavesTransaction(string toAddress, double amount, string currency)
         {
+            var wavesNodeUrl = Environment.GetEnvironmentVariable("WAVES_NODE_URL");
+            var wavesSeed = Environment.GetEnvironmentVariable("WAVES_SEED");
+            
+            if (string.IsNullOrEmpty(wavesNodeUrl) || string.IsNullOrEmpty(wavesSeed))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("WavesValidatorService", new
+                    {
+                        action = "CreateRealWavesTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Waves credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Waves transaction requires WAVES_NODE_URL and WAVES_SEED. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("WavesValidatorService", new
+                {
+                    action = "CreateSimulatedWavesTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-waves_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Waves-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("WavesValidatorService", new
             {
                 action = "CreateRealWavesTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"waves_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Waves"
-            };
+            throw new NotImplementedException(
+                "Real Waves transaction not yet implemented. " +
+                "Configure Waves SDK and implement transfer transaction.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
