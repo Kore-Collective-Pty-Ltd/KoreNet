@@ -1285,6 +1285,7 @@ public class KoreNetVIPVaultController : ControllerBase
         }
     }
 
+    [Authorize(Policy = "SovereignTransfer")]
     [HttpPost("force-hsbc-faster-payment")]
     public async Task<IActionResult> ForceHSBCFasterPayment([FromBody] VaultTransferRequest request)
     {
@@ -1517,6 +1518,7 @@ VERIFICATION: PASSED
         }
     }
 
+    [Authorize(Policy = "SovereignTransfer")]
     [HttpPost("force-hsbc-iban-transfer")]
     public async Task<IActionResult> ForceHSBCIBANTransfer([FromBody] VaultTransferRequest request)
     {
@@ -1613,6 +1615,7 @@ VERIFICATION: PASSED
         }
     }
 
+    [Authorize(Policy = "SovereignTransfer")]
     [HttpPost("force-hsbc-sepa-transfer")]
     public async Task<IActionResult> ForceHSBCSEPATransfer([FromBody] VaultTransferRequest request)
     {
@@ -1927,6 +1930,7 @@ BLUE PARTNERS INVESTMENT LIMITED
         }
     }
 
+    [Authorize(Policy = "SovereignTransfer")]
     [HttpPost("force-bilal-transfer-15k")]
     public async Task<IActionResult> ForceBilalTransfer15K([FromBody] VaultTransferRequest request)
     {
@@ -2029,6 +2033,7 @@ BLUE PARTNERS INVESTMENT LIMITED
         }
     }
 
+    [Authorize(Policy = "SovereignTransfer")]
     [HttpPost("force-bilal-transfer-100k")]
     public async Task<IActionResult> ForceBilalTransfer100K([FromBody] VaultTransferRequest request)
     {
@@ -2196,6 +2201,7 @@ REFERENCE: KORE COLLECTIVE
         }
     }
 
+    [Authorize(Policy = "SovereignTransfer")]
     [HttpPost("force-capitec-zar-payment")]
     public async Task<IActionResult> ForceCapitecZARPayment([FromBody] VaultTransferRequest request)
     {
@@ -2254,6 +2260,7 @@ REFERENCE: KORE COLLECTIVE
         }
     }
 
+    [Authorize(Policy = "SovereignTransfer")]
     [HttpPost("force-nedbank-zar-payment")]
     public async Task<IActionResult> ForceNedbankZARPayment([FromBody] VaultTransferRequest request)
     {
@@ -2451,6 +2458,7 @@ KORENOW PAYMENT EXECUTION
         }
     }
 
+    [Authorize(Policy = "SovereignTransfer")]
     [HttpPost("force-hsbc-iban-payment")]
     public async Task<IActionResult> ForceHsbcIbanPayment([FromBody] VaultTransferRequest request)
     {
@@ -2506,6 +2514,7 @@ BLUE PARTNERS INVESTMENT LIMITED
         }
     }
 
+    [Authorize(Policy = "SovereignTransfer")]
     [HttpPost("force-hsbc-sepa-payment")]
     public async Task<IActionResult> ForceHsbcSepaPayment([FromBody] VaultTransferRequest request)
     {
@@ -2601,6 +2610,7 @@ BLUE PARTNERS INVESTMENT LIMITED
         }
     }
 
+    [Authorize(Policy = "SovereignTransfer")]
     [HttpPost("force-wells-fargo-usd-payment")]
     public async Task<IActionResult> ForceWellsFargoUSDPayment([FromBody] VaultTransferRequest request)
     {
@@ -2678,6 +2688,7 @@ KORENOW PAYMENT EXECUTION
 /ABA/121000248";
     }
 
+    [Authorize(Policy = "SovereignTransfer")]
     [HttpPost("force-luke-sepa-payment")]
     public async Task<IActionResult> ForceLukeSEPAPayment([FromBody] VaultTransferRequest request)
     {
@@ -2717,6 +2728,7 @@ KORENOW PAYMENT EXECUTION
         }
     }
 
+    [Authorize(Policy = "SovereignTransfer")]
     [HttpPost("force-luke-iban-payment")]
     public async Task<IActionResult> ForceLukeIBANPayment([FromBody] VaultTransferRequest request)
     {
@@ -2758,6 +2770,7 @@ KORENOW PAYMENT EXECUTION
         }
     }
 
+    [Authorize(Policy = "SovereignTransfer")]
     [HttpPost("force-luke-usd-payment")]
     public async Task<IActionResult> ForceLukeUSDPayment([FromBody] VaultTransferRequest request)
     {
