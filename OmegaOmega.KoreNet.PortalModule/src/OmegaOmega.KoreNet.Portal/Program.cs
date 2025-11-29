@@ -4,6 +4,8 @@ using Microsoft.Extensions.Hosting;
 using OmegaOmega.KoreNet.Core.Options;
 using OmegaOmega.KoreNet.Core.Services;
 using OmegaOmega.KoreNet.Infrastructure.Services;
+using OmegaOmega.KoreNet.Infrastructure.Extensions;
+using OmegaOmega.KoreNet.Infrastructure.Hubs;
 using KoreNet.Common.Extensions;
 using KoreNet.Shared.Extensions;
 using KoreNet.Config.Extensions;
@@ -23,6 +25,10 @@ builder.Services.AddKoreNetCommon();
 builder.Services.AddKoreNetShared();
 builder.Services.AddKoreNetConfig(builder.Configuration);
 builder.Services.AddKoreNetAuth(builder.Configuration);
+
+// Add KoreNet integration services (REST clients for all KoreNet modules)
+builder.Services.AddKoreNetIntegration(builder.Configuration);
+builder.Services.AddKoreNetSignalR();
 
 // Register OmegaOmega portal-specific services (in-memory implementations)
 builder.Services.AddSingleton<IVisibilityService, InMemoryVisibilityService>();
@@ -50,6 +56,7 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.MapBlazorHub();
+app.MapHub<KoreNetHub>("/korenet-hub");
 app.MapFallbackToPage("/_Host");
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }));
 
