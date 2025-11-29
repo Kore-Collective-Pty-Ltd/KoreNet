@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealFilecoinTransaction(string toAddress, double amount, string currency)
         {
+            var filecoinApiUrl = Environment.GetEnvironmentVariable("FILECOIN_API_URL");
+            var filecoinPrivateKey = Environment.GetEnvironmentVariable("FILECOIN_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(filecoinApiUrl) || string.IsNullOrEmpty(filecoinPrivateKey))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("FilecoinValidatorService", new
+                    {
+                        action = "CreateRealFilecoinTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Filecoin credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Filecoin transaction requires FILECOIN_API_URL and FILECOIN_PRIVATE_KEY. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("FilecoinValidatorService", new
+                {
+                    action = "CreateSimulatedFilecoinTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-filecoin_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Filecoin-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("FilecoinValidatorService", new
             {
                 action = "CreateRealFilecoinTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"filecoin_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Filecoin"
-            };
+            throw new NotImplementedException(
+                "Real Filecoin transaction not yet implemented. " +
+                "Configure Lotus API and implement MpoolPush message.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

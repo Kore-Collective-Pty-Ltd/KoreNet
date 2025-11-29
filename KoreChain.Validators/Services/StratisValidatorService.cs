@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealStratisTransaction(string toAddress, double amount, string currency)
         {
+            var stratisRpcUrl = Environment.GetEnvironmentVariable("STRATIS_RPC_URL");
+            var stratisPrivateKey = Environment.GetEnvironmentVariable("STRATIS_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(stratisRpcUrl) || string.IsNullOrEmpty(stratisPrivateKey))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("StratisValidatorService", new
+                    {
+                        action = "CreateRealStratisTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Stratis credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Stratis transaction requires STRATIS_RPC_URL and STRATIS_PRIVATE_KEY. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("StratisValidatorService", new
+                {
+                    action = "CreateSimulatedStratisTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-stratis_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Stratis-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("StratisValidatorService", new
             {
                 action = "CreateRealStratisTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"stratis_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Stratis"
-            };
+            throw new NotImplementedException(
+                "Real Stratis transaction not yet implemented. " +
+                "Configure Stratis SDK and implement STRAX transfer.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

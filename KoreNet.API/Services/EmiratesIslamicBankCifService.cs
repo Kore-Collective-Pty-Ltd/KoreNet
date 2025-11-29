@@ -17,10 +17,10 @@ namespace KoreNet.API.Services
     {
         private readonly ILogger<EmiratesIslamicBankCifService> _logger;
         private readonly HttpClient _httpClient;
-        private readonly string _cifApiEndpoint;
-        private readonly string _cifApiKey;
-        private readonly string _flexcubeEndpoint;
-        private readonly string _flexcubeApiKey;
+        private string _cifApiEndpoint = string.Empty;
+        private string _cifApiKey = string.Empty;
+        private string _flexcubeEndpoint = string.Empty;
+        private string _flexcubeApiKey = string.Empty;
 
         // Known default/placeholder values that indicate incorrect mapping
         private static readonly string[] DefaultBranchCodes = { "999", "101" };
