@@ -4,7 +4,8 @@ using Common.Fabric.Audit;
 using Fabric.Data.Data;
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
-// using KoreGuard.Module.Services; // Temporarily disabled for card pairing deployment
+using KoreGuard.Module.Services;
+using KoreGuard.Module.Protos;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -17,20 +18,20 @@ namespace KoreCard.Module.Services
         private readonly IKoreIdService _koreIdService;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<CardAuthorizationService> _logger;
-        // private readonly IAiFraudDetectionService _fraudDetection; // Temporarily disabled for card pairing deployment
+        private readonly IAiFraudDetectionService _fraudDetection;
 
         public CardAuthorizationService(
             FabricDbContext dbContext,
             IKoreIdService koreIdService,
             IAuditTrail auditTrail,
-            ILogger<CardAuthorizationService> logger)
-            // IAiFraudDetectionService fraudDetection) // Temporarily disabled for card pairing deployment
+            ILogger<CardAuthorizationService> logger,
+            IAiFraudDetectionService fraudDetection)
         {
             _dbContext = dbContext;
             _koreIdService = koreIdService;
             _auditTrail = auditTrail;
             _logger = logger;
-            // _fraudDetection = fraudDetection; // Temporarily disabled for card pairing deployment
+            _fraudDetection = fraudDetection;
         }
 
         public async Task<AuthorizationResponse> AuthorizeTransactionAsync(AuthorizationRequest request)
@@ -96,31 +97,72 @@ namespace KoreCard.Module.Services
                     };
                 }
 
-                var requiresAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK") == "yes";
-                
-                double fraudScore;
-                string riskLevel;
-                
-                if (!requiresAck)
+                // Real fraud detection using KoreGuard AI service
+                var fraudAnalysisRequest = new TransactionAnalysisRequest
                 {
-                    _logger.LogError("Card authorization requires fraud detection service which is currently unavailable. Set KORENET_DEMO_ACK=yes to proceed with simulation mode (fraudScore=0.0, riskLevel=low).");
+                    TransactionKoreId = transactionKoreId,
+                    UserKoreId = cardRecord.VaultId ?? "unknown",
+                    Amount = (double)request.Amount,
+                    SourceCurrency = request.Currency,
+                    TargetCurrency = request.Currency,
+                    CountryCode = "ZA", // Default to ZA, should be extracted from merchant data
+                    Timestamp = DateTime.UtcNow.ToString("O")
+                };
+
+                TransactionAnalysisResponse fraudAnalysis;
+                try
+                {
+                    fraudAnalysis = await _fraudDetection.AnalyzeTransactionAsync(fraudAnalysisRequest);
+                    _logger.LogInformation("Fraud analysis completed for transaction {TransactionKoreId}: Score={FraudScore}, Risk={RiskLevel}",
+                        transactionKoreId, fraudAnalysis.FraudScore, fraudAnalysis.RiskLevel);
+                }
+                catch (Exception fraudEx)
+                {
+                    _logger.LogError(fraudEx, "Fraud detection service error for transaction {TransactionKoreId}", transactionKoreId);
                     return new AuthorizationResponse
                     {
                         Success = false,
                         TransactionKoreId = transactionKoreId,
                         ResponseCode = "96",
-                        Message = "System malfunction - fraud detection unavailable",
+                        Message = "System malfunction - fraud detection service error",
                         Metadata = new Dictionary<string, object>
                         {
-                            ["reason"] = "fraud_detection_unavailable",
-                            ["requiresAcknowledgement"] = "Set KORENET_DEMO_ACK=yes to proceed with simulation mode"
+                            ["reason"] = "fraud_detection_error",
+                            ["error"] = fraudEx.Message
                         }
                     };
                 }
-                
-                fraudScore = 0.0;
-                riskLevel = "low";
-                _logger.LogWarning("⚠️ SIMULATION MODE - Card authorization proceeding without fraud detection for transaction {TransactionKoreId}", transactionKoreId);
+
+                var fraudScore = fraudAnalysis.FraudScore;
+                var riskLevel = fraudAnalysis.RiskLevel;
+
+                // Block high-risk transactions
+                if (fraudScore > 0.8 || riskLevel == "CRITICAL")
+                {
+                    _logger.LogWarning("Transaction {TransactionKoreId} blocked due to high fraud risk: Score={FraudScore}, Risk={RiskLevel}",
+                        transactionKoreId, fraudScore, riskLevel);
+                    return new AuthorizationResponse
+                    {
+                        Success = false,
+                        TransactionKoreId = transactionKoreId,
+                        ResponseCode = "59",
+                        Message = "Transaction declined - suspected fraud",
+                        Metadata = new Dictionary<string, object>
+                        {
+                            ["reason"] = "fraud_detected",
+                            ["fraudScore"] = fraudScore,
+                            ["riskLevel"] = riskLevel,
+                            ["recommendation"] = fraudAnalysis.Recommendation
+                        }
+                    };
+                }
+
+                // Flag transactions requiring manual review
+                if (fraudAnalysis.RequiresManualReview)
+                {
+                    _logger.LogWarning("Transaction {TransactionKoreId} flagged for manual review: Score={FraudScore}, Risk={RiskLevel}",
+                        transactionKoreId, fraudScore, riskLevel);
+                }
 
                 cardRecord.AvailableBalance -= (double)request.Amount;
                 cardRecord.PendingBalance += (double)request.Amount;
