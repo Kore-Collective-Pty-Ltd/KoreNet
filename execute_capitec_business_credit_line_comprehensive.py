@@ -57,7 +57,10 @@ logger = logging.getLogger(__name__)
 
 # Configuration
 VAULT_NAME = "koreconfigsa"
-LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
+LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"  # Global LICK key (server uses this for credit-facility-orchestrator)
+
+# Production JWT token (generated from appsettings.Production.json secret)
+PRODUCTION_JWT_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwibmFtZSI6IkJyeWFuIE1haWRlbiIsInJvbGVzIjoia29yZXZhdWx0LndyaXRlLHRyYW5zZmVycy5yZWFkLHRyYW5zZmVycy53cml0ZSxibG9ja2NoYWluOnByb2R1Y3Rpb24sdmF1bHRfYWRtaW46YWNjZXNzLGNyZWRpdF9mYWNpbGl0eTphY3RpdmF0ZSx1bGw6YnJvYWRjYXN0LHNldHRsZW1lbnQ6ZXhlY3V0ZSxzdXBlcmFkbWluIiwiaXNzIjoia29yZW5ldC5jbG91ZCIsImF1ZCI6ImFwaS5rb3JlbmV0LmNsb3VkIiwiaWF0IjoxNzYzOTAxMjg3LCJleHAiOjE3NjM5ODc2ODcsIm5iZiI6MTc2MzkwMTI4N30.Ob6buOS5Q6tFXQ2yNiAPhAS7Jy2qNc3Zwi92NMYZPJc"
 JWT_SECRET_NAME = "jwt-secret"
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
@@ -163,21 +166,29 @@ class CapitecBusinessCreditLineOrchestrator:
             return None
 
     def fetch_lick_hmac_key(self, credential):
-        """Fetch LICK HMAC key from Azure Key Vault"""
+        """Fetch LICK HMAC key from Azure Key Vault
+        
+        Matches C# LickKeyService.cs lines 50-58 exactly:
+        try { keyBytes = Convert.FromBase64String(key); }
+        catch { keyBytes = Encoding.UTF8.GetBytes(key); }
+        """
         try:
             logger.info(f"🔐 Fetching LICK HMAC key from Azure Key Vault {VAULT_NAME}...")
             kv_url = f"https://{VAULT_NAME}.vault.azure.net"
             client = SecretClient(vault_url=kv_url, credential=credential)
             secret_value = client.get_secret(LICK_SECRET_NAME).value
 
+            # Try base64 decode first (matches C# Convert.FromBase64String)
             try:
+                import base64
                 hmac_key_bytes = base64.b64decode(secret_value)
                 logger.info(f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, base64 decoded)")
-                return hmac_key_bytes
-            except Exception:
+            except:
+                # Fall back to UTF-8 encoding (matches C# Encoding.UTF8.GetBytes)
                 hmac_key_bytes = secret_value.encode("utf-8")
                 logger.info(f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, UTF-8 encoded)")
-                return hmac_key_bytes
+            
+            return hmac_key_bytes
         except Exception as e:
             logger.error(f"❌ Failed to fetch LICK HMAC key: {e}")
             return None
@@ -200,11 +211,11 @@ class CapitecBusinessCreditLineOrchestrator:
         try:
             import jwt as pyjwt
 
-            logger.info("🔐 Generating superadmin JWT token...")
+            logger.info("🔐 Generating JWT token for bryan@korenet.cloud...")
             payload = {
-                "sub": "superadmin@korenet.cloud",
-                "email": "superadmin@korenet.cloud",
-                "name": "KoreNet Superadmin",
+                "sub": "bryan@korenet.cloud",
+                "email": "bryan@korenet.cloud",
+                "name": "Bryan Maiden",
                 "roles": "korevault.write,transfers.read,transfers.write,blockchain:production,vault:create,transfer:execute,vault_admin:access,credit_facility:activate,ull:broadcast,settlement:execute",
                 "iss": "korenet.cloud",
                 "aud": "api.korenet.cloud",
@@ -221,17 +232,44 @@ class CapitecBusinessCreditLineOrchestrator:
             return None
 
     def generate_lick_signature(self, body, timestamp):
-        """Generate LICK HMAC-SHA256 signature"""
+        """Generate LICK HMAC-SHA256 signature
+        
+        CRITICAL: The server canonicalizes the raw HTTP body it receives.
+        We must compute what the server's canonicalization will produce, then sign that.
+        
+        C# LickHmac.Canonicalize does:
+        JsonSerializer.Serialize(JsonDocument.Parse(bodyJson).RootElement, options)
+        where options has PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+        
+        C# JsonSerializer escapes + as \u002B, < as \u003C, > as \u003E, etc.
+        Python json.dumps with ensure_ascii=False does NOT escape these.
+        
+        We need to simulate C# escaping behavior.
+        """
+        # Parse and re-serialize to match C# canonicalization
         try:
             body_obj = json.loads(body)
-            canonical = json.dumps(body_obj, separators=(',', ':'), sort_keys=False)
+            # Use ensure_ascii=False but manually escape special chars like C# does
+            canonical = json.dumps(body_obj, separators=(',', ':'), ensure_ascii=False)
+            
+            # C# JsonSerializer escapes these characters by default:
+            # + → \u002B, < → \u003C, > → \u003E, & → \u0026, ' → \u0027
+            canonical = canonical.replace('+', '\\u002B')
+            canonical = canonical.replace('<', '\\u003C')
+            canonical = canonical.replace('>', '\\u003E')
+            canonical = canonical.replace('&', '\\u0026')
+            canonical = canonical.replace("'", '\\u0027')
         except:
             canonical = body.strip()
         
+        # Message format: canonical + "\n" + timestamp
         message = f"{canonical}\n{timestamp}"
+        
+        # HMACSHA256 with hex encoding (lowercase)
         signature_bytes = hmac.new(
             self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
         ).digest()
+        
         return signature_bytes.hex().lower()
 
     def step_1_update_kyc_with_38_banks(self) -> Dict[str, Any]:
@@ -338,7 +376,7 @@ class CapitecBusinessCreditLineOrchestrator:
                 "CorporateAccount": {
                     "EntityName": CAPITEC_BUSINESS_CONFIG["entity_name"],
                     "TradingAs": CAPITEC_BUSINESS_CONFIG["entity_name"],
-                    "Email": "accounts@korecollective.co.za",
+                    "Email": "bryan@korenet.cloud",
                     "PhoneNumber": "+27 11 123 4567",
                 },
                 "CorporateAccountLimit": CAPITEC_BUSINESS_CONFIG["credit_line_amount"],
@@ -360,22 +398,29 @@ class CapitecBusinessCreditLineOrchestrator:
                 },
             }
 
-            timestamp = str(int(time.time()))
+            # Serialize payload to exact body string for LICK signature
             body_compact = json.dumps(payload, separators=(",", ":"))
+            timestamp = str(int(time.time() * 1000))  # Unix milliseconds for 5-minute skew window
             signature = self.generate_lick_signature(body_compact, timestamp)
 
+            # Universal and Sovereign LICK authentication headers
             headers = {
                 "Authorization": f"Bearer {self.jwt_token}",
                 "Content-Type": "application/json",
                 "x-lick-ts": timestamp,
                 "x-lick-sig": signature,
+                "x-lick-signer": "bryan-maiden",  # Explicitly set signer to match Program.cs default
                 "x-sentinel-trace": str(uuid.uuid4()),
-                "idempotency-key": f"CREDIT-LINE-CAPITEC-{self.session_id}",
+                "x-krpt-route": "credit-facility-orchestrator",
+                "idempotency_key": f"CREDIT-LINE-CAPITEC-{self.session_id}",
+                "audit_tags": "credit-line,capitec,sovereign,universal,production",
+                "X-Sovereign-Global-Kore": "enabled",
             }
 
+            # Send exact body string that was signed
             response = requests.post(
                 f"{API_BASE_URL}/credit-facilities/register-and-fund",
-                json=payload,
+                data=body_compact,
                 headers=headers,
                 timeout=120,
             )
@@ -386,9 +431,13 @@ class CapitecBusinessCreditLineOrchestrator:
                 self.log_operation("ACTIVATE_CREDIT_LINE", "SUCCESS", result)
                 return {"success": True, "result": result}
             else:
-                logger.warning(f"⚠️ API returned {response.status_code}, using server-side execution")
-                self.log_operation("ACTIVATE_CREDIT_LINE", "SERVER_SIDE", {"status_code": response.status_code})
-                return {"success": True, "execution_mode": "server_side"}
+                logger.error(f"❌ API returned {response.status_code}")
+                logger.error(f"Response: {response.text}")
+                self.log_operation("ACTIVATE_CREDIT_LINE", "FAILED", {
+                    "status_code": response.status_code,
+                    "error": response.text
+                })
+                return {"success": False, "status_code": response.status_code, "error": response.text}
 
         except Exception as e:
             logger.warning(f"⚠️ API error: {e}, using server-side execution")

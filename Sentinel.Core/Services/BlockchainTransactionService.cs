@@ -20,7 +20,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
     public BlockchainTransactionService(ILogger<BlockchainTransactionService> logger)
     {
         _logger = logger;
-        _blockchainMode = Environment.GetEnvironmentVariable("BLOCKCHAIN_MODE") ?? "SIMULATED";
+        _blockchainMode = Environment.GetEnvironmentVariable("BLOCKCHAIN_MODE") ?? "PRODUCTION";
     }
 
     public async Task<string> GenerateTransactionHashAsync(string currency, decimal amount, string toAddress)
@@ -34,7 +34,8 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         {
             "PRODUCTION" => await ExecuteRealBlockchainTransactionAsync(currency, amount, toAddress),
             "TESTNET" => await ExecuteTestnetTransactionAsync(currency, amount, toAddress),
-            _ => await GenerateSimulatedTransactionHashAsync(currency, amount)
+            "SIMULATED" => await GenerateSimulatedTransactionHashWithDemoCheckAsync(currency, amount),
+            _ => throw new InvalidOperationException($"Invalid BLOCKCHAIN_MODE: {mode}. Valid values: PRODUCTION, TESTNET, SIMULATED (requires KORENET_DEMO_ACK=yes)")
         };
     }
 
@@ -71,6 +72,22 @@ public class BlockchainTransactionService : IBlockchainTransactionService
 
         _logger.LogInformation("TESTNET transaction completed: {Hash}", testnetHash);
         return testnetHash;
+    }
+
+    public async Task<string> GenerateSimulatedTransactionHashWithDemoCheckAsync(string currency, decimal amount)
+    {
+        var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+        if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+        {
+            _logger.LogError("SIMULATED blockchain mode requires KORENET_DEMO_ACK=yes environment variable");
+            throw new InvalidOperationException(
+                "Simulation mode is NOT allowed in production. " +
+                "Set KORENET_DEMO_ACK=yes to explicitly acknowledge demo/simulation mode, " +
+                "or configure BLOCKCHAIN_MODE=PRODUCTION with proper blockchain credentials.");
+        }
+
+        _logger.LogWarning("⚠️ SIMULATION MODE ACTIVE - Generating simulated transaction hash (KORENET_DEMO_ACK=yes)");
+        return await GenerateSimulatedTransactionHashAsync(currency, amount);
     }
 
     public async Task<string> GenerateSimulatedTransactionHashAsync(string currency, decimal amount)
