@@ -1,0 +1,22 @@
+{
+  "execution_timestamp": "2025-11-29T11:25:18.137613+00:00",
+  "kore_id": "KORE-TXN-0215696C-2307",
+  "uetr": "2e955b8d-5298-48fe-8fdc-7eb00222333c",
+  "transfer_success": true,
+  "api_response": {
+    "success": true,
+    "koreId": "KORE-TXN-0215696C-2307",
+    "transferId": "KORE-TXN-0215696C-2307",
+    "status": "initiated",
+    "amount": 100000.0,
+    "currency": "ZAR",
+    "fromVaultId": "OMEGA-OMEGA-PRIME-INFINITY-UV",
+    "toAccountNumber": "63137403232",
+    "toAccountName": "Ambient Morrison Connect",
+    "toRoutingNumber": "250655",
+    "settlementType": "T+0",
+    "paymentMethod": "RTGS",
+    "pdfEnqueued": true
+  },
+  "pdf_documentation": "KIP_PACK_100K_ZAR_FNB_AMBIENT_MORRISON_CONNECT_20251129_112518.pdf"
+}
