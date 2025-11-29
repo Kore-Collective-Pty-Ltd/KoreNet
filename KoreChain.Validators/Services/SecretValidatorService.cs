@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealSecretTransaction(string toAddress, double amount, string currency)
         {
+            var secretLcdUrl = Environment.GetEnvironmentVariable("SECRET_LCD_URL");
+            var secretMnemonic = Environment.GetEnvironmentVariable("SECRET_MNEMONIC");
+            
+            if (string.IsNullOrEmpty(secretLcdUrl) || string.IsNullOrEmpty(secretMnemonic))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("SecretValidatorService", new
+                    {
+                        action = "CreateRealSecretTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Secret Network credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Secret Network transaction requires SECRET_LCD_URL and SECRET_MNEMONIC. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("SecretValidatorService", new
+                {
+                    action = "CreateSimulatedSecretTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-secret_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Secret-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("SecretValidatorService", new
             {
                 action = "CreateRealSecretTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"secret_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Secret"
-            };
+            throw new NotImplementedException(
+                "Real Secret Network transaction not yet implemented. " +
+                "Configure SecretJS SDK and implement SCRT transfer.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

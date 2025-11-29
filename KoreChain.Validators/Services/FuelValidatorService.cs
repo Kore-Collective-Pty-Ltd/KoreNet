@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealFuelTransaction(string toAddress, double amount, string currency)
         {
+            var fuelNodeUrl = Environment.GetEnvironmentVariable("FUEL_NODE_URL");
+            var fuelPrivateKey = Environment.GetEnvironmentVariable("FUEL_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(fuelNodeUrl) || string.IsNullOrEmpty(fuelPrivateKey))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("FuelValidatorService", new
+                    {
+                        action = "CreateRealFuelTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Fuel credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Fuel transaction requires FUEL_NODE_URL and FUEL_PRIVATE_KEY. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("FuelValidatorService", new
+                {
+                    action = "CreateSimulatedFuelTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-fuel_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Fuel-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("FuelValidatorService", new
             {
                 action = "CreateRealFuelTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"fuel_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Fuel"
-            };
+            throw new NotImplementedException(
+                "Real Fuel transaction not yet implemented. " +
+                "Configure Fuel SDK and implement transfer transaction.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
