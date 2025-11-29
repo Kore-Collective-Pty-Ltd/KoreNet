@@ -14,7 +14,7 @@ sku_name           = "GP_Standard_D4s_v3"
 storage_mb         = 131072  # 128 GB
 backup_retention_days = 14
 geo_redundant_backup  = true
-ha_mode            = "ZoneRedundant"
+ha_mode            = "Disabled"
 
 # Database Configuration
 database_name = "korenet"

@@ -281,7 +281,7 @@ resource "azurerm_database_migration_project" "dms_project" {
 # -----------------------------------------------------------------------------
 resource "azurerm_key_vault" "kv" {
   count                       = var.enable_key_vault ? 1 : 0
-  name                        = "korenet-pgmig-kv"
+  name                        = "korenet-pgmig-kv2"
   location                    = azurerm_resource_group.rg.location
   resource_group_name         = azurerm_resource_group.rg.name
   tenant_id                   = data.azurerm_client_config.current.tenant_id
