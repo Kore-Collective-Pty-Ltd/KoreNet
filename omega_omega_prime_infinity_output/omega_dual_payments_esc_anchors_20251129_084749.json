@@ -1,0 +1,19 @@
+{
+  "execution_id": "OMEGA-DUAL-20251129_084749-01BD4D13",
+  "anchors": [
+    {
+      "esc_addr": "0x150465706515e3ff5efe3e51baff3828",
+      "settlement_hash": "0x8bf59d10824e1eba46d996c5795a2ca4",
+      "korechain_block_hash": "0xa460c2f5ece2b7c94938e112caac9d01",
+      "posting_hash": "0x298ca7d9bca1c6b91953bedee97c5675",
+      "timestamp": "2025-11-29T08:47:49.286702+00:00"
+    },
+    {
+      "esc_addr": "0x167a68d78c1e0665e95a594a67a5ffa4",
+      "settlement_hash": "0x224c12822388331e6994857212d00d0d",
+      "korechain_block_hash": "0xa4c312395eeb6fe898a92704ca93dd08",
+      "posting_hash": "0x011f3631637b79577d6efb31e636a315",
+      "timestamp": "2025-11-29T08:47:50.411840+00:00"
+    }
+  ]
+}
