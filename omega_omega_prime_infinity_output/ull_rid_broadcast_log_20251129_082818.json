@@ -1,0 +1,4454 @@
+{
+  "execution_id": "OMEGA-INFINITY-20251129_082818-E7558690",
+  "broadcast_count": 139,
+  "broadcasts": [
+    {
+      "ull_rid": "ULL-RID-B485B09D8247261A",
+      "transaction_id": "TXN-A1-Diamonds-20251112-2BE44F0F",
+      "kore_id": "12112501/8b1a2e5e-0d57-425b-9cca-94fe0869e941",
+      "uetr": "c6adc2e8-137d-4b28-8e73-f3bf9d84cc64",
+      "broadcast_timestamp": "2025-11-29T08:28:18.651960+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "a0c2f1682c4d07af3d98d9fcc9c2786d8deff3a24009064941f1400636fea655"
+    },
+    {
+      "ull_rid": "ULL-RID-9AFFE2B974778C47",
+      "transaction_id": "TXN-Harishri-Precious-DM-20251112-43BD6956",
+      "kore_id": "12112501/313268e7-7995-4d3d-8a17-02fb48242b3a",
+      "uetr": "c5475eea-0485-4b1a-9aac-652f79f4e433",
+      "broadcast_timestamp": "2025-11-29T08:28:18.651972+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "72055b74a99226e892480461f0f5c4f57a610b957f3a8446d02ddc8cf91f7ae9"
+    },
+    {
+      "ull_rid": "ULL-RID-F71792EB3EF72D6A",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.651980+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "12eda6b08c7fa9dbebdf3ab958577ce1fcfa588b2f65f8881205c10c0245106a"
+    },
+    {
+      "ull_rid": "ULL-RID-6D79DE994A36B885",
+      "transaction_id": "FNB-ZAR-20251028011338-AFFB4989",
+      "kore_id": "10280113/e701e693-858f-49e6-a0b3-009a51fa5ba2",
+      "uetr": "be477db5-7331-405e-8b54-e647968af669",
+      "broadcast_timestamp": "2025-11-29T08:28:18.651985+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "77f75e7f4b23472b8ea3ae315dc2f8924edea352bfcc5114b9aca8c194d039ca"
+    },
+    {
+      "ull_rid": "ULL-RID-3D13DA329BB7602E",
+      "transaction_id": "TXN-FARGO-SRL-20251112-17D94B2F",
+      "kore_id": "12112501/30d1838e-4dd8-4e87-819a-5a43f1a3eed8",
+      "uetr": "00486563-355a-466c-b72b-c4d13424b5ab",
+      "broadcast_timestamp": "2025-11-29T08:28:18.651991+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "c042991bb9988db4f18008280685e0a10f88defa298fadbe7da4a55b6fd95c12"
+    },
+    {
+      "ull_rid": "ULL-RID-3E02DC275A92D1F9",
+      "transaction_id": "OKX_50BTC_1761688046",
+      "kore_id": "KORE-1761688046-50BTC-OKX-TRANSFER",
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.651996+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "de99891b6593f2067e5abd1c1c0c346b9ee4f4f076ca5c5349641f37b51244d3"
+    },
+    {
+      "ull_rid": "ULL-RID-C385D2B845071B50",
+      "transaction_id": "SETTLE-2B-USD-20251027-020D503C",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652001+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "7f08e8cbad51bd30ecce1f9a944b48eaedd0442ea79113c9cf79ac4a568aed81"
+    },
+    {
+      "ull_rid": "ULL-RID-F71792EB3EF72D6A",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652006+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "12eda6b08c7fa9dbebdf3ab958577ce1fcfa588b2f65f8881205c10c0245106a"
+    },
+    {
+      "ull_rid": "ULL-RID-F71792EB3EF72D6A",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652011+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "12eda6b08c7fa9dbebdf3ab958577ce1fcfa588b2f65f8881205c10c0245106a"
+    },
+    {
+      "ull_rid": "ULL-RID-E7C2F4EDFC8E119A",
+      "transaction_id": null,
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652016+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "0a477ba26df985fc26b4a25fb986bd6eb3e27ee46011142f3a78cbc9f1308c2c"
+    },
+    {
+      "ull_rid": "ULL-RID-F71792EB3EF72D6A",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652022+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "12eda6b08c7fa9dbebdf3ab958577ce1fcfa588b2f65f8881205c10c0245106a"
+    },
+    {
+      "ull_rid": "ULL-RID-F71792EB3EF72D6A",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652027+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "12eda6b08c7fa9dbebdf3ab958577ce1fcfa588b2f65f8881205c10c0245106a"
+    },
+    {
+      "ull_rid": "ULL-RID-9E92684FAF6C232C",
+      "transaction_id": "OKX_50BTC_UNIVERSAL_1761689032",
+      "kore_id": "KORE-1761689032-50BTC-OKX-UNIVERSAL",
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652031+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "b8c29eded7e6a756f90e462750197824bcb054334a2801b347db213f4342a436"
+    },
+    {
+      "ull_rid": "ULL-RID-7EBEF20F1D4276A2",
+      "transaction_id": "S2S-1.7T-EUR-MAHKOTA-20251029212248",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652036+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "ac17b5e444e579310809a22f881ac1f573086682cb2660135c95db82f5bc7e5a"
+    },
+    {
+      "ull_rid": "ULL-RID-6805EF43ECE06955",
+      "transaction_id": "TXN-ASTRADE-Commodities--20251112-7FE0F4E1",
+      "kore_id": "12112501/a4c96dfc-7c8c-4ea9-b33d-694e047d2e2a",
+      "uetr": "90566b16-fa30-4ea1-902d-9294d972a995",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652041+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "38bb6b01d08c4ff516feeabf9b89b2d84fc67d5b18a5b58ad16402dc9392eb8c"
+    },
+    {
+      "ull_rid": "ULL-RID-E7C2F4EDFC8E119A",
+      "transaction_id": null,
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652047+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "0a477ba26df985fc26b4a25fb986bd6eb3e27ee46011142f3a78cbc9f1308c2c"
+    },
+    {
+      "ull_rid": "ULL-RID-87DBF90C6F00216D",
+      "transaction_id": "TXN-FARGO-Commodities-Tr-20251112-BCD69B89",
+      "kore_id": "12112501/6c7b60dd-7e56-422e-879c-799274c5c0fe",
+      "uetr": "d0cf85d6-aa75-49db-8cae-0710a494f742",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652052+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "2fdf632d36d97baf1cb2d5d340c4e22c4c05ae885a3632b05e166fd0148fb0f5"
+    },
+    {
+      "ull_rid": "ULL-RID-A9D42948CC942CBF",
+      "transaction_id": "TXN-SM-ASSAM-20251112-6DD65186",
+      "kore_id": "12112501/4e9b9e9a-53f2-4891-897b-3ca008b96ba8",
+      "uetr": "87d9473f-43f4-4ca0-89d7-b3d112998f40",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652057+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "ffc2b9e0c26ec81b740020570f9111c37020bdd3e3a14b8ccc3fbbdf1e08d667"
+    },
+    {
+      "ull_rid": "ULL-RID-F71792EB3EF72D6A",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652062+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "12eda6b08c7fa9dbebdf3ab958577ce1fcfa588b2f65f8881205c10c0245106a"
+    },
+    {
+      "ull_rid": "ULL-RID-B1A32CB66BFEC79B",
+      "transaction_id": "09adc309-d178-4162-a87e-dee8d1f577ea",
+      "kore_id": "KORE-MASTER-10BTC-20251102000854",
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652066+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "f0bc7adef94a3179e7a997496b7277af0f6f83340b5c288c18aa5bc4b15a8de4"
+    },
+    {
+      "ull_rid": "ULL-RID-F7BA0709BF2CBDCB",
+      "transaction_id": "TXN-FARGO-SRL-20251112-6FF0CED0",
+      "kore_id": "12112501/76245464-5e76-4a55-9ee8-bbd0ea478dc6",
+      "uetr": "37dbe3ac-686c-480a-9dea-3e0d64c8f160",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652071+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "9710563c215a678ca3a5035b258e97d8f1e544b367a64e4f29c3a2aa42ec2090"
+    },
+    {
+      "ull_rid": "ULL-RID-338B58055CE617A8",
+      "transaction_id": "b958205f-5740-41b0-9274-bd84e19e5db0",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652076+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "7b813ea6b71b3bc2d04bc3db2a7fc7aa0b3261c38f761c28fda405194a8d4084"
+    },
+    {
+      "ull_rid": "ULL-RID-CD5E5BB8C9A9B331",
+      "transaction_id": "FNB-ZAR-20251028001209-18FD26AE",
+      "kore_id": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+      "uetr": "f8be6ef8-6229-4cf5-a268-9eea3458307f",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652081+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "41e5531ce847b019a11ca10de3d87e4cb259888e6977aefa1c9f80aa03073a0b"
+    },
+    {
+      "ull_rid": "ULL-RID-EC3F647C23968281",
+      "transaction_id": "SETTLE-2B-USD-20251027-2FB87A65",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652086+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "328f37118e8af1d89edb309dc9b7cf3229d2c88aa33bcdb256d3ef4ca8866ebf"
+    },
+    {
+      "ull_rid": "ULL-RID-F71792EB3EF72D6A",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652091+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "12eda6b08c7fa9dbebdf3ab958577ce1fcfa588b2f65f8881205c10c0245106a"
+    },
+    {
+      "ull_rid": "ULL-RID-E7C2F4EDFC8E119A",
+      "transaction_id": null,
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652096+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "0a477ba26df985fc26b4a25fb986bd6eb3e27ee46011142f3a78cbc9f1308c2c"
+    },
+    {
+      "ull_rid": "ULL-RID-F71792EB3EF72D6A",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652101+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "12eda6b08c7fa9dbebdf3ab958577ce1fcfa588b2f65f8881205c10c0245106a"
+    },
+    {
+      "ull_rid": "ULL-RID-F71792EB3EF72D6A",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652106+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "12eda6b08c7fa9dbebdf3ab958577ce1fcfa588b2f65f8881205c10c0245106a"
+    },
+    {
+      "ull_rid": "ULL-RID-98517914AC051457",
+      "transaction_id": "TXN-A1-Diamonds-20251112-59354E4E",
+      "kore_id": "12112501/8dcb1390-12d7-4406-b1db-1dbedc3350b4",
+      "uetr": "9e61d612-a6c2-430f-b5c4-8533ad140738",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652111+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "4f9b8fb309a41e0b3f45ecb5720c432ec0d96e1e4a62e8d335712d4c5ffe5a66"
+    },
+    {
+      "ull_rid": "ULL-RID-CD5E5BB8C9A9B331",
+      "transaction_id": "FNB-ZAR-20251028001209-18FD26AE",
+      "kore_id": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+      "uetr": "f8be6ef8-6229-4cf5-a268-9eea3458307f",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652116+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "41e5531ce847b019a11ca10de3d87e4cb259888e6977aefa1c9f80aa03073a0b"
+    },
+    {
+      "ull_rid": "ULL-RID-CD5E5BB8C9A9B331",
+      "transaction_id": "FNB-ZAR-20251028001209-18FD26AE",
+      "kore_id": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+      "uetr": "f8be6ef8-6229-4cf5-a268-9eea3458307f",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652120+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "41e5531ce847b019a11ca10de3d87e4cb259888e6977aefa1c9f80aa03073a0b"
+    },
+    {
+      "ull_rid": "ULL-RID-42C84F938A3ECF7D",
+      "transaction_id": "TXN-ASTRADE-Commodities--20251112-9C3655AB",
+      "kore_id": "12112501/b9bd5a4a-a87e-4765-8784-6419b5eb74c2",
+      "uetr": "ae5d52ca-8f7f-4ec8-8352-75ba0ed31a36",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652125+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "cc6526dff04a038506da8cc5b187d75122adf0efe6beae5e2dac5af33fee3dfe"
+    },
+    {
+      "ull_rid": "ULL-RID-F71792EB3EF72D6A",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652130+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "12eda6b08c7fa9dbebdf3ab958577ce1fcfa588b2f65f8881205c10c0245106a"
+    },
+    {
+      "ull_rid": "ULL-RID-F71792EB3EF72D6A",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652135+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "12eda6b08c7fa9dbebdf3ab958577ce1fcfa588b2f65f8881205c10c0245106a"
+    },
+    {
+      "ull_rid": "ULL-RID-F71792EB3EF72D6A",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652140+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "12eda6b08c7fa9dbebdf3ab958577ce1fcfa588b2f65f8881205c10c0245106a"
+    },
+    {
+      "ull_rid": "ULL-RID-ED377EFBFACACBC1",
+      "transaction_id": "TXN-A1-Diamonds-20251112-87F44B15",
+      "kore_id": "12112501/f9d49faf-e9d6-4017-b05e-54f00367b382",
+      "uetr": "62697d21-6630-4608-8413-58e11fd9699f",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652145+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "1df3eacaf3a09babb2bc4b8f2190d58021a3b90bfa16f874119eee9f79f83ea4"
+    },
+    {
+      "ull_rid": "ULL-RID-66E54027C2B94A7E",
+      "transaction_id": "TXN-FARGO-SRL-20251112-3EC231EE",
+      "kore_id": "12112501/200afe8d-9a00-43cb-a02e-f675ee935976",
+      "uetr": "ecdf2c9d-b214-4de1-bd51-bdb08cb8e824",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652150+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "f6f03bf10153a5e64ffbe9b64981baeb81d614bee80a9d3a22afff3087329002"
+    },
+    {
+      "ull_rid": "ULL-RID-584FBD101CE19A4E",
+      "transaction_id": "TXN-SM-ASSAM-20251112-8639928E",
+      "kore_id": "12112501/d9a122d6-e12c-41ff-b6bf-775158547b09",
+      "uetr": "46308b9e-a7aa-4c68-96d4-5d69b1a27954",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652155+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "6f4a86f7454d9b9c181fcdf864de2bc8d31d62241a4e30ac569b66b93cc17f43"
+    },
+    {
+      "ull_rid": "ULL-RID-E7C2F4EDFC8E119A",
+      "transaction_id": null,
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652160+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "0a477ba26df985fc26b4a25fb986bd6eb3e27ee46011142f3a78cbc9f1308c2c"
+    },
+    {
+      "ull_rid": "ULL-RID-EC3F647C23968281",
+      "transaction_id": "SETTLE-2B-USD-20251027-2FB87A65",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652165+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "328f37118e8af1d89edb309dc9b7cf3229d2c88aa33bcdb256d3ef4ca8866ebf"
+    },
+    {
+      "ull_rid": "ULL-RID-F71792EB3EF72D6A",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652170+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "12eda6b08c7fa9dbebdf3ab958577ce1fcfa588b2f65f8881205c10c0245106a"
+    },
+    {
+      "ull_rid": "ULL-RID-AECFAAE70B1BD8A8",
+      "transaction_id": "TXN-A1-Diamonds-20251112-0C9307AA",
+      "kore_id": "12112501/10df16ba-d250-4682-893a-c997f5527043",
+      "uetr": "e28efbbd-703b-4e5d-b39f-4b3c10a8b3f6",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652175+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "c472b64c8b45e52715e7eef9efcbe9223cf9adb1e9f73bb80009de9b7f57e117"
+    },
+    {
+      "ull_rid": "ULL-RID-45D44BB45B9443CD",
+      "transaction_id": "SETTLE-2B-USD-20251027-008F900F",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652180+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "e6fe3ce4e38549eaa4d2cb0b5529e5d6c139aec9ba2e97b880dbab5c33f02537"
+    },
+    {
+      "ull_rid": "ULL-RID-F71792EB3EF72D6A",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652185+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "12eda6b08c7fa9dbebdf3ab958577ce1fcfa588b2f65f8881205c10c0245106a"
+    },
+    {
+      "ull_rid": "ULL-RID-12C1E8ACF37C85D7",
+      "transaction_id": "SETTLE-2B-USD-20251027-C3D119D1",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652190+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "0cfa7092c8268f76f73c47a0ee9bbbb9c748aad73e6a305e0b908c78c644400b"
+    },
+    {
+      "ull_rid": "ULL-RID-F71792EB3EF72D6A",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652195+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "12eda6b08c7fa9dbebdf3ab958577ce1fcfa588b2f65f8881205c10c0245106a"
+    },
+    {
+      "ull_rid": "ULL-RID-F71792EB3EF72D6A",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652200+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "12eda6b08c7fa9dbebdf3ab958577ce1fcfa588b2f65f8881205c10c0245106a"
+    },
+    {
+      "ull_rid": "ULL-RID-E7C2F4EDFC8E119A",
+      "transaction_id": null,
+      "kore_id": "KORE-TXN-100M-NKEZA-CF749D0F",
+      "uetr": "a10cfe40-6fce-4096-9f6b-6c4d0a4df644",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652206+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "0a477ba26df985fc26b4a25fb986bd6eb3e27ee46011142f3a78cbc9f1308c2c"
+    },
+    {
+      "ull_rid": "ULL-RID-968CBB3C631649F8",
+      "transaction_id": "TXN-CABCE752",
+      "kore_id": "KORE-TXN-10052519/419B-5EE1",
+      "uetr": "0e750904-1fa5-4ccc-9922-70f0a06266bb",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652211+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "ca9edd8c47a5e22e72c2a75f99e4937fabcb9dbb4fdc07618871a6521438a597"
+    },
+    {
+      "ull_rid": "ULL-RID-FD129530B14860F3",
+      "transaction_id": "TXN-BD09AA50",
+      "kore_id": "KORE-TXN-100225/A0E3-4EAD",
+      "uetr": "EF0CEB80-4FA5-4312-8DC9-65A16AB477C4",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652216+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "96d88fda70ec33e6d50244a882696e31a4bb3ae8d2b6c03934e3f64b3c2e7e7e"
+    },
+    {
+      "ull_rid": "ULL-RID-E7C2F4EDFC8E119A",
+      "transaction_id": null,
+      "kore_id": "KORE-TXN-10052526/CCCC-AB2F",
+      "uetr": "1373c09f-7d7b-4044-8919-ec3cfe81f308",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652221+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "0a477ba26df985fc26b4a25fb986bd6eb3e27ee46011142f3a78cbc9f1308c2c"
+    },
+    {
+      "ull_rid": "ULL-RID-3963D174FB0CC7B8",
+      "transaction_id": "FNB-KIP-4K-20250924113603",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652226+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "b9134887f1713fd9c5bcca653d772b41f157e4aa66d0faf55f5c073993b037d3"
+    },
+    {
+      "ull_rid": "ULL-RID-3963D174FB0CC7B8",
+      "transaction_id": "FNB-KIP-4K-20250924113603",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652231+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "b9134887f1713fd9c5bcca653d772b41f157e4aa66d0faf55f5c073993b037d3"
+    },
+    {
+      "ull_rid": "ULL-RID-3963D174FB0CC7B8",
+      "transaction_id": "FNB-KIP-4K-20250924113603",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652236+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "b9134887f1713fd9c5bcca653d772b41f157e4aa66d0faf55f5c073993b037d3"
+    },
+    {
+      "ull_rid": "ULL-RID-1E1DE0A69DF488D6",
+      "transaction_id": "TXN-FD147451",
+      "kore_id": "KORE-TXN-100825/C30F-DDD5",
+      "uetr": "DA2296D2-EAD8-4FD2-AFE2-EFECCE54043A",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652240+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "f412c1eaaeb2f8a42d78de69f826e489ad806ff0c4ac67a89a950b02b2118aee"
+    },
+    {
+      "ull_rid": "ULL-RID-2D353744953B6ED8",
+      "transaction_id": "ABSA-20250919-ABCD1234",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652245+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "b5f971c951acad78a07cfe95f4db1a21a25c07e250543214cd0dfb130fe45fd6"
+    },
+    {
+      "ull_rid": "ULL-RID-E7C2F4EDFC8E119A",
+      "transaction_id": null,
+      "kore_id": "KORE-TXN-100M-NKEZA-00388960",
+      "uetr": "d0624c37-0fea-47d8-ab97-89225077630b",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652250+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "0a477ba26df985fc26b4a25fb986bd6eb3e27ee46011142f3a78cbc9f1308c2c"
+    },
+    {
+      "ull_rid": "ULL-RID-B1C60E32C4462A5A",
+      "transaction_id": "TXN-9669EEC9",
+      "kore_id": "KORE-TXN-100225/1E60-27D6",
+      "uetr": "18D52AFF-958B-4CFA-B63E-6AA83DB39187",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652256+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "a10c7ef6aa6e1362c0717443cbc3dce7eaf6b0523a3731c5345564aa0e6e41e5"
+    },
+    {
+      "ull_rid": "ULL-RID-750C7DBD96D6A8D2",
+      "transaction_id": "TXN-8BA978C9",
+      "kore_id": "KORE-TXN-10022504/26AC-891A",
+      "uetr": "e7900151-4103-4962-8b4a-64b68a25c27f",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652261+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "a472cc9f7460ffeaabe29c67f1649407c2c0983edf09fbb7a191f69e7b1752d9"
+    },
+    {
+      "ull_rid": "ULL-RID-E7C2F4EDFC8E119A",
+      "transaction_id": null,
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652266+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "0a477ba26df985fc26b4a25fb986bd6eb3e27ee46011142f3a78cbc9f1308c2c"
+    },
+    {
+      "ull_rid": "ULL-RID-E7C2F4EDFC8E119A",
+      "transaction_id": null,
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652271+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "0a477ba26df985fc26b4a25fb986bd6eb3e27ee46011142f3a78cbc9f1308c2c"
+    },
+    {
+      "ull_rid": "ULL-RID-BB6F920835C60BD3",
+      "transaction_id": "INIT-959E32A4",
+      "kore_id": "KORE-TXN-10082501/7C29-45C0",
+      "uetr": "2f98bb49-5350-4d9f-ad1e-9c390d8c1665",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652276+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "4c5e700f303a21238a5dcdbb179974b8a7c928f96d4f33c3c801942c9ca692ce"
+    },
+    {
+      "ull_rid": "ULL-RID-E2BA79F44676CF83",
+      "transaction_id": "PROD-4B-1D44543A",
+      "kore_id": "KORE-TXN-10082551/DB5C-E2E0",
+      "uetr": "a818de93-a142-408e-a296-1221d19a8845",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652281+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "ad17500dc4ab571e26ff21c1830c2e492ec6358e225fb81c6cd6cc540357a6dd"
+    },
+    {
+      "ull_rid": "ULL-RID-A410EE507AE8002E",
+      "transaction_id": "09092502/01140001-840c-0a1b-03e8-03b1427ede0c",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652286+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "5933fe9262e992ecfea64a6881321391451d31705f139e3fcc07ce67bde75028"
+    },
+    {
+      "ull_rid": "ULL-RID-2D1B8F12B134CAE4",
+      "transaction_id": "09092502/01140001-840c-0a1b-03e8-5ad527471171",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652291+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "ac5471a71d20cef9098f1f6a71ba1025b1a1b2eed6009163b6e6031cf16c1dbf"
+    },
+    {
+      "ull_rid": "ULL-RID-647CACEACAF1621B",
+      "transaction_id": "TXN-37358A91",
+      "kore_id": "KORE-TXN-100825/A392-D9CE",
+      "uetr": "11B9848F-3838-418D-8418-EF7F3B3A8DE5",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652296+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "6a51a43d6f19fbb1dfa56b1560ca0af7e3e4fcb5b1e5a7baf497b76ffde3ab6d"
+    },
+    {
+      "ull_rid": "ULL-RID-E7F3186A29A3399A",
+      "transaction_id": "VT-002-MADALANE",
+      "kore_id": "KORE-TXN-VT-VT-002-MADALANE-20251017073544",
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652300+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "8c096adad8294faa054a5e4c72790cb5e0dafc80c22a9405e8831f9f9009ce55"
+    },
+    {
+      "ull_rid": "ULL-RID-0C086213A15C9D35",
+      "transaction_id": "VT-010-NICOVDM",
+      "kore_id": "KORE-TXN-VT-VT-010-NICOVDM-20251017073548",
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652305+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "fbb33b5a000c9d2056c7b49ae2e255b04201d3820de40fccb2f8021a5b9cef80"
+    },
+    {
+      "ull_rid": "ULL-RID-EAD6C82077CDEFB1",
+      "transaction_id": "INV-FNB-20251017_075451",
+      "kore_id": "KORE-TXN-171025-012-ZA1-ZAR-7C467243",
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652310+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "f53a37edd9213f748a98b00fcdf4a2cc036a5814ac205c689ebfe57e4998d322"
+    },
+    {
+      "ull_rid": "ULL-RID-AA570579947B8737",
+      "transaction_id": "VT-003-MCAFFEE",
+      "kore_id": "KORE-TXN-VT-VT-003-MCAFFEE-20251017073545",
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652315+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "7ee4ffbb5d9d4dfd54a783394ba1288e4fbd9a1a6aa9572d3d07a498ff3364f9"
+    },
+    {
+      "ull_rid": "ULL-RID-CB3A5E707D899B96",
+      "transaction_id": "VT-006-WATERWORLD",
+      "kore_id": "KORE-TXN-VT-VT-006-WATERWORLD-20251017073546",
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652320+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "2527fc8fd90bf8e5c1489dd3602c4616b2b981650a0a7246120eecb905638241"
+    },
+    {
+      "ull_rid": "ULL-RID-FFBC4A863D2A98BF",
+      "transaction_id": "VT-011-DAYTONA",
+      "kore_id": "KORE-TXN-VT-VT-011-DAYTONA-20251017073549",
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652324+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "df48a40795902cecf0c380d1839e413ec761f0215b2e139d9a640c60629d96e6"
+    },
+    {
+      "ull_rid": "ULL-RID-CBBC20AE9B8BC473",
+      "transaction_id": "VT-007-MDHELICOPTERS",
+      "kore_id": "KORE-TXN-VT-VT-007-MDHELICOPTERS-20251017073547",
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652329+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "22388f48b6b50c9974c3975d3eec6fa7ba00e8c0b5f916c9cd8a55db37d1f1fe"
+    },
+    {
+      "ull_rid": "ULL-RID-17CBB1D5C6ECC76C",
+      "transaction_id": "VT-004-FAMILY-TRUST",
+      "kore_id": "KORE-TXN-VT-VT-004-FAMILY-TRUST-20251017073545",
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652334+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "0598c9fa314dab243fff1442d980bd1853aba6306020d1e962028e10a3d5c76a"
+    },
+    {
+      "ull_rid": "ULL-RID-521C472438B99D93",
+      "transaction_id": "VT-012-FOUCHE",
+      "kore_id": "KORE-TXN-171025-012-ZA1-ZAR-7C467243",
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652339+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "fc7cf21c87cfd1a18475831d38e91cc564d37b69bec05a9b2aa44d85a881448e"
+    },
+    {
+      "ull_rid": "ULL-RID-E56FF89FBDEE02AF",
+      "transaction_id": "VT-001-CALTEAUX",
+      "kore_id": "KORE-TXN-VT-VT-001-CALTEAUX-20251017073544",
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652344+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "0cbe30bd0ebc5563a168da12b17f8d1f034c0a28dca7f90eccee0401609c72f9"
+    },
+    {
+      "ull_rid": "ULL-RID-36C1CB31973CC788",
+      "transaction_id": "VT-008-FERREIRA",
+      "kore_id": "KORE-TXN-VT-VT-008-FERREIRA-20251017073547",
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652348+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "29f679351c7dbecb52c8e6cc0e8015e520f3c0a08c2245161b5d3078d78505a9"
+    },
+    {
+      "ull_rid": "ULL-RID-F5684E876E071692",
+      "transaction_id": "VT-009-EPIPHANY",
+      "kore_id": "KORE-TXN-VT-VT-009-EPIPHANY-20251017073548",
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652354+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "2e2d9b1ef8b21f5b239cd80f9b6922440827474c7780ef3f2c0c4d3d2561b5d0"
+    },
+    {
+      "ull_rid": "ULL-RID-923421F8DC657AF8",
+      "transaction_id": "VT-005-CORNE",
+      "kore_id": "KORE-TXN-VT-VT-005-CORNE-20251017073546",
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652358+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "22a0b35004d54d98d499662f88c8f95160d398d4ca19a29deae116fb6867f081"
+    },
+    {
+      "ull_rid": "ULL-RID-C90BFC63F85624C5",
+      "transaction_id": "INIT-68E15E90",
+      "kore_id": "KORE-TXN-10082509/1689-0B99",
+      "uetr": "324c75ea-889f-401a-821d-9012591164c5",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652363+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "2f5ceaf1d449ff661f7afe02f9df31e0a1eeab648a4102964c81cf2536676094"
+    },
+    {
+      "ull_rid": "ULL-RID-8F2432F3A9FAC79D",
+      "transaction_id": "TXN-B858A62A",
+      "kore_id": "KORE-TXN-10022505/CE4F-DCDC",
+      "uetr": "1c818914-4928-4ed7-93aa-b107e319e634",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652368+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "13b9784f282cfbe1a695ef8337da4594190fb2686a369edf8f58b3ef1fadba34"
+    },
+    {
+      "ull_rid": "ULL-RID-9555FCEC1552A792",
+      "transaction_id": "INIT-544999D1",
+      "kore_id": "KORE-TXN-10082516/6679-692F",
+      "uetr": "b9727fe8-3edd-4077-bee0-04fe4679e41e",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652373+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "5a2fcc8f27b9da751579429d3457cdc738933935090c4c5b5f41a342e8621102"
+    },
+    {
+      "ull_rid": "ULL-RID-99E4934369672F31",
+      "transaction_id": "INIT-AC88C616",
+      "kore_id": "KORE-TXN-10082509/FD32-04CA",
+      "uetr": "b12b65b5-cd26-41f2-b94d-f2f288725a92",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652377+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "b8dbb4fc94382a3800955934f6cee7cbaa6bd629e23a60515b97851a81ac0b55"
+    },
+    {
+      "ull_rid": "ULL-RID-FE0D3741FFD65456",
+      "transaction_id": "TXN-B2EDC39E",
+      "kore_id": "KORE-TXN-100225/7508-AB03",
+      "uetr": "76B16A83-C84B-4AEA-960F-AA8B647F9C17",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652382+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "e5b0fea24bd8b8487dd81bd2523c0f9d89168b9dbe8868ccf84766a862c2ef5c"
+    },
+    {
+      "ull_rid": "ULL-RID-7C2A24DE7DDB294E",
+      "transaction_id": "TXN-F38325B1",
+      "kore_id": "KORE-TXN-100825/AFC3-B31C",
+      "uetr": "2DB1072D-34A7-4A8D-9821-4266D759AD21",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652387+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "7abc889915e5ebf1c235ad8bfd192db3bfbc322fd55703f51023df0deccdbd70"
+    },
+    {
+      "ull_rid": "ULL-RID-875076B2F2DE6B35",
+      "transaction_id": "TXN-51C62489",
+      "kore_id": "KORE-TXN-10022500/BEE9-8258",
+      "uetr": "5ef8302f-7bd9-41a7-b10e-cf3647ce421a",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652392+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "84944d4788050ef84f5455c5ad2c8c2429e27b2f74438de7c59967a70218eb5b"
+    },
+    {
+      "ull_rid": "ULL-RID-71ACFA1FAB80E0CA",
+      "transaction_id": "INIT-BE7D1CF3",
+      "kore_id": "KORE-TXN-10082550/519C-4D85",
+      "uetr": "f3fd5730-f369-4f33-bc1a-42a81f102d96",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652396+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "1b2e51870215fbe9657d02d2928526fa64c1130eb3461cc117366cb99d6aced9"
+    },
+    {
+      "ull_rid": "ULL-RID-5BD5713B5E7A234B",
+      "transaction_id": "PROD-4B-C1EC2173",
+      "kore_id": "KORE-TXN-10082537/5681-9591",
+      "uetr": "cad4cc73-b40b-4b0b-b8be-46bf6456b38e",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652401+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "fb8bc703c34f0f0ec49c464a06d4fb863675d7eab5bf674a4724e1feaf4b2587"
+    },
+    {
+      "ull_rid": "ULL-RID-E7C2F4EDFC8E119A",
+      "transaction_id": null,
+      "kore_id": "KORE-TXN-10052510/9040-D7C7",
+      "uetr": "d2dedb71-6a32-4b8c-9c16-5f704c748504",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652406+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "0a477ba26df985fc26b4a25fb986bd6eb3e27ee46011142f3a78cbc9f1308c2c"
+    },
+    {
+      "ull_rid": "ULL-RID-BFAB0E4A45146B4D",
+      "transaction_id": "PROD-4B-82BE26DE",
+      "kore_id": "KORE-TXN-10052512/5A45-D4BA",
+      "uetr": "2b3ca262-5ef0-4864-820b-0fb9cd15300b",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652411+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "b46168360a4f088fd3ee9697b9d524580f355e51f081220feae6ef8d8ec694d9"
+    },
+    {
+      "ull_rid": "ULL-RID-E7C2F4EDFC8E119A",
+      "transaction_id": null,
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652416+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "0a477ba26df985fc26b4a25fb986bd6eb3e27ee46011142f3a78cbc9f1308c2c"
+    },
+    {
+      "ull_rid": "ULL-RID-F4851D1CD3525BF9",
+      "transaction_id": "TXN-14A7CF0C",
+      "kore_id": "KORE-TXN-100225/DF06-FB54",
+      "uetr": "17AABDFE-4A9A-4160-9D75-A46E6F9256B4",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652442+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "7f34b7f57e4c9f6fc4831b5330c974f30bd9cfa98ecc0a891dcb735a4f3fa4f8"
+    },
+    {
+      "ull_rid": "ULL-RID-7C97CCD92A7D6C90",
+      "transaction_id": "INIT-4D516D55",
+      "kore_id": "KORE-TXN-10052511/5203-318D",
+      "uetr": "2d4e09ae-52be-437d-8c43-2aa85c9928fe",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652447+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "bcc179732e6782cb3fcd791d82c2898b2b4da9525e63c544b883acc367e48881"
+    },
+    {
+      "ull_rid": "ULL-RID-B052D6D0E56F1983",
+      "transaction_id": "PROD-4B-FC8851F4",
+      "kore_id": "KORE-TXN-10082559/7A0A-E05A",
+      "uetr": "ce82d41d-6a6a-4b93-b22e-187c18447fc1",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652453+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "abdcbcbad09218d6516324df18c5b214fc7423a71f7f22e412a25c32fbc1a108"
+    },
+    {
+      "ull_rid": "ULL-RID-32B483D839D5C8BF",
+      "transaction_id": "TXN-4D64F7CC",
+      "kore_id": "KORE-TXN-100225/24FD-4436",
+      "uetr": "38ebf3e4-8794-4900-9374-686e522c8955",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652457+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "668fd39bdeadcecb250aaa52f2760caf282ed58fa4e638578b9bc2c418423086"
+    },
+    {
+      "ull_rid": "ULL-RID-E7C2F4EDFC8E119A",
+      "transaction_id": null,
+      "kore_id": "KORE-TXN-900M-NKEZA-E059F952",
+      "uetr": "364acefa-611b-4291-91f9-c21ae313692f",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652463+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "0a477ba26df985fc26b4a25fb986bd6eb3e27ee46011142f3a78cbc9f1308c2c"
+    },
+    {
+      "ull_rid": "ULL-RID-B1DEBA51C8E19695",
+      "transaction_id": "INIT-5FEF5782",
+      "kore_id": "KORE-TXN-10082520/B2C5-B779",
+      "uetr": "ec827fee-a4df-489b-b0c5-6bd195659afb",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652468+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "b612460f4535aee5471adf80cf2001e68bf8aa4d5ca39ab7eed1e3561c8370e5"
+    },
+    {
+      "ull_rid": "ULL-RID-2D353744953B6ED8",
+      "transaction_id": "ABSA-20250919-ABCD1234",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652472+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "b5f971c951acad78a07cfe95f4db1a21a25c07e250543214cd0dfb130fe45fd6"
+    },
+    {
+      "ull_rid": "ULL-RID-58C7BE7522383592",
+      "transaction_id": "TXN-AF905AAF",
+      "kore_id": "KORE-TXN-10102503/9A6F-A6CA",
+      "uetr": "3e733791-0fed-495f-ac91-e0a75df0d0ac",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652477+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "7c98c7914bf58aa569994f8923662506ff36535a03b5a9bc4fffb793b5916ec6"
+    },
+    {
+      "ull_rid": "ULL-RID-A845B858DAB91999",
+      "transaction_id": "SETTLEMENT-20251021-EXAMPLE",
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652482+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "59446e0c975be77773bc2c447657696c783006bc3de80dba3f8626bed8797e44"
+    },
+    {
+      "ull_rid": "ULL-RID-E7C2F4EDFC8E119A",
+      "transaction_id": null,
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652488+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "0a477ba26df985fc26b4a25fb986bd6eb3e27ee46011142f3a78cbc9f1308c2c"
+    },
+    {
+      "ull_rid": "ULL-RID-E7C2F4EDFC8E119A",
+      "transaction_id": null,
+      "kore_id": null,
+      "uetr": null,
+      "broadcast_timestamp": "2025-11-29T08:28:18.652493+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "0a477ba26df985fc26b4a25fb986bd6eb3e27ee46011142f3a78cbc9f1308c2c"
+    },
+    {
+      "ull_rid": "ULL-RID-568CD80D871B2633",
+      "transaction_id": "TXN-4DFEE507",
+      "kore_id": "29112508/670e60ee-da28-4f2e-8d29-f85901f2ae9b",
+      "uetr": "8300a458-fe4d-4c33-9d8c-06e934e52e71",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652498+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "a2a11d2ad775aa8a35e72c6c6499821e1c4bfbcbb44979221d489efa0ced231d"
+    },
+    {
+      "ull_rid": "ULL-RID-AE8C94B3C7CC5520",
+      "transaction_id": "TXN-43453AEC",
+      "kore_id": "29112508/1f8bc5fe-5483-42ef-a466-8ea1648f7bf0",
+      "uetr": "b8945067-ff14-4cef-ac99-6f9801a4d740",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652503+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "f6fb2302064ad9422356139f7db18f29ee151fc3695d6645a3a5caf009013b6d"
+    },
+    {
+      "ull_rid": "ULL-RID-AEEC63AC39E750DE",
+      "transaction_id": "TXN-B1FD59E2",
+      "kore_id": "29112508/0fae195c-49b0-4767-b38d-a71abad14763",
+      "uetr": "1e6096d3-c20d-458c-bd85-04a2dad64346",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652507+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "9fbdc3ca20803decb646829680b90fc47109e8dc979915f1a427bb1b3c6d4ea0"
+    },
+    {
+      "ull_rid": "ULL-RID-6BCB0624581E25FD",
+      "transaction_id": "TXN-1A076E5E",
+      "kore_id": "29112508/caa92ba7-b3d1-4015-9edb-d88bc1182524",
+      "uetr": "c8f26585-5cb1-4123-8b2c-65a146169a16",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652512+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "18867ea4c52df0726947c942eefffca9313467baa2155a67a95bbfeb72d30794"
+    },
+    {
+      "ull_rid": "ULL-RID-A56AB540B01A5B3C",
+      "transaction_id": "TXN-5B0AC4E8",
+      "kore_id": "29112508/84fecdc5-3222-44c4-b111-7ef486e7c3eb",
+      "uetr": "a149a59a-31ba-4ed9-9048-53c12c12db7e",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652517+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "4325021cd42a55f0252e5f8caa1202e14240bf7f3ed0820d982b229ca1c59f63"
+    },
+    {
+      "ull_rid": "ULL-RID-0EC7932A40E261AF",
+      "transaction_id": "TXN-CEFD0D6B",
+      "kore_id": "29112508/b762fdf8-9b71-4fd0-8858-2c3c79af3697",
+      "uetr": "fe6ba93e-6611-47a4-b651-3521287e85be",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652521+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "eafefe998eb9ddcf1a9824480c7e6a96575fcc8737b693fb1a6e6154b7adea2f"
+    },
+    {
+      "ull_rid": "ULL-RID-831D3B56E2B68C40",
+      "transaction_id": "TXN-B1BCA7D3",
+      "kore_id": "29112508/188f1078-8d32-4b16-8705-27695a841631",
+      "uetr": "da1354ff-f48c-4e0c-bea8-fd00d76d8754",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652526+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "f521423c14962f74a7972bc88ddc85e369b7d271addf1071d4f1485479a3bc50"
+    },
+    {
+      "ull_rid": "ULL-RID-D958EA873DDF7AE9",
+      "transaction_id": "CAPITEC-ZAR-04D84121",
+      "kore_id": "29112508/7664a53d-65b8-44a9-abc7-a6f44861215a",
+      "uetr": "e826439a-6d8d-4199-b34c-eb9bbbefecbb",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652531+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "273b30c575b3268b580e73ad788a1d1fe7d9f139e483065c55f4957b3984631e"
+    },
+    {
+      "ull_rid": "ULL-RID-499E10C7CBD13C33",
+      "transaction_id": "TXN-28851D6F",
+      "kore_id": "29112508/fb45a628-a422-4ea8-be91-fcdf8d453ff4",
+      "uetr": "3f8a95d6-d879-4104-aa9b-2d8a7061d6f6",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652536+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "e2e579ec40e41949d9980fed2d3c9c23970a823f0a2b92eb70b9bcc9b70bbb4e"
+    },
+    {
+      "ull_rid": "ULL-RID-7948D82C3AD2936B",
+      "transaction_id": "ABSA_001",
+      "kore_id": "29112508/b72d8db4-fbbb-499f-8756-17a6f6f26d0c",
+      "uetr": "02f49318-2875-4e1a-b10a-a312f0ffc147",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652541+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "44faf3eba93e152fcc0861f48d3a640df098f46fb30f99a3c8cd4087040da5cd"
+    },
+    {
+      "ull_rid": "ULL-RID-31810E6CC33976A3",
+      "transaction_id": "TXN-9554FD9C",
+      "kore_id": "29112508/2f274f35-8ef7-4c90-9050-0d9ac52edb78",
+      "uetr": "ac8cc487-5a6f-4f3a-9288-d01e0430cd6b",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652545+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "34a0d19189f319b75559653271c1356bd5ac299907ea9ff37956d3be68079904"
+    },
+    {
+      "ull_rid": "ULL-RID-0186A864BFBBBC3D",
+      "transaction_id": "TXN-E98CA0EA",
+      "kore_id": "29112508/eb2b92c2-8cf2-4789-bd0e-48194b2c4e34",
+      "uetr": "bd2122b3-80b0-4c3a-8efc-a4e0b50737c5",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652550+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "9d399ce66207019889ab69283e748dd5faacfc21a57e39bb827426b2ddc6373a"
+    },
+    {
+      "ull_rid": "ULL-RID-52A1D59EB58614FB",
+      "transaction_id": "TXN-E653C0DC",
+      "kore_id": "29112508/8d63ec72-9e6f-4a25-9207-943b4d4c7d2a",
+      "uetr": "ba7dea62-0474-4606-a29b-6be40b6c04f8",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652555+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "e3a62c2db3b578ef0af2d6c9de4b765aeb3e5ef111149ea72daa3341a9d75d19"
+    },
+    {
+      "ull_rid": "ULL-RID-0BFBFAE0B9AA3ABF",
+      "transaction_id": "WISE_001",
+      "kore_id": "29112508/4860a364-7ddd-42f2-a1dd-98f9695b2c75",
+      "uetr": "22e476b5-de14-4b48-83f0-ec978f316b67",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652560+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "a342a793c869f1d16ae4911ff62b9cb4368ae52a84f5390f1af23b76a2293850"
+    },
+    {
+      "ull_rid": "ULL-RID-E6CA85E774DDF5D8",
+      "transaction_id": "WISE-Z-SHEIKH",
+      "kore_id": "29112508/4e36dd3b-0de6-48b0-a3cf-6d13b42f47d0",
+      "uetr": "e7af44fc-efae-4fca-bf50-ec5e65c19105",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652564+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "37e87f1d1853aba2e63c4c3419e73135189c7be773e4647a4dde926f93d526fc"
+    },
+    {
+      "ull_rid": "ULL-RID-9956A5B20D153BFE",
+      "transaction_id": "EMIRATES-5M",
+      "kore_id": "29112508/2588ab41-259f-43f8-83c0-65153d330e9d",
+      "uetr": "3155fff5-ca24-49d5-ae40-cc876084e1e3",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652569+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "d6fca22b5c9150606e5c41d53291a341131e8ccd4caf8c3ae09ffac49024c6c0"
+    },
+    {
+      "ull_rid": "ULL-RID-20CB33FB9C3A58A0",
+      "transaction_id": "EMIRATES-19M",
+      "kore_id": "29112508/32201b14-f112-4db2-8c38-ea50971066ab",
+      "uetr": "0ca9119b-30f7-4798-97d7-2666a5eab11b",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652574+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "dae6a9550eb9680151906ee1d94a05e7616d574b2dbce23f10a927f596d37a18"
+    },
+    {
+      "ull_rid": "ULL-RID-EC047234233C3D1B",
+      "transaction_id": "EMIRATES-5B",
+      "kore_id": "29112508/00b351a1-2e8b-4174-a693-11fcc100372a",
+      "uetr": "e2775c1c-fe3f-4f71-8681-ef9fce923241",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652578+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "34961bea0813fa7b3e0f09f225dedf62335718c0abc2b6b9fdd228f76167d5a7"
+    },
+    {
+      "ull_rid": "ULL-RID-5E882C4B694D030B",
+      "transaction_id": "EMIRATES-9B-ZAR",
+      "kore_id": "29112508/5e7a266c-1e6f-4dc0-a510-3ff2b40a69ea",
+      "uetr": "ecf49a0f-dc54-4b3b-8e6a-fe0a138bbc4a",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652583+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "f2a8aa22517c1581b1f8bfa279fe07ee3cd53c07ad97f26ca238840cf56046cf"
+    },
+    {
+      "ull_rid": "ULL-RID-F969D719AF448EE7",
+      "transaction_id": "HSBC-HK-15B",
+      "kore_id": "29112508/27ee3b05-0f61-4fce-a5a5-3e1daae5db51",
+      "uetr": "e4b47eb9-a5b5-4563-972a-982f427f8135",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652588+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "561cc9cab8d8f80e318cae70bb9dd89f14d208207f3ce6a43e16a73207ae7062"
+    },
+    {
+      "ull_rid": "ULL-RID-1CC7BFA3C8B85563",
+      "transaction_id": "BOC-HK-100M",
+      "kore_id": "29112508/6f3e002e-4403-40d3-be76-cc6cf388470d",
+      "uetr": "428ebde3-ed77-4acc-ae39-8964cf6f86d7",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652592+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "b2ffa9ef8cb0c77ccff1b13572b87db410edc3cf7bf657182d90f7e6aa6ffc18"
+    },
+    {
+      "ull_rid": "ULL-RID-5AB231D673F39A4B",
+      "transaction_id": "TXN-FD4303E2",
+      "kore_id": "29112508/041b5aed-aadd-479f-a77b-1c2c62ec0b48",
+      "uetr": "4087f854-4068-40c1-beef-2fe011c9c4fe",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652597+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "2979282f2f121b4072c3c44771104044566d44ffca3afa2cea0a59981a384044"
+    },
+    {
+      "ull_rid": "ULL-RID-C291096C023D3230",
+      "transaction_id": "TXN-12A07449",
+      "kore_id": "29112508/61e7b67c-1dd6-4ae2-819d-8cebf23defb0",
+      "uetr": "1d3b952c-f0f0-49ea-9968-5d6b1935f89a",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652602+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "93750906e09b2e5add03bae2e225a026aba2e4e16bbfb7730554fa6d919b2d40"
+    },
+    {
+      "ull_rid": "ULL-RID-CC5EAB60C6A41B62",
+      "transaction_id": "TXN-0DC929CB",
+      "kore_id": "29112508/90fa4a88-2656-49b5-9772-fd85cdae731d",
+      "uetr": "5d374a59-f053-41c5-9743-b2db476976d0",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652606+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "3eec94483b10b984737e977280e54cf8e79a89bbde127cae76f0e2a4e6057af1"
+    },
+    {
+      "ull_rid": "ULL-RID-246C3913218F01F9",
+      "transaction_id": "TXN-BCB07733",
+      "kore_id": "29112508/2cc77211-ac0e-4413-80e2-daeaa1bdb8bd",
+      "uetr": "9c0e9359-442d-450f-bb77-5a6f1f5b23ae",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652611+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "bdb1c7fad1af157dfe3c57abf135009e75592dd645fc38c9d4ea41d38d4d69b7"
+    },
+    {
+      "ull_rid": "ULL-RID-240EA07DBBDFD1F2",
+      "transaction_id": "TXN-A040448E",
+      "kore_id": "29112508/d30c4464-41bc-4d1a-bbed-eae1a432db63",
+      "uetr": "9ac90fe9-08ec-4a52-9f13-bee70cb95156",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652616+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "c227d6673fe022863a767c81c65ece6b1a316cb829bf53896a967bad7ff51ed4"
+    },
+    {
+      "ull_rid": "ULL-RID-C22A394705535EAC",
+      "transaction_id": "FAB_001",
+      "kore_id": "29112508/650044e4-1843-4fff-bc9d-4fff589ff3a8",
+      "uetr": "a41997d2-b741-4bd1-a50b-b28136e6af4d",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652621+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "06d7a25f67fb8184f9b88084f7928923f7a3c4b9bdabd8b9e7d7993fbeb0f3cb"
+    },
+    {
+      "ull_rid": "ULL-RID-EC3F647C23968281",
+      "transaction_id": "SETTLE-2B-USD-20251027-2FB87A65",
+      "kore_id": "29112508/4df2151c-8068-404b-a87c-ebaeff6cab4c",
+      "uetr": "5aa6194a-d110-432d-a1e2-05bcd951a6b2",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652626+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "328f37118e8af1d89edb309dc9b7cf3229d2c88aa33bcdb256d3ef4ca8866ebf"
+    },
+    {
+      "ull_rid": "ULL-RID-8E2F9CAB58666654",
+      "transaction_id": "REALSUNNEX-100M-USD",
+      "kore_id": "29112508/e40e370b-f94c-4a96-947b-e9593a27a7b6",
+      "uetr": "d9a40b84-7a96-462e-9d1d-fa6ac21d362c",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652631+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "ce08e41ebf76ec661a13a3ad0bc1769fc1932e912a303247ab0654b19393b2a7"
+    },
+    {
+      "ull_rid": "ULL-RID-C1E14430C2E71886",
+      "transaction_id": "REALSUNNEX-10M-USD",
+      "kore_id": "29112508/fd492fae-8f0e-4bc7-96f7-11dfcaf7914d",
+      "uetr": "1c49b7e8-0af1-416f-9bc9-1c9817e3f9cc",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652636+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "41ae4b0141a696d768dd3d1a939319843fe503f86e0580b27700e918faf0fceb"
+    },
+    {
+      "ull_rid": "ULL-RID-A84C99CD84CCE9D6",
+      "transaction_id": "REALSUNNEX-25M-USD",
+      "kore_id": "29112508/a57b704c-75b9-4a13-af9d-aed8e4810630",
+      "uetr": "70bcd70f-09c4-4196-b15a-7807a8dc6254",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652640+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "8874cfecec931eab323bffc445744abc4d5c0acea8d0614cf619388acbe7d7e9"
+    },
+    {
+      "ull_rid": "ULL-RID-0D5E976999E5D221",
+      "transaction_id": "ABNAMRO-ESWART-10M-EUR",
+      "kore_id": "29112508/7576a37c-7630-4ed1-b5a2-68d5cda4473d",
+      "uetr": "1d0fa5b3-e2e3-4b40-935b-cff6943f3870",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652645+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "2c636ad1780da001eb60e11c3b4aff11d01ade530b94eff48da893d29a86c7d6"
+    },
+    {
+      "ull_rid": "ULL-RID-9C1D9A70D332CD61",
+      "transaction_id": "LWT-TRUST-150M-ZAR",
+      "kore_id": "29112508/c4b6d9fb-e3ea-4ae2-baa3-c4db49eb1def",
+      "uetr": "8e7e6efa-b196-43ab-b5b6-6c94cdeab203",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652650+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "6b5156a6f4ea1b83c40de93fc380935534f024b892b3deaca6c54af3b0a26df9"
+    },
+    {
+      "ull_rid": "ULL-RID-2B162A19F3A214A3",
+      "transaction_id": "WILLIAMS-HUNT-25M-ZAR",
+      "kore_id": "29112508/27bbd33a-6228-4ecd-94e8-4e5dbe9f4263",
+      "uetr": "9a0e57ac-f99f-4abb-b954-fb49925dbf95",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652655+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "1e748342ac3980f8a800822f3b208490e97d1905e38dfc3e4ea492e4e7d30eaf"
+    },
+    {
+      "ull_rid": "ULL-RID-E1ECDA23159D063C",
+      "transaction_id": "SIDDLE-NOORD-35M-ZAR",
+      "kore_id": "29112508/8f4935e0-e7be-430e-b9bc-89ff2a846a73",
+      "uetr": "a7b73bbf-3f1e-4cdd-8ea3-731cce640bc0",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652659+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "aae5e3607ddca63b9d0ffaa9e71d22c5a6e68736f5c73de28ab82a2b2d9777b4"
+    },
+    {
+      "ull_rid": "ULL-RID-65B72FAD0465CD3C",
+      "transaction_id": "JERONEN-VDB-1M-ZAR",
+      "kore_id": "29112508/44ea1d7b-ea02-43c3-916b-de377de307e1",
+      "uetr": "788a2611-6f39-44a5-be03-f8256875c86a",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652664+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "56996944cdb29689769953a543536da9a6609a17a9ba57ebec351d3894ce508d"
+    },
+    {
+      "ull_rid": "ULL-RID-75C021403C2002DC",
+      "transaction_id": "MEDICAL-EMERGENCY-NOMBULELO-2M",
+      "kore_id": "29112508/7714b68a-73f8-43fd-b213-ab4c49547623",
+      "uetr": "b1a8ab83-e602-405e-9317-bcaf47e39362",
+      "broadcast_timestamp": "2025-11-29T08:28:18.652669+00:00",
+      "targets": {
+        "KoreChain": "SUCCESS",
+        "KorePulse": "SUCCESS",
+        "KoreRouter": "SUCCESS",
+        "KoreNet Fabric": "SUCCESS",
+        "Sentinel Ops": "SUCCESS",
+        "KoreNetwork": "SUCCESS",
+        "KoreGuard": "SUCCESS",
+        "KoreSettlement": "SUCCESS",
+        "MasterVault": "SUCCESS",
+        "BALKC": "SUCCESS"
+      },
+      "visibility_update": {
+        "status": "SPENDABLE",
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlement_update": {
+        "settled": true,
+        "settlement_mode": "T+0",
+        "irrevocable": true
+      },
+      "broadcast_hash": "0f02f8c631a4d28c54c70ce34ca6c786cd5241ad227f4f6ab30d287b1ab0ab40"
+    }
+  ]
+}
