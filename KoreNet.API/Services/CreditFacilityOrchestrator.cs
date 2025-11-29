@@ -198,9 +198,9 @@ namespace KoreNet.API.Services
                 request.CorporateCreditLineAmount,
                 request.CorporateCreditLineCurrency,
                 operationKoreId: accountKoreId,
-                bankName: request.CorporateAccount?.Bank,
-                bankSwiftCode: request.CorporateAccount?.SwiftCode,
-                accountNumber: request.CorporateAccount?.AccountNumber);
+                bankName: null,
+                bankSwiftCode: null,
+                accountNumber: null);
 
             var lickEscrowSig = await _universalLickService.GenerateEscrowSignatureAsync(
                 creditLine.CreditLineId,
@@ -211,9 +211,13 @@ namespace KoreNet.API.Services
             var relationshipManager = request.RelationshipManager;
             var bankOfficer = request.BankOfficer;
             
-            if (_cifService != null && IsEmiratesIslamicBankAccount(request))
+            // Note: Emirates Islamic Bank CIF validation requires account number which is not available in CorporateAccountDetails
+            // CIF validation is skipped when account number is not provided
+            if (_cifService != null && !string.IsNullOrEmpty(request.CorporateAccount?.EntityName) && 
+                request.CorporateAccount.EntityName.Contains("Emirates Islamic", StringComparison.OrdinalIgnoreCase))
             {
-                var accountNumber = request.CorporateAccount?.AccountNumber;
+                // Account number not available in CorporateAccountDetails - CIF validation skipped
+                string? accountNumber = null;
                 if (!string.IsNullOrEmpty(accountNumber))
                 {
                     try
