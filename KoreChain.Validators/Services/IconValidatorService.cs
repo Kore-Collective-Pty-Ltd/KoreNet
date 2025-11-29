@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealIconTransaction(string toAddress, double amount, string currency)
         {
+            var iconNodeUrl = Environment.GetEnvironmentVariable("ICON_NODE_URL");
+            var iconPrivateKey = Environment.GetEnvironmentVariable("ICON_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(iconNodeUrl) || string.IsNullOrEmpty(iconPrivateKey))
+            {
+                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("IconValidatorService", new
+                    {
+                        action = "CreateRealIconTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "ICON credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real ICON transaction requires ICON_NODE_URL and ICON_PRIVATE_KEY. " +
+                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                }
+                
+                await _auditTrail.LogAsync("IconValidatorService", new
+                {
+                    action = "CreateSimulatedIconTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-icon_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Icon-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("IconValidatorService", new
             {
                 action = "CreateRealIconTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"icon_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Icon"
-            };
+            throw new NotImplementedException(
+                "Real ICON transaction not yet implemented. " +
+                "Configure ICON SDK and implement ICX transfer.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
