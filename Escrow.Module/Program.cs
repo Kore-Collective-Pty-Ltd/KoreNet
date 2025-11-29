@@ -1,4 +1,3 @@
-using Grpc.Health.V1;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Escrow.Module.Services;
@@ -100,7 +99,7 @@ app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<HealthService>();
+app.MapGrpcService<EscrowGrpcService>();
 
 
 // Comprehensive omniversal health endpoints
@@ -118,21 +117,4 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
     crossModuleIntegration = true
 }));
 
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "Escrow", version = "7.7.7" }));
-app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "Escrow", version = "7.7.7" }));
-
 app.Run();
-
-// Health check service
-public class HealthService : Grpc.Health.V1.Health.HealthBase
-{
-    public override Task<Grpc.Health.V1.HealthCheckResponse> Check(
-        Grpc.Health.V1.HealthCheckRequest request,
-        Grpc.Core.ServerCallContext context)
-    {
-        return Task.FromResult(new Grpc.Health.V1.HealthCheckResponse
-        {
-            Status = Grpc.Health.V1.HealthCheckResponse.Types.ServingStatus.Serving
-        });
-    }
-}
