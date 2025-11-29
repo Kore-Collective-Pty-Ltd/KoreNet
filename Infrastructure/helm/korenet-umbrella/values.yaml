@@ -4,30 +4,30 @@ global:
   namespace: korenet
   tlsSecret: wildcardcloudcert
   tlsVipSecret: wildcardvipcert
-    # Omega Ultra - GLOBALLY ACTIVATED
-    omegaUltra: true  # Omega Ultra - Ultimate tier GLOBALLY ACTIVATED
-  omega777Enabled: true  # AlphaOmega (Omega777) v7.7.7 - GLOBALLY ACTIVATED
-  militarySovereignMode: true  # Military-grade sovereign capabilities - GLOBALLY ACTIVATED
-  militarySovereignOmniversal: true  # Military sovereign omniversal operations - GLOBALLY ACTIVATED
-  omniversalWorkloadExpert: true  # Omniversal workload orchestration - GLOBALLY ACTIVATED
-  universalMode: true  # Universal mode across all systems - GLOBALLY ACTIVATED
-  enhancedIntegration: true  # Enhanced cross-module integration
+  # Omega Ultra Sovereign Edition - GLOBALLY ACTIVATED
+  omegaUltra: true
+  omega777Enabled: true
+  militarySovereignMode: true
+  militarySovereignOmniversal: true
+  omniversalWorkloadExpert: true
+  universalMode: true
+  enhancedIntegration: true
   productionMode: true
   allowMocks: false
   strictProduction: true
-  aiMlEnabled: true  # AI/ML fraud detection and anomaly detection
-  omniversalOrchestration: true  # KoreOmni event orchestration across all services - GLOBALLY ACTIVATED
-  questIntegration: true  # Quest system integration
-  oneKoreIntegration: true  # OneKore unified account integration
-  koreHQIntegration: true  # KoreHQ command center integration
-  kesfIntegration: true  # KESF compliance framework integration
-  symbolicIntegration: true  # Symbolic transaction processing - GLOBALLY ACTIVATED
-  passportIntegration: true  # Global passport identity system - GLOBALLY ACTIVATED
-  universalMonitoring: true  # Universal monitoring across all tiers - GLOBALLY ACTIVATED
-  koreOrchestratorIntegration: true  # KoreOrchestrator orchestration system - GLOBALLY ACTIVATED
-    # Branding Configuration - Omega Ultra
-    branding:
-      tier: "Omega Ultra"
+  aiMlEnabled: true
+  omniversalOrchestration: true
+  questIntegration: true
+  oneKoreIntegration: true
+  koreHQIntegration: true
+  kesfIntegration: true
+  symbolicIntegration: true
+  passportIntegration: true
+  universalMonitoring: true
+  koreOrchestratorIntegration: true
+  # Branding Configuration - Omega Ultra Sovereign Edition
+  branding:
+    tier: "Omega Ultra"
     version: "7.7.7"
     modes:
       militarySovereign: true
@@ -36,6 +36,46 @@ global:
       passport: true
       symbolic: true
       koreOrchestrator: true
+  # Omega Ultra Sovereign Edition Configuration
+  omegaUltraSovereign:
+    enabled: true
+    mode: "READ_ONLY"
+    version: "7.7.7"
+    krpt:
+      enabled: true
+      retentionPeriod: "P7Y"
+      signatureThreshold: 4
+      signatories:
+        - "BW Maiden Governor"
+        - "Kore Society Sovereign DAO Cooperative"
+        - "General Benjii"
+        - "Notary Public"
+      highValueThresholds:
+        EUR: 10000000
+        USD: 10000000
+        ZAR: 150000000
+        BTC: 100
+        ETH: 1000
+    visibility:
+      enabled: true
+      sweepMode: "READ_ONLY"
+      apoStates:
+        - "VISIBLE"
+        - "DEPENDABLE"
+        - "AVAILABLE"
+        - "SPENDABLE"
+    letterGeneration:
+      enabled: true
+      outputFormats:
+        - "MD"
+        - "PDF"
+      includeSchedule: true
+    compliance:
+      baselIII: true
+      fatf: true
+      ofac: true
+      kyc: true
+      aml: true
   serviceNamespaces:
     fabricData: default
     korenetApi: default
