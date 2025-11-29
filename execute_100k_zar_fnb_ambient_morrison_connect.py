@@ -230,6 +230,91 @@ def get_korenet_prod_token() -> str:
         return ""
 
 
+def execute_http_payment(payload: Dict[str, Any], description: str, hmac_key: bytes) -> tuple:
+    """Execute HTTP payment with LICK authentication via REST API"""
+    import requests
+    
+    logger.info(f"\n{'='*80}")
+    logger.info(f"EXECUTING {description} (HTTP)")
+    logger.info(f"{'='*80}")
+    logger.info(f"Amount: {payload.get('amount', 'N/A'):,} {payload.get('currency', 'ZAR')}")
+    logger.info(f"Endpoint: https://api.korenet.cloud/api/transfer/nostro-transfer")
+    logger.info(f"Idempotency Key: {payload.get('idempotency_key', 'N/A')}")
+    logger.info(f"{'='*80}")
+    
+    try:
+        # Generate LICK signature with Unix epoch milliseconds timestamp
+        timestamp = str(int(time.time() * 1000))  # Unix epoch milliseconds
+        body_compact = json.dumps(payload, separators=(",", ":"))
+        # LICK signature: HMAC-SHA256(body + '\n' + timestamp)
+        canonical = body_compact + '\n' + timestamp
+        signature = hmac.new(hmac_key, canonical.encode("utf-8"), hashlib.sha256).hexdigest()
+        
+        logger.info(f"Generated LICK signature for timestamp: {timestamp}")
+        
+        # Get JWT token
+        jwt_token = get_korenet_prod_token()
+        
+        # Build HTTP headers
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-ts": timestamp,
+            "x-lick-sig": signature,
+            "idempotency-key": payload.get("idempotency_key", str(uuid.uuid4())),
+            "x-sentinel-trace": "omega-prime:infinity-uv,hummingbird:6,ledger:deep,sniffsniff:6",
+            "x-krpt-route": "fabric_payments_v1",
+            "X-KoreNet-Environment": "production",
+            "X-KoreNet-Operation": "omega-prime-transfer",
+        }
+        
+        logger.info("Executing HTTP payment request...")
+        logger.info("Endpoint: https://api.korenet.cloud/api/transfer/nostro-transfer")
+        logger.info("LICK Authentication: Enabled")
+        logger.info("Omega Prime Infinity UV: Active")
+        
+        # Try multiple endpoints
+        endpoints = [
+            "https://api.korenet.cloud/api/transfer/nostro-transfer",
+            "https://api.korenet.cloud/api/v1/transfer/nostro-transfer",
+            "https://api.korenet.cloud/api/transfer/execute",
+            "https://api.korenet.cloud/api/v1/payments/execute",
+        ]
+        
+        for endpoint in endpoints:
+            try:
+                logger.info(f"Trying endpoint: {endpoint}")
+                response = requests.post(endpoint, json=payload, headers=headers, timeout=60)
+                
+                logger.info(f"\nHTTP PAYMENT EXECUTION RESULT")
+                logger.info(f"{'='*60}")
+                logger.info(f"Status Code: {response.status_code}")
+                logger.info(f"Response: {response.text[:500] if response.text else 'No response body'}")
+                
+                if response.status_code in [200, 201, 202]:
+                    logger.info(f"\n{description} EXECUTED SUCCESSFULLY!")
+                    try:
+                        return True, response.json()
+                    except:
+                        return True, {"status": "success", "http_status": response.status_code}
+                elif response.status_code == 404:
+                    logger.warning(f"Endpoint not found: {endpoint}")
+                    continue
+                else:
+                    logger.warning(f"HTTP {response.status_code}: {response.text[:200]}")
+                    
+            except requests.exceptions.RequestException as e:
+                logger.warning(f"Request failed for {endpoint}: {e}")
+                continue
+        
+        logger.error(f"\n{description} EXECUTION FAILED - All endpoints returned errors")
+        return False, None
+        
+    except Exception as e:
+        logger.error(f"Unexpected error during HTTP payment execution: {e}")
+        return False, None
+
+
 def execute_grpc_payment(payload: Dict[str, Any], method_name: str, description: str, hmac_key: bytes) -> tuple:
     """Execute gRPC payment with LICK authentication"""
     
@@ -403,6 +488,19 @@ def execute_fnb_zar_transfer(hmac_key: bytes) -> tuple:
         ],
     }
     
+    # Try HTTP first, fallback to gRPC
+    logger.info("Attempting HTTP payment execution...")
+    success, data = execute_http_payment(
+        transfer_payload,
+        "100K ZAR TRANSFER TO FNB - AMBIENT MORRISON CONNECT (OMEGA PRIME INFINITY UV)",
+        hmac_key,
+    )
+    
+    if success:
+        return success, data
+    
+    # Fallback to gRPC if HTTP fails
+    logger.info("HTTP failed, attempting gRPC payment execution...")
     return execute_grpc_payment(
         transfer_payload,
         "ExecuteNostroTransfer",
