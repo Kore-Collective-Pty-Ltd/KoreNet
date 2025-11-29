@@ -1,0 +1,22 @@
+{
+  "successful": [],
+  "failed": [
+    {
+      "transfer_name": "5M EUR Sohar Bank to Kings Queens TV Ltd (IBAN TRANSFER)",
+      "error": "kubectl exec failed: error: cannot exec into a container in a completed pod; current phase is Succeeded\n"
+    },
+    {
+      "transfer_name": "R67,045 ZAR to BW Maiden (NOSTRO TRANSFER)",
+      "error": "kubectl exec failed: error: cannot exec into a container in a completed pod; current phase is Succeeded\n"
+    },
+    {
+      "transfer_name": "2M EUR Vale to Wise to Kings Queens TV Ltd (WISE TRANSFER)",
+      "error": "kubectl exec failed: error: cannot exec into a container in a completed pod; current phase is Succeeded\n"
+    }
+  ],
+  "summary": {
+    "total": 3,
+    "successful": 0,
+    "failed": 3
+  }
+}
