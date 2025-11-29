@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-AlphaOmega (Omega777) Mirror Sync Integration Script
+Omega Omega Prime Infinity ++ Mirror Sync Integration Script
 Initialize AlphaOmega sync for all vaults globally - v7.7.7
-Feature-flagged integration (disabled by default until production ready)
-NO MOCKS OR SIMULATIONS - Production mode only
+Military Sovereign Omniversal Universal Passport Symbolic KoreOrches
+GLOBALLY ACTIVATED - Production mode only
+NO MOCKS OR SIMULATIONS
 """
 
 import os
@@ -32,7 +33,8 @@ except ImportError:
 
 
 class AlphaOmegaMirrorSyncService:
-    """AlphaOmega (Omega777) v7.7.7 mirror synchronization service"""
+    """Omega Omega Prime Infinity ++ v7.7.7 mirror synchronization service
+    Military Sovereign Omniversal Universal Passport Symbolic KoreOrches"""
 
     def __init__(
         self,
