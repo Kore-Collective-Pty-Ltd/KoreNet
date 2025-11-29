@@ -75,10 +75,11 @@ app.UseRouting();
 app.MapGrpcService<VaultGrpcService>();
 app.MapGrpcService<PaymentsGrpcService>();
 app.MapGrpcService<CardOperationsGrpcService>();
+app.MapGrpcService<DatabaseGrpcService>();
 app.MapGrpcReflectionService();
 
 var logger = app.Services.GetRequiredService<ILogger<Program>>();
-logger.LogInformation("Fabric.Data gRPC services registered with reflection support (Vault, Payments, CardOperations, Nostro).");
+logger.LogInformation("Fabric.Data startup: build=7.7.9, mapping=Vault+Payments+CardOps, no-Nostro-mapping");
 
 app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client.");
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "Fabric.Data" }));

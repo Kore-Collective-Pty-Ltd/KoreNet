@@ -114,7 +114,9 @@ namespace KoreNet.API.Services
             }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
 
             var signature = await _encryption.GenerateHashAsync(payloadToSign);
-            var publicKey = "voter-public-key-placeholder";
+            // PRODUCTION: Retrieve voter's public key from secure key store
+            var publicKey = await _encryption.GetPublicKeyAsync(voterId) 
+                ?? throw new InvalidOperationException($"Public key not found for voter: {voterId}. All voters must have registered public keys for approval signatures.");
 
             var vote = new ApprovalVote
             {

@@ -109,8 +109,17 @@ namespace KoreNet.DirectTransfer
             };
             
             var client = new HttpClient();
-            client.BaseAddress = new Uri("http://localhost:8080");
-            client.DefaultRequestHeaders.Add("x-internal-bypass", "true");
+            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
+            client.BaseAddress = new Uri(apiUrl);
+            // PRODUCTION: Use proper Bearer token authentication instead of bypass headers
+            var authToken = Environment.GetEnvironmentVariable("KORENET_PROD_TOKEN");
+            if (string.IsNullOrEmpty(authToken))
+            {
+                Console.WriteLine("ERROR: KORENET_PROD_TOKEN environment variable is required for production transfers");
+                return;
+            }
+            client.DefaultRequestHeaders.Add("Authorization", $"Bearer {authToken}");
+            client.DefaultRequestHeaders.Add("X-KoreNet-Client", "direct-transfer/v1.0");
             
             var tasks = new List<Task<(int paymentNum, bool success, string response)>>();
             

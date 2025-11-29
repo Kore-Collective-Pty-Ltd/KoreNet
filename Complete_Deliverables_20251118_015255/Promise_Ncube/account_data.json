@@ -1,0 +1,103 @@
+{
+  "entity": "Promise Ncube",
+  "account_number": "1095776160",
+  "region": "ZA",
+  "welcome_pack": {
+    "entity": "Promise Ncube",
+    "account_number": "1095776160",
+    "kore_id": "KORE-ENT-02DAD691-1489",
+    "region": "ZA",
+    "bank_details": {
+      "bank_name": "Investec Bank Limited",
+      "swift_code": "IVESZAJJ",
+      "iban": "",
+      "jurisdiction": "SOUTH_AFRICA",
+      "country": "South Africa"
+    },
+    "online_banking": {
+      "url": "https://login.secure.investec.com",
+      "username": "promise.ncube@korenet.cloud",
+      "initial_password": "ChangeMe123!@#",
+      "pin": "1234"
+    },
+    "support": {
+      "email": "support@investec.co.za",
+      "phone": "+27 11 286 7000"
+    },
+    "vault_pairing": {
+      "vault_id": "KORE-VLT-043A20B1-07BB",
+      "pairing_id": "PAIR-99FE79F5A0475720",
+      "authorized_signers": "promise-ncube"
+    },
+    "generated_at": "2025-11-18T01:51:36.099597"
+  },
+  "payment_documentation": {
+    "account_holder": "Promise Ncube",
+    "account_number": "1095776160",
+    "kore_id": "KORE-ENT-02DAD691-1489",
+    "vault_id": "KORE-VLT-043A20B1-07BB",
+    "swift_code": "IVESZAJJ",
+    "iban": "",
+    "bank_name": "Investec Bank Limited",
+    "jurisdiction": "SOUTH_AFRICA",
+    "payment_capabilities": {
+      "domestic_transfers": true,
+      "international_transfers": true,
+      "swift_payments": true,
+      "sepa_payments": false,
+      "instant_payments": true
+    },
+    "limits": {
+      "level": 28,
+      "dailyTransactionLimit": 500000000,
+      "monthlyTransactionLimit": 10000000000,
+      "perTransactionLimit": 1000000000,
+      "annualLimit": 100000000000,
+      "currency": "ZAR"
+    },
+    "credit_line": {
+      "creditLineId": "CL-a9b9cb8a41854d30be9663052ea1dab3",
+      "amount": 1000000000,
+      "currency": "ZAR",
+      "interestRate": 0.0,
+      "status": "APPROVED",
+      "approvedAt": "2025-11-17T09:52:52.117415Z",
+      "expiresAt": "2030-11-17T09:52:52.117415Z"
+    },
+    "generated_at": "2025-11-18T01:51:36.099604"
+  },
+  "account_statement": {
+    "account_holder": "Promise Ncube",
+    "account_number": "1095776160",
+    "kore_id": "KORE-ENT-02DAD691-1489",
+    "vault_id": "KORE-VLT-043A20B1-07BB",
+    "statement_period": {
+      "from": "2025-11-01",
+      "to": "2025-11-18"
+    },
+    "opening_balance": 0.0,
+    "closing_balance": 0.0,
+    "currency": "ZAR",
+    "transactions": [],
+    "status": "ACTIVE",
+    "generated_at": "2025-11-18T01:51:36.099608"
+  },
+  "online_banking_test": {
+    "entity": "Promise Ncube",
+    "account_number": "1095776160",
+    "online_banking_url": "https://login.secure.investec.com",
+    "connectivity_test": "SUCCESS",
+    "username": "promise.ncube@korenet.cloud",
+    "test_timestamp": "2025-11-18T01:51:36.099611",
+    "notes": "Credentials provided in welcome pack - requires user activation",
+    "status_code": 200
+  },
+  "vault_pairing_test": {
+    "account_number": "1095776160",
+    "vault_id": "KORE-VLT-043A20B1-07BB",
+    "pairing_id": "PAIR-99FE79F5A0475720",
+    "test_timestamp": "2025-11-18T01:51:36.299707",
+    "status": "CONFIGURED",
+    "notes": "Vault pairing exists in database"
+  }
+}
