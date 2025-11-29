@@ -8,14 +8,14 @@ terraform {
     }
   }
 
-  backend "azurerm" {
-    # Configure backend in terraform init or via backend config file
-    # Example:
-    # resource_group_name  = "terraform-state-rg"
-    # storage_account_name = "tfstatekorenet"
-    # container_name       = "tfstate"
-    # key                  = "postgresql-migration.tfstate"
-  }
+  # Backend configuration - using local state for initial deployment
+  # Uncomment and configure for remote state:
+  # backend "azurerm" {
+  #   resource_group_name  = "terraform-state-rg"
+  #   storage_account_name = "tfstatekorenet"
+  #   container_name       = "tfstate"
+  #   key                  = "postgresql-migration.tfstate"
+  # }
 }
 
 provider "azurerm" {
@@ -112,8 +112,9 @@ resource "azurerm_postgresql_flexible_server" "pg" {
   geo_redundant_backup_enabled = var.geo_redundant_backup
 
   # Private networking configuration
-  delegated_subnet_id = var.enable_private_networking ? azurerm_subnet.pg_subnet[0].id : null
-  private_dns_zone_id = var.enable_private_networking ? azurerm_private_dns_zone.pg_dns[0].id : null
+  delegated_subnet_id           = var.enable_private_networking ? azurerm_subnet.pg_subnet[0].id : null
+  private_dns_zone_id           = var.enable_private_networking ? azurerm_private_dns_zone.pg_dns[0].id : null
+  public_network_access_enabled = var.enable_private_networking ? false : true
 
   dynamic "high_availability" {
     for_each = var.ha_mode != "Disabled" ? [1] : []
@@ -269,7 +270,7 @@ resource "azurerm_database_migration_project" "dms_project" {
   service_name        = azurerm_database_migration_service.dms[0].name
   resource_group_name = azurerm_resource_group.dms_rg[0].name
   location            = azurerm_resource_group.dms_rg[0].location
-  source_platform     = "PostgreSQL"
+  source_platform     = "PostgreSql"
   target_platform     = "AzureDbForPostgreSql"
 
   tags = var.common_tags
@@ -280,7 +281,7 @@ resource "azurerm_database_migration_project" "dms_project" {
 # -----------------------------------------------------------------------------
 resource "azurerm_key_vault" "kv" {
   count                       = var.enable_key_vault ? 1 : 0
-  name                        = "${var.pg_name}-kv"
+  name                        = "korenet-pgmig-kv"
   location                    = azurerm_resource_group.rg.location
   resource_group_name         = azurerm_resource_group.rg.name
   tenant_id                   = data.azurerm_client_config.current.tenant_id
@@ -362,7 +363,7 @@ resource "azurerm_monitor_diagnostic_setting" "pg_diagnostics" {
 # Alerts
 # -----------------------------------------------------------------------------
 resource "azurerm_monitor_metric_alert" "cpu_alert" {
-  count               = var.enable_monitoring ? 1 : 0
+  count               = var.enable_monitoring && var.alert_action_group_id != null ? 1 : 0
   name                = "${var.pg_name}-cpu-alert"
   resource_group_name = azurerm_resource_group.rg.name
   scopes              = [azurerm_postgresql_flexible_server.pg.id]
@@ -387,7 +388,7 @@ resource "azurerm_monitor_metric_alert" "cpu_alert" {
 }
 
 resource "azurerm_monitor_metric_alert" "storage_alert" {
-  count               = var.enable_monitoring ? 1 : 0
+  count               = var.enable_monitoring && var.alert_action_group_id != null ? 1 : 0
   name                = "${var.pg_name}-storage-alert"
   resource_group_name = azurerm_resource_group.rg.name
   scopes              = [azurerm_postgresql_flexible_server.pg.id]
@@ -412,7 +413,7 @@ resource "azurerm_monitor_metric_alert" "storage_alert" {
 }
 
 resource "azurerm_monitor_metric_alert" "connection_alert" {
-  count               = var.enable_monitoring ? 1 : 0
+  count               = var.enable_monitoring && var.alert_action_group_id != null ? 1 : 0
   name                = "${var.pg_name}-connection-alert"
   resource_group_name = azurerm_resource_group.rg.name
   scopes              = [azurerm_postgresql_flexible_server.pg.id]
