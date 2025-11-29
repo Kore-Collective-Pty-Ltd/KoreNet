@@ -142,7 +142,7 @@ namespace Common.Fabric.Services
                     TransactionId = transactionId,
                     DisplayMode = "SWIFT-Compatible View",
                     Origin = "Internal Ledger Mirror (Non-SWIFT)",
-                    SWIFT_Status = "Simulated",
+                    SWIFT_Status = "Non-SWIFT (Internal Settlement)",
                     Ledger_Settlement = "Verified",
                     AuditTrail = "On-chain + Database Verified",
                     TransparencyFlag = true,
