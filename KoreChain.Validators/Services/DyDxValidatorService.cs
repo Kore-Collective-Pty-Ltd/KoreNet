@@ -33,8 +33,8 @@ namespace KoreChain.Validators.Services
             
             if (string.IsNullOrEmpty(dydxApiUrl) || string.IsNullOrEmpty(dydxApiKey))
             {
-                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
-                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                // PRODUCTION: No simulation allowed - real blockchain integration required
+                if (true) // PRODUCTION: Always require real blockchain integration
                 {
                     await _auditTrail.LogAsync("DyDxValidatorService", new
                     {
@@ -44,7 +44,7 @@ namespace KoreChain.Validators.Services
                     });
                     throw new InvalidOperationException(
                         "Real dYdX transaction requires DYDX_API_URL and DYDX_API_KEY. " +
-                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                        "Configure proper blockchain credentials for production.");
                 }
                 
                 await _auditTrail.LogAsync("DyDxValidatorService", new
