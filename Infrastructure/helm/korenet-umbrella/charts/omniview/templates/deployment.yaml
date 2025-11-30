@@ -37,9 +37,22 @@ spec:
             - name: http
               containerPort: 8080
               protocol: TCP
-          {{- if .Values.env }}
+          {{- if or .Values.env .Values.krptServiceBus.enabled }}
           env:
+            {{- if .Values.env }}
             {{- toYaml .Values.env | nindent 12 }}
+            {{- end }}
+            {{- if .Values.krptServiceBus.enabled }}
+            - name: KRPT_SERVICEBUS_CONNECTION
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.krptServiceBus.secretName }}
+                  key: connection-string
+            - name: KRPT_SERVICEBUS_ENTITY
+              value: {{ .Values.krptServiceBus.entityName | quote }}
+            - name: KRPT_SERVICEBUS_MODE
+              value: {{ .Values.krptServiceBus.mode | quote }}
+            {{- end }}
           {{- end }}
           {{- if .Values.envFrom }}
           envFrom:
