@@ -424,7 +424,7 @@ omniview:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korenet/omniview
+    repository: korenetsacr.azurecr.io/omniview
     tag: 7.7.7
   service:
     type: ClusterIP
@@ -476,3 +476,37 @@ omniview:
       value: "http://ull.default.svc.cluster.local"
     - name: OmniView__ChainId
       value: "korenet-mainnet-1"
+sentinel-omniview:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/sentinel-omniview
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: sentinel-omniview.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    tls:
+    - hosts:
+      - sentinel-omniview.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: OmniView__BaseUrl
+      value: "https://omniview.korenet.cloud"
