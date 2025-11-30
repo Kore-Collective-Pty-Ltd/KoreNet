@@ -37,7 +37,7 @@ spec:
             - name: http
               containerPort: 8080
               protocol: TCP
-          {{- if or .Values.env .Values.krptServiceBus.enabled }}
+          {{- if or .Values.env .Values.krptServiceBus.enabled .Values.repairBot }}
           env:
             {{- if .Values.env }}
             {{- toYaml .Values.env | nindent 12 }}
@@ -52,6 +52,18 @@ spec:
               value: {{ .Values.krptServiceBus.entityName | quote }}
             - name: KRPT_SERVICEBUS_MODE
               value: {{ .Values.krptServiceBus.mode | quote }}
+            {{- end }}
+            {{- if .Values.repairBot }}
+            - name: REPAIRBOT_ENABLED
+              value: {{ .Values.repairBot.enabled | quote }}
+            - name: RepairBot__IntervalSeconds
+              value: {{ .Values.repairBot.intervalSeconds | quote }}
+            - name: RepairBot__AutoCreateJobs
+              value: {{ .Values.repairBot.autoCreateJobs | quote }}
+            - name: RepairBot__PublishKrptTriggers
+              value: {{ .Values.repairBot.publishKrptTriggers | quote }}
+            - name: RepairBot__MinimumSeverityForJobs
+              value: {{ .Values.repairBot.minimumSeverityForJobs | quote }}
             {{- end }}
           {{- end }}
           {{- if .Values.envFrom }}
