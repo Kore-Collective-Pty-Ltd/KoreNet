@@ -63,6 +63,9 @@ public sealed class KrptPublisher : IKrptPublisher
                 trigger.Name);
         }
 
+        // Forward to Sentinel if configured
+        await _sentinelForwarder.ForwardAsync(trigger, ct);
+
         return new List<KrptTrigger> { trigger }.AsReadOnly();
     }
 }
