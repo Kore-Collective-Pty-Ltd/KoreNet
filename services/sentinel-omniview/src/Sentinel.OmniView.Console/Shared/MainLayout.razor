@@ -1,0 +1,22 @@
+@inherits LayoutComponentBase
+
+<div class="page">
+    <aside class="sidebar">
+        <h3>Sentinel Omni-View</h3>
+        <nav>
+            <a href="">Dashboard</a>
+            <a href="gaps">Gaps &amp; KRPT</a>
+            <a href="repair-plan">Repair Plan</a>
+            <a href="ssi">SSI / KoreID</a>
+        </nav>
+    </aside>
+    <main>
+        <header class="topbar">
+            <span>Environment: PROD</span>
+            <span>@DateTime.UtcNow.ToString("u") UTC</span>
+        </header>
+        <section class="content">
+            @Body
+        </section>
+    </main>
+</div>

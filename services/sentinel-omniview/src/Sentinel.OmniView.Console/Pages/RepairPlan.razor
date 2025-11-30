@@ -1,0 +1,49 @@
+@page "/repair-plan"
+@inject Sentinel.OmniView.Console.Services.OmniViewClient Client
+@using Sentinel.OmniView.Console.Models
+
+<h1>Visibility Repair Plan (Engine v2)</h1>
+
+@if (_loading)
+{
+    <p>Loading repair plan…</p>
+}
+else if (_actions.Count == 0)
+{
+    <p>No repair actions required based on current gaps.</p>
+}
+else
+{
+    <p>@_actions.Count action(s) in repair plan.</p>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Severity</th>
+                <th>Action</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var a in _actions)
+        {
+            <tr class="@($"sev-{a.Severity}")">
+                <td>@a.Severity</td>
+                <td>@a.ActionType</td>
+                <td>@a.Description</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@code {
+    private bool _loading = true;
+    private List<VisibilityRepairAction> _actions = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _actions = (await Client.GetRepairPlanAsync()).ToList();
+        _loading = false;
+    }
+}
