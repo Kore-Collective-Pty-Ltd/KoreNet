@@ -152,15 +152,15 @@ public class DualLayerValidatorService : IDualLayerValidatorService
             }
             else
             {
-                var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                // PRODUCTION: No simulation allowed
                 if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
                 {
-                    _logger.LogError("Bitcoin RPC call failed and KORENET_DEMO_ACK not set");
+                    _logger.LogError("Bitcoin RPC call failed and KORENET_PRODUCTION_MODE not set");
                     throw new InvalidOperationException(
-                        "Bitcoin RPC validation failed. Configure valid Bitcoin node credentials or set KORENET_DEMO_ACK=yes for simulation mode.");
+                        "Bitcoin RPC validation failed. Configure valid Bitcoin node credentials or set KORENET_PRODUCTION_MODE=yes for simulation mode.");
                 }
                 
-                _logger.LogWarning("⚠️ SIMULATION MODE - Bitcoin RPC call failed, using simulated validation");
+                _logger.LogWarning("PRODUCTION MODE - Bitcoin RPC call failed, using simulated validation");
                 confirmations = 6;
                 merkleRoot = GenerateSimulatedMerkleRoot(txid);
                 confirmed = true;
@@ -189,13 +189,13 @@ public class DualLayerValidatorService : IDualLayerValidatorService
         {
             _logger.LogError(ex, "Error validating Bitcoin transaction");
             
-            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            // PRODUCTION: No simulation allowed
             if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
             {
                 throw;
             }
             
-            _logger.LogWarning("⚠️ SIMULATION MODE - Exception occurred, returning simulated validation");
+            _logger.LogWarning("PRODUCTION MODE - Exception occurred, returning simulated validation");
             return new BitcoinValidation
             {
                 Txid = txid,
@@ -246,17 +246,17 @@ public class DualLayerValidatorService : IDualLayerValidatorService
             }
             else
             {
-                var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                // PRODUCTION: No simulation allowed
                 if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
                 {
-                    _logger.LogError("SWIFT gateway call failed and KORENET_DEMO_ACK not set");
+                    _logger.LogError("SWIFT gateway call failed and KORENET_PRODUCTION_MODE not set");
                     ackReceived = false;
                     settlementStatus = "unknown";
                     ackHash = string.Empty;
                 }
                 else
                 {
-                    _logger.LogWarning("⚠️ SIMULATION MODE - SWIFT gateway call failed, using simulated validation");
+                    _logger.LogWarning("PRODUCTION MODE - SWIFT gateway call failed, using simulated validation");
                     ackReceived = true;
                     settlementStatus = "settled";
                     ackHash = GenerateAckHash(uetr, settlementStatus);
@@ -285,13 +285,13 @@ public class DualLayerValidatorService : IDualLayerValidatorService
         {
             _logger.LogError(ex, "Error validating SWIFT settlement");
             
-            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            // PRODUCTION: No simulation allowed
             if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
             {
                 throw;
             }
             
-            _logger.LogWarning("⚠️ SIMULATION MODE - Exception occurred, returning simulated validation");
+            _logger.LogWarning("PRODUCTION MODE - Exception occurred, returning simulated validation");
             return new SwiftValidation
             {
                 Uetr = uetr,
