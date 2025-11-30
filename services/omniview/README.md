@@ -34,6 +34,10 @@ Target: .NET 9, VS2022.
 | POST | `/api/krpt/visibility-repair` | Raise KRPT visibility repair trigger |
 | GET | `/api/ssi` | Get all settlement instructions |
 | GET | `/api/ssi/from-koreid?koreId=X` | Translate KoreID to settlement instruction |
+| GET | `/api/repairbot/plan` | Get the latest RepairBot batch/plan snapshot |
+| GET | `/api/repairbot/jobs` | Get all repair jobs |
+| GET | `/api/repairbot/jobs/{id}` | Get a specific repair job by ID |
+| POST | `/api/repairbot/jobs/{id}/approve` | Approve a repair job for execution |
 
 ## Local Development
 
@@ -146,6 +150,70 @@ KRPT_SERVICEBUS_ENTITY="LOG_ONLY"
 ```
 
 This logs the full trigger payload at INFO level for inspection.
+
+### RepairBot Configuration
+
+The RepairBot is an automated background service that periodically queries visibility gaps and creates repair batches with optional human approval gating.
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `REPAIRBOT_ENABLED` | Enable the RepairBot background service | `false` |
+| `RepairBot:Enabled` | Enable the RepairBot (config file) | `false` |
+| `RepairBot:IntervalSeconds` | Interval between repair cycles in seconds | `300` |
+| `RepairBot:AutoCreateJobs` | Automatically create repair jobs from batches | `true` |
+| `RepairBot:PublishKrptTriggers` | Publish KRPT triggers for batches | `true` |
+| `RepairBot:MinimumSeverityForJobs` | Minimum severity to create jobs: "info", "warn", "critical" | `info` |
+
+#### Enabling RepairBot
+
+For production deployments, set the environment variable:
+
+```bash
+REPAIRBOT_ENABLED=true
+```
+
+Or configure in appsettings:
+
+```json
+{
+  "RepairBot": {
+    "Enabled": true,
+    "IntervalSeconds": 300,
+    "AutoCreateJobs": true,
+    "PublishKrptTriggers": true,
+    "MinimumSeverityForJobs": "warn"
+  }
+}
+```
+
+#### RepairBot Workflow
+
+The RepairBot operates on a fixed interval (default 5 minutes) and performs the following:
+
+1. Calls `IVisibilityRepairEngine.BuildRepairPlanAsync()` to detect visibility gaps
+2. Groups actions by severity (critical, warn, info)
+3. Creates a `RepairBotBatch` with severity summary and counts
+4. Optionally publishes a KRPT trigger (`krpt.visibility.repairbot.v1`) to Service Bus
+5. Optionally creates a `RepairJob` in Pending status for human approval
+
+#### Repair Jobs API
+
+Repair jobs support a human approval workflow:
+
+```bash
+# Get all repair jobs
+curl http://localhost:5000/api/repairbot/jobs
+
+# Get a specific job
+curl http://localhost:5000/api/repairbot/jobs/{job-id}
+
+# Approve a job for execution
+curl -X POST http://localhost:5000/api/repairbot/jobs/{job-id}/approve \
+  -H "Content-Type: application/json" \
+  -d '{"approvedBy": "operator@korenet.cloud"}'
+```
+
+Job statuses: `Pending` -> `Approved` -> `Executed` (or `Failed`)
 
 ## Kubernetes Deployment
 
