@@ -204,3 +204,7 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/omniview"
     condition: omniview.enabled
+  - name: sentinel-omniview
+    version: 7.7.7
+    repository: "file://./charts/sentinel-omniview"
+    condition: sentinel-omniview.enabled
