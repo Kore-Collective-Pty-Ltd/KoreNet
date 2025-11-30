@@ -95,6 +95,8 @@ env:
     value: "http://+:8080"
   - name: OmniView__BaseUrl
     value: "https://omniview.korenet.cloud"
+  - name: SENTINEL_KRPT_INGEST_KEY
+    value: ""
 
 envFrom: []
 
