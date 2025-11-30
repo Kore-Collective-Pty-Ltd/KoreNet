@@ -92,6 +92,20 @@ else
 
 builder.Services.AddSingleton<IKrptPublisher, KrptPublisher>();
 
+// Register RepairBot services
+builder.Services.Configure<RepairBotOptions>(
+    builder.Configuration.GetSection(RepairBotOptions.SectionName));
+builder.Services.AddSingleton<IRepairBotService, RepairBotService>();
+builder.Services.AddSingleton<IRepairBotKrptPublisher, RepairBotKrptPublisher>();
+
+// Register RepairBot hosted service (conditionally enabled via config)
+var repairBotEnabled = Environment.GetEnvironmentVariable("REPAIRBOT_ENABLED")
+    ?? builder.Configuration.GetValue<string>("RepairBot:Enabled");
+if (string.Equals(repairBotEnabled, "true", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddHostedService<RepairBotHostedService>();
+}
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -168,6 +182,35 @@ app.MapPost("/api/visibility/execute-repair", async (
     return Results.Ok(summary);
 });
 
+// RepairBot API endpoints
+app.MapGet("/api/repairbot/plan", async (IRepairBotService svc, CancellationToken ct) =>
+{
+    var batch = await svc.GetLatestBatchAsync(ct);
+    return batch is null ? Results.NotFound(new { message = "No repair plan available yet" }) : Results.Ok(batch);
+});
+
+app.MapGet("/api/repairbot/jobs", async (IRepairBotService svc, CancellationToken ct) =>
+{
+    var jobs = await svc.GetJobsAsync(ct);
+    return Results.Ok(jobs);
+});
+
+app.MapGet("/api/repairbot/jobs/{id:guid}", async (Guid id, IRepairBotService svc, CancellationToken ct) =>
+{
+    var job = await svc.GetJobAsync(id, ct);
+    return job is null ? Results.NotFound() : Results.Ok(job);
+});
+
+app.MapPost("/api/repairbot/jobs/{id:guid}/approve", async (Guid id, ApproveJobRequest request, IRepairBotService svc, CancellationToken ct) =>
+{
+    var job = await svc.ApproveJobAsync(id, request.ApprovedBy, ct);
+    if (job is null)
+        return Results.NotFound(new { message = "Job not found" });
+    if (job.Status != RepairJobStatus.Approved)
+        return Results.BadRequest(new { message = "Job is not in Pending status", currentStatus = job.Status.ToString() });
+    return Results.Ok(job);
+});
+
 app.Run();
 
 /// <summary>
@@ -181,3 +224,6 @@ public sealed class ExecuteRepairRequest
     /// </summary>
     public List<Guid>? RecordIds { get; set; }
 }
+
+// Request DTOs
+public record ApproveJobRequest(string ApprovedBy);
