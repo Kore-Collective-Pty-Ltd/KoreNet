@@ -125,8 +125,41 @@ env:
     value: "korenet-mainnet-1"
   - name: OmniView__ReportsDirectory
     value: "/var/omniview/reports"
+  # KRPT Service Bus Configuration
+  # Set KRPT_SERVICEBUS_CONNECTION to enable Service Bus publishing
+  # Set KRPT_SERVICEBUS_ENTITY to "LOG_ONLY" for test mode (logs triggers without sending)
+  # Leave both unset for no-op mode (default for local dev)
+  # - name: KRPT_SERVICEBUS_CONNECTION
+  #   valueFrom:
+  #     secretKeyRef:
+  #       name: krpt-servicebus-secret
+  #       key: connection-string
+  # - name: KRPT_SERVICEBUS_ENTITY
+  #   value: "krpt-omniview-visibility"
+  # - name: KRPT_SERVICEBUS_MODE
+  #   value: "queue"
 
 envFrom: []
+
+# KRPT Service Bus secrets (optional - enable for production)
+# Create a Kubernetes secret with the Service Bus connection string:
+# kubectl create secret generic krpt-servicebus-secret \
+#   --from-literal=connection-string="Endpoint=sb://korenet.servicebus.windows.net/;SharedAccessKeyName=...;SharedAccessKey=..."
+krptServiceBus:
+  enabled: false
+  secretName: "krpt-servicebus-secret"
+  entityName: "krpt-omniview-visibility"
+  mode: "queue"
+
+# RepairBot Configuration
+# The RepairBot is an automated background service that periodically queries
+# visibility gaps and creates repair batches with optional human approval gating.
+repairBot:
+  enabled: true
+  intervalSeconds: 300
+  autoCreateJobs: true
+  publishKrptTriggers: true
+  minimumSeverityForJobs: "warn"
 
 volumeMounts:
   - name: reports-volume
