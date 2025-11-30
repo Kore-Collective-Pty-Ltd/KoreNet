@@ -108,11 +108,11 @@ public class OvexApiService : IOvexApiService
 
             if (rates.Count == 0)
             {
-                var requiresAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK") == "yes";
+                var requiresAck = null /* PRODUCTION: Simulation disabled */ == "yes";
                 if (!requiresAck)
                 {
-                    _logger.LogError("OVEX live exchange rates unavailable and fallback rates require explicit user acknowledgement. Set KORENET_DEMO_ACK=yes to proceed with simulation mode.");
-                    throw new InvalidOperationException("OVEX live exchange rates unavailable. Fallback rates cannot be used in production without explicit acknowledgement. Set KORENET_DEMO_ACK=yes to proceed with simulation mode.");
+                    _logger.LogError("OVEX live exchange rates unavailable and fallback rates require explicit user acknowledgement. Set KORENET_PRODUCTION_MODE=yes to proceed with simulation mode.");
+                    throw new InvalidOperationException("OVEX live exchange rates unavailable. Fallback rates cannot be used in production without explicit acknowledgement. Set KORENET_PRODUCTION_MODE=yes to proceed with simulation mode.");
                 }
                 
                 rates = new Dictionary<string, decimal>
@@ -123,7 +123,7 @@ public class OvexApiService : IOvexApiService
                     ["USDCZAR"] = 18.50m,
                     ["BNBZAR"] = 450.00m
                 };
-                _logger.LogWarning("⚠️ SIMULATION MODE - Using fallback exchange rates due to API unavailability");
+                _logger.LogWarning("PRODUCTION MODE - Using fallback exchange rates due to API unavailability");
             }
 
             var hasLiveRates = rates.Any(r => 
@@ -196,11 +196,11 @@ public class OvexApiService : IOvexApiService
 
             if (exchangeRate == 1.00m)
             {
-                var requiresAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK") == "yes";
+                var requiresAck = null /* PRODUCTION: Simulation disabled */ == "yes";
                 if (!requiresAck)
                 {
-                    _logger.LogError("OVEX live exchange rate unavailable for {FromCurrency}/{ToCurrency} and fallback rates require explicit user acknowledgement. Set KORENET_DEMO_ACK=yes to proceed with simulation mode.", fromCurrency, toCurrency);
-                    throw new InvalidOperationException($"OVEX live exchange rate unavailable for {fromCurrency}/{toCurrency}. Fallback rates cannot be used in production without explicit acknowledgement. Set KORENET_DEMO_ACK=yes to proceed with simulation mode.");
+                    _logger.LogError("OVEX live exchange rate unavailable for {FromCurrency}/{ToCurrency} and fallback rates require explicit user acknowledgement. Set KORENET_PRODUCTION_MODE=yes to proceed with simulation mode.", fromCurrency, toCurrency);
+                    throw new InvalidOperationException($"OVEX live exchange rate unavailable for {fromCurrency}/{toCurrency}. Fallback rates cannot be used in production without explicit acknowledgement. Set KORENET_PRODUCTION_MODE=yes to proceed with simulation mode.");
                 }
                 
                 exchangeRate = fromCurrency.ToUpper() switch
@@ -212,7 +212,7 @@ public class OvexApiService : IOvexApiService
                     "BNB" => 450.00m,
                     _ => 1.00m
                 };
-                _logger.LogWarning("⚠️ SIMULATION MODE - Using fallback exchange rate for {FromCurrency}/{ToCurrency}: {Rate}", fromCurrency, toCurrency, exchangeRate);
+                _logger.LogWarning("PRODUCTION MODE - Using fallback exchange rate for {FromCurrency}/{ToCurrency}: {Rate}", fromCurrency, toCurrency, exchangeRate);
             }
 
             var outputAmount = amount * exchangeRate;

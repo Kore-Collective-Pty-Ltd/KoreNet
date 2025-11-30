@@ -154,27 +154,64 @@ namespace SentinelCLI
         private static async Task MonitorTriggersAsync()
         {
             Console.WriteLine("📊 Monitoring Active Triggers...");
-            Console.WriteLine("(This would connect to Sentinel monitoring endpoints)");
             
-            // Placeholder for monitoring logic
-            var mockTriggers = new[]
+            // PRODUCTION: Connect to real Sentinel monitoring endpoints
+            var sentinelUrl = Environment.GetEnvironmentVariable("SENTINEL_OPS_URL") ?? "https://sentinel.korenet.cloud";
+            var authToken = Environment.GetEnvironmentVariable("SENTINEL_TOKEN");
+            
+            if (string.IsNullOrEmpty(authToken))
             {
-                new { id = "TRG-001", status = "ACTIVE", type = "vault_transfer", created = DateTime.UtcNow.AddMinutes(-5) },
-                new { id = "TRG-002", status = "COMPLETED", type = "compliance_check", created = DateTime.UtcNow.AddMinutes(-15) },
-                new { id = "TRG-003", status = "PENDING", type = "liquidity_rebalance", created = DateTime.UtcNow.AddMinutes(-2) }
-            };
+                Console.WriteLine("❌ SENTINEL_TOKEN environment variable required for monitoring");
+                return;
+            }
 
-            foreach (var trigger in mockTriggers)
+            try
             {
-                var statusIcon = trigger.status switch
-                {
-                    "ACTIVE" => "🟡",
-                    "COMPLETED" => "✅",
-                    "PENDING" => "🔄",
-                    _ => "❓"
-                };
+                httpClient.DefaultRequestHeaders.Authorization = 
+                    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", authToken);
                 
-                Console.WriteLine($"{statusIcon} {trigger.id}: {trigger.type} - {trigger.status} ({trigger.created:HH:mm:ss})");
+                var response = await httpClient.GetAsync($"{sentinelUrl}/api/krpt/triggers/active");
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync();
+                    var triggers = JsonSerializer.Deserialize<JsonElement>(content);
+                    
+                    if (triggers.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var trigger in triggers.EnumerateArray())
+                        {
+                            var id = trigger.GetProperty("id").GetString() ?? "unknown";
+                            var status = trigger.GetProperty("status").GetString() ?? "unknown";
+                            var type = trigger.GetProperty("type").GetString() ?? "unknown";
+                            var created = trigger.TryGetProperty("created", out var createdProp) 
+                                ? createdProp.GetDateTime() 
+                                : DateTime.UtcNow;
+                            
+                            var statusIcon = status switch
+                            {
+                                "ACTIVE" => "🟡",
+                                "COMPLETED" => "✅",
+                                "PENDING" => "🔄",
+                                _ => "❓"
+                            };
+                            
+                            Console.WriteLine($"{statusIcon} {id}: {type} - {status} ({created:HH:mm:ss})");
+                        }
+                    }
+                    else
+                    {
+                        Console.WriteLine("No active triggers found.");
+                    }
+                }
+                else
+                {
+                    Console.WriteLine($"❌ Failed to fetch triggers: {response.StatusCode}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"❌ Error connecting to Sentinel: {ex.Message}");
             }
         }
 
