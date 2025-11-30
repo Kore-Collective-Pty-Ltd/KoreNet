@@ -809,6 +809,59 @@
         "hotkey": null,
         "sort_order": 115
       }
+    },
+    {
+      "id": "OMNIVIEW_GODMODE_EMIRATES_ISLAMIC",
+      "name": "Emirates Islamic GOD_MODE Emergency (Current Month)",
+      "category": "Emergency",
+      "description": "High-risk GOD_MODE sweep for Emirates Islamic from start of current month to now; fully enforced with UAE/GCC region focus.",
+      "profile": "GOD_MODE",
+      "role_minimum": "SentinelSupervisor",
+      "confirmation_required": true,
+      "confirmation_phrase": "CONFIRM GOD MODE EMIRATES ISLAMIC",
+      "environment_restrictions": [],
+      "krpt_template": {
+        "krpt_type": "OMNIVIEW.UV.VISIBILITY.SWEEP",
+        "date_range_mode": "RELATIVE_MONTH_START",
+        "relative_from": "start_of_month",
+        "relative_to": "now",
+        "mode": "ALL",
+        "accounts": [],
+        "dry_run": false,
+        "enforce_visibility": true,
+        "profile": "GOD_MODE",
+        "options": {
+          "include_internal_ledgers": true,
+          "include_korevault": true,
+          "include_korechain": true,
+          "include_gateways": true,
+          "include_swift_iso": true,
+          "include_bank_core_apis": true,
+          "include_open_banking": true,
+          "include_card_processors": true,
+          "anchor_all_transactions": true,
+          "emit_uv_events": true,
+          "emit_per_txn_krpt": true,
+          "bank_filter": [
+            "EMIRATES_ISLAMIC"
+          ],
+          "region_filter": [
+            "UAE",
+            "GCC"
+          ],
+          "currency_filter": [
+            "AED",
+            "USD"
+          ]
+        }
+      },
+      "ui": {
+        "group": "Emergency",
+        "icon": "alert-triangle",
+        "style": "danger",
+        "hotkey": null,
+        "sort_order": 41
+      }
     }
   ]
 }
