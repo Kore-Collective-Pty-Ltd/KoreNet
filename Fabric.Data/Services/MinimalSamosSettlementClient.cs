@@ -150,10 +150,11 @@ namespace Fabric.Data.Services
                     requestLickSignature = BitConverter.ToString(signatureBytes).Replace("-", "").ToLower();
                 }
 
-                // Step 4: Try internal endpoint first, fallback to external
+                // Step 4: Use external endpoint by default (internal endpoint requires in-cluster networking)
+                // Priority: config > env var > external endpoint (most reliable)
                 var endpoint = _configuration["KoreNet:SettlementEndpoint"] 
                     ?? Environment.GetEnvironmentVariable("KORENET_SETTLEMENT_ENDPOINT")
-                    ?? UNIVERSAL_SETTLEMENT_INTERNAL;
+                    ?? UNIVERSAL_SETTLEMENT_EXTERNAL;
                 
                 _logger.LogInformation("UNIVERSAL SETTLEMENT API: Using endpoint {Endpoint}", endpoint);
 

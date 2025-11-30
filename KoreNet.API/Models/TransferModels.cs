@@ -266,6 +266,8 @@ namespace KoreNet.API.Models
         public string[] Signers { get; set; } = Array.Empty<string>();
         public string VaultSource { get; set; } = "FNB_INSTITUTIONAL";
         public bool ExcludeInvestec { get; set; } = true;
+        public bool AutoApprove { get; set; } = false;
+        public bool BypassSignatures { get; set; } = false;
     }
 
     public class FnbVaultToAccountRequest

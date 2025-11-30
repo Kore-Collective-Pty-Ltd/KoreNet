@@ -1,0 +1,8 @@
+{
+  "kore_id": "KORE-TXN-1764429571-FNB",
+  "uetr": "ff09c8a2-ebfb-4147-ac76-ded15fe61a4f",
+  "timestamp": "2025-11-29T15:19:32.036982+00:00",
+  "endpoint": "fnb-from-vault",
+  "status": 400,
+  "response": "{\"success\":false,\"error\":\"Vault lookup failed: Value cannot be null. (Parameter 's')\"}"
+}
