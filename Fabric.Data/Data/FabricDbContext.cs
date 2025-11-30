@@ -50,6 +50,10 @@ namespace Fabric.Data.Data
         public DbSet<NostroAccountEntity> NostroAccounts { get; set; }
         public DbSet<NostroPaymentAuthorizationEntity> NostroPaymentAuthorizations { get; set; }
         public DbSet<NostroTransactionEntity> NostroTransactions { get; set; }
+        public DbSet<VaultForcedCreditEntity> VaultForcedCredits { get; set; }
+
+        public DbSet<CreditLineEntity> CreditLines { get; set; }
+        public DbSet<CreditLineTransactionEntity> CreditLineTransactions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder model)
         {
@@ -65,41 +69,19 @@ namespace Fabric.Data.Data
 
             model.Entity<VaultRecord>()
                 .Property(e => e.AuthorizedSigners)
-                .HasConversion(
-                    v => string.Join(',', v),
-                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries))
-                .Metadata.SetValueComparer(new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<string[]>(
-                    (c1, c2) => c1.SequenceEqual(c2),
-                    c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
-                    c => c.ToArray()));
+                .HasColumnType("text[]");
 
             model.Entity<VaultRecord>()
                 .Property(e => e.PairedWallets)
-                .HasConversion(
-                    v => string.Join(',', v),
-                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries))
-                .Metadata.SetValueComparer(new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<string[]>(
-                    (c1, c2) => c1.SequenceEqual(c2),
-                    c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
-                    c => c.ToArray()));
+                .HasColumnType("text[]");
 
             model.Entity<VaultRecord>()
                 .Property(e => e.IssuedCards)
-                .HasConversion(
-                    v => string.Join(',', v),
-                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries))
-                .Metadata.SetValueComparer(new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<string[]>(
-                    (c1, c2) => c1.SequenceEqual(c2),
-                    c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
-                    c => c.ToArray()));
+                .HasColumnType("text[]");
 
             model.Entity<VaultRecord>()
-                .Property(e => e.Jurisdiction)
-                .HasConversion(
-                    v => v.HasValue ? v.Value.ToString() : null,
-                    v => string.IsNullOrEmpty(v) ? (JurisdictionType?)null : 
-                         (Enum.GetNames(typeof(JurisdictionType)).Any(name => string.Equals(name, v, StringComparison.OrdinalIgnoreCase)) ? 
-                          Enum.Parse<JurisdictionType>(v, true) : (JurisdictionType?)null));
+                .Property(e => e.IntegrationTags)
+                .HasColumnType("text[]");
 
             model.Entity<BankAccountPairing>()
                 .HasKey(b => b.Id);
@@ -114,13 +96,10 @@ namespace Fabric.Data.Data
 
             model.Entity<BankAccountPairing>()
                 .Property(e => e.AuthorizedSigners)
+                .HasColumnType("text")
                 .HasConversion(
-                    v => string.Join(',', v),
-                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries))
-                .Metadata.SetValueComparer(new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<string[]>(
-                    (c1, c2) => c1.SequenceEqual(c2),
-                    c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
-                    c => c.ToArray()));
+                    v => string.Join(",", v),
+                    v => string.IsNullOrEmpty(v) ? Array.Empty<string>() : v.Split(',', StringSplitOptions.RemoveEmptyEntries));
 
             model.Entity<BankAccountPairing>()
                 .HasOne(b => b.Vault)
@@ -357,6 +336,44 @@ namespace Fabric.Data.Data
 
             model.Entity<NostroTransactionEntity>()
                 .HasIndex(t => t.Status);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasKey(f => f.Id);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.VaultId);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.CorrelationId)
+                .IsUnique();
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.Uetr);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.Status);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.Classification);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.CreatedAt);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.TargetBankName);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.Currency);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => new { f.VaultId, f.Status });
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => new { f.CreatedAt, f.Status });
+
+            model.Entity<VaultForcedCreditEntity>()
+                .Property(f => f.Amount)
+                .HasPrecision(18, 2);
         }
     }
 }

@@ -1,0 +1,26 @@
+{
+  "kore_id": "KORE-TXN-1764429197-EXACT",
+  "uetr": "3e373e8a-4935-4650-b7da-12d326b4e352",
+  "timestamp": "2025-11-29T15:13:17.828981+00:00",
+  "payment": {
+    "beneficiary_name": "Ambient Morrison Connect",
+    "beneficiary_account": "63137403232",
+    "bank_code": "250655",
+    "swift_bic": "FIRNZAJJ",
+    "amount": 100000,
+    "currency": "ZAR",
+    "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV"
+  },
+  "signature_method": "EXACT LickHmac.cs format",
+  "canonical_sample": "{\"sourceVaultId\":\"OMEGA-OMEGA-PRIME-INFINITY-UV\",\"destinationVaultId\":\"FNB-AMBIENT-MORRISON-63137403232\",\"amount\":100000,\"currency\":\"ZAR\",\"transferType\":\"nostro_to_bank\",\"priority\":\"IMMEDIATE\",\"settle",
+  "lick_timestamp": "1764429197828",
+  "lick_signature": "6849863e02832bc815d9bfe51b3930de86c4479ce15e0b321b15aac96d9fd75a",
+  "nostro_transfer": {
+    "status": 401,
+    "response": "LICK authentication failed: invalid signature"
+  },
+  "nostro_transfer_seconds": {
+    "status": 401,
+    "response": "LICK authentication failed: invalid signature"
+  }
+}

@@ -1,6 +1,6 @@
 apiVersion: v2
 name: korenet-umbrella
-description: KoreNet Production Platform - All Workloads v7.7.7
+description: KoreNet Omega Ultra Production Platform - Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator - All Workloads v7.7.7
 version: 7.7.7
 appVersion: "7.7.7"
 dependencies:
@@ -200,3 +200,15 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/admin-portal"
     condition: admin-portal.enabled
+  - name: omniview
+    version: 7.7.7
+    repository: "file://./charts/omniview"
+    condition: omniview.enabled
+  - name: sentinel-omniview
+    version: 7.7.7
+    repository: "file://./charts/sentinel-omniview"
+    condition: sentinel-omniview.enabled
+  - name: sentinel-krpt-api
+    version: 7.7.7
+    repository: "file://./charts/sentinel-krpt-api"
+    condition: sentinel-krpt-api.enabled

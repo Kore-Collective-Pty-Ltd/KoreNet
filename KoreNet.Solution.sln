@@ -46,6 +46,22 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreVault.Master", "KoreVau
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreCard.Module", "KoreCard.Module\KoreCard.Module.csproj", "{7BF9EA31-F52E-4E75-8AA2-9B7A95F306FF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OmegaOmega.KoreNet.Core", "OmegaOmega.KoreNet.PortalModule\src\OmegaOmega.KoreNet.Core\OmegaOmega.KoreNet.Core.csproj", "{AAAA1111-1111-1111-1111-111111111111}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OmegaOmega.KoreNet.Infrastructure", "OmegaOmega.KoreNet.PortalModule\src\OmegaOmega.KoreNet.Infrastructure\OmegaOmega.KoreNet.Infrastructure.csproj", "{AAAA2222-2222-2222-2222-222222222222}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OmegaOmega.KoreNet.Portal", "OmegaOmega.KoreNet.PortalModule\src\OmegaOmega.KoreNet.Portal\OmegaOmega.KoreNet.Portal.csproj", "{AAAA3333-3333-3333-3333-333333333333}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OmegaOmega.KoreNet.Tests", "OmegaOmega.KoreNet.PortalModule\tests\OmegaOmega.KoreNet.Tests\OmegaOmega.KoreNet.Tests.csproj", "{AAAA4444-4444-4444-4444-444444444444}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreNet.Common", "KoreNet.Common\KoreNet.Common.csproj", "{BBBB1111-1111-1111-1111-111111111111}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreNet.Shared", "KoreNet.Shared\KoreNet.Shared.csproj", "{BBBB2222-2222-2222-2222-222222222222}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreNet.Config", "KoreNet.Config\KoreNet.Config.csproj", "{BBBB3333-3333-3333-3333-333333333333}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreNet.Auth", "KoreNet.Auth\KoreNet.Auth.csproj", "{BBBB4444-4444-4444-4444-444444444444}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -140,5 +156,37 @@ Global
 		{7BF9EA31-F52E-4E75-8AA2-9B7A95F306FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7BF9EA31-F52E-4E75-8AA2-9B7A95F306FF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7BF9EA31-F52E-4E75-8AA2-9B7A95F306FF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AAAA1111-1111-1111-1111-111111111111}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AAAA1111-1111-1111-1111-111111111111}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AAAA1111-1111-1111-1111-111111111111}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AAAA1111-1111-1111-1111-111111111111}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AAAA2222-2222-2222-2222-222222222222}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AAAA2222-2222-2222-2222-222222222222}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AAAA2222-2222-2222-2222-222222222222}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AAAA2222-2222-2222-2222-222222222222}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AAAA3333-3333-3333-3333-333333333333}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AAAA3333-3333-3333-3333-333333333333}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AAAA3333-3333-3333-3333-333333333333}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AAAA3333-3333-3333-3333-333333333333}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AAAA4444-4444-4444-4444-444444444444}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AAAA4444-4444-4444-4444-444444444444}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AAAA4444-4444-4444-4444-444444444444}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AAAA4444-4444-4444-4444-444444444444}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BBBB1111-1111-1111-1111-111111111111}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BBBB1111-1111-1111-1111-111111111111}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BBBB1111-1111-1111-1111-111111111111}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BBBB1111-1111-1111-1111-111111111111}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BBBB2222-2222-2222-2222-222222222222}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BBBB2222-2222-2222-2222-222222222222}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BBBB2222-2222-2222-2222-222222222222}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BBBB2222-2222-2222-2222-222222222222}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BBBB3333-3333-3333-3333-333333333333}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BBBB3333-3333-3333-3333-333333333333}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BBBB3333-3333-3333-3333-333333333333}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BBBB3333-3333-3333-3333-333333333333}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BBBB4444-4444-4444-4444-444444444444}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BBBB4444-4444-4444-4444-444444444444}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BBBB4444-4444-4444-4444-444444444444}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BBBB4444-4444-4444-4444-444444444444}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

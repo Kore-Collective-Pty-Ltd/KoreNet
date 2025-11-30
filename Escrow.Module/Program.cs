@@ -1,10 +1,9 @@
-using Grpc.Health.V1;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
 using Escrow.Module.Services;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using Common.Fabric.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,21 +14,16 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHttpClient();
 
-// JWT Authentication
-var jwtSecret = builder.Configuration["JWT:SecretKey"] ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+// JWT Authentication with centralized HMAC validation
+builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = "korenet.cloud",
-            ValidAudience = "api.korenet.cloud",
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
-        };
+        var jwtSection = builder.Configuration.GetSection("JwtValidation");
+        var jwtOpts = jwtSection.Get<JwtValidationOptions>() ?? new JwtValidationOptions();
+        options.RequireHttpsMetadata = false;
+        options.SaveToken = true;
+        options.TokenValidationParameters = JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
     });
 
 // Military-Grade Security
@@ -105,7 +99,7 @@ app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<HealthService>();
+app.MapGrpcService<EscrowGrpcService>();
 
 
 // Comprehensive omniversal health endpoints
@@ -123,21 +117,4 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
     crossModuleIntegration = true
 }));
 
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "Escrow", version = "7.7.7" }));
-app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "Escrow", version = "7.7.7" }));
-
 app.Run();
-
-// Health check service
-public class HealthService : Grpc.Health.V1.Health.HealthBase
-{
-    public override Task<Grpc.Health.V1.HealthCheckResponse> Check(
-        Grpc.Health.V1.HealthCheckRequest request,
-        Grpc.Core.ServerCallContext context)
-    {
-        return Task.FromResult(new Grpc.Health.V1.HealthCheckResponse
-        {
-            Status = Grpc.Health.V1.HealthCheckResponse.Types.ServingStatus.Serving
-        });
-    }
-}

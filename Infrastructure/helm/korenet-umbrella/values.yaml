@@ -4,22 +4,78 @@ global:
   namespace: korenet
   tlsSecret: wildcardcloudcert
   tlsVipSecret: wildcardvipcert
-  omega777Enabled: true  # AlphaOmega (Omega777) v7.7.7 - GLOBALLY ACTIVATED
-  militarySovereignMode: true  # Military-grade sovereign capabilities
-  omniversalWorkloadExpert: true  # Omniversal workload orchestration
-  enhancedIntegration: true  # Enhanced cross-module integration
+  # Omega Ultra Sovereign Edition - GLOBALLY ACTIVATED
+  omegaUltra: true
+  omega777Enabled: true
+  militarySovereignMode: true
+  militarySovereignOmniversal: true
+  omniversalWorkloadExpert: true
+  universalMode: true
+  enhancedIntegration: true
   productionMode: true
   allowMocks: false
   strictProduction: true
-  aiMlEnabled: true  # AI/ML fraud detection and anomaly detection
-  omniversalOrchestration: true  # KoreOmni event orchestration across all services
-  questIntegration: true  # Quest system integration
-  oneKoreIntegration: true  # OneKore unified account integration
-  koreHQIntegration: true  # KoreHQ command center integration
-  kesfIntegration: true  # KESF compliance framework integration
-  symbolicIntegration: true  # Symbolic transaction processing
-  passportIntegration: true  # Global passport identity system
-  universalMonitoring: true  # Universal monitoring across all tiers
+  aiMlEnabled: true
+  omniversalOrchestration: true
+  questIntegration: true
+  oneKoreIntegration: true
+  koreHQIntegration: true
+  kesfIntegration: true
+  symbolicIntegration: true
+  passportIntegration: true
+  universalMonitoring: true
+  koreOrchestratorIntegration: true
+  # Branding Configuration - Omega Ultra Sovereign Edition
+  branding:
+    tier: "Omega Ultra"
+    version: "7.7.7"
+    modes:
+      militarySovereign: true
+      omniversal: true
+      universal: true
+      passport: true
+      symbolic: true
+      koreOrchestrator: true
+  # Omega Ultra Sovereign Edition Configuration
+  omegaUltraSovereign:
+    enabled: true
+    mode: "READ_ONLY"
+    version: "7.7.7"
+    krpt:
+      enabled: true
+      retentionPeriod: "P7Y"
+      signatureThreshold: 4
+      signatories:
+        - "BW Maiden Governor"
+        - "Kore Society Sovereign DAO Cooperative"
+        - "General Benjii"
+        - "Notary Public"
+      highValueThresholds:
+        EUR: 10000000
+        USD: 10000000
+        ZAR: 150000000
+        BTC: 100
+        ETH: 1000
+    visibility:
+      enabled: true
+      sweepMode: "READ_ONLY"
+      apoStates:
+        - "VISIBLE"
+        - "DEPENDABLE"
+        - "AVAILABLE"
+        - "SPENDABLE"
+    letterGeneration:
+      enabled: true
+      outputFormats:
+        - "MD"
+        - "PDF"
+      includeSchedule: true
+    compliance:
+      baselIII: true
+      fatf: true
+      ofac: true
+      kyc: true
+      aml: true
   serviceNamespaces:
     fabricData: default
     korenetApi: default
@@ -311,7 +367,12 @@ globalmeshDashboard:
     port: 80
   ingress:
     enabled: true
-    host: globalmesh.korenet.cloud
+    className: nginx
+    hosts:
+    - host: globalmesh.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
     annotations:
       nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
       nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -359,3 +420,93 @@ admin-portal:
   image:
     repository: korenetsacr.azurecr.io/admin-portal
     tag: 7.7.7
+omniview:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/omniview
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: omniview.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    tls:
+    - hosts:
+      - omniview.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: OmniView__Version
+      value: "7.7.7"
+    - name: OmniView__Edition
+      value: "Omega Ultra Sovereign Edition"
+    - name: OmniView__FabricDataEndpoint
+      value: "http://fabric-data.default.svc.cluster.local"
+    - name: OmniView__KoreLedgerEndpoint
+      value: "http://koreledger.default.svc.cluster.local"
+    - name: OmniView__KoreVaultEndpoint
+      value: "http://korevault-master.default.svc.cluster.local"
+    - name: OmniView__KoreIdEndpoint
+      value: "http://koreid.default.svc.cluster.local"
+    - name: OmniView__KorePulseEndpoint
+      value: "http://korepulse.default.svc.cluster.local"
+    - name: OmniView__KoreChainEndpoint
+      value: "http://korechain-validators.default.svc.cluster.local"
+    - name: OmniView__SentinelEndpoint
+      value: "http://sentinel.default.svc.cluster.local"
+    - name: OmniView__KRPTEndpoint
+      value: "http://krpt.default.svc.cluster.local"
+    - name: OmniView__ULLEndpoint
+      value: "http://ull.default.svc.cluster.local"
+    - name: OmniView__ChainId
+      value: "korenet-mainnet-1"
+sentinel-omniview:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/sentinel-omniview
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: sentinel-omniview.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    tls:
+    - hosts:
+      - sentinel-omniview.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: OmniView__BaseUrl
+      value: "https://omniview.korenet.cloud"

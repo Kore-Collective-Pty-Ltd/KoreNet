@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealStellarTransaction(string toAddress, double amount, string currency)
         {
+            var stellarHorizonUrl = Environment.GetEnvironmentVariable("STELLAR_HORIZON_URL");
+            var stellarSecretKey = Environment.GetEnvironmentVariable("STELLAR_SECRET_KEY");
+            
+            if (string.IsNullOrEmpty(stellarHorizonUrl) || string.IsNullOrEmpty(stellarSecretKey))
+            {
+                // PRODUCTION: No simulation allowed - real blockchain integration required
+                if (true) // PRODUCTION: Always require real blockchain integration
+                {
+                    await _auditTrail.LogAsync("StellarValidatorService", new
+                    {
+                        action = "CreateRealStellarTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Stellar credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Stellar transaction requires STELLAR_HORIZON_URL and STELLAR_SECRET_KEY. " +
+                        "Configure proper blockchain credentials for production.");
+                }
+                
+                await _auditTrail.LogAsync("StellarValidatorService", new
+                {
+                    action = "CreateSimulatedStellarTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-stellar_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Stellar-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("StellarValidatorService", new
             {
                 action = "CreateRealStellarTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"stellar_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Stellar"
-            };
+            throw new NotImplementedException(
+                "Real Stellar transaction not yet implemented. " +
+                "Configure Stellar Horizon API and implement transaction submission.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

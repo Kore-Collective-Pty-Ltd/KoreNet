@@ -24,6 +24,9 @@ import requests
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import grpc
+import database_service_pb2
+import database_service_pb2_grpc
 
 logging.basicConfig(
     level=logging.INFO,
@@ -135,17 +138,78 @@ class RepairResult:
 class KoreNetAPIClient:
     """Client for KoreNet API operations"""
     
-    def __init__(self, base_url: str, token: str):
+    def __init__(self, base_url: str, token: str, grpc_endpoint: Optional[str] = None):
         self.base_url = base_url.rstrip('/')
         self.token = token
+        self.grpc_endpoint = grpc_endpoint or "fabric.korenet.cloud:443"
         self.session = requests.Session()
         self.session.headers.update({
             'Authorization': f'Bearer {token}',
             'Content-Type': 'application/json'
         })
     
+    def get_transactions_grpc(self, time_window_hours: int) -> List[Dict[str, Any]]:
+        """Fetch transactions via gRPC DatabaseService.ListTransactions"""
+        try:
+            logger.info(f"Attempting gRPC discovery via {self.grpc_endpoint}")
+            
+            credentials = grpc.ssl_channel_credentials()
+            channel = grpc.secure_channel(self.grpc_endpoint, credentials)
+            
+            metadata = [
+                ('authorization', f'Bearer {self.token}'),
+                ('x-sentinel-trace', str(uuid.uuid4())),
+            ]
+            
+            stub = database_service_pb2_grpc.DatabaseServiceStub(channel)
+            
+            cutoff = datetime.utcnow() - timedelta(hours=time_window_hours)
+            
+            request = database_service_pb2.ListTransactionsRequest(
+                page=1,
+                limit=1000,
+                status_filter="",
+                date_from=cutoff.isoformat(),
+                date_to=datetime.utcnow().isoformat()
+            )
+            
+            logger.info(f"Calling DatabaseService.ListTransactions with time window: {time_window_hours}h")
+            response = stub.ListTransactions(request, metadata=metadata, timeout=30)
+            
+            logger.info(f"gRPC discovery successful: {response.total_count} total transactions, {len(response.transactions)} in page")
+            
+            transactions = []
+            for tx in response.transactions:
+                tx_dict = {
+                    'id': tx.transaction_id,
+                    'transaction_id': tx.transaction_id,
+                    'payment_id': tx.transaction_id,
+                    'status': tx.status,
+                    'amount': float(tx.amount) if tx.amount else 0.0,
+                    'currency': tx.currency,
+                    'sender': tx.sender,
+                    'receiver': tx.receiver,
+                    'created_at': tx.created_at,
+                    'updated_at': tx.updated_at,
+                    'metadata': dict(tx.metadata) if tx.metadata else {},
+                    'settled': tx.status.lower() in ['settled', 'completed', 'success'],
+                    'gl_posted': False,
+                    'bank_visible': False,
+                }
+                transactions.append(tx_dict)
+            
+            channel.close()
+            return transactions
+            
+        except grpc.RpcError as e:
+            logger.error(f"gRPC RPC error: {e.code()} - {e.details()}")
+            raise RuntimeError(f"gRPC discovery failed: {e.code()} - {e.details()}")
+        except Exception as e:
+            logger.error(f"gRPC transaction discovery failed: {e}")
+            raise RuntimeError(f"gRPC discovery failed: {e}")
+    
     def get_transactions(self, time_window_hours: int) -> List[Dict[str, Any]]:
-        """Fetch transactions from KoreLedger within time window"""
+        """Fetch transactions from KoreLedger within time window (REST with gRPC fallback)"""
         try:
             cutoff = datetime.utcnow() - timedelta(hours=time_window_hours)
             params = {
@@ -154,10 +218,29 @@ class KoreNetAPIClient:
             }
             response = self.session.get(f'{self.base_url}/api/v1/ledger/transactions', params=params, timeout=30)
             response.raise_for_status()
-            return response.json().get('transactions', [])
+            transactions = response.json().get('transactions', [])
+            logger.info(f"REST API discovery successful: {len(transactions)} transactions")
+            return transactions
+        except requests.exceptions.HTTPError as e:
+            if e.response.status_code == 404:
+                logger.warning(f"REST API endpoint not found (404), attempting gRPC fallback...")
+                try:
+                    return self.get_transactions_grpc(time_window_hours)
+                except RuntimeError as grpc_err:
+                    raise RuntimeError(f"Both REST (404) and gRPC discovery failed: {grpc_err}")
+            else:
+                logger.error(f"REST API error: {e}")
+                try:
+                    return self.get_transactions_grpc(time_window_hours)
+                except RuntimeError as grpc_err:
+                    raise RuntimeError(f"Both REST ({e}) and gRPC discovery failed: {grpc_err}")
         except Exception as e:
-            logger.error(f"Failed to fetch transactions: {e}")
-            return []
+            logger.error(f"Failed to fetch transactions via REST: {e}")
+            logger.info("Attempting gRPC fallback...")
+            try:
+                return self.get_transactions_grpc(time_window_hours)
+            except RuntimeError as grpc_err:
+                raise RuntimeError(f"Both REST ({e}) and gRPC discovery failed: {grpc_err}")
     
     def get_settlement_status(self, transaction_id: str) -> Dict[str, Any]:
         """Get settlement status for a transaction"""
@@ -359,7 +442,13 @@ class GlobalTransactionRepairSystem:
     
     def auto_discover(self) -> List[TransactionRecord]:
         """Step 1: Auto-discover transactions requiring repair"""
-        raw_transactions = self.api.get_transactions(self.params.time_window_hours)
+        try:
+            raw_transactions = self.api.get_transactions(self.params.time_window_hours)
+        except RuntimeError as e:
+            logger.error(f"FATAL: Transaction discovery failed - {e}")
+            logger.error("Cannot proceed with repair operation without transaction data")
+            raise
+        
         self.stats['total_scanned'] = len(raw_transactions)
         
         logger.info(f"Fetched {len(raw_transactions)} transactions from KoreLedger")
