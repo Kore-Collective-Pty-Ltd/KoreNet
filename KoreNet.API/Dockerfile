@@ -27,6 +27,11 @@ COPY ["LICK.Module/LICK.Module.csproj", "LICK.Module/"]
 COPY ["KoreSettlement.Module/KoreSettlement.Module.csproj", "KoreSettlement.Module/"]
 COPY ["KoreVault.Module/KoreVault.Module.csproj", "KoreVault.Module/"]
 COPY ["KoreVault.Master/KoreVault.Master.csproj", "KoreVault.Master/"]
+COPY ["KoreNet.Data/KoreNet.Data.csproj", "KoreNet.Data/"]
+COPY ["UCC.Module/UCC.Module.csproj", "UCC.Module/"]
+COPY ["ULL.Module/ULL.Module.csproj", "ULL.Module/"]
+COPY ["Treasury.Module/Treasury.Module.csproj", "Treasury.Module/"]
+COPY ["Escrow.Module/Escrow.Module.csproj", "Escrow.Module/"]
 
 # Restore all projects
 RUN dotnet restore "KoreNet.API/KoreNet.API.csproj"
@@ -46,6 +51,16 @@ WORKDIR "/src/KoreNet.API"
 RUN dotnet build "KoreNet.API.csproj" -c Release -o /app/build
 
 FROM build AS publish
+# Remove conflicting appsettings.json files from modules to avoid publish conflicts
+RUN find /src -path "*/UCC.Module/appsettings.json" -delete || true
+RUN find /src -path "*/ULL.Module/appsettings.json" -delete || true
+RUN find /src -path "*/Escrow.Module/appsettings.json" -delete || true
+RUN find /src -path "*/Treasury.Module/appsettings.json" -delete || true
+RUN find /src -path "*/KoreVault.Module/appsettings.json" -delete || true
+RUN find /src -path "*/KoreVault.Master/appsettings.json" -delete || true
+RUN find /src -path "*/Stablecoin.Module/appsettings.json" -delete || true
+RUN find /src -path "*/LICK.Module/appsettings.json" -delete || true
+RUN find /src -path "*/KoreSettlement.Module/appsettings.json" -delete || true
 RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish
 
 FROM base AS final

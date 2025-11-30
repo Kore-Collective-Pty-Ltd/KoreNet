@@ -76,13 +76,21 @@ namespace Common.Fabric.Security
                 keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
             }
             
-            var signaturePayload = $"{payload}|{timestamp}|{nonce}|{signerId}";
+            // Try canonical format first (body + newline + timestamp, hex)
+            var canonical = LickHmac.Canonicalize(payload);
+            var expectedCanonicalHex = LickHmac.ComputeHexHmac(canonical, timestamp, keyBytes);
+            if (LickHmac.EqualsSig(expectedCanonicalHex, signature))
+            {
+                return true;
+            }
             
+            // Fallback: try legacy format (payload|timestamp|nonce|signerId, base64)
+            var legacyPayload = $"{payload}|{timestamp}|{nonce}|{signerId}";
             using var hmac = new System.Security.Cryptography.HMACSHA256(keyBytes);
-            var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(signaturePayload));
-            var expectedSignature = Convert.ToBase64String(hash);
+            var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(legacyPayload));
+            var expectedLegacySignature = Convert.ToBase64String(hash);
             
-            return string.Equals(expectedSignature, signature, StringComparison.Ordinal);
+            return string.Equals(expectedLegacySignature, signature, StringComparison.Ordinal);
         }
 
         public async Task<string> GetCurrentKeyIdAsync(string keyName, CancellationToken ct = default)

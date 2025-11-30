@@ -42,7 +42,7 @@ public class UCCDeedService : IUCCDeedService
             AssignorLei = "98450070C57395F6B906",
             EntityCreatedDate = new DateTime(2024, 5, 15),
             AssigneeName = "Kore Collective Pty Ltd",
-            AssigneeContact = "Bryan Wayne Maiden",
+            AssigneeContact = Environment.GetEnvironmentVariable("UCC_ASSIGNEE_CONTACT") ?? "Assignee Contact",
             AssigneeEmail = Environment.GetEnvironmentVariable("UCC_ASSIGNEE_EMAIL") ?? "assignee@example.com",
             AssigneePhone = Environment.GetEnvironmentVariable("UCC_ASSIGNEE_PHONE") ?? "REDACTED",
             Purpose = "ANY AND ALL LAWFUL PURPOSES TOWARDS EPTE",

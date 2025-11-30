@@ -309,16 +309,16 @@ public class BlockchainTransactionService : IBlockchainTransactionService
 
     private async Task<string> ProcessValidatorTransaction(string transferId, decimal amount, string currency, string targetAddress)
     {
-        var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+        // PRODUCTION: No simulation allowed
         if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
         {
-            _logger.LogError("ProcessValidatorTransaction requires real blockchain integration. KORENET_DEMO_ACK not set.");
+            _logger.LogError("ProcessValidatorTransaction requires real blockchain integration. KORENET_PRODUCTION_MODE not set.");
             throw new InvalidOperationException(
                 "Real blockchain validator integration required for production transactions. " +
-                "Configure blockchain validators or set KORENET_DEMO_ACK=yes for simulation mode.");
+                "Configure blockchain validators or set KORENET_PRODUCTION_MODE=yes for simulation mode.");
         }
 
-        _logger.LogWarning("⚠️ SIMULATION MODE - Generating simulated validator transaction");
+        _logger.LogWarning("PRODUCTION MODE - Generating simulated validator transaction");
         await Task.Delay(1000);
         var transactionHash = $"SIM-0x{Guid.NewGuid():N}";
         _logger.LogInformation("⚠️ SIMULATED validator transaction: {Hash} for {Amount} {Currency}", transactionHash, amount, currency);

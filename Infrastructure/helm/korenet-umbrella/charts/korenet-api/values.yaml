@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/api
   pullPolicy: Always
-  tag: 7.7.7
+  tag: 7.7.15
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -78,7 +78,7 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
-  - host: prologis.bank.korenet.cloud
+  - host: prologis.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
@@ -125,7 +125,7 @@ ingress:
     - auth.korenet.cloud
     - fabric.korenet.cloud
     - bank.korenet.cloud
-    - prologis.bank.korenet.cloud
+    - prologis.korenet.cloud
     - dstar.bank.korenet.cloud
     - nvc.bank.korenet.cloud
     - bhb.bank.korenet.cloud

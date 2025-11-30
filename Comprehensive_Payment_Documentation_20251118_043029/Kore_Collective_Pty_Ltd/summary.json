@@ -1,0 +1,16 @@
+{
+  "entity": "Kore Collective Pty Ltd",
+  "account_number": "7778979940",
+  "region": "SA",
+  "uetr": "0a4b1314-7bdf-407f-ad79-4f3020c557a4",
+  "trn": "PAY-20251118-9940",
+  "test_payment_amount": "ZAR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T04:30:29.501990"
+}

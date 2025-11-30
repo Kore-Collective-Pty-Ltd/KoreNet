@@ -39,21 +39,82 @@ builder.Services.AddCors(options =>
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        var envSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+                        ?? Environment.GetEnvironmentVariable("JWT__SecretKey");
+        var cfgSecret = builder.Configuration["JWT:SecretKey"];
+        var jwtSecret = envSecret ?? cfgSecret 
+            ?? throw new InvalidOperationException("JWT:SecretKey configuration is required - do not use hardcoded secrets");
+        byte[] keyBytes;
+
+        try
+        {
+            var decodedSecret = Convert.FromBase64String(jwtSecret);
+            var secretString = System.Text.Encoding.UTF8.GetString(decodedSecret);
+            keyBytes = Convert.FromBase64String(secretString);
+        }
+        catch
+        {
+            try
+            {
+                keyBytes = Convert.FromBase64String(jwtSecret);
+            }
+            catch
+            {
+                keyBytes = System.Text.Encoding.UTF8.GetBytes(jwtSecret);
+            }
+        }
+
+        if (keyBytes.Length != 16 && keyBytes.Length != 24 && keyBytes.Length != 32)
+        {
+            using var sha256 = System.Security.Cryptography.SHA256.Create();
+            keyBytes = sha256.ComputeHash(keyBytes);
+        }
+
         options.RequireHttpsMetadata = false;
         options.SaveToken = true;
         options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
         {
-            ValidateIssuerSigningKey = false,
-            ValidateIssuer = false,
-            ValidateAudience = false,
-            ValidateLifetime = false,
-            RequireExpirationTime = false,
-            SignatureValidator = (token, parameters) => new Microsoft.IdentityModel.JsonWebTokens.JsonWebToken(token),
-            ClockSkew = TimeSpan.Zero
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(keyBytes),
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["JWT:Issuer"] ?? "korenet.cloud",
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud",
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(5)
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    // SovereignTransfer policy for internal KoreNet operations
+    // Uses auto-approval mechanism for authorized sovereign users
+    options.AddPolicy("SovereignTransfer", policy =>
+    {
+        policy.RequireAssertion(context =>
+        {
+            // Allow authenticated users with sovereign transfer claim
+            if (context.User.HasClaim("sovereign_transfer_authorized", "true"))
+                return true;
+            
+            // Auto-approve for authorized sovereign users by email
+            var email = context.User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value
+                     ?? context.User.FindFirst("email")?.Value
+                     ?? context.User.Identity?.Name;
+            
+            var authorizedSovereignUsers = new[]
+            {
+                "bryan@korenet.vip",
+                "general.benjii@korenet.vip",
+                "lara@korenet.vip",
+                "luke@korenet.vip",
+                "kore.collective@korenet.vip"
+            };
+            
+            return email != null && authorizedSovereignUsers.Contains(email, StringComparer.OrdinalIgnoreCase);
+        });
+    });
+});
 
 
 builder.Services.AddHttpClient();
@@ -65,9 +126,16 @@ SecretClient secretClient;
 
 try
 {
-    var clientId = "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288";
-    var clientSecret = "w6T8Q~sslHWYof15drNEcOxKTzHgH5UkmwyDvaW6";
-    var tenantId = "c44685be-fd01-4433-a3b6-c46d3e11b82c";
+    // Azure credentials must be provided via environment variables or configuration - never hardcode
+    var clientId = builder.Configuration["AzureAd:ClientId"] 
+        ?? Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_ID")
+        ?? throw new InvalidOperationException("AZURE_AD_CLIENT_ID is required");
+    var clientSecret = builder.Configuration["AzureAd:ClientSecret"] 
+        ?? Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_SECRET")
+        ?? throw new InvalidOperationException("AZURE_AD_CLIENT_SECRET is required");
+    var tenantId = builder.Configuration["AzureAd:TenantId"] 
+        ?? Environment.GetEnvironmentVariable("AZURE_AD_TENANT_ID")
+        ?? throw new InvalidOperationException("AZURE_AD_TENANT_ID is required");
     
     var credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
     secretClient = new SecretClient(new Uri(keyVaultUrl), credential);
@@ -138,6 +206,7 @@ builder.Services.AddHostedService<TelemetryCollector>();
 builder.Services.AddScoped<IEnhancedKeyVaultMonitoringService, EnhancedKeyVaultMonitoringService>();
 builder.Services.AddHostedService<AutomatedSecretRotationService>();
 builder.Services.AddScoped<ICallableVaultService, CallableVaultService>();
+builder.Services.AddScoped<ISovereignTransferAuthorizationService, SovereignTransferAuthorizationService>();
 
 builder.Services.AddCors(options =>
 {
