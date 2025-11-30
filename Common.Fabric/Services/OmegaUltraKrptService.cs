@@ -447,16 +447,7 @@ In case of issues during active execution:
 
             // In READ_ONLY mode, we only log the notification
             // Active mode would trigger actual Sentinel job execution
-            await _sentinelService.IntegrateModuleAsync(
-                "OmegaUltraKrptService",
-                new Dictionary<string, object>
-                {
-                    ["jobId"] = jobId,
-                    ["recordCount"] = records.Count,
-                    ["mode"] = "READ_ONLY",
-                    ["timestamp"] = DateTime.UtcNow
-                },
-                ct);
+            await _sentinelService.IntegrateModuleAsync("OmegaUltraKrptService");
 
             await _auditTrail.LogAsync("OmegaUltraSentinelNotified", new
             {
