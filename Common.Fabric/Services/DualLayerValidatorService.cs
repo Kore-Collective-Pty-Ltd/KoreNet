@@ -159,19 +159,25 @@ namespace Common.Fabric.Services
 
         public async Task<BitcoinValidationResult> ValidateBitcoinLayerAsync(string txid, int requiredConfirmations = 3)
         {
-            await Task.Delay(10); // Simulate blockchain query
+            await Task.Delay(10); // Async yield for cache lookup
 
             if (!_bitcoinTransactions.TryGetValue(txid, out var btcTx))
             {
-                btcTx = new BitcoinTransaction
+                // Transaction not in cache - this service relies on external Bitcoin validation
+                // to populate the cache. Return unconfirmed status for unknown transactions.
+                _logger.LogWarning("Bitcoin transaction {TxId} not found in validation cache", txid);
+                return new BitcoinValidationResult
                 {
                     TxId = txid,
-                    Confirmations = new Random().Next(0, 6),
-                    BlockHash = $"0000000000000000000{Guid.NewGuid():N}".Substring(0, 64),
-                    BlockHeight = 800000 + new Random().Next(0, 10000),
-                    Timestamp = DateTime.UtcNow.AddMinutes(-30)
+                    IsValid = false,
+                    Confirmations = 0,
+                    RequiredConfirmations = requiredConfirmations,
+                    BlockHash = string.Empty,
+                    BlockHeight = 0,
+                    MerkleProof = string.Empty,
+                    Message = "Transaction not found in validation cache. Ensure transaction is registered via external Bitcoin node validation.",
+                    ValidatedAt = DateTime.UtcNow
                 };
-                _bitcoinTransactions[txid] = btcTx;
             }
 
             var isValid = btcTx.Confirmations >= requiredConfirmations;
@@ -204,20 +210,25 @@ namespace Common.Fabric.Services
 
         public async Task<SwiftValidationResult> ValidateSwiftLayerAsync(string uetr, string swiftReference)
         {
-            await Task.Delay(10); // Simulate SWIFT network query
+            await Task.Delay(10); // Async yield for cache lookup
 
             var key = $"{uetr}:{swiftReference}";
             if (!_swiftAcknowledgments.TryGetValue(key, out var swiftAck))
             {
-                swiftAck = new SwiftAcknowledgment
+                // SWIFT acknowledgment not in cache - this service relies on external SWIFT gateway
+                // to populate the cache. Return pending status for unknown transactions.
+                _logger.LogWarning("SWIFT acknowledgment for UETR {Uetr} not found in validation cache", uetr);
+                return new SwiftValidationResult
                 {
                     Uetr = uetr,
                     SwiftReference = swiftReference,
-                    Status = new Random().Next(0, 10) > 2 ? "ACCP" : "PENDING", // 80% success rate
-                    AckTimestamp = DateTime.UtcNow.AddMinutes(-15),
-                    CorrespondentBank = "FIATBANKXXX"
+                    IsValid = false,
+                    Status = "NOT_FOUND",
+                    AckHash = string.Empty,
+                    CorrespondentBank = string.Empty,
+                    Message = "SWIFT acknowledgment not found in validation cache. Ensure transaction is registered via external SWIFT gateway validation.",
+                    ValidatedAt = DateTime.UtcNow
                 };
-                _swiftAcknowledgments[key] = swiftAck;
             }
 
             var isValid = swiftAck.Status == "ACCP"; // Accepted

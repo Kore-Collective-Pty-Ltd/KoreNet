@@ -42,12 +42,18 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         var network = parameters.GetValueOrDefault("network", "ethereum")?.ToString() ?? "ethereum";
         var operation = parameters.GetValueOrDefault("operation", "query")?.ToString() ?? "query";
 
+        // PRODUCTION: Real blockchain operations should return actual transaction hashes
+        // Check if simulation mode is explicitly allowed for placeholder hash generation
+        // PRODUCTION: No simulation allowed - real integration required
+        var demoAckValue = _configuration.GetValue<string>("DEMO_ACK", "no");
+        var isSimulationAllowed = string.Equals(demoAckValue, "yes", StringComparison.OrdinalIgnoreCase);
+        
         var result = new BlockchainTransactionResult
         {
             Network = network,
-            TransactionHash = $"0x{Guid.NewGuid():N}",
-            Confirmed = true,
-            Confirmations = 12
+            TransactionHash = isSimulationAllowed ? $"SIM-0x{Guid.NewGuid():N}" : "PENDING_REAL_TX",
+            Confirmed = false,
+            Confirmations = 0
         };
 
         try

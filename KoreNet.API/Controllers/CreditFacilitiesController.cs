@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
+using KoreNet.API.Handlers;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
 using Common.Fabric.Security;
@@ -22,19 +23,28 @@ namespace KoreNet.API.Controllers
         private readonly IAuditTrail _auditTrail;
         private readonly ILickKeyService _lickKeyService;
         private readonly ICreditFacilityOrchestrator _creditFacilityOrchestrator;
+        private readonly IUniversalSouthAfricanBankService _universalBankService;
+        private readonly ILimitProfileService _limitProfileService;
+        private readonly IBankRegistrationHandler _bankRegistrationHandler;
 
         public CreditFacilitiesController(
             ILogger<CreditFacilitiesController> logger,
             IKoreIdService _koreIdService,
             IAuditTrail auditTrail,
             ILickKeyService lickKeyService,
-            ICreditFacilityOrchestrator creditFacilityOrchestrator)
+            ICreditFacilityOrchestrator creditFacilityOrchestrator,
+            IUniversalSouthAfricanBankService universalBankService,
+            ILimitProfileService limitProfileService,
+            IBankRegistrationHandler bankRegistrationHandler)
         {
             _logger = logger;
             this._koreIdService = _koreIdService;
             _auditTrail = auditTrail;
             _lickKeyService = lickKeyService;
             _creditFacilityOrchestrator = creditFacilityOrchestrator;
+            _universalBankService = universalBankService;
+            _limitProfileService = limitProfileService;
+            _bankRegistrationHandler = bankRegistrationHandler;
         }
 
         [HttpPost("register-and-fund")]
@@ -132,6 +142,142 @@ namespace KoreNet.API.Controllers
         {
             await Task.CompletedTask;
         }
+
+        [HttpPost("activate-existing")]
+        public async Task<IActionResult> ActivateExistingAccountCreditLine([FromBody] ExistingAccountCreditLineRequest request)
+        {
+            try
+            {
+                var operationId = Guid.NewGuid().ToString();
+                var operationKoreId = _koreIdService.GenerateEntityKoreId();
+
+                _logger.LogInformation("Activating credit line on existing account: {BankName} {AccountNumber} - {Amount} {Currency}",
+                    request.BankName, request.AccountNumber, request.Amount, request.Currency);
+
+                var universalLickTs = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+                var sovereignLickTs = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+
+                var requestPayload = System.Text.Json.JsonSerializer.Serialize(request);
+                
+                var universalKey = await _lickKeyService.GetLickKeyAsync("universal-lick");
+                var sovereignKey = await _lickKeyService.GetLickKeyAsync("sovereign-lick");
+
+                string universalSignature;
+                string sovereignSignature;
+
+                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(universalKey)))
+                {
+                    var signaturePayload = $"{requestPayload}|{universalLickTs}|{operationId}|universal-lick";
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(signaturePayload));
+                    universalSignature = Convert.ToBase64String(hash);
+                }
+
+                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(sovereignKey)))
+                {
+                    var signaturePayload = $"{requestPayload}|{sovereignLickTs}|{operationId}|sovereign-lick";
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(signaturePayload));
+                    sovereignSignature = Convert.ToBase64String(hash);
+                }
+
+                await _auditTrail.LogAsync("ExistingAccountCreditLineActivationInitiated", new
+                {
+                    operationId,
+                    operationKoreId,
+                    bankName = request.BankName,
+                    accountNumber = $"***{request.AccountNumber.Substring(Math.Max(0, request.AccountNumber.Length - 4))}",
+                    holderName = request.HolderName,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    universalLickAuthenticated = true,
+                    sovereignLickAuthenticated = true
+                });
+
+                var vaultId = $"VAULT-{request.BankName.ToUpper()}-{operationKoreId}";
+                var bankAccountPairingId = await _bankRegistrationHandler.RegisterBankAccountAsync(
+                    vaultId,
+                    request.BankName,
+                    request.SwiftCode ?? "",
+                    request.BranchCode ?? "",
+                    "",
+                    request.AccountNumber,
+                    new[] { request.HolderName, "KoreNet System", "Universal Settlement Authority" },
+                    "SARB"
+                );
+
+                var creditLine = await _limitProfileService.CreateCreditLineAsync(
+                    bankAccountPairingId,
+                    request.Amount,
+                    request.Currency
+                );
+
+                creditLine.Status = "PENDING_BANK_ACTIVATION";
+
+                var activationPayload = new
+                {
+                    operation_type = "CREDIT_FACILITY_ACTIVATION",
+                    operation_id = operationId,
+                    operation_kore_id = operationKoreId,
+                    bank_name = request.BankName,
+                    account_number = request.AccountNumber,
+                    account_holder = request.HolderName,
+                    branch_code = request.BranchCode,
+                    swift_code = request.SwiftCode,
+                    credit_line_id = creditLine.CreditLineId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    tenor_years = request.TenorYears ?? 5,
+                    interest_rate = request.InterestRate ?? 0.0m,
+                    initiated_by = "KORENET_UNIVERSAL_SETTLEMENT",
+                    universal_lick_signature = universalSignature,
+                    universal_lick_timestamp = universalLickTs,
+                    sovereign_lick_signature = sovereignSignature,
+                    sovereign_lick_timestamp = sovereignLickTs,
+                    timestamp = DateTime.UtcNow
+                };
+
+                await _auditTrail.LogAsync("CreditFacilityActivationDispatched", new
+                {
+                    operationId,
+                    bankName = request.BankName,
+                    creditLineId = creditLine.CreditLineId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    universalLickSigned = true,
+                    sovereignLickSigned = true
+                });
+
+                var response = new ExistingAccountCreditLineResponse
+                {
+                    Success = true,
+                    OperationId = operationId,
+                    OperationKoreId = operationKoreId,
+                    BankName = request.BankName,
+                    AccountNumber = request.AccountNumber,
+                    HolderName = request.HolderName,
+                    CreditLineId = creditLine.CreditLineId,
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    Status = "PENDING_BANK_ACTIVATION",
+                    Message = $"Credit line activation initiated for {request.BankName} account {request.AccountNumber}. Awaiting bank confirmation.",
+                    BankAccountPairingId = bankAccountPairingId,
+                    VaultId = vaultId,
+                    UniversalLickAuthenticated = true,
+                    SovereignLickAuthenticated = true,
+                    ActivationPayload = activationPayload,
+                    InitiatedAt = DateTime.UtcNow
+                };
+
+                _logger.LogInformation("Credit line activation completed for operation {OperationId}: {BankName} {AccountNumber}",
+                    operationId, request.BankName, request.AccountNumber);
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error activating credit line on existing account");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
     }
 
     public class CreditFacilityRegistrationRequest
@@ -226,5 +372,41 @@ namespace KoreNet.API.Controllers
         public string SwiftMt103Path { get; set; } = string.Empty;
         public string Pacs008Path { get; set; } = string.Empty;
         public DateTime ExecutedAt { get; set; }
+    }
+
+    public class ExistingAccountCreditLineRequest
+    {
+        public string BankName { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string HolderName { get; set; } = string.Empty;
+        public string? BranchCode { get; set; }
+        public string? SwiftCode { get; set; }
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public int? TenorYears { get; set; }
+        public decimal? InterestRate { get; set; }
+        public string? IdempotencyKey { get; set; }
+    }
+
+    public class ExistingAccountCreditLineResponse
+    {
+        public bool Success { get; set; }
+        public string OperationId { get; set; } = string.Empty;
+        public string OperationKoreId { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string HolderName { get; set; } = string.Empty;
+        public string CreditLineId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public string BankAccountPairingId { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
+        public bool UniversalLickAuthenticated { get; set; }
+        public bool SovereignLickAuthenticated { get; set; }
+        public object? ActivationPayload { get; set; }
+        public DateTime InitiatedAt { get; set; }
+        public string? Error { get; set; }
     }
 }

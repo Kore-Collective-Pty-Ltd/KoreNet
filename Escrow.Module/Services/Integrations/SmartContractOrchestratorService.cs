@@ -7,17 +7,32 @@ public class SmartContractOrchestratorService : ISmartContractOrchestrator
 {
     private readonly ILogger<SmartContractOrchestratorService> _logger;
     private readonly HttpClient _httpClient;
+    private readonly string _blockchainNodeUrl;
 
     public SmartContractOrchestratorService(ILogger<SmartContractOrchestratorService> logger, IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _httpClient = httpClientFactory.CreateClient("SmartContract");
+        _blockchainNodeUrl = Environment.GetEnvironmentVariable("KORECHAIN_NODE_URL") 
+            ?? throw new InvalidOperationException("KORECHAIN_NODE_URL environment variable is required for production smart contract operations");
     }
 
     public async Task<object> ExecuteEscrowContractAsync(SmartContractRequest request)
     {
         try
         {
+            _logger.LogInformation("Executing escrow contract for {OrchestrationId} on KoreChain", request.OrchestrationId);
+
+            // PRODUCTION: Call actual blockchain node to deploy/execute smart contract
+            var blockchainResponse = await ExecuteOnBlockchainAsync(request);
+            
+            if (blockchainResponse == null || string.IsNullOrEmpty(blockchainResponse.TransactionHash))
+            {
+                throw new InvalidOperationException(
+                    "PRODUCTION ERROR: Failed to execute smart contract on blockchain. " +
+                    "Real blockchain transaction required - no mock hashes allowed.");
+            }
+
             var contractExecution = new
             {
                 orchestrationId = request.OrchestrationId,
@@ -25,7 +40,7 @@ public class SmartContractOrchestratorService : ISmartContractOrchestrator
                 executionMode = request.ExecutionMode,
                 contractDetails = new
                 {
-                    contractAddress = $"0x{Guid.NewGuid():N}",
+                    contractAddress = blockchainResponse.ContractAddress,
                     blockchain = "KoreChain-Enterprise",
                     smartContractVersion = "v4.2.1",
                     gasOptimization = "Maximum",
@@ -58,12 +73,12 @@ public class SmartContractOrchestratorService : ISmartContractOrchestrator
                 },
                 blockchainIntegration = new
                 {
-                    transactionHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}",
-                    blockNumber = new Random().Next(1000000, 9999999),
-                    confirmations = 12,
-                    gasUsed = 187234,
-                    gasPrice = "15 gwei",
-                    transactionFee = "0.00281 ETH",
+                    transactionHash = blockchainResponse.TransactionHash,
+                    blockNumber = blockchainResponse.BlockNumber,
+                    confirmations = blockchainResponse.Confirmations,
+                    gasUsed = blockchainResponse.GasUsed,
+                    gasPrice = blockchainResponse.GasPrice,
+                    transactionFee = blockchainResponse.TransactionFee,
                     executionStatus = "Confirmed"
                 },
                 atomicSwapIntegration = new
@@ -97,19 +112,74 @@ public class SmartContractOrchestratorService : ISmartContractOrchestrator
                     realBlockchain = true,
                     productionNetwork = "KoreChain-Mainnet"
                 },
-                executionDuration = "892ms",
+                executionDuration = blockchainResponse.ExecutionDuration,
                 timestamp = DateTime.UtcNow
             };
 
-            _logger.LogInformation("Smart contract executed for {OrchestrationId}: Contract {ContractAddress} on {Blockchain}",
-                request.OrchestrationId, contractExecution.contractDetails.contractAddress, contractExecution.contractDetails.blockchain);
+            _logger.LogInformation("Smart contract executed for {OrchestrationId}: Contract {ContractAddress} TxHash {TxHash}",
+                request.OrchestrationId, blockchainResponse.ContractAddress, blockchainResponse.TransactionHash);
 
             return contractExecution;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to execute smart contract");
+            _logger.LogError(ex, "Failed to execute smart contract for {OrchestrationId}", request.OrchestrationId);
             throw;
         }
     }
+
+    private async Task<BlockchainTransactionResponse> ExecuteOnBlockchainAsync(SmartContractRequest request)
+    {
+        try
+        {
+            var payload = new
+            {
+                orchestrationId = request.OrchestrationId,
+                contractType = request.ContractType,
+                executionMode = request.ExecutionMode,
+                parameters = request.Parameters
+            };
+
+            var content = new StringContent(
+                JsonSerializer.Serialize(payload),
+                System.Text.Encoding.UTF8,
+                "application/json");
+
+            var response = await _httpClient.PostAsync($"{_blockchainNodeUrl}/api/v1/contracts/execute", content);
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException(
+                    $"Blockchain node returned error: {response.StatusCode} - {errorContent}");
+            }
+
+            var responseContent = await response.Content.ReadAsStringAsync();
+            var result = JsonSerializer.Deserialize<BlockchainTransactionResponse>(responseContent, new JsonSerializerOptions 
+            { 
+                PropertyNameCaseInsensitive = true 
+            });
+
+            return result ?? throw new InvalidOperationException("Empty response from blockchain node");
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogError(ex, "Failed to connect to blockchain node at {NodeUrl}", _blockchainNodeUrl);
+            throw new InvalidOperationException(
+                $"PRODUCTION ERROR: Cannot connect to blockchain node at {_blockchainNodeUrl}. " +
+                "Real blockchain connectivity is required - no mock transactions allowed.", ex);
+        }
+    }
+}
+
+public class BlockchainTransactionResponse
+{
+    public string TransactionHash { get; set; } = string.Empty;
+    public string ContractAddress { get; set; } = string.Empty;
+    public long BlockNumber { get; set; }
+    public int Confirmations { get; set; }
+    public long GasUsed { get; set; }
+    public string GasPrice { get; set; } = string.Empty;
+    public string TransactionFee { get; set; } = string.Empty;
+    public string ExecutionDuration { get; set; } = string.Empty;
 }

@@ -28,9 +28,9 @@ namespace KoreNet.API.Controllers
             _logger = logger;
         }
 
-        [HttpPost("resync")]
+        [HttpPost("resync-legacy")]
         [AllowAnonymous]
-        public async Task<IActionResult> ExecuteKipResync([FromBody] KipResyncRequest request)
+        public async Task<IActionResult> ExecuteKipResyncLegacy([FromBody] KipResyncRequest request)
         {
             try
             {

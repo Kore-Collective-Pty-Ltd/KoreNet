@@ -1,13 +1,6 @@
 <Project>
   <!-- Force protobuf code generation to complete before C# compilation -->
-  <PropertyGroup>
-    <ResolveAssemblyReferencesDependsOn>
-      $(ResolveAssemblyReferencesDependsOn);
-      _GenerateProtos
-    </ResolveAssemblyReferencesDependsOn>
-  </PropertyGroup>
-
-  <Target Name="_GenerateProtos" BeforeTargets="CoreCompile;ResolveReferences">
+  <Target Name="EnsureGrpcProtosGenerated" BeforeTargets="CoreCompile">
     <Message Text="Ensuring protobuf code generation completes before compilation" Importance="high" />
   </Target>
 </Project>

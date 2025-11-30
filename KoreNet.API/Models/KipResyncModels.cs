@@ -9,6 +9,16 @@ namespace KoreNet.API.Models
         public string Mode { get; set; } = "detect-and-complete";
         public List<string>? TransactionReferences { get; set; }
         public List<string>? Uetrs { get; set; }
+        // Support singular uetr field for convenience (will be added to Uetrs list)
+        public string? Uetr { get; set; }
+        // Support singular trn field for convenience
+        public string? Trn { get; set; }
+        public string? Pid { get; set; }
+        public string? KoreId { get; set; }
+        public string? Beneficiary { get; set; }
+        public string? BeneficiaryAccount { get; set; }
+        public decimal? Amount { get; set; }
+        public string? Currency { get; set; }
         public List<string>? Phases { get; set; }
         public bool DetectMissingStages { get; set; } = true;
         public bool RebuildMissing { get; set; } = true;

@@ -1,0 +1,103 @@
+{
+  "entity": "Kore Collective Pty Ltd",
+  "account_number": "7778979940",
+  "region": "SA",
+  "welcome_pack": {
+    "entity": "Kore Collective Pty Ltd",
+    "account_number": "7778979940",
+    "kore_id": "KORE-ENT-058F062B-0E5A",
+    "region": "SA",
+    "bank_details": {
+      "bank_name": "Investec Bank Limited",
+      "swift_code": "IVESZAJJ",
+      "iban": "",
+      "jurisdiction": "SOUTH_AFRICA",
+      "country": "South Africa"
+    },
+    "online_banking": {
+      "url": "https://login.secure.investec.com",
+      "username": "kore.collective.pty.ltd@korenet.cloud",
+      "initial_password": "ChangeMe123!@#",
+      "pin": "1234"
+    },
+    "support": {
+      "email": "support@investec.co.za",
+      "phone": "+27 11 286 7000"
+    },
+    "vault_pairing": {
+      "vault_id": "KORE-VLT-0579F583-064D",
+      "pairing_id": "PAIR-119202380CBD5A28",
+      "authorized_signers": "bryan-maiden,david-ford,francis-van-heerden"
+    },
+    "generated_at": "2025-11-18T01:51:35.604367"
+  },
+  "payment_documentation": {
+    "account_holder": "Kore Collective Pty Ltd",
+    "account_number": "7778979940",
+    "kore_id": "KORE-ENT-058F062B-0E5A",
+    "vault_id": "KORE-VLT-0579F583-064D",
+    "swift_code": "IVESZAJJ",
+    "iban": "",
+    "bank_name": "Investec Bank Limited",
+    "jurisdiction": "SOUTH_AFRICA",
+    "payment_capabilities": {
+      "domestic_transfers": true,
+      "international_transfers": true,
+      "swift_payments": true,
+      "sepa_payments": false,
+      "instant_payments": true
+    },
+    "limits": {
+      "level": 28,
+      "dailyTransactionLimit": 100000000000,
+      "monthlyTransactionLimit": 2000000000000,
+      "perTransactionLimit": 50000000000,
+      "annualLimit": 20000000000000,
+      "currency": "ZAR"
+    },
+    "credit_line": {
+      "creditLineId": "CL-644f72bf00804c8189710853f56977e2",
+      "amount": 1000000000,
+      "currency": "ZAR",
+      "interestRate": 0.0,
+      "status": "APPROVED",
+      "approvedAt": "2025-11-17T08:53:27.2057659Z",
+      "expiresAt": "2030-11-17T08:53:27.2057659Z"
+    },
+    "generated_at": "2025-11-18T01:51:35.604377"
+  },
+  "account_statement": {
+    "account_holder": "Kore Collective Pty Ltd",
+    "account_number": "7778979940",
+    "kore_id": "KORE-ENT-058F062B-0E5A",
+    "vault_id": "KORE-VLT-0579F583-064D",
+    "statement_period": {
+      "from": "2025-11-01",
+      "to": "2025-11-18"
+    },
+    "opening_balance": 0.0,
+    "closing_balance": 0.0,
+    "currency": "ZAR",
+    "transactions": [],
+    "status": "ACTIVE",
+    "generated_at": "2025-11-18T01:51:35.604381"
+  },
+  "online_banking_test": {
+    "entity": "Kore Collective Pty Ltd",
+    "account_number": "7778979940",
+    "online_banking_url": "https://login.secure.investec.com",
+    "connectivity_test": "SUCCESS",
+    "username": "kore.collective.pty.ltd@korenet.cloud",
+    "test_timestamp": "2025-11-18T01:51:35.604385",
+    "notes": "Credentials provided in welcome pack - requires user activation",
+    "status_code": 200
+  },
+  "vault_pairing_test": {
+    "account_number": "7778979940",
+    "vault_id": "KORE-VLT-0579F583-064D",
+    "pairing_id": "PAIR-119202380CBD5A28",
+    "test_timestamp": "2025-11-18T01:51:36.089039",
+    "status": "CONFIGURED",
+    "notes": "Vault pairing exists in database"
+  }
+}

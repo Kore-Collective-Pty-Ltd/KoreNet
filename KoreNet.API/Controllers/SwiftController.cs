@@ -7,7 +7,7 @@ using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
-    [Route("api/swift")]
+    [Route("api/v1/swift")]
     [Authorize]
     public class SwiftController : ControllerBase
     {

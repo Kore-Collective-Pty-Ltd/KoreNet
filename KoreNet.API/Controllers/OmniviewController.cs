@@ -1,0 +1,262 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Common.Fabric.Services;
+using System.Text.Json;
+
+namespace KoreNet.API.Controllers
+{
+    /// <summary>
+    /// OmniView Visibility Controller - Unified LICK-Authenticated Visibility API
+    /// Provides comprehensive visibility across the entire KoreNet ecosystem
+    /// Combines UniversalVisibility + OmegaUltraVisibility with LICK authentication
+    /// </summary>
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class OmniviewController : ControllerBase
+    {
+        private readonly IOmniviewVisibilityService _omniviewService;
+        private readonly IUniversalLickService _lickService;
+        private readonly ILogger<OmniviewController> _logger;
+
+        public OmniviewController(
+            IOmniviewVisibilityService omniviewService,
+            IUniversalLickService lickService,
+            ILogger<OmniviewController> logger)
+        {
+            _omniviewService = omniviewService;
+            _lickService = lickService;
+            _logger = logger;
+        }
+
+        /// <summary>
+        /// Get the OmniView dashboard - unified visibility across all systems
+        /// </summary>
+        [HttpGet("dashboard")]
+        [ProducesResponseType(typeof(OmniviewDashboard), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetDashboard(CancellationToken ct)
+        {
+            _logger.LogInformation("OmniView dashboard requested");
+            
+            var dashboard = await _omniviewService.GetOmniviewDashboardAsync(ct);
+            return Ok(dashboard);
+        }
+
+        /// <summary>
+        /// Get a full OmniView report with optional LICK authentication
+        /// </summary>
+        [HttpPost("report")]
+        [ProducesResponseType(typeof(OmniviewReport), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> GetReport(
+            [FromBody] OmniviewRequest request,
+            [FromHeader(Name = "x-lick-sig")] string? lickSignature,
+            [FromHeader(Name = "x-lick-ts")] string? lickTimestamp,
+            CancellationToken ct)
+        {
+            _logger.LogInformation(
+                "OmniView report requested. Mode: {Mode}, CorrelationId: {CorrelationId}, LICK Auth: {HasLick}",
+                request.Mode, request.CorrelationId, !string.IsNullOrEmpty(lickSignature));
+
+            // Set requester from authenticated user if not provided
+            if (string.IsNullOrEmpty(request.RequestedBy))
+            {
+                request.RequestedBy = User.Identity?.Name ?? "anonymous";
+            }
+
+            OmniviewReport report;
+
+            if (!string.IsNullOrEmpty(lickSignature) && !string.IsNullOrEmpty(lickTimestamp))
+            {
+                // LICK-authenticated request
+                report = await _omniviewService.GetLickAuthenticatedOmniviewAsync(
+                    request, lickSignature, lickTimestamp, ct);
+            }
+            else
+            {
+                // Standard authenticated request
+                report = await _omniviewService.GetOmniviewAsync(request, ct);
+            }
+
+            return Ok(report);
+        }
+
+        /// <summary>
+        /// Trace a transaction through the OmniView visibility pipeline
+        /// </summary>
+        [HttpGet("trace/{transactionId}")]
+        [ProducesResponseType(typeof(OmniviewTransactionTrace), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> TraceTransaction(
+            string transactionId,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("OmniView transaction trace requested: {TransactionId}", transactionId);
+
+            if (string.IsNullOrEmpty(transactionId))
+            {
+                return BadRequest("Transaction ID is required");
+            }
+
+            var trace = await _omniviewService.TraceTransactionOmniviewAsync(transactionId, ct);
+            return Ok(trace);
+        }
+
+        /// <summary>
+        /// Get APO (Available, Pending, Outstanding) visibility for a vault
+        /// </summary>
+        [HttpGet("apo/{vaultId}")]
+        [ProducesResponseType(typeof(OmniviewApoVisibility), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetApoVisibility(
+            string vaultId,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("OmniView APO visibility requested for vault: {VaultId}", vaultId);
+
+            if (string.IsNullOrEmpty(vaultId))
+            {
+                return BadRequest("Vault ID is required");
+            }
+
+            var apoVisibility = await _omniviewService.GetApoVisibilityAsync(vaultId, ct);
+            return Ok(apoVisibility);
+        }
+
+        /// <summary>
+        /// Get LICK authentication status across all key domains
+        /// </summary>
+        [HttpGet("lick/status")]
+        [ProducesResponseType(typeof(OmniviewLickStatus), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetLickStatus(CancellationToken ct)
+        {
+            _logger.LogInformation("OmniView LICK status requested");
+
+            var lickStatus = await _omniviewService.GetLickStatusAsync(ct);
+            return Ok(lickStatus);
+        }
+
+        /// <summary>
+        /// Export OmniView report to JSON or CSV format
+        /// </summary>
+        [HttpPost("export")]
+        [ProducesResponseType(typeof(OmniviewExportResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> ExportReport(
+            [FromBody] OmniviewExportRequest exportRequest,
+            CancellationToken ct)
+        {
+            _logger.LogInformation(
+                "OmniView export requested. Format: {Format}",
+                exportRequest.Format);
+
+            if (string.IsNullOrEmpty(exportRequest.Format))
+            {
+                return BadRequest("Export format is required (JSON or CSV)");
+            }
+
+            // First get the report
+            var report = await _omniviewService.GetOmniviewAsync(exportRequest.Request, ct);
+
+            // Then export it
+            var outputPath = Path.GetTempPath();
+            var filePath = await _omniviewService.ExportOmniviewReportAsync(
+                report, exportRequest.Format, outputPath, ct);
+
+            return Ok(new OmniviewExportResponse
+            {
+                Success = true,
+                FilePath = filePath,
+                Format = exportRequest.Format,
+                ReportId = report.ReportId,
+                GeneratedAt = DateTime.UtcNow
+            });
+        }
+
+        /// <summary>
+        /// Generate LICK signature for OmniView operations
+        /// </summary>
+        [HttpPost("lick/sign")]
+        [ProducesResponseType(typeof(LickSignatureResult), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> GenerateLickSignature(
+            [FromBody] OmniviewLickSignRequest signRequest,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("OmniView LICK signature generation requested");
+
+            if (string.IsNullOrEmpty(signRequest.Payload))
+            {
+                return BadRequest("Payload is required for LICK signature generation");
+            }
+
+            var signerId = User.Identity?.Name ?? signRequest.SignerId;
+            if (string.IsNullOrEmpty(signerId))
+            {
+                return BadRequest("Signer ID is required");
+            }
+
+            var result = await _lickService.GenerateLickSignatureAsync(
+                signRequest.Payload, signerId, ct);
+
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Validate LICK signature for OmniView operations
+        /// </summary>
+        [HttpPost("lick/validate")]
+        [ProducesResponseType(typeof(LickValidationResult), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> ValidateLickSignature(
+            [FromBody] OmniviewLickValidateRequest validateRequest,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("OmniView LICK signature validation requested");
+
+            if (string.IsNullOrEmpty(validateRequest.Payload) || 
+                string.IsNullOrEmpty(validateRequest.Signature) ||
+                string.IsNullOrEmpty(validateRequest.SignerId))
+            {
+                return BadRequest("Payload, signature, and signer ID are required for validation");
+            }
+
+            var result = await _lickService.ValidateLickSignatureAsync(
+                validateRequest.Payload, validateRequest.Signature, validateRequest.SignerId, ct);
+
+            return Ok(result);
+        }
+    }
+
+    #region Request/Response Models
+
+    public class OmniviewExportRequest
+    {
+        public OmniviewRequest Request { get; set; } = new();
+        public string Format { get; set; } = "JSON";
+    }
+
+    public class OmniviewExportResponse
+    {
+        public bool Success { get; set; }
+        public string FilePath { get; set; } = string.Empty;
+        public string Format { get; set; } = string.Empty;
+        public string ReportId { get; set; } = string.Empty;
+        public DateTime GeneratedAt { get; set; }
+    }
+
+    public class OmniviewLickSignRequest
+    {
+        public string Payload { get; set; } = string.Empty;
+        public string? SignerId { get; set; }
+    }
+
+    public class OmniviewLickValidateRequest
+    {
+        public string Payload { get; set; } = string.Empty;
+        public string Signature { get; set; } = string.Empty;
+        public string SignerId { get; set; } = string.Empty;
+    }
+
+    #endregion
+}
