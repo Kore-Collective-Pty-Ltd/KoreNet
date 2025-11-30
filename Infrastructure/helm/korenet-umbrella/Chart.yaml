@@ -208,3 +208,7 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/sentinel-omniview"
     condition: sentinel-omniview.enabled
+  - name: sentinel-krpt-api
+    version: 7.7.7
+    repository: "file://./charts/sentinel-krpt-api"
+    condition: sentinel-krpt-api.enabled
