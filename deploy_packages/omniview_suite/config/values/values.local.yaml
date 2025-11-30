@@ -1,0 +1,63 @@
+# OmniView Local Development Values
+# Version: 7.7.7 - Omega Ultra Sovereign Edition
+
+replicaCount: 1
+
+image:
+  repository: korenetsacr.azurecr.io/korenet/omniview
+  pullPolicy: IfNotPresent
+  tag: "7.7.7"
+
+fullnameOverride: "omniview"
+
+serviceAccount:
+  create: true
+  name: "omniview-sa"
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 8080
+  nodePort: 30080
+
+ingress:
+  enabled: false
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+autoscaling:
+  enabled: false
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Development"
+  - name: OmniView__Version
+    value: "7.7.7"
+  - name: OmniView__Edition
+    value: "Omega Ultra Sovereign Edition"
+  - name: OmniView__FabricDataEndpoint
+    value: "http://localhost:5001"
+  - name: OmniView__KoreLedgerEndpoint
+    value: "http://localhost:5002"
+  - name: OmniView__KoreVaultEndpoint
+    value: "http://localhost:5003"
+  - name: OmniView__KoreIdEndpoint
+    value: "http://localhost:5004"
+  - name: OmniView__KorePulseEndpoint
+    value: "http://localhost:5005"
+  - name: OmniView__KoreChainEndpoint
+    value: "http://localhost:5006"
+  - name: OmniView__SentinelEndpoint
+    value: "http://localhost:5007"
+  - name: OmniView__KRPTEndpoint
+    value: "http://localhost:5008"
+  - name: OmniView__ULLEndpoint
+    value: "http://localhost:5009"
+  - name: OmniView__ChainId
+    value: "korenet-local-1"
