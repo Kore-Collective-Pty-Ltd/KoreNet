@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Sentinel.OmniView.Console.Models;
 
 public sealed class OmniViewTriggerRequest
@@ -41,9 +43,16 @@ public sealed class OmniViewTriggerRequest
 
 public sealed class GodModeAuthorizationRequest
 {
+    [JsonPropertyName("authorized_by")]
     public string AuthorizedBy { get; set; } = string.Empty;
+
+    [JsonPropertyName("authorization_reason")]
     public string AuthorizationReason { get; set; } = string.Empty;
+
+    [JsonPropertyName("lick_signature")]
     public string LickSignature { get; set; } = string.Empty;
+
+    [JsonPropertyName("confirmation_code")]
     public string ConfirmationCode { get; set; } = string.Empty;
 }
 
