@@ -219,6 +219,18 @@
               "body": "This is a high-risk emergency GOD_MODE sweep for the current month. Type 'CONFIRM GOD MODE' to continue.",
               "require_phrase": "CONFIRM GOD MODE"
             }
+          },
+          {
+            "button_id": "btn-godmode-emirates-islamic",
+            "label": "Emirates Islamic GOD_MODE Emergency (Current Month)",
+            "playbook_id": "OMNIVIEW_GODMODE_EMIRATES_ISLAMIC",
+            "style": "danger",
+            "icon": "alert-triangle",
+            "confirm_modal": {
+              "title": "CONFIRM GOD MODE - Emirates Islamic",
+              "body": "This is a high-risk emergency GOD_MODE sweep for Emirates Islamic (UAE/GCC) for the current month. Type 'CONFIRM GOD MODE EMIRATES ISLAMIC' to continue.",
+              "require_phrase": "CONFIRM GOD MODE EMIRATES ISLAMIC"
+            }
           }
         ]
       }
