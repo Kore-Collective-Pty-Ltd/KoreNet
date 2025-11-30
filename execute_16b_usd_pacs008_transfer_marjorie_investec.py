@@ -33,7 +33,8 @@ MARJORIE_INVESTEC_NOSTRO = {
     "account_name": "MARJORIE BINGHAM",
     "account_number": "INVESTEC-NOSTRO-MARJORIE-20B",
     "bank_name": "INVESTEC BANK LIMITED",
-    "swift_code": "INVEZAJJ",
+    "swift_code": "IVESZAJJ",  # LOCKED: Investec Bank Limited SWIFT BIC
+    "swift_bic_11": "IVESZAJJXXX",  # 11-character format
     "branch_code": "580105",
     "nostro_type": "USD_CORRESPONDENT",
     "correspondent_bank": "CITI BANK",
