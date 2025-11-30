@@ -30,14 +30,21 @@ namespace KoreNet.API.Services
             _configuration = configuration;
             _logger = logger;
             
-            _tenantId = configuration["AzureAd:TenantId"] ?? "c44685be-fd01-4433-a3b6-c46d3e11b82c";
-            _clientId = configuration["AzureAd:ClientId"] ?? "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288";
-            _clientSecret = configuration["AzureAd:ClientSecret"] ?? Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_SECRET") ?? "";
+            _tenantId = configuration["AzureAd:TenantId"] 
+                ?? Environment.GetEnvironmentVariable("AZURE_AD_TENANT_ID")
+                ?? throw new InvalidOperationException("AzureAd:TenantId configuration is required");
+            _clientId = configuration["AzureAd:ClientId"] 
+                ?? Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_ID")
+                ?? throw new InvalidOperationException("AzureAd:ClientId configuration is required");
+            _clientSecret = configuration["AzureAd:ClientSecret"] 
+                ?? Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_SECRET") 
+                ?? "";
             
             var envSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
                             ?? Environment.GetEnvironmentVariable("JWT__SecretKey");
             var cfgSecret = configuration["JWT:SecretKey"];
-            _jwtSecret = envSecret ?? cfgSecret ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+            _jwtSecret = envSecret ?? cfgSecret 
+                ?? throw new InvalidOperationException("JWT:SecretKey configuration is required - do not use hardcoded secrets");
         }
 
         public async Task<SsoAuthenticationResult> AuthenticateWithAzureAdAsync(string authorizationCode, string redirectUri)
