@@ -64,7 +64,7 @@ SOURCE_BANK = "CITIBANK N.A."
 SOURCE_SWIFT = "CITIUS33XXX"
 SOURCE_ADDRESS = "550 HUNTS POINT AVE., BRONX, NY 10474, USA"
 SOURCE_ACCOUNT_NAME = "KORE COLLECTIVE PTY LTD"
-SOURCE_ACCOUNT_NUMBER = "KORE-COLLECTIVE-USD-MAIN"
+SOURCE_ACCOUNT_NUMBER = "7727148624"  # Real Citibank NY account number
 KORE_REGISTRATION = "2020/118214/07"
 
 # Beneficiary
@@ -793,6 +793,7 @@ def add_lick_authentication(elements, styles):
         {"name": "Universal LICK", "prefix": "UNI", "level": 3, "domain": "payment-gateway"},
         {"name": "Sovereign LICK", "prefix": "SOV", "level": 2, "domain": "escrow"},
         {"name": "Omega Omega LICK", "prefix": "OOO", "level": 10, "domain": "settlement"},
+        {"name": "Omega Ultra LICK", "prefix": "OUL", "level": 11, "domain": "high-value-transfer"},
         {"name": "OmniView LICK", "prefix": "OVW", "level": 13, "domain": "visibility"}
     ]
     
@@ -981,7 +982,7 @@ def main():
         ["From:", f"{SOURCE_ACCOUNT_NAME} @ {SOURCE_BANK}"],
         ["To:", f"{BENEFICIARY_NAME} @ {BENEFICIARY_BANK}"],
         ["Settlement:", "T+0"],
-        ["LICK Level:", "Omega Omega (Level 10)"],
+        ["LICK Level:", "Omega Ultra (Level 11) + OmniView UV (Level 13)"],
         ["CoreLedger:", "ENABLED"],
         ["OmniView UV:", "ENABLED"]
     ]

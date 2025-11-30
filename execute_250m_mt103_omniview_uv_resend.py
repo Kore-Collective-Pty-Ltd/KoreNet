@@ -60,7 +60,7 @@ SOURCE_BANK = "CITIBANK N.A."
 SOURCE_SWIFT = "CITIUS33XXX"
 SOURCE_ADDRESS = "550 HUNTS POINT AVE., BRONX, NY 10474, USA"
 SOURCE_ACCOUNT_NAME = "KORE COLLECTIVE PTY LTD"
-SOURCE_ACCOUNT_NUMBER = "KORE-COLLECTIVE-USD-MAIN"
+SOURCE_ACCOUNT_NUMBER = "7727148624"  # Real Citibank NY account number
 KORE_REGISTRATION = "2020/118214/07"
 
 # Beneficiary
@@ -135,7 +135,7 @@ def generate_lick_signature(payload: str, level: int, domain: str = "visibility"
         "level": level,
         "level_name": get_lick_level_name(level),
         "domain": domain,
-        "expires_at": (timestamp.replace(minute=timestamp.minute + 30)).isoformat()
+        "expires_at": (timestamp.replace(hour=(timestamp.hour + 1) % 24) if timestamp.minute >= 30 else timestamp.replace(minute=timestamp.minute + 30)).isoformat()
     }
 
 def get_lick_level_name(level: int) -> str:
