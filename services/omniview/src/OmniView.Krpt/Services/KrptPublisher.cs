@@ -14,17 +14,20 @@ public sealed class KrptPublisher : IKrptPublisher
     private readonly IVisibilityService _visibilityService;
     private readonly IVisibilityRepairEngine _repairEngine;
     private readonly IKrptEventPublisher _eventPublisher;
+    private readonly IKrptSentinelForwarder _sentinelForwarder;
     private readonly ILogger<KrptPublisher>? _logger;
 
     public KrptPublisher(
         IVisibilityService visibilityService,
         IVisibilityRepairEngine repairEngine,
         IKrptEventPublisher eventPublisher,
+        IKrptSentinelForwarder? sentinelForwarder = null,
         ILogger<KrptPublisher>? logger = null)
     {
         _visibilityService = visibilityService;
         _repairEngine = repairEngine;
         _eventPublisher = eventPublisher;
+        _sentinelForwarder = sentinelForwarder ?? new NullKrptSentinelForwarder();
         _logger = logger;
 
         _logger?.LogInformation("KrptPublisher initialized with {PublisherType}", eventPublisher.GetType().Name);
