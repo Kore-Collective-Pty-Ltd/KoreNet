@@ -53,6 +53,14 @@ RUN dotnet build "KoreNet.API.csproj" -c Release -o /app/build
 FROM build AS publish
 # Remove conflicting appsettings.json files from modules to avoid publish conflicts
 RUN find /src -path "*/UCC.Module/appsettings.json" -delete || true
+RUN find /src -path "*/ULL.Module/appsettings.json" -delete || true
+RUN find /src -path "*/Escrow.Module/appsettings.json" -delete || true
+RUN find /src -path "*/Treasury.Module/appsettings.json" -delete || true
+RUN find /src -path "*/KoreVault.Module/appsettings.json" -delete || true
+RUN find /src -path "*/KoreVault.Master/appsettings.json" -delete || true
+RUN find /src -path "*/Stablecoin.Module/appsettings.json" -delete || true
+RUN find /src -path "*/LICK.Module/appsettings.json" -delete || true
+RUN find /src -path "*/KoreSettlement.Module/appsettings.json" -delete || true
 RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish
 
 FROM base AS final

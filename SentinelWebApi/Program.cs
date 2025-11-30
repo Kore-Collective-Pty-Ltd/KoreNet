@@ -42,7 +42,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         var envSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
                         ?? Environment.GetEnvironmentVariable("JWT__SecretKey");
         var cfgSecret = builder.Configuration["JWT:SecretKey"];
-        var jwtSecret = envSecret ?? cfgSecret ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+        var jwtSecret = envSecret ?? cfgSecret 
+            ?? throw new InvalidOperationException("JWT:SecretKey configuration is required - do not use hardcoded secrets");
         byte[] keyBytes;
 
         try
@@ -125,9 +126,16 @@ SecretClient secretClient;
 
 try
 {
-    var clientId = "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288";
-    var clientSecret = "w6T8Q~sslHWYof15drNEcOxKTzHgH5UkmwyDvaW6";
-    var tenantId = "c44685be-fd01-4433-a3b6-c46d3e11b82c";
+    // Azure credentials must be provided via environment variables or configuration - never hardcode
+    var clientId = builder.Configuration["AzureAd:ClientId"] 
+        ?? Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_ID")
+        ?? throw new InvalidOperationException("AZURE_AD_CLIENT_ID is required");
+    var clientSecret = builder.Configuration["AzureAd:ClientSecret"] 
+        ?? Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_SECRET")
+        ?? throw new InvalidOperationException("AZURE_AD_CLIENT_SECRET is required");
+    var tenantId = builder.Configuration["AzureAd:TenantId"] 
+        ?? Environment.GetEnvironmentVariable("AZURE_AD_TENANT_ID")
+        ?? throw new InvalidOperationException("AZURE_AD_TENANT_ID is required");
     
     var credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
     secretClient = new SecretClient(new Uri(keyVaultUrl), credential);
