@@ -34,8 +34,8 @@ namespace KoreChain.Validators.Services
             
             if (string.IsNullOrEmpty(dashRpcUrl) || string.IsNullOrEmpty(dashRpcUser))
             {
-                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
-                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                // PRODUCTION: No simulation allowed - real blockchain integration required
+                if (true) // PRODUCTION: Always require real blockchain integration
                 {
                     await _auditTrail.LogAsync("DashValidatorService", new
                     {
@@ -45,7 +45,7 @@ namespace KoreChain.Validators.Services
                     });
                     throw new InvalidOperationException(
                         "Real Dash transaction requires DASH_RPC_URL and DASH_RPC_USER. " +
-                        "Set KORENET_DEMO_ACK=yes for simulation mode.");
+                        "Configure proper blockchain credentials for production.");
                 }
                 
                 await _auditTrail.LogAsync("DashValidatorService", new

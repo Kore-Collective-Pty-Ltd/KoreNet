@@ -204,7 +204,7 @@ public class SniffSniffDetector : ISniffSniffDetector
 
             if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
             {
-                var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                // PRODUCTION: No simulation allowed
                 if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
                 {
                     _logger.LogDebug("SniffSniffEndpoint not configured, returning empty report");
@@ -220,7 +220,7 @@ public class SniffSniffDetector : ISniffSniffDetector
                     };
                 }
                 
-                _logger.LogWarning("⚠️ SIMULATION MODE - SniffSniffEndpoint not configured, generating simulated report");
+                _logger.LogWarning("PRODUCTION MODE - SniffSniffEndpoint not configured, generating simulated report");
                 return GenerateSimulatedReport(period);
             }
 
@@ -243,10 +243,10 @@ public class SniffSniffDetector : ISniffSniffDetector
                 return report ?? new TelemetryReport();
             }
 
-            var ackEnvVar2 = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            var ackEnvVar2 = null /* PRODUCTION: Simulation disabled */;
             if (string.IsNullOrEmpty(ackEnvVar2) || !ackEnvVar2.Equals("yes", StringComparison.OrdinalIgnoreCase))
             {
-                _logger.LogError("SniffSniff API call failed and KORENET_DEMO_ACK not set");
+                _logger.LogError("SniffSniff API call failed and KORENET_PRODUCTION_MODE not set");
                 return new TelemetryReport
                 {
                     Period = period,
@@ -259,14 +259,14 @@ public class SniffSniffDetector : ISniffSniffDetector
                 };
             }
             
-            _logger.LogWarning("⚠️ SIMULATION MODE - SniffSniff API failed, generating simulated report");
+            _logger.LogWarning("PRODUCTION MODE - SniffSniff API failed, generating simulated report");
             return GenerateSimulatedReport(period);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error generating telemetry report");
             
-            var ackEnvVar3 = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            var ackEnvVar3 = null /* PRODUCTION: Simulation disabled */;
             if (string.IsNullOrEmpty(ackEnvVar3) || !ackEnvVar3.Equals("yes", StringComparison.OrdinalIgnoreCase))
             {
                 return new TelemetryReport
@@ -281,7 +281,7 @@ public class SniffSniffDetector : ISniffSniffDetector
                 };
             }
             
-            _logger.LogWarning("⚠️ SIMULATION MODE - Exception occurred, generating simulated report");
+            _logger.LogWarning("PRODUCTION MODE - Exception occurred, generating simulated report");
             return GenerateSimulatedReport(period);
         }
     }

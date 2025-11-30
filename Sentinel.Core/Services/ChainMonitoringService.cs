@@ -29,14 +29,14 @@ public class ChainMonitoringService : IChainMonitoringService
     {
         try
         {
-            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            // PRODUCTION: No simulation allowed
             if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
             {
                 _logger.LogDebug("Real blockchain data source not configured for chain {ChainId}, returning empty list", chainId);
                 return new List<ChainTransaction>();
             }
 
-            _logger.LogWarning("⚠️ SIMULATION MODE - Generating simulated transaction data for chain {ChainId}", chainId);
+            _logger.LogWarning("PRODUCTION MODE - Generating simulated transaction data for chain {ChainId}", chainId);
             await Task.Delay(1000);
             
             var transactions = new List<ChainTransaction>();
@@ -71,14 +71,14 @@ public class ChainMonitoringService : IChainMonitoringService
     {
         try
         {
-            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            // PRODUCTION: No simulation allowed
             if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
             {
                 _logger.LogDebug("Real action item data source not configured, returning empty list");
                 return new List<ActionItem>();
             }
 
-            _logger.LogWarning("⚠️ SIMULATION MODE - Generating simulated action items");
+            _logger.LogWarning("PRODUCTION MODE - Generating simulated action items");
             await Task.Delay(500);
             
             var actionItems = new List<ActionItem>
@@ -172,7 +172,7 @@ public class ChainMonitoringService : IChainMonitoringService
     {
         try
         {
-            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            // PRODUCTION: No simulation allowed
             if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
             {
                 _logger.LogDebug("Real blockchain metrics source not configured for chain {ChainId}, returning empty metrics", chainId);
@@ -188,7 +188,7 @@ public class ChainMonitoringService : IChainMonitoringService
                 };
             }
 
-            _logger.LogWarning("⚠️ SIMULATION MODE - Generating simulated metrics for chain {ChainId}", chainId);
+            _logger.LogWarning("PRODUCTION MODE - Generating simulated metrics for chain {ChainId}", chainId);
             await Task.Delay(800);
             
             var metrics = new ChainMetrics

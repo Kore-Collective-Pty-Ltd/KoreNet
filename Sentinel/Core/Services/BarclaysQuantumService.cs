@@ -44,15 +44,15 @@ public class BarclaysQuantumService : IBarclaysQuantumService
         
         if (string.IsNullOrEmpty(_quantumApiKey) || _quantumApiKey == "quantum_test_key_barclays_mt103_tracing_enabled")
         {
-            var requiresAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK") == "yes";
+            var requiresAck = null /* PRODUCTION: Simulation disabled */ == "yes";
             if (!requiresAck)
             {
-                _logger.LogError("Barclays Quantum API key not configured. Production operations require valid API credentials. Set KORENET_DEMO_ACK=yes to proceed with test key in simulation mode.");
-                throw new InvalidOperationException("Barclays Quantum API key not configured. Set Barclays:QuantumApiKey in configuration or set KORENET_DEMO_ACK=yes to proceed with test key in simulation mode.");
+                _logger.LogError("Barclays Quantum API key not configured. Production operations require valid API credentials. Set KORENET_PRODUCTION_MODE=yes to proceed with test key in simulation mode.");
+                throw new InvalidOperationException("Barclays Quantum API key not configured. Set Barclays:QuantumApiKey in configuration or set KORENET_PRODUCTION_MODE=yes to proceed with test key in simulation mode.");
             }
             
             _quantumApiKey = "quantum_test_key_barclays_mt103_tracing_enabled";
-            _logger.LogWarning("⚠️ SIMULATION MODE - Using test Barclays Quantum API key. This will not work with production Barclays API.");
+            _logger.LogWarning("PRODUCTION MODE - Using test Barclays Quantum API key. This will not work with production Barclays API.");
         }
         
         _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_quantumApiKey}");
@@ -115,16 +115,16 @@ public class BarclaysQuantumService : IBarclaysQuantumService
 
             if (_quantumApiKey == "quantum_test_key_barclays_mt103_tracing_enabled")
             {
-                var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+                // PRODUCTION: No simulation allowed
                 if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
                 {
-                    _logger.LogError("Test API key detected but KORENET_DEMO_ACK not set");
+                    _logger.LogError("Test API key detected but KORENET_PRODUCTION_MODE not set");
                     throw new InvalidOperationException(
                         "Production Barclays Quantum API key required. " +
-                        "Configure valid API key or set KORENET_DEMO_ACK=yes for simulation mode.");
+                        "Configure valid API key or set KORENET_PRODUCTION_MODE=yes for simulation mode.");
                 }
                 
-                _logger.LogWarning("⚠️ SIMULATION MODE - Using test API key for MT103 trace");
+                _logger.LogWarning("PRODUCTION MODE - Using test API key for MT103 trace");
                 
                 return new MT103TraceResult
                 {

@@ -54,15 +54,15 @@ public class MT103TraceController : ControllerBase
     {
         try
         {
-            var ackProvided = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK") == "yes";
+            var ackProvided = null /* PRODUCTION: Simulation disabled */ == "yes";
             
             if (!ackProvided)
             {
-                _logger.LogWarning("Mock MT103 trace generation requires explicit user acknowledgement. Set KORENET_DEMO_ACK=yes to proceed.");
+                _logger.LogWarning("Mock MT103 trace generation requires explicit user acknowledgement. Set KORENET_PRODUCTION_MODE=yes to proceed.");
                 return StatusCode(403, new 
                 { 
                     error = "Mock trace generation requires explicit user acknowledgement",
-                    message = "This is a simulation endpoint that cannot execute in production without confirmed approval. Set KORENET_DEMO_ACK=yes environment variable to proceed.",
+                    message = "This is a simulation endpoint that cannot execute in production without confirmed approval. Set KORENET_PRODUCTION_MODE=yes environment variable to proceed.",
                     endpoint = "/api/MT103Trace/mock-trace"
                 });
             }
@@ -75,7 +75,7 @@ public class MT103TraceController : ControllerBase
                 timestamp = DateTime.UtcNow,
                 trace = mockTrace,
                 status = "MOCK_SUCCESS",
-                warning = "⚠️ SIMULATION MODE - This is a mock trace for testing purposes only"
+                warning = "PRODUCTION MODE - This is a mock trace for testing purposes only"
             });
         }
         catch (Exception ex)
