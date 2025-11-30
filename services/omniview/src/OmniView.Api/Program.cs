@@ -9,7 +9,7 @@ builder.Services.AddSingleton<ISsiMappingService, SsiMappingService>();
 builder.Services.AddSingleton<IKoreIdTranslator, KoreIdTranslator>();
 builder.Services.AddSingleton<IVisibilityRepairEngine, VisibilityRepairEngine>();
 
-// Configure KRPT Sentinel notifier based on environment
+// Configure KRPT Sentinel notifier based on environment (HTTP path)
 var sentinelKrptEndpoint = Environment.GetEnvironmentVariable("SENTINEL_KRPT_ENDPOINT")
     ?? builder.Configuration["Krpt:SentinelEndpoint"];
 
@@ -26,7 +26,63 @@ else
     builder.Services.AddSingleton<IKrptSentinelNotifier, NoOpKrptSentinelNotifier>();
 }
 
+// Register KRPT Event Publisher based on configuration (Service Bus path)
+// Priority: ServiceBus > LogOnly > NoOp
+var serviceBusConnection = Environment.GetEnvironmentVariable("KRPT_SERVICEBUS_CONNECTION")
+    ?? builder.Configuration.GetValue<string>("KRPT:ServiceBusConnection");
+var serviceBusEntity = Environment.GetEnvironmentVariable("KRPT_SERVICEBUS_ENTITY")
+    ?? builder.Configuration.GetValue<string>("KRPT:ServiceBusEntity");
+
+if (!string.IsNullOrWhiteSpace(serviceBusConnection))
+{
+    // Service Bus connection configured - use real publisher
+    builder.Services.AddSingleton<IKrptEventPublisher, ServiceBusKrptEventPublisher>();
+}
+else if (string.Equals(serviceBusEntity, "LOG_ONLY", StringComparison.OrdinalIgnoreCase))
+{
+    // LOG_ONLY mode - log triggers without sending to Service Bus
+    builder.Services.AddSingleton<IKrptEventPublisher, LogOnlyKrptEventPublisher>();
+}
+else
+{
+    // No configuration - use no-op publisher (default for local dev)
+    builder.Services.AddSingleton<IKrptEventPublisher, NoOpKrptEventPublisher>();
+}
+
+// Register KRPT KoreChain Anchor based on configuration
+var koreChainGatewayUrl = Environment.GetEnvironmentVariable("KORECHAIN_GATEWAY_URL")
+    ?? builder.Configuration.GetValue<string>("KoreChain:GatewayUrl");
+
+if (!string.IsNullOrWhiteSpace(koreChainGatewayUrl))
+{
+    // KoreChain gateway configured - use real anchor with HttpClient
+    builder.Services.AddHttpClient<IKrptKoreChainAnchor, KoreChainKrptAnchor>(client =>
+    {
+        client.BaseAddress = new Uri(koreChainGatewayUrl);
+        client.Timeout = TimeSpan.FromSeconds(30);
+    });
+}
+else
+{
+    // No configuration - use no-op anchor (default for local dev)
+    builder.Services.AddSingleton<IKrptKoreChainAnchor, NoOpKoreChainAnchor>();
+}
+
 builder.Services.AddSingleton<IKrptPublisher, KrptPublisher>();
+
+// Register RepairBot services
+builder.Services.Configure<RepairBotOptions>(
+    builder.Configuration.GetSection(RepairBotOptions.SectionName));
+builder.Services.AddSingleton<IRepairBotService, RepairBotService>();
+builder.Services.AddSingleton<IRepairBotKrptPublisher, RepairBotKrptPublisher>();
+
+// Register RepairBot hosted service (conditionally enabled via config)
+var repairBotEnabled = Environment.GetEnvironmentVariable("REPAIRBOT_ENABLED")
+    ?? builder.Configuration.GetValue<string>("RepairBot:Enabled");
+if (string.Equals(repairBotEnabled, "true", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddHostedService<RepairBotHostedService>();
+}
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -78,4 +134,36 @@ app.MapGet("/api/ssi/from-koreid", (string koreId, IKoreIdTranslator translator)
     return ssi is null ? Results.NotFound() : Results.Ok(ssi);
 });
 
+// RepairBot API endpoints
+app.MapGet("/api/repairbot/plan", async (IRepairBotService svc, CancellationToken ct) =>
+{
+    var batch = await svc.GetLatestBatchAsync(ct);
+    return batch is null ? Results.NotFound(new { message = "No repair plan available yet" }) : Results.Ok(batch);
+});
+
+app.MapGet("/api/repairbot/jobs", async (IRepairBotService svc, CancellationToken ct) =>
+{
+    var jobs = await svc.GetJobsAsync(ct);
+    return Results.Ok(jobs);
+});
+
+app.MapGet("/api/repairbot/jobs/{id:guid}", async (Guid id, IRepairBotService svc, CancellationToken ct) =>
+{
+    var job = await svc.GetJobAsync(id, ct);
+    return job is null ? Results.NotFound() : Results.Ok(job);
+});
+
+app.MapPost("/api/repairbot/jobs/{id:guid}/approve", async (Guid id, ApproveJobRequest request, IRepairBotService svc, CancellationToken ct) =>
+{
+    var job = await svc.ApproveJobAsync(id, request.ApprovedBy, ct);
+    if (job is null)
+        return Results.NotFound(new { message = "Job not found" });
+    if (job.Status != RepairJobStatus.Approved)
+        return Results.BadRequest(new { message = "Job is not in Pending status", currentStatus = job.Status.ToString() });
+    return Results.Ok(job);
+});
+
 app.Run();
+
+// Request DTOs
+public record ApproveJobRequest(string ApprovedBy);
