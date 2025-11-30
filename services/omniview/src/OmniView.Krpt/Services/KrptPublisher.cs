@@ -7,27 +7,34 @@ namespace OmniView.Krpt.Services;
 
 /// <summary>
 /// KRPT Publisher service that raises visibility repair triggers and publishes them
-/// to external messaging systems via the pluggable IKrptEventPublisher abstraction.
+/// to external messaging systems via the pluggable IKrptEventPublisher abstraction,
+/// and anchors them to KoreChain via IKrptKoreChainAnchor.
 /// </summary>
 public sealed class KrptPublisher : IKrptPublisher
 {
     private readonly IVisibilityService _visibilityService;
     private readonly IVisibilityRepairEngine _repairEngine;
     private readonly IKrptEventPublisher _eventPublisher;
+    private readonly IKrptKoreChainAnchor _koreChainAnchor;
     private readonly ILogger<KrptPublisher>? _logger;
 
     public KrptPublisher(
         IVisibilityService visibilityService,
         IVisibilityRepairEngine repairEngine,
         IKrptEventPublisher eventPublisher,
+        IKrptKoreChainAnchor koreChainAnchor,
         ILogger<KrptPublisher>? logger = null)
     {
         _visibilityService = visibilityService;
         _repairEngine = repairEngine;
         _eventPublisher = eventPublisher;
+        _koreChainAnchor = koreChainAnchor;
         _logger = logger;
 
-        _logger?.LogInformation("KrptPublisher initialized with {PublisherType}", eventPublisher.GetType().Name);
+        _logger?.LogInformation(
+            "KrptPublisher initialized with {PublisherType} and {AnchorType}",
+            eventPublisher.GetType().Name,
+            koreChainAnchor.GetType().Name);
     }
 
     public async Task<IReadOnlyList<KrptTrigger>> RaiseVisibilityRepairAsync(CancellationToken ct = default)
@@ -52,6 +59,7 @@ public sealed class KrptPublisher : IKrptPublisher
             PayloadJson = payload
         };
 
+        // Publish to Service Bus (best-effort)
         try
         {
             await _eventPublisher.PublishAsync(trigger, ct);
