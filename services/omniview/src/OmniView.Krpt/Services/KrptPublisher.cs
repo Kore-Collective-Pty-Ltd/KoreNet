@@ -33,16 +33,19 @@ public sealed class KrptPublisher : IKrptPublisher
     private readonly IVisibilityService _visibilityService;
     private readonly IVisibilityRepairEngine _repairEngine;
     private readonly KrptServiceBusOptions _serviceBusOptions;
+    private readonly IKrptSentinelForwarder _sentinelForwarder;
     private readonly ILogger<KrptPublisher>? _logger;
 
     public KrptPublisher(
         IVisibilityService visibilityService,
         IVisibilityRepairEngine repairEngine,
+        IKrptSentinelForwarder? sentinelForwarder = null,
         IConfiguration? configuration = null,
         ILogger<KrptPublisher>? logger = null)
     {
         _visibilityService = visibilityService;
         _repairEngine = repairEngine;
+        _sentinelForwarder = sentinelForwarder ?? new NullKrptSentinelForwarder();
         _logger = logger;
 
         // Load Service Bus options from environment variables
@@ -92,6 +95,9 @@ public sealed class KrptPublisher : IKrptPublisher
         {
             await PublishToServiceBusAsync(trigger, ct);
         }
+
+        // Forward to Sentinel if configured
+        await _sentinelForwarder.ForwardAsync(trigger, ct);
 
         return new List<KrptTrigger> { trigger }.AsReadOnly();
     }

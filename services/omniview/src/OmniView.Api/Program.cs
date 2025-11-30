@@ -8,6 +8,36 @@ builder.Services.AddSingleton<IVisibilityService, VisibilityService>();
 builder.Services.AddSingleton<ISsiMappingService, SsiMappingService>();
 builder.Services.AddSingleton<IKoreIdTranslator, KoreIdTranslator>();
 builder.Services.AddSingleton<IVisibilityRepairEngine, VisibilityRepairEngine>();
+
+var sentinelEndpoint = Environment.GetEnvironmentVariable("SENTINEL_KRPT_ENDPOINT")
+    ?? builder.Configuration["Sentinel:KrptEndpoint"];
+var sentinelIngestKey = Environment.GetEnvironmentVariable("SENTINEL_KRPT_INGEST_KEY")
+    ?? builder.Configuration["Sentinel:KrptIngestKey"];
+
+if (!string.IsNullOrWhiteSpace(sentinelEndpoint))
+{
+    var forwarderOptions = new KrptSentinelForwarderOptions
+    {
+        Endpoint = sentinelEndpoint,
+        IngestKey = sentinelIngestKey
+    };
+
+    builder.Services.AddHttpClient<IKrptSentinelForwarder, HttpKrptSentinelForwarder>(client =>
+    {
+        client.Timeout = TimeSpan.FromSeconds(30);
+    })
+    .ConfigureHttpClient((sp, client) => { })
+    .AddTypedClient((httpClient, sp) =>
+    {
+        var logger = sp.GetService<Microsoft.Extensions.Logging.ILogger<HttpKrptSentinelForwarder>>();
+        return new HttpKrptSentinelForwarder(httpClient, forwarderOptions, logger);
+    });
+}
+else
+{
+    builder.Services.AddSingleton<IKrptSentinelForwarder, NullKrptSentinelForwarder>();
+}
+
 builder.Services.AddSingleton<IKrptPublisher, KrptPublisher>();
 
 builder.Services.AddEndpointsApiExplorer();
