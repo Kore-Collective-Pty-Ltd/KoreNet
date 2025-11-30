@@ -12,6 +12,7 @@ builder.Services.AddServerSideBlazor();
 builder.Services.AddSingleton<IKrptEventStore, InMemoryKrptEventStore>();
 builder.Services.AddSingleton<IOmniViewJobStore, InMemoryOmniViewJobStore>();
 builder.Services.AddSingleton<IKrptPublisherService, KrptPublisherService>();
+builder.Services.AddSingleton<IPlaybookService, PlaybookService>();
 
 builder.Services.AddHttpClient<OmniViewClient>(client =>
 {
@@ -281,6 +282,193 @@ omniviewApi.MapPost("/jobs/{jobRunId}/fail", async (
     }
 })
 .WithName("FailOmniViewJob");
+
+omniviewApi.MapGet("/playbooks", async (
+    IPlaybookService playbookService,
+    [FromQuery] string? category = null,
+    CancellationToken ct = default) =>
+{
+    var playbooks = await playbookService.GetPlaybooksAsync(ct);
+
+    if (!string.IsNullOrWhiteSpace(category))
+    {
+        playbooks = playbooks.Where(p => p.Category.Equals(category, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
+    return Results.Ok(new
+    {
+        count = playbooks.Count,
+        playbooks = playbooks.Select(p => new
+        {
+            p.Id,
+            p.Name,
+            p.Category,
+            p.Description,
+            p.Profile,
+            p.RoleMinimum,
+            p.ConfirmationRequired,
+            p.ConfirmationPhrase,
+            p.EnvironmentRestrictions,
+            ui = p.Ui
+        })
+    });
+})
+.WithName("GetPlaybooks");
+
+omniviewApi.MapGet("/playbooks/{playbookId}", async (
+    IPlaybookService playbookService,
+    string playbookId,
+    CancellationToken ct = default) =>
+{
+    var playbook = await playbookService.GetPlaybookAsync(playbookId, ct);
+    if (playbook == null)
+    {
+        return Results.NotFound(new { error = $"Playbook {playbookId} not found" });
+    }
+    return Results.Ok(playbook);
+})
+.WithName("GetPlaybook");
+
+omniviewApi.MapGet("/ui-actions", async (
+    IPlaybookService playbookService,
+    CancellationToken ct = default) =>
+{
+    var uiActions = await playbookService.GetUiActionsAsync(ct);
+    return Results.Ok(uiActions);
+})
+.WithName("GetUiActions");
+
+omniviewApi.MapPost("/run-playbook/{playbookId}", async (
+    HttpContext context,
+    IPlaybookService playbookService,
+    IOmniViewJobStore jobStore,
+    IKrptPublisherService krptPublisher,
+    string playbookId,
+    [FromBody] RunPlaybookRequest? request,
+    CancellationToken ct) =>
+{
+    if (!string.IsNullOrWhiteSpace(omniviewApiKey))
+    {
+        var providedKey = context.Request.Headers["X-OMNIVIEW-API-KEY"].FirstOrDefault();
+        if (string.IsNullOrWhiteSpace(providedKey) || providedKey != omniviewApiKey)
+        {
+            return Results.Unauthorized();
+        }
+    }
+
+    var playbook = await playbookService.GetPlaybookAsync(playbookId, ct);
+    if (playbook == null)
+    {
+        return Results.NotFound(new RunPlaybookResponse
+        {
+            Success = false,
+            Message = $"Playbook {playbookId} not found"
+        });
+    }
+
+    var triggeredBy = context.Request.Headers["X-SENTINEL-USER"].FirstOrDefault() ?? "anonymous";
+    var triggeredByRole = context.Request.Headers["X-SENTINEL-ROLE"].FirstOrDefault() ?? "SentinelOperator";
+
+    var roleHierarchy = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+    {
+        { "SentinelOperator", 1 },
+        { "SentinelSupervisor", 2 },
+        { "SentinelAdmin", 3 },
+        { "SystemAdministrator", 4 },
+        { "ComplianceOfficer", 3 }
+    };
+
+    var requiredRoleLevel = roleHierarchy.GetValueOrDefault(playbook.RoleMinimum, 1);
+    var userRoleLevel = roleHierarchy.GetValueOrDefault(triggeredByRole, 1);
+
+    if (userRoleLevel < requiredRoleLevel)
+    {
+        return Results.Json(new RunPlaybookResponse
+        {
+            Success = false,
+            PlaybookId = playbookId,
+            PlaybookName = playbook.Name,
+            Message = $"Playbook '{playbook.Name}' requires role {playbook.RoleMinimum} or higher. Current role: {triggeredByRole}"
+        }, statusCode: 403);
+    }
+
+    if (playbook.ConfirmationRequired && !string.IsNullOrWhiteSpace(playbook.ConfirmationPhrase))
+    {
+        if (string.IsNullOrWhiteSpace(request?.ConfirmationPhrase) ||
+            !request.ConfirmationPhrase.Equals(playbook.ConfirmationPhrase, StringComparison.Ordinal))
+        {
+            return Results.Json(new RunPlaybookResponse
+            {
+                Success = false,
+                PlaybookId = playbookId,
+                PlaybookName = playbook.Name,
+                Message = $"Playbook '{playbook.Name}' requires confirmation phrase: '{playbook.ConfirmationPhrase}'"
+            }, statusCode: 400);
+        }
+    }
+
+    var triggerRequest = await playbookService.BuildTriggerRequestFromPlaybookAsync(playbook, request?.Overrides, ct);
+
+    if (playbook.Profile.Equals("GOD_MODE", StringComparison.OrdinalIgnoreCase))
+    {
+        if (request?.GodModeAuthorization == null ||
+            string.IsNullOrWhiteSpace(request.GodModeAuthorization.AuthorizedBy) ||
+            string.IsNullOrWhiteSpace(request.GodModeAuthorization.LickSignature) ||
+            string.IsNullOrWhiteSpace(request.GodModeAuthorization.ConfirmationCode))
+        {
+            return Results.Json(new RunPlaybookResponse
+            {
+                Success = false,
+                PlaybookId = playbookId,
+                PlaybookName = playbook.Name,
+                Message = "GOD_MODE playbook requires complete authorization: AuthorizedBy, LickSignature, and ConfirmationCode"
+            }, statusCode: 400);
+        }
+
+        triggerRequest.GodModeAuthorization = new GodModeAuthorizationRequest
+        {
+            AuthorizedBy = request.GodModeAuthorization.AuthorizedBy,
+            AuthorizationReason = request.GodModeAuthorization.AuthorizationReason ?? $"Playbook execution: {playbook.Name}",
+            LickSignature = request.GodModeAuthorization.LickSignature,
+            ConfirmationCode = request.GodModeAuthorization.ConfirmationCode
+        };
+    }
+
+    var job = await jobStore.CreateJobAsync(triggerRequest, triggeredBy, triggeredByRole, ct);
+
+    var published = await krptPublisher.PublishOmniViewTriggerAsync(job, triggerRequest.GodModeAuthorization, ct);
+
+    if (published)
+    {
+        await jobStore.UpdateJobStatusAsync(job.JobRunId, OmniViewJobStatus.Running, ct: ct);
+    }
+
+    return Results.Accepted(value: new RunPlaybookResponse
+    {
+        Success = true,
+        PlaybookId = playbookId,
+        PlaybookName = playbook.Name,
+        JobRunId = job.JobRunId,
+        KrptId = job.KrptId,
+        Message = published
+            ? $"Playbook '{playbook.Name}' executed successfully"
+            : $"Playbook '{playbook.Name}' queued (Service Bus unavailable)",
+        TriggeredAt = job.CreatedAt,
+        KrptPayload = new
+        {
+            playbook.KrptTemplate.KrptType,
+            triggerRequest.Mode,
+            triggerRequest.DateFrom,
+            triggerRequest.DateTo,
+            triggerRequest.DryRun,
+            triggerRequest.EnforceVisibility,
+            triggerRequest.BankFilter,
+            triggerRequest.RegionFilter,
+            triggerRequest.CurrencyFilter
+        }
+    });
+})
+.WithName("RunPlaybook");
 
 app.MapBlazorHub();
 app.MapFallbackToPage("/_Host");
