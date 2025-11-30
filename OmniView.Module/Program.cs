@@ -44,21 +44,13 @@ builder.Logging.AddDebug();
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI(c =>
-    {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "OmniView API v7.7.7");
-        c.RoutePrefix = "swagger";
-    });
-}
-
+// Enable Swagger for all environments (production included)
 app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
     c.SwaggerEndpoint("/swagger/v1/swagger.json", "OmniView API v7.7.7");
     c.RoutePrefix = "swagger";
+    c.DocumentTitle = "OmniView API Documentation";
 });
 
 app.UseCors("OmniViewCors");
@@ -80,6 +72,8 @@ app.MapGet("/", () => Results.Json(new
     Edition = "Omega Ultra Sovereign Edition",
     Status = "Running",
     Timestamp = DateTime.UtcNow,
+    Documentation = "/swagger",
+    SwaggerJson = "/swagger/v1/swagger.json",
     Endpoints = new[]
     {
         "/api/v1/omniview/visibility",
