@@ -45,7 +45,8 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         // PRODUCTION: Real blockchain operations should return actual transaction hashes
         // Check if simulation mode is explicitly allowed for placeholder hash generation
         // PRODUCTION: No simulation allowed - real integration required
-        var isSimulationAllowed = string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase);
+        var demoAckValue = _configuration.GetValue<string>("DEMO_ACK", "no");
+        var isSimulationAllowed = string.Equals(demoAckValue, "yes", StringComparison.OrdinalIgnoreCase);
         
         var result = new BlockchainTransactionResult
         {
