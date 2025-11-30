@@ -8,12 +8,13 @@ namespace OmniView.Krpt.Services;
 /// <summary>
 /// KRPT Publisher service that raises visibility repair triggers and publishes them
 /// to external messaging systems via the pluggable IKrptEventPublisher abstraction,
-/// and anchors them to KoreChain via IKrptKoreChainAnchor.
+/// notifies Sentinel via HTTP, and anchors them to KoreChain via IKrptKoreChainAnchor.
 /// </summary>
 public sealed class KrptPublisher : IKrptPublisher
 {
     private readonly IVisibilityService _visibilityService;
     private readonly IVisibilityRepairEngine _repairEngine;
+    private readonly IKrptSentinelNotifier _sentinelNotifier;
     private readonly IKrptEventPublisher _eventPublisher;
     private readonly IKrptKoreChainAnchor _koreChainAnchor;
     private readonly IKrptSentinelForwarder _sentinelForwarder;
@@ -22,6 +23,7 @@ public sealed class KrptPublisher : IKrptPublisher
     public KrptPublisher(
         IVisibilityService visibilityService,
         IVisibilityRepairEngine repairEngine,
+        IKrptSentinelNotifier sentinelNotifier,
         IKrptEventPublisher eventPublisher,
         IKrptKoreChainAnchor koreChainAnchor,
         IKrptSentinelForwarder sentinelForwarder,
@@ -29,14 +31,16 @@ public sealed class KrptPublisher : IKrptPublisher
     {
         _visibilityService = visibilityService;
         _repairEngine = repairEngine;
+        _sentinelNotifier = sentinelNotifier;
         _eventPublisher = eventPublisher;
         _koreChainAnchor = koreChainAnchor;
         _sentinelForwarder = sentinelForwarder;
         _logger = logger;
 
         _logger?.LogInformation(
-            "KrptPublisher initialized with {PublisherType} and {AnchorType}",
+            "KrptPublisher initialized with {PublisherType}, {NotifierType}, and {AnchorType}",
             eventPublisher.GetType().Name,
+            sentinelNotifier.GetType().Name,
             koreChainAnchor.GetType().Name);
     }
 
@@ -74,8 +78,25 @@ public sealed class KrptPublisher : IKrptPublisher
                 trigger.Name);
         }
 
-        // Forward to Sentinel if configured
-        await _sentinelForwarder.ForwardAsync(trigger, ct);
+        // Notify Sentinel via HTTP (best-effort, failures are logged but not thrown)
+        try
+        {
+            await _sentinelNotifier.NotifyAsync(trigger, ct);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "Failed to notify Sentinel KRPT API for trigger {TriggerName}", trigger.Name);
+        }
+
+        // Anchor to KoreChain (best-effort)
+        try
+        {
+            await _koreChainAnchor.AnchorAsync(trigger, null, ct);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "Failed to anchor KRPT trigger '{TriggerName}' to KoreChain", trigger.Name);
+        }
 
         return new List<KrptTrigger> { trigger }.AsReadOnly();
     }
