@@ -32,6 +32,25 @@ else
     builder.Services.AddSingleton<IKrptEventPublisher, NoOpKrptEventPublisher>();
 }
 
+// Register KRPT KoreChain Anchor based on configuration
+var koreChainGatewayUrl = Environment.GetEnvironmentVariable("KORECHAIN_GATEWAY_URL")
+    ?? builder.Configuration.GetValue<string>("KoreChain:GatewayUrl");
+
+if (!string.IsNullOrWhiteSpace(koreChainGatewayUrl))
+{
+    // KoreChain gateway configured - use real anchor with HttpClient
+    builder.Services.AddHttpClient<IKrptKoreChainAnchor, KoreChainKrptAnchor>(client =>
+    {
+        client.BaseAddress = new Uri(koreChainGatewayUrl);
+        client.Timeout = TimeSpan.FromSeconds(30);
+    });
+}
+else
+{
+    // No configuration - use no-op anchor (default for local dev)
+    builder.Services.AddSingleton<IKrptKoreChainAnchor, NoOpKoreChainAnchor>();
+}
+
 builder.Services.AddSingleton<IKrptPublisher, KrptPublisher>();
 
 // Register RepairBot services
