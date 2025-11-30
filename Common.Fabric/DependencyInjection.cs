@@ -87,7 +87,6 @@ namespace Common.Fabric
             services.AddScoped<IOmegaUltraLetterService, OmegaUltraLetterService>();
             services.AddScoped<IOmegaUltraKrptService, OmegaUltraKrptService>();
             
-||||||| 725fb79fb
             // Omega-Ultra-Prime-Infinity Service - Global orchestration with full visibility and reconciliation
             services.AddScoped<IOmegaUltraPrimeInfinityService, OmegaUltraPrimeInfinityService>();
             
