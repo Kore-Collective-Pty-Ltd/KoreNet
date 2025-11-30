@@ -88,7 +88,7 @@ public sealed class KrptPublisher : IKrptPublisher
         // Anchor to KoreChain (best-effort)
         try
         {
-            await _koreChainAnchor.AnchorAsync(trigger, ct);
+            await _koreChainAnchor.AnchorAsync(trigger, null, ct);
         }
         catch (Exception ex)
         {
