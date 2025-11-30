@@ -1,0 +1,91 @@
+{
+  "transactionType": "VAULT_TO_BANK_TRANSFER",
+  "transactionId": "957cecf2-24e8-45ae-a68a-73428af31abb",
+  "uetr": "957cecf2-24e8-45ae-a68a-73428af31abb",
+  "pid": "PID-20251130000430-E22FA5B8",
+  "koreId": "KORE-20251130-8E35D036",
+  "source": {
+    "type": "VAULT",
+    "vaultId": "1560706447",
+    "vaultName": "Vault T+0 ZAR",
+    "settlementType": "T+0"
+  },
+  "destination": {
+    "type": "BANK_ACCOUNT",
+    "accountId": "1053597150",
+    "accountName": "Kore Collective (Pty) Ltd",
+    "bankName": "Capitec Business",
+    "bankSwift": "CABORJX",
+    "country": "ZA"
+  },
+  "amount": 100000.0,
+  "currency": "ZAR",
+  "settlementType": "T+0",
+  "apoState": "SPENDABLE",
+  "visibilityStatus": "FINAL_VISIBILITY_COMPLETE",
+  "complianceStatus": {
+    "status": "FINAL_VISIBILITY_CERTIFIED",
+    "baselIIICompliant": true,
+    "fatfCompliant": true,
+    "ofacCleared": true,
+    "kycVerified": true,
+    "amlCleared": true,
+    "riskAssessment": "domestic"
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Governor",
+      "signed": true
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "DAO",
+      "signed": true
+    },
+    {
+      "name": "General Benjii",
+      "role": "General",
+      "signed": true
+    },
+    {
+      "name": "Notary Public",
+      "role": "Notary",
+      "signed": true
+    }
+  ],
+  "timestamps": {
+    "initiated": "2025-11-30T00:04:31.070497Z",
+    "executed": "2025-11-30T00:04:31.070497Z",
+    "settled": "2025-11-30T00:04:31.070497Z"
+  },
+  "auditTrail": [
+    {
+      "timestamp": "2025-11-30T00:04:31.070497Z",
+      "operation": "PAYMENT_INITIATED",
+      "actor": "BW_MAIDEN_GOVERNOR"
+    },
+    {
+      "timestamp": "2025-11-30T00:04:31.070497Z",
+      "operation": "APO_STATE_VERIFIED",
+      "actor": "SYSTEM",
+      "details": "SPENDABLE"
+    },
+    {
+      "timestamp": "2025-11-30T00:04:31.070497Z",
+      "operation": "TRANSFER_EXECUTED",
+      "actor": "KORENET_API"
+    },
+    {
+      "timestamp": "2025-11-30T00:04:31.070497Z",
+      "operation": "T0_SETTLEMENT_COMPLETE",
+      "actor": "CAPITEC_BUSINESS"
+    }
+  ],
+  "omegaUltra": {
+    "tier": "Omega Ultra",
+    "mode": "Military Sovereign",
+    "version": "7.7.7",
+    "status": "GLOBALLY_ACTIVATED"
+  }
+}
