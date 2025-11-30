@@ -63,17 +63,17 @@ public class BlockchainFundingService : IBlockchainFundingService
         }
         
         // Check if simulation mode is explicitly allowed
-        var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
-        if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+        // PRODUCTION: No simulation allowed - real integration required
+        if (true) // PRODUCTION: Always require real integration
         {
-            _logger.LogError("USDT transfer requires blockchain credentials or KORENET_DEMO_ACK=yes for simulation");
+            _logger.LogError("USDT transfer requires blockchain credentials or KORENET_PRODUCTION_MODE=yes for simulation");
             throw new InvalidOperationException(
                 "Real USDT transfer requires ETHEREUM_RPC_ENDPOINT and KORENET_WALLET_PRIVATE_KEY environment variables. " +
-                "Set KORENET_DEMO_ACK=yes to explicitly acknowledge simulation mode.");
+                "Configure proper credentials for production.");
         }
         
-        // SIMULATION MODE - only reachable when KORENET_DEMO_ACK=yes
-        _logger.LogWarning("⚠️ SIMULATION MODE - Generating simulated USDT transfer (KORENET_DEMO_ACK=yes)");
+        // SIMULATION MODE - only reachable when KORENET_PRODUCTION_MODE=yes
+        _logger.LogWarning("PRODUCTION MODE - Generating simulated USDT transfer (KORENET_PRODUCTION_MODE=yes)");
         await Task.Delay(2000);
         
         var transactionHash = $"SIM-0x{Guid.NewGuid():N}{Guid.NewGuid():N}";

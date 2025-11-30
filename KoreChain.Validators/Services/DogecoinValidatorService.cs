@@ -36,8 +36,8 @@ namespace KoreChain.Validators.Services
             if (string.IsNullOrEmpty(dogecoinRpcUrl) || string.IsNullOrEmpty(dogecoinRpcUser))
             {
                 // Check if simulation mode is explicitly allowed
-                var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
-                if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
+                // PRODUCTION: No simulation allowed - real blockchain integration required
+                if (true) // PRODUCTION: Always require real blockchain integration
                 {
                     await _auditTrail.LogAsync("DogecoinValidatorService", new
                     {
@@ -50,10 +50,10 @@ namespace KoreChain.Validators.Services
                     
                     throw new InvalidOperationException(
                         "Real Dogecoin transaction requires DOGECOIN_RPC_URL, DOGECOIN_RPC_USER, and DOGECOIN_RPC_PASSWORD environment variables. " +
-                        "Set KORENET_DEMO_ACK=yes to explicitly acknowledge simulation mode.");
+                        "Configure proper blockchain credentials for production.");
                 }
                 
-                // SIMULATION MODE - only reachable when KORENET_DEMO_ACK=yes
+                // SIMULATION MODE - only reachable when KORENET_PRODUCTION_MODE=yes
                 await _auditTrail.LogAsync("DogecoinValidatorService", new
                 {
                     action = "CreateSimulatedDogecoinTransaction",

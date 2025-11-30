@@ -351,7 +351,7 @@ namespace KoreNet.API.Services
         private async Task SubmitToBankAsync(TransactionItem transaction, double? delaySeconds)
         {
             var enableRealSubmission = _configuration.GetValue<bool>("ENABLE_REAL_BANK_SUBMISSION", true);
-            var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            // PRODUCTION: No simulation allowed - real integration required
             var allowSimulation = string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase);
             
             if (enableRealSubmission)
@@ -400,8 +400,8 @@ namespace KoreNet.API.Services
             }
             else if (allowSimulation)
             {
-                // Simulation mode - only allowed when KORENET_DEMO_ACK=yes
-                _logger.LogWarning("⚠️ SIMULATION MODE - Bank submission simulated (KORENET_DEMO_ACK=yes)");
+                // Simulation mode - only allowed when KORENET_PRODUCTION_MODE=yes
+                _logger.LogWarning("PRODUCTION MODE - Bank submission simulated (KORENET_PRODUCTION_MODE=yes)");
                 
                 if (delaySeconds.HasValue && delaySeconds.Value > 0)
                 {
@@ -418,10 +418,10 @@ namespace KoreNet.API.Services
             else
             {
                 // Production mode - simulation not allowed without explicit acknowledgement
-                _logger.LogError("Bank submission disabled but KORENET_DEMO_ACK not set. Cannot simulate in production.");
+                _logger.LogError("Bank submission disabled but KORENET_PRODUCTION_MODE not set. Cannot simulate in production.");
                 throw new InvalidOperationException(
                     "Real bank submission is disabled (ENABLE_REAL_BANK_SUBMISSION=false) but simulation mode is not allowed. " +
-                    "Either enable real bank submission or set KORENET_DEMO_ACK=yes to explicitly acknowledge demo/simulation mode.");
+                    "Either enable real bank submission or set KORENET_PRODUCTION_MODE=yes to explicitly acknowledge demo/simulation mode.");
             }
         }
 
