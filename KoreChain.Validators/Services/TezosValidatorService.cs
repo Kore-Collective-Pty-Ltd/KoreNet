@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealTezosTransaction(string toAddress, double amount, string currency)
         {
+            var tezosRpcUrl = Environment.GetEnvironmentVariable("TEZOS_RPC_URL");
+            var tezosSecretKey = Environment.GetEnvironmentVariable("TEZOS_SECRET_KEY");
+            
+            if (string.IsNullOrEmpty(tezosRpcUrl) || string.IsNullOrEmpty(tezosSecretKey))
+            {
+                // PRODUCTION: No simulation allowed - real blockchain integration required
+                if (true) // PRODUCTION: Always require real blockchain integration
+                {
+                    await _auditTrail.LogAsync("TezosValidatorService", new
+                    {
+                        action = "CreateRealTezosTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Tezos credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Tezos transaction requires TEZOS_RPC_URL and TEZOS_SECRET_KEY. " +
+                        "Configure proper blockchain credentials for production.");
+                }
+                
+                await _auditTrail.LogAsync("TezosValidatorService", new
+                {
+                    action = "CreateSimulatedTezosTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-tezos_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Tezos-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("TezosValidatorService", new
             {
                 action = "CreateRealTezosTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"tezos_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Tezos"
-            };
+            throw new NotImplementedException(
+                "Real Tezos transaction not yet implemented. " +
+                "Configure Taquito SDK and implement transfer operation.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

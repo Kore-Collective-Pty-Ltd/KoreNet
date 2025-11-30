@@ -123,6 +123,8 @@ builder.Services.AddScoped<KoreNet.API.Services.LickFundDissolutionService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILickUniversalOrchestrator, KoreNet.API.Services.LickUniversalOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.ICreditFacilityOrchestrator, KoreNet.API.Services.CreditFacilityOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.ILimitProfileService, KoreNet.API.Services.LimitProfileService>();
+builder.Services.AddScoped<KoreNet.API.Services.IKipPaymentService, KoreNet.API.Services.KipPaymentService>();
+builder.Services.AddScoped<KoreNet.API.Services.IKipResyncOrchestrator, KoreNet.API.Services.KipResyncOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.IInvestecOnboardingService, KoreNet.API.Services.InvestecOnboardingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWelcomePackGenerator, KoreNet.API.Services.WelcomePackGenerator>();
 builder.Services.AddScoped<KoreNet.API.Services.IBankOfAmericaService, KoreNet.API.Services.BankOfAmericaService>();
@@ -139,6 +141,8 @@ builder.Services.AddScoped<Common.Fabric.Services.IGlobalContextService, Common.
 builder.Services.AddScoped<KoreNet.API.Services.IAtomicSettlementService, KoreNet.API.Services.AtomicSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRealTimeSettlementService, KoreNet.API.Services.RealTimeSettlementService>();
 builder.Services.AddScoped<Common.Fabric.Services.IValidationPipelineService, Common.Fabric.Services.ValidationPipelineService>();
+builder.Services.AddScoped<Common.Fabric.Services.IMonitoringEventService, Common.Fabric.Services.MonitoringEventService>();
+builder.Services.AddScoped<Common.Fabric.Services.IKorePassportService, Common.Fabric.Services.KorePassportService>();
 
 // Blackscreen Validation Service - for verify.korenet.cloud
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
@@ -168,6 +172,7 @@ builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregati
 builder.Services.AddScoped<IULLRepository, ULLRepository>();
 builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
 builder.Services.AddScoped<ISettlementTransactionRepository, SettlementTransactionRepository>();
+builder.Services.AddScoped<IVaultForcedCreditRepository, VaultForcedCreditRepository>();
 builder.Services.AddScoped<ITwoPhaseTransactionHandler, TwoPhaseTransactionHandler>();
 
 builder.Services.AddScoped<IBondManagementService, BondManagementService>();
@@ -404,9 +409,9 @@ builder.Services.AddCertificateForwarding(options =>
 
 builder.Services.AddAuthorization(options =>
 {
-    options.AddPolicy("TransfersRead", p => p.RequireClaim("roles", "transfers.read"));
-    options.AddPolicy("TransfersWrite", p => p.RequireClaim("roles", "transfers.write"));
-    options.AddPolicy("PdfView", p => p.RequireClaim("roles", "pdf.view"));
+    options.AddPolicy("TransfersRead", p => p.RequireRole("transfers.read"));
+    options.AddPolicy("TransfersWrite", p => p.RequireRole("transfers.write"));
+    options.AddPolicy("PdfView", p => p.RequireRole("pdf.view"));
     options.AddPolicy("KoreVaultRead", p => p.RequireRole("korevault.read"));
     options.AddPolicy("KoreVaultWrite", p => p.RequireRole("korevault.write"));
     
@@ -687,7 +692,9 @@ builder.Services.AddSingleton<KoreNet.API.Services.IReleaseGuardService, KoreNet
 // builder.Services.AddScoped<KoreNet.API.Services.IZimbabweNostroService, KoreNet.API.Services.ZimbabweNostroService>(); // Service not implemented
 
 builder.Services.AddScoped<KoreNet.API.Services.IForcedCreditService, KoreNet.API.Services.ForcedCreditService>();
-// builder.Services.AddScoped<KoreNet.API.Services.IRbzFicComplianceService, KoreNet.API.Services.RbzFicComplianceService>(); // Service not implemented
+builder.Services.AddScoped<KoreNet.API.Services.IRbzFicComplianceService, KoreNet.API.Services.RbzFicComplianceService>();
+builder.Services.AddScoped<KoreNet.API.Services.ISniffSniffAiService, KoreNet.API.Services.SniffSniffAiService>();
+builder.Services.AddScoped<KoreNet.API.Services.IAiFraudDetectionService, KoreNet.API.Services.AiFraudDetectionService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IInvestecNostroService, KoreNet.API.Services.InvestecNostroService>();
 builder.Services.AddScoped<KoreNet.API.Services.ICreditLineActivationService, KoreNet.API.Services.CreditLineActivationService>();
@@ -833,8 +840,7 @@ builder.Services.AddHttpClient<KoreNet.API.Services.AcquisitionSuretyBondService
 
 // builder.Services.AddScoped<KoreNet.API.Services.IZimbabweNostroService, KoreNet.API.Services.ZimbabweNostroService>(); // Service not implemented (duplicate)
 
-builder.Services.AddScoped<KoreNet.API.Services.IForcedCreditService, KoreNet.API.Services.ForcedCreditService>();
-// builder.Services.AddScoped<KoreNet.API.Services.IRbzFicComplianceService, KoreNet.API.Services.RbzFicComplianceService>(); // Service not implemented (duplicate)
+// ForcedCreditService and related services registered above (line 692-695)
 
 builder.Services.AddScoped<KoreNet.API.Services.IInvestecNostroService, KoreNet.API.Services.InvestecNostroService>();
 
@@ -863,13 +869,11 @@ builder.Services.AddScoped<KoreNet.API.Services.ITransactionProcessorService, Ko
 builder.Services.AddScoped<KoreNet.API.Messaging.TransactionEventHandler>();
 builder.Services.AddHostedService<KoreNet.API.Services.TransactionEventListenerService>();
 
+AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
+
 builder.Services.AddScoped(provider =>
 {
-    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
-    var httpHandler = new HttpClientHandler
-    {
-        ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true
-    };
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://fabric-data.korenet-prod.svc.cluster.local:50051";
     var socketsHandler = new SocketsHttpHandler
     {
         PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5),
@@ -879,10 +883,9 @@ builder.Services.AddScoped(provider =>
         ConnectTimeout = TimeSpan.FromSeconds(10)
     };
 
-
     var channel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions
     {
-        HttpHandler = httpHandler,
+        HttpHandler = socketsHandler,
         MaxReceiveMessageSize = 50 * 1024 * 1024,
         MaxSendMessageSize = 50 * 1024 * 1024,
         ThrowOperationCanceledOnCancellation = true
@@ -891,15 +894,7 @@ builder.Services.AddScoped(provider =>
 });
 builder.Services.AddScoped<Common.Fabric.Clients.IFabricClient>(provider =>
 {
-    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
-    return new Common.Fabric.Clients.FabricGrpcClient(grpcEndpoint);
-});
-
-
-
-builder.Services.AddScoped<Common.Fabric.Clients.IFabricClient>(provider =>
-{
-    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://fabric-data.korenet-prod.svc.cluster.local:50051";
     return new Common.Fabric.Clients.FabricGrpcClient(grpcEndpoint);
 });
 

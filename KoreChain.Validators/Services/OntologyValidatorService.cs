@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealOntologyTransaction(string toAddress, double amount, string currency)
         {
+            var ontologyRpcUrl = Environment.GetEnvironmentVariable("ONTOLOGY_RPC_URL");
+            var ontologyPrivateKey = Environment.GetEnvironmentVariable("ONTOLOGY_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(ontologyRpcUrl) || string.IsNullOrEmpty(ontologyPrivateKey))
+            {
+                // PRODUCTION: No simulation allowed - real blockchain integration required
+                if (true) // PRODUCTION: Always require real blockchain integration
+                {
+                    await _auditTrail.LogAsync("OntologyValidatorService", new
+                    {
+                        action = "CreateRealOntologyTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Ontology credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Ontology transaction requires ONTOLOGY_RPC_URL and ONTOLOGY_PRIVATE_KEY. " +
+                        "Configure proper blockchain credentials for production.");
+                }
+                
+                await _auditTrail.LogAsync("OntologyValidatorService", new
+                {
+                    action = "CreateSimulatedOntologyTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-ontology_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Ontology-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("OntologyValidatorService", new
             {
                 action = "CreateRealOntologyTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"ontology_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Ontology"
-            };
+            throw new NotImplementedException(
+                "Real Ontology transaction not yet implemented. " +
+                "Configure Ontology SDK and implement transaction submission.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

@@ -33,33 +33,17 @@ public class KoreRouterIntegrationService : IKoreRouterIntegrationService
         _logger.LogInformation("KoreRouter: Getting optimal route for {Amount} {Currency} from {Source} to {Target}",
             request.Amount, request.SourceCurrency, request.SourceCountry, request.TargetCountry);
 
-
-        _logger.LogInformation("KoreRouter: Using local routing logic (gRPC types pending protobuf compilation)");
-        
-        var selectedRail = DetermineOptimalRail(request);
-        var estimatedDuration = EstimateDuration(request);
-        var estimatedCost = EstimateCost(request);
-        var routeHops = DetermineRouteHops(request);
+        _logger.LogInformation("KoreRouter: Using local routing logic (gRPC client not available)");
         
         var response = new RouterDecisionResponse
         {
-            SelectedRail = selectedRail,
-            EstimatedDurationSeconds = estimatedDuration,
-            EstimatedCost = estimatedCost,
-            RouteHops = routeHops
+            SelectedRail = DetermineOptimalRail(request),
+            EstimatedDurationSeconds = EstimateDuration(request),
+            EstimatedCost = EstimateCost(request),
+            RouteHops = DetermineRouteHops(request)
         };
 
         return await Task.FromResult(response);
-
-
-
-
-
-
-
-
-
-
     }
 
     public async Task<bool> HealthCheckAsync(CancellationToken ct = default)

@@ -26,6 +26,7 @@ namespace Common.Fabric
 
             services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
             services.AddScoped<ICISVerificationService, CISVerificationService>();
+            services.AddScoped<IUccFilingVerificationService, UccFilingVerificationService>();
             services.AddScoped<IRegulatoryComplianceService, RegulatoryComplianceService>();
             services.AddScoped<IULLComplianceBroadcastService, ULLComplianceBroadcastService>();
             services.AddScoped<IStructuredLogger, StructuredLogger>();
@@ -72,6 +73,26 @@ namespace Common.Fabric
             services.AddScoped<INvidiaAIFoundryService, NvidiaAIFoundryService>();
             
             services.AddScoped<IOmniversalIntegrationService, OmniversalIntegrationService>();
+            
+            // Omega KESF OneKore Quest KoreNation Escrow Smart Contract Services
+            services.AddScoped<IOmegaEscrowOrchestrator, OmegaEscrowOrchestrator>();
+            services.AddScoped<IQuestOrchestrationBridge, QuestOrchestrationBridge>();
+            
+            // Omega Prime Infinity++ Service - Military-grade transaction processing
+            services.AddScoped<IOmegaPrimeInfinityService, OmegaPrimeInfinityService>();
+            
+            // Omega Ultra Sovereign Edition Services - Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
+            // Version 7.7.7 - GLOBALLY ACTIVATED
+            services.AddScoped<IOmegaUltraVisibilityService, OmegaUltraVisibilityService>();
+            services.AddScoped<IOmegaUltraLetterService, OmegaUltraLetterService>();
+            services.AddScoped<IOmegaUltraKrptService, OmegaUltraKrptService>();
+            
+            // OmniView Visibility Service - Unified LICK-Authenticated Visibility Layer
+            // Combines UniversalVisibilityService + OmegaUltraVisibilityService with LICK authentication
+            services.AddScoped<IOmniviewVisibilityService, OmniviewVisibilityService>();
+            
+            // Omega-Ultra-Prime-Infinity Service - Global orchestration with full visibility and reconciliation
+            services.AddScoped<IOmegaUltraPrimeInfinityService, OmegaUltraPrimeInfinityService>();
             
             // Universal Module Integration Services
             // Note: UniversalModuleBase is an abstract base class and should not be registered directly

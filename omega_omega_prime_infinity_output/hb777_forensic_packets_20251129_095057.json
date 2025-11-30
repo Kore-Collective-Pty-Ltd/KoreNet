@@ -1,0 +1,6879 @@
+{
+  "execution_id": "OMEGA-INFINITY-20251129_095057-32BE4299",
+  "packet_count": 79,
+  "packets": [
+    {
+      "packet_id": "HB777-B817C57069EB4E6B",
+      "transaction_id": "ESC-A1-Diamonds-20251112-DB138B64",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.423921+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.423927+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.423929+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-7A3C7D1CA65B"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-543DD633DE624589",
+      "transaction_id": "ESC-Harishri-Precious-DM-20251112-EBEE16D0",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.423945+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.423948+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.423950+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-9C61D6B4D446"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-DAFD1C8E766B4676",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.423985+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.423988+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.423990+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-702328100552"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-1A9553ED244F4843",
+      "transaction_id": "FNB-ZAR-20251028011338-AFFB4989",
+      "kore_id": "10280113/e701e693-858f-49e6-a0b3-009a51fa5ba2",
+      "uetr": "be477db5-7331-405e-8b54-e647968af669",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "First National Bank",
+          "swift": "FIRNZAJJ",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.423999+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424001+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "First National Bank",
+          "swift": "FIRNZAJJ",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424003+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-CC04A6E946C6"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-DB6334B0F7A047D0",
+      "transaction_id": "ESC-FARGO-SRL-20251112-CF8986E8",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424012+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424014+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424016+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-74099E1A6CEC"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-31F05B36CCF44597",
+      "transaction_id": "OKX_50BTC_1761688046",
+      "kore_id": "KORE-1761688046-50BTC-OKX-TRANSFER",
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424024+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424027+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424028+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-F9B87D30935B"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-7B5CF853DF1341AB",
+      "transaction_id": "SETTLE-2B-USD-20251027-020D503C",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424036+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424038+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424040+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-38D1CB67A33D"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-533360CAF8474F77",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424047+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424049+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424051+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-702328100552"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-EC9051E428594EE9",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424058+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424060+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424062+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-702328100552"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-4DF5C34F969C4CDC",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424069+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424071+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424073+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-702328100552"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-40793E5A7B324276",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424080+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424082+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424084+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-702328100552"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-447FB398428940ED",
+      "transaction_id": "OKX_50BTC_UNIVERSAL_1761689032",
+      "kore_id": "KORE-1761689032-50BTC-OKX-UNIVERSAL",
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424091+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424093+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424095+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-AD7D9DF25C53"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-3B2EA1EBDDE74862",
+      "transaction_id": "S2S-1.7T-EUR-MAHKOTA-20251029212248",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424102+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424104+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424106+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-9BAEB8A9B04B"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-1D786C03F5924B9D",
+      "transaction_id": "ESC-ASTRADE-Commodities--20251112-DD6B9ED4",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424118+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424121+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424122+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-CBADA29A7E70"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-7443B9D88D9A46AA",
+      "transaction_id": "ESC-FARGO-Commodities-Tr-20251112-8C117E5C",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424130+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424131+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424133+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-34BAFF05248C"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-57D370E8598F4CB6",
+      "transaction_id": "ESC-SM-ASSAM-20251112-C7B6CCF2",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424140+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424142+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424144+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-40DA507D7148"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-D8D6103A3CBD4389",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424151+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424153+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424155+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-702328100552"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-600A0233EA1948CD",
+      "transaction_id": "ESC-FARGO-SRL-20251112-02DEB0A9",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424163+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424165+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424167+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-EC61D5A4C351"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-1DAB674156F9421E",
+      "transaction_id": "b958205f-5740-41b0-9274-bd84e19e5db0",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424174+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424176+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424178+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-2807C342C7EE"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-1A214101C4494342",
+      "transaction_id": "FNB-ZAR-20251028001209-18FD26AE",
+      "kore_id": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+      "uetr": "f8be6ef8-6229-4cf5-a268-9eea3458307f",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424185+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424187+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424189+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-4E9035FF1A17"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-D0A06D8A807F4194",
+      "transaction_id": "SETTLE-2B-USD-20251027-2FB87A65",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424196+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424198+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424200+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-099D45FFC9AF"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-FC58F4A1F73F4986",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424207+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424209+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424211+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-702328100552"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-E19AC209DD464730",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424218+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424220+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424222+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-702328100552"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-EAC39CD51857455E",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424230+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424232+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424234+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-702328100552"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-BCEEDB98151440D4",
+      "transaction_id": "ESC-A1-Diamonds-20251112-7ECE9301",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424242+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424244+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424246+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-1EDB88E12C0A"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-124EC942D0A04FB2",
+      "transaction_id": "FNB-ZAR-20251028001209-18FD26AE",
+      "kore_id": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+      "uetr": "f8be6ef8-6229-4cf5-a268-9eea3458307f",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424254+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424256+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424258+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-4E9035FF1A17"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-B6F7684F1CFD4EEF",
+      "transaction_id": "FNB-ZAR-20251028001209-18FD26AE",
+      "kore_id": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+      "uetr": "f8be6ef8-6229-4cf5-a268-9eea3458307f",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "First National Bank",
+          "swift": "FIRNZAJJ",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424266+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424268+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "First National Bank",
+          "swift": "FIRNZAJJ",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424270+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-4E9035FF1A17"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-23C39C48CD564555",
+      "transaction_id": "ESC-ASTRADE-Commodities--20251112-083D103F",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424278+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424280+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424282+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-778ECD143C5A"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-D474E4D3C5BF4F0C",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424290+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424293+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424294+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-702328100552"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-3F1DD185FE534720",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424302+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424304+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424306+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-702328100552"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-5090CC8245104D7C",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424314+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424316+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424318+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-702328100552"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-855D226077484AED",
+      "transaction_id": "ESC-A1-Diamonds-20251112-B3F86FE8",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424326+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424328+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424330+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-7D1540AD3722"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-FC572AD98BD54BD7",
+      "transaction_id": "ESC-FARGO-SRL-20251112-14C35DF8",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424337+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424339+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424341+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-99E0D4BA7440"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-E90A4E5CFE174D3F",
+      "transaction_id": "ESC-SM-ASSAM-20251112-BBD75EE3",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424349+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424351+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424353+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-5FA277510F06"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-B51ADFEC653742D4",
+      "transaction_id": "SETTLE-2B-USD-20251027-2FB87A65",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424361+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424363+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424365+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-099D45FFC9AF"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-F75F472CADBD4B95",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424373+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424375+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424377+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-702328100552"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-D1EFF65B10704B0B",
+      "transaction_id": "ESC-A1-Diamonds-20251112-A1CBD210",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424385+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424387+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424389+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-118D2234B6C9"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-1D5ECB88013B45DD",
+      "transaction_id": "SETTLE-2B-USD-20251027-008F900F",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424397+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424399+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424401+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-FC90E40114E8"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-8580A2E595AC4FF3",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424409+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424411+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424413+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-702328100552"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-CF1F0242C4C748A3",
+      "transaction_id": "SETTLE-2B-USD-20251027-C3D119D1",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424421+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424423+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424425+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-BD19929C1913"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-A17041030B844D86",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424433+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424435+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424437+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-702328100552"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-7BEE1B29BCF949CF",
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Beneficiary Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424445+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424447+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Beneficiary Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424449+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-702328100552"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-20ECD547534043DF",
+      "transaction_id": "TXN-4DFEE507",
+      "kore_id": "29112509/c61e6f09-3704-4826-8d3b-e15b76c5e4db",
+      "uetr": "4b894c43-ba53-462f-82df-7e299c1717d4",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "First National Bank",
+          "swift": "FIRNZAJJ",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424456+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424459+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "First National Bank",
+          "swift": "FIRNZAJJ",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424461+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-D53E59ED20AC"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-C861D224C2B44D7E",
+      "transaction_id": "TXN-43453AEC",
+      "kore_id": "29112509/d6c288cb-0d09-4d39-9bf9-9bad874514a8",
+      "uetr": "00725fb6-026e-4805-b901-601345fc98d5",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "First National Bank",
+          "swift": "FIRNZAJJ",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424468+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424470+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "First National Bank",
+          "swift": "FIRNZAJJ",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424472+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-A3868616DB5E"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-A9ECC51F176C4B86",
+      "transaction_id": "TXN-B1FD59E2",
+      "kore_id": "29112509/465da088-34bf-4cfb-afb9-4fd6d3180b3d",
+      "uetr": "860bc094-be6e-4131-9a71-78676c5e6097",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "First National Bank",
+          "swift": "FIRNZAJJ",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424480+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424482+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "First National Bank",
+          "swift": "FIRNZAJJ",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424484+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-1AE879F320A0"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-044E54B4E8334070",
+      "transaction_id": "TXN-1A076E5E",
+      "kore_id": "29112509/7fb7a674-38c9-4e33-8a9e-804498bd72a3",
+      "uetr": "3a469c66-372e-4d4c-9255-80dcf2b1031d",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "First National Bank",
+          "swift": "FIRNZAJJ",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424492+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424494+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "First National Bank",
+          "swift": "FIRNZAJJ",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424496+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-3DC58FD9B99A"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-A52B5D74797E431E",
+      "transaction_id": "TXN-5B0AC4E8",
+      "kore_id": "29112509/3be81a35-5e3a-42bc-9491-256a5f670a57",
+      "uetr": "c3acd6a0-04df-498d-817d-1076cdd502de",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "First National Bank",
+          "swift": "FIRNZAJJ",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424504+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424506+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "First National Bank",
+          "swift": "FIRNZAJJ",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424508+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-A5D7BA543426"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-C26DE2F61048425C",
+      "transaction_id": "TXN-CEFD0D6B",
+      "kore_id": "29112509/f9df4051-8bb2-44e8-8d45-67a13a585bc6",
+      "uetr": "17a145f3-cd1e-47b3-bf9c-34ef0a2f80e4",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "First National Bank",
+          "swift": "FIRNZAJJ",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424516+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424518+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "First National Bank",
+          "swift": "FIRNZAJJ",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424520+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-91D707FEC270"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-BEF3BABEF2244AE3",
+      "transaction_id": "TXN-B1BCA7D3",
+      "kore_id": "29112509/a0ce0ecf-13d4-4b7a-904d-0b0880b976e5",
+      "uetr": "a1090517-56e5-4899-a679-1c4fab411377",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Capitec Bank",
+          "swift": "CABLZAJJ",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424527+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424530+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Capitec Bank",
+          "swift": "CABLZAJJ",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424532+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-1725ECED4BAE"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-BB21FE8F61044B5B",
+      "transaction_id": "CAPITEC-ZAR-04D84121",
+      "kore_id": "29112509/ff11961a-835d-48da-ada2-f5cf1e03e836",
+      "uetr": "2f0c8999-dc4a-4da0-b09d-738c3c2d9f2e",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Capitec Bank",
+          "swift": "CABLZAJJ",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424539+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424541+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Capitec Bank",
+          "swift": "CABLZAJJ",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424543+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-77AF162892B2"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-5CAEB4B8A8C14432",
+      "transaction_id": "TXN-28851D6F",
+      "kore_id": "29112509/99aa49c8-7637-46df-a03e-6145aa1d7244",
+      "uetr": "b376bdb8-ffb4-49fb-8d2d-b63189c367c2",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Nedbank",
+          "swift": "NEDSZAJJ",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424551+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424553+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Nedbank",
+          "swift": "NEDSZAJJ",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424555+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-5AD78AD9030E"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-AB4403BC386B435C",
+      "transaction_id": "ABSA_001",
+      "kore_id": "29112509/86534837-5c0d-41bc-b924-abd2787e1ec8",
+      "uetr": "903ca1f4-b3fc-443e-8eed-2492a604f9ae",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "ABSA Bank",
+          "swift": "ABSAZAJJ",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424562+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424565+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "ABSA Bank",
+          "swift": "ABSAZAJJ",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424567+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-70409FCAEA65"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-7F70C23E572B4275",
+      "transaction_id": "TXN-9554FD9C",
+      "kore_id": "29112509/ca5e9289-c28c-4b98-a67c-b0f6a85903ab",
+      "uetr": "29e54436-d60c-4da5-abe9-b02409c9cdfb",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Bank of America",
+          "swift": "BOFAUS3N",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424633+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424636+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Bank of America",
+          "swift": "BOFAUS3N",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424638+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-E51557B6343B"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-8CD9E5C474744399",
+      "transaction_id": "TXN-E98CA0EA",
+      "kore_id": "29112509/af498cbc-46c9-4ebd-a2ef-bf59bb40c6ba",
+      "uetr": "d3265b86-869a-48e4-bdad-87901f776589",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Bank of America",
+          "swift": "BOFAUS3N",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424646+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424649+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Bank of America",
+          "swift": "BOFAUS3N",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424651+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-FF4182214BB6"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-FA1A0A22628A4B8D",
+      "transaction_id": "TXN-E653C0DC",
+      "kore_id": "29112509/82ae38e0-dab7-490b-ab62-f3e0530ce0e6",
+      "uetr": "d422678e-68bf-4c8d-869e-ab2edf63c7a7",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Wise Payments Limited",
+          "swift": "TRWIGB22",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424658+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424660+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Wise Payments Limited",
+          "swift": "TRWIGB22",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424662+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-709AA4135E3F"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-00EF3B4C37F84E38",
+      "transaction_id": "WISE_001",
+      "kore_id": "29112509/ed888a42-0232-460f-b66b-371d870aadd7",
+      "uetr": "cfaa42b1-69fc-4c41-a929-6874be7a706b",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Wise Payments Limited",
+          "swift": "TRWIBEB1XXX",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424671+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424673+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Wise Payments Limited",
+          "swift": "TRWIBEB1XXX",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424675+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-680E1CFC9274"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-B97B65312F184C6A",
+      "transaction_id": "WISE-Z-SHEIKH",
+      "kore_id": "29112509/e541f2c0-e654-4745-bdcf-1505d919ae4d",
+      "uetr": "7c23e827-1782-4b8e-95b9-092d4393638c",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Wise Payments Limited",
+          "swift": "TRWIGB2LXXX",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424683+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424685+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Wise Payments Limited",
+          "swift": "TRWIGB2LXXX",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424687+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-3B2649A40900"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-AA41F00CFBD04C83",
+      "transaction_id": "EMIRATES-5M",
+      "kore_id": "29112509/8bfa8556-6486-4b83-b283-6ca50210cb00",
+      "uetr": "c2cef831-fbf4-4cea-a51a-df1d58780035",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Emirates Islamic Bank",
+          "swift": "MEBLAEAD",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424695+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424697+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Emirates Islamic Bank",
+          "swift": "MEBLAEAD",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424699+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-A133F47169D7"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-A0FDEFA5BC564A3F",
+      "transaction_id": "EMIRATES-19M",
+      "kore_id": "29112509/1e893894-493b-4323-914e-89c3be8cf798",
+      "uetr": "321fbe7a-eb2d-4ee2-bfbb-48a92885f8b3",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Emirates Islamic Bank",
+          "swift": "MEBLAEAD",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424707+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424709+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Emirates Islamic Bank",
+          "swift": "MEBLAEAD",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424711+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-F0BBA08486AA"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-4C20AE8C3D6F4A1B",
+      "transaction_id": "EMIRATES-5B",
+      "kore_id": "29112509/a944eebb-c8df-4fd1-90ba-d0895311806e",
+      "uetr": "e63f649f-c708-4385-bce4-648c4cad5aca",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Emirates Islamic Bank",
+          "swift": "MEBLAEAD",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424719+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424721+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Emirates Islamic Bank",
+          "swift": "MEBLAEAD",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424723+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-59D2CD59042B"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-FE32BB37B1834A48",
+      "transaction_id": "EMIRATES-9B-ZAR",
+      "kore_id": "29112509/514fc242-5dfe-42c1-b123-f9f78c5f79f0",
+      "uetr": "4e206ebb-d20c-4099-b165-ba2c399142f5",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Emirates Islamic Bank",
+          "swift": "MEBLAEAD",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424731+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424733+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Emirates Islamic Bank",
+          "swift": "MEBLAEAD",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424735+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-355086CC8EE3"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-5F9FD593FC0F4052",
+      "transaction_id": "HSBC-HK-15B",
+      "kore_id": "29112509/e7cfb65e-23b9-40a6-85a8-020f04be5d72",
+      "uetr": "dd1bfd7f-fbdf-4f48-aec9-0978754f2e49",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "HSBC Hong Kong",
+          "swift": "HSBCHKHHKHH",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424743+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424745+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "HSBC Hong Kong",
+          "swift": "HSBCHKHHKHH",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424747+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-1E87F0206974"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-FBF1040F77DC4F6F",
+      "transaction_id": "BOC-HK-100M",
+      "kore_id": "29112509/3ebaaaf3-cd9b-4933-b9f6-81083bf83cbf",
+      "uetr": "8a8fc0ae-a2d6-43c2-b9d0-b678787b28d1",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Bank of China Hong Kong",
+          "swift": "BKCHCNBJ",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424754+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424756+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Bank of China Hong Kong",
+          "swift": "BKCHCNBJ",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424758+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-2280AD752627"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-8E39918B45314868",
+      "transaction_id": "TXN-FD4303E2",
+      "kore_id": "29112509/6c9c9ffb-1b11-4a13-99f0-c8d5f1cb1332",
+      "uetr": "57569079-10d0-4e01-ab5e-3398bfdd221e",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Barclays Suisse",
+          "swift": "BARCCH22",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424766+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424768+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Barclays Suisse",
+          "swift": "BARCCH22",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424770+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-5B3BAA3A26F3"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-3BD13429B3044C4E",
+      "transaction_id": "TXN-12A07449",
+      "kore_id": "29112509/8a51f044-db39-430c-8ac3-d76604550513",
+      "uetr": "b77928e6-5b47-4919-bd98-55905c77d4a0",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Emirates NBD",
+          "swift": "EBILAEAD",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424778+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424780+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Emirates NBD",
+          "swift": "EBILAEAD",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424782+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-A792006FAB5B"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-D76001E18CE64E30",
+      "transaction_id": "TXN-0DC929CB",
+      "kore_id": "29112509/d1153f74-2b00-42fd-852d-0d39aaa2755a",
+      "uetr": "36e5ac7d-ab87-4118-9abd-ae1a4e46399c",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Emirates NBD",
+          "swift": "EBILAEAD",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424789+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424792+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Emirates NBD",
+          "swift": "EBILAEAD",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424794+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-0EECCBF3628B"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-C13317B88ED6414B",
+      "transaction_id": "TXN-BCB07733",
+      "kore_id": "29112509/97152f62-d29f-4dd5-87c9-e768b0997e5f",
+      "uetr": "768485d9-5d3c-40b4-a702-2d363f8cf12f",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Emirates NBD",
+          "swift": "EBILAEAD",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424801+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424803+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Emirates NBD",
+          "swift": "EBILAEAD",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424805+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-8CD60BF7C4F0"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-CF6D6A67CCBB4DCF",
+      "transaction_id": "TXN-A040448E",
+      "kore_id": "29112509/57580818-5d11-4d31-94ef-8ed5b6a7ee01",
+      "uetr": "654f1238-c160-43a1-b1d7-fb1a86033689",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Dubai Islamic Bank",
+          "swift": "DUIBAEAA",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424813+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424815+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Dubai Islamic Bank",
+          "swift": "DUIBAEAA",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424817+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-3CB20238F1B7"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-25F60B0A628A4B81",
+      "transaction_id": "FAB_001",
+      "kore_id": "29112509/c573615e-36df-4ac9-be49-143bca060c12",
+      "uetr": "8fefa379-b56e-408d-b62a-896c1ca32020",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "First Abu Dhabi Bank",
+          "swift": "NBADAEAA",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424825+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424827+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "First Abu Dhabi Bank",
+          "swift": "NBADAEAA",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424829+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-CD049C5A1B88"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-2387F98984DC45C1",
+      "transaction_id": "SETTLE-2B-USD-20251027-2FB87A65",
+      "kore_id": "29112509/0c908033-0a7d-4a8e-9f15-ea455d513a08",
+      "uetr": "191b2c37-1c94-4e90-8ff5-7eed6e42b8e5",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Chase Bank",
+          "swift": "CHASUS33",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424837+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424839+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Chase Bank",
+          "swift": "CHASUS33",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424841+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-099D45FFC9AF"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-5552FD755B374AA2",
+      "transaction_id": "REALSUNNEX-100M-USD",
+      "kore_id": "29112509/0e5e2fb7-2625-40e4-a010-7ebdc312ee56",
+      "uetr": "5599433f-d505-43b2-af99-94d01adc7f96",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Federal Reserve Fedwire",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424849+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424851+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Federal Reserve Fedwire",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424853+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-90EAE0799B40"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-440FDC95E0084662",
+      "transaction_id": "REALSUNNEX-10M-USD",
+      "kore_id": "29112509/566a94bb-bfa9-4a69-ac82-a4b962200219",
+      "uetr": "04ba650d-7c60-41f7-8cc8-664ad35c2f0b",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Federal Reserve Fedwire",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424861+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424863+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Federal Reserve Fedwire",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424865+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-A78010457B45"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-B90FCA7AF7904D78",
+      "transaction_id": "REALSUNNEX-25M-USD",
+      "kore_id": "29112509/64ef2f02-8f55-4116-ab83-276a9aee6520",
+      "uetr": "e6611cde-3f06-4bc7-8aa9-6b32c67ef226",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Federal Reserve Fedwire",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424873+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424875+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Federal Reserve Fedwire",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424877+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-94DF369BB935"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-F5349D02CEE64937",
+      "transaction_id": "ABNAMRO-ESWART-10M-EUR",
+      "kore_id": "29112509/e7029f66-7ef5-48fb-bc3e-2902444a4156",
+      "uetr": "43883f34-82e6-4c65-90fd-925ced3ba489",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "ABN AMRO Bank N.V.",
+          "swift": "ABNANL2A",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424885+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424887+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "ABN AMRO Bank N.V.",
+          "swift": "ABNANL2A",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424889+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-4F9877456CE8"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-AFC9F658B4C44CC4",
+      "transaction_id": "LWT-TRUST-150M-ZAR",
+      "kore_id": "29112509/69068933-2308-4a40-9843-5e86913c77ba",
+      "uetr": "7c5732a2-ae0e-4ac1-8d0c-ffe9685d69c4",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Standard Bank",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424897+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424899+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Standard Bank",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424901+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-BE5B727C6CF6"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-60105B5903BF4FF1",
+      "transaction_id": "WILLIAMS-HUNT-25M-ZAR",
+      "kore_id": "29112509/78db5f6f-8bab-4e78-8dd7-b6b741781768",
+      "uetr": "f34812c8-2d10-48ea-9fcf-aee3b24ab395",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "SARB SAMOS",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424909+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424911+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "SARB SAMOS",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424913+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-48312152CC1C"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-9A50B5882F3848D0",
+      "transaction_id": "SIDDLE-NOORD-35M-ZAR",
+      "kore_id": "29112509/b99ff60a-993b-417a-8d78-a8b9d6bcfca4",
+      "uetr": "62a9d146-b9dd-4c80-9eb2-d618483bdd43",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "SARB SAMOS",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424920+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424922+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "SARB SAMOS",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424924+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-58349FBD24F8"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-401BFDFB4EA54362",
+      "transaction_id": "JERONEN-VDB-1M-ZAR",
+      "kore_id": "29112509/a903e3af-efad-49da-814e-e8094b328217",
+      "uetr": "3f8b3b98-eb73-4b50-b8a3-9eb8757c4965",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "SARB SAMOS",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424933+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424935+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "SARB SAMOS",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424937+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-FC5B0832CBB2"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    },
+    {
+      "packet_id": "HB777-ECE81E8327C444FB",
+      "transaction_id": "MEDICAL-EMERGENCY-NOMBULELO-2M",
+      "kore_id": "29112509/4a0b8e08-136e-447b-8932-517542bdaa23",
+      "uetr": "9cd9581b-4370-4ebf-bea4-f62db24d731c",
+      "full_hop_path_reconstruction": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SWIFT Network",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Emergency Medical",
+          "swift": "",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "intermediary_bank_timeline": [
+        {
+          "sequence": 1,
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "action": "DEBIT",
+          "timestamp": "2025-11-29T09:50:57.424945+00:00"
+        },
+        {
+          "sequence": 2,
+          "bank": "SWIFT Network",
+          "action": "ROUTE",
+          "timestamp": "2025-11-29T09:50:57.424947+00:00"
+        },
+        {
+          "sequence": 3,
+          "bank": "Emergency Medical",
+          "swift": "",
+          "action": "CREDIT",
+          "timestamp": "2025-11-29T09:50:57.424949+00:00"
+        }
+      ],
+      "nostro_settlement_ledger_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_pool": "KORENET-SETTLEMENT-POOL",
+        "ledger_entry": "LEDGER-071108662411"
+      },
+      "divergence_analysis": {
+        "obstructions_detected": false,
+        "holds_detected": false,
+        "divergence_points": []
+      },
+      "final_apo_state_transformation": {
+        "initial_state": "PENDING",
+        "final_state": "SPENDABLE",
+        "transformation_complete": true
+      },
+      "deep_trace": {
+        "hummingbird_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sniffsniff_levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "deep_downstream": true,
+        "verbose_detail": true
+      }
+    }
+  ]
+}

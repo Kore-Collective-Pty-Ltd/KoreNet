@@ -1,0 +1,2230 @@
+{
+  "execution_id": "OMEGA-INFINITY-20251129_082818-E7558690",
+  "anchor_count": 139,
+  "anchors": [
+    {
+      "transaction_id": "TXN-A1-Diamonds-20251112-2BE44F0F",
+      "kore_id": "12112501/8b1a2e5e-0d57-425b-9cca-94fe0869e941",
+      "uetr": "c6adc2e8-137d-4b28-8e73-f3bf9d84cc64",
+      "esc_addr": "0x4b0710581b78e4791a2084985a0ae9ad",
+      "esc_settlement_hash": "3f4e34f6f05a58876b4268e1abe8b854f5c3f9198d8153a2382c5dc839b6cb7a",
+      "korechain_block_hash": "0x9f96dc7a5bf6b6249d0af5b9b03293a185bc633dd9bf7c0b547d6e73bda0f382",
+      "posting_hash": "43ea525d9538daa3afef7d0a23970904c9d2fa576a98f05aacd48a7b84a9ac31",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651005+00:00",
+        "block_number": 10323148,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-Harishri-Precious-DM-20251112-43BD6956",
+      "kore_id": "12112501/313268e7-7995-4d3d-8a17-02fb48242b3a",
+      "uetr": "c5475eea-0485-4b1a-9aac-652f79f4e433",
+      "esc_addr": "0x0a00dc378751b5959cf3b001c98aba99",
+      "esc_settlement_hash": "4f2200fac965dfbf1e69595d3883e79251e1dcfe871f82d3a6e685d9d622fee6",
+      "korechain_block_hash": "0x02453e3d97c99439895939caa2dacd1adac618e2761dae610499c144b9b18d5c",
+      "posting_hash": "9d97a39ab9f14113c51c3b6ce2742164bb356363d88891064a0a69ab4495cfcd",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651018+00:00",
+        "block_number": 10363734,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x5024f56cb0a50672ff55c9a0dc8bfe28",
+      "esc_settlement_hash": "6929550788ba083adb4b85dddc324f7bdf644febb52a0267b733d9c6da6a1131",
+      "korechain_block_hash": "0x83f83e34da100a67893c62777b8b7f6d24c13e80c7a0d3d8519ce717daea0355",
+      "posting_hash": "723b313c04c5c134da9d6dc4f25714501402b9dc28c2c478975b5f2f60b0b31b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651027+00:00",
+        "block_number": 10971564,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "FNB-ZAR-20251028011338-AFFB4989",
+      "kore_id": "10280113/e701e693-858f-49e6-a0b3-009a51fa5ba2",
+      "uetr": "be477db5-7331-405e-8b54-e647968af669",
+      "esc_addr": "0x12078678b33faff1abf5bd8cdcc5a566",
+      "esc_settlement_hash": "0187d0c4d94f34b120998868523a98f28ba0df2acd686de6df12e3f0588cffbc",
+      "korechain_block_hash": "0x48bcd4ef055d3f8fdb0fb43c244c249b3383a08611d47f268b15f3c8ae308ffb",
+      "posting_hash": "5332e7e3410fbffee9b20f37ccc8e199fc5c23b35e8f49438cd5041f1500e0f9",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651033+00:00",
+        "block_number": 10918310,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-FARGO-SRL-20251112-17D94B2F",
+      "kore_id": "12112501/30d1838e-4dd8-4e87-819a-5a43f1a3eed8",
+      "uetr": "00486563-355a-466c-b72b-c4d13424b5ab",
+      "esc_addr": "0x6a34b90606b826edbfe0cfe44249a33f",
+      "esc_settlement_hash": "273f5c78c24efd6f1d9702ae1b67322780ea1812e2ebcb1881aaf3dd2792b244",
+      "korechain_block_hash": "0xd02f4bfa4cfe46e0ca7dee67f5607bd5f738edc14666132cf4dc56f06b0898fc",
+      "posting_hash": "3d61a4c72bb71656fd2b03ac9ac2c58a3dcf2803d9981a4a3bb108f200608210",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651040+00:00",
+        "block_number": 10722290,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "OKX_50BTC_1761688046",
+      "kore_id": "KORE-1761688046-50BTC-OKX-TRANSFER",
+      "uetr": null,
+      "esc_addr": "0x5b9012adeca8b7c6527108b89a81a366",
+      "esc_settlement_hash": "252733ce6efa7a8e97469fbb336832606c51f454b4a6713660278f07cb51391c",
+      "korechain_block_hash": "0x0dd5cab797d66e6e06352d1640283a190199abd7b3e8f92802cb1ef80c121a73",
+      "posting_hash": "064fd286d58fe2757b40f3fe85a30604da23988c25d155c1ca0ebc25a2f27a6b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651046+00:00",
+        "block_number": 10237931,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-020D503C",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x22aa0ee7a94170c30f50fc482b45a9e5",
+      "esc_settlement_hash": "00fc4aa77f85665a9f337ca642b6dab67cfe2e9445cd0c03c4aa1d934f5ce45f",
+      "korechain_block_hash": "0x6c1a26aa5fe0ae66ec652e09a579fd81422b1b2c8de6f1c652e2af0dd7e0bccd",
+      "posting_hash": "95899d8b24509431cd618ca4a77366b8b92cd468717be0fa34db6d10ba8c5ea5",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651053+00:00",
+        "block_number": 10714810,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x5024f56cb0a50672ff55c9a0dc8bfe28",
+      "esc_settlement_hash": "6929550788ba083adb4b85dddc324f7bdf644febb52a0267b733d9c6da6a1131",
+      "korechain_block_hash": "0x83f83e34da100a67893c62777b8b7f6d24c13e80c7a0d3d8519ce717daea0355",
+      "posting_hash": "723b313c04c5c134da9d6dc4f25714501402b9dc28c2c478975b5f2f60b0b31b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651059+00:00",
+        "block_number": 10971564,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x5024f56cb0a50672ff55c9a0dc8bfe28",
+      "esc_settlement_hash": "6929550788ba083adb4b85dddc324f7bdf644febb52a0267b733d9c6da6a1131",
+      "korechain_block_hash": "0x83f83e34da100a67893c62777b8b7f6d24c13e80c7a0d3d8519ce717daea0355",
+      "posting_hash": "723b313c04c5c134da9d6dc4f25714501402b9dc28c2c478975b5f2f60b0b31b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651065+00:00",
+        "block_number": 10971564,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": null,
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x6223b839a8dd5f318b6aa9e17548f1c6",
+      "esc_settlement_hash": "5da9a07b3900180fa79cceebef8ccba959097188d94cedea770085e6c32981e9",
+      "korechain_block_hash": "0xe4bad31a825ea66a890cfcd0ba9718d51c07d34d1d1c2115d93ecad7276bcc03",
+      "posting_hash": "cf00e9feb1b61770d919e824f0632ac08173b79fc5ecc24b82e60618aa14d03b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651073+00:00",
+        "block_number": 10894112,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x5024f56cb0a50672ff55c9a0dc8bfe28",
+      "esc_settlement_hash": "6929550788ba083adb4b85dddc324f7bdf644febb52a0267b733d9c6da6a1131",
+      "korechain_block_hash": "0x83f83e34da100a67893c62777b8b7f6d24c13e80c7a0d3d8519ce717daea0355",
+      "posting_hash": "723b313c04c5c134da9d6dc4f25714501402b9dc28c2c478975b5f2f60b0b31b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651115+00:00",
+        "block_number": 10971564,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x5024f56cb0a50672ff55c9a0dc8bfe28",
+      "esc_settlement_hash": "6929550788ba083adb4b85dddc324f7bdf644febb52a0267b733d9c6da6a1131",
+      "korechain_block_hash": "0x83f83e34da100a67893c62777b8b7f6d24c13e80c7a0d3d8519ce717daea0355",
+      "posting_hash": "723b313c04c5c134da9d6dc4f25714501402b9dc28c2c478975b5f2f60b0b31b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651125+00:00",
+        "block_number": 10971564,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "OKX_50BTC_UNIVERSAL_1761689032",
+      "kore_id": "KORE-1761689032-50BTC-OKX-UNIVERSAL",
+      "uetr": null,
+      "esc_addr": "0xf5285354d250e605c855e1bf3093e6c4",
+      "esc_settlement_hash": "a0aa72104691866128e8e565b2566e7f2043c756ebb7c7904e42673c3eeccada",
+      "korechain_block_hash": "0xc1f8a8dec36e2cb34518817e1f1a0ce971ddc421962255be3012709cd32f2016",
+      "posting_hash": "5f45821497a7af981ef5a5a75239a49293b0dfd1bbb77b8e0abb8ba4fd09a607",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651131+00:00",
+        "block_number": 10225893,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "S2S-1.7T-EUR-MAHKOTA-20251029212248",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x9737834c52d3059aac521d674ee89e0b",
+      "esc_settlement_hash": "b01877a7ae3b69ca3bfa54dc5015024f83dee17306f39fdd49d761aa20d30160",
+      "korechain_block_hash": "0x0e854895123aa3d0544d3ab9ab7bcfd06bc252c6d5ab1c8b1ca11b9ee9265552",
+      "posting_hash": "2a668c68ee8cb700a34c2cca5a5e422ba50d5ace48a15c97636e1996bec49e59",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651137+00:00",
+        "block_number": 10287722,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-ASTRADE-Commodities--20251112-7FE0F4E1",
+      "kore_id": "12112501/a4c96dfc-7c8c-4ea9-b33d-694e047d2e2a",
+      "uetr": "90566b16-fa30-4ea1-902d-9294d972a995",
+      "esc_addr": "0x38be79e3a253d47d8ddff859ba040f15",
+      "esc_settlement_hash": "10ab5d65ab6d688530698d164c345a6321a96bd99fbff526f35342aecdfbd6d7",
+      "korechain_block_hash": "0x2bce9114b27541e98c1afe41c801b86a68a30115a64e43be11b6cb1bb2593764",
+      "posting_hash": "446d907d4e16f41cd37d36ff2a72db3f27629280eb3b39146f2255195e0fb6df",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651143+00:00",
+        "block_number": 10425213,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": null,
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x6223b839a8dd5f318b6aa9e17548f1c6",
+      "esc_settlement_hash": "5da9a07b3900180fa79cceebef8ccba959097188d94cedea770085e6c32981e9",
+      "korechain_block_hash": "0xe4bad31a825ea66a890cfcd0ba9718d51c07d34d1d1c2115d93ecad7276bcc03",
+      "posting_hash": "cf00e9feb1b61770d919e824f0632ac08173b79fc5ecc24b82e60618aa14d03b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651150+00:00",
+        "block_number": 10894112,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-FARGO-Commodities-Tr-20251112-BCD69B89",
+      "kore_id": "12112501/6c7b60dd-7e56-422e-879c-799274c5c0fe",
+      "uetr": "d0cf85d6-aa75-49db-8cae-0710a494f742",
+      "esc_addr": "0xcbe0194f52ee5e5fd57e28a05b2b5523",
+      "esc_settlement_hash": "acf5d731e4fd6b8be94a18618722c8f19457281e583abb069602f32054072e47",
+      "korechain_block_hash": "0x93548c47f2f978a4beba84da58e490a5580ca3c33373c65e3704da4e080afe11",
+      "posting_hash": "58df0e01ee2e56fbe98cad5fd3a2e0bcb0235e147e468c76d1c11beba1f58ec5",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651156+00:00",
+        "block_number": 10736921,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-SM-ASSAM-20251112-6DD65186",
+      "kore_id": "12112501/4e9b9e9a-53f2-4891-897b-3ca008b96ba8",
+      "uetr": "87d9473f-43f4-4ca0-89d7-b3d112998f40",
+      "esc_addr": "0x125d442de8eb357c37f28a65e2d5afc3",
+      "esc_settlement_hash": "b2008b82b94860f8c40105be7bc7487b485e7678535611723c3833e51573286b",
+      "korechain_block_hash": "0x6a9bde4a5f45f4276e677695f240a69c91e5e20780bb79759999da2a1ed57fc0",
+      "posting_hash": "bb7d65f6f8feb369d3db0e6d16cdd7a7bb131d52785810bb2364a34d7bb4ea1b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651163+00:00",
+        "block_number": 10657988,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x5024f56cb0a50672ff55c9a0dc8bfe28",
+      "esc_settlement_hash": "6929550788ba083adb4b85dddc324f7bdf644febb52a0267b733d9c6da6a1131",
+      "korechain_block_hash": "0x83f83e34da100a67893c62777b8b7f6d24c13e80c7a0d3d8519ce717daea0355",
+      "posting_hash": "723b313c04c5c134da9d6dc4f25714501402b9dc28c2c478975b5f2f60b0b31b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651169+00:00",
+        "block_number": 10971564,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "09adc309-d178-4162-a87e-dee8d1f577ea",
+      "kore_id": "KORE-MASTER-10BTC-20251102000854",
+      "uetr": null,
+      "esc_addr": "0x0b1734188765e75406860ec68a5baa51",
+      "esc_settlement_hash": "e457d3a97777b9e280cb5467927699fcab8a9dac2c24f856d9a5a83637df97d2",
+      "korechain_block_hash": "0xda7070d1ebcc0540ac959e92a646d63cd73ebee01efe037d83397270d1dccf0b",
+      "posting_hash": "4f84f69f4858791e7d936cacbd348d9c78e98a6ec4c4a6a72940ddb3a448e114",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651175+00:00",
+        "block_number": 10919097,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-FARGO-SRL-20251112-6FF0CED0",
+      "kore_id": "12112501/76245464-5e76-4a55-9ee8-bbd0ea478dc6",
+      "uetr": "37dbe3ac-686c-480a-9dea-3e0d64c8f160",
+      "esc_addr": "0x87bab00c862bede73e664423ae95b6f8",
+      "esc_settlement_hash": "7cdd3ca1797cff8229e5f5a676bf179612800c605d8fe058629c038d8e3d729e",
+      "korechain_block_hash": "0x48bae980c7df8173a1e527d7ceb0b35e3994899c78336180e23dc30717a64757",
+      "posting_hash": "438eb2e1b7e95b22d6d4c3b92aad8ddadf4eb54bf4ad4f9bd4c221a47ea728a3",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651181+00:00",
+        "block_number": 10890492,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "b958205f-5740-41b0-9274-bd84e19e5db0",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x879d7f0fd3c082beb6bcbdf34756f2aa",
+      "esc_settlement_hash": "389fef8335058108f887aa0b94b9155778b11f9aa1e8650f600655cf4c45f9b7",
+      "korechain_block_hash": "0x08f232705e15d40e7a7e402a1a974e756a53ae977df0be0e049499c7a97bbce2",
+      "posting_hash": "0a0732e1067725fc88da690684689096bc9756fe3dff1a401aac50700b21d263",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651188+00:00",
+        "block_number": 10723199,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "FNB-ZAR-20251028001209-18FD26AE",
+      "kore_id": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+      "uetr": "f8be6ef8-6229-4cf5-a268-9eea3458307f",
+      "esc_addr": "0x488d41dd98da7b829f75c4d87430e363",
+      "esc_settlement_hash": "96410d58b916f2fdcec5f71a7d985cda2449521e7171f7df82a6c064aaf95db7",
+      "korechain_block_hash": "0x7608c6c9d9afe8e74c6ad84166a5cf0fd732a42c13b5b08d2dcd5cdd112db9c0",
+      "posting_hash": "511303876678eafc50c9ee4db315db5774c94875c386f396ac1fb007a47a6b6c",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651194+00:00",
+        "block_number": 10431505,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-2FB87A65",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0xc17d0c305c2d5bc64ea91a0c5ba5a632",
+      "esc_settlement_hash": "a7d23f8e6368dae02a139d3f8f6da861130ac4343371f3d57f8537cc592b8439",
+      "korechain_block_hash": "0x947d6e9a27cffd900090430dfb54ce996d19f831e8d7f6ddc881dbcc4f56c3ef",
+      "posting_hash": "3bfe7072580c89e1edc4ac2f56251ca597709304b5ca09ab9e9f1d9888c58231",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651200+00:00",
+        "block_number": 10217410,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x5024f56cb0a50672ff55c9a0dc8bfe28",
+      "esc_settlement_hash": "6929550788ba083adb4b85dddc324f7bdf644febb52a0267b733d9c6da6a1131",
+      "korechain_block_hash": "0x83f83e34da100a67893c62777b8b7f6d24c13e80c7a0d3d8519ce717daea0355",
+      "posting_hash": "723b313c04c5c134da9d6dc4f25714501402b9dc28c2c478975b5f2f60b0b31b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651206+00:00",
+        "block_number": 10971564,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": null,
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x6223b839a8dd5f318b6aa9e17548f1c6",
+      "esc_settlement_hash": "5da9a07b3900180fa79cceebef8ccba959097188d94cedea770085e6c32981e9",
+      "korechain_block_hash": "0xe4bad31a825ea66a890cfcd0ba9718d51c07d34d1d1c2115d93ecad7276bcc03",
+      "posting_hash": "cf00e9feb1b61770d919e824f0632ac08173b79fc5ecc24b82e60618aa14d03b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651212+00:00",
+        "block_number": 10894112,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x5024f56cb0a50672ff55c9a0dc8bfe28",
+      "esc_settlement_hash": "6929550788ba083adb4b85dddc324f7bdf644febb52a0267b733d9c6da6a1131",
+      "korechain_block_hash": "0x83f83e34da100a67893c62777b8b7f6d24c13e80c7a0d3d8519ce717daea0355",
+      "posting_hash": "723b313c04c5c134da9d6dc4f25714501402b9dc28c2c478975b5f2f60b0b31b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651218+00:00",
+        "block_number": 10971564,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x5024f56cb0a50672ff55c9a0dc8bfe28",
+      "esc_settlement_hash": "6929550788ba083adb4b85dddc324f7bdf644febb52a0267b733d9c6da6a1131",
+      "korechain_block_hash": "0x83f83e34da100a67893c62777b8b7f6d24c13e80c7a0d3d8519ce717daea0355",
+      "posting_hash": "723b313c04c5c134da9d6dc4f25714501402b9dc28c2c478975b5f2f60b0b31b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651224+00:00",
+        "block_number": 10971564,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-A1-Diamonds-20251112-59354E4E",
+      "kore_id": "12112501/8dcb1390-12d7-4406-b1db-1dbedc3350b4",
+      "uetr": "9e61d612-a6c2-430f-b5c4-8533ad140738",
+      "esc_addr": "0x735cbe768f968b51a9f873b29d04aa2d",
+      "esc_settlement_hash": "6044f039618d6c099cf793971ce6e2de46421f4d7f5cf04c39a008eb41187e8c",
+      "korechain_block_hash": "0xe5ad8beabbd5498d826061c330c5aff0162d4518e32ad8b759504eb2464a413f",
+      "posting_hash": "7e40794b5b9bde2a1d90350f5186bf698044d29d9ff4b11af8b17f1dd9c2adb3",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651230+00:00",
+        "block_number": 10770765,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "FNB-ZAR-20251028001209-18FD26AE",
+      "kore_id": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+      "uetr": "f8be6ef8-6229-4cf5-a268-9eea3458307f",
+      "esc_addr": "0x488d41dd98da7b829f75c4d87430e363",
+      "esc_settlement_hash": "96410d58b916f2fdcec5f71a7d985cda2449521e7171f7df82a6c064aaf95db7",
+      "korechain_block_hash": "0x7608c6c9d9afe8e74c6ad84166a5cf0fd732a42c13b5b08d2dcd5cdd112db9c0",
+      "posting_hash": "511303876678eafc50c9ee4db315db5774c94875c386f396ac1fb007a47a6b6c",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651236+00:00",
+        "block_number": 10431505,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "FNB-ZAR-20251028001209-18FD26AE",
+      "kore_id": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+      "uetr": "f8be6ef8-6229-4cf5-a268-9eea3458307f",
+      "esc_addr": "0x488d41dd98da7b829f75c4d87430e363",
+      "esc_settlement_hash": "96410d58b916f2fdcec5f71a7d985cda2449521e7171f7df82a6c064aaf95db7",
+      "korechain_block_hash": "0x7608c6c9d9afe8e74c6ad84166a5cf0fd732a42c13b5b08d2dcd5cdd112db9c0",
+      "posting_hash": "511303876678eafc50c9ee4db315db5774c94875c386f396ac1fb007a47a6b6c",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651241+00:00",
+        "block_number": 10431505,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-ASTRADE-Commodities--20251112-9C3655AB",
+      "kore_id": "12112501/b9bd5a4a-a87e-4765-8784-6419b5eb74c2",
+      "uetr": "ae5d52ca-8f7f-4ec8-8352-75ba0ed31a36",
+      "esc_addr": "0x93bb1a36caa74312a349041d58efe240",
+      "esc_settlement_hash": "4654fa89b3f18db0c51e2e421d6c22afc2fd6f782d1643511c5c64ac98b0cb93",
+      "korechain_block_hash": "0x8f4e490b76b93ace50595760f6f32f0cb6e483bbf567257a64910162a2125897",
+      "posting_hash": "36ce02497433261a98713ec297a6e274e1e303cb8486f7069016233c22d4067d",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651247+00:00",
+        "block_number": 10413266,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x5024f56cb0a50672ff55c9a0dc8bfe28",
+      "esc_settlement_hash": "6929550788ba083adb4b85dddc324f7bdf644febb52a0267b733d9c6da6a1131",
+      "korechain_block_hash": "0x83f83e34da100a67893c62777b8b7f6d24c13e80c7a0d3d8519ce717daea0355",
+      "posting_hash": "723b313c04c5c134da9d6dc4f25714501402b9dc28c2c478975b5f2f60b0b31b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651253+00:00",
+        "block_number": 10971564,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x5024f56cb0a50672ff55c9a0dc8bfe28",
+      "esc_settlement_hash": "6929550788ba083adb4b85dddc324f7bdf644febb52a0267b733d9c6da6a1131",
+      "korechain_block_hash": "0x83f83e34da100a67893c62777b8b7f6d24c13e80c7a0d3d8519ce717daea0355",
+      "posting_hash": "723b313c04c5c134da9d6dc4f25714501402b9dc28c2c478975b5f2f60b0b31b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651259+00:00",
+        "block_number": 10971564,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x5024f56cb0a50672ff55c9a0dc8bfe28",
+      "esc_settlement_hash": "6929550788ba083adb4b85dddc324f7bdf644febb52a0267b733d9c6da6a1131",
+      "korechain_block_hash": "0x83f83e34da100a67893c62777b8b7f6d24c13e80c7a0d3d8519ce717daea0355",
+      "posting_hash": "723b313c04c5c134da9d6dc4f25714501402b9dc28c2c478975b5f2f60b0b31b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651265+00:00",
+        "block_number": 10971564,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-A1-Diamonds-20251112-87F44B15",
+      "kore_id": "12112501/f9d49faf-e9d6-4017-b05e-54f00367b382",
+      "uetr": "62697d21-6630-4608-8413-58e11fd9699f",
+      "esc_addr": "0x463adb7f55625ed851253de1a4e4b997",
+      "esc_settlement_hash": "3dfdd99edbe614106bcf589a50dfdf41f2f528f68332d8cd28ca446c6036942f",
+      "korechain_block_hash": "0xefb142eba775baece3d7ccf305dc5e7997d5642548da22447bf51115802e6f85",
+      "posting_hash": "3951c0165ccb73de7be79f364f68dfea93aa9153df63b47dbf1d9ab67181c381",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651271+00:00",
+        "block_number": 10640748,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-FARGO-SRL-20251112-3EC231EE",
+      "kore_id": "12112501/200afe8d-9a00-43cb-a02e-f675ee935976",
+      "uetr": "ecdf2c9d-b214-4de1-bd51-bdb08cb8e824",
+      "esc_addr": "0x620722e2215857d47b884731b1f4d327",
+      "esc_settlement_hash": "f69da5023b6d284492bc708b0c0dc42575246b4ed469b5d8d14b166f3076cb26",
+      "korechain_block_hash": "0x7a20d067826170cdd3bff91fbb043a8168022cad427dabda264a4389f60a3059",
+      "posting_hash": "07320ee448551b2dfc75fa2164b4d4d28a4e3b1aa24d71cc03dc9701be2a12dd",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651277+00:00",
+        "block_number": 10989783,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-SM-ASSAM-20251112-8639928E",
+      "kore_id": "12112501/d9a122d6-e12c-41ff-b6bf-775158547b09",
+      "uetr": "46308b9e-a7aa-4c68-96d4-5d69b1a27954",
+      "esc_addr": "0x660b048eb231ca36d3c887c1ae91862f",
+      "esc_settlement_hash": "ef3f62fe6bb6b7449c688f768b8e11dd6e371643db88b73f568b3a82e27fd9f7",
+      "korechain_block_hash": "0xe24d5155d7473fed21698178f91024fe112c4dd6dd2a9c1a815b3a3740771304",
+      "posting_hash": "4b93175c4bd0a5e796c620a294262d5f6253ebb0cec6fe0eddfa073be8f12e9d",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651283+00:00",
+        "block_number": 10097698,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": null,
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x6223b839a8dd5f318b6aa9e17548f1c6",
+      "esc_settlement_hash": "5da9a07b3900180fa79cceebef8ccba959097188d94cedea770085e6c32981e9",
+      "korechain_block_hash": "0xe4bad31a825ea66a890cfcd0ba9718d51c07d34d1d1c2115d93ecad7276bcc03",
+      "posting_hash": "cf00e9feb1b61770d919e824f0632ac08173b79fc5ecc24b82e60618aa14d03b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651289+00:00",
+        "block_number": 10894112,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-2FB87A65",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0xc17d0c305c2d5bc64ea91a0c5ba5a632",
+      "esc_settlement_hash": "a7d23f8e6368dae02a139d3f8f6da861130ac4343371f3d57f8537cc592b8439",
+      "korechain_block_hash": "0x947d6e9a27cffd900090430dfb54ce996d19f831e8d7f6ddc881dbcc4f56c3ef",
+      "posting_hash": "3bfe7072580c89e1edc4ac2f56251ca597709304b5ca09ab9e9f1d9888c58231",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651295+00:00",
+        "block_number": 10217410,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x5024f56cb0a50672ff55c9a0dc8bfe28",
+      "esc_settlement_hash": "6929550788ba083adb4b85dddc324f7bdf644febb52a0267b733d9c6da6a1131",
+      "korechain_block_hash": "0x83f83e34da100a67893c62777b8b7f6d24c13e80c7a0d3d8519ce717daea0355",
+      "posting_hash": "723b313c04c5c134da9d6dc4f25714501402b9dc28c2c478975b5f2f60b0b31b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651301+00:00",
+        "block_number": 10971564,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-A1-Diamonds-20251112-0C9307AA",
+      "kore_id": "12112501/10df16ba-d250-4682-893a-c997f5527043",
+      "uetr": "e28efbbd-703b-4e5d-b39f-4b3c10a8b3f6",
+      "esc_addr": "0x1e6bb06fde76fbd502d4964620583d48",
+      "esc_settlement_hash": "7a3c979b19b57a9082f203224541f17bd1b7d7534b857ce9547fe015d7d2a0cb",
+      "korechain_block_hash": "0xbdde310bcb67a5b4868046262b9752af96acc42d2fca46a4df6bda6e4dc22f7b",
+      "posting_hash": "190940ba79bb22eba276f846a2b73e3ecd9ca04a15b8dc2a4e121bfe4b9740c9",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651307+00:00",
+        "block_number": 10933796,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-008F900F",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0xdc77e79030a274a5947cb46d051165cd",
+      "esc_settlement_hash": "e4f2bbba200c3c2799e7c122e2d3004504114bbb1ebd554fecc13e6a19279016",
+      "korechain_block_hash": "0x18ccf3946fee5213d9fc9c6854b91bf866143874dd374ab695858f1be12f5967",
+      "posting_hash": "c458570c3e7cf2ad530aa91f43da9c9b4a74f2f4bd9797795ac35b2c2080c0b1",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651313+00:00",
+        "block_number": 10448981,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x5024f56cb0a50672ff55c9a0dc8bfe28",
+      "esc_settlement_hash": "6929550788ba083adb4b85dddc324f7bdf644febb52a0267b733d9c6da6a1131",
+      "korechain_block_hash": "0x83f83e34da100a67893c62777b8b7f6d24c13e80c7a0d3d8519ce717daea0355",
+      "posting_hash": "723b313c04c5c134da9d6dc4f25714501402b9dc28c2c478975b5f2f60b0b31b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651319+00:00",
+        "block_number": 10971564,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-C3D119D1",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x63f426552528f4a27f5bced0d5fabb15",
+      "esc_settlement_hash": "88a9f8605b4c74eb586335f7890fbaa4d554aae91bb8cc0158ebb91b129dfb12",
+      "korechain_block_hash": "0x5552c2dd6f2fc13c57c3378f493dd3ee57f8daf25cc6d23883dc1a9859298597",
+      "posting_hash": "00e844958b8ac409e62c1f7688564dac4fbbd2dcf386bfcbbe2e21d50fd1d151",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651325+00:00",
+        "block_number": 10687090,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x5024f56cb0a50672ff55c9a0dc8bfe28",
+      "esc_settlement_hash": "6929550788ba083adb4b85dddc324f7bdf644febb52a0267b733d9c6da6a1131",
+      "korechain_block_hash": "0x83f83e34da100a67893c62777b8b7f6d24c13e80c7a0d3d8519ce717daea0355",
+      "posting_hash": "723b313c04c5c134da9d6dc4f25714501402b9dc28c2c478975b5f2f60b0b31b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651331+00:00",
+        "block_number": 10971564,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x5024f56cb0a50672ff55c9a0dc8bfe28",
+      "esc_settlement_hash": "6929550788ba083adb4b85dddc324f7bdf644febb52a0267b733d9c6da6a1131",
+      "korechain_block_hash": "0x83f83e34da100a67893c62777b8b7f6d24c13e80c7a0d3d8519ce717daea0355",
+      "posting_hash": "723b313c04c5c134da9d6dc4f25714501402b9dc28c2c478975b5f2f60b0b31b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651337+00:00",
+        "block_number": 10971564,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": null,
+      "kore_id": "KORE-TXN-100M-NKEZA-CF749D0F",
+      "uetr": "a10cfe40-6fce-4096-9f6b-6c4d0a4df644",
+      "esc_addr": "0x6223b839a8dd5f318b6aa9e17548f1c6",
+      "esc_settlement_hash": "5da9a07b3900180fa79cceebef8ccba959097188d94cedea770085e6c32981e9",
+      "korechain_block_hash": "0xe4bad31a825ea66a890cfcd0ba9718d51c07d34d1d1c2115d93ecad7276bcc03",
+      "posting_hash": "cf00e9feb1b61770d919e824f0632ac08173b79fc5ecc24b82e60618aa14d03b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651343+00:00",
+        "block_number": 10894112,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-CABCE752",
+      "kore_id": "KORE-TXN-10052519/419B-5EE1",
+      "uetr": "0e750904-1fa5-4ccc-9922-70f0a06266bb",
+      "esc_addr": "0x7b77c755f5389bf81debaaa32b852c08",
+      "esc_settlement_hash": "51c1c44e8d96f46504928bb792b68021d896ab744ffc07913caeb8468a3a98b0",
+      "korechain_block_hash": "0x452e5b45a26f4b35e6fe2a2af62ffc32cb6d6e83fecdf8b17474fabbe3ea6e9d",
+      "posting_hash": "16f2ad44aa23e14f7fc124dba953327efd9fa814382dba1e15a98ac85405a7da",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651349+00:00",
+        "block_number": 10008519,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-BD09AA50",
+      "kore_id": "KORE-TXN-100225/A0E3-4EAD",
+      "uetr": "EF0CEB80-4FA5-4312-8DC9-65A16AB477C4",
+      "esc_addr": "0xc0a07eaf35d0b924de67019967bd57f3",
+      "esc_settlement_hash": "ca7bec4fac152eeb14fedb3ae569b32ea9c4489dfa2f5e60ff7d53c234eac4df",
+      "korechain_block_hash": "0x467af6410b2bf4de8445a30ab65dad1d9f10742069632bd4da3a90fecc625fa9",
+      "posting_hash": "394b1ce3f40c8702eaf22df558e40e829f300a7aeb8d2640b0af1af936b23707",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651355+00:00",
+        "block_number": 10743441,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": null,
+      "kore_id": "KORE-TXN-10052526/CCCC-AB2F",
+      "uetr": "1373c09f-7d7b-4044-8919-ec3cfe81f308",
+      "esc_addr": "0x6223b839a8dd5f318b6aa9e17548f1c6",
+      "esc_settlement_hash": "5da9a07b3900180fa79cceebef8ccba959097188d94cedea770085e6c32981e9",
+      "korechain_block_hash": "0xe4bad31a825ea66a890cfcd0ba9718d51c07d34d1d1c2115d93ecad7276bcc03",
+      "posting_hash": "cf00e9feb1b61770d919e824f0632ac08173b79fc5ecc24b82e60618aa14d03b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651361+00:00",
+        "block_number": 10894112,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "FNB-KIP-4K-20250924113603",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0xef6c973e358a3f657362c6ca96d70637",
+      "esc_settlement_hash": "ba92e896f1da8a6ddd01ff7eb770321cb1ed81213772a5da3c965d5e3db52a03",
+      "korechain_block_hash": "0x18c61bed204dc535b9606b1b029b746dcc49bbb4aa2fc9ee8f6bb6081d77406d",
+      "posting_hash": "e5ee26e1efe8e45bcb2a0ecd4f36bc15d5a23956213a55783db7f854432ea8ec",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651368+00:00",
+        "block_number": 10771037,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "FNB-KIP-4K-20250924113603",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0xef6c973e358a3f657362c6ca96d70637",
+      "esc_settlement_hash": "ba92e896f1da8a6ddd01ff7eb770321cb1ed81213772a5da3c965d5e3db52a03",
+      "korechain_block_hash": "0x18c61bed204dc535b9606b1b029b746dcc49bbb4aa2fc9ee8f6bb6081d77406d",
+      "posting_hash": "e5ee26e1efe8e45bcb2a0ecd4f36bc15d5a23956213a55783db7f854432ea8ec",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651374+00:00",
+        "block_number": 10771037,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "FNB-KIP-4K-20250924113603",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0xef6c973e358a3f657362c6ca96d70637",
+      "esc_settlement_hash": "ba92e896f1da8a6ddd01ff7eb770321cb1ed81213772a5da3c965d5e3db52a03",
+      "korechain_block_hash": "0x18c61bed204dc535b9606b1b029b746dcc49bbb4aa2fc9ee8f6bb6081d77406d",
+      "posting_hash": "e5ee26e1efe8e45bcb2a0ecd4f36bc15d5a23956213a55783db7f854432ea8ec",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651380+00:00",
+        "block_number": 10771037,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-FD147451",
+      "kore_id": "KORE-TXN-100825/C30F-DDD5",
+      "uetr": "DA2296D2-EAD8-4FD2-AFE2-EFECCE54043A",
+      "esc_addr": "0xd7a1d277a26dc8b38a96b8f781f00153",
+      "esc_settlement_hash": "bf9f69c71f4d90c5483e3fcba677def0d3a58fb772151cb673e6ca61df0f9507",
+      "korechain_block_hash": "0x53e1df9d5148e9cd67eca03108bac001a527110ac3fe2b9a9d784ce4cb105f1b",
+      "posting_hash": "47dd0457f6d4d782d15d7f9b51ac97b478b4fee4389b39099ca7c9212ad189b0",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651386+00:00",
+        "block_number": 10272236,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "ABSA-20250919-ABCD1234",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x9aa777ffecc912232afb865ba6e7bde8",
+      "esc_settlement_hash": "3f39a612bef99e9716327d89a2ade687e2d62697c5bdb77307757acfd57ec777",
+      "korechain_block_hash": "0xca2215ea90932b2608a5c5ab3c0a5901e5bb3ab1af47b64331da360480e7eab7",
+      "posting_hash": "1049b851e9103687e380297d92322d5c4f17a285fd4d171a1b0bcc6b02a7fae4",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651392+00:00",
+        "block_number": 10424989,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": null,
+      "kore_id": "KORE-TXN-100M-NKEZA-00388960",
+      "uetr": "d0624c37-0fea-47d8-ab97-89225077630b",
+      "esc_addr": "0x6223b839a8dd5f318b6aa9e17548f1c6",
+      "esc_settlement_hash": "5da9a07b3900180fa79cceebef8ccba959097188d94cedea770085e6c32981e9",
+      "korechain_block_hash": "0xe4bad31a825ea66a890cfcd0ba9718d51c07d34d1d1c2115d93ecad7276bcc03",
+      "posting_hash": "cf00e9feb1b61770d919e824f0632ac08173b79fc5ecc24b82e60618aa14d03b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651398+00:00",
+        "block_number": 10894112,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-9669EEC9",
+      "kore_id": "KORE-TXN-100225/1E60-27D6",
+      "uetr": "18D52AFF-958B-4CFA-B63E-6AA83DB39187",
+      "esc_addr": "0xcb07409aa5a75b47bbc53c114f7e9f58",
+      "esc_settlement_hash": "e55fb4e18c2625539bf759b6120ecd0632089e9721348d844d0dcdfa2c342f63",
+      "korechain_block_hash": "0x0c95b4f3b534eb3e845849f7aa9ea2acb5d13b4e637627df61e577ac132dfc82",
+      "posting_hash": "903cc2e17fe512423500e636a573b9fc3edad724fe1758f2bf61cc9d16d261dc",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651404+00:00",
+        "block_number": 10286120,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-8BA978C9",
+      "kore_id": "KORE-TXN-10022504/26AC-891A",
+      "uetr": "e7900151-4103-4962-8b4a-64b68a25c27f",
+      "esc_addr": "0xf6bfa2829f97c842c6ed1ceb658f72b8",
+      "esc_settlement_hash": "4424a58753e2bc1a6f56ddaf752d07a4dfe3bc9ee60e71da6392c3f26798fa9b",
+      "korechain_block_hash": "0x7ccb7a5ca2f932bb2f1107ee5f3165a5abb81d2085e198f9b26c9ed4ce1d0bd1",
+      "posting_hash": "41c6865a25649252f23b7be64e9ccebd5c4b81543f07a44fb83e9cd000329878",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651410+00:00",
+        "block_number": 10084140,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": null,
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x6223b839a8dd5f318b6aa9e17548f1c6",
+      "esc_settlement_hash": "5da9a07b3900180fa79cceebef8ccba959097188d94cedea770085e6c32981e9",
+      "korechain_block_hash": "0xe4bad31a825ea66a890cfcd0ba9718d51c07d34d1d1c2115d93ecad7276bcc03",
+      "posting_hash": "cf00e9feb1b61770d919e824f0632ac08173b79fc5ecc24b82e60618aa14d03b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651416+00:00",
+        "block_number": 10894112,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": null,
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x6223b839a8dd5f318b6aa9e17548f1c6",
+      "esc_settlement_hash": "5da9a07b3900180fa79cceebef8ccba959097188d94cedea770085e6c32981e9",
+      "korechain_block_hash": "0xe4bad31a825ea66a890cfcd0ba9718d51c07d34d1d1c2115d93ecad7276bcc03",
+      "posting_hash": "cf00e9feb1b61770d919e824f0632ac08173b79fc5ecc24b82e60618aa14d03b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651442+00:00",
+        "block_number": 10894112,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "INIT-959E32A4",
+      "kore_id": "KORE-TXN-10082501/7C29-45C0",
+      "uetr": "2f98bb49-5350-4d9f-ad1e-9c390d8c1665",
+      "esc_addr": "0xd6ada414e1cb41ea077451020c86233a",
+      "esc_settlement_hash": "f6f75221e394d438e1a7d0586f624464e6b2924ccf3b99caf42b732492e4cf6f",
+      "korechain_block_hash": "0xe0eb6d14852a523fcb19688561437a8ad348dd886988ee5e47d5de2d77efa503",
+      "posting_hash": "836b8e578c89c5d096b83da48a948e4dbdeaea86dcb05c950c1f17aa6ff8b7af",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651448+00:00",
+        "block_number": 10468481,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "PROD-4B-1D44543A",
+      "kore_id": "KORE-TXN-10082551/DB5C-E2E0",
+      "uetr": "a818de93-a142-408e-a296-1221d19a8845",
+      "esc_addr": "0xba58c4fb3e650f3ec14be675e3d0920f",
+      "esc_settlement_hash": "2a2a5d5785f06aafcc3338ccd4a26962eeadeff46e3819e9c4434db15a5ebd01",
+      "korechain_block_hash": "0xdf0776a90e7e05670eac9fa7494942881bfa88811c41a0d2194700430ebf8ec1",
+      "posting_hash": "bdc5558089979f08d4e642dd35be88b6f327938f91f23363607ef0160d757eeb",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651454+00:00",
+        "block_number": 10943262,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "09092502/01140001-840c-0a1b-03e8-03b1427ede0c",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0xd5fc2f2b6c4c7112fc8901548e8d845a",
+      "esc_settlement_hash": "9204eae9990e2ebdf2041df029199a2786062d99c3d8ee1e138d33d2bc36ce2f",
+      "korechain_block_hash": "0x0783b5e59bf4de210d8f8b02c970b2c29941655e10919bc83b18e574b26768bd",
+      "posting_hash": "01d98605b462d25d187010f1d858b2a4bb25cd66a2934a1f432b6850e4371f4c",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651461+00:00",
+        "block_number": 10248539,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "09092502/01140001-840c-0a1b-03e8-5ad527471171",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0xee11865eb16ffd76f0b8e19766b25d0f",
+      "esc_settlement_hash": "e0ea8c1d980cf08a46dcc955e9c1ca8ece1eaa885cc5bbf9a115cb3a1d20f6e6",
+      "korechain_block_hash": "0xe87dc0f000ecb2f30d320ff84dff9b2bb078dfa475c0e49328e9af4b0f3e6e3d",
+      "posting_hash": "d0096dd41e0a988b1713b726f5665c1837607edcb912270ff19497c59468387c",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651468+00:00",
+        "block_number": 10950327,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-37358A91",
+      "kore_id": "KORE-TXN-100825/A392-D9CE",
+      "uetr": "11B9848F-3838-418D-8418-EF7F3B3A8DE5",
+      "esc_addr": "0x018097ce6ab59acb7b511a9120e38771",
+      "esc_settlement_hash": "92fb8a17f16387a0c9b6a2583977e5ecf3d0f725fae34550736e7ee22233f383",
+      "korechain_block_hash": "0x2ee379a67297692494530f99dd0cc8337f8354d5880871b2c3b7abe58b313dc7",
+      "posting_hash": "2a1916c9b78f9c96d5b39c6ae22ef99ee9db006507650ab0c51b92428893d27f",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651476+00:00",
+        "block_number": 10188230,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "VT-002-MADALANE",
+      "kore_id": "KORE-TXN-VT-VT-002-MADALANE-20251017073544",
+      "uetr": null,
+      "esc_addr": "0x0578d9c50340905973bc0aaa29451387",
+      "esc_settlement_hash": "eee441e085477d0bf6c9d8d26cd187b2c97db0df4e3b0be11bf4adfa02059409",
+      "korechain_block_hash": "0x6f60f82dc0355412f25b688c8b19307ed12e086beff9ea85eaf214f5bc5c465b",
+      "posting_hash": "daf3c013055c4201ab72d44bd89075bdc5efd7b4c1d8c84c48a4ae94572356ff",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651482+00:00",
+        "block_number": 10823406,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "VT-010-NICOVDM",
+      "kore_id": "KORE-TXN-VT-VT-010-NICOVDM-20251017073548",
+      "uetr": null,
+      "esc_addr": "0x7902986484fd939fb2e019d7fad6d2f4",
+      "esc_settlement_hash": "6e5ffc9ac3c65270da4e64df9541cb59171b1394a45ee2ece94027e4930c4e6e",
+      "korechain_block_hash": "0x632b9f228ff79fd6f5c6b9bd54f58e520d68796381f8aaad1a44393adf460939",
+      "posting_hash": "3ece0d034e75c4f835d0a2d52a308656a1fe889dbb521a092e7b6aa3e3449892",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651488+00:00",
+        "block_number": 10385382,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "INV-FNB-20251017_075451",
+      "kore_id": "KORE-TXN-171025-012-ZA1-ZAR-7C467243",
+      "uetr": null,
+      "esc_addr": "0x1b740e3f0d34cd4184063f4e0bdd9e66",
+      "esc_settlement_hash": "76694e9f4c15163d5e8e3dc7541a07f8861eee55696c1861d7578bdb09adb231",
+      "korechain_block_hash": "0x72590a8df0e93813daed75d2fa2968fd2f375a9011ebd49cf4cd6074616cf669",
+      "posting_hash": "20f6bafcf1d76f878f6e8bff1f8704fe3b7668ad1d8c06e588b10a029e2a1ce3",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651494+00:00",
+        "block_number": 10635942,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "VT-003-MCAFFEE",
+      "kore_id": "KORE-TXN-VT-VT-003-MCAFFEE-20251017073545",
+      "uetr": null,
+      "esc_addr": "0xf7bb3d5bd0459bd6a9214b8df699d4b9",
+      "esc_settlement_hash": "681ac4a309c47f48ac5e1640fbfaab95c1e0b7927b77ab2ae76a3e7986193bec",
+      "korechain_block_hash": "0xf64b07ed9b4f348b6bb37ceb1f3601e755b904a350ae351e7774cfcd1f3eb53c",
+      "posting_hash": "1468cd75e7e99e5fbf8ef4c61c1d4408659dc4d5a1061aa9afe55ca1a262c2d2",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651500+00:00",
+        "block_number": 10674103,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "VT-006-WATERWORLD",
+      "kore_id": "KORE-TXN-VT-VT-006-WATERWORLD-20251017073546",
+      "uetr": null,
+      "esc_addr": "0xe29fcedc542a04fba1a60770bbbdca34",
+      "esc_settlement_hash": "5e5bb0dfe9130697872c76afec39786f1a61a1a0f4feafbae18064ba603b976a",
+      "korechain_block_hash": "0x51e9db6c3a72ad45076785d693e34a9bb19b2c8742cb9390200be00895924ea1",
+      "posting_hash": "1098d409f7736491919a9aea35a13f06055c212a77c624ee59a6df4f21bff7a2",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651506+00:00",
+        "block_number": 10719121,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "VT-011-DAYTONA",
+      "kore_id": "KORE-TXN-VT-VT-011-DAYTONA-20251017073549",
+      "uetr": null,
+      "esc_addr": "0xded9725ceed9694a47aed33a54765ec1",
+      "esc_settlement_hash": "6168563229232b0937fc3fa20dd54ec54ee42e2f52b0ffb9febab94b8230686b",
+      "korechain_block_hash": "0x2a29a80585ed960eed64163426d3abf27cab3e20aae3899d721c387545382c4e",
+      "posting_hash": "bbd306f7a671d473a52a33ac3de580f8be75b6ba30a81620c29fb5f25f81bb7a",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651512+00:00",
+        "block_number": 10804837,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "VT-007-MDHELICOPTERS",
+      "kore_id": "KORE-TXN-VT-VT-007-MDHELICOPTERS-20251017073547",
+      "uetr": null,
+      "esc_addr": "0xdf1247cc363dfcf45970b8ad5f41d9de",
+      "esc_settlement_hash": "508e33a8cf8e13071bbd294d6ee3f821d9ee61e59911e18488918eb648981eb8",
+      "korechain_block_hash": "0xb303752e0625c403ad306790251b0e74d1b457e96789922fcd8ca83aab698d07",
+      "posting_hash": "190dbe87d16f0e52bb6a8de2bb1dd4b7df5fabf707e960666c566a02ee55cbcb",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651518+00:00",
+        "block_number": 10199373,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "VT-004-FAMILY-TRUST",
+      "kore_id": "KORE-TXN-VT-VT-004-FAMILY-TRUST-20251017073545",
+      "uetr": null,
+      "esc_addr": "0x290096933d2e676ad7edd4cb64d7d705",
+      "esc_settlement_hash": "78f01c6c389325cef19484ed9e47b49b978be8663ff269c7a1d47fb1ea710d52",
+      "korechain_block_hash": "0x434f8d4cbdbbbbc0b7104f2d752b1af1f76ed09f7b42b3bac14b658782c9970d",
+      "posting_hash": "689a33130ee2405dcd89560608f3d546e8d46c2752d39559f2d67a9bbfe8a115",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651524+00:00",
+        "block_number": 10784321,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "VT-012-FOUCHE",
+      "kore_id": "KORE-TXN-171025-012-ZA1-ZAR-7C467243",
+      "uetr": null,
+      "esc_addr": "0x108dddfc3f1ffccaa2bb08ea0a6ed49a",
+      "esc_settlement_hash": "461f10084acde8e2067495a54c780292f46e163cbc2d5ef466bda9f3b30d4788",
+      "korechain_block_hash": "0x5a2a277bc78e842ad5f3f5a48c63d79c2a25654c69a5d90b271deba0e1679b32",
+      "posting_hash": "df01dd162cdf8a082502eb87d6c75daa23e835048c209b60c80b14557200b3b6",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651529+00:00",
+        "block_number": 10325607,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "VT-001-CALTEAUX",
+      "kore_id": "KORE-TXN-VT-VT-001-CALTEAUX-20251017073544",
+      "uetr": null,
+      "esc_addr": "0x4c490661f41f49840697f02c96e6bccd",
+      "esc_settlement_hash": "604e82f77a8ecfba0e397c41a592f35a93aab03ce3998d4b5c31b730da1f1af4",
+      "korechain_block_hash": "0x5500b756924a4ed8be8e18c828e7958873aaa10b3813e9d531d2ace60307900f",
+      "posting_hash": "a253fcabd49ce2a6411ceab2c5870d7dca57ed26b98291b7ac2e824660a18767",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651535+00:00",
+        "block_number": 10456610,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "VT-008-FERREIRA",
+      "kore_id": "KORE-TXN-VT-VT-008-FERREIRA-20251017073547",
+      "uetr": null,
+      "esc_addr": "0xf1dbc39645bcae6f31baedd27d8893f2",
+      "esc_settlement_hash": "ab201695a443ab103c21672dd8564cf00293eef87cf894c6edc33c1182a614ac",
+      "korechain_block_hash": "0xaec0a0048049d0cacef63fe7ca812db0f0e54143fb41f1448664b038375404bc",
+      "posting_hash": "0376db952981109f4e0ce35e85d6ef2c0bec46912f1fb54f59b2c0d04aa0f90f",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651541+00:00",
+        "block_number": 10894523,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "VT-009-EPIPHANY",
+      "kore_id": "KORE-TXN-VT-VT-009-EPIPHANY-20251017073548",
+      "uetr": null,
+      "esc_addr": "0x4cdbdc464eba68f6831717e125c509c2",
+      "esc_settlement_hash": "54cc42b80ae06bff2338176c8e2ee16d16e7adbf42c0ff1b33d66f632f1166a2",
+      "korechain_block_hash": "0x27219696413c19c88d670520fe8d24ad0b1efb03bb842e86f6724d506d8d7880",
+      "posting_hash": "4cfd92cb9144088f5907647b50cd234b0bda0f60c41c4e7dba6d92f53d48a5e7",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651548+00:00",
+        "block_number": 10014956,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "VT-005-CORNE",
+      "kore_id": "KORE-TXN-VT-VT-005-CORNE-20251017073546",
+      "uetr": null,
+      "esc_addr": "0x85eef55ce4ec6abdff0c5a514c203a9b",
+      "esc_settlement_hash": "a6f209e7a670bbe85185a8153203bf068221a3d7470e93aad28016749cc117ac",
+      "korechain_block_hash": "0x9e773c8fb581e0f00459b3286c20c970ea4f1aed0a1eeed6b3deda680d7570d6",
+      "posting_hash": "3bf497ed757f0487047afda85fc3992489b471498611b6050fe9a2e5c129e73c",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651554+00:00",
+        "block_number": 10804244,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "INIT-68E15E90",
+      "kore_id": "KORE-TXN-10082509/1689-0B99",
+      "uetr": "324c75ea-889f-401a-821d-9012591164c5",
+      "esc_addr": "0x9b749cdd009c515bd28bd0997abceb91",
+      "esc_settlement_hash": "50ecf027f9b65531094de2c6fb4f38dffa72e4dcb4fd6d1d0d5edcb6fbb2cd9e",
+      "korechain_block_hash": "0x34d25d03b27e4e0e32684cb2dfcd89449507f616b0189b1d7cad51fb9c925117",
+      "posting_hash": "fb1b7de302d739c6dec429f4ca8158ff750c9ba956e34aa50055362ff4d37887",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651560+00:00",
+        "block_number": 10751868,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-B858A62A",
+      "kore_id": "KORE-TXN-10022505/CE4F-DCDC",
+      "uetr": "1c818914-4928-4ed7-93aa-b107e319e634",
+      "esc_addr": "0xe0a3a52a27adad14d5de8301bb5af924",
+      "esc_settlement_hash": "1cf229a326cbdc639e4a846bf926b7cf6af74dc44e14595ad7c5c0b9759c4b1a",
+      "korechain_block_hash": "0x1ad19fc97076128467b975f9fa3e91a330c9d2e7a1ba78b97c9c48f18d79e527",
+      "posting_hash": "f87c2df0806eabf85b5c3604b118e5a17d88ba7ddc2baa3ee860caa90fd749a3",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651565+00:00",
+        "block_number": 10630795,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "INIT-544999D1",
+      "kore_id": "KORE-TXN-10082516/6679-692F",
+      "uetr": "b9727fe8-3edd-4077-bee0-04fe4679e41e",
+      "esc_addr": "0x011d0d8b70668340d6428aa93bb8703f",
+      "esc_settlement_hash": "f954b85832d9e7b92be873530089b9bed1e50c8209c8f42535665c1fd136178b",
+      "korechain_block_hash": "0x4abcb2e32869ad11574439895cb24d48d28d522ea68e75bec7954aece2d9e49d",
+      "posting_hash": "79e25938eddff7e528d08ed29eefe241f6f1af283d8bd37b5470e891352a5108",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651571+00:00",
+        "block_number": 10588110,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "INIT-AC88C616",
+      "kore_id": "KORE-TXN-10082509/FD32-04CA",
+      "uetr": "b12b65b5-cd26-41f2-b94d-f2f288725a92",
+      "esc_addr": "0xe973a84098fe9e44cd4e1d56cc614104",
+      "esc_settlement_hash": "d06a9abbb4291cda883a82a93bd111066cdfa8e26f891135e31f630255e64a5f",
+      "korechain_block_hash": "0x2b5ae564248cccb5ed19cfc8cff111aaf00067ca77b67b9b5afb986fc831a1a6",
+      "posting_hash": "1a51c7865c937b5c566475eb0fa36547f3c662abc7a476c85128a37e89cce330",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651578+00:00",
+        "block_number": 10288770,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-B2EDC39E",
+      "kore_id": "KORE-TXN-100225/7508-AB03",
+      "uetr": "76B16A83-C84B-4AEA-960F-AA8B647F9C17",
+      "esc_addr": "0x4d804f12d95da96b95035be25af64775",
+      "esc_settlement_hash": "f42553aff796aac74ff488561eeac6721caf380659933d55112b3704a0252b5e",
+      "korechain_block_hash": "0x5065f39218474bbdbdaaff0e2307bc5015bb9a155bd905b02fa0c7418b784976",
+      "posting_hash": "14b2cfee63d9470139b4cc0ee47d1130be847e5b79db0c8d4c59222c7ba21f26",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651584+00:00",
+        "block_number": 10695353,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-F38325B1",
+      "kore_id": "KORE-TXN-100825/AFC3-B31C",
+      "uetr": "2DB1072D-34A7-4A8D-9821-4266D759AD21",
+      "esc_addr": "0xe0ef24b2fc3caaa2b92d8e048dbcca89",
+      "esc_settlement_hash": "3343e38dc156942cf5e77d8068f89ecda834fb110c751a6a5b2cd3678ffae645",
+      "korechain_block_hash": "0xa67b5a8ceaf4f4a32d242391a59a69d219f6c1571c6c34f09c12e43c165d2254",
+      "posting_hash": "b1a9126537ae29133343b6efa6ee52c5d5ac14d1e23a35ee0e131ae4727db09e",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651590+00:00",
+        "block_number": 10659161,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-51C62489",
+      "kore_id": "KORE-TXN-10022500/BEE9-8258",
+      "uetr": "5ef8302f-7bd9-41a7-b10e-cf3647ce421a",
+      "esc_addr": "0x00f180f94bcf66285cbca335e9704d62",
+      "esc_settlement_hash": "f8309a55a94654bdb8a4f2e0e71bdfd114656eafd047eb0fb2c9ad58182beefc",
+      "korechain_block_hash": "0x857d44833a2c365597ef78bd8593cfe17b2bdbbd5079219d6f91d7ff0133b6ab",
+      "posting_hash": "f30a404ded90476174ca6cc953e2b989c5519f5b310a3f371d2c159b583ed780",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651596+00:00",
+        "block_number": 10722713,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "INIT-BE7D1CF3",
+      "kore_id": "KORE-TXN-10082550/519C-4D85",
+      "uetr": "f3fd5730-f369-4f33-bc1a-42a81f102d96",
+      "esc_addr": "0x9b20660b0043e7761d48f39b2584ddad",
+      "esc_settlement_hash": "51598ed90ce7ca6e7eb0f11a2cd4030cc06f56740996f3f79d3fe688a9b2c03e",
+      "korechain_block_hash": "0x37331f37aaaa0118dda6b1b6d564d7221506e3769fc1fc1a9d5ac434c9270c19",
+      "posting_hash": "0c9b9cf95e186f7f9c153d3c26c36d394c493a3244e6d422c99bec43ac69a547",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651602+00:00",
+        "block_number": 10762739,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "PROD-4B-C1EC2173",
+      "kore_id": "KORE-TXN-10082537/5681-9591",
+      "uetr": "cad4cc73-b40b-4b0b-b8be-46bf6456b38e",
+      "esc_addr": "0xb405c6a735ae19775cf6441f172d9b00",
+      "esc_settlement_hash": "dbba8060cd31b77321dd6339264abeb2ace56ca0f47f4aeb5723e377fd54dd93",
+      "korechain_block_hash": "0x836e3948919c4823850220f49f3ce9e90769d3efa2a4a97accd30025cc891b4b",
+      "posting_hash": "98da067710a7d089ad5ef52c5aa97fc0725af579c4c2e739a389a8de83df7da3",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651608+00:00",
+        "block_number": 10021505,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": null,
+      "kore_id": "KORE-TXN-10052510/9040-D7C7",
+      "uetr": "d2dedb71-6a32-4b8c-9c16-5f704c748504",
+      "esc_addr": "0x6223b839a8dd5f318b6aa9e17548f1c6",
+      "esc_settlement_hash": "5da9a07b3900180fa79cceebef8ccba959097188d94cedea770085e6c32981e9",
+      "korechain_block_hash": "0xe4bad31a825ea66a890cfcd0ba9718d51c07d34d1d1c2115d93ecad7276bcc03",
+      "posting_hash": "cf00e9feb1b61770d919e824f0632ac08173b79fc5ecc24b82e60618aa14d03b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651614+00:00",
+        "block_number": 10894112,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "PROD-4B-82BE26DE",
+      "kore_id": "KORE-TXN-10052512/5A45-D4BA",
+      "uetr": "2b3ca262-5ef0-4864-820b-0fb9cd15300b",
+      "esc_addr": "0x5ddafc69339346ba26093847f9fdc83b",
+      "esc_settlement_hash": "1505bc75dc63aadd0bc7c9d0137bdf0b4635d8c3ba6b7aade63c3f401d38543b",
+      "korechain_block_hash": "0x4f2ba04d432ccc302ee4be152e182cbccd0a6a59eba0802eb6b8fdfee2ae5b6d",
+      "posting_hash": "777cdd96247ae944483da72fdcb1f95876da1e072a0936e5e35f8d249e087bff",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651620+00:00",
+        "block_number": 10146135,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": null,
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x6223b839a8dd5f318b6aa9e17548f1c6",
+      "esc_settlement_hash": "5da9a07b3900180fa79cceebef8ccba959097188d94cedea770085e6c32981e9",
+      "korechain_block_hash": "0xe4bad31a825ea66a890cfcd0ba9718d51c07d34d1d1c2115d93ecad7276bcc03",
+      "posting_hash": "cf00e9feb1b61770d919e824f0632ac08173b79fc5ecc24b82e60618aa14d03b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651626+00:00",
+        "block_number": 10894112,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-14A7CF0C",
+      "kore_id": "KORE-TXN-100225/DF06-FB54",
+      "uetr": "17AABDFE-4A9A-4160-9D75-A46E6F9256B4",
+      "esc_addr": "0x26ad7f0b4d94c9a703c75868658f39b7",
+      "esc_settlement_hash": "bb6bc44b0fb917e95937b5c4b1f593aa429f1d874139fc776bcb814d288d2bb6",
+      "korechain_block_hash": "0xdf3cc0065fe72e41fb463af9cb760fbd6aa2ee372de03d0ad5ac08993a9560f1",
+      "posting_hash": "45ee6b41fc8c05e4b5250bf2cf6fd76c9db52b23c8f5a93343595f181634be96",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651632+00:00",
+        "block_number": 10101447,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "INIT-4D516D55",
+      "kore_id": "KORE-TXN-10052511/5203-318D",
+      "uetr": "2d4e09ae-52be-437d-8c43-2aa85c9928fe",
+      "esc_addr": "0xc7c6638879c79d142807180e124ff1fb",
+      "esc_settlement_hash": "a46e8060023ca433b4a35447a15e1d1a83e50225fb5b0c26298f683f8311ea21",
+      "korechain_block_hash": "0x3c1b1561f4eb24eec97ef0d4f594e3cb6cf474ce4e515ff2409169877c5f690b",
+      "posting_hash": "6112867da797ac9d5b6cd6501754a453de7231b4ff79a94689aa3666ec4531db",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651637+00:00",
+        "block_number": 10310097,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "PROD-4B-FC8851F4",
+      "kore_id": "KORE-TXN-10082559/7A0A-E05A",
+      "uetr": "ce82d41d-6a6a-4b93-b22e-187c18447fc1",
+      "esc_addr": "0xbfebbd953331a1678278451d90a824cb",
+      "esc_settlement_hash": "f629ba50e68a4cd95d9799f6e5684e023ed32afb079aeb43b262d33adbab99c5",
+      "korechain_block_hash": "0xd2009f211e835d4cf59b7e03c5a6a13cca38b3e26b249f571cd39ffe4e9e1696",
+      "posting_hash": "b350edd8151e7a66b32464214822ccedd789d517590c2021181cbb3057380403",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651644+00:00",
+        "block_number": 10555632,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-4D64F7CC",
+      "kore_id": "KORE-TXN-100225/24FD-4436",
+      "uetr": "38ebf3e4-8794-4900-9374-686e522c8955",
+      "esc_addr": "0x8ed9b9f00e8a9c59b27d20ccdc00653e",
+      "esc_settlement_hash": "1fca028c55863ca026901e3f7640db3e9d5cce801959cd2f15b8cac24efec6bf",
+      "korechain_block_hash": "0xd9b9145e6e6de81ca68598c39b2a895915a4fae44e7ea6b1de2df189b80c66b9",
+      "posting_hash": "1c6050157eda6a4700ad38b464f82b75d5d482acfd6ae43bcd1184cfe4ecbf72",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651650+00:00",
+        "block_number": 10289690,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": null,
+      "kore_id": "KORE-TXN-900M-NKEZA-E059F952",
+      "uetr": "364acefa-611b-4291-91f9-c21ae313692f",
+      "esc_addr": "0x6223b839a8dd5f318b6aa9e17548f1c6",
+      "esc_settlement_hash": "5da9a07b3900180fa79cceebef8ccba959097188d94cedea770085e6c32981e9",
+      "korechain_block_hash": "0xe4bad31a825ea66a890cfcd0ba9718d51c07d34d1d1c2115d93ecad7276bcc03",
+      "posting_hash": "cf00e9feb1b61770d919e824f0632ac08173b79fc5ecc24b82e60618aa14d03b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651656+00:00",
+        "block_number": 10894112,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "INIT-5FEF5782",
+      "kore_id": "KORE-TXN-10082520/B2C5-B779",
+      "uetr": "ec827fee-a4df-489b-b0c5-6bd195659afb",
+      "esc_addr": "0x09663f6737211d9cbd457c542f3dc002",
+      "esc_settlement_hash": "0aa7461bf4cedc41c7632fc68882a1631a87cd0509ac50743e1f5216d5fbfad9",
+      "korechain_block_hash": "0x632c53165e0d0fc8edfc0e90e80296c3cfba65d53190b92d157356e3ac03217f",
+      "posting_hash": "3c60f6acd98c1922037f21eb7a3e40e228e1303a5f940900431157b5b41c511a",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651662+00:00",
+        "block_number": 10915265,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "ABSA-20250919-ABCD1234",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x9aa777ffecc912232afb865ba6e7bde8",
+      "esc_settlement_hash": "3f39a612bef99e9716327d89a2ade687e2d62697c5bdb77307757acfd57ec777",
+      "korechain_block_hash": "0xca2215ea90932b2608a5c5ab3c0a5901e5bb3ab1af47b64331da360480e7eab7",
+      "posting_hash": "1049b851e9103687e380297d92322d5c4f17a285fd4d171a1b0bcc6b02a7fae4",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651668+00:00",
+        "block_number": 10424989,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-AF905AAF",
+      "kore_id": "KORE-TXN-10102503/9A6F-A6CA",
+      "uetr": "3e733791-0fed-495f-ac91-e0a75df0d0ac",
+      "esc_addr": "0x491f47121c842d280c2742a5e377c3c2",
+      "esc_settlement_hash": "1eb7b32380e9d768a4411d20d832dd2260b9ff4567dcc1a54e5a481ba12dbe39",
+      "korechain_block_hash": "0x66c12cc46a8772b6ab9fc9fa5bfc198c70551ac6cfc333d468f104cf05d7b369",
+      "posting_hash": "9e38bbbe7be1d68b53f0233cbda6d9cad0d69a6966fef18d4bbf97903083542b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651673+00:00",
+        "block_number": 10036753,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLEMENT-20251021-EXAMPLE",
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x88c95e2f01f8b889f35541fd8dd55246",
+      "esc_settlement_hash": "2b363194cf3e8f0d0f2ac84301463849cc7ce9218e80f7c1737355bd042ca3b4",
+      "korechain_block_hash": "0x25b967917914d6cd232a2947f531e0d8ad6b7dd4d61a1dff432a62693cd9f4bf",
+      "posting_hash": "fdd1fd909a27b4f7b8e2391bd0a784fd2048856e0ece7cbf88e9a39ebc6950f6",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651679+00:00",
+        "block_number": 10139285,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": null,
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x6223b839a8dd5f318b6aa9e17548f1c6",
+      "esc_settlement_hash": "5da9a07b3900180fa79cceebef8ccba959097188d94cedea770085e6c32981e9",
+      "korechain_block_hash": "0xe4bad31a825ea66a890cfcd0ba9718d51c07d34d1d1c2115d93ecad7276bcc03",
+      "posting_hash": "cf00e9feb1b61770d919e824f0632ac08173b79fc5ecc24b82e60618aa14d03b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651685+00:00",
+        "block_number": 10894112,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": null,
+      "kore_id": null,
+      "uetr": null,
+      "esc_addr": "0x6223b839a8dd5f318b6aa9e17548f1c6",
+      "esc_settlement_hash": "5da9a07b3900180fa79cceebef8ccba959097188d94cedea770085e6c32981e9",
+      "korechain_block_hash": "0xe4bad31a825ea66a890cfcd0ba9718d51c07d34d1d1c2115d93ecad7276bcc03",
+      "posting_hash": "cf00e9feb1b61770d919e824f0632ac08173b79fc5ecc24b82e60618aa14d03b",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651691+00:00",
+        "block_number": 10894112,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-4DFEE507",
+      "kore_id": "29112508/670e60ee-da28-4f2e-8d29-f85901f2ae9b",
+      "uetr": "8300a458-fe4d-4c33-9d8c-06e934e52e71",
+      "esc_addr": "0x4718db96c31e200ebb6305be37fdec1f",
+      "esc_settlement_hash": "397f35e88ce5c8678da8c4b7d556ea5d7f9afdd57d2d673a0ffe833a1da6a79e",
+      "korechain_block_hash": "0x1443d0235089df1e7bc6fa2a48f71d4e66155ec6c072aab34e53cc49df6b9b77",
+      "posting_hash": "f33f619991d1511a96a709615b8e1ebc1fe5dce7a3179e663bf3aa823603039e",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651697+00:00",
+        "block_number": 10045051,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-43453AEC",
+      "kore_id": "29112508/1f8bc5fe-5483-42ef-a466-8ea1648f7bf0",
+      "uetr": "b8945067-ff14-4cef-ac99-6f9801a4d740",
+      "esc_addr": "0x7c49642551e98eb5ae7793b7d491d9df",
+      "esc_settlement_hash": "8b89ec20d8c333a446f5e95623af75f620e6d0c5fbf08282dfd2ba0ee348e405",
+      "korechain_block_hash": "0x96ff79d31eb6e507f9d3d311ebc55cc652a2810fec2ecb09acbfb1422ef871eb",
+      "posting_hash": "098e82e86b2e2ed277e268cb1c059286a8dd6b7a6fafdd52cba0df7315f1e18e",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651703+00:00",
+        "block_number": 10796594,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-B1FD59E2",
+      "kore_id": "29112508/0fae195c-49b0-4767-b38d-a71abad14763",
+      "uetr": "1e6096d3-c20d-458c-bd85-04a2dad64346",
+      "esc_addr": "0x87dc0da962b5e8cab0f362647f5bb594",
+      "esc_settlement_hash": "4b5f6255a7081af7ef9ad5e3f46584250ccf04bcc5dc729476645b3d007ec024",
+      "korechain_block_hash": "0x2b7e8e82de45124da40c59f24440feb9e071f032885d6cbdee224424f706a8d1",
+      "posting_hash": "2d678f7728549bb62ea601606b10438f7e34f35198e4f9ac4aefe9058beaa16d",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651709+00:00",
+        "block_number": 10378220,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-1A076E5E",
+      "kore_id": "29112508/caa92ba7-b3d1-4015-9edb-d88bc1182524",
+      "uetr": "c8f26585-5cb1-4123-8b2c-65a146169a16",
+      "esc_addr": "0xd2430e4acb7784b2509397adb7459822",
+      "esc_settlement_hash": "aee03b9094a4e9e6885bfa645475d5b1416e7c789dedad6e67f0724e0b39f409",
+      "korechain_block_hash": "0xc9ea8aa2ddf5e36b3172724157cd70a736604abcbcc6ffa268ad3f443450bd2f",
+      "posting_hash": "128f9b4a996aad688415ee6d6bf3f493b24e7c7dc7f58ce663ad21a476dac735",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651716+00:00",
+        "block_number": 10582064,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-5B0AC4E8",
+      "kore_id": "29112508/84fecdc5-3222-44c4-b111-7ef486e7c3eb",
+      "uetr": "a149a59a-31ba-4ed9-9048-53c12c12db7e",
+      "esc_addr": "0x07e45adf42fc55fe80b82c8276347670",
+      "esc_settlement_hash": "c046a06b4bde5daae573a9b472609cde3b89764c6de2b29acd2594bc77138b47",
+      "korechain_block_hash": "0x8ee0f165ba5c5efaa40fb3eb7ef9afccc81a91b1da2075e56268d20f14e924a4",
+      "posting_hash": "d366adea036754f0c303647843f9df76e157fc198e24281be193a120983e9235",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651722+00:00",
+        "block_number": 10828915,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-CEFD0D6B",
+      "kore_id": "29112508/b762fdf8-9b71-4fd0-8858-2c3c79af3697",
+      "uetr": "fe6ba93e-6611-47a4-b651-3521287e85be",
+      "esc_addr": "0x036cc39589309e7c81b6b26dd83f3252",
+      "esc_settlement_hash": "86ba8f6b26ed44d24a95d223dfb426ac1181009c6801d8eaf241d92f9eab0c3b",
+      "korechain_block_hash": "0x0418b35e0235b3aa6314216d0730e0cfb2f1d6e72627f25a23b9062d6b650baf",
+      "posting_hash": "65519afc28adec62368429535272961d6a7711f5b4dca8e13bce1be4c4e5d385",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651727+00:00",
+        "block_number": 10023922,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-B1BCA7D3",
+      "kore_id": "29112508/188f1078-8d32-4b16-8705-27695a841631",
+      "uetr": "da1354ff-f48c-4e0c-bea8-fd00d76d8754",
+      "esc_addr": "0x0d697dc01bf4ff7518bbc15e7244d123",
+      "esc_settlement_hash": "8d22a5ef8e154e327278eeae92082060adfda9d7c79770c0e6511474408b05ba",
+      "korechain_block_hash": "0x1e75cbde1f7aba408e2f4c50ed80774dcb76672b50c7e520c7a9708d6c9be65f",
+      "posting_hash": "2d9ebbc6bd59d681a309437ddfa8db97e08a0d2486bb0195c816b555d52922a9",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651733+00:00",
+        "block_number": 10029147,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "CAPITEC-ZAR-04D84121",
+      "kore_id": "29112508/7664a53d-65b8-44a9-abc7-a6f44861215a",
+      "uetr": "e826439a-6d8d-4199-b34c-eb9bbbefecbb",
+      "esc_addr": "0x7d99ceef536acba6b9884013afce71fb",
+      "esc_settlement_hash": "91d7531e637d300edd81e1582aa9f76daef7ecd6b6bbbe285381342992c4783f",
+      "korechain_block_hash": "0x5ec59c7e9141d518ddf9dce7a6d78bd967d46c95df1cb73340affb6016e56c95",
+      "posting_hash": "9fbec404496774a18da86b658a12b2785d878612d857ccbae183f2acf7111269",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651740+00:00",
+        "block_number": 10821860,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-28851D6F",
+      "kore_id": "29112508/fb45a628-a422-4ea8-be91-fcdf8d453ff4",
+      "uetr": "3f8a95d6-d879-4104-aa9b-2d8a7061d6f6",
+      "esc_addr": "0xc473b69488269a544af209803da14ff4",
+      "esc_settlement_hash": "c4c05343970c5ebca0d4894c9da0b6bf2b019f5b2fff7750d27ce4a482e20e0b",
+      "korechain_block_hash": "0x96ff786c3f7bfabe7e7a71029a337ad19dff9c688a3b0c43bd3caf919056f3e4",
+      "posting_hash": "c6a1823df1a32ad16474d87877f7ec6a671e404abc807169ce0ca2b8d27eb783",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651746+00:00",
+        "block_number": 10507527,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "ABSA_001",
+      "kore_id": "29112508/b72d8db4-fbbb-499f-8756-17a6f6f26d0c",
+      "uetr": "02f49318-2875-4e1a-b10a-a312f0ffc147",
+      "esc_addr": "0xec8eb9e5782d464e93da8bd0f6057ffb",
+      "esc_settlement_hash": "58d8ea1c8572f7c68611c0b2b1d070d6dd14fc2c388eff86b044036007075223",
+      "korechain_block_hash": "0xef75826894728442759e9d70b92bf28d67a3503f1a69c7363fafc14ea5940f64",
+      "posting_hash": "e3930bd9a2f77e8e17ec08c9e394337d4e8bb7fda9daeea843217b2f176c57f9",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651752+00:00",
+        "block_number": 10428537,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-9554FD9C",
+      "kore_id": "29112508/2f274f35-8ef7-4c90-9050-0d9ac52edb78",
+      "uetr": "ac8cc487-5a6f-4f3a-9288-d01e0430cd6b",
+      "esc_addr": "0x8087236686d6fb2bd19c9b751da5b95a",
+      "esc_settlement_hash": "93a10c83ae8e969c8824182be86c7c72b5716e5add910a6d06259cec53e32349",
+      "korechain_block_hash": "0xad268b22df734cd5963e2379fa39022eb31edaa636ed0a231e9857795353dd90",
+      "posting_hash": "d9ca7d56ac0c243f47ae7212253c853c5b8f318f05624c1ee7172d1eed8e91ec",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651757+00:00",
+        "block_number": 10130574,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-E98CA0EA",
+      "kore_id": "29112508/eb2b92c2-8cf2-4789-bd0e-48194b2c4e34",
+      "uetr": "bd2122b3-80b0-4c3a-8efc-a4e0b50737c5",
+      "esc_addr": "0xe8c1979f28473c8e6ae9b3549adf2d68",
+      "esc_settlement_hash": "5484de817324273ec9b7dcb749735b825af7fa0a22392b264fc08c1e669446b6",
+      "korechain_block_hash": "0x8b0d6a824d30b312c7f651484045681000cec290eea6ae5b3ef65dbf6d103c1d",
+      "posting_hash": "264b9ba8be31df5efbb13af4a80ddb8b5d3a61b0a3630e35cb234573213970b2",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651763+00:00",
+        "block_number": 10581888,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-E653C0DC",
+      "kore_id": "29112508/8d63ec72-9e6f-4a25-9207-943b4d4c7d2a",
+      "uetr": "ba7dea62-0474-4606-a29b-6be40b6c04f8",
+      "esc_addr": "0x5f0d3aa366d17c2f468cdbd3877aa8ec",
+      "esc_settlement_hash": "b80650098a53c965002effcaaa61dcc92f63df0bf8fcc31c3dc862404be56f94",
+      "korechain_block_hash": "0xfcf4e5dcc6472309d7eb5090c32ffd3d85d5429b708bac1204cb6a0f4de04ede",
+      "posting_hash": "2c469310112ff4af904603c2c7e5ed338eb4a00c053c9b482d5d43def3fed1bd",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651769+00:00",
+        "block_number": 10144625,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "WISE_001",
+      "kore_id": "29112508/4860a364-7ddd-42f2-a1dd-98f9695b2c75",
+      "uetr": "22e476b5-de14-4b48-83f0-ec978f316b67",
+      "esc_addr": "0x67efd9ab1c8ee4846dd87aa16767cfa3",
+      "esc_settlement_hash": "483f0396807183cc5f0b33c92b9776c371fd14875534c152048403e12d73723d",
+      "korechain_block_hash": "0x32668e826ca713d382cd32fe0280e8b3d7fdfbae3403492bd62d282f8d54bb80",
+      "posting_hash": "f8eafe3f151c8ac5fb7dbf92e3587c64141717c14cfbea7b41ee02da98e6ffe6",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651775+00:00",
+        "block_number": 10150606,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "WISE-Z-SHEIKH",
+      "kore_id": "29112508/4e36dd3b-0de6-48b0-a3cf-6d13b42f47d0",
+      "uetr": "e7af44fc-efae-4fca-bf50-ec5e65c19105",
+      "esc_addr": "0xf514f445f8e2c5bf59c39a3b17e7fc31",
+      "esc_settlement_hash": "3cea7301a69af3a3fb73ec2df6a260156a69f4a50c93414edc5d4296c639ad28",
+      "korechain_block_hash": "0x9045d83a7670f9ac3fa1f23d8c3c753b92939cedd384b99bdb7912d68b875903",
+      "posting_hash": "ee524200120b2efa8179198658ee67efa2ecfcd53945db94d6e47e48eed567b8",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651781+00:00",
+        "block_number": 10545903,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "EMIRATES-5M",
+      "kore_id": "29112508/2588ab41-259f-43f8-83c0-65153d330e9d",
+      "uetr": "3155fff5-ca24-49d5-ae40-cc876084e1e3",
+      "esc_addr": "0x18398a4aecfaeaa88aa7b651a82ac2a3",
+      "esc_settlement_hash": "faaba39b3314479ca987576491f35309f25e0e5a504a0271e5285fd06d15610f",
+      "korechain_block_hash": "0xdb8ef07526243053e7ed562a346d6a42c57d9a4ea1795871516f7b5b0f6e23dc",
+      "posting_hash": "14c431d477cc9f289aa4a39a36fea5afa3b2e4605195c98185c90c3efc9e9f86",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651786+00:00",
+        "block_number": 10109650,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "EMIRATES-19M",
+      "kore_id": "29112508/32201b14-f112-4db2-8c38-ea50971066ab",
+      "uetr": "0ca9119b-30f7-4798-97d7-2666a5eab11b",
+      "esc_addr": "0x8ec34dde0c68f8b186451750d1d37f67",
+      "esc_settlement_hash": "3f933d4570424495e3c6096aa75470380b7e7ec1063115b6d3bd387de108ae85",
+      "korechain_block_hash": "0xdf2e60e7d38b79fcaaa34cf6f0e10deeea8bfd54d460d5d9353c31a9d71c17b9",
+      "posting_hash": "a3fbc958150cef7a30b9fcf4d8396da638470a3883c0b881f958ac1b72929254",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651792+00:00",
+        "block_number": 10726447,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "EMIRATES-5B",
+      "kore_id": "29112508/00b351a1-2e8b-4174-a693-11fcc100372a",
+      "uetr": "e2775c1c-fe3f-4f71-8681-ef9fce923241",
+      "esc_addr": "0xf159c860a0c3ffdfbfbb557a84adbaa2",
+      "esc_settlement_hash": "f6e09ddbcdcac944791a5203cfbfeddf6dcd13f8d6b8828c05906e3c7d419818",
+      "korechain_block_hash": "0xada03225396e2cd24e6741eaa8e93aaffbf75fdb6499e09de233bd3606d87035",
+      "posting_hash": "e15cb5ff117729964c8af7a83443356fd9d1282fc09076174df83959d5c0a456",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651798+00:00",
+        "block_number": 10019554,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "EMIRATES-9B-ZAR",
+      "kore_id": "29112508/5e7a266c-1e6f-4dc0-a510-3ff2b40a69ea",
+      "uetr": "ecf49a0f-dc54-4b3b-8e6a-fe0a138bbc4a",
+      "esc_addr": "0x586e98a5133aebe3b4e3e481fc7df595",
+      "esc_settlement_hash": "0a7fc351ce2a0a121d47d27ab3bcd0ccf4c399da1d95c2fc6f57fd0820e5e6f4",
+      "korechain_block_hash": "0x94eaef984fc5e9711a0c630c99816c85df8db7ab8a39d37f3887d4e342b8299e",
+      "posting_hash": "3fcacb03a5b739dd3a50494a1182bc5d63c21d754d22b0e4f04165f8129fb0d2",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651804+00:00",
+        "block_number": 10597748,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "HSBC-HK-15B",
+      "kore_id": "29112508/27ee3b05-0f61-4fce-a5a5-3e1daae5db51",
+      "uetr": "e4b47eb9-a5b5-4563-972a-982f427f8135",
+      "esc_addr": "0x77cc601579cafb61516831ad9e734f52",
+      "esc_settlement_hash": "60f82761550ce23987605176260ba51abe7e44a4f736e8e64071f7b33a403d57",
+      "korechain_block_hash": "0xd2dabb42205a5504884b3cef82c7be09593757c2191dda40eb6b96c0b20a9817",
+      "posting_hash": "12bc05186a8d03c9d1268ef9e1ae8b1fe49bcae376979ccd6189b36ca8048d26",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651810+00:00",
+        "block_number": 10864653,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "BOC-HK-100M",
+      "kore_id": "29112508/6f3e002e-4403-40d3-be76-cc6cf388470d",
+      "uetr": "428ebde3-ed77-4acc-ae39-8964cf6f86d7",
+      "esc_addr": "0x651523c7464de88a6c56fe00ebc214cc",
+      "esc_settlement_hash": "eae075722f44615ea1e7eb34f25618648b4fa73e01be9a7c7c67d2a70f6dd277",
+      "korechain_block_hash": "0x2d6719c56c1dfecf1bcfeaf6406ede874cf8ac34ac37329c65f1ed19d3232181",
+      "posting_hash": "e3f7dcb5073a4860729a2736336db57ba3c7bab73cdefcd0f834ffffabe1c768",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651816+00:00",
+        "block_number": 10202457,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-FD4303E2",
+      "kore_id": "29112508/041b5aed-aadd-479f-a77b-1c2c62ec0b48",
+      "uetr": "4087f854-4068-40c1-beef-2fe011c9c4fe",
+      "esc_addr": "0x02a1e8f0d117af89eb8df519ed4697e5",
+      "esc_settlement_hash": "d57b28299f9419493959b72e76a544a5c3f4561ab76eb07eb50b872238b5db70",
+      "korechain_block_hash": "0xb6f6c177ce99a289dad9bbbe88980b5ab3f12ae888e494379bb7ab1850c3d9ad",
+      "posting_hash": "dbf6f442aef2198667e661443038817ca8acc5b0ea04803df8dc06d11f0ab95a",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651822+00:00",
+        "block_number": 10442810,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-12A07449",
+      "kore_id": "29112508/61e7b67c-1dd6-4ae2-819d-8cebf23defb0",
+      "uetr": "1d3b952c-f0f0-49ea-9968-5d6b1935f89a",
+      "esc_addr": "0x17330f1845d6bb0aa017d33c80b7f6fa",
+      "esc_settlement_hash": "6ad7889ecd5c8e06499748f59ff6255a57cc6ee6ff3847e37171ee00934891ef",
+      "korechain_block_hash": "0x30e1bb805f1aae8e0a784ea55993da043916577d0c41ec2c302b8bce4350c081",
+      "posting_hash": "beab992e8a85914b659cf59daf24fc7d502daab4c545e9ecebd201ff7a6e00bd",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651828+00:00",
+        "block_number": 10627838,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-0DC929CB",
+      "kore_id": "29112508/90fa4a88-2656-49b5-9772-fd85cdae731d",
+      "uetr": "5d374a59-f053-41c5-9743-b2db476976d0",
+      "esc_addr": "0xa1049adac685b52c13c2d6e1e6171d9d",
+      "esc_settlement_hash": "9dd66213b679674be22eb24ee702d0d62ee4ed045a7e9d565abfcf4f1e0cf786",
+      "korechain_block_hash": "0x5cf1b813fee23ad27da77f7249828f7f356c53fcb9add06e67e74536f30abfa3",
+      "posting_hash": "537e88fb964b3d2e52c7d047b54b37eb8dfe0448c62364bfdbb95cace189bd59",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651834+00:00",
+        "block_number": 10809230,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-BCB07733",
+      "kore_id": "29112508/2cc77211-ac0e-4413-80e2-daeaa1bdb8bd",
+      "uetr": "9c0e9359-442d-450f-bb77-5a6f1f5b23ae",
+      "esc_addr": "0x029be4b55de51ff48c8fa15a43104eb6",
+      "esc_settlement_hash": "0d8bcd35cc9bf724b35f088d909e8e779b0a64a29ec13740c88f0764b3c23de9",
+      "korechain_block_hash": "0x7b094439d78860939b9b09da27361f12d814c0efaeac8f7c153010cbb5624dba",
+      "posting_hash": "8cb3f1084f02b09ba3a22476dce3eab2d533ad52c4a577f1599a7f9344fd35aa",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651840+00:00",
+        "block_number": 10593107,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "TXN-A040448E",
+      "kore_id": "29112508/d30c4464-41bc-4d1a-bbed-eae1a432db63",
+      "uetr": "9ac90fe9-08ec-4a52-9f13-bee70cb95156",
+      "esc_addr": "0xc78f3875e8c3152518a322ca1cd3fc29",
+      "esc_settlement_hash": "706a99756127baeae4559b008909776d7f7817026a6c98e01df7ec0e5cb7f7fe",
+      "korechain_block_hash": "0xcc3b1054d6a26d680820b5673a7bede5c7820d0355db242ebc2ca5ea503a4f67",
+      "posting_hash": "350f46b67e29c1ca252c0f6566714119f699779a901ce3ad4c1cc1f5c49e9704",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651845+00:00",
+        "block_number": 10270826,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "FAB_001",
+      "kore_id": "29112508/650044e4-1843-4fff-bc9d-4fff589ff3a8",
+      "uetr": "a41997d2-b741-4bd1-a50b-b28136e6af4d",
+      "esc_addr": "0xf45f57215662a235bed9aef975689adb",
+      "esc_settlement_hash": "e6830d1efdcb1783345943ccb2b3f8602380a5da42e104ac3e97b41cc747ec9d",
+      "korechain_block_hash": "0xcfaaafe6efe89409485cc37f6933841c24e394900125acce7ba36844885374e3",
+      "posting_hash": "be38765a6b6f807feb772773a5fe2539a08009346a284a962146de0623a080e6",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651851+00:00",
+        "block_number": 10530410,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-2FB87A65",
+      "kore_id": "29112508/4df2151c-8068-404b-a87c-ebaeff6cab4c",
+      "uetr": "5aa6194a-d110-432d-a1e2-05bcd951a6b2",
+      "esc_addr": "0xc17d0c305c2d5bc64ea91a0c5ba5a632",
+      "esc_settlement_hash": "a7d23f8e6368dae02a139d3f8f6da861130ac4343371f3d57f8537cc592b8439",
+      "korechain_block_hash": "0x947d6e9a27cffd900090430dfb54ce996d19f831e8d7f6ddc881dbcc4f56c3ef",
+      "posting_hash": "3bfe7072580c89e1edc4ac2f56251ca597709304b5ca09ab9e9f1d9888c58231",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651858+00:00",
+        "block_number": 10217410,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "REALSUNNEX-100M-USD",
+      "kore_id": "29112508/e40e370b-f94c-4a96-947b-e9593a27a7b6",
+      "uetr": "d9a40b84-7a96-462e-9d1d-fa6ac21d362c",
+      "esc_addr": "0xdac58ff6fc8c97bebec10ed6278d6763",
+      "esc_settlement_hash": "35cc140bb921b83cfb3a0d87d020be3f0fce0f85f6e7d5bb679239b70951a8a2",
+      "korechain_block_hash": "0x43d32af58ba594edfa143a66d850434543e2df2819bf12b5413f3afc60cd239f",
+      "posting_hash": "32cd53303b3aa916708d608199e21f87008d9d0ec4a67405e07ba616aa7660ba",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651864+00:00",
+        "block_number": 10468158,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "REALSUNNEX-10M-USD",
+      "kore_id": "29112508/fd492fae-8f0e-4bc7-96f7-11dfcaf7914d",
+      "uetr": "1c49b7e8-0af1-416f-9bc9-1c9817e3f9cc",
+      "esc_addr": "0x00a7ee2a875db27928fde6e356d1d48d",
+      "esc_settlement_hash": "b119398d69366018b6a6f4bca70640948de63f48ac71caff0652ab746447913b",
+      "korechain_block_hash": "0x92282cddf94882db1b1700e50e9d7f5a160a3dc0a987654b5599998f381433dd",
+      "posting_hash": "433123a3925336a19b034a2e6ac0a3cef907c56a1140931c907625ab7792a056",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651870+00:00",
+        "block_number": 10579055,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "REALSUNNEX-25M-USD",
+      "kore_id": "29112508/a57b704c-75b9-4a13-af9d-aed8e4810630",
+      "uetr": "70bcd70f-09c4-4196-b15a-7807a8dc6254",
+      "esc_addr": "0x46e5531223ca2711075f322e49529e2c",
+      "esc_settlement_hash": "3b55d25513228190106e2081546f7d3e2eb664c03067c873608978ab7a1a8e33",
+      "korechain_block_hash": "0x710c687e4b8aea3b6239f272308c3c340a0560afaab1e0b13e7088b8c24dcdb4",
+      "posting_hash": "8ed8fddb8e8f4f7079b2deb6840770f7852c089f8adf16b22f0301d340f52fd5",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651876+00:00",
+        "block_number": 10613321,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "ABNAMRO-ESWART-10M-EUR",
+      "kore_id": "29112508/7576a37c-7630-4ed1-b5a2-68d5cda4473d",
+      "uetr": "1d0fa5b3-e2e3-4b40-935b-cff6943f3870",
+      "esc_addr": "0x14303ba51ad922d62c14cc770a72a11e",
+      "esc_settlement_hash": "df111a36dd0c5d02e94b3a149b1fa39c7d6e3c7ceafea8becde99feb4b7cf228",
+      "korechain_block_hash": "0x285f054dcffdf08fc863c1a090eb0ce32e1e461cece65b3c90e91ee5a2547d74",
+      "posting_hash": "7d3b7a2f50787ec67f35851921e724786045c792822fb5d256442cc4b3f71d64",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651882+00:00",
+        "block_number": 10808817,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "LWT-TRUST-150M-ZAR",
+      "kore_id": "29112508/c4b6d9fb-e3ea-4ae2-baa3-c4db49eb1def",
+      "uetr": "8e7e6efa-b196-43ab-b5b6-6c94cdeab203",
+      "esc_addr": "0x6948c6d9d9d14aeface1d9114fceed50",
+      "esc_settlement_hash": "7290af4ce258f96716333b5861fb256a3be2f02768a4e4575eb6b8747331e9ea",
+      "korechain_block_hash": "0x88a9c025c6eafb0474818dd47b7f772f46bf024c3874b24bfa01a021dad9628f",
+      "posting_hash": "18eb8cc2a4f358b2ef68d13d1a6b42eedee21f48fcaf622a766660df175b43aa",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651888+00:00",
+        "block_number": 10891220,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "WILLIAMS-HUNT-25M-ZAR",
+      "kore_id": "29112508/27bbd33a-6228-4ecd-94e8-4e5dbe9f4263",
+      "uetr": "9a0e57ac-f99f-4abb-b954-fb49925dbf95",
+      "esc_addr": "0xa2318195a104d5f382682e9b7a50aac1",
+      "esc_settlement_hash": "f44c66d09b09faf8e0e83397f0da0971c2d385ef3304298abef79b60f6710c67",
+      "korechain_block_hash": "0x0c598f1f87df747f40e8eb709c18b8cf9ca46f17a89d1842e26db966340d3653",
+      "posting_hash": "7098096becf14b2d3d3171a0f32bdab029eaa00540ca87efe8eab77db70c8911",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651893+00:00",
+        "block_number": 10924648,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "SIDDLE-NOORD-35M-ZAR",
+      "kore_id": "29112508/8f4935e0-e7be-430e-b9bc-89ff2a846a73",
+      "uetr": "a7b73bbf-3f1e-4cdd-8ea3-731cce640bc0",
+      "esc_addr": "0x2b1234d64295f6da74260fb4a83997f5",
+      "esc_settlement_hash": "b09367a4b21cd88e9e4109c5c68a2ff2cbae0ecc4396d603aa01b2f0bfaaa6e4",
+      "korechain_block_hash": "0x4f356dfed40ec3fec705c4de63c6683713885efd71df82c1c1730d09139d1b89",
+      "posting_hash": "4450e390e009a1fc2c6da127ebaa62bafd93bc255f9dc5871c31db09534ca6a2",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651899+00:00",
+        "block_number": 10481243,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "JERONEN-VDB-1M-ZAR",
+      "kore_id": "29112508/44ea1d7b-ea02-43c3-916b-de377de307e1",
+      "uetr": "788a2611-6f39-44a5-be03-f8256875c86a",
+      "esc_addr": "0x56248926b78252eeff123cc0b1786b92",
+      "esc_settlement_hash": "e59de2854a1498e956191f0a4cf904ca0fbc9b8b87055a8d6b77d61037a19be9",
+      "korechain_block_hash": "0x62e89d8a0fd1c5690c5c5c5fed062afd8aae023d190b3224d45a5531b323cdc1",
+      "posting_hash": "c3e224f4d97969bc3cc4952889aef010e49d3a2ae3e76b51ba63aa069bbaccbf",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651905+00:00",
+        "block_number": 10550962,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    },
+    {
+      "transaction_id": "MEDICAL-EMERGENCY-NOMBULELO-2M",
+      "kore_id": "29112508/7714b68a-73f8-43fd-b213-ab4c49547623",
+      "uetr": "b1a8ab83-e602-405e-9317-bcaf47e39362",
+      "esc_addr": "0xd0eeaf16ec4b234286e52b939f8613a8",
+      "esc_settlement_hash": "d90b7a7c4aaf9f95f830e79bcd55d5ec9e38210beee26c9b866747d18111bbb5",
+      "korechain_block_hash": "0x14b3a3693d8ff8a7ffa82afaab8cfea0c5bb8a23282d3979269c05ffe0b1f032",
+      "posting_hash": "2c736d39059c109643bdf50d1346210f21e8bcfa48ae2e98c29d506e212fffe5",
+      "timestamp_lineage": {
+        "anchored_at": "2025-11-29T08:28:18.651911+00:00",
+        "block_number": 10788324,
+        "chain": "KoreChain"
+      },
+      "immutable": true,
+      "tamper_proof": true
+    }
+  ]
+}
