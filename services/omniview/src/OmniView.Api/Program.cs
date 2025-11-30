@@ -8,6 +8,30 @@ builder.Services.AddSingleton<IVisibilityService, VisibilityService>();
 builder.Services.AddSingleton<ISsiMappingService, SsiMappingService>();
 builder.Services.AddSingleton<IKoreIdTranslator, KoreIdTranslator>();
 builder.Services.AddSingleton<IVisibilityRepairEngine, VisibilityRepairEngine>();
+
+// Register KRPT Event Publisher based on configuration
+// Priority: ServiceBus > LogOnly > NoOp
+var serviceBusConnection = Environment.GetEnvironmentVariable("KRPT_SERVICEBUS_CONNECTION")
+    ?? builder.Configuration.GetValue<string>("KRPT:ServiceBusConnection");
+var serviceBusEntity = Environment.GetEnvironmentVariable("KRPT_SERVICEBUS_ENTITY")
+    ?? builder.Configuration.GetValue<string>("KRPT:ServiceBusEntity");
+
+if (!string.IsNullOrWhiteSpace(serviceBusConnection))
+{
+    // Service Bus connection configured - use real publisher
+    builder.Services.AddSingleton<IKrptEventPublisher, ServiceBusKrptEventPublisher>();
+}
+else if (string.Equals(serviceBusEntity, "LOG_ONLY", StringComparison.OrdinalIgnoreCase))
+{
+    // LOG_ONLY mode - log triggers without sending to Service Bus
+    builder.Services.AddSingleton<IKrptEventPublisher, LogOnlyKrptEventPublisher>();
+}
+else
+{
+    // No configuration - use no-op publisher (default for local dev)
+    builder.Services.AddSingleton<IKrptEventPublisher, NoOpKrptEventPublisher>();
+}
+
 builder.Services.AddSingleton<IKrptPublisher, KrptPublisher>();
 
 builder.Services.AddEndpointsApiExplorer();

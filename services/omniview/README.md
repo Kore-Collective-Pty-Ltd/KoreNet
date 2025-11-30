@@ -87,8 +87,65 @@ The service uses GitHub Actions workflow at `.github/workflows/omniview-api-ci.y
 |----------|-------------|---------|
 | `ASPNETCORE_ENVIRONMENT` | Runtime environment | `Production` |
 | `ASPNETCORE_URLS` | Listening URLs | `http://+:8080` |
-| `KRPT_SERVICEBUS_CONNECTION` | Azure Service Bus connection string | (disabled) |
-| `KRPT_SERVICEBUS_TOPIC` | Service Bus topic for KRPT triggers | `krpt-visibility-repair` |
+| `KRPT_SERVICEBUS_CONNECTION` | Azure Service Bus connection string (from Key Vault) | (disabled) |
+| `KRPT_SERVICEBUS_ENTITY` | Service Bus queue or topic name for KRPT triggers | `krpt-omniview-visibility` |
+| `KRPT_SERVICEBUS_MODE` | Publishing mode: "queue" or "topic" | `queue` |
+
+### KRPT Service Bus Integration
+
+OmniView supports publishing KRPT visibility repair triggers to Azure Service Bus for downstream processing. The integration uses a pluggable abstraction with three modes:
+
+**1. No-Op Mode (Default)**: When no Service Bus configuration is provided, KRPT triggers are raised but not published externally. This is the default for local development.
+
+**2. Service Bus Mode**: When `KRPT_SERVICEBUS_CONNECTION` is configured, triggers are published to the specified queue or topic.
+
+**3. Log-Only Mode**: When `KRPT_SERVICEBUS_ENTITY` is set to `LOG_ONLY` (without a connection string), triggers are logged at INFO level for testing and validation.
+
+#### Enabling Service Bus Publishing
+
+For production deployments, configure the following environment variables:
+
+```bash
+# Required: Service Bus connection string from Azure Key Vault
+KRPT_SERVICEBUS_CONNECTION="Endpoint=sb://korenet.servicebus.windows.net/;SharedAccessKeyName=...;SharedAccessKey=..."
+
+# Required: Queue or topic name
+KRPT_SERVICEBUS_ENTITY="krpt-omniview-visibility"
+
+# Optional: Publishing mode (default: "queue")
+KRPT_SERVICEBUS_MODE="queue"
+```
+
+#### Kubernetes Secret Setup
+
+Create a Kubernetes secret for the Service Bus connection string:
+
+```bash
+kubectl create secret generic krpt-servicebus-secret \
+  --namespace korenet \
+  --from-literal=connection-string="Endpoint=sb://korenet.servicebus.windows.net/;SharedAccessKeyName=...;SharedAccessKey=..."
+```
+
+Then enable Service Bus in Helm values:
+
+```yaml
+krptServiceBus:
+  enabled: true
+  secretName: "krpt-servicebus-secret"
+  entityName: "krpt-omniview-visibility"
+  mode: "queue"
+```
+
+#### Testing with Log-Only Mode
+
+To validate KRPT trigger JSON shape and frequency without hitting Service Bus:
+
+```bash
+# Set entity to LOG_ONLY (no connection string needed)
+KRPT_SERVICEBUS_ENTITY="LOG_ONLY"
+```
+
+This logs the full trigger payload at INFO level for inspection.
 
 ## Kubernetes Deployment
 
