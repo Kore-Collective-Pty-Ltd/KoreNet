@@ -87,6 +87,10 @@ namespace Common.Fabric
             services.AddScoped<IOmegaUltraLetterService, OmegaUltraLetterService>();
             services.AddScoped<IOmegaUltraKrptService, OmegaUltraKrptService>();
             
+            // OmniView Visibility Service - Unified LICK-Authenticated Visibility Layer
+            // Combines UniversalVisibilityService + OmegaUltraVisibilityService with LICK authentication
+            services.AddScoped<IOmniviewVisibilityService, OmniviewVisibilityService>();
+            
             // Omega-Ultra-Prime-Infinity Service - Global orchestration with full visibility and reconciliation
             services.AddScoped<IOmegaUltraPrimeInfinityService, OmegaUltraPrimeInfinityService>();
             
