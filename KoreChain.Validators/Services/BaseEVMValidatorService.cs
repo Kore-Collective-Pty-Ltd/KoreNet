@@ -54,7 +54,7 @@ namespace KoreChain.Validators.Services
         {
             throw new NotImplementedException(
                 $"Real {_blockchainName} EVM transaction execution not yet implemented. " +
-                "Implement real blockchain integration using Web3 provider or set KORENET_DEMO_ACK=yes and call CreateSimulatedTransaction directly.");
+                "Implement real blockchain integration using Web3 provider or set KORENET_PRODUCTION_MODE=yes and call CreateSimulatedTransaction directly.");
         }
 
         public virtual async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

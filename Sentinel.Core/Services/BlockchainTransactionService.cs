@@ -34,8 +34,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         {
             "PRODUCTION" => await ExecuteRealBlockchainTransactionAsync(currency, amount, toAddress),
             "TESTNET" => await ExecuteTestnetTransactionAsync(currency, amount, toAddress),
-            "SIMULATED" => await GenerateSimulatedTransactionHashWithDemoCheckAsync(currency, amount),
-            _ => throw new InvalidOperationException($"Invalid BLOCKCHAIN_MODE: {mode}. Valid values: PRODUCTION, TESTNET, SIMULATED (requires KORENET_DEMO_ACK=yes)")
+            _ => throw new InvalidOperationException($"Invalid BLOCKCHAIN_MODE: {mode}. Valid values: PRODUCTION, TESTNET. Simulation mode is NOT allowed in production.")
         };
     }
 
@@ -74,36 +73,8 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         return testnetHash;
     }
 
-    public async Task<string> GenerateSimulatedTransactionHashWithDemoCheckAsync(string currency, decimal amount)
-    {
-        var demoAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
-        if (!string.Equals(demoAck, "yes", StringComparison.OrdinalIgnoreCase))
-        {
-            _logger.LogError("SIMULATED blockchain mode requires KORENET_DEMO_ACK=yes environment variable");
-            throw new InvalidOperationException(
-                "Simulation mode is NOT allowed in production. " +
-                "Set KORENET_DEMO_ACK=yes to explicitly acknowledge demo/simulation mode, " +
-                "or configure BLOCKCHAIN_MODE=PRODUCTION with proper blockchain credentials.");
-        }
-
-        _logger.LogWarning("⚠️ SIMULATION MODE ACTIVE - Generating simulated transaction hash (KORENET_DEMO_ACK=yes)");
-        return await GenerateSimulatedTransactionHashAsync(currency, amount);
-    }
-
-    public async Task<string> GenerateSimulatedTransactionHashAsync(string currency, decimal amount)
-    {
-        await Task.Delay(100);
-
-        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        var hashInput = $"SIMULATED-KCSA-{currency}-{amount}-{timestamp}";
-        var hash = GenerateSecureHash(hashInput);
-        var simulatedHash = $"SIM-0x{hash}";
-
-        _logger.LogInformation("Generated SIMULATED transaction hash: {Hash} for {Currency} {Amount}", 
-            simulatedHash, currency, amount);
-
-        return simulatedHash;
-    }
+    // PRODUCTION: Simulation methods removed - all transactions must be real blockchain operations
+    // No simulated or mock transactions are allowed in production mode
 
     private async Task<string> ExecuteTronTransactionAsync(string toAddress, decimal amount)
     {
@@ -326,19 +297,20 @@ public class BlockchainTransactionService : IBlockchainTransactionService
 
     private async Task<string> ProcessValidatorTransaction(string transferId, decimal amount, string currency, string targetAddress)
     {
-        var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
-        if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+        // PRODUCTION: Real blockchain validator integration required - no simulation allowed
+        _logger.LogInformation("Processing REAL validator transaction for {TransferId}: {Amount} {Currency} to {Address}", 
+            transferId, amount, currency, targetAddress);
+        
+        // Route to appropriate blockchain based on currency
+        var transactionHash = currency.ToUpper() switch
         {
-            _logger.LogError("ProcessValidatorTransaction requires real blockchain integration. KORENET_DEMO_ACK not set.");
-            throw new InvalidOperationException(
-                "Real blockchain validator integration required for production transactions. " +
-                "Configure blockchain validators or set KORENET_DEMO_ACK=yes for simulation mode.");
-        }
-
-        _logger.LogWarning("⚠️ SIMULATION MODE - Generating simulated validator transaction");
-        await Task.Delay(1000);
-        var transactionHash = $"SIM-0x{Guid.NewGuid():N}";
-        _logger.LogInformation("⚠️ SIMULATED validator transaction: {Hash} for {Amount} {Currency}", transactionHash, amount, currency);
+            "USDT" or "USDC" => await ExecuteEthereumTransactionAsync(targetAddress, amount, currency),
+            "BNB" => await ExecuteBscTransactionAsync(targetAddress, amount),
+            "TRC20" => await ExecuteTronTransactionAsync(targetAddress, amount),
+            _ => throw new NotSupportedException($"Currency {currency} not supported for validator transactions. Use USDT, USDC, BNB, or TRC20.")
+        };
+        
+        _logger.LogInformation("REAL validator transaction completed: {Hash} for {Amount} {Currency}", transactionHash, amount, currency);
         return transactionHash;
     }
 
