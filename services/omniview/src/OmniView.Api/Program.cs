@@ -9,33 +9,27 @@ builder.Services.AddSingleton<ISsiMappingService, SsiMappingService>();
 builder.Services.AddSingleton<IKoreIdTranslator, KoreIdTranslator>();
 builder.Services.AddSingleton<IVisibilityRepairEngine, VisibilityRepairEngine>();
 
-var sentinelEndpoint = Environment.GetEnvironmentVariable("SENTINEL_KRPT_ENDPOINT")
-    ?? builder.Configuration["Sentinel:KrptEndpoint"];
-var sentinelIngestKey = Environment.GetEnvironmentVariable("SENTINEL_KRPT_INGEST_KEY")
-    ?? builder.Configuration["Sentinel:KrptIngestKey"];
+// Register KRPT Event Publisher based on configuration
+// Priority: ServiceBus > LogOnly > NoOp
+var serviceBusConnection = Environment.GetEnvironmentVariable("KRPT_SERVICEBUS_CONNECTION")
+    ?? builder.Configuration.GetValue<string>("KRPT:ServiceBusConnection");
+var serviceBusEntity = Environment.GetEnvironmentVariable("KRPT_SERVICEBUS_ENTITY")
+    ?? builder.Configuration.GetValue<string>("KRPT:ServiceBusEntity");
 
-if (!string.IsNullOrWhiteSpace(sentinelEndpoint))
+if (!string.IsNullOrWhiteSpace(serviceBusConnection))
 {
-    var forwarderOptions = new KrptSentinelForwarderOptions
-    {
-        Endpoint = sentinelEndpoint,
-        IngestKey = sentinelIngestKey
-    };
-
-    builder.Services.AddHttpClient<IKrptSentinelForwarder, HttpKrptSentinelForwarder>(client =>
-    {
-        client.Timeout = TimeSpan.FromSeconds(30);
-    })
-    .ConfigureHttpClient((sp, client) => { })
-    .AddTypedClient((httpClient, sp) =>
-    {
-        var logger = sp.GetService<Microsoft.Extensions.Logging.ILogger<HttpKrptSentinelForwarder>>();
-        return new HttpKrptSentinelForwarder(httpClient, forwarderOptions, logger);
-    });
+    // Service Bus connection configured - use real publisher
+    builder.Services.AddSingleton<IKrptEventPublisher, ServiceBusKrptEventPublisher>();
+}
+else if (string.Equals(serviceBusEntity, "LOG_ONLY", StringComparison.OrdinalIgnoreCase))
+{
+    // LOG_ONLY mode - log triggers without sending to Service Bus
+    builder.Services.AddSingleton<IKrptEventPublisher, LogOnlyKrptEventPublisher>();
 }
 else
 {
-    builder.Services.AddSingleton<IKrptSentinelForwarder, NullKrptSentinelForwarder>();
+    // No configuration - use no-op publisher (default for local dev)
+    builder.Services.AddSingleton<IKrptEventPublisher, NoOpKrptEventPublisher>();
 }
 
 builder.Services.AddSingleton<IKrptPublisher, KrptPublisher>();
