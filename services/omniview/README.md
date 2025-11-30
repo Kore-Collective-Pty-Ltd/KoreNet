@@ -147,6 +147,48 @@ KRPT_SERVICEBUS_ENTITY="LOG_ONLY"
 
 This logs the full trigger payload at INFO level for inspection.
 
+### KRPT KoreChain Anchoring
+
+OmniView anchors KRPT visibility repair triggers to KoreChain as operational events. Each trigger's payload is hashed (SHA-256) and submitted to the KoreChain gateway for on-chain anchoring.
+
+#### Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `KORECHAIN_GATEWAY_URL` | KoreChain gateway HTTP endpoint | (disabled) |
+| `KORECHAIN_GATEWAY_TOKEN` | Bearer token for gateway authentication (from Key Vault) | (optional) |
+
+#### Enabling KoreChain Anchoring
+
+For production deployments, configure the following environment variables:
+
+```bash
+# Required: KoreChain gateway URL
+KORECHAIN_GATEWAY_URL="https://chain.korenet.cloud"
+
+# Optional: Bearer token for authentication (from Azure Key Vault)
+KORECHAIN_GATEWAY_TOKEN="your-jwt-api-key"
+```
+
+#### Gateway Endpoint
+
+The anchor submits to `POST {KORECHAIN_GATEWAY_URL}/api/anchor/krpt-event` with the following JSON payload:
+
+```json
+{
+  "eventName": "krpt.visibility.repair.v2",
+  "severity": "info",
+  "raisedAtUtc": "2025-01-01T00:00:00Z",
+  "sourceSystem": "OmniView",
+  "payloadHash": "sha256-hex-hash-of-payload",
+  "koreLedgerRef": "optional-ledger-reference-id"
+}
+```
+
+#### Anchoring Behavior
+
+The KoreChain anchor is best-effort and will not fail the API call if anchoring fails. Failures are logged but do not propagate to the caller. When `KORECHAIN_GATEWAY_URL` is not configured, a no-op anchor is used (default for local development).
+
 ## Kubernetes Deployment
 
 Deployed via KoreNet umbrella Helm chart at `https://omniview.korenet.cloud`
