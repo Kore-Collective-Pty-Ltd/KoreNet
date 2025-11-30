@@ -25,6 +25,8 @@ Target: .NET 9, VS2022.
 
 ## API Endpoints
 
+### Core Visibility Endpoints
+
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/health` | Health check endpoint |
@@ -38,6 +40,31 @@ Target: .NET 9, VS2022.
 | GET | `/api/repairbot/jobs` | Get all repair jobs |
 | GET | `/api/repairbot/jobs/{id}` | Get a specific repair job by ID |
 | POST | `/api/repairbot/jobs/{id}/approve` | Approve a repair job for execution |
+
+### Universal Transaction Visibility Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/universal-visibility/ingest-all` | Ingest ALL KoreNet transactions (admin only) |
+| POST | `/api/universal-visibility/ingest` | Ingest specific transactions by ID list |
+| POST | `/api/universal-visibility/ingest/{transactionId}` | Ingest single transaction |
+| GET | `/api/universal-visibility/transactions?skip=N&take=N` | List transactions with pagination |
+| GET | `/api/universal-visibility/transactions/{transactionId}` | Get single transaction |
+
+### PDF Report Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/reports/transaction/{transactionId}/pdf` | Generate PDF report for single transaction |
+| GET | `/api/reports/transaction/{transactionId}/data` | Get report data as JSON |
+| POST | `/api/reports/transactions/pdf-batch` | Generate batch PDF reports as ZIP |
+
+### LICK Authentication Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/lick/levels` | List all LICK authentication levels |
+| POST | `/api/lick/determine-level?amount=N&currency=X&transactionType=Y` | Determine LICK level for transaction |
 
 ## Local Development
 
@@ -201,8 +228,118 @@ Deployed via KoreNet umbrella Helm chart at `https://omniview.korenet.cloud`
 helm upgrade --install omniview Infrastructure/helm/korenet-umbrella/charts/omniview --namespace default --set image.tag=7.7.7
 ```
 
+## Universal Transaction Visibility Pipeline
+
+The Universal Transaction Visibility Pipeline mirrors ALL KoreNet transactions into OmniView as VisibilityRecords, anchors them to KoreLedger/KoreChain/KRPT, enriches them with beneficiary data, and generates comprehensive PDF transaction reports.
+
+### Features
+
+- **Universal Ingestion**: Ingest ALL KoreNet transactions without filters
+- **LICK Authentication**: Military-grade authentication with 13 security levels (Standard, Sovereign, Universal, Omniversal, Passport, Symbolic, Infinity, Omega, Omega Infinity, Omega Omega, Omega Ultra, Omega Prime Infinity++, OmniView)
+- **Multi-Anchor Pipeline**: Anchors to KoreLedger, KoreChain, and KRPT
+- **PDF Reports**: Comprehensive KIP-style transaction reports with traces, ledgers, and digital notarization
+- **Batch Processing**: Process transactions in configurable batches with delay
+
+### Configuration
+
+Add the following to `appsettings.json`:
+
+```json
+{
+  "UniversalVisibility": {
+    "Enabled": true,
+    "BackfillOnStartup": false,
+    "BatchSize": 1000,
+    "DelayBetweenBatchesMs": 100,
+    "MaxResultsInSummary": 100
+  },
+  "KoreNet": {
+    "ApiUrl": "https://api.korenet.cloud"
+  },
+  "KoreLedger": {
+    "Url": "https://ledger.korenet.cloud"
+  }
+}
+```
+
+### Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `KORENET_API_URL` | KoreNet API base URL | `https://api.korenet.cloud` |
+| `KORENET_API_TOKEN` | Bearer token for KoreNet API | (optional) |
+| `KORELEDGER_URL` | KoreLedger anchor endpoint | (disabled) |
+| `KORELEDGER_TOKEN` | Bearer token for KoreLedger | (optional) |
+| `LICK_KEY_VISIBILITY` | LICK HMAC key for visibility domain | (auto-generated for dev) |
+
+### CLI Tool
+
+The Universal Visibility CLI provides command-line access to visibility operations:
+
+```bash
+# Install dependencies
+pip install requests
+
+# Set environment variables
+export OMNIVIEW_API_URL="https://api.korenet.cloud"
+export OMNIVIEW_API_TOKEN="your-bearer-token"
+
+# Ingest all transactions
+python tools/omniview_universal_visibility_cli.py ingest-all
+
+# Ingest specific transaction
+python tools/omniview_universal_visibility_cli.py ingest --id abc123-def456
+
+# Generate PDF report
+python tools/omniview_universal_visibility_cli.py report --id abc123-def456 --out report.pdf
+
+# List transactions
+python tools/omniview_universal_visibility_cli.py list --skip 0 --take 100
+
+# Get LICK levels
+python tools/omniview_universal_visibility_cli.py lick-levels
+
+# Determine LICK level for amount
+python tools/omniview_universal_visibility_cli.py lick-determine --amount 1000000 --currency USD
+```
+
+### PDF Report Sections
+
+Generated PDF reports include the following sections:
+
+1. **Transaction Core**: Amount, currency, direction, status, vault, bank details
+2. **Beneficiary Details**: Name, account, bank, SWIFT code, risk classification
+3. **Visibility Snapshot**: VisibilityRecord fields and status
+4. **Messaging Evidence**: MT103 and PACS.008 message copies
+5. **Anchoring**: KoreLedger anchor ID, KoreChain hash, LICK signature
+6. **Traces**: Hummingbird (L1-6), SniffSniff (L1-6), Deep Ledger (L3-5), Downstream
+7. **Ledgers**: Sender ledger (debit), Receiver ledger (credit)
+8. **Compliance & AML**: Screening results, risk level, compliance certificate
+9. **Release Codes & PID**: Primary/Secondary PID, certificate hash, verification hash
+10. **Digital Notarization**: Signatures from BW Maiden, Kore Society, General Benjii, Notary
+
+### LICK Authentication Levels
+
+| Level | Name | Amount Threshold (USD) | Expiration |
+|-------|------|------------------------|------------|
+| 0 | Standard | < $1,000 | 24 hours |
+| 1 | Sovereign | $1,000 - $10,000 | 12 hours |
+| 2 | Universal | $10,000 - $100,000 | 8 hours |
+| 3 | Omniversal | $100,000 - $500,000 | 6 hours |
+| 4 | Passport | $500,000 - $1M | 4 hours |
+| 5 | Symbolic | $1M - $5M | 3 hours |
+| 6 | Infinity | $5M - $10M | 2 hours |
+| 7 | Omega | $10M - $50M | 1 hour |
+| 8 | Omega Infinity | $50M - $100M | 45 minutes |
+| 9 | Omega Omega | $100M - $250M | 30 minutes |
+| 10 | Omega Ultra | $250M - $500M | 15 minutes |
+| 11 | Omega Prime Infinity++ | $500M - $1B | 10 minutes |
+| 12 | OmniView | Visibility operations | 24 hours |
+
 ## Related Services
 
 - **Sentinel OmniView Console**: Blazor dashboard at `https://sentinel-omniview.korenet.cloud`
 - **Fabric.Data**: Core data service providing gRPC endpoints
 - **KorePulse**: Real-time monitoring service
+- **KoreLedger**: Ledger anchoring service
+- **KoreChain**: Blockchain anchoring service
