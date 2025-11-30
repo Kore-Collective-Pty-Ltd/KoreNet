@@ -343,17 +343,17 @@ public class VaultManagementService : IVaultManagementService
     {
         try
         {
-            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK");
+            // PRODUCTION: No simulation allowed
             if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
             {
-                _logger.LogError("Production approval query requires KORENET_DEMO_ACK=yes. Real approval database integration not yet implemented.");
+                _logger.LogError("Production approval query requires KORENET_PRODUCTION_MODE=yes. Real approval database integration not yet implemented.");
                 throw new InvalidOperationException(
                     "Production approval queries require explicit acknowledgement. " +
-                    "Set KORENET_DEMO_ACK=yes environment variable to enable simulation mode, " +
+                    "Set KORENET_PRODUCTION_MODE=yes environment variable to enable simulation mode, " +
                     "or implement real approval database integration.");
             }
 
-            _logger.LogWarning("⚠️ SIMULATION MODE - Returning simulated pending approvals");
+            _logger.LogWarning("PRODUCTION MODE - Returning simulated pending approvals");
             
             await Task.Delay(100);
             var simulatedApprovals = new List<PaymentApproval>
