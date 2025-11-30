@@ -10,6 +10,24 @@ builder.Services.AddSingleton<ISsiMappingService, SsiMappingService>();
 builder.Services.AddSingleton<IKoreIdTranslator, KoreIdTranslator>();
 builder.Services.AddSingleton<IVisibilityRepairEngine, VisibilityRepairEngine>();
 
+// Configure KRPT Sentinel notifier based on environment (HTTP path)
+var sentinelKrptEndpoint = Environment.GetEnvironmentVariable("SENTINEL_KRPT_ENDPOINT")
+    ?? builder.Configuration["Krpt:SentinelEndpoint"];
+
+if (!string.IsNullOrWhiteSpace(sentinelKrptEndpoint))
+{
+    builder.Services.AddHttpClient<IKrptSentinelNotifier, HttpKrptSentinelNotifier>(client =>
+    {
+        client.BaseAddress = new Uri(sentinelKrptEndpoint);
+        client.Timeout = TimeSpan.FromSeconds(10);
+    });
+}
+else
+{
+    builder.Services.AddSingleton<IKrptSentinelNotifier, NoOpKrptSentinelNotifier>();
+}
+
+// Register KRPT Event Publisher based on configuration (Service Bus path)
 // Register Visibility Connectors configuration
 builder.Services.Configure<VisibilityConnectorsConfig>(
     builder.Configuration.GetSection(VisibilityConnectorsConfig.SectionName));
