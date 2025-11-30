@@ -1,3 +1,4 @@
+using OmniView.Core.Connectors;
 using OmniView.Core.Models;
 using OmniView.Core.Services;
 using OmniView.Krpt.Services;
@@ -27,6 +28,24 @@ else
 }
 
 // Register KRPT Event Publisher based on configuration (Service Bus path)
+// Register Visibility Connectors configuration
+builder.Services.Configure<VisibilityConnectorsConfig>(
+    builder.Configuration.GetSection(VisibilityConnectorsConfig.SectionName));
+
+// Register Visibility Connectors
+builder.Services.AddHttpClient<HttpVisibilityConnector>();
+builder.Services.AddSingleton<IVisibilityConnector, HttpVisibilityConnector>(sp =>
+{
+    var httpClientFactory = sp.GetRequiredService<IHttpClientFactory>();
+    var config = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<VisibilityConnectorsConfig>>();
+    var logger = sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<HttpVisibilityConnector>>();
+    return new HttpVisibilityConnector(httpClientFactory.CreateClient(nameof(HttpVisibilityConnector)), config, logger);
+});
+builder.Services.AddSingleton<IVisibilityConnector, NoOpVisibilityConnector>();
+builder.Services.AddSingleton<IVisibilityConnectorRegistry, VisibilityConnectorRegistry>();
+builder.Services.AddSingleton<IVisibilityExecutionEngine, VisibilityExecutionEngine>();
+
+// Register KRPT Event Publisher based on configuration
 // Priority: ServiceBus > LogOnly > NoOp
 var serviceBusConnection = Environment.GetEnvironmentVariable("KRPT_SERVICEBUS_CONNECTION")
     ?? builder.Configuration.GetValue<string>("KRPT:ServiceBusConnection");
@@ -66,6 +85,27 @@ else
 {
     // No configuration - use no-op anchor (default for local dev)
     builder.Services.AddSingleton<IKrptKoreChainAnchor, NoOpKoreChainAnchor>();
+}
+
+// Register KRPT Sentinel Forwarder based on configuration
+var sentinelEndpoint = Environment.GetEnvironmentVariable("SENTINEL_KRPT_ENDPOINT")
+    ?? builder.Configuration.GetValue<string>("Sentinel:KrptEndpoint");
+
+if (!string.IsNullOrWhiteSpace(sentinelEndpoint))
+{
+    var sentinelOptions = new KrptSentinelForwarderOptions
+    {
+        Endpoint = sentinelEndpoint,
+        IngestKey = Environment.GetEnvironmentVariable("SENTINEL_KRPT_INGEST_KEY")
+            ?? builder.Configuration.GetValue<string>("Sentinel:IngestKey")
+    };
+    builder.Services.AddSingleton(sentinelOptions);
+    builder.Services.AddHttpClient<IKrptSentinelForwarder, HttpKrptSentinelForwarder>();
+}
+else
+{
+    // No configuration - use null forwarder (default for local dev)
+    builder.Services.AddSingleton<IKrptSentinelForwarder, NullKrptSentinelForwarder>();
 }
 
 builder.Services.AddSingleton<IKrptPublisher, KrptPublisher>();
@@ -134,6 +174,32 @@ app.MapGet("/api/ssi/from-koreid", (string koreId, IKoreIdTranslator translator)
     return ssi is null ? Results.NotFound() : Results.Ok(ssi);
 });
 
+// Visibility Connector Endpoints
+app.MapGet("/api/visibility/connectors", (IVisibilityConnectorRegistry registry) =>
+{
+    var connectors = registry.GetAll().Select(c => new { name = c.Name });
+    return Results.Ok(connectors);
+});
+
+app.MapPost("/api/visibility/execute-repair", async (
+    IVisibilityExecutionEngine engine,
+    ExecuteRepairRequest? request,
+    CancellationToken ct) =>
+{
+    ExecutionSummary summary;
+
+    if (request?.RecordIds is { Count: > 0 })
+    {
+        summary = await engine.ExecuteByIdsAsync(request.RecordIds, ct);
+    }
+    else
+    {
+        summary = await engine.ExecuteAllAsync(ct);
+    }
+
+    return Results.Ok(summary);
+});
+
 // RepairBot API endpoints
 app.MapGet("/api/repairbot/plan", async (IRepairBotService svc, CancellationToken ct) =>
 {
@@ -164,6 +230,18 @@ app.MapPost("/api/repairbot/jobs/{id:guid}/approve", async (Guid id, ApproveJobR
 });
 
 app.Run();
+
+/// <summary>
+/// Request body for execute-repair endpoint.
+/// </summary>
+public sealed class ExecuteRepairRequest
+{
+    /// <summary>
+    /// Optional list of specific record IDs to execute repairs for.
+    /// If empty or null, executes repairs for all current gaps.
+    /// </summary>
+    public List<Guid>? RecordIds { get; set; }
+}
 
 // Request DTOs
 public record ApproveJobRequest(string ApprovedBy);
