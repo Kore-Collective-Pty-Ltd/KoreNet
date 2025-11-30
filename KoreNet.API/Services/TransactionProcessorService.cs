@@ -352,8 +352,8 @@ namespace KoreNet.API.Services
         {
             var enableRealSubmission = _configuration.GetValue<bool>("ENABLE_REAL_BANK_SUBMISSION", true);
             // PRODUCTION: No simulation allowed - real integration required
-            var productionModeAck = _configuration.GetValue<string>("KORENET_PRODUCTION_MODE", "no");
-            var allowSimulation = string.Equals(productionModeAck, "yes", StringComparison.OrdinalIgnoreCase);
+            var demoAckValue = _configuration.GetValue<string>("DEMO_ACK", "no");
+            var allowSimulation = string.Equals(demoAckValue, "yes", StringComparison.OrdinalIgnoreCase);
             
             if (enableRealSubmission)
             {
