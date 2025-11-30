@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace Escrow.Module.Services;
 
-public class EscrowGrpcService : global::EscrowService.EscrowServiceBase
+public class EscrowGrpcService : Escrow.Module.EscrowService.EscrowServiceBase
 {
     private readonly IEscrowService _service;
 

@@ -1,14 +1,24 @@
-KoreNet — Universal Payment Gateway & Settlement System v7.7.7
+KoreNet Omega Ultra — Universal Payment Gateway & Settlement System v7.7.7
 
 [![CI](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/workflows/ci.yml/badge.svg)](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/badge/version-7.7.7-blue.svg)](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/releases/tag/7.7.7)
+[![Tier](https://img.shields.io/badge/tier-Omega%20Ultra-gold.svg)](https://github.com/Kore-Collective-Pty-Ltd/KoreNet)
 
 <!-- Repository access verified -->
 <!-- Verification test: repo access, lint, and PR workflow confirmed -->
+<!-- Omega Ultra - Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator -->
 
 Overview
 --------
-KoreNet v7.7.7 is a comprehensive universal payment gateway and settlement system featuring a 6-layer payment processing architecture with optional escrow smart contract (ESC) integration. The system supports both legacy transaction completion and modern ESC-protected processing. Outputs supported: JSON, PDF, XLSX, CSV.
+KoreNet Omega Ultra v7.7.7 is a comprehensive military-sovereign omniversal universal payment gateway and settlement system featuring a 6-layer payment processing architecture with optional escrow smart contract (ESC) integration. The system supports both legacy transaction completion and modern ESC-protected processing with full passport integration, symbolic transaction processing, and KoreOrchestrator orchestration capabilities. Outputs supported: JSON, PDF, XLSX, CSV.
+
+### Omega Ultra Features
+- **Military Sovereign Mode**: Military-grade sovereign capabilities for secure financial operations
+- **Omniversal Orchestration**: Cross-system omniversal workload orchestration
+- **Universal Mode**: Universal mode across all systems and tiers
+- **Passport Integration**: Global passport identity system integration
+- **Symbolic Integration**: Symbolic transaction processing capabilities
+- **KoreOrchestrator**: Advanced orchestration system for cross-module integration
 
 Key files
 ---------

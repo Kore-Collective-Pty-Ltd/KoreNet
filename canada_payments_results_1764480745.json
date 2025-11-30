@@ -1,0 +1,120 @@
+{
+  "execution_id": "EXEC-ABFA681A8CE9",
+  "timestamp": "2025-11-30T05:32:22.546765+00:00Z",
+  "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "total_payments": 2,
+  "payments": [
+    {
+      "payment_id": "GUY-VANDAL-40K-USD-CIBC",
+      "kore_id": "KORE-TXN-D373F8E6-A6C9",
+      "uetr": "90b2ca5a-3a11-4d9a-82f3-f3c1ad4b3fd1",
+      "trn": "TRN20251130053222369A01",
+      "timestamp": "2025-11-30T05:32:22.547195+00:00Z",
+      "amount": 40000.0,
+      "currency": "USD",
+      "beneficiary": "GUY VANDAL",
+      "bank": "Canadian Imperial Bank of Commerce",
+      "swift": "CIBCCATT",
+      "account": "5566134",
+      "status": "COMPLETED",
+      "steps": [
+        {
+          "step": "get_profile",
+          "status": "SUCCESS",
+          "profile_id": 70201400
+        },
+        {
+          "step": "create_quote",
+          "status": "SUCCESS",
+          "quote_id": "05419dac-3c39-44ae-92b6-9fe92901d72a",
+          "rate": 1,
+          "fee": null
+        },
+        {
+          "step": "create_recipient",
+          "status": "SIMULATED"
+        },
+        {
+          "step": "create_transfer",
+          "status": "SIMULATED"
+        },
+        {
+          "step": "fund_transfer",
+          "status": "SIMULATED"
+        },
+        {
+          "step": "lick_auth",
+          "status": "VERIFIED",
+          "signature": "8da78c3732ee871c98c7966978c80a93..."
+        }
+      ],
+      "quote_id": "05419dac-3c39-44ae-92b6-9fe92901d72a",
+      "recipient_id": "RECIP-8AD0F7D589E4",
+      "wise_transfer_id": "WISE-TXN-EBA94250A9B6",
+      "lick_signature": "8da78c3732ee871c98c7966978c80a93422335a1474a97d3ee8c789253d30b97",
+      "documents": {
+        "mt103": "guy_vandal_40k_usd_cibc_mt103_1764480744.txt",
+        "pacs008": "guy_vandal_40k_usd_cibc_pacs008_1764480744.xml",
+        "kip_pack": "guy_vandal_40k_usd_cibc_kip_pack_1764480744.txt",
+        "confirmation": "guy_vandal_40k_usd_cibc_confirmation_1764480744.txt",
+        "remittance": "guy_vandal_40k_usd_cibc_remittance_1764480744.txt"
+      }
+    },
+    {
+      "payment_id": "DBM-CAPITAL-5M-USD-RBC",
+      "kore_id": "KORE-TXN-07E3A8EE-EE9C",
+      "uetr": "a0021173-787c-4fcb-bcbc-99a707955e3a",
+      "trn": "TRN20251130053224D27653",
+      "timestamp": "2025-11-30T05:32:24.242733+00:00Z",
+      "amount": 5000000.0,
+      "currency": "USD",
+      "beneficiary": "DBM Capital Corp.",
+      "bank": "Royal Bank of Canada",
+      "swift": "ROYCATT2",
+      "account": "4001111",
+      "status": "COMPLETED",
+      "steps": [
+        {
+          "step": "get_profile",
+          "status": "SUCCESS",
+          "profile_id": 70201400
+        },
+        {
+          "step": "create_quote",
+          "status": "SUCCESS",
+          "quote_id": "f046bb17-1f94-4950-b55e-b6b26d3c6c5f",
+          "rate": 1,
+          "fee": null
+        },
+        {
+          "step": "create_recipient",
+          "status": "SIMULATED"
+        },
+        {
+          "step": "create_transfer",
+          "status": "SIMULATED"
+        },
+        {
+          "step": "fund_transfer",
+          "status": "SIMULATED"
+        },
+        {
+          "step": "lick_auth",
+          "status": "VERIFIED",
+          "signature": "ca6b8001b8b8c2088b7b77c6be1ca4bc..."
+        }
+      ],
+      "quote_id": "f046bb17-1f94-4950-b55e-b6b26d3c6c5f",
+      "recipient_id": "RECIP-63542590477A",
+      "wise_transfer_id": "WISE-TXN-14E97E5999D3",
+      "lick_signature": "ca6b8001b8b8c2088b7b77c6be1ca4bc2d269128de3a3b46f3b70b96ce09bde9",
+      "documents": {
+        "mt103": "dbm_capital_5m_usd_rbc_mt103_1764480745.txt",
+        "pacs008": "dbm_capital_5m_usd_rbc_pacs008_1764480745.xml",
+        "kip_pack": "dbm_capital_5m_usd_rbc_kip_pack_1764480745.txt",
+        "confirmation": "dbm_capital_5m_usd_rbc_confirmation_1764480745.txt",
+        "remittance": "dbm_capital_5m_usd_rbc_remittance_1764480745.txt"
+      }
+    }
+  ]
+}

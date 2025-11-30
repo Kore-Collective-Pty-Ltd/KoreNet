@@ -33,7 +33,8 @@ namespace KoreNet.API.Middleware
             var host = context.Request.Host.Host.ToLowerInvariant();
 
             // Only apply to bank subdomains
-            if (!host.Contains("prologis.bank.korenet.cloud") && 
+            if (!host.Contains("prologis.korenet.cloud") && 
+                !host.Contains("prologis.bank.korenet.cloud") && 
                 !host.Contains("dstar.bank.korenet.cloud") &&
                 !host.Contains("nvc.bank.korenet.cloud") &&
                 !host.Contains("bhb.bank.korenet.cloud") &&
@@ -74,7 +75,7 @@ namespace KoreNet.API.Middleware
             string? expectedApiKey = null;
             string accountType = "";
 
-            if (host.Contains("prologis.bank.korenet.cloud"))
+            if (host.Contains("prologis.korenet.cloud") || host.Contains("prologis.bank.korenet.cloud"))
             {
                 expectedApiKey = _prologisApiKey;
                 accountType = "PROLOGIS";

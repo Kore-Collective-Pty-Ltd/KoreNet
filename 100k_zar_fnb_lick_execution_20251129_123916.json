@@ -1,0 +1,19 @@
+{
+  "kore_id": "KORE-TXN-2DB4E6CF-1239",
+  "uetr": "3715a3a8-6397-4391-baac-bfd006a6826a",
+  "amount": 100000.0,
+  "currency": "ZAR",
+  "beneficiary": "Ambient Morrison Connect",
+  "account": "63137403232",
+  "bank": "FNB",
+  "swift": "FIRNZAJJ",
+  "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV",
+  "lick_authentication": {
+    "authorized_by": "General Benjii",
+    "signature_format": "LICK_{base64_hash}_{timestamp}",
+    "universal_lick": true,
+    "sovereign_lick": true,
+    "omega_omega_prime_infinity_lick": true
+  },
+  "timestamp": "2025-11-29T12:39:16.530630+00:00"
+}

@@ -1,0 +1,39 @@
+{
+  "kore_id": "KORE-TXN-AA163E31-0641",
+  "uetr": "5b36fe92-8339-4d7a-b618-8a611bb87f08",
+  "escrow_id": "ESC-DA65A374CC78",
+  "timestamp": "2025-11-29T13:06:41.041138+00:00",
+  "amount": 100000.0,
+  "currency": "ZAR",
+  "beneficiary": "Ambient Morrison Connect",
+  "account": "63137403232",
+  "bank": "FNB",
+  "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV",
+  "endpoints_tried": [
+    {
+      "endpoint": "orchestrator/execute",
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    },
+    {
+      "endpoint": "nostro-transfer",
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    },
+    {
+      "endpoint": "escrow/release",
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    },
+    {
+      "endpoint": "router/route",
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    },
+    {
+      "endpoint": "kip/execute",
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    }
+  ]
+}

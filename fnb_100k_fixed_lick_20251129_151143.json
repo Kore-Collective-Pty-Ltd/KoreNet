@@ -1,0 +1,28 @@
+{
+  "kore_id": "KORE-TXN-1764429102-FIXEDLICK",
+  "uetr": "536acfaa-b666-4030-895d-1475e0ac7006",
+  "timestamp": "2025-11-29T15:11:42.927182+00:00",
+  "payment": {
+    "beneficiary_name": "Ambient Morrison Connect",
+    "beneficiary_account": "63137403232",
+    "bank_code": "250655",
+    "swift_bic": "FIRNZAJJ",
+    "amount": 100000,
+    "currency": "ZAR",
+    "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV"
+  },
+  "signature_method": "UTF-8 key bytes, payload only",
+  "endpoints_tried": [],
+  "nostro_transfer_utf8_payload": {
+    "status": 401,
+    "response": "LICK authentication failed: invalid signature"
+  },
+  "nostro_transfer_utf8_payload_ts": {
+    "status": 401,
+    "response": "LICK authentication failed: invalid signature"
+  },
+  "nostro_transfer_utf8_body_ts": {
+    "status": 401,
+    "response": "LICK authentication failed: invalid signature"
+  }
+}
