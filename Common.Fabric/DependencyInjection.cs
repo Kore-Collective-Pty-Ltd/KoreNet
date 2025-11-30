@@ -81,6 +81,12 @@ namespace Common.Fabric
             // Omega Prime Infinity++ Service - Military-grade transaction processing
             services.AddScoped<IOmegaPrimeInfinityService, OmegaPrimeInfinityService>();
             
+            // Omega Ultra Sovereign Edition Services - Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
+            // Version 7.7.7 - GLOBALLY ACTIVATED
+            services.AddScoped<IOmegaUltraVisibilityService, OmegaUltraVisibilityService>();
+            services.AddScoped<IOmegaUltraLetterService, OmegaUltraLetterService>();
+            services.AddScoped<IOmegaUltraKrptService, OmegaUltraKrptService>();
+            
             // Omega-Ultra-Prime-Infinity Service - Global orchestration with full visibility and reconciliation
             services.AddScoped<IOmegaUltraPrimeInfinityService, OmegaUltraPrimeInfinityService>();
             
