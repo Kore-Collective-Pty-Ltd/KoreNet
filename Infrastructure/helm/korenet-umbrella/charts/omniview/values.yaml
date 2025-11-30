@@ -45,14 +45,14 @@ ingress:
     nginx.ingress.kubernetes.io/proxy-body-size: "50m"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
   hosts:
     - host: omniview.korenet.cloud
       paths:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: omniview-tls
+    - secretName: korenetcloud
       hosts:
         - omniview.korenet.cloud
 
