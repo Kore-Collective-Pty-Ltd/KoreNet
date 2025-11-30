@@ -71,18 +71,8 @@ public sealed class KrptPublisher : IKrptPublisher
                 trigger.Name);
         }
 
-        // Anchor to KoreChain (best-effort)
-        // Note: ledgerRefId is null for now - can be extended when IKrptLedgerAnchor returns a reference ID
-        try
-        {
-            await _koreChainAnchor.AnchorAsync(trigger, ledgerRefId: null, ct);
-        }
-        catch (Exception ex)
-        {
-            _logger?.LogError(ex,
-                "Failed to anchor KRPT trigger '{TriggerName}' to KoreChain. Anchoring is best-effort and will not fail the API call.",
-                trigger.Name);
-        }
+        // Forward to Sentinel if configured
+        await _sentinelForwarder.ForwardAsync(trigger, ct);
 
         return new List<KrptTrigger> { trigger }.AsReadOnly();
     }
