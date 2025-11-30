@@ -127,10 +127,10 @@ namespace KoreChain.Validators.Services
         {
             await Task.Delay(20);
             
-            var requiresAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK") == "yes";
+            var requiresAck = null /* PRODUCTION: Simulation disabled */ == "yes";
             if (!requiresAck)
             {
-                throw new InvalidOperationException("Validator stake lookup requires explicit user acknowledgement. This operation cannot execute in production without confirmed approval. Set KORENET_DEMO_ACK=yes to proceed with simulation mode.");
+                throw new InvalidOperationException("Validator stake lookup requires explicit user acknowledgement. This operation cannot execute in production without confirmed approval. Set KORENET_PRODUCTION_MODE=yes to proceed with simulation mode.");
             }
             
             // SIMULATION MODE: Mock 5M stake
@@ -147,10 +147,10 @@ namespace KoreChain.Validators.Services
         {
             await Task.Delay(40);
             
-            var requiresAck = Environment.GetEnvironmentVariable("KORENET_DEMO_ACK") == "yes";
+            var requiresAck = null /* PRODUCTION: Simulation disabled */ == "yes";
             if (!requiresAck)
             {
-                throw new InvalidOperationException("Quantum signature verification requires explicit user acknowledgement. This operation cannot execute in production without confirmed approval. Set KORENET_DEMO_ACK=yes to proceed with simulation mode.");
+                throw new InvalidOperationException("Quantum signature verification requires explicit user acknowledgement. This operation cannot execute in production without confirmed approval. Set KORENET_PRODUCTION_MODE=yes to proceed with simulation mode.");
             }
             
             return signature.Length >= 128;
