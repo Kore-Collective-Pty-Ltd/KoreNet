@@ -30,6 +30,7 @@ The console is a Blazor Server application that communicates with the OmniView A
 | Gaps | `/gaps` | View pending/error records |
 | Repair Plan | `/repair-plan` | View repair actions |
 | SSI Mapping | `/ssi` | Settlement instruction lookup |
+| KRPT Stream | `/krpt-stream` | Real-time KRPT event stream |
 
 ## Local Development
 
@@ -104,7 +105,62 @@ Images are pushed to: `korenetsacr.azurecr.io/sentinel-omniview:7.7.7`
 | `ASPNETCORE_ENVIRONMENT` | Runtime environment | `Production` |
 | `ASPNETCORE_URLS` | Listening URLs | `http://+:8080` |
 | `OmniView__BaseUrl` | OmniView API base URL | `https://omniview.korenet.cloud` |
+| `SENTINEL_KRPT_INGEST_KEY` | API key for KRPT ingestion authentication | (optional) |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | App Insights connection | (optional) |
+
+## KRPT Ingestion API
+
+Sentinel exposes HTTP endpoints for receiving KRPT events from OmniView or other KRPT producers.
+
+### Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/krpt/ingest` | Ingest a KRPT event |
+| GET | `/api/krpt/recent?take=N` | Get recent KRPT events (default N=100) |
+| GET | `/api/krpt/count` | Get total count of stored events |
+
+### POST /api/krpt/ingest
+
+Accepts a JSON body with the following fields:
+
+```json
+{
+  "name": "krpt.visibility.repair.v2",
+  "severity": "info",
+  "raisedAtUtc": "2024-01-15T10:30:00Z",
+  "sourceSystem": "OmniView",
+  "payloadJson": "{\"gaps\": [], \"repairPlan\": []}"
+}
+```
+
+Returns `202 Accepted` on success with the event ID and ingestion timestamp.
+
+### Authentication
+
+If `SENTINEL_KRPT_INGEST_KEY` is configured, the POST endpoint requires the `X-KRPT-INGEST-KEY` header:
+
+```bash
+curl -X POST https://sentinel-omniview.korenet.cloud/api/krpt/ingest \
+  -H "Content-Type: application/json" \
+  -H "X-KRPT-INGEST-KEY: your-shared-api-key" \
+  -d '{"name": "krpt.visibility.repair.v2", "severity": "info"}'
+```
+
+If `SENTINEL_KRPT_INGEST_KEY` is not set, the endpoint is open (suitable for internal network only).
+
+### KRPT Stream Page
+
+The `/krpt-stream` page displays recent KRPT events in a table with:
+
+- Time (UTC), Name, Severity, and Source columns
+- Severity-based row coloring (critical=red, warn=amber, info=blue)
+- Expandable payload JSON for each event
+- Refresh button to reload the event list
+
+### Storage
+
+Events are stored in-memory with a maximum of 1000 events. Oldest events are automatically evicted when the limit is reached. For production multi-instance deployments, consider implementing a database-backed `IKrptEventStore`.
 
 ### appsettings.json
 
