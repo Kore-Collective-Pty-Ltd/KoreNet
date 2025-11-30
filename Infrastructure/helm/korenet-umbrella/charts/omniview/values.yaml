@@ -151,6 +151,16 @@ krptServiceBus:
   entityName: "krpt-omniview-visibility"
   mode: "queue"
 
+# RepairBot Configuration
+# The RepairBot is an automated background service that periodically queries
+# visibility gaps and creates repair batches with optional human approval gating.
+repairBot:
+  enabled: true
+  intervalSeconds: 300
+  autoCreateJobs: true
+  publishKrptTriggers: true
+  minimumSeverityForJobs: "warn"
+
 volumeMounts:
   - name: reports-volume
     mountPath: /var/omniview/reports
