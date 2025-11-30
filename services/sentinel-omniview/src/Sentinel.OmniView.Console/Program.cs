@@ -13,6 +13,13 @@ builder.Services.AddHttpClient<OmniViewClient>(client =>
     client.BaseAddress = new Uri(baseUrl);
 });
 
+builder.Services.AddHttpClient<KrptEventsClient>(client =>
+{
+    var baseUrl = builder.Configuration["SentinelKrpt:BaseUrl"] ?? "https://sentinel-krpt.korenet.cloud";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())

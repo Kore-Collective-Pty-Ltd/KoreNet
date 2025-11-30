@@ -32,17 +32,20 @@ public sealed class KrptPublisher : IKrptPublisher
 {
     private readonly IVisibilityService _visibilityService;
     private readonly IVisibilityRepairEngine _repairEngine;
+    private readonly IKrptSentinelNotifier _sentinelNotifier;
     private readonly KrptServiceBusOptions _serviceBusOptions;
     private readonly ILogger<KrptPublisher>? _logger;
 
     public KrptPublisher(
         IVisibilityService visibilityService,
         IVisibilityRepairEngine repairEngine,
+        IKrptSentinelNotifier sentinelNotifier,
         IConfiguration? configuration = null,
         ILogger<KrptPublisher>? logger = null)
     {
         _visibilityService = visibilityService;
         _repairEngine = repairEngine;
+        _sentinelNotifier = sentinelNotifier;
         _logger = logger;
 
         // Load Service Bus options from environment variables
@@ -91,6 +94,16 @@ public sealed class KrptPublisher : IKrptPublisher
         if (_serviceBusOptions.Enabled)
         {
             await PublishToServiceBusAsync(trigger, ct);
+        }
+
+        // Notify Sentinel via HTTP (best-effort, failures are logged but not thrown)
+        try
+        {
+            await _sentinelNotifier.NotifyAsync(trigger, ct);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "Failed to notify Sentinel KRPT API for trigger {TriggerName}", trigger.Name);
         }
 
         return new List<KrptTrigger> { trigger }.AsReadOnly();
