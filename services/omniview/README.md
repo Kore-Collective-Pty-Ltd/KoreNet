@@ -34,6 +34,10 @@ Target: .NET 9, VS2022.
 | POST | `/api/krpt/visibility-repair` | Raise KRPT visibility repair trigger |
 | GET | `/api/ssi` | Get all settlement instructions |
 | GET | `/api/ssi/from-koreid?koreId=X` | Translate KoreID to settlement instruction |
+| GET | `/api/repairbot/plan` | Get the latest RepairBot batch/plan snapshot |
+| GET | `/api/repairbot/jobs` | Get all repair jobs |
+| GET | `/api/repairbot/jobs/{id}` | Get a specific repair job by ID |
+| POST | `/api/repairbot/jobs/{id}/approve` | Approve a repair job for execution |
 
 ## Local Development
 
