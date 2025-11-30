@@ -151,69 +151,47 @@ KRPT_SERVICEBUS_ENTITY="LOG_ONLY"
 
 This logs the full trigger payload at INFO level for inspection.
 
-### RepairBot Configuration
+### KRPT KoreChain Anchoring
 
-The RepairBot is an automated background service that periodically queries visibility gaps and creates repair batches with optional human approval gating.
+OmniView anchors KRPT visibility repair triggers to KoreChain as operational events. Each trigger's payload is hashed (SHA-256) and submitted to the KoreChain gateway for on-chain anchoring.
+
+#### Environment Variables
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `REPAIRBOT_ENABLED` | Enable the RepairBot background service | `false` |
-| `RepairBot:Enabled` | Enable the RepairBot (config file) | `false` |
-| `RepairBot:IntervalSeconds` | Interval between repair cycles in seconds | `300` |
-| `RepairBot:AutoCreateJobs` | Automatically create repair jobs from batches | `true` |
-| `RepairBot:PublishKrptTriggers` | Publish KRPT triggers for batches | `true` |
-| `RepairBot:MinimumSeverityForJobs` | Minimum severity to create jobs: "info", "warn", "critical" | `info` |
+| `KORECHAIN_GATEWAY_URL` | KoreChain gateway HTTP endpoint | (disabled) |
+| `KORECHAIN_GATEWAY_TOKEN` | Bearer token for gateway authentication (from Key Vault) | (optional) |
 
-#### Enabling RepairBot
+#### Enabling KoreChain Anchoring
 
-For production deployments, set the environment variable:
+For production deployments, configure the following environment variables:
 
 ```bash
-REPAIRBOT_ENABLED=true
+# Required: KoreChain gateway URL
+KORECHAIN_GATEWAY_URL="https://chain.korenet.cloud"
+
+# Optional: Bearer token for authentication (from Azure Key Vault)
+KORECHAIN_GATEWAY_TOKEN="your-jwt-api-key"
 ```
 
-Or configure in appsettings:
+#### Gateway Endpoint
+
+The anchor submits to `POST {KORECHAIN_GATEWAY_URL}/api/anchor/krpt-event` with the following JSON payload:
 
 ```json
 {
-  "RepairBot": {
-    "Enabled": true,
-    "IntervalSeconds": 300,
-    "AutoCreateJobs": true,
-    "PublishKrptTriggers": true,
-    "MinimumSeverityForJobs": "warn"
-  }
+  "eventName": "krpt.visibility.repair.v2",
+  "severity": "info",
+  "raisedAtUtc": "2025-01-01T00:00:00Z",
+  "sourceSystem": "OmniView",
+  "payloadHash": "sha256-hex-hash-of-payload",
+  "koreLedgerRef": "optional-ledger-reference-id"
 }
 ```
 
-#### RepairBot Workflow
+#### Anchoring Behavior
 
-The RepairBot operates on a fixed interval (default 5 minutes) and performs the following:
-
-1. Calls `IVisibilityRepairEngine.BuildRepairPlanAsync()` to detect visibility gaps
-2. Groups actions by severity (critical, warn, info)
-3. Creates a `RepairBotBatch` with severity summary and counts
-4. Optionally publishes a KRPT trigger (`krpt.visibility.repairbot.v1`) to Service Bus
-5. Optionally creates a `RepairJob` in Pending status for human approval
-
-#### Repair Jobs API
-
-Repair jobs support a human approval workflow:
-
-```bash
-# Get all repair jobs
-curl http://localhost:5000/api/repairbot/jobs
-
-# Get a specific job
-curl http://localhost:5000/api/repairbot/jobs/{job-id}
-
-# Approve a job for execution
-curl -X POST http://localhost:5000/api/repairbot/jobs/{job-id}/approve \
-  -H "Content-Type: application/json" \
-  -d '{"approvedBy": "operator@korenet.cloud"}'
-```
-
-Job statuses: `Pending` -> `Approved` -> `Executed` (or `Failed`)
+The KoreChain anchor is best-effort and will not fail the API call if anchoring fails. Failures are logged but do not propagate to the caller. When `KORECHAIN_GATEWAY_URL` is not configured, a no-op anchor is used (default for local development).
 
 ## Kubernetes Deployment
 
