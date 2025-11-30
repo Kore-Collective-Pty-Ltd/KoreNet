@@ -89,6 +89,26 @@ The service uses GitHub Actions workflow at `.github/workflows/omniview-api-ci.y
 | `ASPNETCORE_URLS` | Listening URLs | `http://+:8080` |
 | `KRPT_SERVICEBUS_CONNECTION` | Azure Service Bus connection string | (disabled) |
 | `KRPT_SERVICEBUS_TOPIC` | Service Bus topic for KRPT triggers | `krpt-visibility-repair` |
+| `SENTINEL_KRPT_ENDPOINT` | Sentinel KRPT ingestion endpoint URL | (disabled) |
+| `SENTINEL_KRPT_INGEST_KEY` | API key for Sentinel KRPT ingestion | (optional) |
+
+### Sentinel KRPT Forwarding
+
+OmniView can optionally forward KRPT triggers to the Sentinel OmniView Console for real-time display and monitoring. When a KRPT trigger is raised via `POST /api/krpt/visibility-repair`, OmniView will:
+
+1. Publish to Azure Service Bus (if `KRPT_SERVICEBUS_CONNECTION` is configured)
+2. Forward to Sentinel (if `SENTINEL_KRPT_ENDPOINT` is configured)
+
+To enable Sentinel forwarding:
+
+```bash
+export SENTINEL_KRPT_ENDPOINT="https://sentinel-omniview.korenet.cloud/api/krpt/ingest"
+export SENTINEL_KRPT_INGEST_KEY="your-shared-api-key"  # Optional, for authentication
+```
+
+If `SENTINEL_KRPT_INGEST_KEY` is set, OmniView will include it as the `X-KRPT-INGEST-KEY` header when forwarding to Sentinel. This must match the key configured on the Sentinel side.
+
+Forwarding failures are logged but do not fail the API call - the KRPT trigger is still returned to the caller.
 
 ## Kubernetes Deployment
 

@@ -125,6 +125,10 @@ env:
     value: "korenet-mainnet-1"
   - name: OmniView__ReportsDirectory
     value: "/var/omniview/reports"
+  - name: SENTINEL_KRPT_ENDPOINT
+    value: "https://sentinel-omniview.korenet.cloud/api/krpt/ingest"
+  - name: SENTINEL_KRPT_INGEST_KEY
+    value: ""
 
 envFrom: []
 
