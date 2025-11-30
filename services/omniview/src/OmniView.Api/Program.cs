@@ -1,7 +1,9 @@
 using OmniView.Core.Connectors;
 using OmniView.Core.Models;
 using OmniView.Core.Services;
+using OmniView.Krpt.Models;
 using OmniView.Krpt.Services;
+using OmniView.Reports;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -109,6 +111,85 @@ else
 }
 
 builder.Services.AddSingleton<IKrptPublisher, KrptPublisher>();
+
+// Register Universal LICK Service for military-grade authentication
+// Supports: Standard, Sovereign, Universal, Omniversal, Passport, Symbolic, Infinity,
+// Omega, Omega Infinity, Omega Omega, Omega Ultra, Omega Prime Infinity++, OmniView
+builder.Services.AddSingleton<IUniversalLickService, UniversalLickService>();
+
+// Register KoreLedger Anchor based on configuration
+var koreLedgerUrl = Environment.GetEnvironmentVariable("KORELEDGER_URL")
+    ?? builder.Configuration.GetValue<string>("KoreLedger:Url");
+
+if (!string.IsNullOrWhiteSpace(koreLedgerUrl))
+{
+    builder.Services.AddHttpClient<IKrptLedgerAnchor, KoreLedgerKrptAnchor>(client =>
+    {
+        client.BaseAddress = new Uri(koreLedgerUrl);
+        client.Timeout = TimeSpan.FromSeconds(30);
+    });
+}
+else
+{
+    builder.Services.AddSingleton<IKrptLedgerAnchor, NoOpKrptLedgerAnchor>();
+}
+
+// Register Universal Transaction Visibility Services
+builder.Services.Configure<UniversalVisibilityOptions>(
+    builder.Configuration.GetSection("UniversalVisibility"));
+
+// Register transaction data source (HTTP-based for production, In-Memory for dev)
+var koreNetApiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL")
+    ?? builder.Configuration.GetValue<string>("KoreNet:ApiUrl")
+    ?? "https://api.korenet.cloud";
+
+if (!string.IsNullOrWhiteSpace(koreNetApiUrl) && !koreNetApiUrl.Contains("localhost"))
+{
+    builder.Services.AddHttpClient<IKoreTransactionDataSource, HttpKoreTransactionDataSource>(client =>
+    {
+        client.BaseAddress = new Uri(koreNetApiUrl);
+        client.Timeout = TimeSpan.FromSeconds(60);
+    });
+}
+else
+{
+    // Use in-memory data source for local development
+    builder.Services.AddSingleton<IKoreTransactionDataSource, InMemoryKoreTransactionDataSource>();
+}
+
+// Register mapper and visibility service
+builder.Services.AddSingleton<IKoreTransactionToVisibilityMapper, KoreTransactionToVisibilityMapper>();
+
+// Register KRPT publisher delegates (adapters to existing services)
+builder.Services.AddSingleton<IKrptEventPublisherDelegate>(sp =>
+{
+    var publisher = sp.GetService<IKrptEventPublisher>();
+    return new KrptEventPublisherDelegateAdapter(publisher);
+});
+
+builder.Services.AddSingleton<IKrptSentinelNotifierDelegate>(sp =>
+{
+    var notifier = sp.GetService<IKrptSentinelNotifier>();
+    return new KrptSentinelNotifierDelegateAdapter(notifier);
+});
+
+builder.Services.AddSingleton<IKrptLedgerAnchorDelegate>(sp =>
+{
+    var anchor = sp.GetService<IKrptLedgerAnchor>();
+    return new KrptLedgerAnchorDelegateAdapter(anchor);
+});
+
+builder.Services.AddSingleton<IKrptKoreChainAnchorDelegate>(sp =>
+{
+    var anchor = sp.GetService<IKrptKoreChainAnchor>();
+    return new KrptKoreChainAnchorDelegateAdapter(anchor);
+});
+
+builder.Services.AddSingleton<IUniversalVisibilityKrptPublisher, UniversalVisibilityKrptPublisher>();
+builder.Services.AddSingleton<IUniversalTransactionVisibilityService, UniversalTransactionVisibilityService>();
+
+// Register PDF Report Generator
+builder.Services.AddSingleton<ITransactionReportGenerator, TransactionReportGenerator>();
 
 // Register RepairBot services
 builder.Services.Configure<RepairBotOptions>(
@@ -229,6 +310,208 @@ app.MapPost("/api/repairbot/jobs/{id:guid}/approve", async (Guid id, ApproveJobR
     return Results.Ok(job);
 });
 
+// ============================================================================
+// Universal Transaction Visibility API Endpoints
+// ============================================================================
+
+// POST /api/universal-visibility/ingest-all - Ingest ALL KoreNet transactions (admin only)
+app.MapPost("/api/universal-visibility/ingest-all", async (
+    IUniversalTransactionVisibilityService svc,
+    CancellationToken ct) =>
+{
+    var summary = await svc.IngestAllTransactionsAsync(ct);
+    return Results.Ok(new
+    {
+        message = "Universal visibility ingestion completed",
+        totalProcessed = summary.TotalProcessed,
+        newRecords = summary.NewRecords,
+        updatedRecords = summary.UpdatedRecords,
+        krptEventsRaised = summary.KrptEventsRaised,
+        ledgerAnchors = summary.LedgerAnchors,
+        koreChainAnchors = summary.KoreChainAnchors,
+        errors = summary.Errors
+    });
+}).WithTags("Universal Visibility");
+
+// POST /api/universal-visibility/ingest - Ingest specific transactions
+app.MapPost("/api/universal-visibility/ingest", async (
+    IngestTransactionsRequest request,
+    IUniversalTransactionVisibilityService svc,
+    CancellationToken ct) =>
+{
+    if (request.TransactionIds == null || request.TransactionIds.Count == 0)
+    {
+        return Results.BadRequest(new { message = "TransactionIds is required" });
+    }
+
+    var summary = await svc.IngestTransactionsAsync(request.TransactionIds, ct);
+    return Results.Ok(new
+    {
+        message = "Transaction ingestion completed",
+        totalProcessed = summary.TotalProcessed,
+        newRecords = summary.NewRecords,
+        updatedRecords = summary.UpdatedRecords,
+        krptEventsRaised = summary.KrptEventsRaised,
+        results = summary.Results
+    });
+}).WithTags("Universal Visibility");
+
+// POST /api/universal-visibility/ingest/{transactionId} - Ingest single transaction
+app.MapPost("/api/universal-visibility/ingest/{transactionId:guid}", async (
+    Guid transactionId,
+    IUniversalTransactionVisibilityService svc,
+    CancellationToken ct) =>
+{
+    var result = await svc.IngestTransactionAsync(transactionId, ct);
+    return Results.Ok(new
+    {
+        transactionId = result.TransactionId,
+        success = result.Error == null,
+        isNew = result.IsNew,
+        visibilityRecordId = result.VisibilityRecordId,
+        krptPublished = result.KrptPublished,
+        ledgerAnchorRef = result.LedgerAnchorRef,
+        koreChainAnchored = result.KoreChainAnchored,
+        error = result.Error
+    });
+}).WithTags("Universal Visibility");
+
+// GET /api/universal-visibility/transactions - Get transactions (paginated)
+app.MapGet("/api/universal-visibility/transactions", async (
+    IUniversalTransactionVisibilityService svc,
+    int skip,
+    int take,
+    CancellationToken ct) =>
+{
+    var transactions = await svc.GetTransactionsAsync(skip, take <= 0 ? 100 : take, ct);
+    var count = await svc.GetTransactionCountAsync(ct);
+    return Results.Ok(new
+    {
+        total = count,
+        skip,
+        take = transactions.Count,
+        transactions
+    });
+}).WithTags("Universal Visibility");
+
+// GET /api/universal-visibility/transactions/{transactionId} - Get single transaction
+app.MapGet("/api/universal-visibility/transactions/{transactionId:guid}", async (
+    Guid transactionId,
+    IUniversalTransactionVisibilityService svc,
+    CancellationToken ct) =>
+{
+    var transaction = await svc.GetTransactionAsync(transactionId, ct);
+    return transaction is null ? Results.NotFound() : Results.Ok(transaction);
+}).WithTags("Universal Visibility");
+
+// ============================================================================
+// PDF Transaction Report API Endpoints
+// ============================================================================
+
+// GET /api/reports/transaction/{transactionId}/pdf - Generate PDF report for single transaction
+app.MapGet("/api/reports/transaction/{transactionId:guid}/pdf", async (
+    Guid transactionId,
+    ITransactionReportGenerator reportGenerator,
+    CancellationToken ct) =>
+{
+    try
+    {
+        var pdfBytes = await reportGenerator.GeneratePdfAsync(transactionId, ct);
+        return Results.File(
+            pdfBytes,
+            "application/pdf",
+            $"TransactionReport-{transactionId}.pdf");
+    }
+    catch (InvalidOperationException ex)
+    {
+        return Results.NotFound(new { message = ex.Message });
+    }
+}).WithTags("Reports");
+
+// GET /api/reports/transaction/{transactionId}/data - Get report data (JSON)
+app.MapGet("/api/reports/transaction/{transactionId:guid}/data", async (
+    Guid transactionId,
+    ITransactionReportGenerator reportGenerator,
+    CancellationToken ct) =>
+{
+    var reportData = await reportGenerator.LoadReportDataAsync(transactionId, ct);
+    return reportData is null ? Results.NotFound() : Results.Ok(reportData);
+}).WithTags("Reports");
+
+// POST /api/reports/transactions/pdf-batch - Generate batch PDF reports as ZIP
+app.MapPost("/api/reports/transactions/pdf-batch", async (
+    BatchPdfRequest request,
+    ITransactionReportGenerator reportGenerator,
+    IUniversalTransactionVisibilityService visibilityService,
+    CancellationToken ct) =>
+{
+    List<Guid> transactionIds;
+
+    if (request.TransactionIds != null && request.TransactionIds.Count > 0)
+    {
+        transactionIds = request.TransactionIds;
+    }
+    else if (request.FromDate.HasValue || request.ToDate.HasValue)
+    {
+        // Get transactions within date range
+        var allTransactions = await visibilityService.GetTransactionsAsync(0, 10000, ct);
+        transactionIds = allTransactions
+            .Where(t =>
+                (!request.FromDate.HasValue || t.CreatedAtUtc >= request.FromDate.Value) &&
+                (!request.ToDate.HasValue || t.CreatedAtUtc <= request.ToDate.Value))
+            .Select(t => t.Id)
+            .ToList();
+    }
+    else
+    {
+        return Results.BadRequest(new { message = "Either TransactionIds or date range (FromDate/ToDate) is required" });
+    }
+
+    if (transactionIds.Count == 0)
+    {
+        return Results.BadRequest(new { message = "No transactions found matching criteria" });
+    }
+
+    var zipBytes = await reportGenerator.GenerateBatchPdfZipAsync(transactionIds, ct);
+    return Results.File(
+        zipBytes,
+        "application/zip",
+        $"TransactionReports-{DateTime.UtcNow:yyyyMMddHHmmss}.zip");
+}).WithTags("Reports");
+
+// ============================================================================
+// LICK Service API Endpoints
+// ============================================================================
+
+// GET /api/lick/levels - Get all LICK levels
+app.MapGet("/api/lick/levels", (IUniversalLickService lickService) =>
+{
+    var levels = Enum.GetValues<LickLevel>()
+        .Select(level => new
+        {
+            value = (int)level,
+            name = level.ToString(),
+            displayName = lickService.GetLevelDisplayName(level)
+        });
+    return Results.Ok(levels);
+}).WithTags("LICK");
+
+// POST /api/lick/determine-level - Determine LICK level for transaction
+app.MapPost("/api/lick/determine-level", (
+    decimal amount,
+    string currency,
+    string transactionType,
+    IUniversalLickService lickService) =>
+{
+    var level = lickService.DetermineLickLevel(amount, currency, transactionType);
+    return Results.Ok(new
+    {
+        level = (int)level,
+        name = level.ToString(),
+        displayName = lickService.GetLevelDisplayName(level)
+    });
+}).WithTags("LICK");
+
 app.Run();
 
 /// <summary>
@@ -245,3 +528,94 @@ public sealed class ExecuteRepairRequest
 
 // Request DTOs
 public record ApproveJobRequest(string ApprovedBy);
+
+// Request DTOs for Universal Visibility
+public record IngestTransactionsRequest(List<Guid>? TransactionIds);
+public record BatchPdfRequest(List<Guid>? TransactionIds, DateTime? FromDate, DateTime? ToDate);
+
+// Delegate Adapter Classes for KRPT Publisher Integration
+
+/// <summary>
+/// Adapter for IKrptEventPublisher to IKrptEventPublisherDelegate.
+/// </summary>
+public sealed class KrptEventPublisherDelegateAdapter : IKrptEventPublisherDelegate
+{
+    private readonly IKrptEventPublisher? _publisher;
+
+    public KrptEventPublisherDelegateAdapter(IKrptEventPublisher? publisher)
+    {
+        _publisher = publisher;
+    }
+
+    public async Task PublishAsync(object trigger, CancellationToken ct = default)
+    {
+        if (_publisher != null && trigger is KrptTrigger krptTrigger)
+        {
+            await _publisher.PublishAsync(krptTrigger, ct);
+        }
+    }
+}
+
+/// <summary>
+/// Adapter for IKrptSentinelNotifier to IKrptSentinelNotifierDelegate.
+/// </summary>
+public sealed class KrptSentinelNotifierDelegateAdapter : IKrptSentinelNotifierDelegate
+{
+    private readonly IKrptSentinelNotifier? _notifier;
+
+    public KrptSentinelNotifierDelegateAdapter(IKrptSentinelNotifier? notifier)
+    {
+        _notifier = notifier;
+    }
+
+    public async Task NotifyAsync(object trigger, CancellationToken ct = default)
+    {
+        if (_notifier != null && trigger is KrptTrigger krptTrigger)
+        {
+            await _notifier.NotifyAsync(krptTrigger, ct);
+        }
+    }
+}
+
+/// <summary>
+/// Adapter for IKrptLedgerAnchor to IKrptLedgerAnchorDelegate.
+/// </summary>
+public sealed class KrptLedgerAnchorDelegateAdapter : IKrptLedgerAnchorDelegate
+{
+    private readonly IKrptLedgerAnchor? _anchor;
+
+    public KrptLedgerAnchorDelegateAdapter(IKrptLedgerAnchor? anchor)
+    {
+        _anchor = anchor;
+    }
+
+    public async Task<string?> AnchorAsync(object trigger, CancellationToken ct = default)
+    {
+        if (_anchor != null && trigger is KrptTrigger krptTrigger)
+        {
+            return await _anchor.AnchorAsync(krptTrigger, ct);
+        }
+        return null;
+    }
+}
+
+/// <summary>
+/// Adapter for IKrptKoreChainAnchor to IKrptKoreChainAnchorDelegate.
+/// </summary>
+public sealed class KrptKoreChainAnchorDelegateAdapter : IKrptKoreChainAnchorDelegate
+{
+    private readonly IKrptKoreChainAnchor? _anchor;
+
+    public KrptKoreChainAnchorDelegateAdapter(IKrptKoreChainAnchor? anchor)
+    {
+        _anchor = anchor;
+    }
+
+    public async Task AnchorAsync(object trigger, string? ledgerRefId, CancellationToken ct = default)
+    {
+        if (_anchor != null && trigger is KrptTrigger krptTrigger)
+        {
+            await _anchor.AnchorAsync(krptTrigger, ledgerRefId, ct);
+        }
+    }
+}
