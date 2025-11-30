@@ -87,28 +87,65 @@ The service uses GitHub Actions workflow at `.github/workflows/omniview-api-ci.y
 |----------|-------------|---------|
 | `ASPNETCORE_ENVIRONMENT` | Runtime environment | `Production` |
 | `ASPNETCORE_URLS` | Listening URLs | `http://+:8080` |
-| `KRPT_SERVICEBUS_CONNECTION` | Azure Service Bus connection string | (disabled) |
-| `KRPT_SERVICEBUS_TOPIC` | Service Bus topic for KRPT triggers | `krpt-visibility-repair` |
-| `SENTINEL_KRPT_ENDPOINT` | Sentinel KRPT ingestion endpoint URL | (disabled) |
-| `SENTINEL_KRPT_INGEST_KEY` | API key for Sentinel KRPT ingestion | (optional) |
+| `KRPT_SERVICEBUS_CONNECTION` | Azure Service Bus connection string (from Key Vault) | (disabled) |
+| `KRPT_SERVICEBUS_ENTITY` | Service Bus queue or topic name for KRPT triggers | `krpt-omniview-visibility` |
+| `KRPT_SERVICEBUS_MODE` | Publishing mode: "queue" or "topic" | `queue` |
 
-### Sentinel KRPT Forwarding
+### KRPT Service Bus Integration
 
-OmniView can optionally forward KRPT triggers to the Sentinel OmniView Console for real-time display and monitoring. When a KRPT trigger is raised via `POST /api/krpt/visibility-repair`, OmniView will:
+OmniView supports publishing KRPT visibility repair triggers to Azure Service Bus for downstream processing. The integration uses a pluggable abstraction with three modes:
 
-1. Publish to Azure Service Bus (if `KRPT_SERVICEBUS_CONNECTION` is configured)
-2. Forward to Sentinel (if `SENTINEL_KRPT_ENDPOINT` is configured)
+**1. No-Op Mode (Default)**: When no Service Bus configuration is provided, KRPT triggers are raised but not published externally. This is the default for local development.
 
-To enable Sentinel forwarding:
+**2. Service Bus Mode**: When `KRPT_SERVICEBUS_CONNECTION` is configured, triggers are published to the specified queue or topic.
+
+**3. Log-Only Mode**: When `KRPT_SERVICEBUS_ENTITY` is set to `LOG_ONLY` (without a connection string), triggers are logged at INFO level for testing and validation.
+
+#### Enabling Service Bus Publishing
+
+For production deployments, configure the following environment variables:
 
 ```bash
-export SENTINEL_KRPT_ENDPOINT="https://sentinel-omniview.korenet.cloud/api/krpt/ingest"
-export SENTINEL_KRPT_INGEST_KEY="your-shared-api-key"  # Optional, for authentication
+# Required: Service Bus connection string from Azure Key Vault
+KRPT_SERVICEBUS_CONNECTION="Endpoint=sb://korenet.servicebus.windows.net/;SharedAccessKeyName=...;SharedAccessKey=..."
+
+# Required: Queue or topic name
+KRPT_SERVICEBUS_ENTITY="krpt-omniview-visibility"
+
+# Optional: Publishing mode (default: "queue")
+KRPT_SERVICEBUS_MODE="queue"
 ```
 
-If `SENTINEL_KRPT_INGEST_KEY` is set, OmniView will include it as the `X-KRPT-INGEST-KEY` header when forwarding to Sentinel. This must match the key configured on the Sentinel side.
+#### Kubernetes Secret Setup
 
-Forwarding failures are logged but do not fail the API call - the KRPT trigger is still returned to the caller.
+Create a Kubernetes secret for the Service Bus connection string:
+
+```bash
+kubectl create secret generic krpt-servicebus-secret \
+  --namespace korenet \
+  --from-literal=connection-string="Endpoint=sb://korenet.servicebus.windows.net/;SharedAccessKeyName=...;SharedAccessKey=..."
+```
+
+Then enable Service Bus in Helm values:
+
+```yaml
+krptServiceBus:
+  enabled: true
+  secretName: "krpt-servicebus-secret"
+  entityName: "krpt-omniview-visibility"
+  mode: "queue"
+```
+
+#### Testing with Log-Only Mode
+
+To validate KRPT trigger JSON shape and frequency without hitting Service Bus:
+
+```bash
+# Set entity to LOG_ONLY (no connection string needed)
+KRPT_SERVICEBUS_ENTITY="LOG_ONLY"
+```
+
+This logs the full trigger payload at INFO level for inspection.
 
 ## Kubernetes Deployment
 
