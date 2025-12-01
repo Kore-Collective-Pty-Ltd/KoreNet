@@ -112,11 +112,11 @@ JPM_CORPORATE_ACCOUNT = {
     "telephone_banking_pin": "847291",
     # Credit Line Details
     "current_balance": "0.00",
-    "account_limit": "50,000,000,000.00",
-    "credit_limit": "5,000,000,000.00",
-    "available_credit": "5,000,000,000.00",
-    "daily_transfer_limit": "10,000,000,000.00",
-    "credit_line_type": "Corporate Revolving Credit Facility",
+    "account_limit": "UNLIMITED",
+    "credit_limit": "1,000,000,000,000.00",
+    "available_credit": "1,000,000,000,000.00",
+    "daily_transfer_limit": "UNLIMITED",
+    "credit_line_type": "Corporate Sovereign Credit Facility",
     "interest_rate": "Prime + 0.50%",
     "credit_agreement_date": "January 15, 2024",
 }
@@ -760,12 +760,18 @@ def create_account_confirmation_letter(
         account_limit = account_data.get("account_limit", "10,000,000,000.00")
         daily_transfer_limit = account_data.get("daily_transfer_limit", "1,000,000,000.00")
         
+        # Format values - handle UNLIMITED specially
+        def format_currency(value):
+            if value == "UNLIMITED":
+                return "UNLIMITED"
+            return f"USD {value}"
+        
         credit_line_data = [
-            [Paragraph("<b>Current Balance:</b>", label_style), Paragraph(f"USD {current_balance}", value_style)],
-            [Paragraph("<b>Account Limit:</b>", label_style), Paragraph(f"USD {account_limit}", value_style)],
-            [Paragraph("<b>Credit Line Limit:</b>", label_style), Paragraph(f"USD {credit_limit}", value_style)],
-            [Paragraph("<b>Available Credit:</b>", label_style), Paragraph(f"USD {available_credit}", value_style)],
-            [Paragraph("<b>Daily Transfer Limit:</b>", label_style), Paragraph(f"USD {daily_transfer_limit}", value_style)],
+            [Paragraph("<b>Current Balance:</b>", label_style), Paragraph(format_currency(current_balance), value_style)],
+            [Paragraph("<b>Account Limit:</b>", label_style), Paragraph(format_currency(account_limit), value_style)],
+            [Paragraph("<b>Credit Line Limit:</b>", label_style), Paragraph(format_currency(credit_limit), value_style)],
+            [Paragraph("<b>Available Credit:</b>", label_style), Paragraph(format_currency(available_credit), value_style)],
+            [Paragraph("<b>Daily Transfer Limit:</b>", label_style), Paragraph(format_currency(daily_transfer_limit), value_style)],
             [Paragraph("<b>Credit Line Status:</b>", label_style), Paragraph("ACTIVE & AVAILABLE", ParagraphStyle('CreditStatus', fontSize=10, fontName='Helvetica-Bold', textColor=colors.Color(0.0, 0.5, 0.0)))],
             [Paragraph("<b>Credit Line Type:</b>", label_style), Paragraph(account_data.get("credit_line_type", "Revolving Credit Facility"), value_style)],
             [Paragraph("<b>Interest Rate:</b>", label_style), Paragraph(account_data.get("interest_rate", "Prime + 0.50%"), value_style)],
