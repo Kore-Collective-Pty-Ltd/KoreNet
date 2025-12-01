@@ -1111,32 +1111,13 @@
         </div>
 
         <h2 class="section-title">📋 System Activity Log</h2>
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 0.5rem;">
+            <button class="btn" style="width: auto; margin: 0; padding: 0.5rem 1rem;" onclick="refreshActivityLog()" id="refresh-log-btn">
+                Refresh Activity Log
+            </button>
+        </div>
         <div class="log-container" id="activity-log">
-            <div class="log-entry">
-                <span class="log-timestamp">[13:33:21]</span>
-                <span class="log-level-success">[SUCCESS]</span>
-                <span>CryptoHost Dashboard initialized</span>
-            </div>
-            <div class="log-entry">
-                <span class="log-timestamp">[13:33:22]</span>
-                <span class="log-level-info">[INFO]</span>
-                <span>Superadmin authentication verified</span>
-            </div>
-            <div class="log-entry">
-                <span class="log-timestamp">[13:33:23]</span>
-                <span class="log-level-success">[SUCCESS]</span>
-                <span>All blockchain modules connected</span>
-            </div>
-            <div class="log-entry">
-                <span class="log-timestamp">[13:33:24]</span>
-                <span class="log-level-info">[INFO]</span>
-                <span>KoreRouter optimization complete</span>
-            </div>
-            <div class="log-entry">
-                <span class="log-timestamp">[13:33:25]</span>
-                <span class="log-level-success">[SUCCESS]</span>
-                <span>Escrow smart contracts validated</span>
-            </div>
+            <!-- Activity log entries are populated dynamically from real API calls -->
         </div>
     </div>
 
@@ -1394,6 +1375,34 @@
             addLogEntry('info', 'Loading KoreMesh network status...');
             await loadMeshMetrics();
             addLogEntry('success', 'Mesh network status loaded');
+        }
+
+        async function refreshActivityLog() {
+            const btn = document.getElementById('refresh-log-btn');
+            const logContainer = document.getElementById('activity-log');
+            
+            btn.disabled = true;
+            btn.textContent = 'Refreshing...';
+            
+            // Clear existing log entries
+            logContainer.innerHTML = '';
+            
+            addLogEntry('info', 'Refreshing activity log...');
+            
+            try {
+                // Reload all metrics and module statuses from real APIs
+                await loadSystemStatus();
+                await loadCoreModules();
+                await loadBlockchains();
+                await loadAllMetrics();
+                
+                addLogEntry('success', 'Activity log refreshed - All data from live APIs');
+            } catch (error) {
+                addLogEntry('warning', `Refresh error: ${error.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Refresh Activity Log';
+            }
         }
 
         async function runKoreDoctorDiagnosis() {
