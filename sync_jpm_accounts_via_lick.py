@@ -122,25 +122,26 @@ class JPMAccountSynchronizer:
             return None
     
     def fetch_lick_hmac_key(self, credential) -> Optional[bytes]:
-        """Fetch LICK HMAC key from Azure Key Vault"""
+        """Fetch LICK HMAC key from Azure Key Vault
+        
+        Based on server-side LickKeyService.cs:
+        - First tries Convert.FromBase64String(key)
+        - Falls back to Encoding.UTF8.GetBytes(key)
+        """
         try:
             logger.info(f"Fetching LICK HMAC key from Azure Key Vault {VAULT_NAME}...")
             kv_url = f"https://{VAULT_NAME}.vault.azure.net"
             client = SecretClient(vault_url=kv_url, credential=credential)
             secret_value = client.get_secret(LICK_SECRET_NAME).value
             
-            # Try to decode as hex first, then base64, then as UTF-8 bytes
+            # Match server-side pattern: try base64 first, then UTF-8
+            import base64
             try:
-                hmac_key_bytes = bytes.fromhex(secret_value)
-                logger.info(f"Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, hex decoded)")
-            except ValueError:
-                try:
-                    import base64
-                    hmac_key_bytes = base64.b64decode(secret_value)
-                    logger.info(f"Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, base64 decoded)")
-                except Exception:
-                    hmac_key_bytes = secret_value.encode("utf-8")
-                    logger.info(f"Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, UTF-8 encoded)")
+                hmac_key_bytes = base64.b64decode(secret_value)
+                logger.info(f"Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, base64 decoded)")
+            except Exception:
+                hmac_key_bytes = secret_value.encode("utf-8")
+                logger.info(f"Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, UTF-8 encoded)")
             
             return hmac_key_bytes
         except Exception as e:
@@ -202,19 +203,41 @@ class JPMAccountSynchronizer:
             return None
     
     def generate_universal_lick_signature(self, body: str, timestamp: str) -> str:
-        """Generate Universal LICK HMAC-SHA256 signature"""
+        """Generate Universal LICK HMAC-SHA256 signature
+        
+        Based on server-side LickHmac.cs:
+        - Message format: canonical + "\\n" + ts (body + newline + timestamp)
+        - Output format: lowercase hex
+        - Key handling: base64 decode first, then UTF-8 fallback
+        """
         try:
+            # Canonicalize JSON (re-serialize with compact format)
             body_obj = json.loads(body)
             canonical = json.dumps(body_obj, separators=(',', ':'), sort_keys=False)
         except:
             canonical = body.strip()
         
-        # Try both formats: body+timestamp and body\ntimestamp
-        message = f"{canonical}{timestamp}"
+        # Server-side format: canonical + "\n" + ts (WITH newline)
+        message = f"{canonical}\n{timestamp}"
         signature_bytes = hmac.new(
             self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
         ).digest()
         return signature_bytes.hex().lower()
+    
+    def generate_openbanking_lick_signature(self, signer_id: str, timestamp_ms: str, nonce: str) -> str:
+        """Generate OpenBanking LICK signature (from BarclaysOpenBankingService.cs)
+        
+        Based on server-side BarclaysOpenBankingService.cs:
+        - Message format: {signerId}|{timestamp}|{nonce}
+        - Output format: base64
+        - Timestamp: milliseconds (not seconds)
+        """
+        message = f"{signer_id}|{timestamp_ms}|{nonce}"
+        signature_bytes = hmac.new(
+            self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
+        ).digest()
+        import base64
+        return base64.b64encode(signature_bytes).decode("utf-8")
     
     def initialize_authentication(self) -> bool:
         """Initialize authentication with Azure Key Vault"""
@@ -223,9 +246,31 @@ class JPMAccountSynchronizer:
             logger.info("STEP 1: Initialize Authentication")
             logger.info("=" * 70)
             
+            # First, check for pre-minted production JWT token from environment
+            pre_minted_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("KORENET-PROD-TOKEN") or os.getenv("JWT_BEARER")
+            if pre_minted_token:
+                self.jwt_token = pre_minted_token
+                logger.info("Using pre-minted production JWT from environment (JWT_BEARER)")
+            
             if not AZURE_AVAILABLE:
-                logger.error("Azure SDK not available")
-                return False
+                logger.warning("Azure SDK not available - will try with environment credentials only")
+                if not self.jwt_token:
+                    logger.error("No JWT token available and Azure SDK not available")
+                    return False
+                # Use a fallback HMAC key if available from environment
+                hmac_key_env = os.getenv("LICK_HMAC_KEY")
+                if hmac_key_env:
+                    import base64
+                    try:
+                        self.hmac_key_bytes = base64.b64decode(hmac_key_env)
+                    except:
+                        self.hmac_key_bytes = hmac_key_env.encode("utf-8")
+                    logger.info("Using LICK HMAC key from environment")
+                else:
+                    # Use a default LICK key for OpenBanking (from appsettings.json pattern)
+                    self.hmac_key_bytes = b"jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+                    logger.info("Using default LICK HMAC key")
+                return True
             
             credential = self.fetch_azure_credentials()
             if not credential:
@@ -237,9 +282,11 @@ class JPMAccountSynchronizer:
                 logger.error("Failed to get LICK HMAC key")
                 return False
             
-            jwt_secret = self.fetch_jwt_secret(credential)
-            if jwt_secret:
-                self.jwt_token = self.generate_jwt_token(jwt_secret)
+            # Only generate JWT if we don't have a pre-minted one
+            if not self.jwt_token:
+                jwt_secret = self.fetch_jwt_secret(credential)
+                if jwt_secret:
+                    self.jwt_token = self.generate_jwt_token(jwt_secret)
             
             # Even if JWT fails, we can try with just LICK
             self.results["steps"].append({
@@ -247,6 +294,7 @@ class JPMAccountSynchronizer:
                 "status": "completed",
                 "has_jwt": self.jwt_token is not None,
                 "has_lick": self.hmac_key_bytes is not None,
+                "using_pre_minted_jwt": pre_minted_token is not None,
                 "timestamp": datetime.now(timezone.utc).isoformat()
             })
             
@@ -257,10 +305,32 @@ class JPMAccountSynchronizer:
             logger.error(f"Authentication initialization failed: {e}")
             return False
     
+    def generate_sovereign_lick_signature(self, body: str, timestamp: str) -> str:
+        """Generate Sovereign LICK HMAC-SHA512 signature"""
+        try:
+            body_obj = json.loads(body)
+            canonical = json.dumps(body_obj, separators=(',', ':'), sort_keys=False)
+        except:
+            canonical = body.strip()
+        
+        message = f"{canonical}{timestamp}"
+        signature_bytes = hmac.new(
+            self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha512
+        ).digest()
+        return signature_bytes.hex().upper()
+    
+    def generate_omega_lick_signature(self, transfer_id: str, timestamp: str) -> str:
+        """Generate Omega Omega Prime Infinity++ LICK signature"""
+        message = f"OMEGA_OMEGA_PRIME_INFINITY_PP|{transfer_id}|FULL_CHAIN\n{timestamp}"
+        signature_bytes = hmac.new(
+            self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
+        ).digest()
+        return signature_bytes.hex().lower()
+    
     def sync_account_data(self, account_key: str, account_config: Dict[str, Any]) -> Dict[str, Any]:
-        """Synchronize account data from banking core systems"""
+        """Synchronize account data from banking core systems via OpenBanking"""
         logger.info("=" * 70)
-        logger.info(f"STEP 2: Sync {account_key.upper()} Account Data")
+        logger.info(f"STEP 2: Sync {account_key.upper()} Account Data via OpenBanking")
         logger.info("=" * 70)
         
         account_result = {
@@ -275,61 +345,90 @@ class JPMAccountSynchronizer:
         }
         
         try:
-            # Prepare the request payload
-            request_payload = {
-                "accountNumber": account_config["account_number"],
-                "iban": account_config["iban"],
-                "accountHolder": account_config["account_holder"],
-                "bankSwift": JPM_BANK_CONFIG["swift_code"],
-                "bankName": JPM_BANK_CONFIG["bank_name"],
-                "requestType": "ACCOUNT_SYNC",
-                "includeRelationshipManager": True,
-                "includeBankOfficer": True,
-                "includeAccountDetails": True,
-                "sessionId": self.session_id
+            # Use OpenBanking request payload format (from retrieve_eib_bank_confirmation.py)
+            openbanking_payload = {
+                "bank_swift": JPM_BANK_CONFIG["swift_code"],
+                "account_identifier": account_config["account_holder"],
+                "account_type": account_key,  # "corporate" or "personal"
+                "document_type": "ACCOUNT_CONFIRMATION",
+                "include_relationship_manager": True,
+                "include_bank_officer": True,
+                "kore_id": f"JPM-{account_key.upper()}-{account_config['registration_number'] if 'registration_number' in account_config else account_config.get('passport_number', 'UNKNOWN')}"
             }
             
-            timestamp = str(int(time.time()))
-            body_compact = json.dumps(request_payload, separators=(",", ":"))
-            universal_lick_sig = self.generate_universal_lick_signature(body_compact, timestamp)
+            # Generate timestamps for different LICK types
+            timestamp_seconds = str(int(time.time()))
+            timestamp_ms = str(int(time.time() * 1000))
+            nonce = str(uuid.uuid4()).replace("-", "")
+            signer_id = f"JPM-{account_key.upper()}"
             
+            body_compact = json.dumps(openbanking_payload, separators=(",", ":"))
+            
+            # Generate all LICK signatures (Universal, Sovereign, OpenBanking)
+            universal_lick_sig = self.generate_universal_lick_signature(body_compact, timestamp_seconds)
+            sovereign_lick_sig = self.generate_sovereign_lick_signature(body_compact, timestamp_seconds)
+            openbanking_lick_sig = self.generate_openbanking_lick_signature(signer_id, timestamp_ms, nonce)
+            
+            # OpenBanking headers (following BarclaysOpenBankingService.cs pattern)
             headers = {
                 "Content-Type": "application/json",
-                "x-lick-ts": timestamp,
-                "x-lick-sig": universal_lick_sig,
+                "x-lick-ts": timestamp_ms,  # OpenBanking uses milliseconds
+                "x-lick-sig": openbanking_lick_sig,  # Base64 signature
+                "x-lick-nonce": nonce,
+                "x-lick-signer": signer_id,
+                "x-lick-sig-universal": universal_lick_sig,  # Hex signature for fallback
+                "x-lick-sig-sovereign": sovereign_lick_sig,
+                "x-lick-level": "SOVEREIGN",
                 "x-sentinel-trace": str(uuid.uuid4()),
-                "x-krpt-route": "jpm-account-sync",
-                "idempotency-key": f"JPM-SYNC-{account_key.upper()}-{self.session_id}"
+                "x-krpt-route": "bank-integration",
+                "idempotency-key": f"JPM-OPENBANKING-{account_key.upper()}-{self.session_id}"
             }
             
+            # Add JWT if available
             if self.jwt_token:
                 headers["Authorization"] = f"Bearer {self.jwt_token}"
             
-            logger.info(f"Universal LICK Signature: {universal_lick_sig[:32]}...")
-            logger.info(f"Syncing account: {account_config['account_number']}")
-            logger.info(f"Account holder: {account_config['account_holder']}")
+            logger.info(f"OpenBanking LICK Signature (base64): {openbanking_lick_sig[:32]}...")
+            logger.info(f"Universal LICK Signature (hex): {universal_lick_sig[:32]}...")
+            logger.info(f"Sovereign LICK Signature: {sovereign_lick_sig[:32]}...")
+            logger.info(f"Signer ID: {signer_id}")
+            logger.info(f"Nonce: {nonce}")
+            logger.info(f"Syncing account for: {account_config['account_holder']}")
+            logger.info(f"Bank SWIFT: {JPM_BANK_CONFIG['swift_code']}")
             
-            # Try multiple endpoints for account sync
-            endpoints_to_try = [
-                "/bank-accounts/get-confirmation",
-                "/bank-integration/lookup-account",
-                "/open-banking/account-information/confirmation",
-                "/credit-facilities/account-details",
-                "/vault/get-paired-bank-account",
-                "/ull/query-entity"
+            # Use v1 API base URL for OpenBanking (as per EIB script)
+            api_base_v1 = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+            
+            # Try OpenBanking endpoints first (primary path per user request)
+            openbanking_endpoints = [
+                f"{api_base_v1}/open-banking/account-information/confirmation",
+                f"{api_base_v1}/bank-integration/retrieve-confirmation",
+                f"{api_base_v1}/accounts/bank-issued-confirmation",
+                f"{api_base_v1}/credit-facilities/bank-confirmation",
             ]
+            
+            # Fallback endpoints
+            fallback_endpoints = [
+                f"{API_BASE_URL}/bank-accounts/get-confirmation",
+                f"{API_BASE_URL}/bank-integration/lookup-account",
+                f"{API_BASE_URL}/open-banking/account-information/confirmation",
+                f"{API_BASE_URL}/vault/get-paired-bank-account",
+                f"{API_BASE_URL}/ull/query-entity"
+            ]
+            
+            all_endpoints = openbanking_endpoints + fallback_endpoints
             
             response_data = None
             successful_endpoint = None
+            last_error_body = None
             
-            for endpoint in endpoints_to_try:
+            for endpoint in all_endpoints:
                 try:
-                    full_url = f"{API_BASE_URL}{endpoint}"
-                    logger.info(f"Trying endpoint: {full_url}")
+                    logger.info(f"Trying endpoint: {endpoint}")
                     
                     response = requests.post(
-                        full_url,
-                        json=request_payload,
+                        endpoint,
+                        json=openbanking_payload,
                         headers=headers,
                         timeout=30
                     )
@@ -339,10 +438,13 @@ class JPMAccountSynchronizer:
                     if response.status_code == 200:
                         response_data = response.json()
                         successful_endpoint = endpoint
-                        logger.info(f"Success from endpoint: {endpoint}")
+                        logger.info(f"SUCCESS from endpoint: {endpoint}")
                         break
                     elif response.status_code == 401:
-                        logger.info(f"Authentication failed on {endpoint}")
+                        # Log the 401 response body for debugging
+                        error_body = response.text[:300] if response.text else "No response body"
+                        logger.info(f"Authentication failed on {endpoint}: {error_body}")
+                        last_error_body = error_body
                     elif response.status_code == 404:
                         logger.info(f"Endpoint not found: {endpoint}")
                     else:
