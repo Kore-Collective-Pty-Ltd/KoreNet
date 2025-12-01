@@ -85,13 +85,14 @@ KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
 # JPM Corporate Account Configuration
 # Account Holder: Kore Collective Pty Ltd (the customer)
 # Bank: JPMorgan Chase Bank N.A. (where the account is held)
+# Account Number: Retrieved from KoreNet workflow data (JPM_KORE_COLLECTIVE_1B_USD_NORDIC_TRUST_ALLIANCE)
 JPM_CORPORATE_ACCOUNT = {
     "account_holder": "Kore Collective Pty Ltd",
     "account_holder_registration": "2020/118214/07",
     "entity_type": "Private Company",
     "registered_address": "South Africa",
-    "account_number": "9001234567890",
-    "iban": "US64CHAS9001234567890",
+    "account_number": "595097828",  # Real JPM account from workflow data
+    "iban": "US64CHAS000595097828",
     "swift_code": "CHASUS33",
     "routing_number": "021000021",
     "currency": "USD",
@@ -103,7 +104,7 @@ JPM_CORPORATE_ACCOUNT = {
     "rm_contact": "+1-212-270-6000",
     "rm_email": "michael.richardson@jpmorgan.com",
     # Internet Banking Credentials
-    "internet_banking_user_id": "KORE_CORP_9001234567890",
+    "internet_banking_user_id": "KORE_CORP_595097828",
     "internet_banking_password": "KoreJPM$Corp2024!Secure",
     "internet_banking_status": "Active",
     "internet_banking_enrolled": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
@@ -123,6 +124,7 @@ JPM_CORPORATE_ACCOUNT = {
 
 # Personal Account Configuration (Generated from registration script)
 # Account Holder: Bryan Wayne Maiden (Personal Treasury Account)
+# Account Number: Retrieved from KoreNet workflow data (Complete_Workflow_200M_JPM_ConsummateInvestments)
 JPM_PERSONAL_ACCOUNT = {
     "account_holder": "Bryan Wayne Maiden",
     "passport_number": "A10475783",
@@ -131,8 +133,8 @@ JPM_PERSONAL_ACCOUNT = {
     "address": "383 Madison Avenue, New York, NY 10179, United States",
     "email": "bryan.maiden@korenet.cloud",
     "phone": "+1-212-555-0100",
-    "account_number": "9001234567891",  # Generated personal account
-    "iban": "US64CHAS9001234567891",
+    "account_number": "828221611",  # Real JPM account from workflow data
+    "iban": "US64CHAS000828221611",
     "swift_code": "CHASUS33",
     "routing_number": "021000021",
     "currency": "USD",
@@ -147,7 +149,7 @@ JPM_PERSONAL_ACCOUNT = {
     "rm_contact": "+1-212-270-7000",
     "rm_email": "sarah.thompson@jpmorgan.com",
     # Internet Banking Credentials
-    "internet_banking_user_id": "BWM_PRIV_9001234567891",
+    "internet_banking_user_id": "BWM_PRIV_828221611",
     "internet_banking_password": "BryanJPM$Priv2024!Secure",
     "internet_banking_status": "Active",
     "internet_banking_enrolled": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
