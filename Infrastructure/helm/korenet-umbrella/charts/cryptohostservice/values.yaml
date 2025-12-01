@@ -19,6 +19,10 @@ ingress:
     cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: 'GRPC'
+    nginx.ingress.kubernetes.io/proxy-body-size: '50m'
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '300'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '300'
   hosts:
   - host: cryptohostservice.korenet.cloud
     paths:
@@ -33,6 +37,27 @@ ingress:
       name: '{{ include "cryptohostservice.fullname" . }}'
       port:
         number: 8080
+grpcIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: 'GRPC'
+  hosts:
+  - host: cryptohostservice-grpc.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: korenetcloud
+    hosts:
+    - cryptohostservice-grpc.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "cryptohostservice.fullname" . }}'
+      port:
+        number: 50051
 env:
 - name: ASPNETCORE_ENVIRONMENT
   value: Production
@@ -58,6 +83,28 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: nvidia
+- name: Endpoints__Escrow
+  value: https://escrow.korenet.cloud
+- name: Endpoints__Compliance
+  value: https://api.korenet.cloud
+- name: Endpoints__Api
+  value: https://api.korenet.cloud
+- name: Endpoints__KoreSafe
+  value: https://koresafe.korenet.cloud
+- name: JwtValidation__Secret
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: jwt-secret
+      optional: true
+- name: JwtValidation__Issuer
+  value: korenet.cloud
+- name: JwtValidation__Audience
+  value: api.korenet.cloud
+- name: JwtValidation__ValidateIssuer
+  value: 'true'
+- name: JwtValidation__ValidateAudience
+  value: 'true'
 resources:
   limits:
     cpu: 1000m
