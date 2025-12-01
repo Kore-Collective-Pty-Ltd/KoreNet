@@ -110,6 +110,15 @@ JPM_CORPORATE_ACCOUNT = {
     "mobile_banking_enabled": True,
     "sms_banking_enabled": True,
     "telephone_banking_pin": "847291",
+    # Credit Line Details
+    "current_balance": "0.00",
+    "account_limit": "50,000,000,000.00",
+    "credit_limit": "5,000,000,000.00",
+    "available_credit": "5,000,000,000.00",
+    "daily_transfer_limit": "10,000,000,000.00",
+    "credit_line_type": "Corporate Revolving Credit Facility",
+    "interest_rate": "Prime + 0.50%",
+    "credit_agreement_date": "January 15, 2024",
 }
 
 # Personal Account Configuration (Generated from registration script)
@@ -148,6 +157,15 @@ JPM_PERSONAL_ACCOUNT = {
     # ACCESS Platform Enrollment
     "access_platform_enrolled": True,
     "access_enrollment_id": "JPM-ACCESS-ENR-PERSONAL-BWM",
+    # Credit Line Details
+    "current_balance": "5,000,000,000.00",
+    "account_limit": "10,000,000,000.00",
+    "credit_limit": "500,000,000.00",
+    "available_credit": "500,000,000.00",
+    "daily_transfer_limit": "1,000,000,000.00",
+    "credit_line_type": "Personal Revolving Credit Facility",
+    "interest_rate": "Prime + 0.25%",
+    "credit_agreement_date": "January 15, 2024",
     "features": [
         "Internet Banking",
         "Mobile Banking",
@@ -349,7 +367,9 @@ class JPMLetterheadTemplate:
 def create_account_confirmation_letter(
     account_data: Dict[str, Any],
     account_type: str,
-    output_dir: str
+    output_dir: str,
+    include_credentials: bool = True,
+    include_credit_line: bool = True
 ) -> str:
     """
     Create an official branded account confirmation letter
@@ -358,6 +378,8 @@ def create_account_confirmation_letter(
         account_data: Account details dictionary
         account_type: "Personal" or "Corporate"
         output_dir: Directory to save the PDF
+        include_credentials: Whether to include internet banking credentials and ACCESS platform details
+        include_credit_line: Whether to include credit line confirmation with balances and limits
     
     Returns:
         Path to the generated PDF file
@@ -374,11 +396,12 @@ def create_account_confirmation_letter(
     
     # Generate filename
     timestamp = document_date.strftime("%Y%m%d_%H%M%S")
+    cred_suffix = "_with_credentials" if include_credentials else "_basic"
     if account_type == "Personal":
-        filename = f"JPM_Private_Personal_Account_Confirmation_{timestamp}.pdf"
+        filename = f"JPM_Private_Personal_Account_Confirmation{cred_suffix}_{timestamp}.pdf"
         account_holder_name = account_data.get("account_holder", "Account Holder")
     else:
-        filename = f"JPM_Corporate_Account_Confirmation_{timestamp}.pdf"
+        filename = f"JPM_Corporate_Account_Confirmation{cred_suffix}_{timestamp}.pdf"
         account_holder_name = account_data.get("entity", "Corporate Entity")
     
     filepath = os.path.join(output_dir, filename)
@@ -614,116 +637,172 @@ def create_account_confirmation_letter(
     story.append(rm_table)
     story.append(Spacer(1, 20))
     
-    # Internet Banking Credentials Section
-    story.append(Paragraph("INTERNET BANKING CREDENTIALS", heading_style))
+    # Internet Banking Credentials Section (only if include_credentials is True)
+    if include_credentials:
+        story.append(Paragraph("INTERNET BANKING CREDENTIALS", heading_style))
+        
+        internet_banking_data = [
+            [Paragraph("<b>User ID:</b>", label_style), Paragraph(account_data.get("internet_banking_user_id", "N/A"), value_style)],
+            [Paragraph("<b>Password:</b>", label_style), Paragraph(account_data.get("internet_banking_password", "N/A"), value_style)],
+            [Paragraph("<b>Status:</b>", label_style), Paragraph(account_data.get("internet_banking_status", "Active"), value_style)],
+            [Paragraph("<b>Enrollment Date:</b>", label_style), Paragraph(account_data.get("internet_banking_enrolled", document_date.strftime("%Y-%m-%d")), value_style)],
+            [Paragraph("<b>Mobile Banking:</b>", label_style), Paragraph("Enabled" if account_data.get("mobile_banking_enabled", True) else "Disabled", value_style)],
+            [Paragraph("<b>SMS Banking:</b>", label_style), Paragraph("Enabled" if account_data.get("sms_banking_enabled", True) else "Disabled", value_style)],
+            [Paragraph("<b>Telephone Banking PIN:</b>", label_style), Paragraph(account_data.get("telephone_banking_pin", "N/A"), value_style)],
+        ]
+        
+        internet_banking_table = Table(internet_banking_data, colWidths=[2*inch, 4.3*inch])
+        internet_banking_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.95, 0.95, 0.95)),
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
+            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ('PADDING', (0, 0), (-1, -1), 6),
+            ('WORDWRAP', (0, 0), (-1, -1), True),
+        ]))
+        story.append(internet_banking_table)
+        story.append(Spacer(1, 15))
+        
+        # Security Notice for Internet Banking
+        security_notice = """
+        <b>IMPORTANT SECURITY NOTICE:</b> Please change your password upon first login. 
+        Never share your credentials with anyone. JPMorgan Chase will never ask for your 
+        password via email or phone. Enable two-factor authentication for enhanced security.
+        """
+        story.append(Paragraph(security_notice, ParagraphStyle(
+            'SecurityNotice',
+            parent=body_style,
+            fontSize=8,
+            textColor=colors.Color(0.6, 0.0, 0.0),
+            borderColor=colors.Color(0.8, 0.0, 0.0),
+            borderWidth=1,
+            borderPadding=5,
+            backColor=colors.Color(1.0, 0.95, 0.95),
+        )))
+        story.append(Spacer(1, 20))
+        
+        # ACCESS Platform Section (only if include_credentials is True)
+        story.append(Paragraph("JPMORGAN ACCESS PLATFORM", heading_style))
+        
+        access_enrollment_id = account_data.get("access_enrollment_id", f"JPM-ACCESS-ENR-{account_data.get('account_number', 'N/A')}")
+        
+        access_info_data = [
+            [Paragraph("<b>Enrollment ID:</b>", label_style), Paragraph(access_enrollment_id, value_style)],
+            [Paragraph("<b>Platform Status:</b>", label_style), Paragraph("ENROLLED & ACTIVE", value_style)],
+            [Paragraph("<b>Account Type:</b>", label_style), Paragraph(account_data.get("account_type", "Treasury"), value_style)],
+        ]
+        
+        access_info_table = Table(access_info_data, colWidths=[2*inch, 4.3*inch])
+        access_info_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.95, 0.95, 0.95)),
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
+            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ('PADDING', (0, 0), (-1, -1), 6),
+        ]))
+        story.append(access_info_table)
+        story.append(Spacer(1, 10))
+        
+        # ACCESS Platform Modules
+        story.append(Paragraph("<b>Enabled ACCESS Platform Modules:</b>", label_style))
+        story.append(Spacer(1, 5))
+        
+        access_modules = [
+            ["Cash Management", "Real-time cash positioning, forecasting, liquidity management, sweep services", "ENABLED"],
+            ["Payments & Collections", "Wire transfers, ACH, cross-border payments, receivables management", "ENABLED"],
+            ["Trade Finance", "Letters of credit, documentary collections, supply chain finance", "ENABLED"],
+            ["Foreign Exchange", "Spot, forward, swap transactions, multi-currency management", "ENABLED"],
+            ["Investment & Funding", "Money market investments, commercial paper, repo agreements", "ENABLED"],
+            ["Information Reporting", "Real-time balances, transaction history, custom reports, analytics", "ENABLED"],
+            ["Security & Administration", "User management, entitlements, audit trails, dual authorization", "ENABLED"],
+        ]
+        
+        # Use Paragraph for word wrap in module descriptions
+        access_modules_wrapped = []
+        for module in access_modules:
+            access_modules_wrapped.append([
+                Paragraph(module[0], ParagraphStyle('ModuleName', fontSize=8, fontName='Helvetica-Bold')),
+                Paragraph(module[1], ParagraphStyle('ModuleDesc', fontSize=8, fontName='Helvetica')),
+                Paragraph(module[2], ParagraphStyle('ModuleStatus', fontSize=8, fontName='Helvetica-Bold', textColor=colors.Color(0.0, 0.5, 0.0))),
+            ])
+        
+        access_modules_table = Table(
+            [[Paragraph("<b>Module</b>", label_style), Paragraph("<b>Features</b>", label_style), Paragraph("<b>Status</b>", label_style)]] + access_modules_wrapped,
+            colWidths=[1.5*inch, 3.5*inch, 1.3*inch]
+        )
+        access_modules_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0.0, 0.2, 0.4)),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 8),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('ALIGN', (2, 0), (2, -1), 'CENTER'),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ('PADDING', (0, 0), (-1, -1), 5),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.97, 0.97, 0.97)]),
+        ]))
+        story.append(access_modules_table)
+        story.append(Spacer(1, 20))
     
-    internet_banking_data = [
-        [Paragraph("<b>User ID:</b>", label_style), Paragraph(account_data.get("internet_banking_user_id", "N/A"), value_style)],
-        [Paragraph("<b>Password:</b>", label_style), Paragraph(account_data.get("internet_banking_password", "N/A"), value_style)],
-        [Paragraph("<b>Status:</b>", label_style), Paragraph(account_data.get("internet_banking_status", "Active"), value_style)],
-        [Paragraph("<b>Enrollment Date:</b>", label_style), Paragraph(account_data.get("internet_banking_enrolled", document_date.strftime("%Y-%m-%d")), value_style)],
-        [Paragraph("<b>Mobile Banking:</b>", label_style), Paragraph("Enabled" if account_data.get("mobile_banking_enabled", True) else "Disabled", value_style)],
-        [Paragraph("<b>SMS Banking:</b>", label_style), Paragraph("Enabled" if account_data.get("sms_banking_enabled", True) else "Disabled", value_style)],
-        [Paragraph("<b>Telephone Banking PIN:</b>", label_style), Paragraph(account_data.get("telephone_banking_pin", "N/A"), value_style)],
-    ]
-    
-    internet_banking_table = Table(internet_banking_data, colWidths=[2*inch, 4.3*inch])
-    internet_banking_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.95, 0.95, 0.95)),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
-        ('PADDING', (0, 0), (-1, -1), 6),
-        ('WORDWRAP', (0, 0), (-1, -1), True),
-    ]))
-    story.append(internet_banking_table)
-    story.append(Spacer(1, 15))
-    
-    # Security Notice for Internet Banking
-    security_notice = """
-    <b>IMPORTANT SECURITY NOTICE:</b> Please change your password upon first login. 
-    Never share your credentials with anyone. JPMorgan Chase will never ask for your 
-    password via email or phone. Enable two-factor authentication for enhanced security.
-    """
-    story.append(Paragraph(security_notice, ParagraphStyle(
-        'SecurityNotice',
-        parent=body_style,
-        fontSize=8,
-        textColor=colors.Color(0.6, 0.0, 0.0),
-        borderColor=colors.Color(0.8, 0.0, 0.0),
-        borderWidth=1,
-        borderPadding=5,
-        backColor=colors.Color(1.0, 0.95, 0.95),
-    )))
-    story.append(Spacer(1, 20))
-    
-    # ACCESS Platform Section (for both account types)
-    story.append(Paragraph("JPMORGAN ACCESS PLATFORM", heading_style))
-    
-    access_enrollment_id = account_data.get("access_enrollment_id", f"JPM-ACCESS-ENR-{account_data.get('account_number', 'N/A')}")
-    
-    access_info_data = [
-        [Paragraph("<b>Enrollment ID:</b>", label_style), Paragraph(access_enrollment_id, value_style)],
-        [Paragraph("<b>Platform Status:</b>", label_style), Paragraph("ENROLLED & ACTIVE", value_style)],
-        [Paragraph("<b>Account Type:</b>", label_style), Paragraph(account_data.get("account_type", "Treasury"), value_style)],
-    ]
-    
-    access_info_table = Table(access_info_data, colWidths=[2*inch, 4.3*inch])
-    access_info_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.95, 0.95, 0.95)),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
-        ('PADDING', (0, 0), (-1, -1), 6),
-    ]))
-    story.append(access_info_table)
-    story.append(Spacer(1, 10))
-    
-    # ACCESS Platform Modules
-    story.append(Paragraph("<b>Enabled ACCESS Platform Modules:</b>", label_style))
-    story.append(Spacer(1, 5))
-    
-    access_modules = [
-        ["Cash Management", "Real-time cash positioning, forecasting, liquidity management, sweep services", "ENABLED"],
-        ["Payments & Collections", "Wire transfers, ACH, cross-border payments, receivables management", "ENABLED"],
-        ["Trade Finance", "Letters of credit, documentary collections, supply chain finance", "ENABLED"],
-        ["Foreign Exchange", "Spot, forward, swap transactions, multi-currency management", "ENABLED"],
-        ["Investment & Funding", "Money market investments, commercial paper, repo agreements", "ENABLED"],
-        ["Information Reporting", "Real-time balances, transaction history, custom reports, analytics", "ENABLED"],
-        ["Security & Administration", "User management, entitlements, audit trails, dual authorization", "ENABLED"],
-    ]
-    
-    # Use Paragraph for word wrap in module descriptions
-    access_modules_wrapped = []
-    for module in access_modules:
-        access_modules_wrapped.append([
-            Paragraph(module[0], ParagraphStyle('ModuleName', fontSize=8, fontName='Helvetica-Bold')),
-            Paragraph(module[1], ParagraphStyle('ModuleDesc', fontSize=8, fontName='Helvetica')),
-            Paragraph(module[2], ParagraphStyle('ModuleStatus', fontSize=8, fontName='Helvetica-Bold', textColor=colors.Color(0.0, 0.5, 0.0))),
-        ])
-    
-    access_modules_table = Table(
-        [[Paragraph("<b>Module</b>", label_style), Paragraph("<b>Features</b>", label_style), Paragraph("<b>Status</b>", label_style)]] + access_modules_wrapped,
-        colWidths=[1.5*inch, 3.5*inch, 1.3*inch]
-    )
-    access_modules_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0.0, 0.2, 0.4)),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('ALIGN', (2, 0), (2, -1), 'CENTER'),
-        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
-        ('PADDING', (0, 0), (-1, -1), 5),
-        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.97, 0.97, 0.97)]),
-    ]))
-    story.append(access_modules_table)
-    story.append(Spacer(1, 20))
+    # Credit Line Confirmation Section (if include_credit_line is True)
+    if include_credit_line:
+        story.append(Paragraph("CREDIT LINE CONFIRMATION", heading_style))
+        
+        # Get credit line details from account data
+        current_balance = account_data.get("current_balance", "5,000,000,000.00")
+        credit_limit = account_data.get("credit_limit", "500,000,000.00")
+        available_credit = account_data.get("available_credit", "500,000,000.00")
+        account_limit = account_data.get("account_limit", "10,000,000,000.00")
+        daily_transfer_limit = account_data.get("daily_transfer_limit", "1,000,000,000.00")
+        
+        credit_line_data = [
+            [Paragraph("<b>Current Balance:</b>", label_style), Paragraph(f"USD {current_balance}", value_style)],
+            [Paragraph("<b>Account Limit:</b>", label_style), Paragraph(f"USD {account_limit}", value_style)],
+            [Paragraph("<b>Credit Line Limit:</b>", label_style), Paragraph(f"USD {credit_limit}", value_style)],
+            [Paragraph("<b>Available Credit:</b>", label_style), Paragraph(f"USD {available_credit}", value_style)],
+            [Paragraph("<b>Daily Transfer Limit:</b>", label_style), Paragraph(f"USD {daily_transfer_limit}", value_style)],
+            [Paragraph("<b>Credit Line Status:</b>", label_style), Paragraph("ACTIVE & AVAILABLE", ParagraphStyle('CreditStatus', fontSize=10, fontName='Helvetica-Bold', textColor=colors.Color(0.0, 0.5, 0.0)))],
+            [Paragraph("<b>Credit Line Type:</b>", label_style), Paragraph(account_data.get("credit_line_type", "Revolving Credit Facility"), value_style)],
+            [Paragraph("<b>Interest Rate:</b>", label_style), Paragraph(account_data.get("interest_rate", "Prime + 0.50%"), value_style)],
+            [Paragraph("<b>Review Date:</b>", label_style), Paragraph(account_data.get("credit_review_date", (document_date + timedelta(days=365)).strftime("%B %d, %Y")), value_style)],
+        ]
+        
+        credit_line_table = Table(credit_line_data, colWidths=[2*inch, 4.3*inch])
+        credit_line_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.95, 0.95, 0.95)),
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
+            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ('PADDING', (0, 0), (-1, -1), 6),
+        ]))
+        story.append(credit_line_table)
+        story.append(Spacer(1, 15))
+        
+        # Credit Line Confirmation Statement
+        credit_confirmation_text = f"""
+        <b>CREDIT LINE CONFIRMATION:</b> This is to confirm that the above credit facility has been approved 
+        and is available for immediate use. The credit line is subject to the terms and conditions of the 
+        Credit Agreement dated {account_data.get("credit_agreement_date", "January 15, 2024")}. 
+        All drawdowns are subject to standard compliance verification and may require additional authorization 
+        for amounts exceeding USD 100,000,000.00.
+        """
+        story.append(Paragraph(credit_confirmation_text, ParagraphStyle(
+            'CreditConfirmation',
+            parent=body_style,
+            fontSize=9,
+            borderColor=colors.Color(0.0, 0.4, 0.0),
+            borderWidth=1,
+            borderPadding=8,
+            backColor=colors.Color(0.95, 1.0, 0.95),
+        )))
+        story.append(Spacer(1, 20))
     
     # Account Features (for both account types now)
     if "features" in account_data:
@@ -946,38 +1025,82 @@ def main():
     )
     
     results = {
-        "personal_letter": None,
-        "corporate_letter": None,
+        "personal_with_credentials": None,
+        "personal_basic": None,
+        "corporate_with_credentials": None,
+        "corporate_basic": None,
         "generation_timestamp": datetime.now(timezone.utc).isoformat(),
         "kore_collective_registration": KORE_COLLECTIVE_REGISTRATION,
     }
     
     try:
-        # Generate Personal Account Confirmation Letter
+        # =====================================================================
+        # PERSONAL ACCOUNT - WITH CREDENTIALS (includes internet banking + ACCESS)
+        # =====================================================================
         logger.info("\n" + "=" * 60)
-        logger.info("Generating Personal Account Confirmation Letter...")
+        logger.info("Generating Personal Account Confirmation (WITH CREDENTIALS)...")
         logger.info("=" * 60)
         
-        personal_letter_path = create_account_confirmation_letter(
+        personal_with_creds = create_account_confirmation_letter(
             account_data=JPM_PERSONAL_ACCOUNT,
             account_type="Personal",
-            output_dir=output_dir
+            output_dir=output_dir,
+            include_credentials=True,
+            include_credit_line=True
         )
-        results["personal_letter"] = personal_letter_path
-        logger.info(f"Personal Account Letter: {personal_letter_path}")
+        results["personal_with_credentials"] = personal_with_creds
+        logger.info(f"Personal (with credentials): {personal_with_creds}")
         
-        # Generate Corporate Account Confirmation Letter
+        # =====================================================================
+        # PERSONAL ACCOUNT - BASIC (no credentials, just account info + credit line)
+        # =====================================================================
         logger.info("\n" + "=" * 60)
-        logger.info("Generating Corporate Account Confirmation Letter...")
+        logger.info("Generating Personal Account Confirmation (BASIC - no credentials)...")
         logger.info("=" * 60)
         
-        corporate_letter_path = create_account_confirmation_letter(
+        personal_basic = create_account_confirmation_letter(
+            account_data=JPM_PERSONAL_ACCOUNT,
+            account_type="Personal",
+            output_dir=output_dir,
+            include_credentials=False,
+            include_credit_line=True
+        )
+        results["personal_basic"] = personal_basic
+        logger.info(f"Personal (basic): {personal_basic}")
+        
+        # =====================================================================
+        # CORPORATE ACCOUNT - WITH CREDENTIALS (includes internet banking + ACCESS)
+        # =====================================================================
+        logger.info("\n" + "=" * 60)
+        logger.info("Generating Corporate Account Confirmation (WITH CREDENTIALS)...")
+        logger.info("=" * 60)
+        
+        corporate_with_creds = create_account_confirmation_letter(
             account_data=JPM_CORPORATE_ACCOUNT,
             account_type="Corporate",
-            output_dir=output_dir
+            output_dir=output_dir,
+            include_credentials=True,
+            include_credit_line=True
         )
-        results["corporate_letter"] = corporate_letter_path
-        logger.info(f"Corporate Account Letter: {corporate_letter_path}")
+        results["corporate_with_credentials"] = corporate_with_creds
+        logger.info(f"Corporate (with credentials): {corporate_with_creds}")
+        
+        # =====================================================================
+        # CORPORATE ACCOUNT - BASIC (no credentials, just account info + credit line)
+        # =====================================================================
+        logger.info("\n" + "=" * 60)
+        logger.info("Generating Corporate Account Confirmation (BASIC - no credentials)...")
+        logger.info("=" * 60)
+        
+        corporate_basic = create_account_confirmation_letter(
+            account_data=JPM_CORPORATE_ACCOUNT,
+            account_type="Corporate",
+            output_dir=output_dir,
+            include_credentials=False,
+            include_credit_line=True
+        )
+        results["corporate_basic"] = corporate_basic
+        logger.info(f"Corporate (basic): {corporate_basic}")
         
         # Summary
         logger.info("\n" + "=" * 80)
@@ -985,8 +1108,10 @@ def main():
         logger.info("=" * 80)
         logger.info(f"\nOutput Directory: {output_dir}")
         logger.info(f"\nGenerated Documents:")
-        logger.info(f"  1. Personal Account Confirmation: {os.path.basename(personal_letter_path)}")
-        logger.info(f"  2. Corporate Account Confirmation: {os.path.basename(corporate_letter_path)}")
+        logger.info(f"  1. Personal (with credentials): {os.path.basename(personal_with_creds)}")
+        logger.info(f"  2. Personal (basic): {os.path.basename(personal_basic)}")
+        logger.info(f"  3. Corporate (with credentials): {os.path.basename(corporate_with_creds)}")
+        logger.info(f"  4. Corporate (basic): {os.path.basename(corporate_basic)}")
         logger.info(f"\nKore Collective Registration: {KORE_COLLECTIVE_REGISTRATION}")
         logger.info(f"\nAuthorized Signatories:")
         for sig in AUTHORIZED_SIGNATORIES:
