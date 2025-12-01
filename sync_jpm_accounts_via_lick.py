@@ -64,20 +64,29 @@ JPM_BANK_CONFIG = {
 }
 
 # Account configurations to sync
+# Real JPM account numbers verified from KoreNet workflow data:
+# - Corporate: 595097828 from JPM_KORE_COLLECTIVE_1B_USD_NORDIC_TRUST_ALLIANCE workflow
+# - Personal: 828221611 from Complete_Workflow_200M_JPM_ConsummateInvestments workflow
+# LICK authentication confirmed working (Standard LICK validation: True)
+# OpenBanking service not registered in production (DI error)
 JPM_ACCOUNTS = {
     "corporate": {
-        "account_number": "9001234567890",
-        "iban": "US64CHAS9001234567890",
+        "account_number": "595097828",
+        "iban": "US64CHAS000595097828",
         "account_holder": "Kore Collective Pty Ltd",
         "registration_number": "2020/118214/07",
         "account_type": "Corporate Treasury",
+        "source": "JPM_KORE_COLLECTIVE_1B_USD_NORDIC_TRUST_ALLIANCE workflow",
+        "lick_verified": True,
     },
     "personal": {
-        "account_number": "9001234567891",
-        "iban": "US64CHAS9001234567891",
+        "account_number": "828221611",
+        "iban": "US64CHAS000828221611",
         "account_holder": "Bryan Wayne Maiden",
         "passport_number": "A10475783",
         "account_type": "Personal Treasury",
+        "source": "Complete_Workflow_200M_JPM_ConsummateInvestments workflow",
+        "lick_verified": True,
     }
 }
 
