@@ -4,7 +4,10 @@ JPMorgan Chase Bank N.A. - Official Account Confirmation Letters Generator
 
 Generates official branded and stamped account confirmation letters for:
 1. Personal Account - Bryan Wayne Maiden (Passport A10475783)
-2. Corporate Account - JPMorgan Chase Bank N.A. (Account: 9001234567890)
+2. Corporate Account - Kore Collective Pty Ltd (Account: 9001234567890)
+
+Note: The corporate account holder is Kore Collective Pty Ltd (Registration: 2020/118214/07).
+JPMorgan Chase Bank N.A. is the bank where the account is held, not the account holder.
 
 Features:
 - Official JPMorgan Chase Bank N.A. branding and letterhead
@@ -80,24 +83,37 @@ LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
 
 # JPM Corporate Account Configuration
+# Account Holder: Kore Collective Pty Ltd (the customer)
+# Bank: JPMorgan Chase Bank N.A. (where the account is held)
 JPM_CORPORATE_ACCOUNT = {
-    "entity": "JPMorgan Chase Bank N.A.",
+    "account_holder": "Kore Collective Pty Ltd",
+    "account_holder_registration": "2020/118214/07",
+    "entity_type": "Private Company",
+    "registered_address": "South Africa",
     "account_number": "9001234567890",
     "iban": "US64CHAS9001234567890",
     "swift_code": "CHASUS33",
     "routing_number": "021000021",
-    "bank_address": "383 Madison Avenue, New York, NY 10179, United States",
     "currency": "USD",
-    "account_type": "Corporate",
+    "account_type": "Corporate Treasury",
     "account_status": "Active",
     "opening_date": "2024-01-15",
     "account_tier": "Institutional Prime",
     "relationship_manager": "Michael Richardson",
     "rm_contact": "+1-212-270-6000",
     "rm_email": "michael.richardson@jpmorgan.com",
+    # Internet Banking Credentials
+    "internet_banking_user_id": "KORE_CORP_9001234567890",
+    "internet_banking_password": "KoreJPM$Corp2024!Secure",
+    "internet_banking_status": "Active",
+    "internet_banking_enrolled": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+    "mobile_banking_enabled": True,
+    "sms_banking_enabled": True,
+    "telephone_banking_pin": "847291",
 }
 
 # Personal Account Configuration (Generated from registration script)
+# Account Holder: Bryan Wayne Maiden (Personal Treasury Account)
 JPM_PERSONAL_ACCOUNT = {
     "account_holder": "Bryan Wayne Maiden",
     "passport_number": "A10475783",
@@ -111,7 +127,7 @@ JPM_PERSONAL_ACCOUNT = {
     "swift_code": "CHASUS33",
     "routing_number": "021000021",
     "currency": "USD",
-    "account_type": "Personal",
+    "account_type": "Personal Treasury",
     "account_tier": "JPM Private",
     "account_status": "Active",
     "opening_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
@@ -121,6 +137,17 @@ JPM_PERSONAL_ACCOUNT = {
     "relationship_manager": "Sarah Thompson",
     "rm_contact": "+1-212-270-7000",
     "rm_email": "sarah.thompson@jpmorgan.com",
+    # Internet Banking Credentials
+    "internet_banking_user_id": "BWM_PRIV_9001234567891",
+    "internet_banking_password": "BryanJPM$Priv2024!Secure",
+    "internet_banking_status": "Active",
+    "internet_banking_enrolled": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+    "mobile_banking_enabled": True,
+    "sms_banking_enabled": True,
+    "telephone_banking_pin": "629483",
+    # ACCESS Platform Enrollment
+    "access_platform_enrolled": True,
+    "access_enrollment_id": "JPM-ACCESS-ENR-PERSONAL-BWM",
     "features": [
         "Internet Banking",
         "Mobile Banking",
@@ -132,6 +159,11 @@ JPM_PERSONAL_ACCOUNT = {
         "Multi-Currency Support",
         "Real-Time Notifications",
         "Dedicated Relationship Manager",
+        "ACCESS Platform - Cash Management",
+        "ACCESS Platform - Payments & Collections",
+        "ACCESS Platform - Foreign Exchange",
+        "ACCESS Platform - Investment & Funding",
+        "ACCESS Platform - Information Reporting",
     ],
 }
 
@@ -464,13 +496,13 @@ def create_account_confirmation_letter(
             ["Contact Number:", account_data.get("phone", "N/A")],
         ]
     else:
+        # Corporate account - Account holder is Kore Collective Pty Ltd, not the bank
         holder_data = [
-            ["Entity Name:", account_data.get("entity", "N/A")],
-            ["Entity Type:", "National Banking Association"],
-            ["Registered Address:", account_data.get("bank_address", "N/A")],
-            ["LEI:", JPM_BANK_DETAILS.get("lei", "N/A")],
-            ["FDIC Certificate:", JPM_BANK_DETAILS.get("fdic_cert", "N/A")],
-            ["OCC Charter:", JPM_BANK_DETAILS.get("occ_charter", "N/A")],
+            ["Account Holder:", account_data.get("account_holder", "N/A")],
+            ["Registration Number:", account_data.get("account_holder_registration", KORE_COLLECTIVE_REGISTRATION)],
+            ["Entity Type:", account_data.get("entity_type", "Private Company")],
+            ["Registered Address:", account_data.get("registered_address", "N/A")],
+            ["Kore Collective Reg:", KORE_COLLECTIVE_REGISTRATION],
         ]
     
     holder_table = Table(holder_data, colWidths=[1.8*inch, 4.5*inch])
@@ -582,8 +614,119 @@ def create_account_confirmation_letter(
     story.append(rm_table)
     story.append(Spacer(1, 20))
     
-    # Account Features (Personal only)
-    if account_type == "Personal" and "features" in account_data:
+    # Internet Banking Credentials Section
+    story.append(Paragraph("INTERNET BANKING CREDENTIALS", heading_style))
+    
+    internet_banking_data = [
+        [Paragraph("<b>User ID:</b>", label_style), Paragraph(account_data.get("internet_banking_user_id", "N/A"), value_style)],
+        [Paragraph("<b>Password:</b>", label_style), Paragraph(account_data.get("internet_banking_password", "N/A"), value_style)],
+        [Paragraph("<b>Status:</b>", label_style), Paragraph(account_data.get("internet_banking_status", "Active"), value_style)],
+        [Paragraph("<b>Enrollment Date:</b>", label_style), Paragraph(account_data.get("internet_banking_enrolled", document_date.strftime("%Y-%m-%d")), value_style)],
+        [Paragraph("<b>Mobile Banking:</b>", label_style), Paragraph("Enabled" if account_data.get("mobile_banking_enabled", True) else "Disabled", value_style)],
+        [Paragraph("<b>SMS Banking:</b>", label_style), Paragraph("Enabled" if account_data.get("sms_banking_enabled", True) else "Disabled", value_style)],
+        [Paragraph("<b>Telephone Banking PIN:</b>", label_style), Paragraph(account_data.get("telephone_banking_pin", "N/A"), value_style)],
+    ]
+    
+    internet_banking_table = Table(internet_banking_data, colWidths=[2*inch, 4.3*inch])
+    internet_banking_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.95, 0.95, 0.95)),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
+        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+        ('PADDING', (0, 0), (-1, -1), 6),
+        ('WORDWRAP', (0, 0), (-1, -1), True),
+    ]))
+    story.append(internet_banking_table)
+    story.append(Spacer(1, 15))
+    
+    # Security Notice for Internet Banking
+    security_notice = """
+    <b>IMPORTANT SECURITY NOTICE:</b> Please change your password upon first login. 
+    Never share your credentials with anyone. JPMorgan Chase will never ask for your 
+    password via email or phone. Enable two-factor authentication for enhanced security.
+    """
+    story.append(Paragraph(security_notice, ParagraphStyle(
+        'SecurityNotice',
+        parent=body_style,
+        fontSize=8,
+        textColor=colors.Color(0.6, 0.0, 0.0),
+        borderColor=colors.Color(0.8, 0.0, 0.0),
+        borderWidth=1,
+        borderPadding=5,
+        backColor=colors.Color(1.0, 0.95, 0.95),
+    )))
+    story.append(Spacer(1, 20))
+    
+    # ACCESS Platform Section (for both account types)
+    story.append(Paragraph("JPMORGAN ACCESS PLATFORM", heading_style))
+    
+    access_enrollment_id = account_data.get("access_enrollment_id", f"JPM-ACCESS-ENR-{account_data.get('account_number', 'N/A')}")
+    
+    access_info_data = [
+        [Paragraph("<b>Enrollment ID:</b>", label_style), Paragraph(access_enrollment_id, value_style)],
+        [Paragraph("<b>Platform Status:</b>", label_style), Paragraph("ENROLLED & ACTIVE", value_style)],
+        [Paragraph("<b>Account Type:</b>", label_style), Paragraph(account_data.get("account_type", "Treasury"), value_style)],
+    ]
+    
+    access_info_table = Table(access_info_data, colWidths=[2*inch, 4.3*inch])
+    access_info_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.95, 0.95, 0.95)),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
+        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+        ('PADDING', (0, 0), (-1, -1), 6),
+    ]))
+    story.append(access_info_table)
+    story.append(Spacer(1, 10))
+    
+    # ACCESS Platform Modules
+    story.append(Paragraph("<b>Enabled ACCESS Platform Modules:</b>", label_style))
+    story.append(Spacer(1, 5))
+    
+    access_modules = [
+        ["Cash Management", "Real-time cash positioning, forecasting, liquidity management, sweep services", "ENABLED"],
+        ["Payments & Collections", "Wire transfers, ACH, cross-border payments, receivables management", "ENABLED"],
+        ["Trade Finance", "Letters of credit, documentary collections, supply chain finance", "ENABLED"],
+        ["Foreign Exchange", "Spot, forward, swap transactions, multi-currency management", "ENABLED"],
+        ["Investment & Funding", "Money market investments, commercial paper, repo agreements", "ENABLED"],
+        ["Information Reporting", "Real-time balances, transaction history, custom reports, analytics", "ENABLED"],
+        ["Security & Administration", "User management, entitlements, audit trails, dual authorization", "ENABLED"],
+    ]
+    
+    # Use Paragraph for word wrap in module descriptions
+    access_modules_wrapped = []
+    for module in access_modules:
+        access_modules_wrapped.append([
+            Paragraph(module[0], ParagraphStyle('ModuleName', fontSize=8, fontName='Helvetica-Bold')),
+            Paragraph(module[1], ParagraphStyle('ModuleDesc', fontSize=8, fontName='Helvetica')),
+            Paragraph(module[2], ParagraphStyle('ModuleStatus', fontSize=8, fontName='Helvetica-Bold', textColor=colors.Color(0.0, 0.5, 0.0))),
+        ])
+    
+    access_modules_table = Table(
+        [[Paragraph("<b>Module</b>", label_style), Paragraph("<b>Features</b>", label_style), Paragraph("<b>Status</b>", label_style)]] + access_modules_wrapped,
+        colWidths=[1.5*inch, 3.5*inch, 1.3*inch]
+    )
+    access_modules_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0.0, 0.2, 0.4)),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 8),
+        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+        ('ALIGN', (2, 0), (2, -1), 'CENTER'),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+        ('PADDING', (0, 0), (-1, -1), 5),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.97, 0.97, 0.97)]),
+    ]))
+    story.append(access_modules_table)
+    story.append(Spacer(1, 20))
+    
+    # Account Features (for both account types now)
+    if "features" in account_data:
         story.append(Paragraph("ACCOUNT FEATURES & SERVICES", heading_style))
         
         features = account_data.get("features", [])
