@@ -82,32 +82,50 @@ LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
 
 # JPM Corporate Treasury Account Configuration
+# Account Holder: Kore Collective Pty Ltd (the customer)
+# Bank: JPMorgan Chase Bank N.A. (where the account is held)
 JPM_CORPORATE_TREASURY_ACCOUNT = {
-    "entity": "JPMorgan Chase Bank N.A.",
-    "legal_name": "JPMorgan Chase Bank, National Association",
+    # Account Holder Information
+    "account_holder": "Kore Collective Pty Ltd",
+    "account_holder_registration": "2020/118214/07",
+    "account_holder_type": "Private Company",
+    "account_holder_address": "South Africa",
+    # Bank Information
+    "bank_name": "JPMorgan Chase Bank N.A.",
+    "bank_legal_name": "JPMorgan Chase Bank, National Association",
+    "bank_address": "383 Madison Avenue, New York, NY 10179, United States",
+    "bank_lei": "7H6GLXDRUGQFU57RNE97",
+    "bank_fdic_cert": "628",
+    "bank_occ_charter": "8",
+    "bank_regulator": "Office of the Comptroller of the Currency (OCC)",
+    # Account Details
     "account_number": "9001234567890",
     "iban": "US64CHAS9001234567890",
     "swift_code": "CHASUS33",
     "routing_number": "021000021",
     "chips_uid": "0002",
     "fed_routing": "021000021",
-    "bank_address": "383 Madison Avenue, New York, NY 10179, United States",
     "currency": "USD",
     "account_type": "Corporate Treasury",
     "account_tier": "Institutional Prime",
     "account_status": "Active",
-    "lei": "7H6GLXDRUGQFU57RNE97",
-    "fdic_cert": "628",
-    "occ_charter": "8",
-    "regulator": "Office of the Comptroller of the Currency (OCC)",
+    # Internal References
     "vault_id": "VAULT-JPM-CORPORATE-TREASURY-9001234567890",
     "nostro_account_id": "NOSTRO-JPM-CORP-TREASURY-001",
+    # Relationship Manager
     "relationship_manager": "Michael Richardson",
     "rm_contact": "+1-212-270-6000",
     "rm_email": "michael.richardson@jpmorgan.com",
     "treasury_contact": "Treasury Operations Desk",
     "treasury_phone": "+1-212-270-7000",
     "treasury_email": "treasury.operations@jpmorgan.com",
+    # Internet Banking Credentials
+    "internet_banking_user_id": "KORE_CORP_9001234567890",
+    "internet_banking_password": "KoreJPM$Corp2024!Secure",
+    "internet_banking_status": "Active",
+    "mobile_banking_enabled": True,
+    "sms_banking_enabled": True,
+    "telephone_banking_pin": "847291",
 }
 
 # JPMorgan ACCESS Platform Modules
@@ -406,13 +424,26 @@ def register_access_platform(account: Dict[str, Any]) -> Dict[str, Any]:
         "kore_id": kore_id,
         "enrollment_id": enrollment_id,
         "timestamp": registration_timestamp.isoformat(),
+        "account_holder": {
+            "name": account["account_holder"],
+            "registration_number": account["account_holder_registration"],
+            "type": account["account_holder_type"],
+            "address": account["account_holder_address"],
+        },
+        "bank": {
+            "name": account["bank_name"],
+            "legal_name": account["bank_legal_name"],
+            "address": account["bank_address"],
+            "lei": account["bank_lei"],
+            "fdic_cert": account["bank_fdic_cert"],
+            "occ_charter": account["bank_occ_charter"],
+            "regulator": account["bank_regulator"],
+        },
         "account": {
             "account_number": account["account_number"],
             "iban": account["iban"],
             "swift_code": account["swift_code"],
             "routing_number": account["routing_number"],
-            "entity": account["entity"],
-            "legal_name": account["legal_name"],
             "account_type": account["account_type"],
             "vault_id": account["vault_id"],
         },
@@ -465,7 +496,8 @@ def register_access_platform(account: Dict[str, Any]) -> Dict[str, Any]:
     logger.info(f"KoreID: {kore_id}")
     logger.info(f"Enrollment ID: {enrollment_id}")
     logger.info(f"Account: {account['account_number']}")
-    logger.info(f"Entity: {account['entity']}")
+    logger.info(f"Account Holder: {account['account_holder']}")
+    logger.info(f"Bank: {account['bank_name']}")
     logger.info(f"Modules Enabled: {len(ACCESS_PLATFORM_MODULES)}")
     logger.info(f"Users Configured: {len(ACCESS_USERS)}")
     
@@ -476,7 +508,9 @@ def register_access_platform(account: Dict[str, Any]) -> Dict[str, Any]:
         "account_number": account["account_number"],
         "iban": account["iban"],
         "swift_code": account["swift_code"],
-        "entity": account["entity"],
+        "account_holder": account["account_holder"],
+        "account_holder_registration": account["account_holder_registration"],
+        "bank_name": account["bank_name"],
         "platform": "JPMorgan ACCESS",
         "registration_timestamp": registration_timestamp.isoformat(),
         "status": "REGISTERED",
@@ -597,11 +631,17 @@ def broadcast_to_ull(registration: Dict[str, Any]) -> Dict[str, Any]:
         "kore_id": registration["kore_id"],
         "enrollment_id": registration["enrollment_id"],
         "event_type": "ACCESS_PLATFORM_REGISTRATION",
+        "account_holder": {
+            "name": registration["account_holder"],
+            "registration_number": registration["account_holder_registration"],
+        },
         "account": {
             "account_number": registration["account_number"],
             "iban": registration["iban"],
             "swift_code": registration["swift_code"],
-            "entity": registration["entity"],
+        },
+        "bank": {
+            "name": registration["bank_name"],
         },
         "platform": "JPMorgan ACCESS",
         "broadcast_targets": [
@@ -811,8 +851,11 @@ def generate_access_registration_pdf(
     
     account = JPM_CORPORATE_TREASURY_ACCOUNT
     account_data = [
-        ["Entity:", account["entity"]],
-        ["Legal Name:", account["legal_name"]],
+        ["Account Holder:", account["account_holder"]],
+        ["Registration Number:", account["account_holder_registration"]],
+        ["Account Holder Type:", account["account_holder_type"]],
+        ["Bank:", account["bank_name"]],
+        ["Bank Legal Name:", account["bank_legal_name"]],
         ["Account Number:", account["account_number"]],
         ["IBAN:", account["iban"]],
         ["SWIFT/BIC:", account["swift_code"]],
@@ -820,7 +863,7 @@ def generate_access_registration_pdf(
         ["CHIPS UID:", account["chips_uid"]],
         ["Account Type:", account["account_type"]],
         ["Account Tier:", account["account_tier"]],
-        ["LEI:", account["lei"]],
+        ["Bank LEI:", account["bank_lei"]],
         ["Vault ID:", account["vault_id"]],
     ]
     
@@ -1050,7 +1093,8 @@ def main():
     logger.info("JPMORGAN ACCESS PLATFORM - CORPORATE TREASURY REGISTRATION")
     logger.info("=" * 80)
     logger.info(f"Account: {JPM_CORPORATE_TREASURY_ACCOUNT['account_number']}")
-    logger.info(f"Entity: {JPM_CORPORATE_TREASURY_ACCOUNT['entity']}")
+    logger.info(f"Account Holder: {JPM_CORPORATE_TREASURY_ACCOUNT['account_holder']}")
+    logger.info(f"Bank: {JPM_CORPORATE_TREASURY_ACCOUNT['bank_name']}")
     logger.info(f"Kore Collective Registration: {KORE_COLLECTIVE_REGISTRATION}")
     logger.info("=" * 80)
     
