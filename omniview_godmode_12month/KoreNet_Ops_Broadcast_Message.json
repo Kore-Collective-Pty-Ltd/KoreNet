@@ -1,19 +1,34 @@
 {
   "broadcast_type": "KORENET_OPS_BROADCAST",
-  "message_id": "BROADCAST-OMNIVIEW-GODMODE-12MONTH",
-  "timestamp": "2025-12-01T05:27:00.000000+00:00",
+  "message_id": "BROADCAST-OMNIVIEW-GODMODE-12MONTH-RESYNC",
+  "timestamp": "2025-12-01T07:42:00.000000+00:00",
   "authority": "SOVEREIGN",
   "issuer": "Bryan Maiden - KoreNet Operations Director",
-  "subject": "OMNIVIEW LV GOD MODE - 12 MONTH VISIBILITY SYNC COMPLETED",
-  "message": "OmniView LV God-Mode visibility sync has been completed successfully. All transactions, vault actions, nostro records, and GPI chain nodes from the past 12 months have been extracted, validated, and compiled into the comprehensive visibility spine. The visibility data has been broadcast across the KoreNet Visibility Fabric to all target systems.",
+  "subject": "OMNIVIEW LV GOD MODE - GLOBAL RELEASE RESYNC COMPLETED",
+  "message": "OmniView LV God-Mode visibility sync has been completed successfully with GLOBAL RELEASE RESYNC applied. 55 blanket holds have been lifted from funds with valid LICK/UV authentication. All transactions, vault actions, nostro records, and GPI chain nodes from the past 12 months have been extracted, validated, and compiled into the comprehensive visibility spine. The visibility data has been broadcast across the KoreNet Visibility Fabric to all target systems.",
   "status": "SYNCHRONIZED",
   "visibility_summary": {
     "total_transactions": 274,
     "total_vault_actions": 5,
-    "total_nostro_records": 216,
+    "total_nostro_records": 221,
     "total_gpi_nodes": 548,
     "visibility_gaps": 0,
     "inconsistent_banks": 0
+  },
+  "global_release_resync": {
+    "applied": true,
+    "blankets_lifted": 55,
+    "by_reason": {
+      "UV_LICK_BLANKET_LIFT": 43,
+      "LICK_BLANKET_LIFT": 10,
+      "UV_BLANKET_LIFT": 2
+    },
+    "release_state_after_resync": {
+      "RELEASED": 258,
+      "HELD": 14,
+      "PENDING_RELEASE": 2
+    },
+    "message": "Blanket holds lifted from funds with valid LICK/UV authentication"
   },
   "grades": {
     "integrity_grade": "A+",
