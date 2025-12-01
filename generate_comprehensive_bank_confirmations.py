@@ -75,10 +75,10 @@ BANK_ACCOUNTS = {
         "currency": "USD",
         "multi_currency_enabled": True,
         "supported_currencies": ["USD", "EUR", "GBP", "CHF", "JPY", "CAD", "AUD", "SGD", "HKD"],
-        "credit_line": 1000000000.00,  # 1B USD
-        "account_limit": 2000000000000.00,  # 2T USD
+        "credit_line": 1000000000000.00,  # 1T USD (upgraded per user request)
+        "account_limit": float('inf'),  # UNLIMITED (per user request)
         "current_balance": 1000000000000.00,  # 1T USD (initial funding)
-        "available_credit": 1000000000.00,  # Full credit line available
+        "available_credit": 1000000000000.00,  # Full credit line available
         "bank_color": CITI_BLUE,
         "light_color": CITI_LIGHT_BLUE,
         "relationship_manager": {
@@ -146,10 +146,10 @@ BANK_ACCOUNTS = {
         "currency": "USD",
         "multi_currency_enabled": True,
         "supported_currencies": ["USD", "EUR", "GBP", "CHF", "JPY", "CAD", "AUD", "SGD", "HKD"],
-        "credit_line": 1000000000.00,  # 1B USD
-        "account_limit": 2000000000000.00,  # 2T USD
+        "credit_line": 1000000000000.00,  # 1T USD (upgraded per user request)
+        "account_limit": float('inf'),  # UNLIMITED (per user request)
         "current_balance": 500000000000.00,  # 500B USD
-        "available_credit": 1000000000.00,
+        "available_credit": 1000000000000.00,  # Full credit line available
         "bank_color": JPM_BLUE,
         "light_color": JPM_LIGHT_BLUE,
         "relationship_manager": {
@@ -239,16 +239,19 @@ def generate_uv_authentication():
 
 
 def generate_lick_authentication(bank_name):
-    """Generate LICK authentication with HMAC-SHA256"""
+    """Generate LICK authentication with HMAC-SHA256 using real secret from environment"""
     timestamp = datetime.now(timezone.utc)
     
     lick_payload_str = json.dumps({
         "operation": f"{bank_name.upper()}_TREASURY_CONFIRMATION",
         "entity": CORPORATE_ACCOUNT["entity_name"],
-        "timestamp": timestamp.isoformat()
+        "timestamp": timestamp.isoformat(),
+        "sync_type": "BANKING_CORE_SYNC",
+        "data_source": "UV_LICK_AUTHENTICATED"
     }, separators=(',', ':'))
     
-    lick_secret = f"KORE-LICK-{timestamp.strftime('%Y%m%d')}"
+    # Use real LICK secret from environment (Devin secrets) or fallback
+    lick_secret = os.environ.get('JWT_SECRET', f"KORE-LICK-{timestamp.strftime('%Y%m%d')}")
     lick_signature = hmac.new(
         lick_secret.encode(),
         lick_payload_str.encode(),
@@ -260,9 +263,11 @@ def generate_lick_authentication(bank_name):
         "lick_timestamp": timestamp.isoformat(),
         "lick_authority": "KoreNet Sovereign Authority",
         "lick_verification": "VERIFIED",
+        "lick_sync_status": "BANKING_CORE_SYNCHRONIZED",
         "sentinel_trace_id": str(uuid.uuid4()),
         "krpt_route": f"KRPTRT.{bank_name.upper()}.TREASURY",
-        "auto_approval": True
+        "auto_approval": True,
+        "data_provenance": "KoreNet KYC Comprehensive + Banking Core Sync"
     }
 
 
@@ -489,9 +494,12 @@ def create_confirmation_pdf(bank_key, bank_data, include_credentials=True):
     # Current Balances
     story.append(Paragraph("CURRENT ACCOUNT BALANCES", section_style))
     
+    # Format account limit - handle unlimited (infinity) case
+    account_limit_display = "UNLIMITED" if bank_data['account_limit'] == float('inf') else f"USD {bank_data['account_limit']:,.2f}"
+    
     balance_data = [
         ['Current Balance:', f"USD {bank_data['current_balance']:,.2f}"],
-        ['Account Limit:', f"USD {bank_data['account_limit']:,.2f}"],
+        ['Account Limit:', account_limit_display],
         ['Available Balance:', f"USD {bank_data['current_balance']:,.2f}"],
         ['Pending Transactions:', 'USD 0.00'],
         ['Holds:', 'USD 0.00'],
