@@ -33,6 +33,10 @@ ingress:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: 'HTTP'
+    nginx.ingress.kubernetes.io/proxy-body-size: '50m'
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '300'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '300'
     nginx.ingress.kubernetes.io/rate-limit: '100'
     nginx.ingress.kubernetes.io/rate-limit-window: 1m
   hosts:
@@ -84,6 +88,48 @@ env:
       key: rsa-private-key
 - name: ALLOWED_ORIGINS
   value: https://cryptohost.korenet.cloud,https://korenet.cloud,https://devinapps.com
+- name: ESCROW_API_ENDPOINT
+  value: https://escrow.korenet.cloud
+- name: FABRIC_DATA_ENDPOINT
+  value: https://fabric.korenet.cloud
+- name: COMPLIANCE_API_ENDPOINT
+  value: https://api.korenet.cloud
+- name: KOREGUARD_ENDPOINT
+  value: https://koreguard.korenet.cloud
+- name: KORESAFE_ENDPOINT
+  value: https://koresafe.korenet.cloud
+- name: KORENET_API_ENDPOINT
+  value: https://api.korenet.cloud
+- name: AZURE_KEY_VAULT_NAME
+  value: koreconfigsa
+- name: JWT_SECRET_KEY
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: jwt-secret
+      optional: true
+- name: KORE_LICK_HMAC_KEY
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: lick-hmac-key
+      optional: true
+- name: DB_HOST
+  value: postgresql
+- name: DB_PORT
+  value: '5432'
+- name: DB_NAME
+  value: cryptohost
+- name: DB_USER
+  value: korenet
+- name: DB_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: korenet-enterprise-postgresql
+      key: postgres-password
+      optional: true
+- name: DB_SSL
+  value: 'false'
 livenessProbe:
   httpGet:
     path: /healthz
