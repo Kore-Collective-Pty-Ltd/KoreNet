@@ -1,7 +1,7 @@
 {
   "event_type": "KRPT.SOVEREIGN.VISIBILITY.12MONTH.GODMODE",
-  "event_id": "KRPT-SOV-BC5C21BE955249B2",
-  "generated_at": "2025-12-01T05:50:52.360602",
+  "event_id": "KRPT-SOV-49FD66F4DC994514",
+  "generated_at": "2025-12-01T07:42:12.626818",
   "version": "7.7.7",
   "tier": "OMNIVIEW_LV_GOD_MODE",
   "authority": "SOVEREIGN",
@@ -30,6 +30,12 @@
     "visibility_gaps": 0,
     "inconsistent_banks": 0
   },
+  "global_release_resync": {
+    "applied": true,
+    "blankets_lifted": 55,
+    "timestamp": "2025-12-01T07:42:12.626848",
+    "message": "Global release resync complete - 55 blanket holds lifted with valid LICK/UV authentication"
+  },
   "broadcast_targets": [
     "OmniView LV (God Mode)",
     "KoreLedger Compliance Log",
@@ -41,5 +47,5 @@
     "Internal Compliance Repo"
   ],
   "status": "SYNCHRONIZED",
-  "lick_signature": "eb96c8f99cc5b3393d85eb0fb8c12ae6800644ad8ba9aa18f33c146349cd41cd"
+  "lick_signature": "c2cfb4a49cc5d976ddc9aca31a47e6f1cc22b79e7fff4756059f03964d425768"
 }
