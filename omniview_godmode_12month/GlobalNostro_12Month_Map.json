@@ -1,16 +1,16 @@
 {
   "report_type": "GLOBAL_NOSTRO_12MONTH_MAP",
-  "generated_at": "2025-12-01T05:50:52.332114",
+  "generated_at": "2025-12-01T07:42:12.597035",
   "version": "7.7.7",
   "tier": "OMNIVIEW_LV_GOD_MODE",
   "period": {
-    "start": "2024-12-01T05:50:50.460092",
-    "end": "2025-12-01T05:50:52.332138"
+    "start": "2024-12-01T07:42:10.368762",
+    "end": "2025-12-01T07:42:12.597059"
   },
   "nostro_accounts_by_bank": {
     "Unknown": [
       {
-        "nostro_id": "NOSTRO-ACC68254",
+        "nostro_id": "NOSTRO-F7DE76E5",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -24,7 +24,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-AF3EF91B",
+        "nostro_id": "NOSTRO-24FE11AB",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -38,7 +38,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-40DB5E8D",
+        "nostro_id": "NOSTRO-57FBB9A3",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -52,7 +52,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-D4A7A579",
+        "nostro_id": "NOSTRO-841116ED",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -66,7 +66,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-650DB13F",
+        "nostro_id": "NOSTRO-4BB57220",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -80,7 +80,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-94E2B521",
+        "nostro_id": "NOSTRO-ECC3F6CE",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -94,7 +94,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-D2E5AAE7",
+        "nostro_id": "NOSTRO-561B490A",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -108,7 +108,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-DB0D306C",
+        "nostro_id": "NOSTRO-C26EFCE1",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -122,7 +122,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-A0A1F770",
+        "nostro_id": "NOSTRO-C1B6E0B1",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -136,7 +136,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-90A0448E",
+        "nostro_id": "NOSTRO-C5F39120",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -150,7 +150,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-48F04C0D",
+        "nostro_id": "NOSTRO-57275E0F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -164,7 +164,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-405F4839",
+        "nostro_id": "NOSTRO-7B1C2078",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -178,7 +178,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-B48F1B9E",
+        "nostro_id": "NOSTRO-432CCF55",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -192,7 +192,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-8BEFE045",
+        "nostro_id": "NOSTRO-27986E82",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -206,7 +206,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-EAD842A9",
+        "nostro_id": "NOSTRO-56CFF8C0",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -220,7 +220,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-AAAE6C37",
+        "nostro_id": "NOSTRO-A11A48BE",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -234,7 +234,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-A24E1D0B",
+        "nostro_id": "NOSTRO-A2DBDC45",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -248,7 +248,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-71F34BAB",
+        "nostro_id": "NOSTRO-B29DE34D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -262,7 +262,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-FB8956D7",
+        "nostro_id": "NOSTRO-AB53BB8A",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -276,7 +276,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-F9F4F139",
+        "nostro_id": "NOSTRO-ADB1CCCE",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -290,7 +290,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-B76F0DE7",
+        "nostro_id": "NOSTRO-F902E241",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -304,7 +304,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-41385B20",
+        "nostro_id": "NOSTRO-3CF8CC62",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -318,7 +318,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-3CDAF253",
+        "nostro_id": "NOSTRO-137CCEF9",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -332,7 +332,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-8F94D20B",
+        "nostro_id": "NOSTRO-728BD752",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -346,7 +346,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-7152889E",
+        "nostro_id": "NOSTRO-82E556F2",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -360,7 +360,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-1E8A4AC5",
+        "nostro_id": "NOSTRO-DE4A9311",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -374,7 +374,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-6D32E835",
+        "nostro_id": "NOSTRO-37CA9A6C",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -388,7 +388,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-49361C28",
+        "nostro_id": "NOSTRO-D7693F60",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -402,7 +402,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-1356E726",
+        "nostro_id": "NOSTRO-AA31DCB3",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -416,7 +416,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-05554E56",
+        "nostro_id": "NOSTRO-4A12C627",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -430,7 +430,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-46F318C2",
+        "nostro_id": "NOSTRO-159377FA",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -444,7 +444,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-40AAD783",
+        "nostro_id": "NOSTRO-837F2B64",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -458,7 +458,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-20887F67",
+        "nostro_id": "NOSTRO-2679EE40",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -472,7 +472,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-68680833",
+        "nostro_id": "NOSTRO-284D1C7D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -486,7 +486,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-AD773E0E",
+        "nostro_id": "NOSTRO-DCA67FCF",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -500,7 +500,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-893F69B1",
+        "nostro_id": "NOSTRO-2F821349",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -514,7 +514,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-8618F2E1",
+        "nostro_id": "NOSTRO-AB10609B",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -528,7 +528,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-51DE299C",
+        "nostro_id": "NOSTRO-23E91B0F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -542,7 +542,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-8C521849",
+        "nostro_id": "NOSTRO-AA685814",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -556,7 +556,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-BF3F1492",
+        "nostro_id": "NOSTRO-27FA1C2E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -570,7 +570,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-F5431B83",
+        "nostro_id": "NOSTRO-6C6F4808",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -584,7 +584,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-89FF7F37",
+        "nostro_id": "NOSTRO-5CEBE666",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -598,7 +598,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-7F66791E",
+        "nostro_id": "NOSTRO-165D77B0",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -612,7 +612,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-F227D483",
+        "nostro_id": "NOSTRO-CB415C4D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -626,7 +626,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-A91CB94B",
+        "nostro_id": "NOSTRO-4D436820",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -640,7 +640,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-F2357D1C",
+        "nostro_id": "NOSTRO-46E07469",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -654,7 +654,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-4807D27D",
+        "nostro_id": "NOSTRO-9511FF6D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -668,7 +668,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-FFB98D4E",
+        "nostro_id": "NOSTRO-B59DFE1D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -682,7 +682,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-DF4CBD96",
+        "nostro_id": "NOSTRO-E0FC2E06",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -696,7 +696,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-290862EC",
+        "nostro_id": "NOSTRO-3A91716E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -710,7 +710,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-DB56362F",
+        "nostro_id": "NOSTRO-D8998420",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -724,7 +724,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-F4AEFB5E",
+        "nostro_id": "NOSTRO-7139BDF4",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -738,7 +738,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-174461A3",
+        "nostro_id": "NOSTRO-8FA4CA4E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -752,7 +752,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-0960F15E",
+        "nostro_id": "NOSTRO-82E099DA",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -766,7 +766,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-31C76EBB",
+        "nostro_id": "NOSTRO-7D3A6AF1",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -780,7 +780,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-AE9C5C75",
+        "nostro_id": "NOSTRO-48B8BDCD",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -794,7 +794,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-D2258EA2",
+        "nostro_id": "NOSTRO-33764A12",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -808,7 +808,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-9BE3AEC9",
+        "nostro_id": "NOSTRO-5029BE8E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -822,7 +822,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-16004E65",
+        "nostro_id": "NOSTRO-14D959FE",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -836,7 +836,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-876D2347",
+        "nostro_id": "NOSTRO-B13F9977",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -850,7 +850,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-DAE7DEC9",
+        "nostro_id": "NOSTRO-C34FF5E2",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -864,7 +864,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-F8744A9D",
+        "nostro_id": "NOSTRO-1EAA3BD8",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -878,7 +878,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-0414A376",
+        "nostro_id": "NOSTRO-57933797",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -892,7 +892,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-5ED7429E",
+        "nostro_id": "NOSTRO-CA5ED6C2",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -906,7 +906,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-FC7FB6E8",
+        "nostro_id": "NOSTRO-FCB599DA",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -920,7 +920,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-A80B8134",
+        "nostro_id": "NOSTRO-119DE35C",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -934,7 +934,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-B00FAB48",
+        "nostro_id": "NOSTRO-9C73A302",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -948,7 +948,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-A6501A2C",
+        "nostro_id": "NOSTRO-5F3BE251",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -962,7 +962,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-6BEA3FCE",
+        "nostro_id": "NOSTRO-11FF1E93",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -976,7 +976,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-4B626E16",
+        "nostro_id": "NOSTRO-EE27A970",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -990,7 +990,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-349DD3AC",
+        "nostro_id": "NOSTRO-7F44B35C",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1004,7 +1004,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-B6CD5E64",
+        "nostro_id": "NOSTRO-583D8893",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1018,7 +1018,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-E27FD98A",
+        "nostro_id": "NOSTRO-58271F83",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1032,7 +1032,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-8A7DFE80",
+        "nostro_id": "NOSTRO-7CA77F66",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1046,7 +1046,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-5DF0317E",
+        "nostro_id": "NOSTRO-F3DD2333",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1060,7 +1060,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-B85F9BD7",
+        "nostro_id": "NOSTRO-AA65B2AD",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1074,7 +1074,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-F7157615",
+        "nostro_id": "NOSTRO-13F315C7",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1088,7 +1088,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-BB2081C9",
+        "nostro_id": "NOSTRO-02A6D46E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1102,7 +1102,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-2BFC3F0D",
+        "nostro_id": "NOSTRO-1DCE5414",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1116,7 +1116,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-6548DC19",
+        "nostro_id": "NOSTRO-2781B217",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1130,7 +1130,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-6A4F30F1",
+        "nostro_id": "NOSTRO-8D839E0C",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1144,7 +1144,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-93ABAF7A",
+        "nostro_id": "NOSTRO-1753D037",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1158,7 +1158,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-9732DFB3",
+        "nostro_id": "NOSTRO-B023CD49",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1172,7 +1172,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-5EFA8528",
+        "nostro_id": "NOSTRO-E2E33279",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1186,7 +1186,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-9D82CC00",
+        "nostro_id": "NOSTRO-FB2953A0",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1200,7 +1200,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-CC8BEEB6",
+        "nostro_id": "NOSTRO-DD8F7A9E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1214,7 +1214,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-134FA979",
+        "nostro_id": "NOSTRO-475A112E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1228,7 +1228,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-E524FA96",
+        "nostro_id": "NOSTRO-A9AD2437",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1242,7 +1242,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-82641824",
+        "nostro_id": "NOSTRO-80450AF4",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1256,7 +1256,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-7F221926",
+        "nostro_id": "NOSTRO-F5485475",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1270,7 +1270,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-D09428A3",
+        "nostro_id": "NOSTRO-73D53A70",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1284,7 +1284,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-AFFB6392",
+        "nostro_id": "NOSTRO-3130BCA5",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1298,7 +1298,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-914EBF7D",
+        "nostro_id": "NOSTRO-234C77CE",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1312,7 +1312,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-34AE2CA6",
+        "nostro_id": "NOSTRO-4CFF646E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1326,7 +1326,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-57CEFFFF",
+        "nostro_id": "NOSTRO-C390A587",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1340,7 +1340,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-DB01467B",
+        "nostro_id": "NOSTRO-33183CAD",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1354,7 +1354,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-5F53ECCE",
+        "nostro_id": "NOSTRO-38CCD848",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1368,7 +1368,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-015B8115",
+        "nostro_id": "NOSTRO-342C229E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1382,7 +1382,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-A01F05A7",
+        "nostro_id": "NOSTRO-A01915FD",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1396,7 +1396,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-6BA148D0",
+        "nostro_id": "NOSTRO-CBAC8378",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1410,7 +1410,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-4E7D3EA7",
+        "nostro_id": "NOSTRO-333A8726",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1424,7 +1424,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-4C952B86",
+        "nostro_id": "NOSTRO-CEAC6470",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1438,7 +1438,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-C56D0ECF",
+        "nostro_id": "NOSTRO-9F1F478D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1452,7 +1452,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-9590E5B7",
+        "nostro_id": "NOSTRO-731C5C91",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1466,7 +1466,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-4DF0F6F3",
+        "nostro_id": "NOSTRO-D3DACA89",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1480,7 +1480,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-BFA2B6E4",
+        "nostro_id": "NOSTRO-9023B8B6",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1494,7 +1494,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-F74F3455",
+        "nostro_id": "NOSTRO-C3F1B295",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1508,7 +1508,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-3957E1AC",
+        "nostro_id": "NOSTRO-043D4ACB",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1522,7 +1522,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-07C06625",
+        "nostro_id": "NOSTRO-0B60C86F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1536,7 +1536,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-22708D1F",
+        "nostro_id": "NOSTRO-EB719A5D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1550,7 +1550,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-5E4E1268",
+        "nostro_id": "NOSTRO-1B15FAC8",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1564,7 +1564,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-9561167F",
+        "nostro_id": "NOSTRO-6BE3C18F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1578,7 +1578,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-9CE56B08",
+        "nostro_id": "NOSTRO-67DAA43F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1592,7 +1592,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-2A50164F",
+        "nostro_id": "NOSTRO-4A8BDB8C",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1606,7 +1606,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-D5959090",
+        "nostro_id": "NOSTRO-D2829823",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1620,7 +1620,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-FA0C6F60",
+        "nostro_id": "NOSTRO-EEBC42E8",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1634,7 +1634,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-317929DF",
+        "nostro_id": "NOSTRO-501D0CB3",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1648,7 +1648,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-62CD3331",
+        "nostro_id": "NOSTRO-5BC612D5",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1662,7 +1662,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-94DCBD79",
+        "nostro_id": "NOSTRO-2568C5CF",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1676,7 +1676,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-8D61E666",
+        "nostro_id": "NOSTRO-E9B82EE8",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1690,7 +1690,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-54BF2C21",
+        "nostro_id": "NOSTRO-C2EA9361",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1704,7 +1704,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-E51CBD5B",
+        "nostro_id": "NOSTRO-3CC97041",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1718,7 +1718,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-91B35ADB",
+        "nostro_id": "NOSTRO-BF977004",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1732,7 +1732,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-DD5F5273",
+        "nostro_id": "NOSTRO-BB1EB42E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1746,7 +1746,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-1D9BF5DB",
+        "nostro_id": "NOSTRO-6C1AC428",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1760,7 +1760,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-2041A8F9",
+        "nostro_id": "NOSTRO-CB1BF7E2",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1774,7 +1774,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-A7B6008C",
+        "nostro_id": "NOSTRO-64729B28",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1788,7 +1788,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-3860FBDE",
+        "nostro_id": "NOSTRO-E13B0D26",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1802,7 +1802,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-86CAE014",
+        "nostro_id": "NOSTRO-2497B143",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1816,7 +1816,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-6BA3C005",
+        "nostro_id": "NOSTRO-F7836CB6",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1830,7 +1830,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-13FE457E",
+        "nostro_id": "NOSTRO-82DC1581",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1844,7 +1844,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-99175FCE",
+        "nostro_id": "NOSTRO-96D63233",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1858,7 +1858,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-363BE277",
+        "nostro_id": "NOSTRO-C87C869B",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1872,7 +1872,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-FC3F4BB0",
+        "nostro_id": "NOSTRO-38DD6EFA",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1886,7 +1886,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-6E80E59C",
+        "nostro_id": "NOSTRO-81976331",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1900,7 +1900,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-91CF1214",
+        "nostro_id": "NOSTRO-AFE2E026",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1914,7 +1914,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-1CB00313",
+        "nostro_id": "NOSTRO-24DE5D37",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1928,7 +1928,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-C144FAB5",
+        "nostro_id": "NOSTRO-B7B8FA73",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1942,7 +1942,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-894AB603",
+        "nostro_id": "NOSTRO-576D5CDB",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1956,7 +1956,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-25782EA2",
+        "nostro_id": "NOSTRO-F4357020",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1970,7 +1970,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-1173E885",
+        "nostro_id": "NOSTRO-5FCF3F5E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1984,7 +1984,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-836F212F",
+        "nostro_id": "NOSTRO-2089528B",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1998,7 +1998,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-4C2D475A",
+        "nostro_id": "NOSTRO-4290FE1E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2012,7 +2012,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-58623961",
+        "nostro_id": "NOSTRO-57A493BA",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2026,7 +2026,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-D4776F35",
+        "nostro_id": "NOSTRO-BAD624DC",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2040,7 +2040,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-0D2B2BAC",
+        "nostro_id": "NOSTRO-6988FB10",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2054,7 +2054,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-9315D56A",
+        "nostro_id": "NOSTRO-78BB8922",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2068,7 +2068,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-3358A91D",
+        "nostro_id": "NOSTRO-76E507AC",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2082,7 +2082,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-A28BE434",
+        "nostro_id": "NOSTRO-2E5F3868",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2096,7 +2096,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-DA0CF900",
+        "nostro_id": "NOSTRO-A5F2C87B",
         "bank_name": "Unknown",
         "swift_code": "FIRNZAJJ",
         "account_number": "",
@@ -2110,7 +2110,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-AC74D506",
+        "nostro_id": "NOSTRO-3D74B1DB",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2124,7 +2124,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-80B15690",
+        "nostro_id": "NOSTRO-DF49B8EB",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2138,7 +2138,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-6F6C039F",
+        "nostro_id": "NOSTRO-FBD4404F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2152,7 +2152,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-FAE97CA4",
+        "nostro_id": "NOSTRO-6D89E8FD",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2166,7 +2166,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-A381904E",
+        "nostro_id": "NOSTRO-83A59FE2",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2180,7 +2180,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-B4F39844",
+        "nostro_id": "NOSTRO-373E22AA",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2194,7 +2194,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-1F456998",
+        "nostro_id": "NOSTRO-A0D6BACE",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2208,7 +2208,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-2955C844",
+        "nostro_id": "NOSTRO-6E170C0D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2222,7 +2222,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-700C288D",
+        "nostro_id": "NOSTRO-2BBC285F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2236,7 +2236,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-21FD4880",
+        "nostro_id": "NOSTRO-CDC11EFA",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2250,7 +2250,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-70F6AE3C",
+        "nostro_id": "NOSTRO-654CD954",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2264,7 +2264,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-2B48780B",
+        "nostro_id": "NOSTRO-B2D2C4AE",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2278,7 +2278,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-BF056E00",
+        "nostro_id": "NOSTRO-01B27D35",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2292,7 +2292,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-259A1B21",
+        "nostro_id": "NOSTRO-D4582EF3",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2306,7 +2306,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-33B2434C",
+        "nostro_id": "NOSTRO-62E0151F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2320,7 +2320,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-88FDE578",
+        "nostro_id": "NOSTRO-A94DE5EF",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2334,7 +2334,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-31775804",
+        "nostro_id": "NOSTRO-ACF6F2F0",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2348,7 +2348,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-C871A17D",
+        "nostro_id": "NOSTRO-E4B76909",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2362,7 +2362,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-3EF5EE3A",
+        "nostro_id": "NOSTRO-CDED90AF",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2376,7 +2376,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-C86C914D",
+        "nostro_id": "NOSTRO-B50DF692",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2390,7 +2390,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-1B67DE2B",
+        "nostro_id": "NOSTRO-19031783",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2404,7 +2404,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-670A4107",
+        "nostro_id": "NOSTRO-4FE6DF4F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2418,7 +2418,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-F1171358",
+        "nostro_id": "NOSTRO-D0683662",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2432,7 +2432,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-D9406823",
+        "nostro_id": "NOSTRO-4137F863",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2446,7 +2446,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-25BA2283",
+        "nostro_id": "NOSTRO-400D3778",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2460,7 +2460,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-759313E6",
+        "nostro_id": "NOSTRO-0185A0D2",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2474,7 +2474,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-1B922791",
+        "nostro_id": "NOSTRO-F9BD156F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2488,7 +2488,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-460506F5",
+        "nostro_id": "NOSTRO-288BCFC0",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2502,7 +2502,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-0F83DC7A",
+        "nostro_id": "NOSTRO-6CCDEC77",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2516,7 +2516,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-6F97DB3E",
+        "nostro_id": "NOSTRO-67EC8638",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2530,7 +2530,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-1CB86E17",
+        "nostro_id": "NOSTRO-3CA37118",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2544,7 +2544,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-033D0C13",
+        "nostro_id": "NOSTRO-7A7262C5",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2558,7 +2558,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-CEED9982",
+        "nostro_id": "NOSTRO-EB308408",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2572,7 +2572,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-7A2DE12A",
+        "nostro_id": "NOSTRO-37625073",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2586,7 +2586,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-3631DFAD",
+        "nostro_id": "NOSTRO-185BDDEC",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2600,7 +2600,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-65FF4C55",
+        "nostro_id": "NOSTRO-7DD86A7E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2614,7 +2614,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-3D87F3C4",
+        "nostro_id": "NOSTRO-78BA82B2",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2628,7 +2628,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-E46C2FD3",
+        "nostro_id": "NOSTRO-10B9DCBF",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2642,7 +2642,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-DBA509D5",
+        "nostro_id": "NOSTRO-E773A685",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2656,7 +2656,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-C07DB22B",
+        "nostro_id": "NOSTRO-66480A6B",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2670,7 +2670,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-736EE399",
+        "nostro_id": "NOSTRO-F809F03F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2684,7 +2684,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-07E87F95",
+        "nostro_id": "NOSTRO-B0D747A4",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2698,7 +2698,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-DE16B843",
+        "nostro_id": "NOSTRO-FB0990A0",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2712,7 +2712,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-E106D94C",
+        "nostro_id": "NOSTRO-96167D1D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2726,7 +2726,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-3CA3D162",
+        "nostro_id": "NOSTRO-035EA183",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2740,7 +2740,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-17CC0567",
+        "nostro_id": "NOSTRO-AC116521",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2754,7 +2754,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-7B09FD06",
+        "nostro_id": "NOSTRO-9DD34D4D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2768,7 +2768,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-D6ACBF0F",
+        "nostro_id": "NOSTRO-EB3C5D32",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2782,7 +2782,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-35A533F9",
+        "nostro_id": "NOSTRO-AE80A6D7",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2796,7 +2796,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-F69FFE40",
+        "nostro_id": "NOSTRO-72193D9F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2810,7 +2810,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-B04959E4",
+        "nostro_id": "NOSTRO-5B9252A7",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2824,7 +2824,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-2A0ECBA6",
+        "nostro_id": "NOSTRO-74A78EC2",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2838,7 +2838,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-FEFFBA29",
+        "nostro_id": "NOSTRO-94E95725",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2852,7 +2852,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-68F8BFDA",
+        "nostro_id": "NOSTRO-1D0889B4",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2866,7 +2866,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-3598B615",
+        "nostro_id": "NOSTRO-987F7CAB",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2880,7 +2880,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-13679B46",
+        "nostro_id": "NOSTRO-89B0E1F0",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2894,7 +2894,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-403B8E0B",
+        "nostro_id": "NOSTRO-40A75FB8",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2908,7 +2908,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-A499E34F",
+        "nostro_id": "NOSTRO-FF3A0D53",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2922,7 +2922,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-DF344D85",
+        "nostro_id": "NOSTRO-CAB81455",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2936,7 +2936,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-E393F76C",
+        "nostro_id": "NOSTRO-9B1809EC",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2950,7 +2950,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-453F106A",
+        "nostro_id": "NOSTRO-A698BCE7",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2964,7 +2964,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-A6C6D29E",
+        "nostro_id": "NOSTRO-298ABD2E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2978,7 +2978,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-517FA441",
+        "nostro_id": "NOSTRO-5AC728BC",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2992,7 +2992,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-EAF2FD41",
+        "nostro_id": "NOSTRO-3B288A1C",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -3006,7 +3006,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-1B25580D",
+        "nostro_id": "NOSTRO-F42786B8",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -3020,7 +3020,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-7387193B",
+        "nostro_id": "NOSTRO-16D3A910",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -3034,7 +3034,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-F6AB982E",
+        "nostro_id": "NOSTRO-84977798",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -3048,7 +3048,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-19C20A2B",
+        "nostro_id": "NOSTRO-CA5C03E1",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -3062,7 +3062,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-1B289C52",
+        "nostro_id": "NOSTRO-6D9D3A1A",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -3076,7 +3076,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-090C0158",
+        "nostro_id": "NOSTRO-FCFD58D4",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -3090,7 +3090,7 @@
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-CFBDC8CA",
+        "nostro_id": "NOSTRO-46747E92",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
