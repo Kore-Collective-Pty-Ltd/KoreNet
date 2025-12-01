@@ -1,7 +1,7 @@
 {
   "event_type": "KRPT.SOVEREIGN.VISIBILITY.12MONTH.GODMODE",
-  "event_id": "KRPT-SOV-7B4F87D864E24090",
-  "generated_at": "2025-12-01T05:25:14.914545",
+  "event_id": "KRPT-SOV-BC5C21BE955249B2",
+  "generated_at": "2025-12-01T05:50:52.360602",
   "version": "7.7.7",
   "tier": "OMNIVIEW_LV_GOD_MODE",
   "authority": "SOVEREIGN",
@@ -25,7 +25,7 @@
   "summary": {
     "total_transactions": 274,
     "total_vault_actions": 5,
-    "total_nostro_records": 216,
+    "total_nostro_records": 221,
     "total_gpi_nodes": 548,
     "visibility_gaps": 0,
     "inconsistent_banks": 0
@@ -41,5 +41,5 @@
     "Internal Compliance Repo"
   ],
   "status": "SYNCHRONIZED",
-  "lick_signature": "1821a4467a33fea5446ff11ae32656715e939b9c1dba935b0b69b46b1ed2a26f"
+  "lick_signature": "eb96c8f99cc5b3393d85eb0fb8c12ae6800644ad8ba9aa18f33c146349cd41cd"
 }
