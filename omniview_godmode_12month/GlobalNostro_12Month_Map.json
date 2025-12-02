@@ -1,16 +1,16 @@
 {
   "report_type": "GLOBAL_NOSTRO_12MONTH_MAP",
-  "generated_at": "2025-12-01T07:42:12.597035",
+  "generated_at": "2025-12-02T09:32:16.082220",
   "version": "7.7.7",
   "tier": "OMNIVIEW_LV_GOD_MODE",
   "period": {
-    "start": "2024-12-01T07:42:10.368762",
-    "end": "2025-12-01T07:42:12.597059"
+    "start": "2024-12-02T09:32:13.667943",
+    "end": "2025-12-02T09:32:16.082245"
   },
   "nostro_accounts_by_bank": {
     "Unknown": [
       {
-        "nostro_id": "NOSTRO-F7DE76E5",
+        "nostro_id": "NOSTRO-02C8FC53",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -19,12 +19,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-24FE11AB",
+        "nostro_id": "NOSTRO-9CBCD1F7",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -33,12 +33,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-57FBB9A3",
+        "nostro_id": "NOSTRO-293649E0",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -47,12 +47,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-841116ED",
+        "nostro_id": "NOSTRO-DF9CA7FF",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -61,12 +61,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-4BB57220",
+        "nostro_id": "NOSTRO-209B8B77",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -75,12 +75,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-ECC3F6CE",
+        "nostro_id": "NOSTRO-CF9B8752",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -89,12 +89,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-561B490A",
+        "nostro_id": "NOSTRO-84B478DC",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -103,12 +103,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-C26EFCE1",
+        "nostro_id": "NOSTRO-B8356AB4",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -117,12 +117,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-C1B6E0B1",
+        "nostro_id": "NOSTRO-836E87E6",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -131,12 +131,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-C5F39120",
+        "nostro_id": "NOSTRO-7590D59C",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -145,12 +145,12 @@
         "credit_amount": 100000.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-57275E0F",
+        "nostro_id": "NOSTRO-2C09433A",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -159,12 +159,12 @@
         "credit_amount": 689333.0,
         "balance": 0.0,
         "transaction_ref": "FNB Commercial Payment - Production Execution",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-7B1C2078",
+        "nostro_id": "NOSTRO-B6E1D10E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -173,12 +173,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-432CCF55",
+        "nostro_id": "NOSTRO-B311EA7A",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -187,12 +187,12 @@
         "credit_amount": 100000.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-27986E82",
+        "nostro_id": "NOSTRO-2F8DA7AE",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -201,12 +201,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-56CFF8C0",
+        "nostro_id": "NOSTRO-DEF6196F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -215,12 +215,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-A11A48BE",
+        "nostro_id": "NOSTRO-4E34FBC1",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -229,12 +229,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-A2DBDC45",
+        "nostro_id": "NOSTRO-5126CB1F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -243,12 +243,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-B29DE34D",
+        "nostro_id": "NOSTRO-D2C75275",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -257,12 +257,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-AB53BB8A",
+        "nostro_id": "NOSTRO-F32227E6",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -271,12 +271,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-ADB1CCCE",
+        "nostro_id": "NOSTRO-FC2B1B88",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -285,12 +285,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-F902E241",
+        "nostro_id": "NOSTRO-17AE8206",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -299,12 +299,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-3CF8CC62",
+        "nostro_id": "NOSTRO-8A6D327E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -313,12 +313,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-137CCEF9",
+        "nostro_id": "NOSTRO-3609AEE6",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -327,12 +327,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-728BD752",
+        "nostro_id": "NOSTRO-9F0D05D9",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -341,12 +341,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-82E556F2",
+        "nostro_id": "NOSTRO-5C4CA476",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -355,12 +355,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-DE4A9311",
+        "nostro_id": "NOSTRO-5393865C",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -369,12 +369,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-37CA9A6C",
+        "nostro_id": "NOSTRO-D9E616E2",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -383,12 +383,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-D7693F60",
+        "nostro_id": "NOSTRO-4389EDF4",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -397,12 +397,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-AA31DCB3",
+        "nostro_id": "NOSTRO-C2BAC90A",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -411,12 +411,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-4A12C627",
+        "nostro_id": "NOSTRO-E4FAEACA",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -425,12 +425,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-159377FA",
+        "nostro_id": "NOSTRO-C6296C0D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -439,12 +439,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-837F2B64",
+        "nostro_id": "NOSTRO-1AF1B81E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -453,12 +453,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-2679EE40",
+        "nostro_id": "NOSTRO-331C5AF9",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -467,12 +467,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-284D1C7D",
+        "nostro_id": "NOSTRO-1A7B2FA9",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -481,12 +481,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-DCA67FCF",
+        "nostro_id": "NOSTRO-CB58E211",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -495,12 +495,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-2F821349",
+        "nostro_id": "NOSTRO-E7183E6F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -509,12 +509,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-AB10609B",
+        "nostro_id": "NOSTRO-C7CD7883",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -523,12 +523,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-23E91B0F",
+        "nostro_id": "NOSTRO-313B00ED",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -537,12 +537,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-AA685814",
+        "nostro_id": "NOSTRO-092677A4",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -551,12 +551,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-27FA1C2E",
+        "nostro_id": "NOSTRO-51688C10",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -565,12 +565,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-6C6F4808",
+        "nostro_id": "NOSTRO-000DC0A5",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -579,12 +579,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-5CEBE666",
+        "nostro_id": "NOSTRO-E989DC5A",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -593,12 +593,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-165D77B0",
+        "nostro_id": "NOSTRO-8E9E6BCF",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -607,12 +607,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-CB415C4D",
+        "nostro_id": "NOSTRO-A8F4FDCD",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -621,12 +621,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-4D436820",
+        "nostro_id": "NOSTRO-D6E1C379",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -635,12 +635,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-46E07469",
+        "nostro_id": "NOSTRO-7F753B08",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -649,12 +649,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-9511FF6D",
+        "nostro_id": "NOSTRO-D0B8E392",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -663,12 +663,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-B59DFE1D",
+        "nostro_id": "NOSTRO-6DAE5309",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -677,12 +677,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-E0FC2E06",
+        "nostro_id": "NOSTRO-1C44A047",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -691,12 +691,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-3A91716E",
+        "nostro_id": "NOSTRO-834E344B",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -705,12 +705,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-D8998420",
+        "nostro_id": "NOSTRO-92175C2D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -719,12 +719,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-7139BDF4",
+        "nostro_id": "NOSTRO-EEB2C652",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -733,12 +733,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-8FA4CA4E",
+        "nostro_id": "NOSTRO-D64043E5",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -747,12 +747,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-82E099DA",
+        "nostro_id": "NOSTRO-922231A7",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -761,12 +761,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-7D3A6AF1",
+        "nostro_id": "NOSTRO-31B83377",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -775,12 +775,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-48B8BDCD",
+        "nostro_id": "NOSTRO-CE708E4F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -789,12 +789,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-33764A12",
+        "nostro_id": "NOSTRO-5377D47A",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -803,12 +803,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-5029BE8E",
+        "nostro_id": "NOSTRO-2AC3E2CF",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -817,12 +817,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-14D959FE",
+        "nostro_id": "NOSTRO-2B0BA454",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -831,12 +831,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-B13F9977",
+        "nostro_id": "NOSTRO-ADA4D614",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -845,12 +845,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-C34FF5E2",
+        "nostro_id": "NOSTRO-5D5DC167",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -859,12 +859,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-1EAA3BD8",
+        "nostro_id": "NOSTRO-D7301ED4",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -873,12 +873,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-57933797",
+        "nostro_id": "NOSTRO-11949587",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -887,12 +887,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-CA5ED6C2",
+        "nostro_id": "NOSTRO-986AA451",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -901,12 +901,12 @@
         "credit_amount": 689333.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-FCB599DA",
+        "nostro_id": "NOSTRO-A7ADEA95",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -915,12 +915,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-119DE35C",
+        "nostro_id": "NOSTRO-A9B27F99",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -929,12 +929,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-9C73A302",
+        "nostro_id": "NOSTRO-A00A3221",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -943,12 +943,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-5F3BE251",
+        "nostro_id": "NOSTRO-A56AFC8E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -957,12 +957,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-11FF1E93",
+        "nostro_id": "NOSTRO-DD769312",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -971,12 +971,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-EE27A970",
+        "nostro_id": "NOSTRO-B18ADE34",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -985,12 +985,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-7F44B35C",
+        "nostro_id": "NOSTRO-A8BC4B0F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -999,12 +999,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-583D8893",
+        "nostro_id": "NOSTRO-34023A8C",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1013,12 +1013,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-58271F83",
+        "nostro_id": "NOSTRO-A5CAF5DF",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1027,12 +1027,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-7CA77F66",
+        "nostro_id": "NOSTRO-B7B6AE8D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1041,12 +1041,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-F3DD2333",
+        "nostro_id": "NOSTRO-F268F0BD",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1055,12 +1055,12 @@
         "credit_amount": 100000.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-AA65B2AD",
+        "nostro_id": "NOSTRO-5C048E39",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1069,12 +1069,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-13F315C7",
+        "nostro_id": "NOSTRO-0088ED49",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1083,12 +1083,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-02A6D46E",
+        "nostro_id": "NOSTRO-921B99E1",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1097,12 +1097,12 @@
         "credit_amount": 100000.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-1DCE5414",
+        "nostro_id": "NOSTRO-896FFF02",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1111,12 +1111,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-2781B217",
+        "nostro_id": "NOSTRO-6B822915",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1125,12 +1125,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-8D839E0C",
+        "nostro_id": "NOSTRO-185F6859",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1139,12 +1139,12 @@
         "credit_amount": 689333.0,
         "balance": 0.0,
         "transaction_ref": "FNB Commercial Payment - Escrow Settlement",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-1753D037",
+        "nostro_id": "NOSTRO-EF77BB0C",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1153,12 +1153,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-B023CD49",
+        "nostro_id": "NOSTRO-B03E0769",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1167,12 +1167,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-E2E33279",
+        "nostro_id": "NOSTRO-921F7E8D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1181,12 +1181,12 @@
         "credit_amount": 100000.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-FB2953A0",
+        "nostro_id": "NOSTRO-3DAC115A",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1195,12 +1195,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-DD8F7A9E",
+        "nostro_id": "NOSTRO-7B3A0E0B",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1209,12 +1209,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-475A112E",
+        "nostro_id": "NOSTRO-E58F6DCE",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1223,12 +1223,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-A9AD2437",
+        "nostro_id": "NOSTRO-720C57C9",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1237,12 +1237,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-80450AF4",
+        "nostro_id": "NOSTRO-44D92F25",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1251,12 +1251,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-F5485475",
+        "nostro_id": "NOSTRO-541B0C32",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1265,12 +1265,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-73D53A70",
+        "nostro_id": "NOSTRO-B69BA178",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1279,12 +1279,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-3130BCA5",
+        "nostro_id": "NOSTRO-44D9F842",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1293,12 +1293,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-234C77CE",
+        "nostro_id": "NOSTRO-614888FD",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1307,12 +1307,12 @@
         "credit_amount": 100000.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-4CFF646E",
+        "nostro_id": "NOSTRO-940FA555",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1321,12 +1321,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-C390A587",
+        "nostro_id": "NOSTRO-4451A55C",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1335,12 +1335,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-33183CAD",
+        "nostro_id": "NOSTRO-EDBDBBEE",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1349,12 +1349,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-38CCD848",
+        "nostro_id": "NOSTRO-6C2C488C",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1363,12 +1363,12 @@
         "credit_amount": 100000.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-342C229E",
+        "nostro_id": "NOSTRO-E9F1DBB2",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1377,12 +1377,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-A01915FD",
+        "nostro_id": "NOSTRO-4B636798",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1391,12 +1391,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-CBAC8378",
+        "nostro_id": "NOSTRO-6F77FFF0",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1405,12 +1405,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-333A8726",
+        "nostro_id": "NOSTRO-1CBB5302",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1419,12 +1419,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-CEAC6470",
+        "nostro_id": "NOSTRO-C1FB1EE9",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1433,12 +1433,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-9F1F478D",
+        "nostro_id": "NOSTRO-D00AA6C4",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1447,12 +1447,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-731C5C91",
+        "nostro_id": "NOSTRO-5ECF37FA",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1461,12 +1461,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-D3DACA89",
+        "nostro_id": "NOSTRO-034EFD96",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1475,12 +1475,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-9023B8B6",
+        "nostro_id": "NOSTRO-BD44EF9B",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1489,12 +1489,12 @@
         "credit_amount": 2000000000.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-C3F1B295",
+        "nostro_id": "NOSTRO-B805B1AC",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1503,12 +1503,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-043D4ACB",
+        "nostro_id": "NOSTRO-A6CAEBF1",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1517,12 +1517,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-0B60C86F",
+        "nostro_id": "NOSTRO-0C4CEFEB",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1531,12 +1531,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-EB719A5D",
+        "nostro_id": "NOSTRO-9D963E6C",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1545,12 +1545,12 @@
         "credit_amount": 100000.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-1B15FAC8",
+        "nostro_id": "NOSTRO-B566B3DA",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1559,12 +1559,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-6BE3C18F",
+        "nostro_id": "NOSTRO-A48271E8",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1573,12 +1573,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-67DAA43F",
+        "nostro_id": "NOSTRO-2F4FC432",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1587,12 +1587,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-4A8BDB8C",
+        "nostro_id": "NOSTRO-C4F022B9",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1601,12 +1601,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-D2829823",
+        "nostro_id": "NOSTRO-2EAAB646",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1615,12 +1615,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-EEBC42E8",
+        "nostro_id": "NOSTRO-6D2C18ED",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1629,12 +1629,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-501D0CB3",
+        "nostro_id": "NOSTRO-A3232928",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1643,12 +1643,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-5BC612D5",
+        "nostro_id": "NOSTRO-544344B3",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1657,12 +1657,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-2568C5CF",
+        "nostro_id": "NOSTRO-04A3BA1D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1671,12 +1671,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-E9B82EE8",
+        "nostro_id": "NOSTRO-D719F48C",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1685,12 +1685,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-C2EA9361",
+        "nostro_id": "NOSTRO-40CA19E7",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1699,12 +1699,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-3CC97041",
+        "nostro_id": "NOSTRO-AB897EF5",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1713,12 +1713,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-BF977004",
+        "nostro_id": "NOSTRO-021D014B",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1727,12 +1727,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-BB1EB42E",
+        "nostro_id": "NOSTRO-A3409ACD",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1741,12 +1741,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-6C1AC428",
+        "nostro_id": "NOSTRO-242BEEE3",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1755,12 +1755,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-CB1BF7E2",
+        "nostro_id": "NOSTRO-E83706B4",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1769,12 +1769,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-64729B28",
+        "nostro_id": "NOSTRO-06FC0BD6",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1783,12 +1783,12 @@
         "credit_amount": 15000000000.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-E13B0D26",
+        "nostro_id": "NOSTRO-AD646F89",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1797,12 +1797,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-2497B143",
+        "nostro_id": "NOSTRO-2CDCCC42",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1811,12 +1811,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-F7836CB6",
+        "nostro_id": "NOSTRO-A7196154",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1825,12 +1825,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-82DC1581",
+        "nostro_id": "NOSTRO-90AF903F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1839,12 +1839,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-96D63233",
+        "nostro_id": "NOSTRO-8D6EBB52",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1853,12 +1853,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-C87C869B",
+        "nostro_id": "NOSTRO-5363928E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1867,12 +1867,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-38DD6EFA",
+        "nostro_id": "NOSTRO-33EF5844",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1881,12 +1881,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-81976331",
+        "nostro_id": "NOSTRO-F85DBD95",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1895,12 +1895,12 @@
         "credit_amount": 980000.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-AFE2E026",
+        "nostro_id": "NOSTRO-B9B543C3",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1909,12 +1909,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-24DE5D37",
+        "nostro_id": "NOSTRO-5F03CDD0",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1923,12 +1923,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-B7B8FA73",
+        "nostro_id": "NOSTRO-0378E562",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1937,12 +1937,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-576D5CDB",
+        "nostro_id": "NOSTRO-CD3D31EF",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1951,12 +1951,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-F4357020",
+        "nostro_id": "NOSTRO-963E6D0B",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1965,12 +1965,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-5FCF3F5E",
+        "nostro_id": "NOSTRO-4D3A06A1",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1979,12 +1979,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-2089528B",
+        "nostro_id": "NOSTRO-87424C5B",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -1993,12 +1993,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-4290FE1E",
+        "nostro_id": "NOSTRO-33030108",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2007,12 +2007,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-57A493BA",
+        "nostro_id": "NOSTRO-D4C5D882",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2021,12 +2021,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-BAD624DC",
+        "nostro_id": "NOSTRO-E734868B",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2035,12 +2035,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-6988FB10",
+        "nostro_id": "NOSTRO-B9E59951",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2049,12 +2049,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-78BB8922",
+        "nostro_id": "NOSTRO-7A5D98D9",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2063,12 +2063,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-76E507AC",
+        "nostro_id": "NOSTRO-638FE915",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2077,12 +2077,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-2E5F3868",
+        "nostro_id": "NOSTRO-A2F8C8A1",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2091,12 +2091,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-A5F2C87B",
+        "nostro_id": "NOSTRO-E443508F",
         "bank_name": "Unknown",
         "swift_code": "FIRNZAJJ",
         "account_number": "",
@@ -2105,12 +2105,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-3D74B1DB",
+        "nostro_id": "NOSTRO-E57F3309",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2119,12 +2119,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-DF49B8EB",
+        "nostro_id": "NOSTRO-B3F289FF",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2133,12 +2133,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-FBD4404F",
+        "nostro_id": "NOSTRO-DAF1F2BF",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2147,12 +2147,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-6D89E8FD",
+        "nostro_id": "NOSTRO-36506E5F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2161,12 +2161,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-83A59FE2",
+        "nostro_id": "NOSTRO-48BDD9A8",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2175,12 +2175,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-373E22AA",
+        "nostro_id": "NOSTRO-1AC2B40A",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2189,12 +2189,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-A0D6BACE",
+        "nostro_id": "NOSTRO-0CC70856",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2203,12 +2203,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-6E170C0D",
+        "nostro_id": "NOSTRO-AF89A10B",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2217,12 +2217,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-2BBC285F",
+        "nostro_id": "NOSTRO-C409C569",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2231,12 +2231,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-CDC11EFA",
+        "nostro_id": "NOSTRO-04E4B103",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2245,12 +2245,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-654CD954",
+        "nostro_id": "NOSTRO-2A2169E2",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2259,12 +2259,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-B2D2C4AE",
+        "nostro_id": "NOSTRO-72E9C342",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2273,12 +2273,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-01B27D35",
+        "nostro_id": "NOSTRO-8C90B940",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2287,12 +2287,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-D4582EF3",
+        "nostro_id": "NOSTRO-B57F80D4",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2301,12 +2301,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-62E0151F",
+        "nostro_id": "NOSTRO-D3C917FA",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2315,12 +2315,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-A94DE5EF",
+        "nostro_id": "NOSTRO-32AF6D54",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2329,12 +2329,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-ACF6F2F0",
+        "nostro_id": "NOSTRO-8DE58ECE",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2343,12 +2343,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-E4B76909",
+        "nostro_id": "NOSTRO-6B3DDE0E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2357,12 +2357,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-CDED90AF",
+        "nostro_id": "NOSTRO-34E2602D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2371,12 +2371,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-B50DF692",
+        "nostro_id": "NOSTRO-5AF7F56B",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2385,12 +2385,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-19031783",
+        "nostro_id": "NOSTRO-CD9A9536",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2399,12 +2399,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-4FE6DF4F",
+        "nostro_id": "NOSTRO-905BC0CA",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2413,12 +2413,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-D0683662",
+        "nostro_id": "NOSTRO-D00545F4",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2427,12 +2427,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-4137F863",
+        "nostro_id": "NOSTRO-2EC50320",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2441,12 +2441,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-400D3778",
+        "nostro_id": "NOSTRO-0A61276E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2455,12 +2455,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-0185A0D2",
+        "nostro_id": "NOSTRO-25807378",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2469,12 +2469,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-F9BD156F",
+        "nostro_id": "NOSTRO-753D7D2E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2483,12 +2483,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-288BCFC0",
+        "nostro_id": "NOSTRO-27D3B5D1",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2497,12 +2497,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-6CCDEC77",
+        "nostro_id": "NOSTRO-20E7EF82",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2511,12 +2511,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-67EC8638",
+        "nostro_id": "NOSTRO-5BC8AFD9",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2525,12 +2525,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-3CA37118",
+        "nostro_id": "NOSTRO-F064B8EC",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2539,12 +2539,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-7A7262C5",
+        "nostro_id": "NOSTRO-3C81B66D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2553,12 +2553,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-EB308408",
+        "nostro_id": "NOSTRO-B8CB3454",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2567,12 +2567,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-37625073",
+        "nostro_id": "NOSTRO-A401E2F8",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2581,12 +2581,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-185BDDEC",
+        "nostro_id": "NOSTRO-BB0D19D9",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2595,12 +2595,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-7DD86A7E",
+        "nostro_id": "NOSTRO-26659E2B",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2609,12 +2609,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-78BA82B2",
+        "nostro_id": "NOSTRO-13F784BD",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2623,12 +2623,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-10B9DCBF",
+        "nostro_id": "NOSTRO-C6BC3EC5",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2637,12 +2637,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-E773A685",
+        "nostro_id": "NOSTRO-FFB59358",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2651,12 +2651,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-66480A6B",
+        "nostro_id": "NOSTRO-8DED8435",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2665,12 +2665,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-F809F03F",
+        "nostro_id": "NOSTRO-79EE84BC",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2679,12 +2679,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-B0D747A4",
+        "nostro_id": "NOSTRO-ADCB02F2",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2693,12 +2693,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-FB0990A0",
+        "nostro_id": "NOSTRO-943845D8",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2707,12 +2707,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-96167D1D",
+        "nostro_id": "NOSTRO-748C709D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2721,12 +2721,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-035EA183",
+        "nostro_id": "NOSTRO-ECECD2F4",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2735,12 +2735,40 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-AC116521",
+        "nostro_id": "NOSTRO-8EB88D45",
+        "bank_name": "Unknown",
+        "swift_code": "",
+        "account_number": "",
+        "currency": "USD",
+        "debit_amount": 0.0,
+        "credit_amount": 0.0,
+        "balance": 0.0,
+        "transaction_ref": "",
+        "value_date": "2025-12-02",
+        "status": "RECONCILED",
+        "reconciled": true
+      },
+      {
+        "nostro_id": "NOSTRO-7015301A",
+        "bank_name": "Unknown",
+        "swift_code": "",
+        "account_number": "",
+        "currency": "USD",
+        "debit_amount": 0.0,
+        "credit_amount": 0.0,
+        "balance": 0.0,
+        "transaction_ref": "",
+        "value_date": "2025-12-02",
+        "status": "RECONCILED",
+        "reconciled": true
+      },
+      {
+        "nostro_id": "NOSTRO-60FDADC1",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2749,12 +2777,12 @@
         "credit_amount": 500000.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-9DD34D4D",
+        "nostro_id": "NOSTRO-AE225AEF",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2763,12 +2791,12 @@
         "credit_amount": 500000.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-EB3C5D32",
+        "nostro_id": "NOSTRO-B47C4DF9",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2777,12 +2805,12 @@
         "credit_amount": 15000000000.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-AE80A6D7",
+        "nostro_id": "NOSTRO-0C4A33A7",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2791,12 +2819,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-72193D9F",
+        "nostro_id": "NOSTRO-3707076E",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2805,12 +2833,12 @@
         "credit_amount": 34000.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-5B9252A7",
+        "nostro_id": "NOSTRO-C616D0A4",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2819,12 +2847,12 @@
         "credit_amount": 34000.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-74A78EC2",
+        "nostro_id": "NOSTRO-268D5A22",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2833,12 +2861,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-94E95725",
+        "nostro_id": "NOSTRO-53F9BB7F",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2847,12 +2875,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-1D0889B4",
+        "nostro_id": "NOSTRO-155542DB",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2861,12 +2889,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-987F7CAB",
+        "nostro_id": "NOSTRO-4D93E674",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2875,12 +2903,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-89B0E1F0",
+        "nostro_id": "NOSTRO-7F6B4F56",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2889,12 +2917,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-40A75FB8",
+        "nostro_id": "NOSTRO-5E18E0CB",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2903,12 +2931,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-FF3A0D53",
+        "nostro_id": "NOSTRO-2C0BCE80",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2917,12 +2945,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-CAB81455",
+        "nostro_id": "NOSTRO-9DFF87A6",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2931,12 +2959,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-9B1809EC",
+        "nostro_id": "NOSTRO-EA355127",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2945,12 +2973,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-A698BCE7",
+        "nostro_id": "NOSTRO-A9E661F5",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2959,12 +2987,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-298ABD2E",
+        "nostro_id": "NOSTRO-4B0BB5C4",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2973,12 +3001,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-5AC728BC",
+        "nostro_id": "NOSTRO-A6C45174",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -2987,12 +3015,12 @@
         "credit_amount": 34000.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-3B288A1C",
+        "nostro_id": "NOSTRO-82E0759B",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -3001,12 +3029,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-F42786B8",
+        "nostro_id": "NOSTRO-EADA4FC0",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -3015,12 +3043,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-16D3A910",
+        "nostro_id": "NOSTRO-911B9B8D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -3029,12 +3057,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-84977798",
+        "nostro_id": "NOSTRO-47F8CF94",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -3043,12 +3071,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-CA5C03E1",
+        "nostro_id": "NOSTRO-CDA82AD2",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -3057,12 +3085,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-6D9D3A1A",
+        "nostro_id": "NOSTRO-639EB58D",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -3071,12 +3099,12 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-FCFD58D4",
+        "nostro_id": "NOSTRO-EB8CEB8A",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -3085,12 +3113,12 @@
         "credit_amount": 34000.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       },
       {
-        "nostro_id": "NOSTRO-46747E92",
+        "nostro_id": "NOSTRO-C80FDA0C",
         "bank_name": "Unknown",
         "swift_code": "",
         "account_number": "",
@@ -3099,7 +3127,7 @@
         "credit_amount": 0.0,
         "balance": 0.0,
         "transaction_ref": "",
-        "value_date": "2025-12-01",
+        "value_date": "2025-12-02",
         "status": "RECONCILED",
         "reconciled": true
       }
@@ -3107,10 +3135,11 @@
     "Vault T+0 ZAR": [],
     "Capitec Business": [],
     "JPMorgan Chase Bank, N.A.": [],
+    "ING Bank N.V.": [],
     "Bank of China (Hong Kong) Limited": []
   },
-  "total_banks": 5,
-  "total_nostro_records": 221,
+  "total_banks": 6,
+  "total_nostro_records": 223,
   "mirror_chain_status": "SYNCHRONIZED",
   "reconciliation_status": "COMPLETE"
 }
