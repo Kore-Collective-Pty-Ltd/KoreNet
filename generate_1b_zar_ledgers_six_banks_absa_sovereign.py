@@ -609,82 +609,98 @@ class BankLedgerGenerator:
 
 
 def generate_blackscreen_png(title, vault_info, ledgers_info=None, is_before=True):
-    """Generate terminal-style black screen PNG"""
-    logger.info(f"Generating black screen PNG: {title}")
+    """Generate terminal-style black screen PNG - High Resolution & Bright"""
+    logger.info(f"Generating high-res bright black screen PNG: {title}")
 
-    width = 1920
-    height = 1080
-    bg_color = (0, 0, 0)
-    text_color = (0, 255, 0)
+    # High resolution 4K display
+    width = 3840
+    height = 2160
+    bg_color = (10, 10, 15)  # Slightly lighter black for better contrast
+    text_color_bright = (0, 255, 100)  # Brighter green
+    text_color_highlight = (100, 255, 150)  # Even brighter for highlights
+    text_color_accent = (200, 255, 200)  # Near-white green for emphasis
+    border_color = (0, 200, 80)  # Border accent color
 
     img = PILImage.new("RGB", (width, height), bg_color)
     draw = ImageDraw.Draw(img)
 
     try:
-        font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 24)
-        font_medium = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 18)
-        font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14)
+        # Scaled up fonts for 4K resolution
+        font_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 56)
+        font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 44)
+        font_medium = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 36)
+        font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 28)
     except:
+        font_title = ImageFont.load_default()
         font_large = ImageFont.load_default()
         font_medium = ImageFont.load_default()
         font_small = ImageFont.load_default()
 
-    y_position = 50
+    # Draw border frame for visual appeal
+    draw.rectangle([(20, 20), (width - 20, height - 20)], outline=border_color, width=3)
+    draw.rectangle([(40, 40), (width - 40, height - 40)], outline=text_color_bright, width=2)
 
-    draw.text((50, y_position), "=" * 100, fill=text_color, font=font_medium)
-    y_position += 40
-    draw.text((50, y_position), title, fill=text_color, font=font_large)
-    y_position += 40
-    draw.text((50, y_position), "=" * 100, fill=text_color, font=font_medium)
-    y_position += 60
+    y_position = 100
+    x_margin = 100
 
+    # Header with bright accent
+    separator_line = "═" * 80
+    draw.text((x_margin, y_position), separator_line, fill=text_color_accent, font=font_medium)
+    y_position += 70
+    draw.text((x_margin, y_position), title, fill=text_color_accent, font=font_title)
+    y_position += 80
+    draw.text((x_margin, y_position), separator_line, fill=text_color_accent, font=font_medium)
+    y_position += 100
+
+    # Timestamp with highlight
     timestamp_str = f"Timestamp: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}"
-    draw.text((50, y_position), timestamp_str, fill=text_color, font=font_medium)
-    y_position += 50
+    draw.text((x_margin, y_position), timestamp_str, fill=text_color_highlight, font=font_large)
+    y_position += 90
 
-    draw.text((50, y_position), "ABSA SOVEREIGN VAULT STATUS:", fill=text_color, font=font_medium)
-    y_position += 35
-    draw.text((50, y_position), f"  Vault ID: {vault_info['vault_id']}", fill=text_color, font=font_small)
-    y_position += 30
-    draw.text((50, y_position), f"  Vault Name: {vault_info['vault_name']}", fill=text_color, font=font_small)
-    y_position += 30
-    draw.text((50, y_position), f"  Owner: {vault_info['owner']}", fill=text_color, font=font_small)
-    y_position += 30
-    draw.text((50, y_position), f"  Total ZAR Holdings: ZAR {vault_info['total_zar_holdings']:,.2f}", fill=text_color, font=font_small)
-    y_position += 30
-    draw.text((50, y_position), f"  Available for Collateral: ZAR {vault_info['available_for_collateral']:,.2f}", fill=text_color, font=font_small)
-    y_position += 50
+    # Vault status section
+    draw.text((x_margin, y_position), "ABSA SOVEREIGN VAULT STATUS:", fill=text_color_accent, font=font_large)
+    y_position += 70
+    draw.text((x_margin, y_position), f"  Vault ID: {vault_info['vault_id']}", fill=text_color_bright, font=font_medium)
+    y_position += 55
+    draw.text((x_margin, y_position), f"  Vault Name: {vault_info['vault_name']}", fill=text_color_bright, font=font_medium)
+    y_position += 55
+    draw.text((x_margin, y_position), f"  Owner: {vault_info['owner']}", fill=text_color_bright, font=font_medium)
+    y_position += 55
+    draw.text((x_margin, y_position), f"  Total ZAR Holdings: ZAR {vault_info['total_zar_holdings']:,.2f}", fill=text_color_highlight, font=font_medium)
+    y_position += 55
+    draw.text((x_margin, y_position), f"  Available for Collateral: ZAR {vault_info['available_for_collateral']:,.2f}", fill=text_color_highlight, font=font_medium)
+    y_position += 90
 
     if is_before:
-        draw.text((50, y_position), "STATUS: READY TO GENERATE LEDGERS", fill=text_color, font=font_medium)
-        y_position += 35
-        draw.text((50, y_position), "Target Banks: FNB, ABSA, Investec, Capitec, Standard Bank, Nedbank", fill=text_color, font=font_small)
-        y_position += 30
-        draw.text((50, y_position), "Ledger Amount per Bank: ZAR 1,000,000,000.00 (1 Billion ZAR)", fill=text_color, font=font_small)
+        draw.text((x_margin, y_position), "STATUS: READY TO GENERATE LEDGERS", fill=text_color_accent, font=font_large)
+        y_position += 70
+        draw.text((x_margin, y_position), "Target Banks: FNB, ABSA, Investec, Capitec, Standard Bank, Nedbank", fill=text_color_bright, font=font_medium)
+        y_position += 55
+        draw.text((x_margin, y_position), "Ledger Amount per Bank: ZAR 1,000,000,000.00 (1 Billion ZAR)", fill=text_color_highlight, font=font_medium)
     else:
-        draw.text((50, y_position), "STATUS: LEDGER GENERATION COMPLETE", fill=text_color, font=font_medium)
-        y_position += 50
+        draw.text((x_margin, y_position), "STATUS: LEDGER GENERATION COMPLETE", fill=text_color_accent, font=font_large)
+        y_position += 90
         
         if ledgers_info:
-            draw.text((50, y_position), "GENERATED LEDGERS:", fill=text_color, font=font_medium)
-            y_position += 35
+            draw.text((x_margin, y_position), "GENERATED LEDGERS:", fill=text_color_accent, font=font_large)
+            y_position += 70
             for i, ledger in enumerate(ledgers_info, 1):
-                draw.text((50, y_position), f"  {i}. {ledger['bank']}: {ledger['filename']}", fill=text_color, font=font_small)
-                y_position += 30
+                draw.text((x_margin, y_position), f"  {i}. {ledger['bank']}: {ledger['filename']}", fill=text_color_bright, font=font_medium)
+                y_position += 55
             
-            y_position += 20
-            draw.text((50, y_position), f"Total Collateral Allocated: ZAR {len(ledgers_info) * 1000000000:,.2f}", fill=text_color, font=font_medium)
+            y_position += 40
+            draw.text((x_margin, y_position), f"Total Collateral Allocated: ZAR {len(ledgers_info) * 1000000000:,.2f}", fill=text_color_accent, font=font_large)
 
-    y_position += 60
-    draw.text((50, y_position), "=" * 100, fill=text_color, font=font_medium)
-    y_position += 35
-    draw.text((50, y_position), "Kore Collective Pty Ltd | KoreNet Financial Infrastructure", fill=text_color, font=font_small)
-    y_position += 30
-    draw.text((50, y_position), "Powered by ABSA Sovereign Perpetual Vault", fill=text_color, font=font_small)
+    y_position += 100
+    draw.text((x_margin, y_position), separator_line, fill=text_color_accent, font=font_medium)
+    y_position += 70
+    draw.text((x_margin, y_position), "Kore Collective Pty Ltd | KoreNet Financial Infrastructure", fill=text_color_highlight, font=font_medium)
+    y_position += 55
+    draw.text((x_margin, y_position), "Powered by ABSA Sovereign Perpetual Vault", fill=text_color_bright, font=font_medium)
 
     filename = f"blackscreen_{'before' if is_before else 'after'}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.png"
-    img.save(filename)
-    logger.info(f"✅ Black screen PNG generated: {filename}")
+    img.save(filename, quality=95, optimize=True)
+    logger.info(f"✅ High-res bright black screen PNG generated: {filename}")
     return filename
 
 
