@@ -309,8 +309,9 @@ namespace KoreNet.API.Controllers
                     return Unauthorized(new { error = "lick_auth_required", message = "LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
                 }
 
-                // Log the sync request
-                _logger.LogInformation("OpenBanking sync request received with LICK auth for bank: {BankSwift}", request.BankSwift);
+                // Log the sync request (sanitize user input to prevent log injection)
+                var sanitizedBankSwift = SanitizeLogInput(request.BankSwift);
+                _logger.LogInformation("OpenBanking sync request received with LICK auth for bank: {BankSwift}", sanitizedBankSwift);
 
                 // Return configured nostro accounts for the requested bank
                 var accounts = GetNostroAccountsForBank(request.BankSwift);
@@ -379,6 +380,27 @@ namespace KoreNet.API.Controllers
                 _logger.LogError(ex, "Error getting nostro accounts");
                 return StatusCode(500, new { error = "internal_error", message = "Unable to get nostro accounts" });
             }
+        }
+
+        /// <summary>
+        /// Sanitize user input for logging to prevent log injection attacks
+        /// </summary>
+        private static string SanitizeLogInput(string? input)
+        {
+            if (string.IsNullOrEmpty(input))
+                return "[empty]";
+            
+            // Remove newlines, carriage returns, and other control characters that could be used for log injection
+            var sanitized = input
+                .Replace("\r", "")
+                .Replace("\n", "")
+                .Replace("\t", " ");
+            
+            // Limit length to prevent log flooding
+            if (sanitized.Length > 50)
+                sanitized = sanitized.Substring(0, 50) + "...";
+            
+            return sanitized;
         }
 
         private object[] GetNostroAccountsForBank(string bankSwift)
