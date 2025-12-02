@@ -18,6 +18,14 @@ namespace Common.Fabric.Security
 
         public async Task<string> GetLickKeyAsync(string signerId, CancellationToken ct = default)
         {
+            // Check LICK__HmacKey first (set by Helm from UNIVERSAL_LICK_HMAC_KEY secret)
+            var lickHmacKey = Environment.GetEnvironmentVariable("LICK__HmacKey");
+            if (!string.IsNullOrEmpty(lickHmacKey))
+            {
+                return lickHmacKey;
+            }
+            
+            // Fallback to legacy env var name for backwards compatibility
             var envKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
             if (!string.IsNullOrEmpty(envKey))
             {
