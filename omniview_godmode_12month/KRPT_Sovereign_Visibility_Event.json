@@ -1,7 +1,7 @@
 {
   "event_type": "KRPT.SOVEREIGN.VISIBILITY.12MONTH.GODMODE",
-  "event_id": "KRPT-SOV-49FD66F4DC994514",
-  "generated_at": "2025-12-01T07:42:12.626818",
+  "event_id": "KRPT-SOV-608D35AB8013401F",
+  "generated_at": "2025-12-02T09:32:16.113113",
   "version": "7.7.7",
   "tier": "OMNIVIEW_LV_GOD_MODE",
   "authority": "SOVEREIGN",
@@ -20,20 +20,20 @@
     "visibility_grade": "D",
     "nostro_grade": "A+",
     "swift_grade": "C",
-    "overall_score": 64.42
+    "overall_score": 64.45
   },
   "summary": {
-    "total_transactions": 274,
+    "total_transactions": 275,
     "total_vault_actions": 5,
-    "total_nostro_records": 221,
-    "total_gpi_nodes": 548,
+    "total_nostro_records": 223,
+    "total_gpi_nodes": 550,
     "visibility_gaps": 0,
     "inconsistent_banks": 0
   },
   "global_release_resync": {
     "applied": true,
     "blankets_lifted": 55,
-    "timestamp": "2025-12-01T07:42:12.626848",
+    "timestamp": "2025-12-02T09:32:16.113164",
     "message": "Global release resync complete - 55 blanket holds lifted with valid LICK/UV authentication"
   },
   "broadcast_targets": [
@@ -47,5 +47,5 @@
     "Internal Compliance Repo"
   ],
   "status": "SYNCHRONIZED",
-  "lick_signature": "c2cfb4a49cc5d976ddc9aca31a47e6f1cc22b79e7fff4756059f03964d425768"
+  "lick_signature": "dc209b98c3a8a23fbb22ee043b986c3dc13fd5965a55c23671f533b55088065a"
 }
