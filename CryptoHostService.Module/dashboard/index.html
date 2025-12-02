@@ -1112,7 +1112,7 @@
 
         <h2 class="section-title">📋 System Activity Log</h2>
         <div style="display: flex; justify-content: flex-end; margin-bottom: 0.5rem;">
-            <button class="btn" style="width: auto; margin: 0; padding: 0.5rem 1rem;" onclick="refreshActivityLog()" id="refresh-log-btn">
+            <button class="btn" style="width: auto; margin: 0; padding: 0.5rem 1rem;" id="refresh-log-btn">
                 Refresh Activity Log
             </button>
         </div>
@@ -1775,6 +1775,12 @@
             
             setInterval(loadSystemStatus, 30000);
             setInterval(loadAllMetrics, 60000);
+            
+            // Bind refresh button event listener (CSP-compliant, no inline onclick)
+            const refreshBtn = document.getElementById('refresh-log-btn');
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', refreshActivityLog);
+            }
             
             addLogEntry('success', 'Dashboard fully loaded and operational - All integrations live');
         });
