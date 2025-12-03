@@ -282,15 +282,17 @@ ALL_ACCOUNTS = {
         },
     },
     "CAPITEC_BUSINESS": {
-        "account_number": "1053597150",  # REAL account - merged from existing Capitec Business
+        "account_number": "1053597150",  # REAL account - converted to Commercial Treasury
         "bank_name": "Capitec Business Bank",
-        "swift_code": "CABLZAJJ",  # Corrected SWIFT code
+        "swift_code": "CABLZAJJ",
         "branch_code": "470010",
         "branch_name": "Capitec Business Banking Centre",
         "bank_address": "5 Neutron Avenue, Techno Park, Stellenbosch, 7600, South Africa",
         "brand_color": "#E31837",
         "vault_id": "CAPITEC-SOVEREIGN-PERPETUAL-20251203",
         "paired_vault_account": "1560706447",  # Paired with BW Maiden vault account
+        "conversion_id": "CONV-CAPITEC-3946D8D2",  # Converted from Business Current
+        "previous_type": "BUSINESS_CURRENT",
         "balance": 1000000000.0,
         "credit_line": 20000000000.0,
         "internet_banking": {
@@ -300,7 +302,7 @@ ALL_ACCOUNTS = {
             "combi_number": "Active",
             "mobile_app": "Capitec Business App",
             "api_access": "ENABLED",
-            "status": "ACTIVE",  # Real account - active
+            "status": "ACTIVE",  # Converted to Commercial Treasury
         },
         "relationship_manager": {
             "name": "Riaan du Plessis",
