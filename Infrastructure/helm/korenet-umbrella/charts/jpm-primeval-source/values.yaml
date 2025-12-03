@@ -1,0 +1,229 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/jpm-primeval-source
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: "jpm-primeval-source"
+
+serviceAccount:
+  create: false
+  name: "Korenet-deploy"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 8080
+  grpcPort: 50051
+  targetPort: 8080
+  grpcTargetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  hosts:
+    - host: primeval.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - primeval.korenet.cloud
+
+grpcIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: primeval-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - primeval-grpc.korenet.cloud
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+  requests:
+    cpu: 500m
+    memory: 1Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - jpm-primeval-source
+          topologyKey: kubernetes.io/hostname
+
+livenessProbe:
+  httpGet:
+    path: /health/live
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: Logging__LogLevel__Default
+    value: "Information"
+  - name: Logging__LogLevel__Microsoft
+    value: "Warning"
+  - name: PRIMEVAL_MODE
+    value: "PRODUCTION"
+  - name: PRIMEVAL_TOTAL_VOLUMES
+    value: "144"
+  - name: PRIMEVAL_TOTAL_STEPS
+    value: "3003"
+  - name: PRIMEVAL_TOTAL_PHASES
+    value: "21"
+  - name: REGULATOR_PACKS_ENABLED
+    value: "SARB,BOA,AFRA,ACB,BIS"
+  - name: OMNIVIEW_ENABLED
+    value: "true"
+  - name: UVLICK_ENABLED
+    value: "true"
+  - name: KRPT_ENABLED
+    value: "true"
+  - name: SENTINEL_ENABLED
+    value: "true"
+
+envFrom:
+  - secretRef:
+      name: korenet-secrets
+      optional: true
+
+volumeMounts:
+  - name: primeval-data
+    mountPath: /app/primeval-data
+  - name: pdf-output
+    mountPath: /app/pdf-output
+
+volumes:
+  - name: primeval-data
+    emptyDir: {}
+  - name: pdf-output
+    emptyDir:
+      sizeLimit: 10Gi
+
+persistence:
+  enabled: true
+  storageClass: managed-premium
+  accessMode: ReadWriteOnce
+  size: 50Gi
+
+primevalConfig:
+  flowEngine:
+    enabled: true
+    totalSteps: 3003
+    totalPhases: 21
+    parallelExecution: true
+    maxConcurrency: 10
+  binderService:
+    enabled: true
+    totalVolumes: 144
+    totalBooks: 12
+    pdfGeneration: true
+    outputFormat: "PDF"
+  regulatorPacks:
+    sarb:
+      enabled: true
+      jurisdiction: "South Africa"
+    boa:
+      enabled: true
+      jurisdiction: "United States"
+    afra:
+      enabled: true
+      jurisdiction: "Pan-African"
+    acb:
+      enabled: true
+      jurisdiction: "Continental Africa"
+    bis:
+      enabled: true
+      jurisdiction: "International"
+  integrations:
+    omniview:
+      enabled: true
+      mode: "PRIMEVAL"
+    uvlick:
+      enabled: true
+      authorityLevel: "SOVEREIGN"
+    krpt:
+      enabled: true
+      eventEmission: true
+    sentinel:
+      enabled: true
+      governanceMode: "PRODUCTION"
+
+monitoring:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    scrapeTimeout: 10s
