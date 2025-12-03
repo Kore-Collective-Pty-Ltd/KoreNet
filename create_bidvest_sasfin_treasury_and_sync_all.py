@@ -304,9 +304,9 @@ EXISTING_ACCOUNTS = {
         },
     },
     "CAPITEC_BUSINESS": {
-        "account_number": "47000727475",
+        "account_number": "1053597150",  # REAL account - merged from existing Capitec Business
         "bank_name": "Capitec Business Bank",
-        "swift_code": "CABORJJ",
+        "swift_code": "CABLZAJJ",  # Corrected SWIFT code
         "branch_code": "470010",
         "branch_name": "Capitec Business Banking Centre",
         "bank_address": "5 Neutron Avenue, Techno Park, Stellenbosch, 7600, South Africa",
