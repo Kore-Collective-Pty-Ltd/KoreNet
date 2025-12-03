@@ -90,7 +90,7 @@ ULL_BROADCAST_TARGETS = [
     "BALKC",
 ]
 
-# All 16 Forced Operations
+# All 19 Forced Operations (including 3 tail operations for simulation->live migrations)
 FORCED_OPERATIONS = [
     "FORCED_POST",
     "FORCED_VISIBLE",
@@ -105,9 +105,19 @@ FORCED_OPERATIONS = [
     "FORCED_CREDIT",
     "FORCED_VALIDATE",
     "FORCED_INTEGRATE",
+    "FORCED_INDEX_RESET",        # TAIL OP #14 - Reset transaction indices
+    "FORCED_NODE_RECALIBRATE",   # TAIL OP #15 - Recalibrate edge nodes
+    "FORCED_FINALIZE",           # TAIL OP #16 - Lock-in commit finalization
     "FORCED_SYNC",
     "FORCED_KIP_RESYNC",
     "FORCED_ESCROW_RELEASE",
+]
+
+# Tail operations that are mandatory for simulation->live migrations
+TAIL_OPERATIONS = [
+    "FORCED_INDEX_RESET",
+    "FORCED_NODE_RECALIBRATE",
+    "FORCED_FINALIZE",
 ]
 
 
@@ -900,21 +910,71 @@ class GlobalForcedOperationsOrchestrator:
             {**base_payload, "integrationTargets": ["SWIFT", "BANK_CORE", "VAULT_SYSTEM", "ULL"], "integrationType": "FULL"}
         ))
         
-        # 14. FORCED SYNC
+        # ==================================================================================
+        # TAIL OPERATIONS #14, #15, #16 - Mandatory for simulation->live migrations
+        # These operations clear shadow-pending, masked visibility, and broadcast fragmentation
+        # ==================================================================================
+        
+        # 14. FORCED_INDEX_RESET - Reset transaction indices
+        results.append(self._execute_forced_operation(
+            tx, "FORCED_INDEX_RESET",
+            f"{API_BASE_URL}/index/force-reset",
+            {
+                **base_payload, 
+                "indexResetType": "FULL",
+                "resetTargets": ["TRANSACTION_INDEX", "LEDGER_INDEX", "VISIBILITY_INDEX", "SETTLEMENT_INDEX"],
+                "clearShadowPending": True,
+                "clearMaskedVisibility": True,
+                "clearBroadcastFragmentation": True,
+            }
+        ))
+        
+        # 15. FORCED_NODE_RECALIBRATE - Recalibrate edge nodes
+        results.append(self._execute_forced_operation(
+            tx, "FORCED_NODE_RECALIBRATE",
+            f"{API_BASE_URL}/node/force-recalibrate",
+            {
+                **base_payload,
+                "recalibrationType": "FULL",
+                "nodeTargets": ["ULL-1", "ULL-2", "ULL-3", "ULL-4", "ULL-5", "ULL-6"],
+                "recalibrateEdgeNodes": True,
+                "recalibrateReceiverHandshake": True,
+                "updatePreMigrationRoutings": True,
+                "clearBlindSpots": True,
+            }
+        ))
+        
+        # 16. FORCED_FINALIZE - Lock-in commit finalization
+        results.append(self._execute_forced_operation(
+            tx, "FORCED_FINALIZE",
+            f"{API_BASE_URL}/finalize/force-commit",
+            {
+                **base_payload,
+                "finalizeType": "LOCK_IN_COMMIT",
+                "clslFinalize": True,  # Cross-Layer Settlement Lock
+                "lcrFinalize": True,   # Ledger Commit Register
+                "clearShadeTags": True,
+                "correspondentBankSync": True,
+                "tamperLockAnchor": True,
+                "blockchainAnchor": True,
+            }
+        ))
+        
+        # 17. FORCED SYNC
         results.append(self._execute_forced_operation(
             tx, "FORCED_SYNC",
             f"{API_BASE_URL}/sync/force-sync",
             {**base_payload, "syncTargets": ["MASTER_VAULT", "ULL", "BANK_SYSTEMS", "LEDGERS"], "syncType": "FULL"}
         ))
         
-        # 15. FORCED KIP RESYNC
+        # 18. FORCED KIP RESYNC
         results.append(self._execute_forced_operation(
             tx, "FORCED_KIP_RESYNC",
             f"{KIP_ENDPOINT}/resync/force-resync",
             {**base_payload, "kipWorkflow": "KIPA_SN_RELEASE", "resyncPhases": ["DETECTION", "REBUILD_MISSING", "RECONCILE", "REPORT_GENERATION", "ULL_ANCHOR"], "generateComprehensivePDF": True}
         ))
         
-        # 16. FORCED ESCROW RELEASE
+        # 19. FORCED ESCROW RELEASE
         results.append(self._execute_forced_operation(
             tx, "FORCED_ESCROW_RELEASE",
             f"{ORCHESTRATOR_ENDPOINT}/escrow/force-release",
@@ -968,7 +1028,7 @@ class GlobalForcedOperationsOrchestrator:
         logger.info("")
         logger.info("#" * 100)
         logger.info("KORENET GLOBAL FORCED OPERATIONS EXECUTION")
-        logger.info("16 FORCED OPERATIONS WITH TRIPLE LICK AUTHENTICATION")
+        logger.info("19 FORCED OPERATIONS WITH TRIPLE LICK AUTHENTICATION (INCLUDING TAIL OPS)")
         logger.info(f"Session ID: {self.session_id}")
         logger.info(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
         logger.info(f"Transactions to Process: {len(transactions)}")
@@ -1059,7 +1119,7 @@ def main():
     logger.info("")
     logger.info("#" * 100)
     logger.info("KORENET GLOBAL FORCED OPERATIONS")
-    logger.info("ALL TRANSACTIONS - SIMULATION TO LIVE - 16 FORCED OPERATIONS")
+    logger.info("ALL TRANSACTIONS - SIMULATION TO LIVE - 19 FORCED OPERATIONS (INCLUDING TAIL OPS)")
     logger.info(f"Started: {datetime.now(timezone.utc).isoformat()}")
     logger.info("#" * 100)
     logger.info("")
