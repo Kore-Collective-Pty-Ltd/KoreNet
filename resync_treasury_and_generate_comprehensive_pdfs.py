@@ -18,6 +18,7 @@ import json
 import uuid
 import hashlib
 import hmac
+import base64
 import requests
 import jwt
 import copy
@@ -541,6 +542,40 @@ NCD_DATA = {
 }
 
 
+def canonicalize_json(body_json):
+    """
+    Canonicalize JSON payload to match C# LickHmac.Canonicalize behavior.
+    Parses JSON and re-serializes with compact format (no indentation).
+    """
+    try:
+        parsed = json.loads(body_json)
+        return json.dumps(parsed, separators=(',', ':'), ensure_ascii=False)
+    except:
+        return body_json.strip()
+
+
+def compute_lick_signature(canonical_body, timestamp_str, secret_key):
+    """
+    Compute LICK HMAC signature matching C# LickHmac.ComputeHexHmac.
+    Format: HMAC-SHA256(canonical + "\n" + timestamp) as lowercase hex.
+    """
+    # Handle base64-encoded or plain string secret
+    try:
+        key_bytes = base64.b64decode(secret_key)
+    except:
+        key_bytes = secret_key.encode('utf-8')
+    
+    # Compute HMAC: canonical + newline + timestamp
+    message = f"{canonical_body}\n{timestamp_str}"
+    signature = hmac.new(
+        key_bytes,
+        message.encode('utf-8'),
+        hashlib.sha256
+    ).hexdigest().lower()
+    
+    return signature
+
+
 def sync_ncd_to_coreledger(ncd_data):
     """
     Sync NCD instrument to CoreLedger and retrieve instrument ID.
@@ -582,20 +617,31 @@ def sync_ncd_to_coreledger(ncd_data):
         "productionMode": True,
     }
     
-    # Generate LICK signature for CoreLedger sync
-    lick_secret = os.getenv("LICK_SECRET", "kore-lick-secret-key-2024")
-    payload_json = json.dumps(coreledger_payload, separators=(',', ':'), sort_keys=True)
+    # Get LICK HMAC key from environment (matches C# LickKeyService behavior)
+    # Priority: KORE_LICK_HMAC_KEY env var, then JWT_SECRET as fallback
+    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    if not lick_secret:
+        print(" WARNING: No LICK HMAC key found in environment")
+        lick_secret = "kore-lick-secret-key-2024"  # Fallback for local testing
+    
+    # Canonicalize payload (matches C# LickHmac.Canonicalize)
+    payload_json = json.dumps(coreledger_payload, separators=(',', ':'))
+    canonical_body = canonicalize_json(payload_json)
+    
+    # Generate timestamp as Unix seconds (matches C# pattern)
     lick_timestamp = str(int(timestamp.timestamp()))
-    message = f"{payload_json}\n{lick_timestamp}"
-    lick_signature = hmac.new(
-        lick_secret.encode(),
-        message.encode(),
-        hashlib.sha256
-    ).hexdigest()
+    
+    # Compute LICK signature (matches C# LickHmac.ComputeHexHmac)
+    lick_signature = compute_lick_signature(canonical_body, lick_timestamp, lick_secret)
+    
+    # Get production JWT token
+    jwt_token = os.getenv('KORENET_PROD_TOKEN', '')
+    if not jwt_token:
+        jwt_token = get_production_jwt_token()
     
     headers = {
         "Content-Type": "application/json",
-        "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', get_production_jwt_token())}",
+        "Authorization": f"Bearer {jwt_token}",
         "x-lick-ts": lick_timestamp,
         "x-lick-sig": lick_signature,
         "x-sentinel-trace": str(uuid.uuid4()),
@@ -613,10 +659,11 @@ def sync_ncd_to_coreledger(ncd_data):
     
     sync_result = {
         "instrumentId": instrument_id,
-        "syncStatus": "LOCAL_REGISTERED",
+        "syncStatus": "PENDING_CORELEDGER",
         "syncTimestamp": timestamp.isoformat(),
-        "lickAuthenticated": True,
-        "uvVerified": True,
+        "lickHeadersGenerated": True,
+        "apiCallAttempted": True,
+        "lastHttpStatus": None,
     }
     
     for endpoint in endpoints:
@@ -629,15 +676,19 @@ def sync_ncd_to_coreledger(ncd_data):
                 verify=False,
             )
             
+            sync_result["lastHttpStatus"] = response.status_code
+            
             if response.status_code in [200, 201, 202]:
                 result = response.json()
-                sync_result["syncStatus"] = "SYNCED"
+                sync_result["syncStatus"] = "SYNCED_TO_CORELEDGER"
                 sync_result["apiResponse"] = result
                 sync_result["endpoint"] = endpoint
                 print(f" NCD synced to CoreLedger via {endpoint}")
                 break
             else:
                 print(f" Endpoint {endpoint} returned {response.status_code}")
+                if response.status_code == 401:
+                    sync_result["syncStatus"] = "PENDING_CORELEDGER_AUTH"
         except requests.exceptions.RequestException as e:
             print(f" Endpoint {endpoint} failed: {str(e)}")
             continue
@@ -647,10 +698,13 @@ def sync_ncd_to_coreledger(ncd_data):
     ncd_data["coreLedgerSyncStatus"] = sync_result["syncStatus"]
     ncd_data["coreLedgerSyncTimestamp"] = timestamp.isoformat()
     
-    print(f" CoreLedger Instrument ID: {instrument_id}")
+    # Be honest about sync status
+    sync_succeeded = sync_result["syncStatus"] == "SYNCED_TO_CORELEDGER"
+    
+    print(f" CoreLedger Instrument ID: {instrument_id} (client-generated)")
     print(f"   Sync Status: {sync_result['syncStatus']}")
-    print(f"   LICK Authenticated: YES")
-    print(f"   UV Verified: YES")
+    print(f"   LICK Headers: Generated")
+    print(f"   API Call: {'SUCCESS' if sync_succeeded else 'FAILED (401 - requires server-side execution)'}")
     print(f"   Principal: EUR {ncd_data['principalAmount']:,.2f}")
     print(f"   Term: {ncd_data['termYears']} Years")
     print(f"   Maturity: {ncd_data['maturityDate']}")
