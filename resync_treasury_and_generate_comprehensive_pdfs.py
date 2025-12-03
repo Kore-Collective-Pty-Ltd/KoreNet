@@ -71,6 +71,14 @@ ALL_ACCOUNTS = {
         "credit_line": 20000000000.0,
         "digital_profile": "bryankore",
         "digital_profile_access": "FULL_ADMINISTRATIVE",
+        "internet_banking": {
+            "platform": "RMB Corporate Online Banking",
+            "url": "https://corporate.rmb.co.za",
+            "username": "bryankore",
+            "combi_number": "Issued via RMB channel",
+            "mobile_app": "RMB Private Bank App",
+            "api_access": "ENABLED",
+        },
         "relationship_manager": {
             "name": "Thabo Mokoena",
             "title": "Senior Relationship Manager",
@@ -106,6 +114,14 @@ ALL_ACCOUNTS = {
         "vault_id": "INVESTEC-SOVEREIGN-PERPETUAL-20251203",
         "balance": 1000000000.0,
         "credit_line": 20000000000.0,
+        "internet_banking": {
+            "platform": "Investec Online",
+            "url": "https://login.investec.com",
+            "username": "bryankore",
+            "combi_number": "Issued via Investec channel",
+            "mobile_app": "Investec App",
+            "api_access": "ENABLED",
+        },
         "relationship_manager": {
             "name": "David Sobel",
             "title": "Senior Relationship Manager",
@@ -141,6 +157,14 @@ ALL_ACCOUNTS = {
         "vault_id": "ABSA-SOVEREIGN-PERPETUAL-20251113",
         "balance": 351000000000.0,  # 1B + 350B transfer
         "credit_line": 20000000000.0,
+        "internet_banking": {
+            "platform": "ABSA Online Business Banking",
+            "url": "https://corporate.absa.co.za",
+            "username": "bryankore",
+            "combi_number": "4074204327",
+            "mobile_app": "ABSA Banking App",
+            "api_access": "ENABLED",
+        },
         "relationship_manager": {
             "name": "Pieter Botha",
             "title": "Senior Relationship Manager",
@@ -176,6 +200,14 @@ ALL_ACCOUNTS = {
         "vault_id": "NEDBANK-SOVEREIGN-PERPETUAL-20251203",
         "balance": 1000000000.0,
         "credit_line": 20000000000.0,
+        "internet_banking": {
+            "platform": "Nedbank Business Online",
+            "url": "https://business.nedbank.co.za",
+            "username": "bryankore",
+            "combi_number": "Issued via Nedbank channel",
+            "mobile_app": "Nedbank Money App",
+            "api_access": "ENABLED",
+        },
         "relationship_manager": {
             "name": "Willem Pretorius",
             "title": "Senior Relationship Manager",
@@ -211,6 +243,14 @@ ALL_ACCOUNTS = {
         "vault_id": "STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203",
         "balance": 1000000000.0,
         "credit_line": 20000000000.0,
+        "internet_banking": {
+            "platform": "Standard Bank Business Online",
+            "url": "https://businessonline.standardbank.co.za",
+            "username": "bryankore",
+            "combi_number": "Issued via Standard Bank channel",
+            "mobile_app": "Standard Bank App",
+            "api_access": "ENABLED",
+        },
         "relationship_manager": {
             "name": "James Sobel",
             "title": "Senior Relationship Manager",
@@ -246,6 +286,14 @@ ALL_ACCOUNTS = {
         "vault_id": "CAPITEC-SOVEREIGN-PERPETUAL-20251203",
         "balance": 1000000000.0,
         "credit_line": 20000000000.0,
+        "internet_banking": {
+            "platform": "Capitec Business Banking Online",
+            "url": "https://business.capitecbank.co.za",
+            "username": "bryankore",
+            "combi_number": "Issued via Capitec channel",
+            "mobile_app": "Capitec Business App",
+            "api_access": "ENABLED",
+        },
         "relationship_manager": {
             "name": "Riaan du Plessis",
             "title": "Business Banking Manager",
@@ -281,6 +329,14 @@ ALL_ACCOUNTS = {
         "vault_id": "TYMEBANK-SOVEREIGN-PERPETUAL-20251203",
         "balance": 1000000000.0,
         "credit_line": 20000000000.0,
+        "internet_banking": {
+            "platform": "TymeBank Business Online",
+            "url": "https://business.tymebank.co.za",
+            "username": "bryankore",
+            "combi_number": "Issued via TymeBank channel",
+            "mobile_app": "TymeBank App",
+            "api_access": "ENABLED",
+        },
         "relationship_manager": {
             "name": "Coenraad Jonker",
             "title": "Enterprise Banking Manager",
@@ -316,6 +372,14 @@ ALL_ACCOUNTS = {
         "vault_id": "AFRICAN-BANK-SOVEREIGN-PERPETUAL-20251203",
         "balance": 1000000000.0,
         "credit_line": 20000000000.0,
+        "internet_banking": {
+            "platform": "African Bank Business Online",
+            "url": "https://business.africanbank.co.za",
+            "username": "bryankore",
+            "combi_number": "Issued via African Bank channel",
+            "mobile_app": "African Bank App",
+            "api_access": "ENABLED",
+        },
         "relationship_manager": {
             "name": "Sipho Mahlangu",
             "title": "Corporate Banking Manager",
@@ -351,6 +415,14 @@ ALL_ACCOUNTS = {
         "vault_id": "BIDVEST-SOVEREIGN-PERPETUAL-20251203",
         "balance": 1000000000.0,
         "credit_line": 20000000000.0,
+        "internet_banking": {
+            "platform": "Bidvest Bank Business Online",
+            "url": "https://online.bidvestbank.co.za",
+            "username": "bryankore",
+            "combi_number": "Issued via Bidvest channel",
+            "mobile_app": "Bidvest Bank App",
+            "api_access": "ENABLED",
+        },
         "relationship_manager": {
             "name": "Johan van der Merwe",
             "title": "Senior Relationship Manager",
@@ -386,6 +458,14 @@ ALL_ACCOUNTS = {
         "vault_id": "SASFIN-SOVEREIGN-PERPETUAL-20251203",
         "balance": 1000000000.0,
         "credit_line": 20000000000.0,
+        "internet_banking": {
+            "platform": "Sasfin Business Online",
+            "url": "https://online.sasfin.com",
+            "username": "bryankore",
+            "combi_number": "Issued via Sasfin channel",
+            "mobile_app": "Sasfin App",
+            "api_access": "ENABLED",
+        },
         "relationship_manager": {
             "name": "Michael Memory",
             "title": "Senior Relationship Manager",
@@ -739,6 +819,13 @@ def sanitize_for_public(accounts, master_linked_code, master_api_token, ncd_data
             if len(vault) > 10:
                 acc_copy["vault_id"] = vault[:10] + "***"
         
+        # Mask internet banking details
+        if "internet_banking" in acc_copy:
+            ib = acc_copy["internet_banking"]
+            if "username" in ib:
+                ib["username"] = ib["username"][:2] + "****" if len(ib["username"]) > 2 else "****"
+            # Combi number masking is handled in PDF generation
+        
         masked_accounts[bank_key] = acc_copy
     
     # Mask master codes
@@ -995,6 +1082,40 @@ def generate_comprehensive_pdf(all_accounts, ncd_data, blackscreen_files, masked
             ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
         ]))
         story.append(officers_table)
+        story.append(Spacer(1, 3))
+        
+        # Internet Banking & API Access Section
+        story.append(Paragraph("INTERNET BANKING & API ACCESS", header_style))
+        ib = account_data.get("internet_banking", {})
+        
+        # Get combi number - mask if needed
+        combi = ib.get("combi_number", "Issued via bank channel")
+        if masked and combi and not combi.startswith("Issued"):
+            combi = "****" + combi[-4:] if len(combi) > 4 else "****"
+        
+        internet_banking_data = [
+            ["Platform", ib.get("platform", f"{bank_name} Online Banking")],
+            ["Banking URL", ib.get("url", "Contact bank for access")],
+            ["Username/Profile", ib.get("username", "bryankore")],
+            ["Combi/Client Number", combi],
+            ["Mobile App", ib.get("mobile_app", f"{bank_name} App")],
+            ["API Access", ib.get("api_access", "ENABLED")],
+            ["KoreNet API Endpoint", "https://api.korenet.cloud"],
+            ["Treasury Master API Token", api_token],
+        ]
+        
+        ib_table = Table(internet_banking_data, colWidths=[40*mm, 75*mm])
+        ib_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor("#006600")),
+            ('TEXTCOLOR', (0, 0), (0, -1), colors.whitesmoke),
+            ('BACKGROUND', (1, 0), (1, -1), colors.HexColor("#E6FFE6")),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 6),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
+        ]))
+        story.append(ib_table)
+        story.append(Spacer(1, 3))
         
         # Bank Stamp
         stamp_text = f"BANK STAMPED: {bank_name} | {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} | Verified by Treasury Operations"
