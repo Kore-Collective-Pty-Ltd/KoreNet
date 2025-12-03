@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>JPM.Module</RootNamespace>
+    <AssemblyName>JPM.Module</AssemblyName>
+    <Version>7.7.7</Version>
+    <Authors>Kore Collective Pty Ltd</Authors>
+    <Company>Kore Collective Pty Ltd (Reg: 2020/118214/07)</Company>
+    <Product>KoreNet JPM Module</Product>
+    <Description>JPMorgan Chase Bank integration module for KoreNet ecosystem with full payment orchestration, PACS.008 generation, sandbox simulation, and compliance services.</Description>
+    <Copyright>Copyright (c) 2024 Kore Collective Pty Ltd. All rights reserved.</Copyright>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authorization" Version="9.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Core" Version="2.2.5" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.9" />
+    <PackageReference Include="System.Text.Json" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
+  </ItemGroup>
+
+</Project>
