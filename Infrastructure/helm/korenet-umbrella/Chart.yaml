@@ -212,3 +212,7 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/sentinel-krpt-api"
     condition: sentinel-krpt-api.enabled
+  - name: jpm
+    version: 7.7.7
+    repository: "file://./charts/jpm"
+    condition: jpm.enabled
