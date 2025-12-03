@@ -1,0 +1,326 @@
+{
+  "transfer_confirmation": {
+    "transfer_id": "VALE-WISE-1764795939",
+    "uetr": "4095501c-a285-4f4e-8e87-c1922b96b252",
+    "session_id": "1764795939",
+    "status": "COMPLETED",
+    "completed_at": "2025-12-03T21:05:40.522388+00:00"
+  },
+  "transfer_details": {
+    "amount": 100000.0,
+    "currency": "EUR",
+    "formatted_amount": "EUR 100,000.00",
+    "purpose": "Gift to Isabella Alexandria Mizzi Moulton",
+    "reference": "GIFT-ISABELLA-2025"
+  },
+  "source": {
+    "vault_id": "VAULT-VALE-EUR-TREASURY-1764794000",
+    "owner": "Kore Society Sovereign DAO CoOperative & Strategic Five & AFRA & ACB",
+    "bank": "ABSA Bank Limited",
+    "swift": "ABSAZAJJ",
+    "account": "6320051203134905"
+  },
+  "beneficiary": {
+    "name": "Isabella Alexandria Mizzi Moulton",
+    "bank": "Wise",
+    "swift": "TRWIBEB1XXX",
+    "iban": "BE77 9677 5567 6442",
+    "country": "BE",
+    "address": "Rue du Tr\u00f4ne 100, 3rd floor, Brussels, 1050, Belgium"
+  },
+  "messaging": {
+    "message_type": "pacs.008.001.08",
+    "message_id": "PACS008-VALE-WISE-1764795939",
+    "xml_file": "pacs008_VALE-WISE-1764795939_1764795939.xml"
+  },
+  "escrow": {
+    "escrow_id": "ESC-VALE-WISE-1764795939",
+    "status": "FUNDED"
+  },
+  "settlement": {
+    "settlement_id": "STTL-VALE-WISE-1764795939",
+    "status": "SETTLED"
+  },
+  "kip": {
+    "kip_id": "KIP-VALE-WISE-1764795939",
+    "blockchain_anchor": "e7f23618cf2309d749956f1d44276a98b7630f3c3ecd1333cef3324afef28960"
+  },
+  "compliance": {
+    "aml_kyc": "VERIFIED",
+    "sanctions_screening": "CLEARED",
+    "risk_classification": "INTERNATIONAL",
+    "purpose_verification": "GIFT"
+  },
+  "digital_signatures": [
+    {
+      "name": "Bryan Wayne Maiden",
+      "title": "Governor & Sovereign Architect",
+      "role": "Primary Authority"
+    },
+    {
+      "name": "Kore Society Sovereign DAO CoOperative",
+      "title": "Sovereign DAO",
+      "role": "Issuing Authority"
+    },
+    {
+      "name": "General Benjii",
+      "title": "General & Security Officer",
+      "role": "Security Authority"
+    },
+    {
+      "name": "Notary Public",
+      "title": "Notary",
+      "role": "Republic of South Africa"
+    }
+  ],
+  "operations_log": [
+    {
+      "timestamp": "2025-12-03T21:05:39.741522+00:00",
+      "step": "VAULT_VALIDATION",
+      "status": "INITIATED",
+      "details": {
+        "vault_id": "VAULT-VALE-EUR-TREASURY-1764794000",
+        "required_amount": "EUR 100,000.00",
+        "available_balance": "EUR 350,000,000,000.00"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T21:05:39.741728+00:00",
+      "step": "VAULT_VALIDATION",
+      "status": "SUCCESS",
+      "details": {
+        "sufficient_funds": true
+      }
+    },
+    {
+      "timestamp": "2025-12-03T21:05:39.741812+00:00",
+      "step": "E2E_ESCROW_CREATION",
+      "status": "INITIATED",
+      "details": {
+        "escrow_id": "ESC-VALE-WISE-1764795939"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.016987+00:00",
+      "step": "E2E_ESCROW_CREATION",
+      "status": "SUCCESS",
+      "details": {
+        "escrow_id": "ESC-VALE-WISE-1764795939",
+        "status": "FUNDED"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.017634+00:00",
+      "step": "PACS008_GENERATION",
+      "status": "INITIATED",
+      "details": {
+        "message_type": "pacs.008.001.08"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.018282+00:00",
+      "step": "PACS008_GENERATION",
+      "status": "SUCCESS",
+      "details": {
+        "message_id": "PACS008-VALE-WISE-1764795939",
+        "uetr": "4095501c-a285-4f4e-8e87-c1922b96b252",
+        "xml_file": "pacs008_VALE-WISE-1764795939_1764795939.xml"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.018476+00:00",
+      "step": "LICK_AUTHENTICATION",
+      "status": "INITIATED",
+      "details": {
+        "versions": [
+          "universal",
+          "sovereign",
+          "omega",
+          "omniversal",
+          "infinity"
+        ]
+      }
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.018637+00:00",
+      "step": "LICK_UNIVERSAL",
+      "status": "AUTHENTICATED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.018744+00:00",
+      "step": "LICK_SOVEREIGN",
+      "status": "AUTHENTICATED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.018844+00:00",
+      "step": "LICK_OMEGA",
+      "status": "AUTHENTICATED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.018941+00:00",
+      "step": "LICK_OMNIVERSAL",
+      "status": "AUTHENTICATED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.019031+00:00",
+      "step": "LICK_INFINITY",
+      "status": "AUTHENTICATED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.019152+00:00",
+      "step": "VAULT_RELEASE",
+      "status": "INITIATED",
+      "details": {
+        "vault_id": "VAULT-VALE-EUR-TREASURY-1764794000"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.270719+00:00",
+      "step": "VAULT_RELEASE",
+      "status": "SUCCESS",
+      "details": {
+        "release_id": "REL-VALE-WISE-1764795939",
+        "blanket_lifted": true
+      }
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.271515+00:00",
+      "step": "E2E_ESCROW_SETTLEMENT",
+      "status": "INITIATED",
+      "details": {
+        "settlement_id": "STTL-VALE-WISE-1764795939"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.520724+00:00",
+      "step": "E2E_ESCROW_SETTLEMENT",
+      "status": "SUCCESS",
+      "details": {
+        "settlement_id": "STTL-VALE-WISE-1764795939",
+        "status": "SETTLED"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.521268+00:00",
+      "step": "ULL_BROADCAST",
+      "status": "INITIATED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.521524+00:00",
+      "step": "ULL_BROADCAST_KoreNetwork",
+      "status": "SUCCESS",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.521563+00:00",
+      "step": "ULL_BROADCAST_KorePulse",
+      "status": "SUCCESS",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.521614+00:00",
+      "step": "ULL_BROADCAST_KoreGuard",
+      "status": "SUCCESS",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.521676+00:00",
+      "step": "ULL_BROADCAST_KoreRouter",
+      "status": "SUCCESS",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.521719+00:00",
+      "step": "ULL_BROADCAST_KoreSettlement",
+      "status": "SUCCESS",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.521746+00:00",
+      "step": "ULL_BROADCAST_MasterVault",
+      "status": "SUCCESS",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.521788+00:00",
+      "step": "ULL_BROADCAST_CoreLedger",
+      "status": "SUCCESS",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.521831+00:00",
+      "step": "ULL_BROADCAST_SWIFT_GPI",
+      "status": "SUCCESS",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.521875+00:00",
+      "step": "KIP_RESYNC",
+      "status": "INITIATED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.521909+00:00",
+      "step": "KIP_STAGE_INITIATION",
+      "status": "SYNCED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.521950+00:00",
+      "step": "KIP_STAGE_COMPLIANCE_CHECK",
+      "status": "SYNCED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.521994+00:00",
+      "step": "KIP_STAGE_VAULT_OPERATIONS",
+      "status": "SYNCED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.522035+00:00",
+      "step": "KIP_STAGE_MESSAGE_DISPATCH",
+      "status": "SYNCED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.522104+00:00",
+      "step": "KIP_STAGE_SETTLEMENT",
+      "status": "SYNCED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.522140+00:00",
+      "step": "KIP_STAGE_POSTING",
+      "status": "SYNCED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.522180+00:00",
+      "step": "KIP_STAGE_PROTECTIONS",
+      "status": "SYNCED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.522234+00:00",
+      "step": "KIP_RESYNC",
+      "status": "COMPLETED",
+      "details": {
+        "kip_id": "KIP-VALE-WISE-1764795939",
+        "stages_synced": 7
+      }
+    },
+    {
+      "timestamp": "2025-12-03T21:05:40.522344+00:00",
+      "step": "CONFIRMATION_GENERATION",
+      "status": "INITIATED",
+      "details": {}
+    }
+  ]
+}
