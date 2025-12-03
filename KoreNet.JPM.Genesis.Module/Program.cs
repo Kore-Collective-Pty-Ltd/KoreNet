@@ -1,0 +1,258 @@
+using KoreNet.JPM.Genesis.Module.Services;
+using KoreNet.JPM.Genesis.Module.Services.Gateway;
+using KoreNet.JPM.Genesis.Module.Services.LiquidField;
+using KoreNet.JPM.Genesis.Module.Services.RailSymmetry;
+using KoreNet.JPM.Genesis.Module.Services.LedgerOracle;
+using KoreNet.JPM.Genesis.Module.Services.RegulatorMultiframe;
+using KoreNet.JPM.Genesis.Module.Services.IdentityExtrusion;
+using KoreNet.JPM.Genesis.Module.Services.UniversalVisibility;
+using KoreNet.JPM.Genesis.Module.Services.Integrations;
+using KoreNet.JPM.Genesis.Module.Services.Regulators;
+using KoreNet.JPM.Genesis.Module.Services.Binders;
+using Common.Fabric;
+using Fabric.Data;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add Common Fabric services
+builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.AddFabricData(builder.Configuration);
+
+// Add gRPC with reflection
+builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
+
+// Add controllers
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new() { 
+        Title = "JPM SOVEREIGN GENESIS Codex API", 
+        Version = "7.7.77.7.7",
+        Description = "Military-Grade Sovereign Financial Genesis Infrastructure - 33-Volume Genesis Canon"
+    });
+});
+
+// ============================================================================
+// JPM SOVEREIGN GENESIS MODULE SERVICES
+// ============================================================================
+
+// Core Genesis Gateway Services
+builder.Services.AddScoped<IGenesisGatewayService, GenesisGatewayService>();
+builder.Services.AddScoped<IGenesisAuthorizationService, GenesisAuthorizationService>();
+builder.Services.AddScoped<IGenesisRoutingService, GenesisRoutingService>();
+
+// Liquid Field Engine Services
+builder.Services.AddScoped<ILiquidFieldEngineService, LiquidFieldEngineService>();
+builder.Services.AddScoped<ILiquidityPoolService, LiquidityPoolService>();
+builder.Services.AddScoped<IFieldDynamicsService, FieldDynamicsService>();
+
+// Rail Symmetry Simulator Services
+builder.Services.AddScoped<IRailSymmetrySimulatorService, RailSymmetrySimulatorService>();
+builder.Services.AddScoped<ISymmetryValidationService, SymmetryValidationService>();
+builder.Services.AddScoped<IRailBalancingService, RailBalancingService>();
+
+// Genesis Ledger Oracle Services
+builder.Services.AddScoped<IGenesisLedgerOracleService, GenesisLedgerOracleService>();
+builder.Services.AddScoped<IOracleConsensusService, OracleConsensusService>();
+builder.Services.AddScoped<ILedgerVerificationService, LedgerVerificationService>();
+
+// Regulator Multiframe Services
+builder.Services.AddScoped<IRegulatorMultiframeService, RegulatorMultiframeService>();
+builder.Services.AddScoped<IMultiframeComplianceService, MultiframeComplianceService>();
+builder.Services.AddScoped<IRegulatorSyncService, RegulatorSyncService>();
+
+// Identity Extrusion Engine Services
+builder.Services.AddScoped<IIdentityExtrusionEngineService, IdentityExtrusionEngineService>();
+builder.Services.AddScoped<IExtrusionValidationService, ExtrusionValidationService>();
+builder.Services.AddScoped<IIdentityMorphService, IdentityMorphService>();
+
+// Universal Visibility Core Services
+builder.Services.AddScoped<IUniversalVisibilityCoreService, UniversalVisibilityCoreService>();
+builder.Services.AddScoped<IVisibilityBroadcastService, VisibilityBroadcastService>();
+builder.Services.AddScoped<IVisibilityAggregationService, VisibilityAggregationService>();
+
+// ============================================================================
+// INTEGRATION SERVICES
+// ============================================================================
+
+// OmniView Genesis Integration
+builder.Services.AddScoped<IOmniViewGenesisService, OmniViewGenesisService>();
+
+// UV-LICK Genesis Authority Engine
+builder.Services.AddScoped<IUVLICKGenesisAuthorityService, UVLICKGenesisAuthorityService>();
+
+// KRPT Genesis Creation Events
+builder.Services.AddScoped<IKRPTGenesisService, KRPTGenesisService>();
+
+// Sentinel Genesis Governance Hooks
+builder.Services.AddScoped<ISentinelGenesisGovernanceService, SentinelGenesisGovernanceService>();
+
+// ============================================================================
+// REGULATOR GENESIS PACK SERVICES
+// ============================================================================
+
+// SARB Genesis
+builder.Services.AddScoped<ISARBGenesisService, SARBGenesisService>();
+
+// BoA Reg Genesis
+builder.Services.AddScoped<IBoARegGenesisService, BoARegGenesisService>();
+
+// AFRA Genesis
+builder.Services.AddScoped<IAFRAGenesisService, AFRAGenesisService>();
+
+// ACB Genesis
+builder.Services.AddScoped<IACBGenesisService, ACBGenesisService>();
+
+// BIS Basel V Genesis
+builder.Services.AddScoped<IBISBaselVGenesisService, BISBaselVGenesisService>();
+
+// ============================================================================
+// GENESIS BINDER SERVICES
+// ============================================================================
+
+// 33-Volume Genesis Binder Service
+builder.Services.AddScoped<IGenesisBinder33VolumeService, GenesisBinder33VolumeService>();
+builder.Services.AddScoped<IGenesisPDFGeneratorService, GenesisPDFGeneratorService>();
+builder.Services.AddScoped<ICinematicPDFService, CinematicPDFService>();
+
+// ============================================================================
+// 333-STEP SOVEREIGN GENESIS FLOW SERVICE
+// ============================================================================
+
+builder.Services.AddScoped<ISovereignGenesisFlowService, SovereignGenesisFlowService>();
+
+var app = builder.Build();
+
+// Configure HTTP pipeline
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+app.UseAuthorization();
+app.MapControllers();
+
+// Map gRPC services
+app.MapGrpcReflectionService();
+
+// ============================================================================
+// COMPREHENSIVE OMNIVERSAL HEALTH ENDPOINTS
+// ============================================================================
+
+app.MapGet("/health", () => Results.Ok(new { 
+    status = "healthy", 
+    module = "JPM.Genesis", 
+    version = "7.7.77.7.7",
+    codex = "SOVEREIGN GENESIS"
+}));
+
+app.MapGet("/health/ready", () => Results.Ok(new { 
+    status = "ready", 
+    module = "JPM.Genesis", 
+    version = "7.7.77.7.7",
+    volumes = 33,
+    steps = 333
+}));
+
+app.MapGet("/health/live", () => Results.Ok(new { 
+    status = "live", 
+    module = "JPM.Genesis", 
+    version = "7.7.77.7.7"
+}));
+
+app.MapGet("/health/omniversal", () => Results.Ok(new { 
+    status = "omniversal", 
+    module = "JPM.Genesis", 
+    version = "7.7.77.7.7",
+    codex = "SOVEREIGN GENESIS",
+    genesisVolumes = 33,
+    genesisSteps = 333,
+    engines = new[] {
+        "kore-genesis-gateway",
+        "kore-liquid-field-engine",
+        "kore-rail-symmetry-simulator",
+        "kore-genesis-ledger-oracle",
+        "kore-regulator-multiframe",
+        "kore-identity-extrusion-engine",
+        "kore-universal-visibility-core"
+    },
+    integrations = new[] {
+        "OmniView Genesis",
+        "UV-LICK Genesis Authority",
+        "KRPT Genesis Events",
+        "Sentinel Genesis Governance"
+    },
+    regulatorPacks = new[] {
+        "SARB Genesis",
+        "BoA Reg Genesis",
+        "AFRA Genesis",
+        "ACB Genesis",
+        "BIS Basel V Genesis"
+    },
+    aiMlEnabled = true,
+    monitoringEnabled = true,
+    orchestrationEnabled = true,
+    validationEnabled = true,
+    crossModuleIntegration = true,
+    militarySovereignMode = true
+}));
+
+app.MapGet("/genesis/status", () => Results.Ok(new {
+    codex = "JPM SOVEREIGN GENESIS",
+    status = "ACTIVE",
+    version = "7.7.77.7.7",
+    timestamp = DateTime.UtcNow,
+    volumes = Enumerable.Range(1, 33).Select(i => new {
+        volume = i,
+        title = GetVolumeTitle(i),
+        status = "READY"
+    }),
+    flowSteps = 333,
+    regulators = new[] { "SARB", "BoA", "AFRA", "ACB", "BIS Basel V" },
+    engines = 7,
+    integrations = 4
+}));
+
+app.Run();
+
+static string GetVolumeTitle(int volume) => volume switch
+{
+    1 => "The Primordial Ledger",
+    2 => "The Sovereign Mandate",
+    3 => "The Genesis Protocol",
+    4 => "The Liquid Field Doctrine",
+    5 => "The Rail Symmetry Codex",
+    6 => "The Oracle Consensus",
+    7 => "The Regulator Framework",
+    8 => "The Identity Matrix",
+    9 => "The Visibility Spectrum",
+    10 => "The Gateway Protocols",
+    11 => "The Settlement Architecture",
+    12 => "The Compliance Foundations",
+    13 => "The Escrow Mechanisms",
+    14 => "The Multi-Signature Authority",
+    15 => "The Blockchain Anchoring",
+    16 => "The Cross-Border Protocols",
+    17 => "The Currency Harmonization",
+    18 => "The Risk Mitigation Framework",
+    19 => "The Audit Trail Codex",
+    20 => "The Reconciliation Engine",
+    21 => "The Treasury Operations",
+    22 => "The Liquidity Management",
+    23 => "The Payment Rails",
+    24 => "The SWIFT Integration",
+    25 => "The SEPA Protocols",
+    26 => "The RTGS Framework",
+    27 => "The FedNow Integration",
+    28 => "The Crypto Bridge Protocols",
+    29 => "The Stablecoin Framework",
+    30 => "The DeFi Integration",
+    31 => "The Quantum Security",
+    32 => "The AI/ML Orchestration",
+    33 => "The Universal Genesis Completion",
+    _ => $"Volume {volume}"
+};
