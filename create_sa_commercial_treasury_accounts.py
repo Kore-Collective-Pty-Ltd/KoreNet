@@ -169,6 +169,16 @@ BANK_CONFIGS = {
         "branch_name": "Ithala Head Office",
         "bank_regulator": "South African Reserve Bank (SARB)",
     },
+    "Capitec": {
+        "bank_name": "Capitec Bank Limited",
+        "bank_legal_name": "Capitec Bank Limited",
+        "bank_address": "5 Neutron Road, Techno Park, Stellenbosch, 7600, South Africa",
+        "bank_lei": "ZAMC0G7DXFZXBHQZLJ60",
+        "swift_code": "CABOROZAJJ",
+        "branch_code": "470005",
+        "branch_name": "Capitec Corporate Banking",
+        "bank_regulator": "South African Reserve Bank (SARB)",
+    },
 }
 
 # Authorized Signatories
