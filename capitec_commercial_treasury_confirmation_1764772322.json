@@ -1,0 +1,58 @@
+{
+  "confirmation_id": "CONF-CAPITEC-1764772322",
+  "timestamp": "2025-12-03T14:32:02.486953+00:00",
+  "vault_id": "VAULT-CAPITEC-COMMERCIAL-TREASURY-1764772322",
+  "kore_id": "03122501/01140001-710c-0a1b-03e8-00010da016e0e",
+  "uetr": "de84f1b9-6cf9-4f03-a26a-f2ba2a660f7d",
+  "bank": {
+    "name": "Capitec Bank Limited",
+    "swift_code": "CABLZAJJ",
+    "branch_code": "470010",
+    "account_number": "4700101203143202"
+  },
+  "owner": {
+    "name": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07"
+  },
+  "signatory": {
+    "name": "Bryan Wayne Maiden",
+    "title": "Governor"
+  },
+  "internet_banking": {
+    "profile": "bryankore",
+    "status": "ACTIVE"
+  },
+  "financial": {
+    "initial_deposit": "1,000,000,000 ZAR",
+    "credit_line": "20,000,000,000 ZAR",
+    "currencies": [
+      "EUR",
+      "USD",
+      "ZAR",
+      "USDT",
+      "USDC",
+      "BTC",
+      "ETH",
+      "BNB",
+      "SOL"
+    ]
+  },
+  "features": {
+    "omnivision": true,
+    "universal_visibility": true,
+    "sovereign_lick": true,
+    "universal_lick": true,
+    "kore_orchestrator": true,
+    "escrow_smart_contracts": true,
+    "kore_router": true,
+    "multicurrency": true
+  },
+  "limits": {
+    "weekly": "160,000,000,000,000 ZAR",
+    "daily": "50,000,000,000,000 ZAR",
+    "per_transaction": "20,000,000,000,000 ZAR",
+    "unlimited": true
+  },
+  "sync_status": "SYNCED",
+  "status": "ACTIVE"
+}
