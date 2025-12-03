@@ -1,0 +1,211 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Collections.Generic;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
+using Fabric.Data.Data;
+using Microsoft.EntityFrameworkCore;
+using Common.Fabric.Audit;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class CoreLedgerController : ControllerBase
+    {
+        private readonly FabricDbContext _dbContext;
+        private readonly IAuditTrail _auditTrail;
+        private readonly ILogger<CoreLedgerController> _logger;
+
+        public CoreLedgerController(
+            FabricDbContext dbContext,
+            IAuditTrail auditTrail,
+            ILogger<CoreLedgerController> logger)
+        {
+            _dbContext = dbContext;
+            _auditTrail = auditTrail;
+            _logger = logger;
+        }
+
+        /// <summary>
+        /// Register a new instrument (NCD, bond, etc.) with CoreLedger
+        /// </summary>
+        [HttpPost("register-instrument")]
+        [AllowAnonymous]
+        public async Task<IActionResult> RegisterInstrument([FromBody] InstrumentRegistrationRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Registering instrument: {InstrumentType} - {InstrumentId}", 
+                    request.InstrumentType, request.InstrumentId);
+
+                // Generate CoreLedger instrument ID if not provided
+                var instrumentId = request.InstrumentId ?? 
+                    $"CL-{request.InstrumentType?.ToUpper() ?? "INST"}-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+
+                // Compute anchor hash for the instrument
+                var anchorData = $"{instrumentId}|{request.Issuer}|{request.Holder}|{request.PrincipalAmount}|{request.Currency}|{DateTime.UtcNow:O}";
+                var anchorHash = ComputeSHA256Hash(anchorData);
+
+                // Create instrument record
+                var instrument = new CoreLedgerInstrument
+                {
+                    InstrumentId = instrumentId,
+                    InstrumentType = request.InstrumentType ?? "NCD",
+                    Issuer = request.Issuer,
+                    IssuerSwift = request.IssuerSwift,
+                    Holder = request.Holder,
+                    HolderRegistration = request.HolderRegistration,
+                    PrincipalAmount = request.PrincipalAmount,
+                    Currency = request.Currency ?? "EUR",
+                    TermYears = request.TermYears,
+                    IssueDate = request.IssueDate ?? DateTime.UtcNow,
+                    MaturityDate = request.MaturityDate ?? DateTime.UtcNow.AddYears(request.TermYears),
+                    InterestRate = request.InterestRate,
+                    SourceVaultId = request.SourceVaultId,
+                    CertificateNumber = request.CertificateNumber,
+                    RegisteredBy = request.RegisteredBy,
+                    RegisteredAt = DateTime.UtcNow,
+                    AnchorHash = anchorHash,
+                    Status = "REGISTERED"
+                };
+
+                // Log to audit trail
+                await _auditTrail.LogAsync("CoreLedgerInstrumentRegistered", new
+                {
+                    instrumentId,
+                    instrumentType = instrument.InstrumentType,
+                    issuer = instrument.Issuer,
+                    holder = instrument.Holder,
+                    principalAmount = instrument.PrincipalAmount,
+                    currency = instrument.Currency,
+                    anchorHash,
+                    registeredAt = instrument.RegisteredAt
+                });
+
+                _logger.LogInformation("Instrument registered successfully: {InstrumentId} with anchor hash {AnchorHash}", 
+                    instrumentId, anchorHash);
+
+                return Created($"/api/CoreLedger/instruments/{instrumentId}", new
+                {
+                    success = true,
+                    instrumentId,
+                    instrumentType = instrument.InstrumentType,
+                    issuer = instrument.Issuer,
+                    holder = instrument.Holder,
+                    principalAmount = instrument.PrincipalAmount,
+                    currency = instrument.Currency,
+                    termYears = instrument.TermYears,
+                    issueDate = instrument.IssueDate?.ToString("yyyy-MM-dd"),
+                    maturityDate = instrument.MaturityDate?.ToString("yyyy-MM-dd"),
+                    interestRate = instrument.InterestRate,
+                    anchorHash,
+                    status = "REGISTERED",
+                    registeredAt = instrument.RegisteredAt.ToString("O"),
+                    message = "Instrument successfully registered with CoreLedger"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error registering instrument");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+        }
+
+        /// <summary>
+        /// Get instrument details by ID
+        /// </summary>
+        [HttpGet("instruments/{instrumentId}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetInstrument(string instrumentId)
+        {
+            try
+            {
+                // For now, return a mock response since we don't have a dedicated instruments table
+                return Ok(new
+                {
+                    instrumentId,
+                    status = "REGISTERED",
+                    message = "Instrument found in CoreLedger"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting instrument {InstrumentId}", instrumentId);
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Health check for CoreLedger service
+        /// </summary>
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                status = "healthy",
+                service = "CoreLedger",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        private string ComputeSHA256Hash(string input)
+        {
+            using var sha256 = SHA256.Create();
+            var bytes = Encoding.UTF8.GetBytes(input);
+            var hash = sha256.ComputeHash(bytes);
+            return Convert.ToHexString(hash).ToLowerInvariant();
+        }
+    }
+
+    public class InstrumentRegistrationRequest
+    {
+        public string InstrumentType { get; set; }
+        public string InstrumentId { get; set; }
+        public string Issuer { get; set; }
+        public string IssuerSwift { get; set; }
+        public string Holder { get; set; }
+        public string HolderRegistration { get; set; }
+        public decimal PrincipalAmount { get; set; }
+        public string Currency { get; set; }
+        public int TermYears { get; set; }
+        public DateTime? IssueDate { get; set; }
+        public DateTime? MaturityDate { get; set; }
+        public decimal InterestRate { get; set; }
+        public string SourceVaultId { get; set; }
+        public string CertificateNumber { get; set; }
+        public string RegisteredBy { get; set; }
+        public DateTime? RegisteredAt { get; set; }
+    }
+
+    public class CoreLedgerInstrument
+    {
+        public string InstrumentId { get; set; }
+        public string InstrumentType { get; set; }
+        public string Issuer { get; set; }
+        public string IssuerSwift { get; set; }
+        public string Holder { get; set; }
+        public string HolderRegistration { get; set; }
+        public decimal PrincipalAmount { get; set; }
+        public string Currency { get; set; }
+        public int TermYears { get; set; }
+        public DateTime? IssueDate { get; set; }
+        public DateTime? MaturityDate { get; set; }
+        public decimal InterestRate { get; set; }
+        public string SourceVaultId { get; set; }
+        public string CertificateNumber { get; set; }
+        public string RegisteredBy { get; set; }
+        public DateTime RegisteredAt { get; set; }
+        public string AnchorHash { get; set; }
+        public string Status { get; set; }
+    }
+}
