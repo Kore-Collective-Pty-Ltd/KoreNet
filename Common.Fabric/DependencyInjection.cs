@@ -94,6 +94,11 @@ namespace Common.Fabric
             // Omega-Ultra-Prime-Infinity Service - Global orchestration with full visibility and reconciliation
             services.AddScoped<IOmegaUltraPrimeInfinityService, OmegaUltraPrimeInfinityService>();
             
+            // Celestial Layer Service - Military-Sovereign Omniversal Universal Alignment System
+            // Implements CELESTIAL.INIT, CELESTIAL.PRIME, and CELESTIAL.TOTALITY modes
+            // Aligns KoreLedger, KoreID, VaultRegistry, and NostroMap with LICK signatures
+            services.AddScoped<ICelestialLayerService, CelestialLayerService>();
+            
             // Universal Module Integration Services
             // Note: UniversalModuleBase is an abstract base class and should not be registered directly
             // Concrete module implementations should inherit from it but register themselves
