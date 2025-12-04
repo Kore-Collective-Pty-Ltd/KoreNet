@@ -148,6 +148,10 @@ builder.Services.AddScoped<Common.Fabric.Services.IKorePassportService, Common.F
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBlackscreenValidationService, KoreNet.API.Services.BlackscreenValidationService>();
 
+// Liquidity Pool Registry and Credit Allocation Services
+builder.Services.AddSingleton<KoreNet.API.Services.ILiquidityPoolRegistry, KoreNet.API.Services.LiquidityPoolRegistry>();
+builder.Services.AddScoped<KoreNet.API.Services.ICreditAllocationService, KoreNet.API.Services.CreditAllocationService>();
+
 builder.Services.AddFabricData(builder.Configuration);
 
 var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb") ?? builder.Configuration.GetConnectionString("FabricDb");

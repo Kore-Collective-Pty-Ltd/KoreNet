@@ -1,15 +1,33 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
+using System.Threading;
 using System.Threading.Tasks;
+using KoreNet.API.Services;
+using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Route("api/v1/credit")]
     [Authorize]
     public class CreditController : ControllerBase
     {
+        private readonly ICreditAllocationService _creditAllocationService;
+        private readonly ILiquidityPoolRegistry _poolRegistry;
+        private readonly ILogger<CreditController> _logger;
+
+        public CreditController(
+            ICreditAllocationService creditAllocationService,
+            ILiquidityPoolRegistry poolRegistry,
+            ILogger<CreditController> logger)
+        {
+            _creditAllocationService = creditAllocationService;
+            _poolRegistry = poolRegistry;
+            _logger = logger;
+        }
+
         [HttpPost("issue")]
         public async Task<IActionResult> IssueCredit([FromBody] IssueCreditRequest request)
         {
@@ -35,15 +53,243 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = ex.Message });
             }
         }
+
+        [HttpPost("allocate")]
+        [AllowAnonymous]
+        public async Task<IActionResult> AllocateCredit([FromBody] CreditAllocationRequest request, CancellationToken ct)
+        {
+            try
+            {
+                _logger.LogInformation("Credit allocation request received for {AccountHolder} at {Bank}, Amount: {Amount} {Currency}",
+                    request.AccountHolder, request.Bank, request.CreditLineAmount, request.Currency);
+
+                var result = await _creditAllocationService.AllocateAsync(request, ct);
+
+                if (!result.Success)
+                {
+                    _logger.LogWarning("Credit allocation failed: {Error}", result.Error);
+                    return BadRequest(new
+                    {
+                        success = false,
+                        error = result.Error,
+                        allocationId = result.AllocationId,
+                        status = result.Status,
+                        liquidityPoolId = result.LiquidityPoolId,
+                        liquidityPoolName = result.LiquidityPoolName,
+                        poolAvailableCapacity = result.PoolAvailableCapacity
+                    });
+                }
+
+                _logger.LogInformation("Credit allocation {AllocationId} successful. Pool: {PoolName}, Utilization: {Utilization:F2}%",
+                    result.AllocationId, result.LiquidityPoolName, result.PoolUtilizationRate);
+
+                return Ok(new
+                {
+                    success = true,
+                    allocationId = result.AllocationId,
+                    status = result.Status,
+                    backedByLiquidityPool = result.LiquidityPoolId,
+                    liquidityPoolName = result.LiquidityPoolName,
+                    effectiveLimit = result.EffectiveLimit,
+                    poolAvailableCapacity = result.PoolAvailableCapacity,
+                    poolUtilizationRate = result.PoolUtilizationRate,
+                    accountNumber = result.AccountNumber,
+                    accountHolder = result.AccountHolder,
+                    bank = result.Bank,
+                    currency = result.Currency,
+                    mergedWithAccount = result.MergedWithAccount,
+                    overdraftEnabled = result.OverdraftEnabled,
+                    allocatedAt = result.AllocatedAt.ToString("O"),
+                    metadata = result.Metadata
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Credit allocation failed with exception");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("allocation/{allocationId}")]
+        public async Task<IActionResult> GetAllocation(string allocationId, CancellationToken ct)
+        {
+            try
+            {
+                var result = await _creditAllocationService.GetAllocationAsync(allocationId, ct);
+
+                if (!result.Success || result.Status == "NOT_FOUND")
+                {
+                    return NotFound(new { success = false, error = result.Error });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    allocation = result
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("allocations/account/{accountNumber}")]
+        public async Task<IActionResult> GetAllocationsByAccount(string accountNumber, CancellationToken ct)
+        {
+            try
+            {
+                var results = await _creditAllocationService.GetAllocationsByAccountAsync(accountNumber, ct);
+                return Ok(new
+                {
+                    success = true,
+                    allocations = results
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpDelete("allocation/{allocationId}")]
+        public async Task<IActionResult> RevokeAllocation(string allocationId, CancellationToken ct)
+        {
+            try
+            {
+                var revoked = await _creditAllocationService.RevokeAllocationAsync(allocationId, ct);
+
+                if (!revoked)
+                {
+                    return NotFound(new { success = false, error = $"Allocation {allocationId} not found or could not be revoked" });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    allocationId,
+                    status = "REVOKED",
+                    revokedAt = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("pools")]
+        public async Task<IActionResult> GetLiquidityPools(CancellationToken ct)
+        {
+            try
+            {
+                var pools = await _poolRegistry.GetAllPoolsAsync(ct);
+                return Ok(new
+                {
+                    success = true,
+                    pools
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("pools/{poolId}")]
+        public async Task<IActionResult> GetLiquidityPool(string poolId, CancellationToken ct)
+        {
+            try
+            {
+                var pool = await _poolRegistry.GetPoolAsync(poolId, ct);
+
+                if (pool == null)
+                {
+                    return NotFound(new { success = false, error = $"Pool {poolId} not found" });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    pool
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("pools/{poolId}/snapshot")]
+        public async Task<IActionResult> GetPoolSnapshot(string poolId, CancellationToken ct)
+        {
+            try
+            {
+                var snapshot = await _poolRegistry.GetPoolSnapshotAsync(poolId, ct);
+
+                if (snapshot.Status == "NOT_FOUND")
+                {
+                    return NotFound(new { success = false, error = $"Pool {poolId} not found" });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    snapshot
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("pools/{poolId}/allocations")]
+        public async Task<IActionResult> GetPoolAllocations(string poolId, CancellationToken ct)
+        {
+            try
+            {
+                var allocations = await _poolRegistry.GetPoolAllocationsAsync(poolId, ct);
+                return Ok(new
+                {
+                    success = true,
+                    poolId,
+                    allocations
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("pools")]
+        public async Task<IActionResult> RegisterPool([FromBody] LiquidityPoolInfo pool, CancellationToken ct)
+        {
+            try
+            {
+                var registered = await _poolRegistry.RegisterOrUpdatePoolAsync(pool, ct);
+                return Ok(new
+                {
+                    success = true,
+                    pool = registered,
+                    message = $"Pool {pool.PoolId} registered/updated successfully"
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
     }
 
     public class IssueCreditRequest
     {
-        public string Invoice { get; set; }
+        public string Invoice { get; set; } = string.Empty;
         public double Amount { get; set; }
-        public string Reason { get; set; }
-        public string CreditType { get; set; }
-        public string Priority { get; set; }
+        public string Reason { get; set; } = string.Empty;
+        public string CreditType { get; set; } = string.Empty;
+        public string Priority { get; set; } = string.Empty;
         public bool AutoApprove { get; set; }
     }
 }

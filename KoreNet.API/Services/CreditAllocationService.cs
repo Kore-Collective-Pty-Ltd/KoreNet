@@ -1,0 +1,277 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+using Common.Fabric.Audit;
+
+namespace KoreNet.API.Services
+{
+    public class CreditAllocationService : ICreditAllocationService
+    {
+        private readonly ILogger<CreditAllocationService> _logger;
+        private readonly IAuditTrail _auditTrail;
+        private readonly ILiquidityPoolRegistry _poolRegistry;
+        private readonly ConcurrentDictionary<string, CreditAllocationResult> _allocations;
+
+        private static readonly Dictionary<string, string> BankToPoolMapping = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["FNB"] = "FNB-20B-ZAR-POOL",
+            ["FIRST NATIONAL BANK"] = "FNB-20B-ZAR-POOL",
+            ["ABSA"] = "ABSA-10B-ZAR-POOL",
+            ["ABSA BANK"] = "ABSA-10B-ZAR-POOL",
+            ["CAPITEC"] = "CAPITEC-5B-ZAR-POOL",
+            ["CAPITEC BANK"] = "CAPITEC-5B-ZAR-POOL",
+            ["NEDBANK"] = "NEDBANK-10B-ZAR-POOL",
+            ["STANDARD BANK"] = "STANDARD-BANK-15B-ZAR-POOL",
+            ["STANDARD"] = "STANDARD-BANK-15B-ZAR-POOL",
+            ["INVESTEC"] = "INVESTEC-EUR-39.5T-POOL"
+        };
+
+        public CreditAllocationService(
+            ILogger<CreditAllocationService> logger,
+            IAuditTrail auditTrail,
+            ILiquidityPoolRegistry poolRegistry)
+        {
+            _logger = logger;
+            _auditTrail = auditTrail;
+            _poolRegistry = poolRegistry;
+            _allocations = new ConcurrentDictionary<string, CreditAllocationResult>();
+        }
+
+        public async Task<CreditAllocationResult> AllocateAsync(CreditAllocationRequest request, CancellationToken ct = default)
+        {
+            var allocationId = string.IsNullOrEmpty(request.AllocationId)
+                ? $"CREDIT-{request.Bank.ToUpper()}-{Guid.NewGuid().ToString()[..8].ToUpper()}"
+                : request.AllocationId;
+
+            _logger.LogInformation("Processing credit allocation {AllocationId} for {AccountHolder} at {Bank}",
+                allocationId, request.AccountHolder, request.Bank);
+
+            await _auditTrail.LogAsync("CreditAllocationStarted", new
+            {
+                allocationId,
+                accountNumber = request.AccountNumber,
+                accountHolder = request.AccountHolder,
+                bank = request.Bank,
+                amount = request.CreditLineAmount,
+                currency = request.Currency
+            });
+
+            var poolId = ResolvePoolId(request);
+            if (string.IsNullOrEmpty(poolId))
+            {
+                _logger.LogWarning("No liquidity pool found for bank {Bank}", request.Bank);
+                return new CreditAllocationResult
+                {
+                    Success = false,
+                    AllocationId = allocationId,
+                    Status = "FAILED",
+                    Error = $"No liquidity pool configured for bank: {request.Bank}",
+                    AccountNumber = request.AccountNumber,
+                    AccountHolder = request.AccountHolder,
+                    Bank = request.Bank
+                };
+            }
+
+            var pool = await _poolRegistry.GetPoolAsync(poolId, ct);
+            if (pool == null)
+            {
+                _logger.LogWarning("Liquidity pool {PoolId} not found", poolId);
+                return new CreditAllocationResult
+                {
+                    Success = false,
+                    AllocationId = allocationId,
+                    Status = "FAILED",
+                    Error = $"Liquidity pool not found: {poolId}",
+                    AccountNumber = request.AccountNumber,
+                    AccountHolder = request.AccountHolder,
+                    Bank = request.Bank
+                };
+            }
+
+            if (pool.AvailableCapacity < request.CreditLineAmount)
+            {
+                _logger.LogWarning("Insufficient capacity in pool {PoolId}. Available: {Available}, Requested: {Requested}",
+                    poolId, pool.AvailableCapacity, request.CreditLineAmount);
+                return new CreditAllocationResult
+                {
+                    Success = false,
+                    AllocationId = allocationId,
+                    Status = "INSUFFICIENT_CAPACITY",
+                    Error = $"Insufficient liquidity pool capacity. Available: {pool.AvailableCapacity:N2} {pool.Currency}, Requested: {request.CreditLineAmount:N2} {request.Currency}",
+                    LiquidityPoolId = poolId,
+                    LiquidityPoolName = pool.PoolName,
+                    PoolAvailableCapacity = pool.AvailableCapacity,
+                    AccountNumber = request.AccountNumber,
+                    AccountHolder = request.AccountHolder,
+                    Bank = request.Bank
+                };
+            }
+
+            var reserved = await _poolRegistry.ReserveCapacityAsync(poolId, request.CreditLineAmount, allocationId, ct);
+            if (!reserved)
+            {
+                _logger.LogError("Failed to reserve capacity in pool {PoolId}", poolId);
+                return new CreditAllocationResult
+                {
+                    Success = false,
+                    AllocationId = allocationId,
+                    Status = "RESERVATION_FAILED",
+                    Error = "Failed to reserve capacity in liquidity pool",
+                    LiquidityPoolId = poolId,
+                    LiquidityPoolName = pool.PoolName,
+                    AccountNumber = request.AccountNumber,
+                    AccountHolder = request.AccountHolder,
+                    Bank = request.Bank
+                };
+            }
+
+            var updatedPool = await _poolRegistry.GetPoolAsync(poolId, ct);
+
+            var result = new CreditAllocationResult
+            {
+                Success = true,
+                AllocationId = allocationId,
+                Status = "ALLOCATED",
+                LiquidityPoolId = poolId,
+                LiquidityPoolName = pool.PoolName,
+                EffectiveLimit = request.CreditLineAmount,
+                PoolAvailableCapacity = updatedPool?.AvailableCapacity ?? pool.AvailableCapacity - request.CreditLineAmount,
+                PoolUtilizationRate = updatedPool?.UtilizationRate ?? 0,
+                AccountNumber = request.AccountNumber,
+                AccountHolder = request.AccountHolder,
+                Bank = request.Bank,
+                Currency = request.Currency,
+                MergedWithAccount = request.MergeWithAccount,
+                OverdraftEnabled = request.EnableOverdraft,
+                AllocatedAt = DateTime.UtcNow,
+                Metadata = new Dictionary<string, object>
+                {
+                    ["pairingId"] = request.PairingId,
+                    ["vaultId"] = request.VaultId,
+                    ["swiftCode"] = request.SwiftCode,
+                    ["branchCode"] = request.BranchCode,
+                    ["creditLineType"] = request.CreditLineType,
+                    ["autoApproval"] = request.AutoApproval,
+                    ["sourcePool"] = pool.PoolName,
+                    ["poolCapacityAtAllocation"] = pool.TotalCapacity,
+                    ["omnivisionEnabled"] = pool.OmniVisionEnabled,
+                    ["treasuryAttached"] = pool.TreasuryAttached
+                }
+            };
+
+            _allocations.TryAdd(allocationId, result);
+
+            if (_poolRegistry is LiquidityPoolRegistry registry)
+            {
+                registry.AddAllocationRecord(poolId, new CreditAllocationRecord
+                {
+                    AllocationId = allocationId,
+                    PoolId = poolId,
+                    AccountNumber = request.AccountNumber,
+                    AccountHolder = request.AccountHolder,
+                    Amount = request.CreditLineAmount,
+                    Currency = request.Currency,
+                    AllocationStatus = "ACTIVE",
+                    AllocatedAt = DateTime.UtcNow
+                });
+            }
+
+            await _auditTrail.LogAsync("CreditAllocationCompleted", new
+            {
+                allocationId,
+                accountNumber = request.AccountNumber,
+                accountHolder = request.AccountHolder,
+                bank = request.Bank,
+                amount = request.CreditLineAmount,
+                currency = request.Currency,
+                poolId,
+                poolName = pool.PoolName,
+                poolAvailableCapacity = result.PoolAvailableCapacity,
+                poolUtilizationRate = result.PoolUtilizationRate,
+                status = "ALLOCATED"
+            });
+
+            _logger.LogInformation(
+                "Credit allocation {AllocationId} completed. Account: {AccountNumber}, Amount: {Amount} {Currency}, Pool: {PoolName}, Pool Utilization: {Utilization:F2}%",
+                allocationId, request.AccountNumber, request.CreditLineAmount, request.Currency, pool.PoolName, result.PoolUtilizationRate);
+
+            return result;
+        }
+
+        public Task<CreditAllocationResult> GetAllocationAsync(string allocationId, CancellationToken ct = default)
+        {
+            _allocations.TryGetValue(allocationId, out var result);
+            return Task.FromResult(result ?? new CreditAllocationResult
+            {
+                Success = false,
+                AllocationId = allocationId,
+                Status = "NOT_FOUND",
+                Error = $"Allocation {allocationId} not found"
+            });
+        }
+
+        public Task<IEnumerable<CreditAllocationResult>> GetAllocationsByAccountAsync(string accountNumber, CancellationToken ct = default)
+        {
+            var results = _allocations.Values
+                .Where(a => a.AccountNumber == accountNumber)
+                .ToList();
+            return Task.FromResult(results.AsEnumerable());
+        }
+
+        public async Task<bool> RevokeAllocationAsync(string allocationId, CancellationToken ct = default)
+        {
+            if (!_allocations.TryGetValue(allocationId, out var allocation))
+            {
+                _logger.LogWarning("Allocation {AllocationId} not found for revocation", allocationId);
+                return false;
+            }
+
+            var released = await _poolRegistry.ReleaseCapacityAsync(
+                allocation.LiquidityPoolId,
+                allocation.EffectiveLimit,
+                allocationId,
+                ct);
+
+            if (released)
+            {
+                allocation.Status = "REVOKED";
+                await _auditTrail.LogAsync("CreditAllocationRevoked", new
+                {
+                    allocationId,
+                    accountNumber = allocation.AccountNumber,
+                    amount = allocation.EffectiveLimit,
+                    poolId = allocation.LiquidityPoolId
+                });
+            }
+
+            return released;
+        }
+
+        private string ResolvePoolId(CreditAllocationRequest request)
+        {
+            if (!string.IsNullOrEmpty(request.LiquidityPoolId))
+            {
+                return request.LiquidityPoolId;
+            }
+
+            if (BankToPoolMapping.TryGetValue(request.Bank, out var poolId))
+            {
+                return poolId;
+            }
+
+            foreach (var kvp in BankToPoolMapping)
+            {
+                if (request.Bank.Contains(kvp.Key, StringComparison.OrdinalIgnoreCase))
+                {
+                    return kvp.Value;
+                }
+            }
+
+            return string.Empty;
+        }
+    }
+}
