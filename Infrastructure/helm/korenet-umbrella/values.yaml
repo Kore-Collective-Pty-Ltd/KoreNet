@@ -2,274 +2,511 @@ global:
   registry: korenetsacr.azurecr.io
   version: 7.7.7
   namespace: korenet
-  tlsSecret: korenetcloud
-  
-common.fabric:
+  tlsSecret: wildcardcloudcert
+  tlsVipSecret: wildcardvipcert
+  # Omega Ultra Sovereign Edition - GLOBALLY ACTIVATED
+  omegaUltra: true
+  omega777Enabled: true
+  militarySovereignMode: true
+  militarySovereignOmniversal: true
+  omniversalWorkloadExpert: true
+  universalMode: true
+  enhancedIntegration: true
+  productionMode: true
+  allowMocks: false
+  strictProduction: true
+  aiMlEnabled: true
+  omniversalOrchestration: true
+  questIntegration: true
+  oneKoreIntegration: true
+  koreHQIntegration: true
+  kesfIntegration: true
+  symbolicIntegration: true
+  passportIntegration: true
+  universalMonitoring: true
+  koreOrchestratorIntegration: true
+  # Branding Configuration - Omega Ultra Sovereign Edition
+  branding:
+    tier: "Omega Ultra"
+    version: "7.7.7"
+    modes:
+      militarySovereign: true
+      omniversal: true
+      universal: true
+      passport: true
+      symbolic: true
+      koreOrchestrator: true
+  # Omega Ultra Sovereign Edition Configuration
+  omegaUltraSovereign:
+    enabled: true
+    mode: "READ_ONLY"
+    version: "7.7.7"
+    krpt:
+      enabled: true
+      retentionPeriod: "P7Y"
+      signatureThreshold: 4
+      signatories:
+        - "BW Maiden Governor"
+        - "Kore Society Sovereign DAO Cooperative"
+        - "General Benjii"
+        - "Notary Public"
+      highValueThresholds:
+        EUR: 10000000
+        USD: 10000000
+        ZAR: 150000000
+        BTC: 100
+        ETH: 1000
+    visibility:
+      enabled: true
+      sweepMode: "READ_ONLY"
+      apoStates:
+        - "VISIBLE"
+        - "DEPENDABLE"
+        - "AVAILABLE"
+        - "SPENDABLE"
+    letterGeneration:
+      enabled: true
+      outputFormats:
+        - "MD"
+        - "PDF"
+      includeSchedule: true
+    compliance:
+      baselIII: true
+      fatf: true
+      ofac: true
+      kyc: true
+      aml: true
+  serviceNamespaces:
+    fabricData: default
+    korenetApi: default
+    rabbitmq: default
+    redis: default
+    postgres: default
+    korechain: default
+    monitoring: default
+  serviceFqdns:
+    fabricData: fabric-data.default.svc.cluster.local
+    korenetApi: korenet-api.default.svc.cluster.local
+    rabbitmq: rabbitmq.default.svc.cluster.local
+    redisMaster: redis-master.default.svc.cluster.local
+    postgres: postgres.default.svc.cluster.local
+    korechainApi: korechain-api.default.svc.cluster.local
+    korechainListener: korechain-listener.default.svc.cluster.local
+  database:
+    host: postgres.korenet.svc.cluster.local
+    port: 5432
+    name: FabricDb
+    username: korenet
+  security:
+    jwtSecret: korenet-JWT-Secret-Key-2024-Production-Grade
+    encryptionKey: S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=
+  paylockx:
+    apiKey: your-paylockx-api-key
+    maxConcurrentThreads: 50
+    lickConfiguration:
+      keySize: 4096
+      hardwareProtected: true
+      fipsCompliance: 140-3
+    auditConfiguration:
+      enableBlockchainAnchoring: true
+      auditRetentionDays: 2555
+      blockchainNetwork: EthereumMainnet
+  azure:
+    vaultUri: https://koreconfigsa.vault.azure.net
+    managedHSMUri: https://korenet-managed-hsm.azure.net
+    managedIdentityClientId: ''
+  korevault:
+    jwtSecret: KoreVault-JWT-Secret-Key-2024-Production
+    hmacKey: KoreVault-HMAC-Key-2024-Production
+  blockchain:
+    ovexJwtToken: default-ovex-token
+  domains:
+    sahara: sahara.korenet.cloud
+    rrr: rrr.korenet.cloud
+    api: api.korenet.cloud
+    hooks: hooks.korenet.cloud
+  messageBus:
+    host: rabbitmq.korenet.svc.cluster.local
+    port: 5672
+    username: korenet
+    vhost: /
+  redis:
+    host: redis-master.korenet.svc.cluster.local
+    port: 6379
+  bitcoin:
+    rpcUser: korenet
+    rpcPassword: korenet-bitcoin-rpc-password
+    rpcHost: bitcoin-core.korenet.svc.cluster.local
+    rpcPort: 8332
+common-fabric:
   enabled: true
-
 kcsa:
   enabled: true
-
 cardprocessor:
   enabled: true
-
 koremesh:
   enabled: true
-
 fx:
   enabled: true
-
 escrow:
   enabled: true
-
-korechain.validators:
+korechain-validators:
   enabled: true
-
 korebridge:
   enabled: true
-
 cardtokenvault:
   enabled: true
-
-fabric.data:
+fabric-data:
   enabled: true
-
-korenet.data:
+korenet-data:
   enabled: true
-
 koreid:
   enabled: true
-
 koredoctor:
   enabled: true
-
 koreoracle:
   enabled: true
-
 korerouter:
   enabled: true
-
 koreguard:
   enabled: true
-
 korepulse:
   enabled: true
-
+inspectorgadget:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/inspectorgadget
+    tag: 7.7.7
 koretunnel:
   enabled: true
-
-korevault.master:
+korevault-master:
   enabled: true
   service:
     type: ClusterIP
-    port: 80
-    grpcPort: 50051
-    signalrPort: 8080
+    http:
+      port: 80
+    grpc:
+      port: 50051
+    signalr:
+      port: 8080
   serviceAccount:
     create: true
     automount: true
-    name: ""
-
+    name: ''
 korenet:
   enabled: true
-
 liquiditycard:
   enabled: true
-
 koresettlement:
   enabled: true
-
 korevalues:
   enabled: true
-
 korevaultdao:
   enabled: true
-
 sentinelcli:
   enabled: true
-
 morrison:
   enabled: true
-
 lick:
   enabled: true
-
+licksovereign:
+  enabled: true
 stablecoin:
   enabled: true
-
 tokenization:
   enabled: true
-
 lickcli:
   enabled: true
-
 onofframp:
   enabled: true
-
 ucc:
   enabled: true
-
 ull:
   enabled: true
-
 ufg:
   enabled: true
-
-cryptohostservice.module:
+cryptohostservice-module:
   enabled: true
-
-
 quantumhandshake:
   enabled: true
-
 hummingbird:
   enabled: true
-
 korenation:
   enabled: true
-
 watchdog:
   enabled: true
-
 apikoremesh:
   enabled: true
-
 globalmesh:
   enabled: true
-
 one.korenet:
   enabled: true
-
 atomicswap:
   enabled: true
-
 bitcoin-node:
   enabled: true
-
 bitcoin-service:
   enabled: true
-
 compliance:
   enabled: true
-
 controlcenter:
   enabled: true
-
 flashloan:
   enabled: true
-
 flashmint:
   enabled: true
-
 governance:
   enabled: true
-
 isdo:
   enabled: true
-
 keymanager:
   enabled: true
-
 koreledger:
   enabled: true
-
 korenow:
   enabled: true
-
 quest:
   enabled: true
-
 security:
   enabled: true
-
 smartcontract:
   enabled: true
-
 treasury:
   enabled: true
-
 sentinel:
   enabled: true
-
-monitoring:
-  enabled: true
-
-benjii:
-  enabled: true
-
-vip:
-  enabled: true
-
-admin:
-  enabled: true
-
-card:
-  enabled: true
-
-saharasands:
-  enabled: true
-
-rrr:
-  enabled: true
-
-paylockx:
-  enabled: true
-
-payblockx:
-  enabled: true
-
-korepay:
-  enabled: true
-
-koreexplorer:
-  enabled: true
-
-# Enhancement Services (v7.7.7)
-koreorchestrator:
-  enabled: true
-  replicaCount: 2
-  image:
-    repository: korenetsacr.azurecr.io/koreorchestrator
-    tag: "7.7.7"
-  
-extensions:
-  enabled: true
-  replicaCount: 2
-  image:
-    repository: korenetsacr.azurecr.io/extensions
-    tag: "7.7.7"
-
-integrations:
-  enabled: true
-  replicaCount: 2
-  image:
-    repository: korenetsacr.azurecr.io/integrations
-    tag: "7.7.7"
-
 monitoring:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/monitoring
-    tag: "7.7.7"
-
+    tag: 7.7.7
+benjii:
+  enabled: true
+vip:
+  enabled: true
+admin:
+  enabled: true
+card:
+  enabled: true
+saharasands:
+  enabled: true
+rrr:
+  enabled: true
+paylockx:
+  enabled: true
+payblockx:
+  enabled: true
+korepay:
+  enabled: true
+koreexplorer:
+  enabled: true
+koreorchestrator:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/koreorchestrator
+    tag: 7.7.7
+extensions:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/extensions
+    tag: 7.7.7
+integrations:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/integrations
+    tag: 7.7.7
 validation:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/validation
-    tag: "7.7.7"
-
+    tag: 7.7.7
 smartcontracts:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/smartcontracts
-    tag: "7.7.7"
-
+    tag: 7.7.7
 azureaifoundry:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/azureaifoundry
-    tag: "7.7.7"
+    tag: 7.7.7
+enterprise-orchestration:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: korenetsacr.azurecr.io/korenet/enterprise-orchestration
+    tag: 7.7.7
+korecardgateway:
+  enabled: true
+korevirtualcardmanager:
+  enabled: true
+cardcorrespondence:
+  enabled: true
+postgresql:
+  auth:
+    password: korenet-postgres-password-2024
+rabbitmq:
+  auth:
+    password: korenet-rabbitmq-password-2024
+saharaIngress:
+  enabled: true
+globalmeshDashboard:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    port: 80
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: globalmesh.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - globalmesh.korenet.cloud
+      secretName: korenetcloud
+kores2siban:
+  enabled: true
+  replicaCount: 2
+  image:
+    registry: korenetsacr.azurecr.io
+    repository: kores2siban
+    tag: 7.7.7
+  ingress:
+    enabled: true
+    host: s2siban.korenet.cloud
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - s2siban.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: JWT__Issuer
+      value: "sovereign-gateway"
+    - name: JWT__Audience
+      value: "bank-core"
+    - name: SLA__FailRateThreshold
+      value: "0.01"
+    - name: SLA__LatencyThresholdMs
+      value: "1500"
+ledger-monitor:
+  enabled: true
+credit-reconciler:
+  enabled: true
+credit-settlement:
+  enabled: true
+admin-portal:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/admin-portal
+    tag: 7.7.7
+omniview:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/omniview
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: omniview.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    tls:
+    - hosts:
+      - omniview.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: OmniView__Version
+      value: "7.7.7"
+    - name: OmniView__Edition
+      value: "Omega Ultra Sovereign Edition"
+    - name: OmniView__FabricDataEndpoint
+      value: "http://fabric-data.default.svc.cluster.local"
+    - name: OmniView__KoreLedgerEndpoint
+      value: "http://koreledger.default.svc.cluster.local"
+    - name: OmniView__KoreVaultEndpoint
+      value: "http://korevault-master.default.svc.cluster.local"
+    - name: OmniView__KoreIdEndpoint
+      value: "http://koreid.default.svc.cluster.local"
+    - name: OmniView__KorePulseEndpoint
+      value: "http://korepulse.default.svc.cluster.local"
+    - name: OmniView__KoreChainEndpoint
+      value: "http://korechain-validators.default.svc.cluster.local"
+    - name: OmniView__SentinelEndpoint
+      value: "http://sentinel.default.svc.cluster.local"
+    - name: OmniView__KRPTEndpoint
+      value: "http://krpt.default.svc.cluster.local"
+    - name: OmniView__ULLEndpoint
+      value: "http://ull.default.svc.cluster.local"
+    - name: OmniView__ChainId
+      value: "korenet-mainnet-1"
+sentinel-omniview:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/sentinel-omniview
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: sentinel-omniview.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    tls:
+    - hosts:
+      - sentinel-omniview.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: OmniView__BaseUrl
+      value: "https://omniview.korenet.cloud"

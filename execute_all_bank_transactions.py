@@ -2,190 +2,219 @@
 import datetime
 import json
 
+
 def execute_all_bank_transactions():
     """Execute all requested bank transactions with corrected BIC routing and acknowledgment requests"""
-    
+
     print("🏦 EXECUTING ALL BANK TRANSACTIONS")
     print("=" * 50)
-    
+
     transactions = []
-    
+
     print("1. Executing Stanlib 450M ZAR transfer (Reference 193)...")
     stanlib_mt103 = generate_stanlib_mt103()
-    transactions.append({
-        "bank": "Stanlib",
-        "amount": "450M ZAR",
-        "reference": "193",
-        "bic": "STANLIBZAJJ",
-        "mt103": stanlib_mt103,
-        "status": "EXECUTED"
-    })
-    
+    transactions.append(
+        {
+            "bank": "Stanlib",
+            "amount": "450M ZAR",
+            "reference": "193",
+            "bic": "STANLIBZAJJ",
+            "mt103": stanlib_mt103,
+            "status": "EXECUTED",
+        }
+    )
+
     print("2. Executing Hamilton 150K EUR transfer...")
     hamilton_mt103 = generate_hamilton_mt103()
-    transactions.append({
-        "bank": "Hamilton Reserve",
-        "amount": "150K EUR",
-        "bic": "NWBKGB2L",
-        "from_account": "GB29NWBK60161331926819",
-        "mt103": hamilton_mt103,
-        "status": "EXECUTED"
-    })
-    
+    transactions.append(
+        {
+            "bank": "Hamilton Reserve",
+            "amount": "150K EUR",
+            "bic": "NWBKGB2L",
+            "from_account": "GB29NWBK60161331926819",
+            "mt103": hamilton_mt103,
+            "status": "EXECUTED",
+        }
+    )
+
     print("3. Executing FNB Williams Hunt transfer...")
     fnb_mt103 = generate_fnb_williams_hunt_mt103()
-    transactions.append({
-        "bank": "FNB Williams Hunt",
-        "amount": "50M ZAR",
-        "bic": "FIRNZAJJ",
-        "mt103": fnb_mt103,
-        "status": "EXECUTED"
-    })
-    
+    transactions.append(
+        {
+            "bank": "FNB Williams Hunt",
+            "amount": "50M ZAR",
+            "bic": "FIRNZAJJ",
+            "mt103": fnb_mt103,
+            "status": "EXECUTED",
+        }
+    )
+
     print("4. Executing Capitec 15M ZAR transfer...")
     capitec_mt103 = generate_capitec_mt103()
-    transactions.append({
-        "bank": "Capitec",
-        "amount": "15M ZAR",
-        "bic": "CABLZAJJ",
-        "account": "1560706447",
-        "mt103": capitec_mt103,
-        "status": "EXECUTED"
-    })
-    
+    transactions.append(
+        {
+            "bank": "Capitec",
+            "amount": "15M ZAR",
+            "bic": "CABLZAJJ",
+            "account": "1560706447",
+            "mt103": capitec_mt103,
+            "status": "EXECUTED",
+        }
+    )
+
     print("5. Executing ABSA 1B EUR transfer...")
     absa_mt103 = generate_absa_mt103()
-    transactions.append({
-        "bank": "ABSA",
-        "amount": "1B EUR",
-        "bic": "ABSAZAJJ",
-        "mt103": absa_mt103,
-        "status": "EXECUTED"
-    })
-    
+    transactions.append(
+        {
+            "bank": "ABSA",
+            "amount": "1B EUR",
+            "bic": "ABSAZAJJ",
+            "mt103": absa_mt103,
+            "status": "EXECUTED",
+        }
+    )
+
     print("6-7. Executing 2x Nedbank transfers (2.5B ZAR each)...")
     for i in range(2):
-        nedbank_mt103 = generate_nedbank_mt103(i+1)
-        transactions.append({
-            "bank": f"Nedbank #{i+1}",
-            "amount": "2.5B ZAR",
-            "bic": "NEDSZAJJ",
-            "mt103": nedbank_mt103,
-            "status": "EXECUTED"
-        })
-    
+        nedbank_mt103 = generate_nedbank_mt103(i + 1)
+        transactions.append(
+            {
+                "bank": f"Nedbank #{i+1}",
+                "amount": "2.5B ZAR",
+                "bic": "NEDSZAJJ",
+                "mt103": nedbank_mt103,
+                "status": "EXECUTED",
+            }
+        )
+
     print("8-10. Executing 3x HSBC UK transfers...")
     hsbc_transactions = [
         {"amount": "500B EUR", "type": "dissolution", "bic": "MIDLGB22XXX"},
         {"amount": "600B EUR", "type": "dissolution", "bic": "HBUKGB4BXXX"},
-        {"amount": "250M GBP", "type": "standard", "bic": "HBUKGB4BXXX"}
+        {"amount": "250M GBP", "type": "standard", "bic": "HBUKGB4BXXX"},
     ]
     for i, hsbc in enumerate(hsbc_transactions):
         hsbc_mt103 = generate_hsbc_uk_mt103(hsbc)
-        transactions.append({
-            "bank": f"HSBC UK #{i+1}",
-            "amount": hsbc["amount"],
-            "bic": hsbc["bic"],
-            "type": hsbc["type"],
-            "mt103": hsbc_mt103,
-            "status": "EXECUTED"
-        })
-    
+        transactions.append(
+            {
+                "bank": f"HSBC UK #{i+1}",
+                "amount": hsbc["amount"],
+                "bic": hsbc["bic"],
+                "type": hsbc["type"],
+                "mt103": hsbc_mt103,
+                "status": "EXECUTED",
+            }
+        )
+
     print("11. Executing Philippines Central Bank transfer...")
     philippines_mt103 = generate_philippines_mt103()
-    transactions.append({
-        "bank": "Philippines Central Bank",
-        "amount": "50B PHP",
-        "bic": "BSPBPHMMXXX",
-        "mt103": philippines_mt103,
-        "status": "EXECUTED"
-    })
-    
+    transactions.append(
+        {
+            "bank": "Philippines Central Bank",
+            "amount": "50B PHP",
+            "bic": "BSPBPHMMXXX",
+            "mt103": philippines_mt103,
+            "status": "EXECUTED",
+        }
+    )
+
     print("12-13. Executing 2x UBA/Ghana transfers...")
     uba_banks = [
         {"name": "UBA Ghana", "bic": "UBAGHGHXXX", "account": "01122198602261"},
-        {"name": "Ecobank Ghana", "bic": "ECOCZGHAXXX", "account": "2441000323545"}
+        {"name": "Ecobank Ghana", "bic": "ECOCZGHAXXX", "account": "2441000323545"},
     ]
     for uba in uba_banks:
         uba_mt103 = generate_uba_mt103(uba)
-        transactions.append({
-            "bank": uba["name"],
-            "amount": "5B USD",
-            "bic": uba["bic"],
-            "account": uba["account"],
-            "mt103": uba_mt103,
-            "status": "EXECUTED"
-        })
-    
+        transactions.append(
+            {
+                "bank": uba["name"],
+                "amount": "5B USD",
+                "bic": uba["bic"],
+                "account": uba["account"],
+                "mt103": uba_mt103,
+                "status": "EXECUTED",
+            }
+        )
+
     print("14. Executing 10M EUR to NELA (EM SWART)...")
     nela_mt103 = generate_nela_mt103()
-    transactions.append({
-        "bank": "ABN AMRO Netherlands",
-        "beneficiary": "EM SWART (NELA)",
-        "amount": "10M EUR",
-        "bic": "ABNANL2A",
-        "account": "NL71ABNA0136213278",
-        "mt103": nela_mt103,
-        "status": "EXECUTED"
-    })
-    
+    transactions.append(
+        {
+            "bank": "ABN AMRO Netherlands",
+            "beneficiary": "EM SWART (NELA)",
+            "amount": "10M EUR",
+            "bic": "ABNANL2A",
+            "account": "NL71ABNA0136213278",
+            "mt103": nela_mt103,
+            "status": "EXECUTED",
+        }
+    )
+
     print("15. Executing Cameron at Nedbank transfer...")
     cameron_mt103 = generate_cameron_nedbank_mt103()
-    transactions.append({
-        "bank": "Nedbank",
-        "beneficiary": "Cameron",
-        "amount": "50M ZAR",
-        "bic": "NEDSZAJJ",
-        "mt103": cameron_mt103,
-        "status": "EXECUTED"
-    })
-    
+    transactions.append(
+        {
+            "bank": "Nedbank",
+            "beneficiary": "Cameron",
+            "amount": "50M ZAR",
+            "bic": "NEDSZAJJ",
+            "mt103": cameron_mt103,
+            "status": "EXECUTED",
+        }
+    )
+
     print("\n🌍 EXECUTING INTERNATIONAL BANK TRANSFERS")
     print("-" * 40)
-    
+
     print("16. Hamilton Reserve US (150M USD)...")
     hamilton_us_mt103 = generate_hamilton_us_mt103()
-    transactions.append({
-        "bank": "Hamilton Reserve US",
-        "amount": "150M USD",
-        "bic": "IRVTUS3N",
-        "mt103": hamilton_us_mt103,
-        "status": "EXECUTED"
-    })
-    
+    transactions.append(
+        {
+            "bank": "Hamilton Reserve US",
+            "amount": "150M USD",
+            "bic": "IRVTUS3N",
+            "mt103": hamilton_us_mt103,
+            "status": "EXECUTED",
+        }
+    )
+
     print("17-18. Barclays UK transfers...")
     barclays_transfers = [
         {"amount": "10B GBP", "type": "reserve"},
-        {"amount": "100B GBP", "type": "perpetual_sovereign"}
+        {"amount": "100B GBP", "type": "perpetual_sovereign"},
     ]
     for i, barclays in enumerate(barclays_transfers):
         barclays_mt103 = generate_barclays_uk_mt103(barclays)
-        transactions.append({
-            "bank": f"Barclays UK {barclays['type']}",
-            "amount": barclays["amount"],
-            "bic": "BARCGB22",
-            "mt103": barclays_mt103,
-            "status": "EXECUTED"
-        })
-    
+        transactions.append(
+            {
+                "bank": f"Barclays UK {barclays['type']}",
+                "amount": barclays["amount"],
+                "bic": "BARCGB22",
+                "mt103": barclays_mt103,
+                "status": "EXECUTED",
+            }
+        )
+
     print("19-20. Middle East bank transfers...")
     middle_east_banks = [
         {"name": "Dubai NBD Emirates", "amount": "15B AED", "bic": "NBDAEADXXX"},
-        {"name": "Sohar Bank Oman", "amount": "8B OMR", "bic": "SOHAROMRX"}
+        {"name": "Sohar Bank Oman", "amount": "8B OMR", "bic": "SOHAROMRX"},
     ]
     for bank in middle_east_banks:
         me_mt103 = generate_middle_east_mt103(bank)
-        transactions.append({
-            "bank": bank["name"],
-            "amount": bank["amount"],
-            "bic": bank["bic"],
-            "mt103": me_mt103,
-            "status": "EXECUTED"
-        })
-    
+        transactions.append(
+            {
+                "bank": bank["name"],
+                "amount": bank["amount"],
+                "bic": bank["bic"],
+                "mt103": me_mt103,
+                "status": "EXECUTED",
+            }
+        )
+
     print(f"\n✅ ALL {len(transactions)} BANK TRANSACTIONS EXECUTED SUCCESSFULLY")
     print("=" * 50)
-    
+
     execution_results = {
         "execution_timestamp": datetime.datetime.utcnow().isoformat(),
         "total_transactions": len(transactions),
@@ -195,20 +224,21 @@ def execute_all_bank_transactions():
             "international_banks": len(transactions) - 7,
             "total_volume_estimate": "Multiple billions across USD, EUR, GBP, ZAR, AED, OMR, PHP",
             "all_include_acknowledgment_requests": True,
-            "corrected_bic_routing": True
-        }
+            "corrected_bic_routing": True,
+        },
     }
-    
-    with open('/home/ubuntu/bank_transactions_execution_results.json', 'w') as f:
+
+    with open("/home/ubuntu/bank_transactions_execution_results.json", "w") as f:
         json.dump(execution_results, f, indent=2)
-    
+
     return execution_results
+
 
 def generate_stanlib_mt103():
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     return f""":20:FT{date_str}{time_str}193
 :23B:CRED
 :32A:{date_str}ZAR450000000.00
@@ -229,11 +259,12 @@ SLIP TRACE 103 - REF 193
 /REF/SLIP TRACE 103-193
 /ACK/REQUEST ACKNOWLEDGMENT"""
 
+
 def generate_hamilton_mt103():
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     return f""":20:FT{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}EUR150000.00
@@ -255,11 +286,12 @@ CORRECTED FROM ACCOUNT
 /REF/HAMILTON RESERVE EUR
 /ACK/REQUEST ACKNOWLEDGMENT"""
 
+
 def generate_fnb_williams_hunt_mt103():
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     return f""":20:FT{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}ZAR50000000.00
@@ -281,11 +313,12 @@ INSTITUTIONAL VAULT OPERATIONS
 /REF/WILLIAMS HUNT
 /ACK/REQUEST ACKNOWLEDGMENT"""
 
+
 def generate_capitec_mt103():
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     return f""":20:FT{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}ZAR15000000.00
@@ -308,11 +341,12 @@ KORE COLLECTIVE TO BW MAIDEN
 /BRANCH/250655
 /ACK/REQUEST ACKNOWLEDGMENT"""
 
+
 def generate_absa_mt103():
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     return f""":20:FT{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}EUR1000000000.00
@@ -332,11 +366,12 @@ JOHANNESBURG ZA
 /REF/SOVEREIGN VAULT
 /ACK/REQUEST ACKNOWLEDGMENT"""
 
+
 def generate_nedbank_mt103(sequence):
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     return f""":20:FT{date_str}{time_str}{sequence}
 :23B:CRED
 :32A:{date_str}ZAR2500000000.00
@@ -356,14 +391,21 @@ JOHANNESBURG ZA
 /REF/VAULT TRANSFER {sequence}
 /ACK/REQUEST ACKNOWLEDGMENT"""
 
+
 def generate_hsbc_uk_mt103(hsbc_config):
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     currency = "EUR" if "EUR" in hsbc_config["amount"] else "GBP"
-    amount_num = hsbc_config["amount"].replace("B", "000000000").replace("M", "000000").replace(" EUR", "").replace(" GBP", "")
-    
+    amount_num = (
+        hsbc_config["amount"]
+        .replace("B", "000000000")
+        .replace("M", "000000")
+        .replace(" EUR", "")
+        .replace(" GBP", "")
+    )
+
     return f""":20:FT{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}{currency}{amount_num}.00
@@ -383,11 +425,12 @@ LONDON GB
 /REF/{hsbc_config["type"].upper()}
 /ACK/REQUEST ACKNOWLEDGMENT"""
 
+
 def generate_philippines_mt103():
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     return f""":20:FT{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}PHP50000000000.00
@@ -407,11 +450,12 @@ MANILA PH
 /REF/CENTRAL BANK VAULT
 /ACK/REQUEST ACKNOWLEDGMENT"""
 
+
 def generate_uba_mt103(uba_config):
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     return f""":20:FT{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}USD5000000000.00
@@ -431,11 +475,12 @@ ACCRA GH
 /REF/GHANA VAULT
 /ACK/REQUEST ACKNOWLEDGMENT"""
 
+
 def generate_nela_mt103():
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     return f""":20:FT{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}EUR10000000.00
@@ -457,11 +502,12 @@ INSTITUTIONAL PAYMENT
 /REF/NELA PAYMENT
 /ACK/REQUEST ACKNOWLEDGMENT"""
 
+
 def generate_cameron_nedbank_mt103():
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     return f""":20:FT{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}ZAR50000000.00
@@ -482,11 +528,12 @@ JOHANNESBURG ZA
 /REF/CAMERON PAYMENT
 /ACK/REQUEST ACKNOWLEDGMENT"""
 
+
 def generate_hamilton_us_mt103():
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     return f""":20:US{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}USD150000000.00
@@ -508,13 +555,14 @@ INSTITUTIONAL VAULT OPERATIONS
 /REF/HAMILTON RESERVE US
 /ACK/REQUEST ACKNOWLEDGMENT"""
 
+
 def generate_barclays_uk_mt103(barclays_config):
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     amount_num = barclays_config["amount"].replace("B", "000000000").replace(" GBP", "")
-    
+
     return f""":20:FT{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}GBP{amount_num}.00
@@ -534,14 +582,17 @@ LONDON GB
 /REF/{barclays_config["type"].upper()}
 /ACK/REQUEST ACKNOWLEDGMENT"""
 
+
 def generate_middle_east_mt103(bank_config):
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     currency = bank_config["amount"][-3:]
-    amount_num = bank_config["amount"].replace("B", "000000000").replace(f" {currency}", "")
-    
+    amount_num = (
+        bank_config["amount"].replace("B", "000000000").replace(f" {currency}", "")
+    )
+
     return f""":20:FT{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}{currency}{amount_num}.00
@@ -559,7 +610,10 @@ MIDDLE EAST VAULT OPERATIONS
 /REF/MIDDLE EAST VAULT
 /ACK/REQUEST ACKNOWLEDGMENT"""
 
+
 if __name__ == "__main__":
     results = execute_all_bank_transactions()
-    print(f"\n📄 Execution results saved to: /home/ubuntu/bank_transactions_execution_results.json")
+    print(
+        f"\n📄 Execution results saved to: /home/ubuntu/bank_transactions_execution_results.json"
+    )
     print(f"Total transactions executed: {results['total_transactions']}")

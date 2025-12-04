@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Models;
 using Common.Fabric.Validators;
+using Common.Fabric.Services;
 
 namespace Common.Fabric.Compliance
 {
@@ -13,13 +14,20 @@ namespace Common.Fabric.Compliance
         private readonly RegulatoryComplianceCertificates _certificates;
         private readonly LinkedFundCertificates _linkedCertificates;
         private readonly LinkedSSIReports _linkedSSIReports;
+        private readonly ICISVerificationService _cisVerificationService;
+        private readonly IUccFilingVerificationService _uccFilingService;
 
-        public RegulatoryComplianceService(IAuditTrail auditTrail)
+        public RegulatoryComplianceService(
+            IAuditTrail auditTrail, 
+            ICISVerificationService cisVerificationService,
+            IUccFilingVerificationService uccFilingService)
         {
             _auditTrail = auditTrail;
             _certificates = new RegulatoryComplianceCertificates();
             _linkedCertificates = new LinkedFundCertificates();
             _linkedSSIReports = new LinkedSSIReports();
+            _cisVerificationService = cisVerificationService;
+            _uccFilingService = uccFilingService;
         }
 
         public async Task<bool> ValidateJurisdictionComplianceAsync(JurisdictionType jurisdiction, string operationType, double amount, string vaultId)
@@ -46,7 +54,8 @@ namespace Common.Fabric.Compliance
             switch (jurisdiction)
             {
                 case JurisdictionType.SARB:
-                    if (!await ValidateSARBComplianceAsync(amount, 500000000))
+                    var sarbLimit = operationType == "bond_creation" ? 1000000000000.0 : 500000000.0;
+                    if (!await ValidateSARBComplianceAsync(amount, sarbLimit))
                         issues.Add("SARB weekly limit exceeded");
                     break;
 
@@ -229,6 +238,133 @@ namespace Common.Fabric.Compliance
         public string GetMt103LinkedCertificatesSection()
         {
             return _linkedCertificates.GetMt103CertificatesSection();
+        }
+
+        public async Task<KYCVerificationResult> VerifyEntityKYCAsync(string entityId)
+        {
+            return await _cisVerificationService.VerifyKYCAsync(entityId);
+        }
+
+        public async Task<AMLScreeningResult> PerformEntityAMLScreeningAsync(string entityId)
+        {
+            return await _cisVerificationService.PerformAMLScreeningAsync(entityId);
+        }
+
+        public async Task<bool> ValidateCorporateInformationAsync(string registrationNumber)
+        {
+            return await _cisVerificationService.ValidateCorporateInformationAsync(registrationNumber);
+        }
+
+        public async Task<CorporateInformationSheet> GetCISDataAsync(string registrationNumber)
+        {
+            return await _cisVerificationService.GetCISDataAsync(registrationNumber);
+        }
+
+        public async Task<string> GenerateCISCertificateAsync(string registrationNumber)
+        {
+            return await _cisVerificationService.GenerateCISCertificateAsync(registrationNumber);
+        }
+
+        public async Task<bool> ValidateUccFilingComplianceAsync(string vaultId, decimal transactionAmount, string transactionCurrency, string sourceOfFunds)
+        {
+            if (sourceOfFunds != "UCC_COLLATERAL")
+            {
+                return true;
+            }
+
+            var filings = await _uccFilingService.GetUccFilingsByVaultIdAsync(vaultId);
+            
+            if (filings == null || filings.Count == 0)
+            {
+                await LogComplianceEventAsync(JurisdictionType.SARB, "UCC_FILING_VALIDATION", new
+                {
+                    vaultId,
+                    transactionAmount,
+                    transactionCurrency,
+                    sourceOfFunds,
+                    isCompliant = false,
+                    reason = "No UCC filings found for vault",
+                    timestamp = DateTime.UtcNow
+                });
+                return false;
+            }
+
+            var activeFilings = filings.Where(f => f.Status == "ACTIVE").ToList();
+            
+            if (activeFilings.Count == 0)
+            {
+                await LogComplianceEventAsync(JurisdictionType.SARB, "UCC_FILING_VALIDATION", new
+                {
+                    vaultId,
+                    transactionAmount,
+                    transactionCurrency,
+                    sourceOfFunds,
+                    isCompliant = false,
+                    reason = "No active UCC filings found for vault",
+                    timestamp = DateTime.UtcNow
+                });
+                return false;
+            }
+
+            foreach (var filing in activeFilings)
+            {
+                var validationResult = await _uccFilingService.ValidateUccFilingAsync(filing.Id);
+                
+                if (!validationResult.IsValid)
+                {
+                    await LogComplianceEventAsync(JurisdictionType.SARB, "UCC_FILING_VALIDATION", new
+                    {
+                        vaultId,
+                        filingId = filing.Id,
+                        filingNumber = filing.FilingNumber,
+                        transactionAmount,
+                        transactionCurrency,
+                        sourceOfFunds,
+                        isCompliant = false,
+                        validationStatus = validationResult.ValidationStatus,
+                        validationIssues = validationResult.ValidationIssues,
+                        timestamp = DateTime.UtcNow
+                    });
+                    continue;
+                }
+
+                var relevanceResult = await _uccFilingService.VerifyCollateralRelevanceAsync(
+                    filing.Id, 
+                    transactionAmount, 
+                    transactionCurrency);
+                
+                if (relevanceResult.IsRelevant && relevanceResult.CoverageRatio >= 1.0m)
+                {
+                    await LogComplianceEventAsync(JurisdictionType.SARB, "UCC_FILING_VALIDATION", new
+                    {
+                        vaultId,
+                        filingId = filing.Id,
+                        filingNumber = filing.FilingNumber,
+                        transactionAmount,
+                        transactionCurrency,
+                        sourceOfFunds,
+                        isCompliant = true,
+                        coverageRatio = relevanceResult.CoverageRatio,
+                        collateralValue = filing.CollateralValue,
+                        timestamp = DateTime.UtcNow
+                    });
+                    return true;
+                }
+            }
+
+            await LogComplianceEventAsync(JurisdictionType.SARB, "UCC_FILING_VALIDATION", new
+            {
+                vaultId,
+                transactionAmount,
+                transactionCurrency,
+                sourceOfFunds,
+                isCompliant = false,
+                reason = "No UCC filing provides sufficient collateral coverage",
+                activeFilingsCount = activeFilings.Count,
+                timestamp = DateTime.UtcNow
+            });
+            
+            return false;
         }
     }
 }

@@ -72,7 +72,7 @@ spec:
   tls:
     - hosts:
         - paylockx.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   rules:
     - host: paylockx.korenet.cloud
       http:

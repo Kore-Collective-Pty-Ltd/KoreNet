@@ -8,6 +8,10 @@ using Common.Fabric.Messaging;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
 using Common.Fabric.Compliance;
+using Common.Fabric.ULL;
+using Common.Fabric.Banking;
+using Common.Fabric.Validators;
+using Common.Fabric.CBDC;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -17,10 +21,14 @@ namespace Common.Fabric
         public static IServiceCollection AddCommonFabric(this IServiceCollection services, IConfiguration config)
         {
             services.AddScoped<IEncryptionService, EncryptionService>();
-            services.AddScoped<ILICKKeyService, LICKKeyService>();
+            services.AddScoped<ILickKeyService, LickKeyService>();
+            services.AddScoped<ILickSigner, LickSigner>();
 
             services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
+            services.AddScoped<ICISVerificationService, CISVerificationService>();
+            services.AddScoped<IUccFilingVerificationService, UccFilingVerificationService>();
             services.AddScoped<IRegulatoryComplianceService, RegulatoryComplianceService>();
+            services.AddScoped<IULLComplianceBroadcastService, ULLComplianceBroadcastService>();
             services.AddScoped<IStructuredLogger, StructuredLogger>();
             services.AddScoped<IMessageBus, MessageBus>();
             services.AddScoped<IAuditTrail, AuditTrail>();
@@ -43,6 +51,69 @@ namespace Common.Fabric
             services.AddScoped<IUniversalPaymentGatewayService, UniversalPaymentGatewayService>();
             services.AddScoped<IUniversalPaymentReconcilerService, UniversalPaymentReconcilerService>();
             services.AddScoped<IEscrowSmartContractService, EscrowSmartContractService>();
+            services.AddScoped<IGlobalPaymentEscrowOrchestrator, GlobalPaymentEscrowOrchestrator>();
+            services.AddScoped<IComprehensiveSettlementOrchestrator, ComprehensiveSettlementOrchestrator>();
+            services.AddScoped<IKIPReportPackPDFService, KIPReportPackPDFService>();
+
+            services.AddScoped<IIso20022MessageMapper, Iso20022MessageMapper>();
+            services.AddScoped<IUtxoAccountReconciliationService, UtxoAccountReconciliationService>();
+            services.AddScoped<IDualLayerValidatorService, DualLayerValidatorService>();
+            services.AddScoped<IUnifiedAuditTrailService, UnifiedAuditTrailService>();
+            
+            services.AddScoped<UniversalAIOrchestrationService>();
+            
+            services.AddScoped<ISentinelPersonaService, SentinelPersonaService>();
+            services.AddScoped<ISniffSniffService, SniffSniffService>();
+            services.AddScoped<IHummingbirdService, HummingbirdService>();
+            services.AddScoped<IKoreAIService, KoreAIService>();
+            services.AddScoped<IDevinAIService, DevinAIService>();
+            services.AddScoped<IMicrosoftFabricService, MicrosoftFabricService>();
+            services.AddScoped<IAzureEventGridService, AzureEventGridService>();
+            services.AddScoped<ISignalRService, SignalRService>();
+            services.AddScoped<INvidiaAIFoundryService, NvidiaAIFoundryService>();
+            
+            services.AddScoped<IOmniversalIntegrationService, OmniversalIntegrationService>();
+            
+            // Omega KESF OneKore Quest KoreNation Escrow Smart Contract Services
+            services.AddScoped<IOmegaEscrowOrchestrator, OmegaEscrowOrchestrator>();
+            services.AddScoped<IQuestOrchestrationBridge, QuestOrchestrationBridge>();
+            
+            // Omega Prime Infinity++ Service - Military-grade transaction processing
+            services.AddScoped<IOmegaPrimeInfinityService, OmegaPrimeInfinityService>();
+            
+            // Omega Ultra Sovereign Edition Services - Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
+            // Version 7.7.7 - GLOBALLY ACTIVATED
+            services.AddScoped<IOmegaUltraVisibilityService, OmegaUltraVisibilityService>();
+            services.AddScoped<IOmegaUltraLetterService, OmegaUltraLetterService>();
+            services.AddScoped<IOmegaUltraKrptService, OmegaUltraKrptService>();
+            
+            // OmniView Visibility Service - Unified LICK-Authenticated Visibility Layer
+            // Combines UniversalVisibilityService + OmegaUltraVisibilityService with LICK authentication
+            services.AddScoped<IOmniviewVisibilityService, OmniviewVisibilityService>();
+            
+            // Omega-Ultra-Prime-Infinity Service - Global orchestration with full visibility and reconciliation
+            services.AddScoped<IOmegaUltraPrimeInfinityService, OmegaUltraPrimeInfinityService>();
+            
+            // Celestial Layer Service - Military-Sovereign Omniversal Universal Alignment System
+            // Implements CELESTIAL.INIT, CELESTIAL.PRIME, and CELESTIAL.TOTALITY modes
+            // Aligns KoreLedger, KoreID, VaultRegistry, and NostroMap with LICK signatures
+            services.AddScoped<ICelestialLayerService, CelestialLayerService>();
+            
+            // Universal Module Integration Services
+            // Note: UniversalModuleBase is an abstract base class and should not be registered directly
+            // Concrete module implementations should inherit from it but register themselves
+            services.AddScoped<UniversalCronJobHarness>();
+            
+            // Omniversal Integration Services
+            services.AddScoped<IGlobalContextService, GlobalContextService>();
+            services.AddScoped<IValidationPipelineService, ValidationPipelineService>();
+            services.AddScoped<IMonitoringEventService, MonitoringEventService>();
+            services.AddScoped<IKorePassportService, KorePassportService>();
+            
+            services.AddScoped<IPaystackService, PaystackService>();
+            services.AddHttpClient("Paystack");
+
+            // services.AddScoped<LickAuthenticationService>();
 
             return services;
         }

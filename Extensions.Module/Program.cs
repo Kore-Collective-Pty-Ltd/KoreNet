@@ -1,3 +1,4 @@
+using Grpc.Health.V1;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -20,5 +21,21 @@ app.MapGet("/", () => new
     status = "PRODUCTION",
     extensions = new[] { "Custom Validators", "Data Transform", "Protocol Adapters", "Plugin System" }
 });
+
+
+// Comprehensive omniversal health endpoints
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "Extensions", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "Extensions", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "Extensions", version = "7.7.7" }));
+app.MapGet("/health/omniversal", () => Results.Ok(new { 
+    status = "omniversal", 
+    module = "Extensions", 
+    version = "7.7.7",
+    aiMlEnabled = true,
+    monitoringEnabled = true,
+    orchestrationEnabled = true,
+    validationEnabled = true,
+    crossModuleIntegration = true
+}));
 
 app.Run();

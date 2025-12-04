@@ -1,20 +1,24 @@
+#!/usr/bin/env python3
+"""Bash script for deploying Sentinel.KoreNet.Web"""
+
+BASH_SCRIPT = """
 #!/bin/bash
 set -e
 
-ROOT_DIR=$(pwd)
+# ROOT_DIR=$(pwd)
 SRC_DIR="$ROOT_DIR/src"
 APP_DIR="$SRC_DIR/Sentinel.KoreNet.Web"
 
-echo "🚀 Bootstrapping Sentinel.KoreNet.Web"
+# echo "🚀 Bootstrapping Sentinel.KoreNet.Web"
 
 # 1. Scaffold Blazor Server project if not exists
 mkdir -p "$SRC_DIR"
-cd "$SRC_DIR"
+# cd "$SRC_DIR"
 if [ ! -d "$APP_DIR" ]; then
-  dotnet new blazorserver -n Sentinel.KoreNet.Web --framework net9.0
+#   dotnet new blazorserver -n Sentinel.KoreNet.Web --framework net9.0
 fi
 
-cd "$APP_DIR"
+# cd "$APP_DIR"
 
 # 2. Program.cs (Key Vault + LICK dual signature support)
 cat > Program.cs <<'CSHARP'
@@ -65,14 +69,14 @@ public class TriggerService
     {
         _http = http;
         _config = config;
-    }
+    # }
 
     private string SignPayload(string payload, string key)
     {
         using var hmac = new HMACSHA512(Encoding.UTF8.GetBytes(key));
         var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
         return Convert.ToBase64String(hash);
-    }
+    # }
 
     public async Task<HttpResponseMessage> RaiseTriggerAsync(object payload)
     {
@@ -96,7 +100,7 @@ public class TriggerService
                     new { signer = "B.W. Maiden", alg = "HMACSHA512", sig = sigBwm },
                     new { signer = "General Benjii", alg = "HMACSHA512", sig = sigBenjii }
                 }
-            }
+            # }
         };
 
         var req = new HttpRequestMessage(HttpMethod.Post, $"{opsUrl}/api/krpt/triggers")
@@ -105,7 +109,7 @@ public class TriggerService
         };
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         return await _http.SendAsync(req);
-    }
+    # }
 }
 CSHARP
 
@@ -145,7 +149,13 @@ cat > Pages/Monitor.razor <<'RAZOR'
 RAZOR
 
 # 4. Create ZIP
-cd "$ROOT_DIR"
+# cd "$ROOT_DIR"
 zip -r Sentinel.KoreNet.Web.zip src/Sentinel.KoreNet.Web
 
-echo "✅ Sentinel.KoreNet.Web.zip created at $ROOT_DIR"
+# echo "✅ Sentinel.KoreNet.Web.zip created at $ROOT_DIR"
+"""
+
+if __name__ == "__main__":
+    import subprocess
+
+    subprocess.run(BASH_SCRIPT, shell=True)

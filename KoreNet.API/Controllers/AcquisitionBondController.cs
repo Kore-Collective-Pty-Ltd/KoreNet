@@ -1,0 +1,326 @@
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Models;
+using KoreNet.API.Services;
+using Common.Fabric.Audit;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/v1/[controller]")]
+    public class AcquisitionBondController : ControllerBase
+    {
+        private readonly IAcquisitionSuretyBondService _bondService;
+        private readonly IPdfCertificateService _pdfCertificateService;
+        private readonly IAuditTrail _auditTrail;
+        private readonly ILogger<AcquisitionBondController> _logger;
+
+        public AcquisitionBondController(
+            IAcquisitionSuretyBondService bondService,
+            IPdfCertificateService pdfCertificateService,
+            IAuditTrail auditTrail,
+            ILogger<AcquisitionBondController> logger)
+        {
+            _bondService = bondService;
+            _pdfCertificateService = pdfCertificateService;
+            _auditTrail = auditTrail;
+            _logger = logger;
+        }
+
+        [HttpPost("create")]
+        public async Task<ActionResult<AcquisitionBondCreationResult>> CreateAcquisitionBond([FromBody] AcquisitionSuretyBondRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Creating $225M acquisition surety bond for KoreChain.io + KoreConex");
+
+                var result = await _bondService.CreateAcquisitionSuretyBondAsync(request);
+
+                if (!result.Success)
+                {
+                    return BadRequest(new { success = false, error = result.Error });
+                }
+
+                await _auditTrail.LogAsync("acquisition_bond_created_via_api", new
+                {
+                    bondId = result.BondId,
+                    bondAmount = request.BondAmount,
+                    currency = request.Currency,
+                    callableWindowDays = request.CallableWindowDays,
+                    payoutMultiplier = request.PayoutMultiplier
+                });
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to create acquisition surety bond");
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+
+        [HttpPost("{bondId}/claim")]
+        public async Task<ActionResult<BondClaimResult>> SubmitClaim(string bondId, [FromBody] BondClaimRequest request)
+        {
+            try
+            {
+                request.BondId = bondId;
+                _logger.LogInformation("Processing bond claim for {BondId} by {AttorneyEmail}", bondId, request.AttorneyEmail);
+
+                var result = await _bondService.SubmitBondClaimAsync(request);
+
+                if (!result.Success)
+                {
+                    return BadRequest(new { success = false, error = result.Error });
+                }
+
+                await _auditTrail.LogAsync("bond_claim_submitted_via_api", new
+                {
+                    claimId = result.ClaimId,
+                    bondId,
+                    claimType = request.ClaimType,
+                    attorneyEmail = request.AttorneyEmail,
+                    claimAmount = result.ClaimAmount
+                });
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to submit bond claim for {BondId}", bondId);
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+
+        [HttpGet("{bondId}/status")]
+        public async Task<ActionResult<AcquisitionSuretyBond>> GetBondStatus(string bondId)
+        {
+            try
+            {
+                _logger.LogInformation("Retrieving bond status for {BondId}", bondId);
+
+                var bond = await _bondService.GetBondStatusAsync(bondId);
+
+                if (bond == null)
+                {
+                    return NotFound(new { success = false, error = "Bond not found" });
+                }
+
+                return Ok(bond);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to retrieve bond status for {BondId}", bondId);
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+
+        [HttpPost("{bondId}/validate-attorney")]
+        public async Task<ActionResult> ValidateAttorneyAccess(string bondId, [FromBody] AttorneyValidationRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Validating attorney access for {AttorneyEmail} on bond {BondId}", request.AttorneyEmail, bondId);
+
+                var isValid = await _bondService.ValidateAttorneyAccessAsync(bondId, request.AttorneyEmail, request.LickSignature);
+
+                if (!isValid)
+                {
+                    return Unauthorized(new { success = false, error = "Attorney access validation failed" });
+                }
+
+                return Ok(new { success = true, message = "Attorney access validated successfully" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to validate attorney access for {BondId}", bondId);
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+
+        [HttpGet("{bondId}/certificate/pdf")]
+        public async Task<ActionResult> GetBondCertificatePdf(string bondId)
+        {
+            try
+            {
+                _logger.LogInformation("Generating bond certificate PDF for {BondId}", bondId);
+
+                var bond = await _bondService.GetBondStatusAsync(bondId);
+                if (bond == null)
+                {
+                    return NotFound(new { success = false, error = "Bond not found" });
+                }
+
+                var acquisitionBondPdfService = HttpContext.RequestServices.GetRequiredService<IAcquisitionBondPdfService>();
+                var pdfBytes = await acquisitionBondPdfService.GenerateBondCertificatePdfAsync(bond);
+
+                if (pdfBytes == null || pdfBytes.Length == 0)
+                {
+                    return NotFound(new { success = false, error = "Certificate not found" });
+                }
+
+                var fileName = $"acquisition-bond-certificate-{bondId[..8]}.pdf";
+                return File(pdfBytes, "application/pdf", fileName);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate bond certificate PDF for {BondId}", bondId);
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+
+        [HttpGet("{bondId}/lloyds-policy/pdf")]
+        public async Task<ActionResult> GetLloydsPolicyPdf(string bondId)
+        {
+            try
+            {
+                _logger.LogInformation("Generating Lloyd's policy PDF for {BondId}", bondId);
+
+                var bond = await _bondService.GetBondStatusAsync(bondId);
+                if (bond == null)
+                {
+                    return NotFound(new { success = false, error = "Bond not found" });
+                }
+
+                var acquisitionBondPdfService = HttpContext.RequestServices.GetRequiredService<IAcquisitionBondPdfService>();
+                var pdfBytes = await acquisitionBondPdfService.GenerateLloydsPolicyPdfAsync(bond);
+
+                if (pdfBytes == null || pdfBytes.Length == 0)
+                {
+                    return NotFound(new { success = false, error = "Lloyd's policy not found" });
+                }
+
+                var fileName = $"lloyds-policy-{bondId[..8]}.pdf";
+                return File(pdfBytes, "application/pdf", fileName);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate Lloyd's policy PDF for {BondId}", bondId);
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+
+        [HttpGet("{bondId}/comprehensive-documentation/pdf")]
+        public async Task<ActionResult> GetComprehensiveDocumentationPdf(string bondId)
+        {
+            try
+            {
+                _logger.LogInformation("Generating comprehensive documentation PDF for {BondId}", bondId);
+
+                var bond = await _bondService.GetBondStatusAsync(bondId);
+                if (bond == null)
+                {
+                    return NotFound(new { success = false, error = "Bond not found" });
+                }
+
+                var pdfBytes = await GenerateComprehensiveDocumentationAsync(bond);
+
+                if (pdfBytes == null || pdfBytes.Length == 0)
+                {
+                    return NotFound(new { success = false, error = "Documentation not found" });
+                }
+
+                var fileName = $"acquisition-bond-comprehensive-{bondId[..8]}.pdf";
+                return File(pdfBytes, "application/pdf", fileName);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate comprehensive documentation PDF for {BondId}", bondId);
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+
+        [HttpPost("{bondId}/sync/cosmosdb")]
+        public async Task<ActionResult> SyncToCosmosDb(string bondId)
+        {
+            try
+            {
+                _logger.LogInformation("Syncing bond {BondId} to Cosmos DB", bondId);
+
+                var success = await _bondService.SyncToCosmosDbAsync(bondId);
+
+                if (!success)
+                {
+                    return BadRequest(new { success = false, error = "Failed to sync to Cosmos DB" });
+                }
+
+                return Ok(new { success = true, message = "Bond synced to Cosmos DB successfully" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to sync bond {BondId} to Cosmos DB", bondId);
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+
+        [HttpPost("{bondId}/sync/koreledger")]
+        public async Task<ActionResult> SyncToKoreLedger(string bondId)
+        {
+            try
+            {
+                _logger.LogInformation("Syncing bond {BondId} to KoreLedger", bondId);
+
+                var success = await _bondService.SyncToKoreLedgerAsync(bondId);
+
+                if (!success)
+                {
+                    return BadRequest(new { success = false, error = "Failed to sync to KoreLedger" });
+                }
+
+                return Ok(new { success = true, message = "Bond synced to KoreLedger successfully" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to sync bond {BondId} to KoreLedger", bondId);
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+
+        [HttpPost("{bondId}/aml-kyc-screening")]
+        public async Task<ActionResult> PerformAmlKycScreening(string bondId, [FromBody] AmlKycScreeningRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Performing AML/KYC screening for bond {BondId}", bondId);
+
+                var success = await _bondService.PerformAmlKycScreeningAsync(bondId, request.RecipientInfo);
+
+                if (!success)
+                {
+                    return BadRequest(new { success = false, error = "AML/KYC screening failed" });
+                }
+
+                return Ok(new { success = true, message = "AML/KYC screening passed" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to perform AML/KYC screening for bond {BondId}", bondId);
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+
+        private async Task<byte[]> GenerateComprehensiveDocumentationAsync(AcquisitionSuretyBond bond)
+        {
+            try
+            {
+                var acquisitionBondPdfService = HttpContext.RequestServices.GetRequiredService<IAcquisitionBondPdfService>();
+                return await acquisitionBondPdfService.GenerateComprehensiveKipReportPackAsync(bond);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate comprehensive documentation for bond {BondId}", bond.BondId);
+                return Array.Empty<byte>();
+            }
+        }
+    }
+
+    public class AttorneyValidationRequest
+    {
+        public string AttorneyEmail { get; set; } = string.Empty;
+        public string LickSignature { get; set; } = string.Empty;
+    }
+
+    public class AmlKycScreeningRequest
+    {
+        public string RecipientInfo { get; set; } = string.Empty;
+    }
+}

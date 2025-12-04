@@ -8,11 +8,12 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/enable-http2: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/whitelist-source-range: "52.183.72.253/32,0.0.0.0/0"
 spec:
   tls:
     - hosts:
         - api.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   rules:
     - host: api.korenet.cloud
       http:

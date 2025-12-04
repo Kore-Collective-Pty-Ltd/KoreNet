@@ -4,7 +4,10 @@ Orchestrate HSBC HK payment processing for 99M, 3B, 16B, and 15B USD using trans
 Integrates with KIP Release Workflow, KIP Resync, Comprehensive Settlement Workflow, GL, customer layer, ledger, and ULL audit broadcast.
 """
 
-from repeat_hsbc_hk_release_workflow import repeat_hsbc_hk_payment_processing, load_hsbc_hk_unused_release_codes
+from repeat_hsbc_hk_release_workflow import (
+    repeat_hsbc_hk_payment_processing,
+    load_hsbc_hk_unused_release_codes,
+)
 from execute_100m_mstar_boc_hk_comprehensive import MstarBOCHK100MPayment
 
 # Production-grade orchestration for HSBC HK payments
@@ -20,8 +23,11 @@ from execute_100m_mstar_boc_hk_comprehensive import MstarBOCHK100MPayment
 # from ledger_posting import post_to_ledger
 # from audit_broadcast import broadcast_audit_pack
 
+
 def run_staging_and_compliance(payment):
-    print(f"[STAGING] Processing payment in staging: {payment['payment_id']} - {payment['amount']}")
+    print(
+        f"[STAGING] Processing payment in staging: {payment['payment_id']} - {payment['amount']}"
+    )
     # Staging integrations (replace with real calls)
     # process_transaction_staging(payment)
     # escrow = EscrowContractStaging(payment)
@@ -43,8 +49,11 @@ def run_staging_and_compliance(payment):
         print("[COMPLIANCE] Rejected. Payment halted.")
         return False
 
+
 def run_production(payment):
-    print(f"[PRODUCTION] Processing payment: {payment['payment_id']} - {payment['amount']}")
+    print(
+        f"[PRODUCTION] Processing payment: {payment['payment_id']} - {payment['amount']}"
+    )
     # Production integrations (replace with real calls)
     # process_transaction(payment)
     # escrow = EscrowContract(payment)
@@ -66,9 +75,12 @@ def run_production(payment):
     # broadcast_audit_pack(payment)
 
 
-
-from generate_shela_moyo_comprehensive_pdf_pack import generate_compliance_package_data, generate_comprehensive_pdf_package
+from generate_shela_moyo_comprehensive_pdf_pack import (
+    generate_compliance_package_data,
+    generate_comprehensive_pdf_package,
+)
 import json
+
 
 def submit_full_compliance_pack(payments):
     print("\n[COMPLIANCE] Submitting full compliance pack for production execution...")
@@ -77,16 +89,21 @@ def submit_full_compliance_pack(payments):
     for payment in payments:
         compliance_data = generate_compliance_package_data()
         pdf_package = generate_comprehensive_pdf_package()
-        compliance_docs.append({
-            "payment_id": payment["payment_id"],
-            "compliance_data": compliance_data,
-            "pdf_package": pdf_package
-        })
+        compliance_docs.append(
+            {
+                "payment_id": payment["payment_id"],
+                "compliance_data": compliance_data,
+                "pdf_package": pdf_package,
+            }
+        )
     # Simulate submission (replace with real API call if available)
     # submit_compliance_pack(compliance_docs)
     with open("HSBC_HK_Full_Compliance_Pack.json", "w") as f:
         json.dump(compliance_docs, f, indent=2, default=str)
-    print("[COMPLIANCE] Full compliance pack generated and submitted for production execution.")
+    print(
+        "[COMPLIANCE] Full compliance pack generated and submitted for production execution."
+    )
+
 
 def main():
     payments = repeat_hsbc_hk_payment_processing()
@@ -99,10 +116,15 @@ def main():
             run_production(payment)
             successful_payments.append(payment)
         else:
-            print(f"[ERROR] Payment {payment['payment_id']} failed compliance. Skipping production.")
-    print("All HSBC HK payments processed through staging, compliance, and production workflows.")
+            print(
+                f"[ERROR] Payment {payment['payment_id']} failed compliance. Skipping production."
+            )
+    print(
+        "All HSBC HK payments processed through staging, compliance, and production workflows."
+    )
     if successful_payments:
         submit_full_compliance_pack(successful_payments)
+
 
 if __name__ == "__main__":
     main()

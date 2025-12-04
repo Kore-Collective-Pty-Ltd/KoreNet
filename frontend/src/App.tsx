@@ -1,10 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import VIPLogin from './components/VIPLogin';
 import VaultManagement from './components/VaultManagement';
 import UserProfile from './components/UserProfile';
 import PersonaManagement from './components/PersonaManagement';
 import ChatInterface from './components/ChatInterface';
+import ProofOfReserves from './components/ProofOfReserves';
+import BondManagement from './components/BondManagement';
+import PaymentsManagement from './components/PaymentsManagement';
+import TransactionHistory from './components/TransactionHistory';
+import OrchestratorDashboard from './components/OrchestratorDashboard';
+import AIFoundryDashboard from './components/AIFoundryDashboard';
 import './App.css';
 
 interface User {
@@ -15,118 +22,138 @@ interface User {
   permissions: string[];
 }
 
-function App() {
-  const [user, setUser] = useState<User | null>(null);
+function AppContent() {
+  const { user, login, logout, isSuperAdmin } = useAuth();
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('vip_token');
-    const userData = localStorage.getItem('vip_user');
-    
-    if (token && userData) {
-      try {
-        const parsedUser = JSON.parse(userData);
-        setUser({ ...parsedUser, token });
-      } catch (error) {
-        console.error('Error parsing stored user data:', error);
-        localStorage.removeItem('vip_token');
-        localStorage.removeItem('vip_user');
-      }
-    }
     setLoading(false);
   }, []);
-
-  const handleLogin = (userData: User) => {
-    setUser(userData);
-    localStorage.setItem('vip_token', userData.token);
-    localStorage.setItem('vip_user', JSON.stringify({
-      email: userData.email,
-      username: userData.username,
-      isVIP: userData.isVIP,
-      permissions: userData.permissions
-    }));
-  };
-
-  const handleLogout = () => {
-    setUser(null);
-    localStorage.removeItem('vip_token');
-    localStorage.removeItem('vip_user');
-  };
 
   if (loading) {
     return (
       <div className="loading-container">
         <div className="loading-spinner"></div>
-        <p>Loading KoreNet VIP Portal...</p>
+        <p>Loading KoreNet Universal Portal...</p>
       </div>
     );
   }
 
   return (
-    <Router>
-      <div className="App">
-        <header className="app-header">
-          <div className="header-content">
-            <h1>KoreNet VIP Portal</h1>
-            {user && (
-              <nav className="main-nav">
-                <a href="/vault-management" className="nav-link">Vaults</a>
+    <div className="App">
+      <header className="app-header">
+        <div className="header-content">
+          <h1>KoreNet Universal Portal</h1>
+          {user && (
+            <nav className="main-nav">
+              <a href="/orchestrator" className="nav-link">🎛️ Orchestrator</a>
+              <a href="/ai-foundry" className="nav-link">🤖 AI Foundry</a>
+              <a href="/bonds" className="nav-link">Bonds</a>
+              <a href="/payments" className="nav-link">Payments</a>
+              <a href="/transactions" className="nav-link">Transactions</a>
+              <a href="/vault-management" className="nav-link">Vaults</a>
+              {isSuperAdmin && (
                 <a href="/personas" className="nav-link">AI Personas</a>
-                <a href="/chat" className="nav-link">Chat Interface</a>
-                <a href="/profile" className="nav-link">Profile</a>
-              </nav>
-            )}
-            {user && (
-              <div className="user-info">
-                <span>Welcome, {user.username}</span>
-                <button onClick={handleLogout} className="logout-btn">
-                  Logout
-                </button>
-              </div>
-            )}
-          </div>
-        </header>
+              )}
+              <a href="/chat" className="nav-link">Chat</a>
+              <a href="/profile" className="nav-link">Profile</a>
+            </nav>
+          )}
+          {user && (
+            <div className="user-info">
+              <span>Welcome, {user.username}</span>
+              {isSuperAdmin && <span className="role-badge superadmin">SUPERADMIN</span>}
+              <button onClick={logout} className="logout-btn">
+                Logout
+              </button>
+            </div>
+          )}
+        </div>
+      </header>
 
-        <main className="app-main">
-          <Routes>
-            <Route 
-              path="/login" 
-              element={
-                user ? <Navigate to="/vault-management" /> : <VIPLogin onLogin={handleLogin} />
-              } 
-            />
-            <Route 
-              path="/vault-management" 
-              element={
-                user ? <VaultManagement user={user} /> : <Navigate to="/login" />
-              } 
-            />
-            <Route 
-              path="/profile" 
-              element={
-                user ? <UserProfile user={user} /> : <Navigate to="/login" />
-              } 
-            />
-            <Route 
-              path="/personas" 
-              element={
-                user ? <PersonaManagement user={user} /> : <Navigate to="/login" />
-              } 
-            />
-            <Route 
-              path="/chat" 
-              element={
-                user ? <ChatInterface user={user} /> : <Navigate to="/login" />
-              } 
-            />
-            <Route 
-              path="/" 
-              element={<Navigate to={user ? "/vault-management" : "/login"} />} 
-            />
-          </Routes>
-        </main>
-      </div>
-    </Router>
+      <main className="app-main">
+        <Routes>
+          <Route 
+            path="/login" 
+            element={
+              user ? <Navigate to="/orchestrator" /> : <VIPLogin onLogin={login} />
+            } 
+          />
+          <Route 
+            path="/orchestrator" 
+            element={
+              user ? <OrchestratorDashboard user={user} /> : <Navigate to="/login" />
+            } 
+          />
+          <Route 
+            path="/ai-foundry" 
+            element={
+              user ? <AIFoundryDashboard user={user} /> : <Navigate to="/login" />
+            } 
+          />
+          <Route 
+            path="/bonds" 
+            element={
+              user ? <BondManagement user={user} /> : <Navigate to="/login" />
+            } 
+          />
+          <Route 
+            path="/payments" 
+            element={
+              user ? <PaymentsManagement user={user} /> : <Navigate to="/login" />
+            } 
+          />
+          <Route 
+            path="/transactions" 
+            element={
+              user ? <TransactionHistory user={user} /> : <Navigate to="/login" />
+            } 
+          />
+          <Route 
+            path="/vault-management" 
+            element={
+              user ? <VaultManagement user={user} /> : <Navigate to="/login" />
+            } 
+          />
+          <Route 
+            path="/proof-of-reserves" 
+            element={<ProofOfReserves />} 
+          />
+          <Route 
+            path="/profile" 
+            element={
+              user ? <UserProfile user={user} /> : <Navigate to="/login" />
+            } 
+          />
+          <Route 
+            path="/personas" 
+            element={
+              user && isSuperAdmin ? <PersonaManagement user={user} /> : <Navigate to="/login" />
+            } 
+          />
+          <Route 
+            path="/chat" 
+            element={
+              user ? <ChatInterface user={user} /> : <Navigate to="/login" />
+            } 
+          />
+          <Route 
+            path="/" 
+            element={<Navigate to={user ? "/orchestrator" : "/login"} />} 
+          />
+        </Routes>
+      </main>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <Router>
+        <AppContent />
+      </Router>
+    </AuthProvider>
   );
 }
 

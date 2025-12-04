@@ -4,15 +4,21 @@ EXPOSE 5032
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY ["AzureAIFoundry.Module.csproj", "./"]
-RUN dotnet restore "./AzureAIFoundry.Module.csproj"
+COPY ["AzureAIFoundry.Module/AzureAIFoundry.Module.csproj", "AzureAIFoundry.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+RUN dotnet restore "AzureAIFoundry.Module/AzureAIFoundry.Module.csproj"
 COPY . .
+WORKDIR "/src/AzureAIFoundry.Module"
 RUN dotnet build "AzureAIFoundry.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "AzureAIFoundry.Module.csproj" -c Release -o /app/publish
+RUN dotnet publish "AzureAIFoundry.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_URLS=http://+:5032
+ENV ORCHESTRATION_LEVEL=Military
+ENV CATEGORY=ai
 ENTRYPOINT ["dotnet", "AzureAIFoundry.Module.dll"]

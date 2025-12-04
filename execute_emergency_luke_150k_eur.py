@@ -17,24 +17,32 @@ JWT_EXPIRATION_MINUTES = 1440
 
 API_BASE_URL = "https://api.korenet.cloud/api"
 
+
 def generate_jwt_token() -> str:
     """Generate a JWT token for authentication"""
     if not JWT_SECRET:
         return ""
     payload = {
-        'iss': JWT_ISSUER,
-        'aud': JWT_AUDIENCE,
-        'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=JWT_EXPIRATION_MINUTES),
-        'iat': datetime.datetime.utcnow(),
-        'sub': 'emergency-transfer-system',
-        'role': 'admin',
-        'permissions': ['korevault.write', 'transfers.read', 'transfers.write', 'blockchain:production']
+        "iss": JWT_ISSUER,
+        "aud": JWT_AUDIENCE,
+        "exp": datetime.datetime.utcnow()
+        + datetime.timedelta(minutes=JWT_EXPIRATION_MINUTES),
+        "iat": datetime.datetime.utcnow(),
+        "sub": "emergency-transfer-system",
+        "role": "admin",
+        "permissions": [
+            "korevault.write",
+            "transfers.read",
+            "transfers.write",
+            "blockchain:production",
+        ],
     }
-    return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
+    return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+
 
 def execute_luke_emergency_transfer():
     """Execute EMERGENCY 150,000 EUR transfer to Luke's Wise account for hospital surgery"""
-    
+
     transfer_payload = {
         "accountHolder": "Luke",
         "iban": "GB29NWBK60161331926819",  # Luke's Wise EUR account
@@ -52,9 +60,9 @@ def execute_luke_emergency_transfer():
         "payoutRoute": "boc->wise-eur",
         "signers": ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"],
         "approvedExecution": True,
-        "dryRun": False
+        "dryRun": False,
     }
-    
+
     print("ðŸš¨ EMERGENCY TRANSFER EXECUTION - LUKE MEDICAL")
     print("=" * 60)
     print(f"EMERGENCY: Hospital Surgery Payment")
@@ -64,58 +72,76 @@ def execute_luke_emergency_transfer():
     print(f"Reference: {transfer_payload['reference']}")
     print(f"URGENT: Medical Emergency - Immediate Processing Required")
     print("=" * 60)
-    
+
     jwt_token = generate_jwt_token()
     approaches = [
-        {
-            'name': 'Production Token',
-            'headers': {
-                'Authorization': f'Bearer {os.getenv("KORENET_PROD_TOKEN", "")}',
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-Emergency-Transfer': 'true',
-                'X-Medical-Emergency': 'true'
+        (
+            {
+                "name": "Production Token",
+                "headers": {
+                    "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", "")}',
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "X-Emergency-Transfer": "true",
+                    "X-Medical-Emergency": "true",
+                },
             }
-        } if os.getenv("KORENET_PROD_TOKEN") else None,
-        {
-            'name': 'JWT Bearer Token',
-            'headers': {
-                'Authorization': f'Bearer {os.getenv("JWT_BEARER", "")}',
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-Emergency-Transfer': 'true'
+            if os.getenv("KORENET_PROD_TOKEN")
+            else None
+        ),
+        (
+            {
+                "name": "JWT Bearer Token",
+                "headers": {
+                    "Authorization": f'Bearer {os.getenv("JWT_BEARER", "")}',
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "X-Emergency-Transfer": "true",
+                },
             }
-        } if os.getenv("JWT_BEARER") else None,
-        {
-            'name': 'Generated JWT Token',
-            'headers': {
-                'Authorization': f'Bearer {jwt_token}',
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-Emergency-Transfer': 'true'
+            if os.getenv("JWT_BEARER")
+            else None
+        ),
+        (
+            {
+                "name": "Generated JWT Token",
+                "headers": {
+                    "Authorization": f"Bearer {jwt_token}",
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "X-Emergency-Transfer": "true",
+                },
             }
-        } if jwt_token else None
+            if jwt_token
+            else None
+        ),
     ]
     approaches = [a for a in approaches if a]
-    
+
     endpoints = [
         f"{API_BASE_URL}/transfer/wise-gbp",  # Try GBP endpoint with EUR currency
         f"{API_BASE_URL}/transfer/wise-euro-account",  # Try EUR specific endpoint
-        f"{API_BASE_URL}/transfer/nostro-transfer"  # Fallback to nostro transfer
+        f"{API_BASE_URL}/transfer/nostro-transfer",  # Fallback to nostro transfer
     ]
-    
+
     for endpoint in endpoints:
         print(f"\nðŸ”„ Trying endpoint: {endpoint}")
-        
+
         for approach in approaches:
             try:
                 print(f"\nðŸ” Trying {approach['name']} authentication...")
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                response = requests.post(endpoint, json=transfer_payload, headers=approach['headers'], verify=False, timeout=60)
-                
+                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                response = requests.post(
+                    endpoint,
+                    json=transfer_payload,
+                    headers=approach["headers"],
+                    verify=False,
+                    timeout=60,
+                )
+
                 print(f"Status Code: {response.status_code}")
                 print(f"Response Headers: {dict(response.headers)}")
-                
+
                 if response.status_code == 200:
                     result = response.json()
                     print("âœ… EMERGENCY TRANSFER SUCCESSFUL!")
@@ -124,25 +150,30 @@ def execute_luke_emergency_transfer():
                     print(f"Amount: â‚¬{result.get('amount', 'N/A')} EUR")
                     print(f"Message: {result.get('message', 'N/A')}")
                     print(f"PDF Path: {result.get('pdfPath', 'N/A')}")
-                    print(f"MT103 Reference: {result.get('swiftMT103Reference', 'N/A')}")
-                    
+                    print(
+                        f"MT103 Reference: {result.get('swiftMT103Reference', 'N/A')}"
+                    )
+
                     confirmation = {
                         "emergency_type": "medical_surgery",
                         "beneficiary": "Luke",
                         "amount": 150000.00,
                         "currency": "EUR",
-                        "transfer_id": result.get('transferId'),
-                        "status": result.get('status'),
+                        "transfer_id": result.get("transferId"),
+                        "status": result.get("status"),
                         "timestamp": datetime.datetime.utcnow().isoformat(),
                         "endpoint_used": endpoint,
-                        "auth_method": approach['name']
+                        "auth_method": approach["name"],
                     }
-                    
-                    with open(f"luke_emergency_150k_eur_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json", "w") as f:
+
+                    with open(
+                        f"luke_emergency_150k_eur_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
+                        "w",
+                    ) as f:
                         json.dump(confirmation, f, indent=2)
-                    
+
                     return True
-                    
+
                 elif response.status_code == 400:
                     error_response = response.json() if response.content else {}
                     print(f"âŒ TRANSFER FAILED - Bad Request")
@@ -155,20 +186,21 @@ def execute_luke_emergency_transfer():
                     print(f"âŒ UNEXPECTED STATUS: {response.status_code}")
                     if response.content:
                         print(f"Response: {response.text[:500]}")
-                        
+
             except requests.exceptions.RequestException as e:
                 print(f"âŒ REQUEST ERROR with {approach['name']}: {str(e)}")
-    
+
     print("\nâŒ ALL AUTHENTICATION METHODS AND ENDPOINTS FAILED")
     return False
+
 
 if __name__ == "__main__":
     print("ðŸš¨ STARTING EMERGENCY MEDICAL TRANSFER FOR LUKE")
     print("Hospital Surgery Payment - 150,000 EUR")
     print("URGENT: Medical Emergency Requiring Immediate Processing")
-    
+
     success = execute_luke_emergency_transfer()
-    
+
     if success:
         print("\nðŸŽ‰ EMERGENCY TRANSFER COMPLETED SUCCESSFULLY!")
         print("âœ… â‚¬150,000 EUR has been transferred to Luke's Wise account")

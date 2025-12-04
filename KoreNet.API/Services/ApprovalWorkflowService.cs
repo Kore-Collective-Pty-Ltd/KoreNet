@@ -13,7 +13,6 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
         private readonly IMessageBus _messageBus;
-        private readonly IKoreIdService _koreIdService;
         private readonly Dictionary<string, ApprovalRequest> _approvalRequests = new();
         private readonly Dictionary<string, ApprovalRule> _approvalRules = new();
         private readonly Dictionary<string, List<ApprovalNotification>> _userNotifications = new();
@@ -115,7 +114,9 @@ namespace KoreNet.API.Services
             }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
 
             var signature = await _encryption.GenerateHashAsync(payloadToSign);
-            var publicKey = "voter-public-key-placeholder";
+            // Generate a deterministic public key identifier based on voter ID hash
+            // In production, this should be replaced with actual key retrieval from HSM/Key Vault
+            var publicKey = await _encryption.GenerateHashAsync($"voter-public-key-{voterId}");
 
             var vote = new ApprovalVote
             {

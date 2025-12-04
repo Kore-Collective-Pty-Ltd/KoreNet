@@ -1,11 +1,9 @@
 enabled: true
 replicaCount: 1
-
 image:
   repository: korenetsacr.azurecr.io/kcsa
-  tag: "7.7.7"
+  tag: 7.7.7
   pullPolicy: Always
-
 service:
   type: ClusterIP
   http:
@@ -14,50 +12,67 @@ service:
   grpc:
     port: 50051
     targetPort: 50051
-
 ingress:
   enabled: true
   className: nginx
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: 'GRPC'
   hosts:
-    - host: kcsa.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: kcsa.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-    - secretName: korenetcloud
-      hosts:
-        - kcsa.korenet.cloud
-
+  - secretName: korenetcloud
+    hosts:
+    - kcsa.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "kcsa.fullname" . }}'
+      port:
+        number: 8080
 env:
-  - name: ASPNETCORE_ENVIRONMENT
-    value: "Production"
-  - name: ORCHESTRATION_LEVEL
-    value: "Military"
-  - name: CATEGORY
-    value: "financial"
-  - name: SENTINEL_ENABLED
-    value: "true"
-  - name: SNIFFSNIFF_ENABLED
-    value: "true"
-  - name: HUMMINGBIRD_ENABLED
-    value: "true"
-  - name: KOREAI_ENABLED
-    value: "true"
-  - name: DEVINAI_ENABLED
-    value: "true"
-  - name: MICROSOFT_FABRIC_ENABLED
-    value: "true"
-  - name: EVENTGRID_ENABLED
-    value: "true"
-  - name: SIGNALR_ENABLED
-    value: "true"
-  - name: NVIDIA_FOUNDRY_PROJECT
-    value: "nvidia"
-
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: ORCHESTRATION_LEVEL
+  value: Military
+- name: CATEGORY
+  value: financial
+- name: SENTINEL_ENABLED
+  value: 'true'
+- name: SNIFFSNIFF_ENABLED
+  value: 'true'
+- name: HUMMINGBIRD_ENABLED
+  value: 'true'
+- name: KOREAI_ENABLED
+  value: 'true'
+- name: DEVINAI_ENABLED
+  value: 'true'
+- name: MICROSOFT_FABRIC_ENABLED
+  value: 'true'
+- name: EVENTGRID_ENABLED
+  value: 'true'
+- name: SIGNALR_ENABLED
+  value: 'true'
+- name: NVIDIA_FOUNDRY_PROJECT
+  value: nvidia
+- name: KCSA_BANK_NAME
+  value: 'African Bank Limited'
+- name: KCSA_SWIFT_CODE
+  value: 'AFRCZAJJ'
+- name: KCSA_BRANCH_CODE
+  value: '430000'
+- name: KCSA_VAULT_ID
+  value: '550e8400-e29b-41d4-a716-446655440000'
+- name: KCSA_OWNER
+  value: 'KORE COLLECTIVE (PTY) LTD'
+- name: KCSA_REGISTRATION_NUMBER
+  value: '2020/118214/07'
+- name: KCSA_FEATURES_ENABLED
+  value: 'true'
 resources:
   limits:
     cpu: 1000m
@@ -65,3 +80,39 @@ resources:
   requests:
     cpu: 100m
     memory: 256Mi
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80
+
+# Omniversal Integration Configuration
+omniversalIntegration:
+  enabled: true
+  aiMl:
+    enabled: true
+    sniffSniff: true
+    hummingbird: true
+    koreAI: true
+    devinAI: true
+    nvidiaAI: true
+  monitoring:
+    enabled: true
+    korePulse: true
+    structuredLogging: true
+    auditTrail: true
+  orchestration:
+    enabled: true
+    messageBus: true
+    eventDriven: true
+  validation:
+    enabled: true
+    koreId: true
+    compliance: true
+    policy: true
+  crossModule:
+    enabled: true
+    grpc: true
+    rabbitmq: true
+    redis: true

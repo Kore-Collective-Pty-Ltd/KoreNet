@@ -4,10 +4,11 @@ EXPOSE 5021
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY ["Watchdog.Module.csproj", "./"]
-RUN dotnet restore "./Watchdog.Module.csproj"
+COPY ["Watchdog.Module/Watchdog.Module.csproj", "Watchdog.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+RUN dotnet restore "Watchdog.Module/Watchdog.Module.csproj"
 COPY . .
-WORKDIR "/src"
+WORKDIR "/src/Watchdog.Module"
 RUN dotnet build "Watchdog.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish

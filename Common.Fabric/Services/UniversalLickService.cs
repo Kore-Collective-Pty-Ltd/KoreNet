@@ -1,4 +1,5 @@
 using System;
+using Common.Fabric.Models;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -64,10 +65,12 @@ namespace Common.Fabric.Services
 
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var nonce = Guid.NewGuid().ToString("N");
-                var signaturePayload = $"{payload}|{timestamp}|{nonce}|{signerId}";
-
+                
+                // Use canonical format: body + newline + timestamp (matches LickHmac/LickSigner)
+                var canonical = LickHmac.Canonicalize(payload);
                 var hmacKey = await _lickKeyService.GetLickKeyAsync(signerId, ct);
-                var signature = ComputeHmacSha256Signature(signaturePayload, hmacKey);
+                var keyBytes = Encoding.UTF8.GetBytes(hmacKey);
+                var signature = LickHmac.ComputeHexHmac(canonical, timestamp, keyBytes);
 
                 await _auditTrail.LogAsync("UniversalLickSignatureGenerated", new
                 {
@@ -352,9 +355,17 @@ namespace Common.Fabric.Services
 
         private string ComputeHmacSha256Signature(string payload, string key)
         {
+            // Legacy method - kept for backward compatibility
+            // New code should use LickHmac.ComputeHexHmac for canonical format
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(key));
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
             return Convert.ToBase64String(hash);
+        }
+        
+        private string ComputeCanonicalHexSignature(string canonical, string timestamp, byte[] keyBytes)
+        {
+            // Canonical LICK format: body + newline + timestamp, hex output
+            return LickHmac.ComputeHexHmac(canonical, timestamp, keyBytes);
         }
 
         private string GenerateSecureKey()
@@ -425,11 +436,4 @@ namespace Common.Fabric.Services
         public string ErrorMessage { get; set; } = string.Empty;
     }
 
-    public class LickSignature
-    {
-        public string Payload { get; set; } = string.Empty;
-        public string Signature { get; set; } = string.Empty;
-        public string SignerId { get; set; } = string.Empty;
-        public string Timestamp { get; set; } = string.Empty;
-    }
 }

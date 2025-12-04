@@ -1,24 +1,18 @@
 replicaCount: 2
-
 image:
   repository: korenetsacr.azurecr.io/korenet/controlcenter-backend
   pullPolicy: IfNotPresent
-  tag: "7.7.7"
-
+  tag: 7.7.7
 imagePullSecrets: []
-nameOverride: ""
-fullnameOverride: ""
-
+nameOverride: ''
+fullnameOverride: ''
 serviceAccount:
   create: true
   annotations: {}
-  name: ""
-
+  name: ''
 podAnnotations: {}
-
 podSecurityContext:
   fsGroup: 2000
-
 securityContext:
   capabilities:
     drop:
@@ -31,30 +25,28 @@ securityContext:
   allowPrivilegeEscalation: false
   seccompProfile:
     type: RuntimeDefault
-
 service:
   type: ClusterIP
-  port: 80
-  targetPort: 8080
-
+  http:
+    port: 80
+    targetPort: 80
 ingress:
   enabled: false
-  className: "nginx"
+  className: nginx
   annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
-    - host: admin-backend.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: admin-backend.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-    - secretName: korenet-api-tls
-      hosts:
-        - admin-backend.korenet.cloud
-
+  - secretName: korenetcloud
+    hosts:
+    - admin-backend.korenet.cloud
 resources:
   limits:
     cpu: 500m
@@ -62,48 +54,41 @@ resources:
   requests:
     cpu: 250m
     memory: 256Mi
-
 autoscaling:
   enabled: true
   minReplicas: 1
   maxReplicas: 100
   targetCPUUtilizationPercentage: 80
-
 nodeSelector: {}
-
 tolerations: []
-
 affinity: {}
-
 env:
-  - name: ASPNETCORE_ENVIRONMENT
-    value: "Production"
-  - name: ASPNETCORE_URLS
-    value: "http://0.0.0.0:8080"
-  - name: VITE_API_URL
-    value: "https://admin.korenet.cloud"
-  - name: VITE_AUTH_TOKEN
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: controlcenter-auth-token
-  - name: BLOCKCHAIN_MODE
-    value: "PRODUCTION"
-  - name: ConnectionStrings__DefaultConnection
-    value: "Host=postgresql;Port=5432;Database=korenet;Username=postgres;Password=changeme"
-  - name: ConnectionStrings__RabbitMQ
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__RabbitMQ
-
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: ASPNETCORE_URLS
+  value: http://0.0.0.0:8080
+- name: VITE_API_URL
+  value: https://admin.korenet.cloud
+- name: VITE_AUTH_TOKEN
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: controlcenter-auth-token
+- name: BLOCKCHAIN_MODE
+  value: PRODUCTION
+- name: ConnectionStrings__DefaultConnection
+  value: Host=postgres.default.svc.cluster.local;Port=5432;Database=korenet;Username=postgres;Password=changeme
+- name: ConnectionStrings__RabbitMQ
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: ConnectionStrings__RabbitMQ
 livenessProbe:
   httpGet:
     path: /health
     port: 8080
   initialDelaySeconds: 30
   periodSeconds: 10
-
 readinessProbe:
   httpGet:
     path: /health

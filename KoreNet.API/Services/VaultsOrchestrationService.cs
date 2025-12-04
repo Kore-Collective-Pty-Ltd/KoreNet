@@ -164,12 +164,4 @@ namespace KoreNet.API.Services
             await _auditTrail.LogAsync("VaultEventBroadcasted", new { eventType, eventData });
         }
     }
-
-    public class VaultOperationResult
-    {
-        public bool Success { get; set; }
-        public string VaultId { get; set; }
-        public string TransactionId { get; set; }
-        public string Message { get; set; }
-    }
 }

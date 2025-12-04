@@ -22,29 +22,23 @@ namespace KoreChain.Validators.Services
             _blockchainName = blockchainName;
         }
 
-        protected async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateMockTransaction(string toAddress, double amount, string currency)
+        protected async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateSimulatedTransaction(string toAddress, double amount, string currency)
         {
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var transactionData = $"{toAddress}_{amount}_{currency}_{timestamp}";
-            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
-            var transactionHash = Convert.ToHexString(hash).ToLower();
-
+            // PRODUCTION: Simulation is NOT allowed - all transactions must be real blockchain operations
+            // This method should NEVER be called in production - fail hard with clear error
             await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new { 
-                action = "CreateMockTransaction", 
+                action = "CreateSimulatedTransaction_BLOCKED", 
                 toAddress, 
                 amount, 
-                currency, 
-                transactionHash 
+                currency,
+                error = "Simulation blocked in production mode",
+                timestamp = DateTime.UtcNow
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = transactionHash,
-                Amount = (decimal)amount,
-                Currency = currency,
-                NetworkName = _blockchainName
-            };
+            throw new InvalidOperationException(
+                $"PRODUCTION ERROR: Simulated transactions are NOT allowed for {_blockchainName}. " +
+                $"All blockchain transactions must be real operations with actual blockchain connectivity. " +
+                $"Configure proper blockchain node credentials and implement real transaction broadcasting.");
         }
 
         public virtual async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
