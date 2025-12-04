@@ -36,7 +36,29 @@ namespace KoreNet.API.Services
             ["TRANSFERWISE"] = "WISE-5B-MULTI-POOL",
             ["REVOLUT"] = "REVOLUT-5B-MULTI-POOL",
             ["REVOLUT LTD"] = "REVOLUT-5B-MULTI-POOL",
-            ["REVOLUT BUSINESS"] = "REVOLUT-5B-MULTI-POOL"
+            ["REVOLUT BUSINESS"] = "REVOLUT-5B-MULTI-POOL",
+            ["CITIBANK"] = "CITIBANK-50B-USD-POOL",
+            ["CITI"] = "CITIBANK-50B-USD-POOL",
+            ["CITIBANK N.A."] = "CITIBANK-50B-USD-POOL",
+            ["JPM"] = "JPM-100B-USD-POOL",
+            ["JPMORGAN"] = "JPM-100B-USD-POOL",
+            ["JP MORGAN"] = "JPM-100B-USD-POOL",
+            ["JPMORGAN CHASE"] = "JPM-100B-USD-POOL",
+            ["FIDELITY"] = "FIDELITY-25B-USD-POOL",
+            ["FIDELITY INVESTMENTS"] = "FIDELITY-25B-USD-POOL",
+            ["BOFA"] = "BOFA-75B-USD-POOL",
+            ["BANK OF AMERICA"] = "BOFA-75B-USD-POOL",
+            ["BANKOFAMERICA"] = "BOFA-75B-USD-POOL",
+            ["BARCLAYS"] = "BARCLAYS-30B-GBP-POOL",
+            ["BARCLAYS BANK"] = "BARCLAYS-30B-GBP-POOL",
+            ["BARCLAYS UK"] = "BARCLAYS-30B-GBP-POOL",
+            ["HSBC UK"] = "HSBC-UK-40B-GBP-POOL",
+            ["HSBC-UK"] = "HSBC-UK-40B-GBP-POOL",
+            ["HSBC UK BANK"] = "HSBC-UK-40B-GBP-POOL",
+            ["BOC HK"] = "BOC-HK-50B-HKD-POOL",
+            ["BOC-HK"] = "BOC-HK-50B-HKD-POOL",
+            ["BANK OF CHINA HK"] = "BOC-HK-50B-HKD-POOL",
+            ["BANK OF CHINA HONG KONG"] = "BOC-HK-50B-HKD-POOL"
         };
 
         public CreditAllocationService(
