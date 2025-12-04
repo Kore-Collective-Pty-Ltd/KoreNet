@@ -19,7 +19,7 @@ Accounts:
    - Type: Cheque Account
 
 3. Dr LI Strydom - R5,000,000 Credit Line
-   - Account Number: (To be confirmed)
+   - Account Number: 4051895797
    - Branch Code: 632005
    - Type: Cheque Account
 
@@ -96,7 +96,7 @@ ABSA_ACCOUNTS = [
     },
     {
         "account_id": f"ABSA-CHEQUE-{uuid.uuid4().hex[:8].upper()}",
-        "account_number": "ABSA-STRYDOM-001",
+        "account_number": "4051895797",
         "account_holder": "Dr LI Strydom",
         "bank_code": "ABSA",
         "bank_name": "ABSA Bank Limited",
