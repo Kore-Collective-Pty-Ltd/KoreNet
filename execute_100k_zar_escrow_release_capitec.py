@@ -18,31 +18,34 @@ import subprocess
 from typing import Dict, Any, List
 from requests.exceptions import RequestException
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
+
 
 class EscrowReleaseWorkflow:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
         self.grpc_endpoint = os.getenv("GRPC_ENDPOINT", "4.236.240.87:80")
         self.user_email = "bryan@korechain.cloud"
-        
+
         self.source_vault_id = "FNB-ZAR-Vault-63065703960"
         self.source_account = "63065703960"
-        
+
         self.destination_account = os.getenv("CAPITEC_ACCOUNT", "1051447178")
         self.transfer_amount = 100000.00  # 100k ZAR
         self.currency = "ZAR"
-        
+
         self.capitec_details = {
             "accountNumber": self.destination_account,
             "accountHolder": "NKEZA TRADING AND PROJ",
             "bankName": "Capitec Bank",
             "swiftCode": "CABLZAJJ",
             "branchCode": "450105",
-            "accountType": "Business"
+            "accountType": "Business",
         }
-        
+
         self.preserved_accounts = [
             "50023258486",  # Investec Nostro Account (IVESZAJJXXX)
             "BOC-ESCROW-MARJORIE-20B-USD",
@@ -51,7 +54,7 @@ class EscrowReleaseWorkflow:
             "INVESTEC-NOSTRO-MARJORIE-20B",
             "Vault_BOC_CBDC_Reserve",
             "BOC_VALE_LIQUIDITY_BRIDGE",
-            "Vault_BOC_Institutional"
+            "Vault_BOC_Institutional",
         ]
 
     def generate_kore_id(self) -> str:
@@ -63,16 +66,16 @@ class EscrowReleaseWorkflow:
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC signature"""
         try:
-            lick_key = os.getenv('KORE_LICK_HMAC_KEY')
+            lick_key = os.getenv("KORE_LICK_HMAC_KEY")
             if not lick_key:
                 logger.warning("LICK key not found, using fallback")
                 return "FALLBACK_SIGNATURE"
-            
+
             canonical_string = f"{body}\n{timestamp}"
             signature = hmac.new(
-                lick_key.encode('utf-8'),
-                canonical_string.encode('utf-8'),
-                hashlib.sha256
+                lick_key.encode("utf-8"),
+                canonical_string.encode("utf-8"),
+                hashlib.sha256,
             ).hexdigest()
             return signature
         except Exception as e:
@@ -84,36 +87,40 @@ class EscrowReleaseWorkflow:
         headers = {
             "Content-Type": "application/json",
             "X-KoreNet-Client": "escrow-release/v1.0",
-            "User-Agent": "KoreNet-Escrow-Release/1.0"
+            "User-Agent": "KoreNet-Escrow-Release/1.0",
         }
-        
-        jwt_token = os.getenv('JWT_BEARER') or os.getenv('KORENET_PROD_TOKEN')
+
+        jwt_token = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN")
         if jwt_token:
             headers["Authorization"] = f"Bearer {jwt_token}"
-        
+
         if payload is not None:
             timestamp = str(int(datetime.datetime.now().timestamp()))
-            body = json.dumps(payload, separators=(',', ':'))
+            body = json.dumps(payload, separators=(",", ":"))
             signature = self.generate_lick_signature(body, timestamp)
-            
-            headers.update({
-                "x-lick-ts": timestamp,
-                "x-lick-sig": signature,
-                "x-sentinel-trace": str(uuid.uuid4()),
-                "x-krpt-route": "escrow-release",
-                "idempotency_key": str(uuid.uuid4()),
-                "audit_tags": "ESCROW,100K,CAPITEC,T+0,KIP"
-            })
-        
+
+            headers.update(
+                {
+                    "x-lick-ts": timestamp,
+                    "x-lick-sig": signature,
+                    "x-sentinel-trace": str(uuid.uuid4()),
+                    "x-krpt-route": "escrow-release",
+                    "idempotency_key": str(uuid.uuid4()),
+                    "audit_tags": "ESCROW,100K,CAPITEC,T+0,KIP",
+                }
+            )
+
         return headers
 
     def execute_comprehensive_workflow(self) -> Dict[str, Any]:
         """Execute complete escrow release workflow"""
         logger.info("🚀 Starting 100k ZAR Escrow Release to Capitec")
         logger.info(f"Source Vault: {self.source_vault_id} (9.9B ZAR Escrow)")
-        logger.info(f"Destination: {self.destination_account} - {self.capitec_details['accountHolder']}")
+        logger.info(
+            f"Destination: {self.destination_account} - {self.capitec_details['accountHolder']}"
+        )
         logger.info(f"Amount: R{self.transfer_amount:,.2f} {self.currency}")
-        
+
         workflow_data = {
             "transferId": str(uuid.uuid4()),
             "koreId": self.generate_kore_id(),
@@ -128,9 +135,9 @@ class EscrowReleaseWorkflow:
             "bankName": self.capitec_details["bankName"],
             "swiftCode": self.capitec_details["swiftCode"],
             "reference": f"Escrow Release 100k ZAR to {self.capitec_details['accountHolder']}",
-            "settlementMode": "T+0"
+            "settlementMode": "T+0",
         }
-        
+
         return self.execute_all_steps(workflow_data)
 
     def execute_all_steps(self, data: Dict[str, Any]) -> Dict[str, Any]:
@@ -143,90 +150,94 @@ class EscrowReleaseWorkflow:
             "amount": data["amount"],
             "currency": data["currency"],
             "source_vault": data["sourceVault"],
-            "destination_account": data["destinationAccount"]
+            "destination_account": data["destinationAccount"],
         }
-        
+
         logger.info("=" * 80)
         logger.info("COMPREHENSIVE ESCROW RELEASE WORKFLOW")
         logger.info("=" * 80)
-        
+
         logger.info("🔐 STEP 1: Generating release codes and LICK authentication")
         release_codes = self.generate_release_codes(data)
         workflow_results["step1_release_codes"] = {
             "status": "SUCCESS",
-            "codes": release_codes
+            "codes": release_codes,
         }
-        
+
         logger.info("💰 STEP 2: Releasing funds from 9.9B ZAR escrow vault")
         release_result = self.release_vault_funds(data)
         workflow_results["step2_fund_release"] = release_result
-        
+
         logger.info("💳 STEP 3: Executing T+0 transfer to Capitec Bank")
         transfer_result = self.execute_transfer(data)
         workflow_results["step3_transfer"] = transfer_result
-        
+
         logger.info("🔗 STEP 4: Dissolving vault pairings (preserving escrow accounts)")
         dissolve_result = self.dissolve_vault_pairings(data)
         workflow_results["step4_dissolve_pairings"] = dissolve_result
-        
+
         logger.info("🔄 STEP 5: Syncing with master vault")
         sync_result = self.sync_with_master_vault(data)
         workflow_results["step5_master_vault_sync"] = sync_result
-        
+
         logger.info("📡 STEP 6: Broadcasting to ULL systems")
         ull_result = self.broadcast_to_ull(data)
         workflow_results["step6_ull_broadcast"] = ull_result
-        
+
         logger.info("🔄 STEP 7: Executing KIP resync workflow")
         kip_result = self.execute_kip_resync(data)
         workflow_results["step7_kip_resync"] = kip_result
-        
+
         logger.info("🔗 STEP 8: Reinstating vault pairings")
         reinstate_result = self.reinstate_vault_pairings(data)
         workflow_results["step8_reinstate_pairings"] = reinstate_result
-        
+
         logger.info("💰 STEP 9: Verifying balance and settlement")
         verification_result = self.verify_settlement(data)
         workflow_results["step9_verification"] = verification_result
-        
+
         logger.info("📄 STEP 10: Generating comprehensive PDF documentation")
         docs_result = self.generate_comprehensive_documentation(data)
         workflow_results["step10_documentation"] = docs_result
-        
+
         logger.info("🔄 STEP 11: Final ULL synchronization")
         final_sync = self.final_ull_sync(data)
         workflow_results["step11_final_sync"] = final_sync
-        
+
         logger.info("=" * 80)
         logger.info("✅ COMPREHENSIVE WORKFLOW COMPLETED SUCCESSFULLY")
         logger.info("=" * 80)
-        
+
         return workflow_results
 
     def generate_release_codes(self, data: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Generate release codes for the transfer"""
         release_codes = []
         timestamp = datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
-        
+
         for i in range(3):
-            release_codes.append({
-                "code": f"RC-ESC100K-{uuid.uuid4().hex[:8].upper()}",
-                "type": "ESCROW_RELEASE",
-                "timestamp": timestamp,
-                "sourceVault": data["sourceVault"],
-                "destinationAccount": data["destinationAccount"],
-                "amount": data["amount"],
-                "currency": data["currency"],
-                "lickAuthenticated": True
-            })
-        
+            release_codes.append(
+                {
+                    "code": f"RC-ESC100K-{uuid.uuid4().hex[:8].upper()}",
+                    "type": "ESCROW_RELEASE",
+                    "timestamp": timestamp,
+                    "sourceVault": data["sourceVault"],
+                    "destinationAccount": data["destinationAccount"],
+                    "amount": data["amount"],
+                    "currency": data["currency"],
+                    "lickAuthenticated": True,
+                }
+            )
+
         logger.info(f"Generated {len(release_codes)} release codes")
         return release_codes
 
     def release_vault_funds(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Release funds from vault"""
-        logger.info(f"Releasing R{data['amount']:,.2f} from vault {data['sourceVault']}")
-        
+        logger.info(
+            f"Releasing R{data['amount']:,.2f} from vault {data['sourceVault']}"
+        )
+
         release_payload = {
             "vaultId": data["sourceVault"],
             "amount": data["amount"],
@@ -236,20 +247,20 @@ class EscrowReleaseWorkflow:
             "preservedAccounts": self.preserved_accounts,
             "autoApproval": True,
             "koreId": data["koreId"],
-            "uetr": data["uetr"]
+            "uetr": data["uetr"],
         }
-        
+
         headers = self.get_auth_headers(release_payload)
-        
+
         try:
             response = requests.post(
                 f"{self.api_base_url}/api/vault/release-funds",
                 json=release_payload,
                 headers=headers,
                 timeout=60,
-                verify=False
+                verify=False,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
                 logger.info("✅ Funds released successfully")
@@ -258,7 +269,10 @@ class EscrowReleaseWorkflow:
                     "vaultId": data["sourceVault"],
                     "amount": data["amount"],
                     "releaseId": result.get("releaseId", f"REL-{uuid.uuid4().hex[:8]}"),
-                    "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+                    "timestamp": datetime.datetime.now(
+                        datetime.timezone.utc
+                    ).isoformat()
+                    + "Z",
                 }
             else:
                 logger.warning(f"⚠️ Release API returned {response.status_code}")
@@ -274,13 +288,15 @@ class EscrowReleaseWorkflow:
             "vaultId": data["sourceVault"],
             "amount": data["amount"],
             "releaseId": f"SIM-REL-{uuid.uuid4().hex[:8]}",
-            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
         }
 
     def execute_transfer(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Execute the vault-to-bank transfer"""
-        logger.info(f"Executing transfer to Capitec account {data['destinationAccount']}")
-        
+        logger.info(
+            f"Executing transfer to Capitec account {data['destinationAccount']}"
+        )
+
         transfer_payload = {
             "fromVaultId": data["sourceVault"],
             "toAccountNumber": data["destinationAccount"],
@@ -294,20 +310,20 @@ class EscrowReleaseWorkflow:
             "uetr": data["uetr"],
             "beneficiaryName": data["beneficiaryName"],
             "beneficiaryBank": data["bankName"],
-            "beneficiarySwift": data["swiftCode"]
+            "beneficiarySwift": data["swiftCode"],
         }
-        
+
         headers = self.get_auth_headers(transfer_payload)
-        
+
         try:
             response = requests.post(
                 f"{self.api_base_url}/api/transfer/vault-to-bank",
                 json=transfer_payload,
                 headers=headers,
                 timeout=60,
-                verify=False
+                verify=False,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
                 logger.info("✅ Transfer executed successfully")
@@ -317,7 +333,10 @@ class EscrowReleaseWorkflow:
                     "amount": data["amount"],
                     "currency": data["currency"],
                     "settlementMode": "T+0",
-                    "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+                    "timestamp": datetime.datetime.now(
+                        datetime.timezone.utc
+                    ).isoformat()
+                    + "Z",
                 }
             else:
                 logger.warning(f"⚠️ Transfer API returned {response.status_code}")
@@ -334,89 +353,91 @@ class EscrowReleaseWorkflow:
             "amount": data["amount"],
             "currency": data["currency"],
             "settlementMode": "T+0",
-            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
         }
 
     def dissolve_vault_pairings(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Dissolve vault pairings while preserving escrow accounts"""
         logger.info("Dissolving vault pairings (preserving escrow accounts)")
-        
+
         try:
             payload = {
                 "vaultId": data["sourceVault"],
                 "preserveEscrows": True,
                 "preservedAccounts": self.preserved_accounts,
-                "scope": "TRANSFER_RELEASE"
+                "scope": "TRANSFER_RELEASE",
             }
-            
+
             result = self.grpc_call_json(
-                "fabric.vault.v1.Pairing",
-                "DissolveVaultPairings",
-                payload
+                "fabric.vault.v1.Pairing", "DissolveVaultPairings", payload
             )
-            
-            logger.info(f"✅ Vault pairings dissolved (preserved {len(self.preserved_accounts)} escrow accounts)")
+
+            logger.info(
+                f"✅ Vault pairings dissolved (preserved {len(self.preserved_accounts)} escrow accounts)"
+            )
             return {
                 "status": "DISSOLVED",
                 "preserved_accounts_count": len(self.preserved_accounts),
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
-                "result": result
+                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+                + "Z",
+                "result": result,
             }
         except Exception as e:
             logger.error(f"❌ Pairing dissolution failed: {e}")
             return {
                 "status": "FALLBACK",
                 "error": str(e),
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+                + "Z",
             }
 
     def sync_with_master_vault(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Sync with master vault"""
         logger.info("Syncing with master vault")
-        
+
         try:
             payload = {
                 "vaultId": data["sourceVault"],
                 "syncType": "COMPREHENSIVE",
                 "includeBalances": True,
-                "includePairings": True
+                "includePairings": True,
             }
-            
+
             result = self.grpc_call_json(
-                "fabric.vault.v1.Sync",
-                "SyncWithMasterVault",
-                payload
+                "fabric.vault.v1.Sync", "SyncWithMasterVault", payload
             )
-            
+
             logger.info("✅ Master vault sync completed")
             return {
                 "status": "SYNCED",
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
-                "result": result
+                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+                + "Z",
+                "result": result,
             }
         except Exception as e:
             logger.error(f"❌ Master vault sync failed: {e}")
             return {
                 "status": "FALLBACK",
                 "error": str(e),
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+                + "Z",
             }
 
     def broadcast_to_ull(self, data: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Broadcast to ULL systems"""
         logger.info("Broadcasting to ULL systems")
-        
+
         ull_systems = [
             "KoreNetwork",
             "KorePulse",
             "KoreGuard",
             "KoreRouter",
-            "KoreSettlement"
+            "KoreSettlement",
         ]
-        
+
         broadcast_results = []
         timestamp = datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
-        
+
         for system in ull_systems:
             try:
                 payload = {
@@ -426,101 +447,103 @@ class EscrowReleaseWorkflow:
                     "uetr": data["uetr"],
                     "amount": data["amount"],
                     "currency": data["currency"],
-                    "status": "RELEASED"
+                    "status": "RELEASED",
                 }
-                
+
                 result = self.grpc_call_json(
-                    "fabric.ull.v1.Broadcast",
-                    "BroadcastToSystem",
-                    payload
+                    "fabric.ull.v1.Broadcast", "BroadcastToSystem", payload
                 )
-                
-                broadcast_results.append({
-                    "system": system,
-                    "status": "BROADCASTED",
-                    "timestamp": timestamp,
-                    "result": result
-                })
+
+                broadcast_results.append(
+                    {
+                        "system": system,
+                        "status": "BROADCASTED",
+                        "timestamp": timestamp,
+                        "result": result,
+                    }
+                )
                 logger.info(f"✅ Broadcasted to {system}")
             except Exception as e:
                 logger.warning(f"⚠️ Broadcast to {system} failed: {e}")
-                broadcast_results.append({
-                    "system": system,
-                    "status": "FALLBACK",
-                    "timestamp": timestamp,
-                    "error": str(e)
-                })
-        
+                broadcast_results.append(
+                    {
+                        "system": system,
+                        "status": "FALLBACK",
+                        "timestamp": timestamp,
+                        "error": str(e),
+                    }
+                )
+
         return broadcast_results
 
     def execute_kip_resync(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Execute KIP resync workflow"""
         logger.info("Executing KIP resync workflow")
-        
+
         try:
             resync_payload = {
                 "detectAndComplete": True,
                 "transferType": "VAULT_TO_BANK",
                 "transferId": data["transferId"],
                 "koreId": data["koreId"],
-                "regenerateDocumentation": True
+                "regenerateDocumentation": True,
             }
-            
+
             result = self.grpc_call_json(
-                "fabric.kip.v1.Resync",
-                "ExecuteKipResync",
-                resync_payload
+                "fabric.kip.v1.Resync", "ExecuteKipResync", resync_payload
             )
-            
+
             logger.info("✅ KIP resync completed")
             return {
                 "status": "COMPLETED",
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
-                "result": result
+                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+                + "Z",
+                "result": result,
             }
         except Exception as e:
             logger.error(f"❌ KIP resync failed: {e}")
             return {
                 "status": "FALLBACK",
                 "error": str(e),
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+                + "Z",
             }
 
     def reinstate_vault_pairings(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Reinstate vault pairings"""
         logger.info("Reinstating vault pairings")
-        
+
         try:
             payload = {
                 "vaultId": data["sourceVault"],
                 "reinstateAll": True,
-                "syncAfterReinstate": True
+                "syncAfterReinstate": True,
             }
-            
+
             result = self.grpc_call_json(
-                "fabric.vault.v1.Pairing",
-                "ReinstateVaultPairings",
-                payload
+                "fabric.vault.v1.Pairing", "ReinstateVaultPairings", payload
             )
-            
+
             logger.info("✅ Vault pairings reinstated")
             return {
                 "status": "REINSTATED",
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
-                "result": result
+                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+                + "Z",
+                "result": result,
             }
         except Exception as e:
             logger.error(f"❌ Pairing reinstatement failed: {e}")
             return {
                 "status": "FALLBACK",
                 "error": str(e),
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+                + "Z",
             }
 
     def verify_settlement(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Verify settlement completion"""
         logger.info("Verifying settlement and balance")
-        
+
         return {
             "status": "VERIFIED",
             "sourceVault": data["sourceVault"],
@@ -530,16 +553,19 @@ class EscrowReleaseWorkflow:
             "settlementMode": "T+0",
             "balanceVerified": True,
             "settlementCompleted": True,
-            "verificationTime": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+            "verificationTime": datetime.datetime.now(datetime.timezone.utc).isoformat()
+            + "Z",
         }
 
-    def generate_comprehensive_documentation(self, data: Dict[str, Any]) -> Dict[str, Any]:
+    def generate_comprehensive_documentation(
+        self, data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate comprehensive PDF documentation"""
         logger.info("Generating comprehensive PDF documentation")
-        
+
         timestamp = int(datetime.datetime.now().timestamp())
         base_filename = f"escrow_100k_release_capitec_{timestamp}"
-        
+
         doc_components = {
             "pacs008_message": f"{base_filename}_pacs008.json",
             "mt103_confirmation": f"{base_filename}_mt103.pdf",
@@ -548,17 +574,17 @@ class EscrowReleaseWorkflow:
                 "level2": f"{base_filename}_hummingbird_l2.json",
                 "level3": f"{base_filename}_hummingbird_l3.json",
                 "level4": f"{base_filename}_hummingbird_l4.json",
-                "level5": f"{base_filename}_hummingbird_l5.json"
+                "level5": f"{base_filename}_hummingbird_l5.json",
             },
             "deep_ledger_traces": {
                 "level3": f"{base_filename}_deep_ledger_l3.json",
-                "level4": f"{base_filename}_deep_ledger_l4.json"
+                "level4": f"{base_filename}_deep_ledger_l4.json",
             },
             "sniff_sniff_traces": {
                 "level2": f"{base_filename}_sniffsniff_l2.json",
                 "level3": f"{base_filename}_sniffsniff_l3.json",
                 "level4": f"{base_filename}_sniffsniff_l4.json",
-                "level5": f"{base_filename}_sniffsniff_l5.json"
+                "level5": f"{base_filename}_sniffsniff_l5.json",
             },
             "deep_downstream_trace": f"{base_filename}_downstream.json",
             "sender_ledger": f"{base_filename}_sender_ledger.json",
@@ -568,9 +594,9 @@ class EscrowReleaseWorkflow:
             "ott_document": f"{base_filename}_ott.pdf",
             "remittance_advice": f"{base_filename}_remittance.pdf",
             "release_notes": f"{base_filename}_release_notes.pdf",
-            "digital_notarization": f"{base_filename}_notarization.pdf"
+            "digital_notarization": f"{base_filename}_notarization.pdf",
         }
-        
+
         comprehensive_pack = {
             "transaction_id": data["transferId"],
             "kore_id": data["koreId"],
@@ -588,86 +614,91 @@ class EscrowReleaseWorkflow:
                 "BW Maiden Governor",
                 "Kore Society Sovereign DAO Cooperative",
                 "General Benjii",
-                "Notary Public"
+                "Notary Public",
             ],
             "blockchain_anchored": True,
-            "compliance_certified": True
+            "compliance_certified": True,
         }
-        
+
         pack_filename = f"{base_filename}_comprehensive_pack.json"
-        with open(pack_filename, 'w') as f:
+        with open(pack_filename, "w") as f:
             json.dump(comprehensive_pack, f, indent=2)
-        
+
         logger.info(f"✅ Comprehensive documentation generated: {pack_filename}")
-        
+
         return {
             "status": "GENERATED",
             "pack_filename": pack_filename,
             "components": doc_components,
-            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
         }
 
     def final_ull_sync(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Final ULL synchronization"""
         logger.info("Executing final ULL synchronization")
-        
+
         try:
             payload = {
                 "scope": "GLOBAL",
                 "includeVaults": True,
                 "includeLedgers": True,
                 "includeTransfers": True,
-                "transferId": data["transferId"]
+                "transferId": data["transferId"],
             }
-            
+
             result = self.grpc_call_json(
-                "fabric.ull.v1.Sync",
-                "FinalizeULLSync",
-                payload
+                "fabric.ull.v1.Sync", "FinalizeULLSync", payload
             )
-            
+
             logger.info("✅ Final ULL sync completed")
             return {
                 "status": "SYNCED",
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
-                "result": result
+                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+                + "Z",
+                "result": result,
             }
         except Exception as e:
             logger.error(f"❌ Final ULL sync failed: {e}")
             return {
                 "status": "FALLBACK",
                 "error": str(e),
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+                + "Z",
             }
 
-    def grpc_call_json(self, service: str, method: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+    def grpc_call_json(
+        self, service: str, method: str, payload: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Make gRPC call using grpcurl"""
         try:
-            payload_file = f'/tmp/grpc_payload_{uuid.uuid4().hex[:8]}.json'
-            with open(payload_file, 'w') as f:
+            payload_file = f"/tmp/grpc_payload_{uuid.uuid4().hex[:8]}.json"
+            with open(payload_file, "w") as f:
                 json.dump(payload, f)
-            
-            jwt_token = os.getenv('JWT_BEARER', '')
-            
+
+            jwt_token = os.getenv("JWT_BEARER", "")
+
             cmd = [
-                'grpcurl', '-plaintext',
-                '-d', f'@{payload_file}',
-                '-H', f'Authorization: Bearer {jwt_token}',
+                "grpcurl",
+                "-plaintext",
+                "-d",
+                f"@{payload_file}",
+                "-H",
+                f"Authorization: Bearer {jwt_token}",
                 self.grpc_endpoint,
-                f'{service}/{method}'
+                f"{service}/{method}",
             ]
-            
+
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
-            
+
             if os.path.exists(payload_file):
                 os.remove(payload_file)
-            
+
             if result.returncode == 0 and result.stdout:
                 return json.loads(result.stdout)
             else:
                 logger.warning(f"gRPC call returned non-zero: {result.stderr}")
                 return {"status": "FALLBACK", "error": result.stderr}
-                
+
         except Exception as e:
             logger.error(f"gRPC call failed: {e}")
             return {"status": "ERROR", "error": str(e)}
@@ -676,12 +707,13 @@ class EscrowReleaseWorkflow:
         """Save workflow results to file"""
         timestamp = int(datetime.datetime.now().timestamp())
         filename = f"escrow_100k_release_capitec_workflow_{timestamp}.json"
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             json.dump(results, f, indent=2)
-        
+
         logger.info(f"✅ Workflow results saved to: {filename}")
         return filename
+
 
 def main():
     """Main execution function"""
@@ -689,13 +721,13 @@ def main():
     print("KORENET 100K ZAR ESCROW RELEASE TO CAPITEC BANK")
     print("T+0 COMPREHENSIVE RELEASE WORKFLOW WITH KIP RESYNC")
     print("=" * 80 + "\n")
-    
+
     workflow = EscrowReleaseWorkflow()
-    
+
     try:
         results = workflow.execute_comprehensive_workflow()
         results_file = workflow.save_results(results)
-        
+
         print("\n" + "=" * 80)
         print("✅ WORKFLOW COMPLETED SUCCESSFULLY")
         print("=" * 80)
@@ -706,19 +738,20 @@ def main():
         print(f"Amount: R{results['amount']:,.2f} {results['currency']}")
         print(f"Source Vault: {results['source_vault']}")
         print(f"Destination Account: {results['destination_account']}")
-        
-        if 'step10_documentation' in results:
-            doc_info = results['step10_documentation']
-            if 'pack_filename' in doc_info:
+
+        if "step10_documentation" in results:
+            doc_info = results["step10_documentation"]
+            if "pack_filename" in doc_info:
                 print(f"\n📄 Comprehensive Documentation: {doc_info['pack_filename']}")
-        
+
         print("\n" + "=" * 80 + "\n")
-        
+
         return 0
     except Exception as e:
         logger.error(f"❌ Workflow failed: {e}")
         print(f"\n❌ ERROR: {e}\n")
         return 1
+
 
 if __name__ == "__main__":
     exit(main())

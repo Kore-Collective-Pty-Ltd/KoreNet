@@ -13,7 +13,7 @@ WORKDIR "/src/KoreMesh.Module"
 RUN dotnet build "KoreMesh.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "KoreMesh.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "KoreMesh.Module.csproj" -c Release -o /app/publish /p:PublishSingleFile=false /p:SelfContained=false
 
 FROM base AS final
 WORKDIR /app

@@ -1,35 +1,38 @@
 image:
   repository: korenetsacr.azurecr.io/korebridge
-  tag: "7.7.7"
+  tag: 7.7.7
   pullPolicy: Always
-
 replicaCount: 2
-
 service:
   type: ClusterIP
-  port: 80
+  port: 8008
+  targetPort: 8008
+  name: http
   grpcPort: 50051
-  signalrPort: 8080
-
+  grpcTargetPort: 50051
 ingress:
   enabled: true
   className: nginx
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/enable-grpc: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: GRPC
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/enable-grpc: 'true'
   hosts:
-    - host: korebridge.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: korebridge.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-    - secretName: korenetcloud
-      hosts:
-        - korebridge.korenet.cloud
-
+  - secretName: korenetcloud
+    hosts:
+    - korebridge.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "korebridge.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 2000m
@@ -37,18 +40,65 @@ resources:
   requests:
     cpu: 200m
     memory: 256Mi
-
 autoscaling:
   enabled: true
   minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 75
-
 env:
-  ASPNETCORE_ENVIRONMENT: "Production"
-  ASPNETCORE_URLS: "http://+:80;http://+:50051;http://+:8080"
-
+  ASPNETCORE_ENVIRONMENT: Production
+  ASPNETCORE_URLS: http://+:8008;http://+:5008
+  KoreChain__Endpoint: https://api.korechain.io
+  KoreChain__Network: KoreChain
+  KoreChain__Transport: http
+  KoreChain__TimeoutSeconds: '30'
+  KoreChain__ApiKeySecretName: jwt-api-key
+  Azure__KeyVault__Url: https://koreconfigsa.vault.azure.net/
+  MessageBus__RabbitMQ__Host: rabbitmq.korenet.svc.cluster.local
+  MessageBus__RabbitMQ__Port: '5672'
+  Redis__ConnectionString: redis.korenet.svc.cluster.local:6379
+  BLOCKCHAIN_MODE: PRODUCTION
+  BRIDGE_MODE: production
+  ENABLE_ESCROW: 'true'
+  ENABLE_ORACLE: 'true'
+  ENABLE_ROUTER: 'true'
+  ENABLE_KORENOW: 'true'
+  ENABLE_UNIVERSAL_LICK: 'true'
+  ENABLE_ML_FEED: 'true'
+  ENABLE_MILITARY_VALIDATION: 'true'
 serviceAccount:
   create: true
   automount: true
-  name: ""
+  name: ''
+  annotations:
+    azure.workload.identity/client-id: ''
+
+# Omniversal Integration Configuration
+omniversalIntegration:
+  enabled: true
+  aiMl:
+    enabled: true
+    sniffSniff: true
+    hummingbird: true
+    koreAI: true
+    devinAI: true
+    nvidiaAI: true
+  monitoring:
+    enabled: true
+    korePulse: true
+    structuredLogging: true
+    auditTrail: true
+  orchestration:
+    enabled: true
+    messageBus: true
+    eventDriven: true
+  validation:
+    enabled: true
+    koreId: true
+    compliance: true
+    policy: true
+  crossModule:
+    enabled: true
+    grpc: true
+    rabbitmq: true
+    redis: true

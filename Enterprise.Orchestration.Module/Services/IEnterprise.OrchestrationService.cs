@@ -1,6 +1,6 @@
 namespace Enterprise.Orchestration.Module.Services;
 
-public interface IEnterprise.OrchestrationService
+public interface IEnterpriseOrchestrationService
 {
     Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default);
     Task<HealthCheckResult> GetHealthAsync();

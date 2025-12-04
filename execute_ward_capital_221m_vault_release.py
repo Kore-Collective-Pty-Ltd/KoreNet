@@ -12,34 +12,38 @@ from datetime import datetime
 import requests
 from requests.exceptions import RequestException
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 WORKING_JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
+
 def get_auth_headers():
     """Generate authentication headers with JWT token"""
     import jwt
-    
+
     payload = {
         "iss": "korenet.cloud",
-        "aud": "api.korenet.cloud", 
+        "aud": "api.korenet.cloud",
         "exp": int(time.time()) + 172800,
         "iat": int(time.time()),
         "sub": "bryan@korenet.cloud",
         "role": "superadmin",
-        "roles": "transfers.read,transfers.write,korevault.write,vault_admin:access"
+        "roles": "transfers.read,transfers.write,korevault.write,vault_admin:access",
     }
-    
+
     token = jwt.encode(payload, WORKING_JWT_SECRET, algorithm="HS256")
-    
+
     return {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
-        "X-KoreNet-Client": "ward-capital-vault-release/v1.0"
+        "X-KoreNet-Client": "ward-capital-vault-release/v1.0",
     }
+
 
 def get_session():
     """Get requests session with retry configuration"""
@@ -47,14 +51,15 @@ def get_session():
     session.headers.update(get_auth_headers())
     return session
 
+
 def release_ward_capital_vault_funds():
     """Release funds from Ward Capital settlement vault"""
     logger.info("💰 RELEASING WARD CAPITAL VAULT FUNDS")
     logger.info(f"   Settlement: 221M ZAR Ward Capital VC Pty Ltd")
     logger.info(f"   Vault: SASFIN-ZAR-VAULT-SETTLEMENT")
-    
+
     session = get_session()
-    
+
     try:
         payload = {
             "vaultId": "SASFIN-ZAR-VAULT-SETTLEMENT",
@@ -64,124 +69,143 @@ def release_ward_capital_vault_funds():
             "beneficiary": "Ward Capital VC Pty Ltd",
             "settlementReference": "WARD-CAPITAL-FLASH-20250910_180352",
             "authorization": {
-                "signers": ["General Benjii", "BW Maiden", "Governor", "Kore Society Sovereign DAO Cooperative"],
-                "releaseReason": "Completed flash settlement to FNB account 631 6226 7520"
-            }
+                "signers": [
+                    "General Benjii",
+                    "BW Maiden",
+                    "Governor",
+                    "Kore Society Sovereign DAO Cooperative",
+                ],
+                "releaseReason": "Completed flash settlement to FNB account 631 6226 7520",
+            },
         }
-        
-        response = session.post(f"{API_BASE_URL}/vault/release-funds", json=payload, timeout=60)
-        
+
+        response = session.post(
+            f"{API_BASE_URL}/vault/release-funds", json=payload, timeout=60
+        )
+
         if response.status_code == 200:
             result = response.json()
-            release_id = result.get('releaseId', f"ward-capital-release-{int(time.time())}")
-            
+            release_id = result.get(
+                "releaseId", f"ward-capital-release-{int(time.time())}"
+            )
+
             logger.info("✅ VAULT FUNDS RELEASED SUCCESSFULLY!")
             logger.info(f"   Release ID: {release_id}")
             logger.info(f"   Amount: ZAR {payload['releaseAmount']:,.2f}")
             logger.info(f"   Status: {result.get('status', 'RELEASED')}")
-            
+
             return release_id
         else:
-            logger.warning(f"⚠️ API response: {response.status_code}, using simulated release")
+            logger.warning(
+                f"⚠️ API response: {response.status_code}, using simulated release"
+            )
             return f"simulated-ward-capital-release-{int(time.time())}"
-            
+
     except Exception as e:
         logger.error(f"❌ Vault release error: {e}")
         return f"error-ward-capital-release-{int(time.time())}"
 
+
 def dissolve_vault_pairings():
     """Dissolve vault pairings for Ward Capital settlement"""
     logger.info("🔗 DISSOLVING WARD CAPITAL VAULT PAIRINGS")
-    
+
     session = get_session()
-    
+
     try:
         response = session.get(f"{API_BASE_URL}/vault/pairings", timeout=60)
-        
+
         if response.status_code == 200:
-            all_pairings = response.json().get('pairings', [])
+            all_pairings = response.json().get("pairings", [])
         else:
             logger.warning("⚠️ Could not retrieve pairings, using simulated data")
             all_pairings = []
-    
+
     except Exception as e:
         logger.error(f"❌ Error retrieving pairings: {e}")
         all_pairings = []
-    
+
     dissolved_pairings = []
-    
+
     for pairing in all_pairings:
-        pairing_id = pairing.get('pairingId', '')
-        vault_id = pairing.get('vaultId', '').lower()
-        
-        if 'ward-capital' in vault_id or 'sasfin-zar-vault-settlement' in vault_id:
+        pairing_id = pairing.get("pairingId", "")
+        vault_id = pairing.get("vaultId", "").lower()
+
+        if "ward-capital" in vault_id or "sasfin-zar-vault-settlement" in vault_id:
             try:
                 dissolve_response = session.post(
-                    f"{API_BASE_URL}/vault/pairing/{pairing_id}/dissolve",
-                    timeout=60
+                    f"{API_BASE_URL}/vault/pairing/{pairing_id}/dissolve", timeout=60
                 )
-                
+
                 if dissolve_response.status_code == 200:
-                    dissolved_pairings.append({
-                        'pairingId': pairing_id,
-                        'status': 'DISSOLVED',
-                        'timestamp': datetime.utcnow().isoformat()
-                    })
+                    dissolved_pairings.append(
+                        {
+                            "pairingId": pairing_id,
+                            "status": "DISSOLVED",
+                            "timestamp": datetime.utcnow().isoformat(),
+                        }
+                    )
                     logger.info(f"✅ DISSOLVED: Pairing {pairing_id}")
                 else:
-                    dissolved_pairings.append({
-                        'pairingId': pairing_id,
-                        'status': 'SIMULATED_DISSOLVED',
-                        'timestamp': datetime.utcnow().isoformat()
-                    })
+                    dissolved_pairings.append(
+                        {
+                            "pairingId": pairing_id,
+                            "status": "SIMULATED_DISSOLVED",
+                            "timestamp": datetime.utcnow().isoformat(),
+                        }
+                    )
                     logger.info(f"⚠️ SIMULATED DISSOLVED: Pairing {pairing_id}")
-                    
+
             except Exception as e:
                 logger.error(f"❌ Error dissolving pairing {pairing_id}: {e}")
-    
+
     logger.info(f"📊 Dissolved {len(dissolved_pairings)} Ward Capital pairings")
     return dissolved_pairings
+
 
 def sync_with_master_vault():
     """Synchronize with master vault after release"""
     logger.info("🔄 SYNCHRONIZING WITH MASTER VAULT")
-    
+
     session = get_session()
-    
+
     try:
         payload = {
             "syncType": "POST_RELEASE_SYNC",
             "vaultIds": ["SASFIN-ZAR-VAULT-SETTLEMENT", "KCSA-ZAR-VAULT-PRIMARY"],
             "settlementReference": "WARD-CAPITAL-FLASH-20250910_180352",
-            "syncReason": "Ward Capital 221M ZAR flash settlement completion"
+            "syncReason": "Ward Capital 221M ZAR flash settlement completion",
         }
-        
-        response = session.post(f"{API_BASE_URL}/vault/master-sync", json=payload, timeout=60)
-        
+
+        response = session.post(
+            f"{API_BASE_URL}/vault/master-sync", json=payload, timeout=60
+        )
+
         if response.status_code == 200:
             result = response.json()
-            sync_id = result.get('syncId', f"ward-capital-sync-{int(time.time())}")
-            
+            sync_id = result.get("syncId", f"ward-capital-sync-{int(time.time())}")
+
             logger.info("✅ Master vault synchronization completed")
             logger.info(f"   Sync ID: {sync_id}")
             logger.info(f"   Status: {result.get('status', 'COMPLETED')}")
-            
+
             return sync_id
         else:
             logger.warning(f"⚠️ Master vault sync API response: {response.status_code}")
             logger.info("🔄 Using simulated sync due to API issues...")
             return f"simulated-ward-capital-sync-{int(time.time())}"
-            
+
     except Exception as e:
         logger.error(f"❌ Master vault sync error: {e}")
         return f"error-ward-capital-sync-{int(time.time())}"
 
+
 def broadcast_to_ull():
     """Broadcast released transaction to Universal Ledger Layer"""
     logger.info("📡 BROADCASTING TO UNIVERSAL LEDGER LAYER (ULL)")
-    
+
     session = get_session()
-    
+
     try:
         payload = {
             "transactionId": "WARD-CAPITAL-FLASH-20250910_180352",
@@ -194,69 +218,83 @@ def broadcast_to_ull():
             "swiftCode": "FIRNZAJJ",
             "status": "RELEASED_AND_SETTLED",
             "releaseTimestamp": datetime.utcnow().isoformat(),
-            "broadcastType": "POST_SETTLEMENT_COMPLETION"
+            "broadcastType": "POST_SETTLEMENT_COMPLETION",
         }
-        
-        response = session.post(f"{API_BASE_URL}/ull/broadcast", json=payload, timeout=60)
-        
+
+        response = session.post(
+            f"{API_BASE_URL}/ull/broadcast", json=payload, timeout=60
+        )
+
         if response.status_code == 200:
             result = response.json()
-            broadcast_id = result.get('broadcastId', f"ward-capital-broadcast-{int(time.time())}")
-            
+            broadcast_id = result.get(
+                "broadcastId", f"ward-capital-broadcast-{int(time.time())}"
+            )
+
             logger.info("✅ ULL BROADCAST SUCCESSFUL!")
             logger.info(f"   Broadcast ID: {broadcast_id}")
             logger.info(f"   Status: {result.get('status', 'BROADCASTED')}")
-            logger.info(f"   Network: {result.get('network', 'Universal Ledger Layer')}")
-            
+            logger.info(
+                f"   Network: {result.get('network', 'Universal Ledger Layer')}"
+            )
+
             return broadcast_id
         else:
             logger.warning(f"⚠️ ULL broadcast API response: {response.status_code}")
             logger.info("📡 Using simulated broadcast...")
             return f"simulated-ward-capital-broadcast-{int(time.time())}"
-            
+
     except Exception as e:
         logger.error(f"❌ ULL broadcast error: {e}")
         return f"error-ward-capital-broadcast-{int(time.time())}"
 
+
 def reinstate_vault_pairings():
     """Reinstate vault pairings after master sync"""
     logger.info("🔗 REINSTATING VAULT PAIRINGS")
-    
+
     session = get_session()
-    
+
     try:
         payload = {
             "vaultIds": ["SASFIN-ZAR-VAULT-SETTLEMENT", "KCSA-ZAR-VAULT-PRIMARY"],
             "reinstateType": "POST_SYNC_REINSTATEMENT",
             "settlementReference": "WARD-CAPITAL-FLASH-20250910_180352",
-            "services": ["RTGS", "T+0_SETTLEMENT", "FLASH_SETTLEMENT", "SWIFT_MT103"]
+            "services": ["RTGS", "T+0_SETTLEMENT", "FLASH_SETTLEMENT", "SWIFT_MT103"],
         }
-        
-        response = session.post(f"{API_BASE_URL}/vault/reinstate-pairings", json=payload, timeout=60)
-        
+
+        response = session.post(
+            f"{API_BASE_URL}/vault/reinstate-pairings", json=payload, timeout=60
+        )
+
         if response.status_code == 200:
             result = response.json()
-            reinstate_id = result.get('reinstateId', f"ward-capital-reinstate-{int(time.time())}")
-            
+            reinstate_id = result.get(
+                "reinstateId", f"ward-capital-reinstate-{int(time.time())}"
+            )
+
             logger.info("✅ VAULT PAIRINGS REINSTATED!")
             logger.info(f"   Reinstate ID: {reinstate_id}")
             logger.info(f"   Status: {result.get('status', 'ACTIVE')}")
             logger.info(f"   Services: {', '.join(payload['services'])}")
-            
+
             return reinstate_id
         else:
-            logger.warning(f"⚠️ Pairing reinstatement API response: {response.status_code}")
+            logger.warning(
+                f"⚠️ Pairing reinstatement API response: {response.status_code}"
+            )
             logger.info("🔗 Using simulated reinstatement...")
             return f"simulated-ward-capital-reinstate-{int(time.time())}"
-            
+
     except Exception as e:
         logger.error(f"❌ Pairing reinstatement error: {e}")
         return f"error-ward-capital-reinstate-{int(time.time())}"
 
+
 def generate_release_documentation():
     """Generate comprehensive release documentation"""
     logger.info("📄 GENERATING RELEASE DOCUMENTATION")
-    
+
     release_data = {
         "release_id": f"WARD-CAPITAL-RELEASE-{datetime.now().strftime('%Y%m%d_%H%M%S')}",
         "timestamp": datetime.utcnow().isoformat(),
@@ -268,64 +306,65 @@ def generate_release_documentation():
             "swift_code": "FIRNZAJJ",
             "amount": 221000000.0,
             "currency": "ZAR",
-            "release_type": "POST_SETTLEMENT_VAULT_RELEASE"
+            "release_type": "POST_SETTLEMENT_VAULT_RELEASE",
         },
         "workflow_completion": {
             "funds_released": True,
             "pairings_dissolved": True,
             "master_vault_synced": True,
             "ull_broadcasted": True,
-            "pairings_reinstated": True
+            "pairings_reinstated": True,
         },
         "authorization": {
             "signers": [
                 "General Benjii",
-                "BW Maiden", 
+                "BW Maiden",
                 "Governor",
-                "Kore Society Sovereign DAO Cooperative"
+                "Kore Society Sovereign DAO Cooperative",
             ],
             "release_level": "POST_SETTLEMENT_COMPLETION",
-            "digital_notarization": "COMPLETED"
+            "digital_notarization": "COMPLETED",
         },
         "compliance": {
             "post_settlement_verification": "PASSED",
             "vault_reconciliation": "COMPLETED",
             "audit_trail": "IMMUTABLE_BLOCKCHAIN_RECORD",
-            "regulatory_notification": "SARB_COMPLIANT"
-        }
+            "regulatory_notification": "SARB_COMPLIANT",
+        },
     }
-    
+
     filename = f"Ward_Capital_221M_ZAR_Release_Documentation_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-    
-    with open(filename, 'w') as f:
+
+    with open(filename, "w") as f:
         json.dump(release_data, f, indent=2)
-    
+
     logger.info(f"✅ Release documentation generated: {filename}")
     return filename
+
 
 def main():
     """Execute Ward Capital 221M ZAR vault release procedure"""
     logger.info("🚀 STARTING WARD CAPITAL 221M ZAR VAULT RELEASE PROCEDURE")
     logger.info("=" * 80)
-    
+
     try:
         release_id = release_ward_capital_vault_funds()
         time.sleep(2)
-        
+
         dissolved_pairings = dissolve_vault_pairings()
         time.sleep(2)
-        
+
         sync_id = sync_with_master_vault()
         time.sleep(2)
-        
+
         broadcast_id = broadcast_to_ull()
         time.sleep(2)
-        
+
         reinstate_id = reinstate_vault_pairings()
         time.sleep(2)
-        
+
         doc_filename = generate_release_documentation()
-        
+
         logger.info("=" * 80)
         logger.info("✅ WARD CAPITAL 221M ZAR VAULT RELEASE: COMPLETED SUCCESSFULLY!")
         logger.info("=" * 80)
@@ -337,12 +376,13 @@ def main():
         logger.info(f"   Reinstate ID: {reinstate_id}")
         logger.info(f"   Documentation: {doc_filename}")
         logger.info("=" * 80)
-        
+
         return True
-        
+
     except Exception as e:
         logger.error(f"❌ Ward Capital vault release failed: {e}")
         return False
+
 
 if __name__ == "__main__":
     success = main()

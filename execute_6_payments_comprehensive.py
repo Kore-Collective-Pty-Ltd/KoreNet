@@ -21,15 +21,14 @@ import uuid
 from typing import Dict, Any, List
 from decimal import Decimal
 
-KORENET_API_BASE = os.getenv("KORENET_API_URL", "http://korenet-api.korenet-prod.svc.cluster.local:8080/api")
+KORENET_API_BASE = os.getenv(
+    "KORENET_API_URL", "http://korenet-api.korenet-prod.svc.cluster.local:8080/api"
+)
 VAULT_TO_BANK_ENDPOINT = f"{KORENET_API_BASE}/Transfer/vault-to-bank"
 
 JWT_TOKEN = os.getenv("UNIVERSAL_SETTLEMENT_TOKEN", os.getenv("KORENET_API_TOKEN", ""))
 
-HEADERS = {
-    "Content-Type": "application/json",
-    "Authorization": f"Bearer {JWT_TOKEN}"
-}
+HEADERS = {"Content-Type": "application/json", "Authorization": f"Bearer {JWT_TOKEN}"}
 
 PAYMENTS = [
     {
@@ -43,7 +42,7 @@ PAYMENTS = [
         "amount": 50000000.00,
         "currency": "ZAR",
         "reference": "Payment to BFJ Consulting",
-        "jurisdiction": "ZA"
+        "jurisdiction": "ZA",
     },
     {
         "id": 2,
@@ -57,7 +56,7 @@ PAYMENTS = [
         "amount": 5000000.00,
         "currency": "ZAR",
         "reference": "Payment to Corne Kotze",
-        "jurisdiction": "ZA"
+        "jurisdiction": "ZA",
     },
     {
         "id": 3,
@@ -71,7 +70,7 @@ PAYMENTS = [
         "amount": 2000000.00,
         "currency": "ZAR",
         "reference": "Payment to Dawn Ford",
-        "jurisdiction": "ZA"
+        "jurisdiction": "ZA",
     },
     {
         "id": 4,
@@ -84,7 +83,7 @@ PAYMENTS = [
         "amount": 5000000.00,
         "currency": "GBP",
         "reference": "International payment to Blackstone UK",
-        "jurisdiction": "GB"
+        "jurisdiction": "GB",
     },
     {
         "id": 5,
@@ -98,7 +97,7 @@ PAYMENTS = [
         "amount": 100000000.00,
         "currency": "ZAR",
         "reference": "Payment to Nkeza Trading",
-        "jurisdiction": "ZA"
+        "jurisdiction": "ZA",
     },
     {
         "id": 6,
@@ -111,8 +110,8 @@ PAYMENTS = [
         "amount": 90000000.00,
         "currency": "ZAR",
         "reference": "Payment to Victor - FNB",
-        "jurisdiction": "ZA"
-    }
+        "jurisdiction": "ZA",
+    },
 ]
 
 
@@ -120,12 +119,12 @@ def test_api_connectivity():
     """Test KoreNet API connectivity"""
     try:
         print("Testing KoreNet API connectivity...")
-        if KORENET_API_BASE.endswith('/api'):
+        if KORENET_API_BASE.endswith("/api"):
             base_url = KORENET_API_BASE[:-4]  # Remove /api from end
         else:
             base_url = KORENET_API_BASE
         health_url = f"{base_url}/health"
-        
+
         response = requests.get(health_url, timeout=10)
         if response.status_code == 200:
             print(f"✅ API Health Check: PASSED")
@@ -140,7 +139,7 @@ def test_api_connectivity():
 
 def create_vault_to_bank_request(payment: Dict[str, Any]) -> Dict[str, Any]:
     """Create VaultToBankTransferRequest payload for KoreNet API"""
-    
+
     return {
         "vaultId": "KORENET-MASTER-SETTLEMENT-VAULT",
         "bankAccountId": payment["account_number"],
@@ -149,123 +148,122 @@ def create_vault_to_bank_request(payment: Dict[str, Any]) -> Dict[str, Any]:
         "reference": payment["reference"],
         "signers": ["settlement.executor@korenet.vip", "General Benjii", "BW Maiden"],
         "swiftCode": payment["swift_code"],
-        "beneficiaryName": payment["beneficiary_name"]
+        "beneficiaryName": payment["beneficiary_name"],
     }
 
 
 def execute_payment(payment: Dict[str, Any]) -> Dict[str, Any]:
     """Execute single payment via vault-to-bank transfer"""
-    
+
     print(f"\n{'='*80}")
     print(f"EXECUTING PAYMENT #{payment['id']}")
     print(f"{'='*80}")
     print(f"Beneficiary: {payment['beneficiary_name']}")
     print(f"Bank: {payment['bank']} ({payment['swift_code']})")
     print(f"Account: {payment['account_number']}")
-    if 'branch_code' in payment:
+    if "branch_code" in payment:
         print(f"Branch Code: {payment['branch_code']}")
-    if 'iban' in payment:
+    if "iban" in payment:
         print(f"IBAN: {payment['iban']}")
     print(f"Amount: {payment['currency']} {payment['amount']:,.2f}")
     print(f"Reference: {payment['reference']}")
     print(f"{'-'*80}")
-    
+
     try:
         transfer_request = create_vault_to_bank_request(payment)
-        
+
         print(f"Sending vault-to-bank transfer request to {VAULT_TO_BANK_ENDPOINT}...")
         response = requests.post(
-            VAULT_TO_BANK_ENDPOINT,
-            json=transfer_request,
-            headers=HEADERS,
-            timeout=60
+            VAULT_TO_BANK_ENDPOINT, json=transfer_request, headers=HEADERS, timeout=60
         )
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json() if response.text else {}
-            transfer_id = result.get('transferId', 'N/A')
+            transfer_id = result.get("transferId", "N/A")
             print(f"✅ Payment #{payment['id']} SUCCESSFUL")
             print(f"   Status Code: {response.status_code}")
             print(f"   Transfer ID: {transfer_id}")
-            
+
             return {
-                "payment_id": payment['id'],
+                "payment_id": payment["id"],
                 "status": "SUCCESS",
                 "status_code": response.status_code,
                 "transfer_id": transfer_id,
-                "beneficiary": payment['beneficiary_name'],
-                "amount": payment['amount'],
-                "currency": payment['currency'],
-                "bank": payment['bank'],
-                "account": payment['account_number'],
+                "beneficiary": payment["beneficiary_name"],
+                "amount": payment["amount"],
+                "currency": payment["currency"],
+                "bank": payment["bank"],
+                "account": payment["account_number"],
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                "api_response": result
+                "api_response": result,
             }
         else:
             print(f"❌ Payment #{payment['id']} FAILED")
             print(f"   Status Code: {response.status_code}")
             print(f"   Response: {response.text}")
-            
+
             return {
-                "payment_id": payment['id'],
+                "payment_id": payment["id"],
                 "status": "FAILED",
                 "status_code": response.status_code,
                 "error": response.text,
-                "beneficiary": payment['beneficiary_name'],
-                "amount": payment['amount'],
-                "currency": payment['currency']
+                "beneficiary": payment["beneficiary_name"],
+                "amount": payment["amount"],
+                "currency": payment["currency"],
             }
-            
+
     except Exception as e:
         print(f"❌ Payment #{payment['id']} ERROR: {str(e)}")
         return {
-            "payment_id": payment['id'],
+            "payment_id": payment["id"],
             "status": "ERROR",
             "error": str(e),
-            "beneficiary": payment['beneficiary_name'],
-            "amount": payment['amount'],
-            "currency": payment['currency']
+            "beneficiary": payment["beneficiary_name"],
+            "amount": payment["amount"],
+            "currency": payment["currency"],
         }
 
 
 def execute_all_payments() -> Dict[str, Any]:
     """Execute all 6 payments"""
-    
-    print("\n" + "="*80)
+
+    print("\n" + "=" * 80)
     print("KORENET MULTI-BANK PAYMENT EXECUTION")
-    print("="*80)
+    print("=" * 80)
     print(f"Total Payments: 6")
     print(f"Total Amount: R247,000,000 ZAR + £5,000,000 GBP")
     print(f"API Endpoint: {VAULT_TO_BANK_ENDPOINT}")
     print(f"Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}")
-    print("="*80)
-    
+    print("=" * 80)
+
     if not test_api_connectivity():
-        print("\n❌ CRITICAL: API connectivity test failed. Cannot proceed with payments.")
+        print(
+            "\n❌ CRITICAL: API connectivity test failed. Cannot proceed with payments."
+        )
         return {
             "status": "ABORTED",
             "reason": "API connectivity failure",
             "payments_executed": 0,
             "payments_successful": 0,
-            "payments_failed": 0
+            "payments_failed": 0,
         }
-    
+
     results = []
     successful = 0
     failed = 0
-    
+
     for payment in PAYMENTS:
         result = execute_payment(payment)
         results.append(result)
-        
+
         if result["status"] == "SUCCESS":
             successful += 1
         else:
             failed += 1
-    
+
     total_zar = sum([p["amount"] for p in PAYMENTS if p["currency"] == "ZAR"])
     total_gbp = sum([p["amount"] for p in PAYMENTS if p["currency"] == "GBP"])
-    
+
     summary = {
         "execution_timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "total_payments": len(PAYMENTS),
@@ -273,9 +271,9 @@ def execute_all_payments() -> Dict[str, Any]:
         "payments_failed": failed,
         "total_amount_zar": total_zar,
         "total_amount_gbp": total_gbp,
-        "payment_results": results
+        "payment_results": results,
     }
-    
+
     print(f"\n{'='*80}")
     print("EXECUTION SUMMARY")
     print(f"{'='*80}")
@@ -285,26 +283,26 @@ def execute_all_payments() -> Dict[str, Any]:
     print(f"Total ZAR: R{total_zar:,.2f}")
     print(f"Total GBP: £{total_gbp:,.2f}")
     print(f"{'='*80}\n")
-    
+
     output_file = f"payment_execution_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-    with open(output_file, 'w') as f:
+    with open(output_file, "w") as f:
         json.dump(summary, f, indent=2)
-    
+
     print(f"📄 Results saved to: {output_file}")
-    
+
     return summary
 
 
 if __name__ == "__main__":
     print("\n🚀 Starting KoreNet Multi-Bank Payment Execution...")
-    
+
     if not JWT_TOKEN:
         print("\n⚠️  WARNING: No JWT token found in environment variables.")
         print("   Set UNIVERSAL_SETTLEMENT_TOKEN or KORENET_API_TOKEN")
         print("   Attempting to proceed anyway...\n")
-    
+
     results = execute_all_payments()
-    
+
     if results.get("payments_failed", 0) > 0:
         print("\n⚠️  Some payments failed. Please review the results.")
         sys.exit(1)

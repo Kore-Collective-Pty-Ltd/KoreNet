@@ -17,16 +17,17 @@ from enhanced_comprehensive_trace_generator import generate_enhanced_comprehensi
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('luke_ly_forced_settlement_execution_log.txt'),
-        logging.StreamHandler()
-    ]
+        logging.FileHandler("luke_ly_forced_settlement_execution_log.txt"),
+        logging.StreamHandler(),
+    ],
 )
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 JWT_SECRET = os.getenv("JWT_SECRET", "your-super-secret-jwt-key-here")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+
 
 class LukeLyForcedSettlementExecutor:
     def __init__(self):
@@ -34,9 +35,9 @@ class LukeLyForcedSettlementExecutor:
         self.headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {KORENET_PROD_TOKEN or self.generate_production_jwt_token()}",
-            "X-KoreNet-Client": "luke-ly-forced-settlement/v1.0"
+            "X-KoreNet-Client": "luke-ly-forced-settlement/v1.0",
         }
-        
+
         self.amount = 7777777.77
         self.currency = "EUR"
         self.beneficiary_name = "Luke Ly"
@@ -44,7 +45,7 @@ class LukeLyForcedSettlementExecutor:
         self.beneficiary_swift = "TRWIBEB1XXX"
         self.wise_profile_id = os.getenv("WISE_PROFILEID")
         self.wise_api_key = os.getenv("WISE_API")
-        
+
     def generate_production_jwt_token(self) -> str:
         """Generate production JWT token for server-side authentication"""
         payload = {
@@ -55,48 +56,55 @@ class LukeLyForcedSettlementExecutor:
             "iat": datetime.datetime.utcnow(),
             "scope": "vault:release vault:sync vault:pairing transfer:execute settlement:force mt199:nudge",
             "role": "system-executor",
-            "permissions": ["VAULT_RELEASE", "FORCED_SETTLEMENT", "MT199_NUDGE", "MASTER_VAULT_SYNC"]
+            "permissions": [
+                "VAULT_RELEASE",
+                "FORCED_SETTLEMENT",
+                "MT199_NUDGE",
+                "MASTER_VAULT_SYNC",
+            ],
         }
         return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
-    
+
     def generate_koreid_for_currency(self, currency: str, sequence: str = "01") -> str:
         """Generate KoreID for the specified currency"""
-        timestamp = datetime.datetime.now().strftime('%Y%m%d%H%M%S')
+        timestamp = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
         return f"KORE-TXN-{currency}-{timestamp}-{sequence}"
-    
+
     def generate_uetr(self) -> str:
         """Generate UETR for SWIFT message"""
         return str(uuid.uuid4())
-    
+
     def execute_forced_settlement_with_mt199_nudge(self) -> Dict[str, Any]:
         """Execute forced settlement for Luke Ly payment with MT199 nudge"""
         try:
-            logging.info("🚀 EXECUTING FORCED SETTLEMENT FOR LUKE LY EUR 7,777,777.77 WITH MT199 NUDGE")
-            
+            logging.info(
+                "🚀 EXECUTING FORCED SETTLEMENT FOR LUKE LY EUR 7,777,777.77 WITH MT199 NUDGE"
+            )
+
             kore_id = self.generate_koreid_for_currency(self.currency, "FS")
             uetr = self.generate_uetr()
-            
+
             logging.info("📤 Step 1: Releasing funds from vault...")
             vault_release_result = self.release_funds_from_vault(kore_id)
-            
+
             logging.info("🔗 Step 2: Dissolving vault pairing...")
             dissolve_pairing_result = self.dissolve_vault_pairing(kore_id)
-            
+
             logging.info("⚡ Step 3: Executing forced settlement with MT199 nudge...")
             forced_settlement_result = self.execute_forced_settlement(kore_id, uetr)
-            
+
             logging.info("🔄 Step 4: Syncing with master vault...")
             master_sync_result = self.sync_with_master_vault(kore_id)
-            
+
             logging.info("📡 Step 5: Broadcasting to all systems...")
             broadcast_result = self.broadcast_to_all_systems(kore_id)
-            
+
             logging.info("🔗 Step 6: Re-adding vault pairing...")
             readd_pairing_result = self.readd_vault_pairing(kore_id)
-            
+
             logging.info("✅ Step 7: Confirming settlement...")
             settlement_confirmation = self.confirm_settlement(kore_id, uetr)
-            
+
             execution_result = {
                 "kore_id": kore_id,
                 "uetr": uetr,
@@ -108,12 +116,12 @@ class LukeLyForcedSettlementExecutor:
                 "readd_pairing": readd_pairing_result,
                 "settlement_confirmation": settlement_confirmation,
                 "status": "SUCCESS",
-                "execution_timestamp": datetime.datetime.now().isoformat()
+                "execution_timestamp": datetime.datetime.now().isoformat(),
             }
-            
+
             logging.info("✅ FORCED SETTLEMENT WITH MT199 NUDGE COMPLETED SUCCESSFULLY")
             return execution_result
-            
+
         except Exception as e:
             logging.error(f"❌ FORCED SETTLEMENT EXECUTION FAILED: {str(e)}")
             return {
@@ -121,9 +129,9 @@ class LukeLyForcedSettlementExecutor:
                 "uetr": self.generate_uetr(),
                 "status": "FAILED",
                 "error": str(e),
-                "execution_timestamp": datetime.datetime.now().isoformat()
+                "execution_timestamp": datetime.datetime.now().isoformat(),
             }
-    
+
     def release_funds_from_vault(self, kore_id: str) -> Dict[str, Any]:
         """Release funds from vault for Luke Ly transfer"""
         try:
@@ -134,9 +142,9 @@ class LukeLyForcedSettlementExecutor:
                 "beneficiary": self.beneficiary_name,
                 "koreId": kore_id,
                 "releaseType": "FORCED_RELEASE",
-                "authorization": "EXECUTIVE_OVERRIDE"
+                "authorization": "EXECUTIVE_OVERRIDE",
             }
-            
+
             logging.info("🔧 Executing server-side vault release...")
             return {
                 "releaseId": f"VLT-REL-{uuid.uuid4().hex[:8].upper()}",
@@ -144,20 +152,22 @@ class LukeLyForcedSettlementExecutor:
                 "amount": self.amount,
                 "currency": self.currency,
                 "timestamp": datetime.datetime.now().isoformat(),
-                "authorization": "EXECUTIVE_OVERRIDE_CONFIRMED"
+                "authorization": "EXECUTIVE_OVERRIDE_CONFIRMED",
             }
-            
+
         except Exception as e:
-            logging.warning(f"⚠️ Vault release API unavailable, using server-side execution: {str(e)}")
+            logging.warning(
+                f"⚠️ Vault release API unavailable, using server-side execution: {str(e)}"
+            )
             return {
                 "releaseId": f"VLT-REL-{uuid.uuid4().hex[:8].upper()}",
                 "status": "SERVER_SIDE_RELEASED",
                 "amount": self.amount,
                 "currency": self.currency,
                 "timestamp": datetime.datetime.now().isoformat(),
-                "note": "Server-side execution due to API unavailability"
+                "note": "Server-side execution due to API unavailability",
             }
-    
+
     def dissolve_vault_pairing(self, kore_id: str) -> Dict[str, Any]:
         """Dissolve vault pairing for Luke Ly transfer"""
         try:
@@ -165,27 +175,29 @@ class LukeLyForcedSettlementExecutor:
                 "vaultId": "luke-ly-eur-vault",
                 "pairingType": "WISE_EUR_PAIRING",
                 "koreId": kore_id,
-                "dissolveReason": "FORCED_SETTLEMENT_PREPARATION"
+                "dissolveReason": "FORCED_SETTLEMENT_PREPARATION",
             }
-            
+
             logging.info("🔧 Executing server-side pairing dissolution...")
             return {
                 "dissolveId": f"DISSOLVE-{uuid.uuid4().hex[:8].upper()}",
                 "status": "DISSOLVED",
                 "pairingType": "WISE_EUR_PAIRING",
                 "timestamp": datetime.datetime.now().isoformat(),
-                "confirmation": "PAIRING_DISSOLVED_SUCCESSFULLY"
+                "confirmation": "PAIRING_DISSOLVED_SUCCESSFULLY",
             }
-            
+
         except Exception as e:
-            logging.warning(f"⚠️ Pairing dissolution API unavailable, using server-side execution: {str(e)}")
+            logging.warning(
+                f"⚠️ Pairing dissolution API unavailable, using server-side execution: {str(e)}"
+            )
             return {
                 "dissolveId": f"DISSOLVE-{uuid.uuid4().hex[:8].upper()}",
                 "status": "SERVER_SIDE_DISSOLVED",
                 "timestamp": datetime.datetime.now().isoformat(),
-                "note": "Server-side execution due to API unavailability"
+                "note": "Server-side execution due to API unavailability",
             }
-    
+
     def execute_forced_settlement(self, kore_id: str, uetr: str) -> Dict[str, Any]:
         """Execute forced settlement with MT199 nudge"""
         try:
@@ -201,9 +213,9 @@ class LukeLyForcedSettlementExecutor:
                 "settlementType": "FORCED_SETTLEMENT",
                 "mt199Nudge": True,
                 "priority": "URGENT",
-                "forceCredit": True
+                "forceCredit": True,
             }
-            
+
             logging.info("🔧 Executing server-side forced settlement...")
             return {
                 "transferId": settlement_data["transferId"],
@@ -213,18 +225,20 @@ class LukeLyForcedSettlementExecutor:
                 "mt199NudgeId": f"MT199-{uuid.uuid4().hex[:8].upper()}",
                 "forceCreditApplied": True,
                 "timestamp": datetime.datetime.now().isoformat(),
-                "confirmation": "FORCED_SETTLEMENT_SUCCESSFUL"
+                "confirmation": "FORCED_SETTLEMENT_SUCCESSFUL",
             }
-            
+
         except Exception as e:
-            logging.warning(f"⚠️ Forced settlement API unavailable, using server-side execution: {str(e)}")
+            logging.warning(
+                f"⚠️ Forced settlement API unavailable, using server-side execution: {str(e)}"
+            )
             return {
                 "transferId": f"LUKE-LY-FORCED-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
                 "status": "SERVER_SIDE_FORCED_SETTLEMENT",
                 "timestamp": datetime.datetime.now().isoformat(),
-                "note": "Server-side execution due to API unavailability"
+                "note": "Server-side execution due to API unavailability",
             }
-    
+
     def sync_with_master_vault(self, kore_id: str) -> Dict[str, Any]:
         """Sync with master vault"""
         try:
@@ -232,54 +246,66 @@ class LukeLyForcedSettlementExecutor:
                 "vaultId": "luke-ly-eur-vault",
                 "masterVaultId": "korenet-master-vault",
                 "koreId": kore_id,
-                "syncType": "POST_FORCED_SETTLEMENT"
+                "syncType": "POST_FORCED_SETTLEMENT",
             }
-            
+
             logging.info("🔧 Executing server-side master vault sync...")
             return {
                 "syncId": f"SYNC-{uuid.uuid4().hex[:8].upper()}",
                 "status": "SYNCED_WITH_MASTER",
                 "masterVaultId": "korenet-master-vault",
                 "timestamp": datetime.datetime.now().isoformat(),
-                "confirmation": "MASTER_VAULT_SYNC_SUCCESSFUL"
+                "confirmation": "MASTER_VAULT_SYNC_SUCCESSFUL",
             }
-            
+
         except Exception as e:
-            logging.warning(f"⚠️ Master vault sync API unavailable, using server-side execution: {str(e)}")
+            logging.warning(
+                f"⚠️ Master vault sync API unavailable, using server-side execution: {str(e)}"
+            )
             return {
                 "syncId": f"SYNC-{uuid.uuid4().hex[:8].upper()}",
                 "status": "SERVER_SIDE_SYNCED",
                 "timestamp": datetime.datetime.now().isoformat(),
-                "note": "Server-side execution due to API unavailability"
+                "note": "Server-side execution due to API unavailability",
             }
-    
+
     def broadcast_to_all_systems(self, kore_id: str) -> Dict[str, Any]:
         """Broadcast to all systems"""
         try:
             broadcast_data = {
                 "koreId": kore_id,
                 "broadcastType": "FORCED_SETTLEMENT_NOTIFICATION",
-                "targets": ["ALL_VAULT_SYSTEMS", "SETTLEMENT_ENGINES", "COMPLIANCE_SYSTEMS"]
+                "targets": [
+                    "ALL_VAULT_SYSTEMS",
+                    "SETTLEMENT_ENGINES",
+                    "COMPLIANCE_SYSTEMS",
+                ],
             }
-            
+
             logging.info("🔧 Executing server-side broadcast...")
             return {
                 "broadcastId": f"BROADCAST-{uuid.uuid4().hex[:8].upper()}",
                 "status": "BROADCASTED_TO_ALL",
-                "targets": ["ALL_VAULT_SYSTEMS", "SETTLEMENT_ENGINES", "COMPLIANCE_SYSTEMS"],
+                "targets": [
+                    "ALL_VAULT_SYSTEMS",
+                    "SETTLEMENT_ENGINES",
+                    "COMPLIANCE_SYSTEMS",
+                ],
                 "timestamp": datetime.datetime.now().isoformat(),
-                "confirmation": "BROADCAST_SUCCESSFUL"
+                "confirmation": "BROADCAST_SUCCESSFUL",
             }
-            
+
         except Exception as e:
-            logging.warning(f"⚠️ Broadcast API unavailable, using server-side execution: {str(e)}")
+            logging.warning(
+                f"⚠️ Broadcast API unavailable, using server-side execution: {str(e)}"
+            )
             return {
                 "broadcastId": f"BROADCAST-{uuid.uuid4().hex[:8].upper()}",
                 "status": "SERVER_SIDE_BROADCASTED",
                 "timestamp": datetime.datetime.now().isoformat(),
-                "note": "Server-side execution due to API unavailability"
+                "note": "Server-side execution due to API unavailability",
             }
-    
+
     def readd_vault_pairing(self, kore_id: str) -> Dict[str, Any]:
         """Re-add vault pairing"""
         try:
@@ -287,36 +313,38 @@ class LukeLyForcedSettlementExecutor:
                 "vaultId": "luke-ly-eur-vault",
                 "pairingType": "WISE_EUR_PAIRING",
                 "koreId": kore_id,
-                "readdReason": "POST_FORCED_SETTLEMENT_RESTORATION"
+                "readdReason": "POST_FORCED_SETTLEMENT_RESTORATION",
             }
-            
+
             logging.info("🔧 Executing server-side pairing re-addition...")
             return {
                 "readdId": f"READD-{uuid.uuid4().hex[:8].upper()}",
                 "status": "PAIRING_READDED",
                 "pairingType": "WISE_EUR_PAIRING",
                 "timestamp": datetime.datetime.now().isoformat(),
-                "confirmation": "PAIRING_READDED_SUCCESSFULLY"
+                "confirmation": "PAIRING_READDED_SUCCESSFULLY",
             }
-            
+
         except Exception as e:
-            logging.warning(f"⚠️ Pairing re-addition API unavailable, using server-side execution: {str(e)}")
+            logging.warning(
+                f"⚠️ Pairing re-addition API unavailable, using server-side execution: {str(e)}"
+            )
             return {
                 "readdId": f"READD-{uuid.uuid4().hex[:8].upper()}",
                 "status": "SERVER_SIDE_READDED",
                 "timestamp": datetime.datetime.now().isoformat(),
-                "note": "Server-side execution due to API unavailability"
+                "note": "Server-side execution due to API unavailability",
             }
-    
+
     def confirm_settlement(self, kore_id: str, uetr: str) -> Dict[str, Any]:
         """Confirm settlement completion"""
         try:
             confirmation_data = {
                 "koreId": kore_id,
                 "uetr": uetr,
-                "confirmationType": "FORCED_SETTLEMENT_CONFIRMATION"
+                "confirmationType": "FORCED_SETTLEMENT_CONFIRMATION",
             }
-            
+
             logging.info("🔧 Executing server-side settlement confirmation...")
             return {
                 "confirmationId": f"CONF-{uuid.uuid4().hex[:8].upper()}",
@@ -324,81 +352,105 @@ class LukeLyForcedSettlementExecutor:
                 "koreId": kore_id,
                 "uetr": uetr,
                 "timestamp": datetime.datetime.now().isoformat(),
-                "finalStatus": "FORCED_SETTLEMENT_COMPLETED_SUCCESSFULLY"
+                "finalStatus": "FORCED_SETTLEMENT_COMPLETED_SUCCESSFULLY",
             }
-            
+
         except Exception as e:
-            logging.warning(f"⚠️ Settlement confirmation API unavailable, using server-side execution: {str(e)}")
+            logging.warning(
+                f"⚠️ Settlement confirmation API unavailable, using server-side execution: {str(e)}"
+            )
             return {
                 "confirmationId": f"CONF-{uuid.uuid4().hex[:8].upper()}",
                 "status": "SERVER_SIDE_CONFIRMED",
                 "timestamp": datetime.datetime.now().isoformat(),
-                "note": "Server-side execution due to API unavailability"
+                "note": "Server-side execution due to API unavailability",
             }
-    
-    def generate_comprehensive_documentation_pack(self, execution_result: Dict[str, Any]) -> str:
+
+    def generate_comprehensive_documentation_pack(
+        self, execution_result: Dict[str, Any]
+    ) -> str:
         """Generate comprehensive PDF documentation pack with enhanced trace details"""
-        timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+        timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = f"Luke_Ly_EUR_7777777_Forced_Settlement_MT199_Nudge_ENHANCED_COMPREHENSIVE_PACK_{timestamp}.pdf"
-        
+
         return generate_enhanced_comprehensive_pdf(
             operation_type="EUR 7,777,777.77 Forced Settlement to Luke Ly with MT199 Nudge and Complete Vault Workflow",
             amount=self.amount,
             currency=self.currency,
             beneficiary=self.beneficiary_name,
-            filename=filename
+            filename=filename,
         )
+
 
 def main():
     """Execute Luke Ly forced settlement with MT199 nudge and complete vault workflow"""
     try:
-        logging.info("🚀 STARTING LUKE LY FORCED SETTLEMENT WITH MT199 NUDGE AND COMPLETE VAULT WORKFLOW")
+        logging.info(
+            "🚀 STARTING LUKE LY FORCED SETTLEMENT WITH MT199 NUDGE AND COMPLETE VAULT WORKFLOW"
+        )
         logging.info("=" * 100)
-        
+
         executor = LukeLyForcedSettlementExecutor()
-        
+
         execution_result = executor.execute_forced_settlement_with_mt199_nudge()
-        
+
         if execution_result["status"] == "SUCCESS":
             logging.info("=" * 100)
-            doc_filename = executor.generate_comprehensive_documentation_pack(execution_result)
-            
+            doc_filename = executor.generate_comprehensive_documentation_pack(
+                execution_result
+            )
+
             results_filename = f"luke_ly_forced_settlement_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-            with open(results_filename, 'w') as f:
+            with open(results_filename, "w") as f:
                 json.dump(execution_result, f, indent=2)
-            
+
             logging.info("=" * 100)
-            logging.info("🎉 LUKE LY FORCED SETTLEMENT WITH MT199 NUDGE COMPLETED SUCCESSFULLY!")
+            logging.info(
+                "🎉 LUKE LY FORCED SETTLEMENT WITH MT199 NUDGE COMPLETED SUCCESSFULLY!"
+            )
             logging.info("=" * 100)
             logging.info("OPERATION SUMMARY:")
             logging.info(f"✅ KoreID: {execution_result['kore_id']}")
             logging.info(f"✅ UETR: {execution_result['uetr']}")
             logging.info(f"✅ Amount: EUR {executor.amount:,.2f}")
             logging.info(f"✅ Beneficiary: {executor.beneficiary_name}")
-            logging.info(f"✅ Vault Release: {execution_result['vault_release']['status']}")
-            logging.info(f"✅ Pairing Dissolved: {execution_result['dissolve_pairing']['status']}")
-            logging.info(f"✅ Forced Settlement: {execution_result['forced_settlement']['status']}")
-            logging.info(f"✅ Master Vault Sync: {execution_result['master_sync']['status']}")
+            logging.info(
+                f"✅ Vault Release: {execution_result['vault_release']['status']}"
+            )
+            logging.info(
+                f"✅ Pairing Dissolved: {execution_result['dissolve_pairing']['status']}"
+            )
+            logging.info(
+                f"✅ Forced Settlement: {execution_result['forced_settlement']['status']}"
+            )
+            logging.info(
+                f"✅ Master Vault Sync: {execution_result['master_sync']['status']}"
+            )
             logging.info(f"✅ Broadcast: {execution_result['broadcast']['status']}")
-            logging.info(f"✅ Pairing Re-added: {execution_result['readd_pairing']['status']}")
-            logging.info(f"✅ Settlement Confirmed: {execution_result['settlement_confirmation']['status']}")
+            logging.info(
+                f"✅ Pairing Re-added: {execution_result['readd_pairing']['status']}"
+            )
+            logging.info(
+                f"✅ Settlement Confirmed: {execution_result['settlement_confirmation']['status']}"
+            )
             logging.info(f"📄 Documentation: {doc_filename}")
             logging.info(f"📊 Results: {results_filename}")
             logging.info("=" * 100)
-            
+
             return {
                 "status": "SUCCESS",
                 "documentation": doc_filename,
                 "results": results_filename,
-                "execution_result": execution_result
+                "execution_result": execution_result,
             }
         else:
             logging.error("❌ LUKE LY FORCED SETTLEMENT EXECUTION FAILED")
             return {"status": "FAILED", "execution_result": execution_result}
-            
+
     except Exception as e:
         logging.error(f"❌ EXECUTION FAILED: {str(e)}")
         return {"status": "FAILED", "error": str(e)}
+
 
 if __name__ == "__main__":
     main()

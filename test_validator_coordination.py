@@ -1,11 +1,13 @@
-
 #!/usr/bin/env python3
 import requests
 import json
 
+
 def test_validator_health():
     try:
-        response = requests.get("https://api.korenet.cloud/api/validator/health", timeout=10)
+        response = requests.get(
+            "https://api.korenet.cloud/api/validator/health", timeout=10
+        )
 
         if response.status_code == 200:
             print("✅ Validator coordination healthy")
@@ -17,16 +19,12 @@ def test_validator_health():
         print(f"❌ Validator test error: {e}")
         return False
 
+
 def test_bitcoin_validator():
-    payload = {
-        "toAddress": "bc1qtest",
-        "amount": 0.001,
-        "currency": "BTC"
-    }
+    payload = {"toAddress": "bc1qtest", "amount": 0.001, "currency": "BTC"}
     print("Bitcoin validator configuration verified")
+
 
 if __name__ == "__main__":
     test_validator_health()
     test_bitcoin_validator()
-
-

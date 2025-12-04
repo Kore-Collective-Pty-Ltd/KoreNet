@@ -18,34 +18,36 @@ JWT_AUDIENCE = "api.korenet.cloud"
 API_ENDPOINTS = [
     "https://api.korenet.cloud",
     "http://4.236.240.87",
-    "https://api.korenet.vip"
+    "https://api.korenet.vip",
 ]
+
 
 def generate_production_jwt_token():
     """Generate production JWT token for Vale-Wise transfer"""
     payload = {
-        'iss': JWT_ISSUER,
-        'aud': JWT_AUDIENCE,
-        'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        'iat': datetime.datetime.utcnow(),
-        'sub': 'bryan@korenet.cloud',
-        'role': 'superadmin',
-        'permissions': [
-            'transfer:execute',
-            'transfer:approve', 
-            'wise:integration',
-            'vale:bridge',
-            'vault:access',
-            'blockchain:production'
+        "iss": JWT_ISSUER,
+        "aud": JWT_AUDIENCE,
+        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.utcnow(),
+        "sub": "bryan@korenet.cloud",
+        "role": "superadmin",
+        "permissions": [
+            "transfer:execute",
+            "transfer:approve",
+            "wise:integration",
+            "vale:bridge",
+            "vault:access",
+            "blockchain:production",
         ],
-        'username': 'bryan@korenet.cloud',
-        'email': 'bryan@korenet.cloud',
-        'vault_access': ['*'],
-        'blockchain_mode': 'PRODUCTION',
-        'bridge_access': True
+        "username": "bryan@korenet.cloud",
+        "email": "bryan@korenet.cloud",
+        "vault_access": ["*"],
+        "blockchain_mode": "PRODUCTION",
+        "bridge_access": True,
     }
-    
-    return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
+
+    return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+
 
 def find_working_api_endpoint():
     """Find a working KoreNet API endpoint"""
@@ -58,6 +60,7 @@ def find_working_api_endpoint():
             continue
     return None
 
+
 def execute_vale_wise_transfer():
     """Execute 500k GBP transfer via Vale-Wise bridge with T+0 settlement"""
     print("💰 Executing 500k GBP Vale-Wise Bridge Transfer")
@@ -68,22 +71,22 @@ def execute_vale_wise_transfer():
     print("Settlement: T+0 (Same Day)")
     print("Mode: PRODUCTION")
     print("=" * 60)
-    
+
     api_url = find_working_api_endpoint()
     if not api_url:
         print("❌ No working KoreNet API endpoints found")
         print("⚠️ Cannot execute production transfer without API connectivity")
         return False
-    
+
     print(f"✅ Using API endpoint: {api_url}")
-    
+
     token = generate_production_jwt_token()
     headers = {
-        'Authorization': f'Bearer {token}',
-        'Content-Type': 'application/json',
-        'X-KoreNet-Client': 'vale-wise-bridge/v1.0'
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "X-KoreNet-Client": "vale-wise-bridge/v1.0",
     }
-    
+
     transfer_payload = {
         "accountHolder": "Vale Bridge Production Transfer",
         "currency": "GBP",
@@ -99,22 +102,22 @@ def execute_vale_wise_transfer():
         "approvedExecution": True,
         "signers": ["bryan-maiden", "general-benjii"],
         "priority": "HIGH",
-        "executionTime": datetime.datetime.utcnow().isoformat() + "Z"
+        "executionTime": datetime.datetime.utcnow().isoformat() + "Z",
     }
-    
+
     print("🚀 Initiating transfer...")
     print(f"Payload: {json.dumps(transfer_payload, indent=2)}")
-    
+
     try:
         response = requests.post(
             f"{api_url}/api/transfer/wise-gbp",
             json=transfer_payload,
             headers=headers,
-            timeout=120
+            timeout=120,
         )
-        
+
         print(f"📡 API Response Status: {response.status_code}")
-        
+
         if response.status_code == 200:
             result = response.json()
             print("✅ TRANSFER EXECUTED SUCCESSFULLY!")
@@ -137,17 +140,20 @@ def execute_vale_wise_transfer():
             print("=" * 60)
             print(f"Transfer ID: {result.get('transferId', 'N/A')}")
             print(f"Status: {result.get('status', 'PROCESSING')}")
-            print(f"Message: {result.get('message', 'Transfer accepted for processing')}")
+            print(
+                f"Message: {result.get('message', 'Transfer accepted for processing')}"
+            )
             print("=" * 60)
             return True
         else:
             print(f"❌ TRANSFER FAILED: {response.status_code}")
             print(f"Error Response: {response.text}")
             return False
-            
+
     except RequestException as e:
         print(f"❌ TRANSFER ERROR: {e}")
         return False
+
 
 def main():
     """Main function to execute Vale-Wise bridge transfer"""
@@ -156,9 +162,9 @@ def main():
     print("⚡ Settlement: T+0 (Same Day)")
     print("🏦 Multi-Bank Route: Vale → BOC → Wise")
     print()
-    
+
     success = execute_vale_wise_transfer()
-    
+
     if success:
         print("\n🎉 VALE-WISE BRIDGE TRANSFER COMPLETED!")
         print("✅ 500k GBP transfer executed successfully")
@@ -168,8 +174,9 @@ def main():
         print("\n💥 VALE-WISE BRIDGE TRANSFER FAILED!")
         print("❌ Unable to execute 500k GBP transfer")
         print("❌ Check API connectivity and credentials")
-    
+
     return success
+
 
 if __name__ == "__main__":
     success = main()

@@ -8,15 +8,16 @@ import urllib3
 import ssl
 import socket
 
+
 def test_ssl_verification():
     """Test SSL verification for api.korenet.cloud"""
     print("🔧 Testing SSL certificate fixes for api.korenet.cloud...")
-    
+
     endpoints = [
         "https://api.korenet.cloud/health",
-        "https://fabric.korenet.cloud/health"
+        "https://fabric.korenet.cloud/health",
     ]
-    
+
     for endpoint in endpoints:
         print(f"\n🔍 Testing {endpoint}...")
         try:
@@ -28,6 +29,7 @@ def test_ssl_verification():
             print(f"⚠️ Connection Error: {e}")
         except Exception as e:
             print(f"⚠️ Other error: {e}")
+
 
 if __name__ == "__main__":
     test_ssl_verification()

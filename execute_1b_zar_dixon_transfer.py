@@ -12,7 +12,9 @@ import os
 import logging
 from decimal import Decimal
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 KORENET_API_BASE = "https://api.korenet.cloud/api"
@@ -26,8 +28,9 @@ DIXON_ATTORNEYS_DETAILS = {
     "branchCode": "250 655",
     "swiftCode": "FIRNZAJJ",
     "reference": "BLC-001",
-    "country": "SOUTH AFRICA"
+    "country": "SOUTH AFRICA",
 }
+
 
 def get_jwt_token():
     """Get JWT token from environment"""
@@ -36,6 +39,7 @@ def get_jwt_token():
         logger.error("KORENET_PROD_TOKEN not found in environment")
         return None
     return token
+
 
 def test_api_connectivity():
     """Test API connectivity"""
@@ -52,6 +56,7 @@ def test_api_connectivity():
         logger.error(f"API connectivity test failed: {e}")
         return False
 
+
 def execute_fnb_zar_transfer():
     """Execute 1B ZAR transfer to Dixon Attorneys"""
     logger.info("🏦 EXECUTING 1B ZAR TRANSFER TO DIXON ATTORNEYS")
@@ -64,19 +69,19 @@ def execute_fnb_zar_transfer():
     logger.info(f"Branch Code: {DIXON_ATTORNEYS_DETAILS['branchCode']}")
     logger.info(f"Reference: {DIXON_ATTORNEYS_DETAILS['reference']}")
     logger.info("=" * 80)
-    
+
     if not test_api_connectivity():
         logger.error("❌ API connectivity test failed")
         return None
-    
+
     jwt_token = get_jwt_token()
     if not jwt_token:
         logger.error("❌ JWT token not available")
         return None
-    
+
     transaction_id = f"DIXON-1B-ZAR-{int(datetime.datetime.now().timestamp())}"
     kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
-    
+
     transfer_request = {
         "transactionId": transaction_id,
         "koreId": kore_id,
@@ -97,41 +102,41 @@ def execute_fnb_zar_transfer():
         "settlementMode": "T+0",
         "complianceReference": "DIXON-1B-ZAR-TRANSFER",
         "requestedBy": "bryan@korenet.cloud",
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
+        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
     }
-    
+
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
         "X-KoreNet-Client": "transfer-executor/v1.0",
         "X-Transaction-Type": "FNB_ZAR_TRANSFER",
         "X-Transaction-Priority": "HIGH",
-        "X-Auto-Approval": "true"
+        "X-Auto-Approval": "true",
     }
-    
+
     endpoints_to_try = [
         f"{KORENET_API_BASE}/transfers/fnb-zar",
         f"{KORENET_API_BASE}/payments/fnb-transfer",
         f"{KORENET_API_BASE}/force-fnb-zar-payment",
-        f"{KORENET_API_BASE}/transfers/execute"
+        f"{KORENET_API_BASE}/transfers/execute",
     ]
-    
+
     for endpoint in endpoints_to_try:
         try:
             logger.info(f"🚀 Attempting transfer at: {endpoint}")
-            
+
             response = requests.post(
                 endpoint,
                 json=transfer_request,
                 headers=headers,
                 timeout=60,
-                verify=False
+                verify=False,
             )
-            
+
             logger.info(f"Response Status: {response.status_code}")
             logger.info(f"Response Headers: {dict(response.headers)}")
             logger.info(f"Response: {response.text}")
-            
+
             if response.status_code in [200, 201, 202]:
                 logger.info("✅ TRANSFER INITIATED SUCCESSFULLY")
                 result = {
@@ -140,33 +145,36 @@ def execute_fnb_zar_transfer():
                     "koreId": kore_id,
                     "endpoint": endpoint,
                     "response": response.text,
-                    "timestamp": datetime.datetime.utcnow().isoformat()
+                    "timestamp": datetime.datetime.utcnow().isoformat(),
                 }
-                
+
                 results_file = f"dixon_1b_zar_transfer_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-                with open(results_file, 'w') as f:
+                with open(results_file, "w") as f:
                     json.dump(result, f, indent=2)
                 logger.info(f"Results saved to: {results_file}")
-                
+
                 return result
             else:
-                logger.warning(f"❌ Transfer failed at {endpoint}: {response.status_code}")
+                logger.warning(
+                    f"❌ Transfer failed at {endpoint}: {response.status_code}"
+                )
                 continue
-                
+
         except Exception as e:
             logger.error(f"Transfer attempt failed at {endpoint}: {e}")
             continue
-    
+
     logger.error("❌ All transfer endpoints failed")
     return None
+
 
 def generate_transfer_documentation(result):
     """Generate transfer documentation"""
     if not result:
         return
-    
+
     logger.info("📄 Generating transfer documentation...")
-    
+
     doc_content = f"""
 DIXON ATTORNEYS 1B ZAR TRANSFER CONFIRMATION
 ==========================================
@@ -209,25 +217,26 @@ Compliance Information:
 Digital Signature: KoreNet Transfer System
 Generated: {datetime.datetime.utcnow().isoformat()}Z
 """
-    
+
     doc_file = f"dixon_1b_zar_transfer_documentation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
-    with open(doc_file, 'w') as f:
+    with open(doc_file, "w") as f:
         f.write(doc_content)
-    
+
     logger.info(f"Documentation saved to: {doc_file}")
+
 
 if __name__ == "__main__":
     logger.info("🚀 STARTING 1B ZAR DIXON ATTORNEYS TRANSFER")
-    
+
     result = execute_fnb_zar_transfer()
-    
+
     if result:
         logger.info("✅ TRANSFER EXECUTION COMPLETE")
         logger.info(f"Transaction ID: {result['transactionId']}")
         logger.info(f"KoreID: {result['koreId']}")
-        
+
         generate_transfer_documentation(result)
-        
+
         logger.info("🎯 1B ZAR TRANSFER TO DIXON ATTORNEYS INITIATED")
         logger.info("Monitor transfer status through KoreNet dashboard")
     else:

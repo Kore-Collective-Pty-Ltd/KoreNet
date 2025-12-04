@@ -1,12 +1,13 @@
 using Grpc.Core;
+using DevinAI.Integration.Module;
 
 namespace DevinAI.Integration.Module.Services;
 
-public class DevinAI.IntegrationGrpcService : DevinAI.IntegrationService.DevinAI.IntegrationServiceBase
+public class DevinAIIntegrationGrpcService : global::DevinAI.Integration.Module.DevinAIIntegrationService.DevinAIIntegrationServiceBase
 {
-    private readonly IDevinAI.IntegrationService _service;
+    private readonly IDevinAIIntegrationService _service;
 
-    public DevinAI.IntegrationGrpcService(IDevinAI.IntegrationService service)
+    public DevinAIIntegrationGrpcService(IDevinAIIntegrationService service)
     {
         _service = service;
     }

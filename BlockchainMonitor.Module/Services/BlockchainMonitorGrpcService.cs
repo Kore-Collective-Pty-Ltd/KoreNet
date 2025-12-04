@@ -1,8 +1,9 @@
 using Grpc.Core;
+using BlockchainMonitor.Module;
 
 namespace BlockchainMonitor.Module.Services;
 
-public class BlockchainMonitorGrpcService : BlockchainMonitorService.BlockchainMonitorServiceBase
+public class BlockchainMonitorGrpcService : global::BlockchainMonitor.Module.BlockchainMonitorService.BlockchainMonitorServiceBase
 {
     private readonly IBlockchainMonitorService _service;
 

@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealElrondTransaction(string toAddress, double amount, string currency)
         {
+            var elrondApiUrl = Environment.GetEnvironmentVariable("ELROND_API_URL");
+            var elrondPrivateKey = Environment.GetEnvironmentVariable("ELROND_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(elrondApiUrl) || string.IsNullOrEmpty(elrondPrivateKey))
+            {
+                // PRODUCTION: No simulation allowed - real blockchain integration required
+                if (true) // PRODUCTION: Always require real blockchain integration
+                {
+                    await _auditTrail.LogAsync("ElrondValidatorService", new
+                    {
+                        action = "CreateRealElrondTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Elrond credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Elrond transaction requires ELROND_API_URL and ELROND_PRIVATE_KEY. " +
+                        "Configure proper blockchain credentials for production.");
+                }
+                
+                await _auditTrail.LogAsync("ElrondValidatorService", new
+                {
+                    action = "CreateSimulatedElrondTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-elrond_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Elrond-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("ElrondValidatorService", new
             {
                 action = "CreateRealElrondTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"elrond_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Elrond"
-            };
+            throw new NotImplementedException(
+                "Real Elrond/MultiversX transaction not yet implemented. " +
+                "Configure Elrond API and implement transaction submission.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

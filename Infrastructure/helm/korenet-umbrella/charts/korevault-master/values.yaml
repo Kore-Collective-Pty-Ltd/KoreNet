@@ -1,197 +1,39 @@
 replicaCount: 2
-
-image:
-
-  repository: korenetsacr.azurecr.io/korevault-master
-
-  pullPolicy: Always
-
-  tag: "7.7.7"
-
-
-
-nameOverride: ""
-
-fullnameOverride: ""
-
-
-
-service:
-
-  type: ClusterIP
-
-  port: 80
-
-  targetPort: 8081
-
-
-
-ingress:
-
-  enabled: true
-
-  className: "nginx"
-
-  annotations:
-
-    nginx.ingress.kubernetes.io/rewrite-target: /
-
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-
-    nginx.ingress.kubernetes.io/enable-http2: "true"
-
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
-
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "120"
-
-    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
-
-  hosts:
-
-    - host: korevault.korenet.cloud
-
-      paths:
-
-        - path: /
-
-          pathType: Prefix
-
-  tls:
-
-    - secretName: korenet-api-tls
-
-      hosts:
-
-        - korevault.korenet.cloud
-
-
-
-resources:
-
-  limits:
-
-    cpu: 1000m
-
-    memory: 2Gi
-
-  requests:
-
-    cpu: 500m
-
-    memory: 1Gi
-
-
-
-autoscaling:
-
-  enabled: true
-
-  minReplicas: 2
-
-  maxReplicas: 10
-
-  targetCPUUtilizationPercentage: 80
-
-  targetMemoryUtilizationPercentage: 80
-
-
-
-nodeSelector: {}
-
-
-
-tolerations: []
-
-
-
-affinity: {}
-
-
-
-env:
-
-  - name: ASPNETCORE_ENVIRONMENT
-
-    value: "Production"
-
-  - name: MASTER_VAULT_ID
-
-    value: "KV-MASTER-EUR-500B"
-
-  - name: MASTER_VAULT_BALANCE
-
-    value: "500000000000.00"
-
-  - name: QUANTUM_KEY_ROTATION_ENABLED
-
-    value: "true"
-
-  - name: SWIFT_PROCESSING_ENABLED
-
-    value: "true"
-
-  - name: ARBITRAGE_ENGINE_ENABLED
-
-    value: "true"
-
-  - name: COMPLIANCE_MONITORING_ENABLED
-
-    value: "true"
-
-  - name: SETTLEMENT_FINALITY_FIAT
-
-    value: "T+0"
-
-  - name: SETTLEMENT_FINALITY_CRYPTO
-
-    value: "6_CONFIRMATIONS"
-
-  - name: DISASTER_RECOVERY_RTO
-
-    value: "15_MINUTES"
-
-  - name: DISASTER_RECOVERY_RPO
-
-    value: "0_DATA_LOSS"
-
-replicaCount: 2
-
 image:
   repository: korenetsacr.azurecr.io/korevault-services
   pullPolicy: Always
-  tag: "7.7.7"
-
-nameOverride: ""
-fullnameOverride: ""
-
+  tag: 7.7.7
+nameOverride: ''
+fullnameOverride: ''
 service:
   type: ClusterIP
   port: 80
-  targetPort: 5021
-
+  targetPort: 80
 ingress:
   enabled: true
-  className: "nginx"
+  className: nginx
   annotations:
     nginx.ingress.kubernetes.io/rewrite-target: /
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "120"
-    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '120'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '120'
+    nginx.ingress.kubernetes.io/proxy-body-size: 10m
   hosts:
-    - host: korevault.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: korevault.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-    - secretName: wildcardcloudcert
-      hosts:
-        - korevault.korenet.cloud
-
+  - secretName: korenetcloud
+    hosts:
+    - korevault.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "korevault-master.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 1000m
@@ -199,60 +41,55 @@ resources:
   requests:
     cpu: 500m
     memory: 1Gi
-
 autoscaling:
   enabled: true
   minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80
   targetMemoryUtilizationPercentage: 80
-
 nodeSelector: {}
-
 tolerations: []
-
 affinity: {}
-
 env:
-  - name: ASPNETCORE_ENVIRONMENT
-    value: "Production"
-  - name: MASTER_VAULT_ID
-    value: "KV-MASTER-EUR-500B"
-  - name: MASTER_VAULT_BALANCE
-    value: "500000000000.00"
-  - name: QUANTUM_KEY_ROTATION_ENABLED
-    value: "true"
-  - name: SWIFT_PROCESSING_ENABLED
-    value: "true"
-  - name: ARBITRAGE_ENGINE_ENABLED
-    value: "true"
-  - name: COMPLIANCE_MONITORING_ENABLED
-    value: "true"
-  - name: SETTLEMENT_FINALITY_FIAT
-    value: "T+0"
-  - name: SETTLEMENT_FINALITY_CRYPTO
-    value: "6_CONFIRMATIONS"
-  - name: DISASTER_RECOVERY_RTO
-    value: "15_MINUTES"
-  - name: DISASTER_RECOVERY_RPO
-    value: "0_DATA_LOSS"
-  - name: KV_DB_DSN
-    valueFrom:
-      secretKeyRef:
-        name: korevault-secrets
-        key: database-connection-string
-  - name: ConnectionStrings__FabricDb
-    valueFrom:
-      secretKeyRef:
-        name: korevault-secrets
-        key: database-connection-string
-  - name: HMAC_KEY
-    valueFrom:
-      secretKeyRef:
-        name: korevault-secrets
-        key: hmac-key
-  - name: JWT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: korevault-secrets
-        key: jwt-secret
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: MASTER_VAULT_ID
+  value: KV-MASTER-EUR-500B
+- name: MASTER_VAULT_BALANCE
+  value: '500000000000.00'
+- name: QUANTUM_KEY_ROTATION_ENABLED
+  value: 'true'
+- name: SWIFT_PROCESSING_ENABLED
+  value: 'true'
+- name: ARBITRAGE_ENGINE_ENABLED
+  value: 'true'
+- name: COMPLIANCE_MONITORING_ENABLED
+  value: 'true'
+- name: SETTLEMENT_FINALITY_FIAT
+  value: T+0
+- name: SETTLEMENT_FINALITY_CRYPTO
+  value: 6_CONFIRMATIONS
+- name: DISASTER_RECOVERY_RTO
+  value: 15_MINUTES
+- name: DISASTER_RECOVERY_RPO
+  value: 0_DATA_LOSS
+- name: KV_DB_DSN
+  valueFrom:
+    secretKeyRef:
+      name: korevault-secrets
+      key: database-connection-string
+- name: ConnectionStrings__FabricDb
+  valueFrom:
+    secretKeyRef:
+      name: korevault-secrets
+      key: database-connection-string
+- name: HMAC_KEY
+  valueFrom:
+    secretKeyRef:
+      name: korevault-secrets
+      key: hmac-key
+- name: JWT_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: korevault-secrets
+      key: jwt-secret

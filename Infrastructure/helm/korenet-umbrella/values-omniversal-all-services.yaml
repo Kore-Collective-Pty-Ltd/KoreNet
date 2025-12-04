@@ -1,0 +1,547 @@
+
+global:
+  registry: korenetsacr.azurecr.io
+  version: 7.7.7
+  namespace: korenet
+  tlsSecret: wildcardcloudcert
+  tlsVipSecret: wildcardvipcert
+  
+  productionMode: true
+  allowMocks: false
+  strictProduction: true
+  omega777Enabled: true  # AlphaOmega (Omega777) v7.7.7 - GLOBALLY ACTIVATED
+  militarySovereignMode: true  # Military-grade sovereign capabilities
+  omniversalWorkloadExpert: true  # Omniversal workload orchestration
+  enhancedIntegration: true  # Enhanced cross-module integration
+  
+  serviceNamespaces:
+    fabricData: korenet
+    korenetApi: korenet
+    rabbitmq: korenet
+    redis: korenet
+    postgres: korenet
+    korechain: korenet
+    monitoring: korenet
+  
+  serviceFqdns:
+    fabricData: fabric-data.korenet.svc.cluster.local
+    korenetApi: korenet-api.korenet.svc.cluster.local
+    rabbitmq: rabbitmq.korenet.svc.cluster.local
+    redisMaster: redis-master.korenet.svc.cluster.local
+    postgres: postgres.korenet.svc.cluster.local
+    korechainApi: korechain-api.korenet.svc.cluster.local
+    korechainListener: korechain-listener.korenet.svc.cluster.local
+  
+  database:
+    host: postgres.korenet.svc.cluster.local
+    port: 5432
+    name: FabricDb
+    username: korenet
+    passwordSecretName: korenet-secrets
+    passwordSecretKey: postgres-password
+  
+  security:
+    jwtSecretName: korenet-secrets
+    jwtSecretKey: jwt-secret-key
+    encryptionSecretName: korenet-secrets
+    encryptionSecretKey: encryption-key
+  
+  azure:
+    vaultUri: https://koreconfigsa.vault.azure.net
+    managedHSMUri: https://korenet-managed-hsm.azure.net
+    managedIdentityClientId: ''
+  
+  korevault:
+    jwtSecretName: korenet-secrets
+    jwtSecretKey: jwt-secret-key
+    hmacSecretName: korenet-secrets
+    hmacSecretKey: lick-hmac-key
+  
+  blockchain:
+    ovexJwtTokenSecretName: korenet-secrets
+    ovexJwtTokenSecretKey: ovex-jwt-token
+  
+  domains:
+    sahara: sahara.korenet.cloud
+    rrr: rrr.korenet.cloud
+    api: api.korenet.cloud
+    hooks: hooks.korenet.cloud
+    fabric: fabric.korenet.cloud
+    globalmesh: globalmesh.korenet.cloud
+    command: command.korenet.cloud
+    treasury: koreTreasury.korenet.cloud
+    watchdog: watchdog.korenet.cloud
+  
+  messageBus:
+    host: rabbitmq.korenet.svc.cluster.local
+    port: 5672
+    username: korenet
+    passwordSecretName: korenet-secrets
+    passwordSecretKey: rabbitmq-password
+    vhost: /
+  
+  redis:
+    host: redis-master.korenet.svc.cluster.local
+    port: 6379
+    passwordSecretName: korenet-secrets
+    passwordSecretKey: redis-password
+  
+  bitcoin:
+    rpcUserSecretName: korenet-secrets
+    rpcUserSecretKey: bitcoin-rpc-user
+    rpcPasswordSecretName: korenet-secrets
+    rpcPasswordSecretKey: bitcoin-rpc-password
+    rpcHost: bitcoin-core.korenet.svc.cluster.local
+    rpcPort: 8332
+
+common-fabric:
+  enabled: true
+  replicaCount: 3
+
+kcsa:
+  enabled: true
+  replicaCount: 2
+
+cardprocessor:
+  enabled: true
+  replicaCount: 2
+
+koremesh:
+  enabled: true
+  replicaCount: 3
+
+fx:
+  enabled: true
+  replicaCount: 2
+
+escrow:
+  enabled: true
+  replicaCount: 3
+  features:
+    smartContracts: true
+    blockchainAnchoring: true
+    multiSigRequired: true
+
+korechain-validators:
+  enabled: true
+  replicaCount: 5
+  validators:
+    ethereum: true
+    bitcoin: true
+    tron: true
+    polygon: true
+    bsc: true
+    avalanche: true
+    arbitrum: true
+
+korebridge:
+  enabled: true
+  replicaCount: 3
+  mode: production
+  bridges:
+    ethereumBitcoin: true
+    tronEthereum: true
+    bscPolygon: true
+
+cardtokenvault:
+  enabled: true
+  replicaCount: 2
+
+fabric-data:
+  enabled: true
+  replicaCount: 3
+  grpc:
+    enabled: true
+    port: 50051
+    tls: true
+
+korenet-data:
+  enabled: true
+  replicaCount: 2
+
+koreid:
+  enabled: true
+  replicaCount: 2
+
+koredoctor:
+  enabled: true
+  replicaCount: 2
+
+koreoracle:
+  enabled: true
+  replicaCount: 3
+
+korerouter:
+  enabled: true
+  replicaCount: 3
+
+koreguard:
+  enabled: true
+  replicaCount: 3
+  features:
+    aiFraudDetection: true
+    realTimeMonitoring: true
+    complianceValidation: true
+
+korepulse:
+  enabled: true
+  replicaCount: 2
+
+inspectorgadget:
+  enabled: true
+  replicaCount: 2
+
+koretunnel:
+  enabled: true
+  replicaCount: 2
+
+korevault-master:
+  enabled: true
+  replicaCount: 3
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+    grpc:
+      port: 50051
+    signalr:
+      port: 8080
+
+korenet:
+  enabled: true
+  replicaCount: 3
+
+liquiditycard:
+  enabled: true
+  replicaCount: 2
+
+koresettlement:
+  enabled: true
+  replicaCount: 3
+  features:
+    t0Settlement: true
+    flashSettlement: true
+    realTimeSettlement: true
+
+korevalues:
+  enabled: true
+  replicaCount: 2
+
+korevaultdao:
+  enabled: true
+  replicaCount: 2
+
+sentinelcli:
+  enabled: true
+  replicaCount: 1
+
+morrison:
+  enabled: true
+  replicaCount: 2
+
+lick:
+  enabled: true
+  replicaCount: 3
+  features:
+    hardwareProtected: true
+    fipsCompliance: true
+    hmacSigning: true
+
+licksovereign:
+  enabled: true
+  replicaCount: 2
+
+stablecoin:
+  enabled: true
+  replicaCount: 2
+
+tokenization:
+  enabled: true
+  replicaCount: 2
+
+lickcli:
+  enabled: true
+  replicaCount: 1
+
+onofframp:
+  enabled: true
+  replicaCount: 2
+
+ucc:
+  enabled: true
+  replicaCount: 2
+
+ull:
+  enabled: true
+  replicaCount: 3
+  features:
+    quantumLiquidity: true
+    complianceBroadcasting: true
+    realTimeCalculation: true
+
+ufg:
+  enabled: true
+  replicaCount: 2
+
+cryptohostservice:
+  enabled: true
+  replicaCount: 2
+
+quantumhandshake:
+  enabled: true
+  replicaCount: 2
+
+hummingbird:
+  enabled: true
+  replicaCount: 2
+
+korenation:
+  enabled: true
+  replicaCount: 2
+
+watchdog:
+  enabled: true
+  replicaCount: 2
+
+apikoremesh:
+  enabled: true
+  replicaCount: 2
+
+globalmesh:
+  enabled: true
+  replicaCount: 2
+
+one.korenet:
+  enabled: true
+  replicaCount: 2
+
+atomicswap:
+  enabled: true
+  replicaCount: 2
+
+bitcoin-node:
+  enabled: true
+  replicaCount: 1
+
+bitcoin-service:
+  enabled: true
+  replicaCount: 2
+
+compliance:
+  enabled: true
+  replicaCount: 3
+  features:
+    amlKyc: true
+    ofacScreening: true
+    regulatoryReporting: true
+
+controlcenter:
+  enabled: true
+  replicaCount: 2
+
+flashloan:
+  enabled: true
+  replicaCount: 2
+
+flashmint:
+  enabled: true
+  replicaCount: 2
+
+governance:
+  enabled: true
+  replicaCount: 2
+
+isdo:
+  enabled: true
+  replicaCount: 2
+
+keymanager:
+  enabled: true
+  replicaCount: 3
+
+koreledger:
+  enabled: true
+  replicaCount: 3
+
+korenow:
+  enabled: true
+  replicaCount: 2
+
+quest:
+  enabled: true
+  replicaCount: 2
+
+security:
+  enabled: true
+  replicaCount: 3
+
+smartcontract:
+  enabled: true
+  replicaCount: 3
+  features:
+    escrowContracts: true
+    settlementContracts: true
+    complianceContracts: true
+
+treasury:
+  enabled: true
+  replicaCount: 2
+
+sentinel:
+  enabled: true
+  replicaCount: 2
+
+monitoring:
+  enabled: true
+  replicaCount: 3
+
+benjii:
+  enabled: true
+  replicaCount: 2
+
+vip:
+  enabled: true
+  replicaCount: 2
+
+admin:
+  enabled: true
+  replicaCount: 2
+
+card:
+  enabled: true
+  replicaCount: 2
+
+saharasands:
+  enabled: true
+  replicaCount: 2
+
+rrr:
+  enabled: true
+  replicaCount: 2
+
+paylockx:
+  enabled: true
+  replicaCount: 2
+
+payblockx:
+  enabled: true
+  replicaCount: 2
+
+korepay:
+  enabled: true
+  replicaCount: 2
+
+koreexplorer:
+  enabled: true
+  replicaCount: 2
+
+koreorchestrator:
+  enabled: true
+  replicaCount: 3
+
+extensions:
+  enabled: true
+  replicaCount: 2
+
+integrations:
+  enabled: true
+  replicaCount: 3
+
+validation:
+  enabled: true
+  replicaCount: 3
+
+smartcontracts:
+  enabled: true
+  replicaCount: 3
+
+azureaifoundry:
+  enabled: true
+  replicaCount: 2
+  features:
+    nvidiaAiFoundry: false
+
+enterprise-orchestration:
+  enabled: true
+  replicaCount: 3
+
+korecardgateway:
+  enabled: true
+  replicaCount: 2
+
+korevirtualcardmanager:
+  enabled: true
+  replicaCount: 2
+
+cardcorrespondence:
+  enabled: true
+  replicaCount: 2
+
+globalmeshDashboard:
+  enabled: true
+  replicaCount: 2
+
+kores2siban:
+  enabled: true
+  replicaCount: 2
+
+ledger-monitor:
+  enabled: true
+  replicaCount: 3
+
+credit-reconciler:
+  enabled: true
+  replicaCount: 2
+
+credit-settlement:
+  enabled: true
+  replicaCount: 2
+
+alphaomega:
+  enabled: true  # AlphaOmega (Omega777) v7.7.7 - GLOBALLY ACTIVATED
+  replicaCount: 3  # Increased for production workload
+  version: 7.7.7
+  grpcEndpoint: alphaomega-service.korenet.svc.cluster.local:50051
+  features:
+    genesisBlockLinking: true
+    sovereignFundMirroring: true
+    vaultTimeline: true
+    assetTimelineMapping: true
+    militarySovereignMode: true  # Military-grade capabilities
+    omniversalWorkload: true  # Omniversal workload orchestration
+    enhancedIntegration: true  # Enhanced cross-module integration
+  blockchains:
+    - BITCOIN
+    - ETHEREUM
+    - KORECHAIN
+    - TRON
+    - POLYGON
+    - BSC
+    - AVALANCHE
+    - ARBITRUM
+  compliance:
+    - FATF
+    - Basel III
+    - AML
+    - KYC
+    - SARB
+    - OFAC
+    - PCI_DSS
+    - SOC2
+    - ISO27001
+
+saharaIngress:
+  enabled: true
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+
+postgresql:
+  enabled: false
+
+rabbitmq:
+  enabled: false
+
+redis:
+  enabled: false

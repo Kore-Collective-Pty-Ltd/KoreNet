@@ -5,7 +5,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace Common.Fabric.Security
 {
-    public class LickSigner
+    public class LickSigner : ILickSigner
     {
         readonly byte[] _key;
         readonly int _skewSecs;
@@ -14,7 +14,7 @@ namespace Common.Fabric.Security
         {
             var secret = cfg["KORE_LICK_HMAC_KEY"] ?? cfg["Lick:HmacKey"] ?? string.Empty;
             _key = Encoding.UTF8.GetBytes(secret);
-            var skew = cfg["LICK_TIMESTAMP_SKEW_SECS"];
+            var skew = cfg["LICK_TIMESTAMP_SKEW_SECS"] ?? cfg["LICK:TimestampSkewSeconds"];
             _skewSecs = int.TryParse(skew, out var v) ? v : 120;
         }
 

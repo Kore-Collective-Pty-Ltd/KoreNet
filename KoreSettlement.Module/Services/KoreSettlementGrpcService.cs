@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace KoreSettlement.Module.Services;
 
-public class KoreSettlementGrpcService : KoreSettlementService.KoreSettlementServiceBase
+public class KoreSettlementGrpcService : global::KoreSettlement.Module.KoreSettlementService.KoreSettlementServiceBase
 {
     private readonly IKoreSettlementService _service;
 

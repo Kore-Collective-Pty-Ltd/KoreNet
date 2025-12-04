@@ -1,0 +1,322 @@
+#!/usr/bin/env python3
+"""
+MT199 Transmission with CORRECT LICK Authentication
+
+This script uses the EXACT LICK signature format from LickHmac.cs:
+- Canonicalization: Re-parse and re-serialize JSON to compact form
+- Signature: HMAC-SHA256(canonical + "\\n" + timestamp)
+- Encoding: Hex lowercase (not base64)
+
+Usage:
+    python3 transmit_mt199_correct_lick.py
+"""
+
+import os
+import sys
+import json
+import hmac
+import hashlib
+import base64
+import logging
+from datetime import datetime, timezone
+from typing import Dict, Any
+
+try:
+    import requests
+except ImportError:
+    print("⚠️  requests library not found. Install with: pip install requests")
+    sys.exit(1)
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.FileHandler('mt199_correct_lick_transmission.log'),
+        logging.StreamHandler()
+    ]
+)
+logger = logging.getLogger(__name__)
+
+# Configuration
+KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+
+# MT199 Details
+MT199_REFERENCE = "MT199-20251124-17640086"
+UETR = "ad872ffb-f900-4610-8975-ba28cf3beb7d"
+KORE_ID = "KORE-MT199-20251124182403-345DE52D"
+
+# Sender/Receiver
+SENDER_BIC = "CITIUS33XXX"
+RECEIVER_BIC = "IVESZAJJXXX"
+RECEIVER_NAME = "Homesteadharbor Investment (Pty) Ltd"
+RECEIVER_ACCOUNT = "10013767685"
+
+
+def fetch_lick_hmac_key() -> bytes:
+    """Fetch LICK HMAC key from Azure Key Vault using service principal"""
+    try:
+        from azure.identity import ClientSecretCredential
+        from azure.keyvault.secrets import SecretClient
+        
+        creds_json = os.getenv("Azure_Service_Principal")
+        if creds_json:
+            creds = json.loads(creds_json)
+            credential = ClientSecretCredential(
+                tenant_id=creds['tenantId'],
+                client_id=creds['clientId'],
+                client_secret=creds['clientSecret']
+            )
+            
+            vault_url = "https://koreconfigsa.vault.azure.net"
+            secret_client = SecretClient(vault_url=vault_url, credential=credential)
+            secret = secret_client.get_secret("KORE-LICK-HMAC-KEY")
+            
+            logger.info("✅ Fetched LICK HMAC key from Azure Key Vault")
+            try:
+                return base64.b64decode(secret.value)
+            except:
+                return secret.value.encode('utf-8')
+    except Exception as e:
+        logger.error(f"❌ Failed to fetch LICK HMAC key: {e}")
+        raise RuntimeError(f"LICK HMAC key not available: {e}")
+
+
+def canonicalize_json(payload_str: str) -> str:
+    """Canonicalize JSON exactly like LickHmac.Canonicalize()
+    
+    C# implementation:
+        using var doc = JsonDocument.Parse(bodyJson);
+        return JsonSerializer.Serialize(doc.RootElement, Compact);
+    
+    This re-parses and re-serializes to ensure consistent formatting.
+    """
+    try:
+        # Parse JSON and re-serialize to compact form
+        obj = json.loads(payload_str)
+        canonical = json.dumps(obj, separators=(',', ':'), ensure_ascii=False, sort_keys=False)
+        return canonical
+    except:
+        return payload_str.strip()
+
+
+def compute_lick_signature(canonical: str, timestamp: str, hmac_key: bytes) -> str:
+    """Compute LICK signature exactly like LickHmac.ComputeHexHmac()
+    
+    C# implementation:
+        var data = Encoding.UTF8.GetBytes(canonical + "\\n" + ts);
+        using var hmac = new HMACSHA256(key);
+        var sig = hmac.ComputeHash(data);
+        return Convert.ToHexString(sig).ToLowerInvariant();
+    
+    Returns: hex lowercase signature
+    """
+    # Construct message with newline separator (CRITICAL!)
+    message = f"{canonical}\n{timestamp}"
+    
+    # Compute HMAC-SHA256
+    signature_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
+    
+    # Convert to hex lowercase
+    signature_hex = signature_bytes.hex().lower()
+    
+    return signature_hex
+
+
+def transmit_mt199() -> Dict[str, Any]:
+    """Transmit MT199 with CORRECT LICK authentication"""
+    logger.info("=" * 100)
+    logger.info("🚀 MT199 TRANSMISSION WITH CORRECT LICK AUTHENTICATION")
+    logger.info("=" * 100)
+    logger.info(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
+    logger.info(f"MT199 Reference: {MT199_REFERENCE}")
+    logger.info(f"UETR: {UETR}")
+    logger.info("=" * 100)
+
+    # Fetch credentials
+    try:
+        hmac_key = fetch_lick_hmac_key()
+        logger.info(f"✅ LICK HMAC key loaded ({len(hmac_key)} bytes)")
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+    jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    if not jwt_token:
+        return {"success": False, "error": "JWT Bearer token not available"}
+    
+    logger.info(f"✅ JWT Bearer token loaded ({len(jwt_token)} chars)")
+
+    # Prepare MT199 narrative
+    narrative_lines = [
+        f"TO: INVESTEC BANK LIMITED",
+        f"SWIFT: {RECEIVER_BIC}",
+        f"BRANCH: INVESTEC BANK GRAYSTON DRIVE",
+        f"",
+        f"FROM: CITIBANK N.A.",
+        f"SWIFT: {SENDER_BIC}",
+        f"",
+        f"SUBJECT: PROOF OF FUNDS - CREDIT LINE NOTIFICATION",
+        f"",
+        f"THIS MESSAGE CONFIRMS THAT CITIBANK N.A. HAS ESTABLISHED",
+        f"A REVOLVING CREDIT FACILITY FOR KORE COLLECTIVE PTY LTD",
+        f"REGISTRATION NUMBER: 2020/118214/07",
+        f"",
+        f"TOTAL CREDIT FACILITY: USD 1,000,000,000,000.00",
+        f"FACILITY TYPE: REVOLVING CREDIT LINE",
+        f"STATUS: ACTIVE AND FULLY OPERATIONAL",
+        f"",
+        f"PROOF OF FUNDS NOTIFICATION:",
+        f"AMOUNT: USD 20,000,000,000.00",
+        f"(TWENTY BILLION UNITED STATES DOLLARS)",
+        f"",
+        f"BENEFICIARY: {RECEIVER_NAME}",
+        f"ACCOUNT NUMBER: {RECEIVER_ACCOUNT}",
+        f"BANK: INVESTEC BANK LIMITED",
+        f"SWIFT: {RECEIVER_BIC}",
+        f"",
+        f"REFERENCE: {MT199_REFERENCE}",
+        f"KOREID: {KORE_ID}",
+        f"UETR: {UETR}",
+        f"",
+        f"/ACK/REQUEST ACKNOWLEDGMENT",
+    ]
+
+    # Generate timestamp (Unix epoch seconds as string)
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
+
+    # Prepare MT199 request payload
+    mt199_request = {
+        "MessageId": MT199_REFERENCE,
+        "RelatedReference": KORE_ID,
+        "Narrative": narrative_lines,
+        "SenderBic": SENDER_BIC,
+        "ReceiverBic": RECEIVER_BIC,
+        "AuthorizedOfficers": {
+            "BW Maiden": "Governor",
+            "General Benjii": "Co-Signer",
+            "Kore Society": "Sovereign DAO Cooperative",
+        },
+        "DigitalStamp": "",  # Will be filled after signature
+    }
+
+    # Serialize to JSON (initial version for canonicalization)
+    payload_str = json.dumps(mt199_request, separators=(',', ':'), ensure_ascii=False)
+    
+    # Canonicalize (re-parse and re-serialize)
+    canonical = canonicalize_json(payload_str)
+    
+    logger.info(f"   📦 Canonical payload size: {len(canonical)} bytes")
+    logger.info(f"   🔐 Timestamp: {timestamp}")
+
+    # Compute LICK signature using EXACT format from LickHmac.cs
+    lick_signature = compute_lick_signature(canonical, timestamp, hmac_key)
+    
+    logger.info(f"   ✅ LICK Signature (hex): {lick_signature[:32]}...")
+    logger.info(f"   📝 Signature format: HMAC-SHA256(canonical + '\\n' + timestamp)")
+
+    # Prepare headers
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {jwt_token}",
+        "x-lick-ts": timestamp,
+        "x-lick-sig": lick_signature,  # Hex lowercase signature
+        "x-sentinel-trace": UETR,
+        "x-krpt-route": "swift-mt199",
+    }
+
+    # Transmit to KoreNet SWIFT API
+    url = f"{KORENET_API_URL}/swift/mt199"
+    
+    try:
+        logger.info(f"   📡 POST {url}")
+        logger.info(f"   🏦 From: Kore Collective Pty Ltd ({SENDER_BIC})")
+        logger.info(f"   🏦 To: {RECEIVER_NAME} ({RECEIVER_BIC})")
+        logger.info(f"   💰 Amount: USD 20,000,000,000.00")
+        
+        # Send the canonical payload (what we signed)
+        response = requests.post(
+            url,
+            data=canonical,
+            headers=headers,
+            timeout=30
+        )
+        
+        logger.info(f"   📊 Response Status: {response.status_code}")
+        
+        if response.status_code in [200, 201, 202]:
+            logger.info("=" * 100)
+            logger.info("✅ MT199 TRANSMITTED SUCCESSFULLY")
+            logger.info("=" * 100)
+            
+            try:
+                response_data = response.json()
+            except:
+                response_data = {"raw_response": response.text}
+            
+            logger.info(f"Response: {json.dumps(response_data, indent=2)}")
+            
+            return {
+                "success": True,
+                "status_code": response.status_code,
+                "response": response_data,
+                "mt199_reference": MT199_REFERENCE,
+                "uetr": UETR,
+                "kore_id": KORE_ID,
+                "lick_signature": lick_signature[:32] + "...",
+            }
+        else:
+            logger.warning("=" * 100)
+            logger.warning(f"⚠️  MT199 TRANSMISSION FAILED: {response.status_code}")
+            logger.warning("=" * 100)
+            logger.warning(f"Response: {response.text}")
+            
+            return {
+                "success": False,
+                "status_code": response.status_code,
+                "error": response.text,
+                "mt199_reference": MT199_REFERENCE,
+            }
+            
+    except Exception as e:
+        logger.error("=" * 100)
+        logger.error(f"❌ CONNECTION ERROR: {e}")
+        logger.error("=" * 100)
+        
+        return {
+            "success": False,
+            "error": str(e),
+        }
+
+
+def main():
+    """Main execution function"""
+    logger.info("\n" + "=" * 100)
+    logger.info("MT199 CORRECT LICK TRANSMISSION SCRIPT")
+    logger.info("=" * 100)
+    
+    result = transmit_mt199()
+    
+    # Save report
+    output_dir = "mt199_correct_lick_reports"
+    os.makedirs(output_dir, exist_ok=True)
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    report_path = os.path.join(output_dir, f"mt199_transmission_{timestamp}.json")
+    
+    with open(report_path, 'w') as f:
+        json.dump({
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "result": result,
+        }, f, indent=2)
+    
+    logger.info(f"\n✅ Report saved: {report_path}")
+    logger.info("=" * 100)
+    logger.info(f"Success: {result.get('success', False)}")
+    logger.info(f"MT199 Reference: {MT199_REFERENCE}")
+    logger.info("=" * 100)
+    
+    return result
+
+
+if __name__ == "__main__":
+    result = main()
+    sys.exit(0 if result.get("success") else 1)

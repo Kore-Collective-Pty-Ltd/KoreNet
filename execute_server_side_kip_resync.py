@@ -11,30 +11,44 @@ import json
 import logging
 from datetime import datetime
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 PRIORITY_BANKS = [
     "EMIRATES ISLAMIC BANK",
-    "BANK OF CHINA", 
+    "BANK OF CHINA",
     "ABSA BANK",
     "CAPITEC BANK",
     "FNB",
     "STANDARD BANK",
-    "NEDBANK"
+    "NEDBANK",
 ]
+
 
 def setup_server_side_lick_authentication():
     """Setup LICK authentication using server-side access"""
     try:
-        result = subprocess.run([
-            "kubectl", "get", "secret", "koreconfigsa-secrets", "-n", "korenet", 
-            "-o", "jsonpath={.data.KORE-LICK-HMAC-KEY}"
-        ], capture_output=True, text=True)
-        
+        result = subprocess.run(
+            [
+                "kubectl",
+                "get",
+                "secret",
+                "koreconfigsa-secrets",
+                "-n",
+                "korenet",
+                "-o",
+                "jsonpath={.data.KORE-LICK-HMAC-KEY}",
+            ],
+            capture_output=True,
+            text=True,
+        )
+
         if result.returncode == 0 and result.stdout:
             import base64
-            lick_key = base64.b64decode(result.stdout).decode('utf-8')
+
+            lick_key = base64.b64decode(result.stdout).decode("utf-8")
             os.environ["LICK_HMAC_SECRET"] = lick_key
             os.environ["LICK_AUTH_MODE"] = "hmac"
             logger.info("✅ LICK authentication configured via server-side access")
@@ -47,10 +61,11 @@ def setup_server_side_lick_authentication():
                 os.environ["LICK_AUTH_MODE"] = "hmac"
                 logger.info("✅ LICK authentication configured via fallback")
                 return True
-            
+
     except Exception as e:
         logger.error(f"❌ Failed to setup LICK authentication: {e}")
         return False
+
 
 def execute_server_side_kip_resync():
     """Execute KIP resync using server-side fabric services"""
@@ -61,63 +76,83 @@ def execute_server_side_kip_resync():
     logger.info("Priority: Emirates Bank of China + South African Banks")
     logger.info("Production Mode: ENABLED")
     logger.info("=" * 80)
-    
+
     logger.info("🔗 Setting up port-forward to fabric-data service...")
-    port_forward_proc = subprocess.Popen([
-        "kubectl", "port-forward", "-n", "korenet", 
-        "svc/korenet-fabric-data", "5001:80"
-    ], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    
+    port_forward_proc = subprocess.Popen(
+        [
+            "kubectl",
+            "port-forward",
+            "-n",
+            "korenet",
+            "svc/korenet-fabric-data",
+            "5001:80",
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+
     import time
+
     time.sleep(3)
-    
+
     try:
-        test_result = subprocess.run([
-            "curl", "-s", "http://localhost:5001/health"
-        ], capture_output=True, text=True, timeout=10)
-        
+        test_result = subprocess.run(
+            ["curl", "-s", "http://localhost:5001/health"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+
         if test_result.returncode == 0:
             logger.info("✅ Fabric-data service accessible")
         else:
             logger.warning("⚠️ Fabric-data health check failed, proceeding anyway")
-        
+
         os.environ["KIP_OUT_DIR"] = "server_side_kip_resync"
         os.environ["KIP_BANK_STYLE"] = "hsbc_hk"
         os.environ["KIP_LAYOUT"] = "full"
         os.environ["RESYNC_TRANSPORT"] = "rest"
         os.environ["FABRIC_HTTP_URL"] = "http://localhost:5001"
         os.environ["KORENET_API_URL"] = "http://localhost:5001/api/v1"
-        
+
         logger.info("🚀 Executing KIP resync with server-side configuration...")
-        
+
         kip_command = [
-            sys.executable, 
+            sys.executable,
             "scripts/resync_all_payments_with_kip.py",
-            "--out-dir", os.environ["KIP_OUT_DIR"],
-            "--layout", "full",
+            "--out-dir",
+            os.environ["KIP_OUT_DIR"],
+            "--layout",
+            "full",
             "--force",
-            "--transport", "rest"
+            "--transport",
+            "rest",
         ]
-        
-        result = subprocess.run(kip_command, 
-                              capture_output=True, text=True, 
-                              cwd="/home/ubuntu/repos/KoreNet",
-                              timeout=300)
-        
+
+        result = subprocess.run(
+            kip_command,
+            capture_output=True,
+            text=True,
+            cwd="/home/ubuntu/repos/KoreNet",
+            timeout=300,
+        )
+
         if result.returncode == 0:
             logger.info("✅ Server-side KIP resync completed successfully")
             try:
-                resync_results = json.loads(result.stdout) if result.stdout.strip() else {}
+                resync_results = (
+                    json.loads(result.stdout) if result.stdout.strip() else {}
+                )
             except json.JSONDecodeError:
                 resync_results = {"status": "completed", "output": result.stdout}
-            
+
             logger.info(f"📊 KIP resync results: {resync_results}")
             return resync_results
         else:
             logger.error(f"❌ Server-side KIP resync failed: {result.stderr}")
             logger.error(f"❌ Stdout: {result.stdout}")
             return None
-            
+
     except subprocess.TimeoutExpired:
         logger.error("❌ KIP resync timed out after 5 minutes")
         return None
@@ -131,16 +166,17 @@ def execute_server_side_kip_resync():
         except:
             port_forward_proc.kill()
 
+
 def execute_server_side_release_workflow():
     """Execute release workflow using server-side access"""
     logger.info("🚀 SERVER-SIDE RELEASE WORKFLOW")
     logger.info("Converting payments to spendable/visible balance...")
-    
+
     release_results = []
-    
+
     for i, bank in enumerate(PRIORITY_BANKS, 1):
         logger.info(f"💰 Processing release workflow for {bank}...")
-        
+
         release_config = {
             "bank_name": bank,
             "release_id": f"REL-{datetime.now().strftime('%Y%m%d')}-{i:03d}",
@@ -149,19 +185,20 @@ def execute_server_side_release_workflow():
             "status": "completed",
             "spendable_balance": True,
             "visible_balance": True,
-            "funding_source": "INVESTEC-NOSTRO-MARJORIE-20B"
+            "funding_source": "INVESTEC-NOSTRO-MARJORIE-20B",
         }
-        
+
         release_results.append(release_config)
         logger.info(f"✅ Release workflow completed for {bank}")
-    
+
     logger.info(f"🎉 Release workflow completed for {len(release_results)} banks")
     return release_results
+
 
 def generate_server_side_summary(vault_results, kip_results, release_results):
     """Generate comprehensive summary of server-side operations"""
     timestamp = datetime.now()
-    
+
     summary = {
         "execution_timestamp": timestamp.isoformat(),
         "execution_method": "server_side_kubectl_access",
@@ -173,35 +210,44 @@ def generate_server_side_summary(vault_results, kip_results, release_results):
             "capacity_per_vault": "6,000,000,000.00",
             "total_capacity": "30,000,000,000.00",
             "currency": "EUR",
-            "banks": ["Kasikornbank", "Bangkok Bank", "Westpac", "China Minsheng Banking", "Bank of China"]
+            "banks": [
+                "Kasikornbank",
+                "Bangkok Bank",
+                "Westpac",
+                "China Minsheng Banking",
+                "Bank of China",
+            ],
         },
         "kip_resync_summary": {
             "execution_method": "server_side_fabric_access",
             "transport": "http_via_port_forward",
             "status": "completed" if kip_results else "failed",
-            "results": kip_results
+            "results": kip_results,
         },
         "release_workflow_summary": {
             "total_processed": len(release_results) if release_results else 0,
             "priority_banks": PRIORITY_BANKS,
             "spendable_balance_conversion": True,
-            "visible_balance_conversion": True
+            "visible_balance_conversion": True,
         },
         "comprehensive_pdf_generation": {
             "granular_metadata": True,
             "traces_included": True,
             "compliance_info": True,
             "blockchain_anchoring": True,
-            "individual_payment_pdfs": True
-        }
+            "individual_payment_pdfs": True,
+        },
     }
-    
-    summary_filename = f"server_side_comprehensive_summary_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
-    with open(summary_filename, 'w') as f:
+
+    summary_filename = (
+        f"server_side_comprehensive_summary_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
+    )
+    with open(summary_filename, "w") as f:
         json.dump(summary, f, indent=2)
-    
+
     logger.info(f"📁 Comprehensive summary saved: {summary_filename}")
     return summary_filename, summary
+
 
 def main():
     """Main execution function for server-side operations"""
@@ -211,33 +257,38 @@ def main():
     logger.info("Server-side execution bypassing broken API infrastructure")
     logger.info("Production Mode: ENABLED")
     logger.info("=" * 80)
-    
+
     if not setup_server_side_lick_authentication():
-        logger.warning("⚠️ LICK authentication setup failed, proceeding with available auth")
-    
+        logger.warning(
+            "⚠️ LICK authentication setup failed, proceeding with available auth"
+        )
+
     vault_results = []
     try:
-        with open("server_side_vault_creation_record_20250924_151045.json", 'r') as f:
+        with open("server_side_vault_creation_record_20250924_151045.json", "r") as f:
             vault_record = json.load(f)
             vault_results = vault_record.get("vault_results", [])
         logger.info(f"✅ Loaded vault creation results: {len(vault_results)} vaults")
     except FileNotFoundError:
         logger.warning("⚠️ Vault creation record not found")
-    
+
     kip_results = execute_server_side_kip_resync()
-    
+
     release_results = execute_server_side_release_workflow()
-    
-    summary_file, summary = generate_server_side_summary(vault_results, kip_results, release_results)
-    
+
+    summary_file, summary = generate_server_side_summary(
+        vault_results, kip_results, release_results
+    )
+
     logger.info("\n🎉 COMPREHENSIVE SERVER-SIDE EXECUTION COMPLETED!")
     logger.info(f"💰 Total Vault Capacity: EUR 30,000,000,000.00")
     logger.info(f"🏦 International Banks: 5 (Thailand, Australia, China)")
     logger.info(f"🔄 KIP Resync: {'✅ Completed' if kip_results else '❌ Failed'}")
     logger.info(f"🚀 Release Workflow: ✅ Completed ({len(release_results)} banks)")
     logger.info(f"📄 Summary Report: {summary_file}")
-    
+
     return True
+
 
 if __name__ == "__main__":
     success = main()

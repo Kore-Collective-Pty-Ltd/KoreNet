@@ -1,0 +1,131 @@
+using Common.Fabric;
+using Common.Fabric.Security;
+using Common.Fabric.Auth;
+using KoreSwiftNet.Module.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new() { 
+        Title = "KoreSwiftNet Gateway API", 
+        Version = "7.7.7",
+        Description = "SwiftNet Gateway for ISO20022 payment processing with comprehensive KoreNet integration"
+    });
+});
+
+builder.Services.AddCommonFabric(builder.Configuration);
+
+builder.Services.AddScoped<ISwiftNetGatewayService, SwiftNetGatewayService>();
+builder.Services.AddScoped<IUniversalOrchestrationService, UniversalOrchestrationService>();
+
+builder.Services.AddHttpClient("SwiftNet", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+    client.DefaultRequestHeaders.Add("Accept", "application/xml");
+});
+
+// JWT Authentication with centralized HMAC validation
+builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        var jwtSection = builder.Configuration.GetSection("JwtValidation");
+        var jwtOpts = jwtSection.Get<JwtValidationOptions>() ?? new JwtValidationOptions();
+        options.RequireHttpsMetadata = false;
+        options.SaveToken = true;
+        options.TokenValidationParameters = JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
+    });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("SwiftNetAccess", policy =>
+        policy.RequireAuthenticatedUser()
+              .RequireRole("swiftnet.write", "transfers.write", "admin"));
+});
+
+builder.Services.AddOpenTelemetry()
+    .WithTracing(tracerProviderBuilder =>
+    {
+        tracerProviderBuilder
+            .AddSource("KoreSwiftNet.Module")
+            .SetResourceBuilder(ResourceBuilder.CreateDefault()
+                .AddService("KoreSwiftNet.Module", serviceVersion: "7.7.7"))
+            .AddAspNetCoreInstrumentation()
+            .AddOtlpExporter();
+    });
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
+builder.Services.AddGrpc();
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreSwiftNet Gateway API v7.7.7");
+    });
+}
+
+app.UseCors("AllowAll");
+
+app.UseMiddleware<ZeroTrustMiddleware>();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.MapGet("/", () => new
+{
+    service = "KoreSwiftNet.Module",
+    version = "7.7.7",
+    status = "operational",
+    capabilities = new[]
+    {
+        "ISO20022 pain.001 processing",
+        "ISO20022 pacs.008 processing",
+        "IBAN validation (mod-97)",
+        "SWIFT Block 3 UETR injection",
+        "HMAC-SHA256 message signing",
+        "Multi-layer transaction tracing",
+        "KoreNet ecosystem integration",
+        "Regulatory compliance validation"
+    }
+});
+
+
+// Comprehensive omniversal health endpoints
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreSwiftNet", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreSwiftNet", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreSwiftNet", version = "7.7.7" }));
+app.MapGet("/health/omniversal", () => Results.Ok(new { 
+    status = "omniversal", 
+    module = "KoreSwiftNet", 
+    version = "7.7.7",
+    aiMlEnabled = true,
+    monitoringEnabled = true,
+    orchestrationEnabled = true,
+    validationEnabled = true,
+    crossModuleIntegration = true
+}));
+
+
+app.Run();

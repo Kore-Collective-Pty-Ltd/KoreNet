@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealMoneroTransaction(string toAddress, double amount, string currency)
         {
+            var moneroRpcUrl = Environment.GetEnvironmentVariable("MONERO_RPC_URL");
+            var moneroRpcUser = Environment.GetEnvironmentVariable("MONERO_RPC_USER");
+            
+            if (string.IsNullOrEmpty(moneroRpcUrl) || string.IsNullOrEmpty(moneroRpcUser))
+            {
+                // PRODUCTION: No simulation allowed - real blockchain integration required
+                if (true) // PRODUCTION: Always require real blockchain integration
+                {
+                    await _auditTrail.LogAsync("MoneroValidatorService", new
+                    {
+                        action = "CreateRealMoneroTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Monero RPC credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Monero transaction requires MONERO_RPC_URL and MONERO_RPC_USER. " +
+                        "Configure proper blockchain credentials for production.");
+                }
+                
+                await _auditTrail.LogAsync("MoneroValidatorService", new
+                {
+                    action = "CreateSimulatedMoneroTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-monero_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Monero-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("MoneroValidatorService", new
             {
                 action = "CreateRealMoneroTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"monero_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Monero"
-            };
+            throw new NotImplementedException(
+                "Real Monero RPC transaction not yet implemented. " +
+                "Configure Monero wallet RPC and implement transfer RPC call.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

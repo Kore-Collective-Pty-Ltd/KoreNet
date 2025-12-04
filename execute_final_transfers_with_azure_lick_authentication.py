@@ -31,9 +31,13 @@ VAULT_NAME = "koreconfigsa"
 LICK_SECRET_NAME = "KORE_LICK_HMAC_KEY"
 JWT_SECRET_NAME = "JWT-API-KEY"
 
-SPECTROCOIN_API_KEY = "080dcb335426fe26c886818bcce3d9017865b322d9d861508895062d393be9d3f4b01ddbfa482c77"
+SPECTROCOIN_API_KEY = (
+    "080dcb335426fe26c886818bcce3d9017865b322d9d861508895062d393be9d3f4b01ddbfa482c77"
+)
 SPECTROCOIN_CLIENT_ID = "korenet"
-SPECTROCOIN_CLIENT_SECRET = "Ybe19TZLPhdJhaepvCivEeRkl707WcacczzbJwxafrnYnOi4G76rRaNIdqGSBg92"
+SPECTROCOIN_CLIENT_SECRET = (
+    "Ybe19TZLPhdJhaepvCivEeRkl707WcacczzbJwxafrnYnOi4G76rRaNIdqGSBg92"
+)
 SPECTROCOIN_DESTINATION_ADDRESS = "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87"
 SPECTROCOIN_BTC_ADDRESS = "bc1qqaf334wjnmg2lug4ppyzvr9dlzqryvd46m7fya"
 
@@ -42,16 +46,24 @@ BLACKSTONE_SWIFT = "TRWIGB2LXXX"
 BLACKSTONE_ACCOUNT = "92461400"
 BLACKSTONE_NAME = "Blackstone UK Investigations Limited"
 
+
 def fetch_azure_secret(vault_name, secret_name):
     """Fetch secret from Azure Key Vault"""
     try:
         print(f"🔐 Fetching {secret_name} from Azure Key Vault {vault_name}...")
         cmd = [
-            "az", "keyvault", "secret", "show",
-            "--vault-name", vault_name,
-            "--name", secret_name,
-            "--query", "value",
-            "-o", "tsv"
+            "az",
+            "keyvault",
+            "secret",
+            "show",
+            "--vault-name",
+            vault_name,
+            "--name",
+            secret_name,
+            "--query",
+            "value",
+            "-o",
+            "tsv",
         ]
         secret = subprocess.check_output(cmd).decode().strip()
         if not secret:
@@ -62,11 +74,12 @@ def fetch_azure_secret(vault_name, secret_name):
         print(f"❌ Failed to fetch {secret_name}: {str(e)}")
         return None
 
+
 def generate_lick_signature(secret_bytes, body, timestamp, encoding="hex"):
     """Generate LICK HMAC-SHA256 signature"""
     message = (body + timestamp).encode()
     sig = hmac.new(secret_bytes, message, hashlib.sha256).digest()
-    
+
     if encoding == "hex":
         return sig.hex()
     elif encoding == "base64":
@@ -74,29 +87,33 @@ def generate_lick_signature(secret_bytes, body, timestamp, encoding="hex"):
     else:
         raise ValueError("Unsupported encoding")
 
+
 def check_api_health():
     """Check if the KoreNet API is healthy"""
     try:
         print(f"🏥 Checking API health at {HEALTH_ENDPOINT}...")
         response = requests.get(HEALTH_ENDPOINT, timeout=10)
-        
+
         if response.status_code == 200:
             print(f"✅ API is healthy: {response.status_code} - {response.text}")
             return True
         else:
-            print(f"❌ API health check failed: {response.status_code} - {response.text}")
+            print(
+                f"❌ API health check failed: {response.status_code} - {response.text}"
+            )
             return False
-            
+
     except Exception as e:
         print(f"❌ API health check error: {str(e)}")
         return False
 
+
 def execute_spectrocoin_transfer_with_jwt(amount, currency, description, jwt_secret):
     """Execute SpectroCoin transfer using JWT authentication"""
-    
+
     reference_id = f"SPEC-{currency}-{int(time.time())}-{str(uuid.uuid4())[:8].upper()}"
     timestamp = str(int(datetime.utcnow().timestamp()))
-    
+
     payload = {
         "amount": amount,
         "currency": currency,
@@ -113,46 +130,47 @@ def execute_spectrocoin_transfer_with_jwt(amount, currency, description, jwt_sec
         "requiresMultiSig": True,
         "blockchainMode": "PRODUCTION",
         "transferType": "EXTERNAL_EXCHANGE",
-        "exchangeName": "SpectroCoin"
+        "exchangeName": "SpectroCoin",
     }
-    
-    body = json.dumps(payload, separators=(',', ':'))
+
+    body = json.dumps(payload, separators=(",", ":"))
     signature = generate_lick_signature(lick_secret.encode(), body, timestamp, "hex")
-    
+
     headers = {
         "x-lick-ts": timestamp,
         "x-lick-sig": signature,
         "content-type": "application/json",
         "X-KoreNet-Client": "lick-transfer/v1.0",
-        "X-Request-ID": reference_id
+        "X-Request-ID": reference_id,
     }
-    
-    print(f"\n💰 Executing {amount:,} {currency} transfer to SpectroCoin with JWT auth...")
+
+    print(
+        f"\n💰 Executing {amount:,} {currency} transfer to SpectroCoin with JWT auth..."
+    )
     print(f"📋 Reference ID: {reference_id}")
     print(f"🎯 Destination: {SPECTROCOIN_DESTINATION_ADDRESS}")
     print(f"🔐 JWT Token: {jwt_token[:50]}...")
-    
+
     try:
         print(f"🚀 Attempting crypto-transfer with JWT authentication...")
-        response = requests.post(CRYPTO_TRANSFER_ENDPOINT, 
-                               json=payload, 
-                               headers=headers, 
-                               timeout=30)
-        
+        response = requests.post(
+            CRYPTO_TRANSFER_ENDPOINT, json=payload, headers=headers, timeout=30
+        )
+
         print(f"📡 Response Status: {response.status_code}")
         print(f"📄 Response Headers: {dict(response.headers)}")
         print(f"📄 Response Body: {response.text}")
-        
+
         if response.status_code == 200:
             result = response.json()
             print(f"✅ SpectroCoin transfer successful!")
             print(f"🆔 Transaction ID: {result.get('transactionId', 'N/A')}")
             print(f"📊 Status: {result.get('status', 'N/A')}")
             return True, result
-            
+
     except Exception as e:
         print(f"❌ SpectroCoin transfer error: {str(e)}")
-    
+
     try:
         print(f"🔄 Attempting nostro-transfer with JWT authentication...")
         nostro_payload = {
@@ -169,37 +187,40 @@ def execute_spectrocoin_transfer_with_jwt(amount, currency, description, jwt_sec
             "signers": ["bryan-maiden", "general-benjii"],
             "requiresMultiSig": True,
             "transferType": "CORRESPONDENT_BANK",
-            "correspondentBank": "SpectroCoin"
+            "correspondentBank": "SpectroCoin",
         }
-        
+
         nostro_headers = headers.copy()
-        
-        response = requests.post(NOSTRO_TRANSFER_ENDPOINT, 
-                               json=nostro_payload, 
-                               headers=nostro_headers, 
-                               timeout=30)
-        
+
+        response = requests.post(
+            NOSTRO_TRANSFER_ENDPOINT,
+            json=nostro_payload,
+            headers=nostro_headers,
+            timeout=30,
+        )
+
         print(f"📡 Nostro Response Status: {response.status_code}")
         print(f"📄 Nostro Response Body: {response.text}")
-        
+
         if response.status_code == 200:
             result = response.json()
             print(f"✅ Nostro transfer successful!")
             print(f"🆔 Transaction ID: {result.get('transactionId', 'N/A')}")
             return True, result
-            
+
     except Exception as e:
         print(f"❌ Nostro transfer error: {str(e)}")
-    
+
     print(f"❌ Both transfer methods failed for {amount:,} {currency}")
     return False, None
 
+
 def execute_blackstone_transfer_with_jwt(jwt_secret):
     """Execute 250k GBP transfer to Blackstone using JWT authentication"""
-    
+
     reference_id = f"BLCK-GBP-{int(time.time())}-{str(uuid.uuid4())[:8].upper()}"
     timestamp = str(int(datetime.utcnow().timestamp()))
-    
+
     payload = {
         "amount": 250000,
         "currency": "GBP",
@@ -214,37 +235,36 @@ def execute_blackstone_transfer_with_jwt(jwt_secret):
         "requiresMultiSig": True,
         "transferType": "WISE_GBP",
         "routingMethod": "WISE",
-        "complianceRequired": True
+        "complianceRequired": True,
     }
-    
-    body = json.dumps(payload, separators=(',', ':'))
+
+    body = json.dumps(payload, separators=(",", ":"))
     signature = generate_lick_signature(lick_secret.encode(), body, timestamp, "hex")
-    
+
     headers = {
         "x-lick-ts": timestamp,
         "x-lick-sig": signature,
         "content-type": "application/json",
         "X-KoreNet-Client": "lick-transfer/v1.0",
-        "X-Request-ID": reference_id
+        "X-Request-ID": reference_id,
     }
-    
+
     print(f"\n💷 Executing 250,000 GBP transfer to Blackstone with JWT auth...")
     print(f"📋 Reference ID: {reference_id}")
     print(f"🏦 Beneficiary: {BLACKSTONE_NAME}")
     print(f"🎯 IBAN: {BLACKSTONE_IBAN}")
     print(f"🔐 JWT Token: {jwt_token[:50]}...")
-    
+
     try:
         print(f"🚀 Attempting Wise GBP transfer with JWT authentication...")
-        response = requests.post(WISE_TRANSFER_ENDPOINT, 
-                               json=payload, 
-                               headers=headers, 
-                               timeout=30)
-        
+        response = requests.post(
+            WISE_TRANSFER_ENDPOINT, json=payload, headers=headers, timeout=30
+        )
+
         print(f"📡 Response Status: {response.status_code}")
         print(f"📄 Response Headers: {dict(response.headers)}")
         print(f"📄 Response Body: {response.text}")
-        
+
         if response.status_code == 200:
             result = response.json()
             print(f"✅ Blackstone transfer successful!")
@@ -252,12 +272,13 @@ def execute_blackstone_transfer_with_jwt(jwt_secret):
             print(f"📊 Status: {result.get('status', 'N/A')}")
             print(f"🏦 SWIFT Reference: {result.get('swiftReference', 'N/A')}")
             return True, result
-            
+
     except Exception as e:
         print(f"❌ Blackstone transfer error: {str(e)}")
-    
+
     print(f"❌ Blackstone transfer failed")
     return False, None
+
 
 def main():
     """Main execution function"""
@@ -266,62 +287,83 @@ def main():
     print("💰 5M USDT + 5M USD to SpectroCoin + 250k GBP to Blackstone")
     print("🔐 Using Azure Key Vault JWT Authentication (koreconfigsa)")
     print("=" * 120)
-    
+
     if not check_api_health():
         print("❌ API is not healthy. Cannot proceed with transfers.")
         return
-    
+
     lick_secret = fetch_azure_secret(VAULT_NAME, LICK_SECRET_NAME)
     if not lick_secret:
         print("❌ Failed to fetch LICK secret. Cannot proceed with transfers.")
         return
-    
+
     print(f"✅ LICK secret fetched successfully ({len(lick_secret)} characters)")
-    
+
     transfers = [
-        ("SpectroCoin", 5000000, "USDT", "5M USDT transfer to SpectroCoin via Vale liquidity bridge"),
-        ("SpectroCoin", 5000000, "USD", "5M USD transfer to SpectroCoin via Vale liquidity bridge"),
-        ("Blackstone", 250000, "GBP", "250k GBP transfer to Blackstone UK Investigations via Wise")
+        (
+            "SpectroCoin",
+            5000000,
+            "USDT",
+            "5M USDT transfer to SpectroCoin via Vale liquidity bridge",
+        ),
+        (
+            "SpectroCoin",
+            5000000,
+            "USD",
+            "5M USD transfer to SpectroCoin via Vale liquidity bridge",
+        ),
+        (
+            "Blackstone",
+            250000,
+            "GBP",
+            "250k GBP transfer to Blackstone UK Investigations via Wise",
+        ),
     ]
-    
+
     successful_transfers = 0
     failed_transfers = 0
     transaction_results = []
-    
+
     for recipient, amount, currency, description in transfers:
         print(f"\n{'='*80}")
-        
+
         if recipient == "SpectroCoin":
-            success, result = execute_spectrocoin_transfer_with_jwt(amount, currency, description, jwt_secret)
+            success, result = execute_spectrocoin_transfer_with_jwt(
+                amount, currency, description, jwt_secret
+            )
         else:  # Blackstone
             success, result = execute_blackstone_transfer_with_jwt(jwt_secret)
-        
+
         if success:
             successful_transfers += 1
-            transaction_results.append({
-                "recipient": recipient,
-                "amount": amount,
-                "currency": currency,
-                "status": "SUCCESS",
-                "result": result
-            })
+            transaction_results.append(
+                {
+                    "recipient": recipient,
+                    "amount": amount,
+                    "currency": currency,
+                    "status": "SUCCESS",
+                    "result": result,
+                }
+            )
         else:
             failed_transfers += 1
-            transaction_results.append({
-                "recipient": recipient,
-                "amount": amount,
-                "currency": currency,
-                "status": "FAILED",
-                "result": None
-            })
-        
+            transaction_results.append(
+                {
+                    "recipient": recipient,
+                    "amount": amount,
+                    "currency": currency,
+                    "status": "FAILED",
+                    "result": None,
+                }
+            )
+
         if recipient == "SpectroCoin" and currency == "USDT":
             print("⏳ Waiting 5 seconds before next transfer...")
             time.sleep(5)
         elif recipient == "SpectroCoin" and currency == "USD":
             print("⏳ Waiting 3 seconds before Blackstone transfer...")
             time.sleep(3)
-    
+
     print("\n" + "=" * 120)
     print("📊 FINAL TRANSFER EXECUTION SUMMARY")
     print("=" * 120)
@@ -331,16 +373,22 @@ def main():
     print(f"🎯 SpectroCoin Destination: {SPECTROCOIN_DESTINATION_ADDRESS}")
     print(f"🏦 Blackstone IBAN: {BLACKSTONE_IBAN}")
     print(f"📅 Execution Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}")
-    
+
     print(f"\n📋 DETAILED RESULTS:")
     for i, result in enumerate(transaction_results, 1):
-        print(f"  {i}. {result['recipient']}: {result['amount']:,} {result['currency']} - {result['status']}")
-        if result['result']:
-            print(f"     Transaction ID: {result['result'].get('transactionId', 'N/A')}")
+        print(
+            f"  {i}. {result['recipient']}: {result['amount']:,} {result['currency']} - {result['status']}"
+        )
+        if result["result"]:
+            print(
+                f"     Transaction ID: {result['result'].get('transactionId', 'N/A')}"
+            )
             print(f"     Status: {result['result'].get('status', 'N/A')}")
-            if 'swiftReference' in result['result']:
-                print(f"     SWIFT Reference: {result['result'].get('swiftReference', 'N/A')}")
-    
+            if "swiftReference" in result["result"]:
+                print(
+                    f"     SWIFT Reference: {result['result'].get('swiftReference', 'N/A')}"
+                )
+
     if successful_transfers == 3:
         print("\n🎉 ALL TRANSFERS COMPLETED SUCCESSFULLY!")
         print("🔗 SpectroCoin transfers processed via Vale liquidity bridge")
@@ -353,8 +401,9 @@ def main():
         print("\n💥 ALL TRANSFERS FAILED")
         print("🔍 Check JWT authentication and API connectivity")
         print("🔧 Verify Azure Key Vault access and secret validity")
-    
+
     print("=" * 120)
+
 
 if __name__ == "__main__":
     main()

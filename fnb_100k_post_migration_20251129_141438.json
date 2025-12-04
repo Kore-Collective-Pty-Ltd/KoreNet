@@ -1,0 +1,32 @@
+{
+  "kore_id": "KORE-TXN-18B2B59B-5677",
+  "uetr": "bd1a6190-a9ba-fc20-f430-b34d5cae4c7b",
+  "timestamp": "2025-11-29T14:14:37.259920",
+  "amount": 100000.0,
+  "currency": "ZAR",
+  "beneficiary": "Ambient Morrison Connect",
+  "account": "63137403232",
+  "bank": "FNB",
+  "endpoints_tried": [
+    {
+      "endpoint": "fnb-from-vault",
+      "status": 404,
+      "response": ""
+    },
+    {
+      "endpoint": "nostro-transfer",
+      "status": 404,
+      "response": ""
+    },
+    {
+      "endpoint": "straight-bank-transfer",
+      "status": 404,
+      "response": ""
+    },
+    {
+      "endpoint": "vault-to-account",
+      "status": 404,
+      "response": ""
+    }
+  ]
+}

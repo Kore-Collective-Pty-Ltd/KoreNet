@@ -58,20 +58,16 @@ payload = {
         "addressLine2": BEN_ADDR2,
         "city": BEN_CITY,
         "postalCode": BEN_POSTAL,
-        "country": BEN_COUNTRY
+        "country": BEN_COUNTRY,
     },
-    "bank": {
-        "name": BANK_NAME,
-        "swift": BANK_SWIFT,
-        "accountNumber": BANK_ACCOUNT
-    },
+    "bank": {"name": BANK_NAME, "swift": BANK_SWIFT, "accountNumber": BANK_ACCOUNT},
     "rail": RAIL,
     "options": {
         "requireMt103": True,
         "requirePdf": True,
         "requireMultisig": True,
-        "classifyDomesticInternational": True
-    }
+        "classifyDomesticInternational": True,
+    },
 }
 
 payload_json = json.dumps(payload, separators=(",", ":"))
@@ -79,30 +75,40 @@ payload_json = json.dumps(payload, separators=(",", ":"))
 env = os.environ.copy()
 common_args = [
     "grpcurl",
-    "-authority", FABRIC_HOST.split(":")[0],
-    "-cacert", "/etc/ssl/certs/ca-certificates.crt",
-    "-H", f"Authorization: Bearer {FABRIC_TOKEN}",
+    "-authority",
+    FABRIC_HOST.split(":")[0],
+    "-cacert",
+    "/etc/ssl/certs/ca-certificates.crt",
+    "-H",
+    f"Authorization: Bearer {FABRIC_TOKEN}",
 ]
 
 try:
     sentinel_args = common_args + [
-        "-d", json.dumps({
-            "uetr": UETR,
-            "tags": ["wise", "vale", "zar", "capitec", "vault-sync"],
-            "levels": ["hummingbird:3", "ledger:deep"]
-        }, separators=(",", ":")),
+        "-d",
+        json.dumps(
+            {
+                "uetr": UETR,
+                "tags": ["wise", "vale", "zar", "capitec", "vault-sync"],
+                "levels": ["hummingbird:3", "ledger:deep"],
+            },
+            separators=(",", ":"),
+        ),
         "sentinel.korenet.cloud:443",
-        "sentinel.traces.v1.Tracer/Monitor"
+        "sentinel.traces.v1.Tracer/Monitor",
     ]
     with open(trace_path, "wb") as tf:
-        p = subprocess.Popen(sentinel_args, stdout=tf, stderr=subprocess.STDOUT, env=env)
+        p = subprocess.Popen(
+            sentinel_args, stdout=tf, stderr=subprocess.STDOUT, env=env
+        )
 except Exception as e:
     p = None
 
 cmd = common_args + [
-    "-d", payload_json,
+    "-d",
+    payload_json,
     FABRIC_HOST,
-    "payments.v1.TransferService/Create"
+    "payments.v1.TransferService/Create",
 ]
 
 try:
@@ -138,6 +144,6 @@ result = {
     "uetr": uetr,
     "koreId": kore_id,
     "field70": field70,
-    "pdfUrl": pdf_url
+    "pdfUrl": pdf_url,
 }
 print(json.dumps(result, indent=2, ensure_ascii=False))

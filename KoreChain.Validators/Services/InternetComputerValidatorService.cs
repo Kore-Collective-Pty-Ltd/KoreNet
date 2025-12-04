@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealInternetComputerTransaction(string toAddress, double amount, string currency)
         {
+            var icpHostUrl = Environment.GetEnvironmentVariable("ICP_HOST_URL");
+            var icpIdentityPem = Environment.GetEnvironmentVariable("ICP_IDENTITY_PEM");
+            
+            if (string.IsNullOrEmpty(icpHostUrl) || string.IsNullOrEmpty(icpIdentityPem))
+            {
+                // PRODUCTION: No simulation allowed - real blockchain integration required
+                if (true) // PRODUCTION: Always require real blockchain integration
+                {
+                    await _auditTrail.LogAsync("InternetComputerValidatorService", new
+                    {
+                        action = "CreateRealInternetComputerTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Internet Computer credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Internet Computer transaction requires ICP_HOST_URL and ICP_IDENTITY_PEM. " +
+                        "Configure proper blockchain credentials for production.");
+                }
+                
+                await _auditTrail.LogAsync("InternetComputerValidatorService", new
+                {
+                    action = "CreateSimulatedInternetComputerTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-ic_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "InternetComputer-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("InternetComputerValidatorService", new
             {
                 action = "CreateRealInternetComputerTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"ic_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "InternetComputer"
-            };
+            throw new NotImplementedException(
+                "Real Internet Computer transaction not yet implemented. " +
+                "Configure agent-js SDK and implement ICP ledger transfer.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

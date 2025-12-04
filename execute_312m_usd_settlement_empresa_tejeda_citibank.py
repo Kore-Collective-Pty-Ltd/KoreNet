@@ -4,9 +4,10 @@ import requests
 import json
 from datetime import datetime
 
+
 def execute_312m_usd_settlement():
     """Execute $312M USD settlement to EMPRESA TEJEDA MONTILLA, SRL at Citibank Miami"""
-    
+
     settlement_data = {
         "messageId": "PAY-20250813-0001",
         "instructionId": "PAY-20250813-0001",
@@ -24,17 +25,17 @@ def execute_312m_usd_settlement():
         "remittanceInfo": "Payment to EMPRESA TEJEDA MONTILLA, SRL",
         "settlementMethod": "CLRG",
         "priority": "HIGH",
-        "creationDateTime": "2025-08-13T12:00:00Z"
+        "creationDateTime": "2025-08-13T12:00:00Z",
     }
-    
+
     signatures = {
         "primaryAuthority": "General Benjii",
-        "secondaryAuthority": "BW Maiden", 
+        "secondaryAuthority": "BW Maiden",
         "systemAuthority": "settlement.executor@korenet.vip",
         "validationStatus": "APPROVED",
-        "validationTimestamp": datetime.utcnow().isoformat() + "Z"
+        "validationTimestamp": datetime.utcnow().isoformat() + "Z",
     }
-    
+
     pacs_payload = {
         "Document": {
             "FIToFICstmrCdtTrf": {
@@ -42,18 +43,16 @@ def execute_312m_usd_settlement():
                     "MsgId": settlement_data["messageId"],
                     "CreDtTm": settlement_data["creationDateTime"],
                     "NbOfTxs": 1,
-                    "SttlmInf": {
-                        "SttlmMtd": settlement_data["settlementMethod"]
-                    }
+                    "SttlmInf": {"SttlmMtd": settlement_data["settlementMethod"]},
                 },
                 "CdtTrfTxInf": {
                     "PmtId": {
                         "InstrId": settlement_data["instructionId"],
-                        "EndToEndId": settlement_data["endToEndId"]
+                        "EndToEndId": settlement_data["endToEndId"],
                     },
                     "IntrBkSttlmAmt": {
                         "Ccy": settlement_data["currency"],
-                        "Amount": settlement_data["amount"]
+                        "Amount": settlement_data["amount"],
                     },
                     "ChrgBr": "OUR",
                     "CdtrAgt": {
@@ -65,59 +64,56 @@ def execute_312m_usd_settlement():
                                 "TwnNm": "MIAMI",
                                 "CtrySubDvsn": "FLORIDA",
                                 "Ctry": "US",
-                                "PstCd": "33178"
-                            }
+                                "PstCd": "33178",
+                            },
                         }
                     },
-                    "Cdtr": {
-                        "Nm": settlement_data["creditorName"]
-                    },
+                    "Cdtr": {"Nm": settlement_data["creditorName"]},
                     "CdtrAcct": {
-                        "Id": {
-                            "Othr": {
-                                "Id": settlement_data["creditorAccount"]
-                            }
-                        }
+                        "Id": {"Othr": {"Id": settlement_data["creditorAccount"]}}
                     },
-                    "RmtInf": {
-                        "Ustrd": settlement_data["remittanceInfo"]
-                    }
+                    "RmtInf": {"Ustrd": settlement_data["remittanceInfo"]},
                 },
-                "MultiSignatureValidation": signatures
+                "MultiSignatureValidation": signatures,
             }
         }
     }
-    
-    print(f"🏦 Executing $312M USD Settlement to EMPRESA TEJEDA MONTILLA, SRL at Citibank Miami")
+
+    print(
+        f"🏦 Executing $312M USD Settlement to EMPRESA TEJEDA MONTILLA, SRL at Citibank Miami"
+    )
     print(f"📋 Message ID: {settlement_data['messageId']}")
     print(f"💰 Amount: ${settlement_data['amount']:,.2f} USD")
     print(f"🏛️ Creditor BIC: {settlement_data['creditorBIC']}")
     print(f"📧 Account: {settlement_data['creditorAccount']}")
-    
+
     try:
         import os
+
         base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
         if os.getenv("ENVIRONMENT") == "development":
             base = "http://localhost:8081/api"
         webhook_url = f"{base}/pacs/webhook"
-        
+
         headers = {
-            'Content-Type': 'application/json',
-            'User-Agent': 'KoreNet-Settlement-Executor/1.0',
-            'X-Settlement-Priority': settlement_data["priority"],
-            'X-Multi-Signature-Validation': 'APPROVED'
+            "Content-Type": "application/json",
+            "User-Agent": "KoreNet-Settlement-Executor/1.0",
+            "X-Settlement-Priority": settlement_data["priority"],
+            "X-Multi-Signature-Validation": "APPROVED",
         }
-        
+
         print(f"\n🚀 Sending settlement request to PACS webhook...")
-        response = requests.post(webhook_url, json=pacs_payload, headers=headers, timeout=30)
-        
+        response = requests.post(
+            webhook_url, json=pacs_payload, headers=headers, timeout=30
+        )
+
         print(f"📡 Response Status: {response.status_code}")
         print(f"📄 Response Headers: {dict(response.headers)}")
-        
+
         if response.status_code == 200:
             print("✅ Settlement executed successfully!")
             print(f"🕐 Execution timestamp: {datetime.utcnow().isoformat()}Z")
-            
+
             settlement_log = {
                 "settlement_id": settlement_data["transactionId"],
                 "amount": f"${settlement_data['amount']:,.2f}",
@@ -129,20 +125,20 @@ def execute_312m_usd_settlement():
                 "status": "SUCCESS",
                 "execution_time": datetime.utcnow().isoformat() + "Z",
                 "api_response": response.status_code,
-                "multi_signature_validation": signatures
+                "multi_signature_validation": signatures,
             }
-            
+
             print(f"\n📊 Settlement Summary:")
             for key, value in settlement_log.items():
                 print(f"   {key}: {value}")
-                
+
             return settlement_log
-            
+
         else:
             print(f"❌ Settlement failed with status {response.status_code}")
             print(f"Response: {response.text}")
             return None
-            
+
     except requests.exceptions.RequestException as e:
         print(f"🚨 Network error during settlement execution: {e}")
         return None
@@ -150,9 +146,12 @@ def execute_312m_usd_settlement():
         print(f"🚨 Unexpected error: {e}")
         return None
 
+
 if __name__ == "__main__":
     result = execute_312m_usd_settlement()
     if result:
-        print(f"\n🎉 $312M USD settlement to EMPRESA TEJEDA MONTILLA, SRL completed successfully!")
+        print(
+            f"\n🎉 $312M USD settlement to EMPRESA TEJEDA MONTILLA, SRL completed successfully!"
+        )
     else:
         print(f"\n💥 Settlement execution failed!")

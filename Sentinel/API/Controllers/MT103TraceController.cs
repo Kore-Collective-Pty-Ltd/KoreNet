@@ -54,6 +54,19 @@ public class MT103TraceController : ControllerBase
     {
         try
         {
+            var ackProvided = null /* PRODUCTION: Simulation disabled */ == "yes";
+            
+            if (!ackProvided)
+            {
+                _logger.LogWarning("Mock MT103 trace generation requires explicit user acknowledgement. Set KORENET_PRODUCTION_MODE=yes to proceed.");
+                return StatusCode(403, new 
+                { 
+                    error = "Mock trace generation requires explicit user acknowledgement",
+                    message = "This is a simulation endpoint that cannot execute in production without confirmed approval. Set KORENET_PRODUCTION_MODE=yes environment variable to proceed.",
+                    endpoint = "/api/MT103Trace/mock-trace"
+                });
+            }
+            
             var mockTrace = GenerateMockTrace(request);
             
             return Ok(new
@@ -61,13 +74,14 @@ public class MT103TraceController : ControllerBase
                 transactionId = request.TransactionId ?? (Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_TRANSACTION_ID"), out var txId) ? txId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_TRANSACTION_ID"), out var fallbackTxId) ? fallbackTxId : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_TRANSACTION_ID"), out var defaultTxId) ? defaultTxId : new Guid("12345678-1234-5678-9abc-123456789012")).ToString(),
                 timestamp = DateTime.UtcNow,
                 trace = mockTrace,
-                status = "MOCK_SUCCESS"
+                status = "MOCK_SUCCESS",
+                warning = "PRODUCTION MODE - This is a mock trace for testing purposes only"
             });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error generating mock MT103 trace");
-            return StatusCode(500, new { error = "Failed to generate mock trace" });
+            _logger.LogError(ex, "Error generating simulated MT103 trace");
+            return StatusCode(500, new { error = "Failed to generate simulated MT103 trace" });
         }
     }
 

@@ -24,7 +24,14 @@ import uuid
 from datetime import datetime, timezone
 from typing import Dict, Any, List
 from reportlab.lib.pagesizes import letter
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak, Table, TableStyle
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    PageBreak,
+    Table,
+    TableStyle,
+)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
@@ -486,7 +493,7 @@ Master Settlement Hash: {hashlib.sha256(f"MASTER-{transaction_data['kore_id']}-{
 def generate_standard_settlement_pdf(transaction_data: Dict[str, Any]) -> str:
     """
     Generate standard 11-document settlement PDF
-    
+
     Args:
         transaction_data: Dictionary containing transaction details
             Required keys:
@@ -501,144 +508,185 @@ def generate_standard_settlement_pdf(transaction_data: Dict[str, Any]) -> str:
             - branch_code: Branch code (optional)
             - swift_code: SWIFT/BIC code
             - settlement_type: Settlement type (optional)
-    
+
     Returns:
         str: Filename of generated PDF
     """
-    timestamp = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     output_filename = f"11_Document_Settlement_Pack_{transaction_data.get('beneficiary_name', 'TRANSFER').replace(' ', '_')}_{timestamp}.pdf"
-    
+
     print(f"\n{'='*80}")
     print("GENERATING 11-DOCUMENT SETTLEMENT PDF PACK")
     print(f"{'='*80}")
     print(f"📄 Transaction: {transaction_data.get('kore_id', 'N/A')}")
-    print(f"💰 Amount: {transaction_data.get('currency', 'ZAR')} {transaction_data.get('amount', 0):,.2f}")
+    print(
+        f"💰 Amount: {transaction_data.get('currency', 'ZAR')} {transaction_data.get('amount', 0):,.2f}"
+    )
     print(f"🏦 Beneficiary: {transaction_data.get('beneficiary_name', 'N/A')}")
     print(f"📊 Account: {transaction_data.get('account_number', 'N/A')}")
     print(f"🏛️ Bank: {transaction_data.get('bank_name', 'N/A')}")
-    
+
     doc = SimpleDocTemplate(output_filename, pagesize=letter)
     story = []
     styles = getSampleStyleSheet()
-    
+
     title_style = ParagraphStyle(
-        'CustomTitle',
-        parent=styles['Heading1'],
+        "CustomTitle",
+        parent=styles["Heading1"],
         fontSize=18,
-        textColor=colors.HexColor('#1a1a1a'),
+        textColor=colors.HexColor("#1a1a1a"),
         spaceAfter=30,
-        alignment=1
+        alignment=1,
     )
-    
-    story.append(Spacer(1, 2*inch))
+
+    story.append(Spacer(1, 2 * inch))
     story.append(Paragraph("KORE COLLECTIVE", title_style))
-    story.append(Paragraph("11-Document Settlement Pack", styles['Heading2']))
-    story.append(Spacer(1, 0.5*inch))
-    story.append(Paragraph(f"Transaction Reference: {transaction_data['kore_id']}", styles['Normal']))
-    story.append(Paragraph(f"Generation Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['Normal']))
-    story.append(Spacer(1, 0.3*inch))
-    story.append(Paragraph(f"Amount: {transaction_data['currency']} {transaction_data['amount']:,.2f}", styles['Normal']))
-    story.append(Paragraph(f"Beneficiary: {transaction_data['beneficiary_name']}", styles['Normal']))
-    story.append(Spacer(1, 1*inch))
-    story.append(Paragraph("Registration Number: 2020/118214/07", styles['Normal']))
+    story.append(Paragraph("11-Document Settlement Pack", styles["Heading2"]))
+    story.append(Spacer(1, 0.5 * inch))
+    story.append(
+        Paragraph(
+            f"Transaction Reference: {transaction_data['kore_id']}", styles["Normal"]
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Generation Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            styles["Normal"],
+        )
+    )
+    story.append(Spacer(1, 0.3 * inch))
+    story.append(
+        Paragraph(
+            f"Amount: {transaction_data['currency']} {transaction_data['amount']:,.2f}",
+            styles["Normal"],
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Beneficiary: {transaction_data['beneficiary_name']}", styles["Normal"]
+        )
+    )
+    story.append(Spacer(1, 1 * inch))
+    story.append(Paragraph("Registration Number: 2020/118214/07", styles["Normal"]))
     story.append(PageBreak())
-    
+
     print("   [1/11] Generating MT103 SWIFT Confirmation...")
-    story.append(Paragraph("Document 1: MT103 SWIFT Confirmation", styles['Heading2']))
-    story.append(Spacer(1, 0.2*inch))
+    story.append(Paragraph("Document 1: MT103 SWIFT Confirmation", styles["Heading2"]))
+    story.append(Spacer(1, 0.2 * inch))
     mt103_text = generate_mt103(transaction_data)
-    for line in mt103_text.split('\n'):
-        story.append(Paragraph(line.replace(' ', '&nbsp;'), styles['Code']))
+    for line in mt103_text.split("\n"):
+        story.append(Paragraph(line.replace(" ", "&nbsp;"), styles["Code"]))
     story.append(PageBreak())
-    
+
     print("   [2/11] Generating PACS.008 ISO 20022 Message...")
-    story.append(Paragraph("Document 2: PACS.008 ISO 20022 Payment Message", styles['Heading2']))
-    story.append(Spacer(1, 0.2*inch))
+    story.append(
+        Paragraph("Document 2: PACS.008 ISO 20022 Payment Message", styles["Heading2"])
+    )
+    story.append(Spacer(1, 0.2 * inch))
     pacs_text = generate_pacs008(transaction_data)
-    for line in pacs_text.split('\n'):
-        story.append(Paragraph(line, styles['Normal']))
+    for line in pacs_text.split("\n"):
+        story.append(Paragraph(line, styles["Normal"]))
     story.append(PageBreak())
-    
+
     print("   [3/11] Generating Payment Settlement Slip...")
-    story.append(Paragraph("Document 3: Payment Settlement Slip", styles['Heading2']))
-    story.append(Spacer(1, 0.2*inch))
+    story.append(Paragraph("Document 3: Payment Settlement Slip", styles["Heading2"]))
+    story.append(Spacer(1, 0.2 * inch))
     slip_text = generate_payment_slip(transaction_data)
-    for line in slip_text.split('\n'):
-        story.append(Paragraph(line, styles['Normal']))
+    for line in slip_text.split("\n"):
+        story.append(Paragraph(line, styles["Normal"]))
     story.append(PageBreak())
-    
+
     print("   [4/11] Generating Deep Ledger Trace (L3-4)...")
-    story.append(Paragraph("Document 4: Deep Ledger Trace (Levels 3-4)", styles['Heading2']))
-    story.append(Spacer(1, 0.2*inch))
+    story.append(
+        Paragraph("Document 4: Deep Ledger Trace (Levels 3-4)", styles["Heading2"])
+    )
+    story.append(Spacer(1, 0.2 * inch))
     ledger_trace = generate_deep_ledger_trace(transaction_data)
-    for line in ledger_trace.split('\n'):
-        story.append(Paragraph(line, styles['Normal']))
+    for line in ledger_trace.split("\n"):
+        story.append(Paragraph(line, styles["Normal"]))
     story.append(PageBreak())
-    
+
     print("   [5/11] Generating Hummingbird Trace (L2-5)...")
-    story.append(Paragraph("Document 5: Hummingbird Datalogic Trace (Levels 2-5)", styles['Heading2']))
-    story.append(Spacer(1, 0.2*inch))
+    story.append(
+        Paragraph(
+            "Document 5: Hummingbird Datalogic Trace (Levels 2-5)", styles["Heading2"]
+        )
+    )
+    story.append(Spacer(1, 0.2 * inch))
     hummingbird_trace = generate_hummingbird_trace(transaction_data)
-    for line in hummingbird_trace.split('\n'):
-        story.append(Paragraph(line, styles['Normal']))
+    for line in hummingbird_trace.split("\n"):
+        story.append(Paragraph(line, styles["Normal"]))
     story.append(PageBreak())
-    
+
     print("   [6/11] Generating SniffSniff Trace (L2-5)...")
-    story.append(Paragraph("Document 6: SniffSniff Ledger Trace (Levels 2-5)", styles['Heading2']))
-    story.append(Spacer(1, 0.2*inch))
+    story.append(
+        Paragraph(
+            "Document 6: SniffSniff Ledger Trace (Levels 2-5)", styles["Heading2"]
+        )
+    )
+    story.append(Spacer(1, 0.2 * inch))
     sniffsniff_trace = generate_sniffsniff_trace(transaction_data)
-    for line in sniffsniff_trace.split('\n'):
-        story.append(Paragraph(line, styles['Normal']))
+    for line in sniffsniff_trace.split("\n"):
+        story.append(Paragraph(line, styles["Normal"]))
     story.append(PageBreak())
-    
+
     # Document 7: Deep Downstream Trace
     print("   [7/11] Generating Deep Downstream Trace...")
-    story.append(Paragraph("Document 7: Deep Downstream Trace", styles['Heading2']))
-    story.append(Spacer(1, 0.2*inch))
+    story.append(Paragraph("Document 7: Deep Downstream Trace", styles["Heading2"]))
+    story.append(Spacer(1, 0.2 * inch))
     downstream_trace = generate_deep_downstream_trace(transaction_data)
-    for line in downstream_trace.split('\n'):
-        story.append(Paragraph(line, styles['Normal']))
+    for line in downstream_trace.split("\n"):
+        story.append(Paragraph(line, styles["Normal"]))
     story.append(PageBreak())
-    
+
     # Document 8: Sender/Receiver Ledgers
     print("   [8/11] Generating Sender & Receiver Ledgers...")
-    story.append(Paragraph("Document 8: Sender & Receiver Ledgers", styles['Heading2']))
-    story.append(Spacer(1, 0.2*inch))
+    story.append(Paragraph("Document 8: Sender & Receiver Ledgers", styles["Heading2"]))
+    story.append(Spacer(1, 0.2 * inch))
     ledgers_text = generate_ledgers(transaction_data)
-    for line in ledgers_text.split('\n'):
-        story.append(Paragraph(line, styles['Normal']))
+    for line in ledgers_text.split("\n"):
+        story.append(Paragraph(line, styles["Normal"]))
     story.append(PageBreak())
-    
+
     # Document 9: AML/Compliance Certificates
     print("   [9/11] Generating AML & Compliance Certificates...")
-    story.append(Paragraph("Document 9: AML & Compliance Certificate", styles['Heading2']))
-    story.append(Spacer(1, 0.2*inch))
+    story.append(
+        Paragraph("Document 9: AML & Compliance Certificate", styles["Heading2"])
+    )
+    story.append(Spacer(1, 0.2 * inch))
     aml_text = generate_aml_compliance(transaction_data)
-    for line in aml_text.split('\n'):
-        story.append(Paragraph(line, styles['Normal']))
+    for line in aml_text.split("\n"):
+        story.append(Paragraph(line, styles["Normal"]))
     story.append(PageBreak())
-    
+
     print("   [10/11] Generating OTT (One Time Token) Document...")
-    story.append(Paragraph("Document 10: One Time Token (OTT) Document", styles['Heading2']))
-    story.append(Spacer(1, 0.2*inch))
+    story.append(
+        Paragraph("Document 10: One Time Token (OTT) Document", styles["Heading2"])
+    )
+    story.append(Spacer(1, 0.2 * inch))
     ott_text = generate_ott_document(transaction_data)
-    for line in ott_text.split('\n'):
-        story.append(Paragraph(line, styles['Normal']))
+    for line in ott_text.split("\n"):
+        story.append(Paragraph(line, styles["Normal"]))
     story.append(PageBreak())
-    
+
     print("   [11/11] Generating Digitally Signed Release Notes...")
-    story.append(Paragraph("Document 11: Settlement Release Notes with Digital Signatures", styles['Heading2']))
-    story.append(Spacer(1, 0.2*inch))
+    story.append(
+        Paragraph(
+            "Document 11: Settlement Release Notes with Digital Signatures",
+            styles["Heading2"],
+        )
+    )
+    story.append(Spacer(1, 0.2 * inch))
     release_text = generate_release_notes(transaction_data)
-    for line in release_text.split('\n'):
-        story.append(Paragraph(line, styles['Normal']))
-    
+    for line in release_text.split("\n"):
+        story.append(Paragraph(line, styles["Normal"]))
+
     doc.build(story)
-    
+
     print(f"\n✅ Generated 11-document settlement PDF: {output_filename}")
     print(f"   File size: {os.path.getsize(output_filename) / 1024:.2f} KB")
     print(f"{'='*80}\n")
-    
+
     return output_filename
 
 
@@ -662,8 +710,8 @@ if __name__ == "__main__":
         "source_bank": "Capitec Bank",
         "country": "ZA",
         "transaction_type": "STANDARD PAYMENT",
-        "risk_category": "LOW"
+        "risk_category": "LOW",
     }
-    
+
     pdf_file = generate_standard_settlement_pdf(sample_transaction)
     print(f"\n✅ Complete: {pdf_file}")

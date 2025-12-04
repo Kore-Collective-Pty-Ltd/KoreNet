@@ -1,0 +1,18 @@
+{
+  "kore_id": "KORE-TXN-1EA4D0B6-1241",
+  "uetr": "3b737f88-dbee-4e50-a213-f33ad43728f2",
+  "amount": 100000.0,
+  "currency": "ZAR",
+  "beneficiary": "Ambient Morrison Connect",
+  "account": "63137403232",
+  "bank": "FNB",
+  "swift": "FIRNZAJJ",
+  "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV",
+  "lick_authentication": {
+    "format": "canonical + newline + timestamp",
+    "algorithm": "HMAC-SHA256",
+    "output": "lowercase hex",
+    "signer": "bryan-maiden"
+  },
+  "timestamp": "2025-11-29T12:41:35.113573+00:00"
+}

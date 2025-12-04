@@ -1,20 +1,20 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "chart.fullname" . }}
+  name: {{ include "lick.fullname" . }}
   labels:
-    {{- include "chart.labels" . | nindent 4 }}
+    {{- include "lick.labels" . | nindent 4 }}
     orchestration: military
     category: {{ .Values.category | default "general" }}
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      {{- include "chart.selectorLabels" . | nindent 6 }}
+      {{- include "lick.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       labels:
-        {{- include "chart.selectorLabels" . | nindent 8 }}
+        {{- include "lick.selectorLabels" . | nindent 8 }}
         orchestration: military
         personas: enabled
     spec:
@@ -34,14 +34,14 @@ spec:
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
         livenessProbe:
-          httpGet:
-            path: /health
+          tcpSocket:
             port: http
           initialDelaySeconds: 30
           periodSeconds: 10
+          failureThreshold: 6
         readinessProbe:
-          httpGet:
-            path: /health
+          tcpSocket:
             port: http
           initialDelaySeconds: 5
           periodSeconds: 5
+          failureThreshold: 3

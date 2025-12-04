@@ -12,22 +12,22 @@ import logging
 from datetime import datetime
 from typing import Dict, Any, List
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
+
 
 def run_script(script_name, description):
     """Run a Python script and capture results"""
     logger.info(f"🚀 Executing: {description}")
     logger.info(f"   Script: {script_name}")
-    
+
     try:
         result = subprocess.run(
-            ["python3", script_name],
-            capture_output=True,
-            text=True,
-            timeout=300
+            ["python3", script_name], capture_output=True, text=True, timeout=300
         )
-        
+
         if result.returncode == 0:
             logger.info(f"✅ {description} completed successfully")
             return {
@@ -35,43 +35,41 @@ def run_script(script_name, description):
                 "script": script_name,
                 "stdout": result.stdout,
                 "stderr": result.stderr,
-                "return_code": result.returncode
+                "return_code": result.returncode,
             }
         else:
-            logger.error(f"❌ {description} failed with return code {result.returncode}")
+            logger.error(
+                f"❌ {description} failed with return code {result.returncode}"
+            )
             logger.error(f"   Error: {result.stderr}")
             return {
                 "success": False,
                 "script": script_name,
                 "stdout": result.stdout,
                 "stderr": result.stderr,
-                "return_code": result.returncode
+                "return_code": result.returncode,
             }
-            
+
     except subprocess.TimeoutExpired:
         logger.error(f"❌ {description} timed out after 5 minutes")
         return {
             "success": False,
             "script": script_name,
-            "error": "Timeout after 5 minutes"
+            "error": "Timeout after 5 minutes",
         }
     except Exception as e:
         logger.error(f"❌ {description} failed with exception: {e}")
-        return {
-            "success": False,
-            "script": script_name,
-            "error": str(e)
-        }
+        return {"success": False, "script": script_name, "error": str(e)}
+
 
 def execute_749m_transfer(citibank_vault_id):
     """Execute 749M USD transfer using modified script"""
     logger.info("💸 Executing 749M USD transfer from Citibank vault...")
-    
+
     result = run_script(
-        "execute_749m_usd_nostro_transfer_citibank.py",
-        "749M USD Citibank Transfer"
+        "execute_749m_usd_nostro_transfer_citibank.py", "749M USD Citibank Transfer"
     )
-    
+
     if result["success"]:
         transfer_id = "749M-USD-CITIBANK-TRANSFER"
         logger.info(f"✅ 749M USD transfer completed: {transfer_id}")
@@ -80,15 +78,15 @@ def execute_749m_transfer(citibank_vault_id):
         logger.error("❌ 749M USD transfer failed")
         return None
 
+
 def execute_1b_transfer(citibank_vault_id):
     """Execute 1B USD transfer using modified script"""
     logger.info("💸 Executing 1B USD transfer from Citibank vault...")
-    
+
     result = run_script(
-        "execute_1b_usd_investec_nostro_release_marjorie.py",
-        "1B USD Citibank Transfer"
+        "execute_1b_usd_investec_nostro_release_marjorie.py", "1B USD Citibank Transfer"
     )
-    
+
     if result["success"]:
         transfer_id = "1B-USD-CITIBANK-TRANSFER"
         logger.info(f"✅ 1B USD transfer completed: {transfer_id}")
@@ -97,26 +95,25 @@ def execute_1b_transfer(citibank_vault_id):
         logger.error("❌ 1B USD transfer failed")
         return None
 
+
 def execute_374m_transfers(bc_vault_1, bc_vault_2):
     """Execute 2x374M USD transfers from Banking Circle vaults"""
     logger.info("💸 Executing 2x374M USD transfers from Banking Circle vaults...")
-    
+
     result = run_script(
         "generate_dual_usd_payment_documentation.py",
-        "2x374M USD Banking Circle Transfers"
+        "2x374M USD Banking Circle Transfers",
     )
-    
+
     transfer_ids = []
     if result["success"]:
-        transfer_ids = [
-            "374M-USD-BANKING-CIRCLE-1",
-            "374M-USD-BANKING-CIRCLE-2"
-        ]
+        transfer_ids = ["374M-USD-BANKING-CIRCLE-1", "374M-USD-BANKING-CIRCLE-2"]
         logger.info(f"✅ 2x374M USD transfers completed: {transfer_ids}")
     else:
         logger.error("❌ 2x374M USD transfers failed")
-    
+
     return transfer_ids
+
 
 def main():
     """Main orchestration function"""
@@ -127,108 +124,105 @@ def main():
     logger.info("Phase 3: Release Workflow Execution")
     logger.info("Phase 4: Comprehensive Documentation Generation")
     logger.info("=" * 80)
-    
-    workflow_results = {
-        "start_time": datetime.now().isoformat(),
-        "phases": {}
-    }
-    
+
+    workflow_results = {"start_time": datetime.now().isoformat(), "phases": {}}
+
     logger.info("\n📋 PHASE 1: VAULT CREATION AND CONFIGURATION")
     logger.info("=" * 60)
-    
+
     citibank_result = run_script(
         "create_citibank_institutional_vault.py",
-        "Citibank Institutional Vault Creation"
+        "Citibank Institutional Vault Creation",
     )
     workflow_results["phases"]["citibank_vault_creation"] = citibank_result
-    
+
     if not citibank_result["success"]:
         logger.error("❌ Citibank vault creation failed. Cannot proceed.")
         return workflow_results
-    
+
     citibank_vault_id = "citibank-institutional-vault"
     logger.info(f"✅ Citibank vault created: {citibank_vault_id}")
-    
+
     banking_circle_result = run_script(
-        "create_banking_circle_dual_vaults.py",
-        "Banking Circle Dual Vault Creation"
+        "create_banking_circle_dual_vaults.py", "Banking Circle Dual Vault Creation"
     )
     workflow_results["phases"]["banking_circle_vault_creation"] = banking_circle_result
-    
+
     if not banking_circle_result["success"]:
         logger.error("❌ Banking Circle vault creation failed. Cannot proceed.")
         return workflow_results
-    
+
     bc_vault_1 = "banking-circle-vault-1"
     bc_vault_2 = "banking-circle-vault-2"
     logger.info(f"✅ Banking Circle vaults created: {bc_vault_1}, {bc_vault_2}")
-    
+
     logger.info("\n📋 PHASE 2: TRANSFER EXECUTION")
     logger.info("=" * 60)
-    
+
     transfer_ids = []
-    
+
     transfer_749m = execute_749m_transfer(citibank_vault_id)
     if transfer_749m:
         transfer_ids.append(transfer_749m)
-    
+
     transfer_1b = execute_1b_transfer(citibank_vault_id)
     if transfer_1b:
         transfer_ids.append(transfer_1b)
-    
+
     transfers_374m = execute_374m_transfers(bc_vault_1, bc_vault_2)
     transfer_ids.extend(transfers_374m)
-    
+
     workflow_results["phases"]["transfer_execution"] = {
         "total_transfers": len(transfer_ids),
-        "transfer_ids": transfer_ids
+        "transfer_ids": transfer_ids,
     }
-    
+
     if not transfer_ids:
-        logger.error("❌ No transfers executed successfully. Cannot proceed to release workflow.")
+        logger.error(
+            "❌ No transfers executed successfully. Cannot proceed to release workflow."
+        )
         return workflow_results
-    
+
     logger.info(f"✅ {len(transfer_ids)} transfers executed successfully")
-    
+
     logger.info("\n📋 PHASE 3: RELEASE WORKFLOW EXECUTION")
     logger.info("=" * 60)
-    
+
     release_result = run_script(
-        "execute_comprehensive_release_workflow.py",
-        "Comprehensive Release Workflow"
+        "execute_comprehensive_release_workflow.py", "Comprehensive Release Workflow"
     )
     workflow_results["phases"]["release_workflow"] = release_result
-    
+
     if release_result["success"]:
         logger.info("✅ Release workflow completed successfully")
     else:
         logger.error("❌ Release workflow failed")
-    
+
     logger.info("\n📋 PHASE 4: COMPREHENSIVE DOCUMENTATION GENERATION")
     logger.info("=" * 60)
-    
+
     for transfer_id in transfer_ids:
         if "CITIBANK" in transfer_id:
             doc_result = run_script(
                 "generate_citibank_749m_comprehensive_pack.py",
-                f"Citibank Documentation for {transfer_id}"
+                f"Citibank Documentation for {transfer_id}",
             )
         else:
             doc_result = run_script(
                 "generate_dual_usd_payment_documentation.py",
-                f"Banking Circle Documentation for {transfer_id}"
+                f"Banking Circle Documentation for {transfer_id}",
             )
-        
+
         workflow_results["phases"][f"documentation_{transfer_id}"] = doc_result
-    
+
     workflow_results["end_time"] = datetime.now().isoformat()
     workflow_results["status"] = "COMPLETED"
-    
+
     timestamp = datetime.now()
     record_filename = f"citibank_banking_circle_comprehensive_workflow_results_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
-    with open(record_filename, 'w') as f:
+    with open(record_filename, "w") as f:
         json.dump(workflow_results, f, indent=2)
-    
+
     logger.info("\n🎉 CITIBANK BANKING CIRCLE COMPREHENSIVE WORKFLOW COMPLETED!")
     logger.info("=" * 80)
     logger.info("✅ Citibank institutional vault created and configured")
@@ -240,8 +234,9 @@ def main():
     logger.info("✅ All transfers configured to use Citibank NY destination")
     logger.info("=" * 80)
     logger.info(f"📁 Complete workflow results saved: {record_filename}")
-    
+
     return workflow_results
+
 
 if __name__ == "__main__":
     main()

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet Exchange - World Expert Exchange Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">💱 World Expert Exchange Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">24h Volume</div>
+                <div class="stat-value" id="volume24h">$0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Exchanges</div>
+                <div class="stat-value" id="totalExchanges">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Supported Pairs</div>
+                <div class="stat-value" id="supportedPairs">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Best Rate</div>
+                <div class="stat-value" id="bestRate">0%</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="exchange">Exchange</button>
+            <button class="tab" data-tab="rates">Exchange Rates</button>
+            <button class="tab" data-tab="history">Exchange History</button>
+            <button class="tab" data-tab="settings">Settings</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-exchange" class="tab-content active">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Currency Exchange</h2>
+                <div class="grid grid-2">
+                    <div class="kore-card">
+                        <form id="exchangeForm">
+                            <div class="form-group">
+                                <label class="form-label">From Currency</label>
+                                <select name="fromCurrency" class="form-select" required>
+                                    <option value="USD">USD</option>
+                                    <option value="EUR">EUR</option>
+                                    <option value="GBP">GBP</option>
+                                    <option value="ZAR">ZAR</option>
+                                    <option value="BTC">BTC</option>
+                                    <option value="ETH">ETH</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Amount</label>
+                                <input type="number" name="amount" class="form-input" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">To Currency</label>
+                                <select name="toCurrency" class="form-select" required>
+                                    <option value="EUR">EUR</option>
+                                    <option value="USD">USD</option>
+                                    <option value="GBP">GBP</option>
+                                    <option value="ZAR">ZAR</option>
+                                    <option value="BTC">BTC</option>
+                                    <option value="ETH">ETH</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn" style="width: 100%;">Execute Exchange</button>
+                        </form>
+                    </div>
+                    
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Exchange Preview</h4>
+                        <div id="exchangePreview">
+                            <div class="empty-state">Enter exchange details to see preview</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-rates" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Live Exchange Rates</h2>
+                <div id="ratesContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading exchange rates...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-history" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Exchange History</h2>
+                <div id="historyContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading exchange history...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-settings" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Exchange Settings</h2>
+                <div class="alert alert-info">
+                    Configure your exchange preferences and limits.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KORENET EXCHANGE',
+                    gradient: 'linear-gradient(135deg, #30cfd0 0%, #330867 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                await loadRates();
+                await loadHistory();
+                await loadStatistics();
+                
+                document.getElementById('exchangeForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    await executeExchange();
+                });
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadRates() {
+            try {
+                const container = document.getElementById('ratesContainer');
+                const rates = await KoreCore.bffFetch('/exchange/rates');
+                
+                if (!rates || rates.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No exchange rates available</div>';
+                    return;
+                }
+                
+                container.innerHTML = rates.map(rate => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div style="font-weight: 600;">${rate.pair || 'N/A'}</div>
+                            <div style="font-size: 18px; font-weight: 700; color: var(--kore-primary);">
+                                ${rate.rate || 'N/A'}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Rates loading error:', error);
+                document.getElementById('ratesContainer').innerHTML = '<div class="alert alert-error">Failed to load exchange rates</div>';
+            }
+        }
+        
+        async function loadHistory() {
+            try {
+                const container = document.getElementById('historyContainer');
+                const history = await KoreCore.bffFetch('/exchange/history');
+                
+                if (!history || history.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No exchange history found</div>';
+                    return;
+                }
+                
+                container.innerHTML = history.map(exchange => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <div style="font-weight: 600;">
+                                    ${exchange.fromAmount ? KoreCore.formatCurrency(exchange.fromAmount, exchange.fromCurrency) : 'N/A'} → 
+                                    ${exchange.toAmount ? KoreCore.formatCurrency(exchange.toAmount, exchange.toCurrency) : 'N/A'}
+                                </div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500); margin-top: 5px;">
+                                    ${exchange.timestamp ? KoreCore.formatRelativeTime(exchange.timestamp) : 'N/A'}
+                                </div>
+                            </div>
+                            <div>${KoreUI.renderStatusBadge(exchange.status || 'completed')}</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('History loading error:', error);
+                document.getElementById('historyContainer').innerHTML = '<div class="alert alert-error">Failed to load exchange history</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/exchange/statistics');
+                
+                document.getElementById('volume24h').textContent = KoreCore.formatCurrency(stats.volume24h || 0, 'USD');
+                document.getElementById('totalExchanges').textContent = stats.totalExchanges || 0;
+                document.getElementById('supportedPairs').textContent = stats.supportedPairs || 0;
+                document.getElementById('bestRate').textContent = `${stats.bestRate || 0}%`;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        async function executeExchange() {
+            try {
+                const formData = KoreUI.FormHelpers.getFormData('exchangeForm');
+                
+                await KoreCore.bffFetch('/exchange', {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+                
+                KoreUI.Toast.success('Exchange executed successfully');
+                document.getElementById('exchangeForm').reset();
+                await loadHistory();
+                
+            } catch (error) {
+                console.error('Exchange error:', error);
+                KoreUI.Toast.error('Failed to execute exchange');
+            }
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>

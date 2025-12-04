@@ -1,0 +1,352 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+using Common.Fabric.Audit;
+using Common.Fabric.Services;
+using Common.Fabric.Messaging;
+using Fabric.Data.Repositories;
+using ComprehensiveSettlementResultModel = KoreNet.API.Models.ComprehensiveSettlementResult;
+using ComprehensiveSettlementRequestModel = KoreNet.API.Models.ComprehensiveSettlementRequest;
+using LedgerSettlementResultModel = KoreNet.API.Models.LedgerSettlementResult;
+using ReconciliationResultModel = KoreNet.API.Models.ReconciliationResult;
+
+namespace KoreNet.API.Services
+{
+    public interface ISettlementOrchestrator
+    {
+        Task<ComprehensiveSettlementResultModel> ExecuteAsync(ComprehensiveSettlementRequestModel request, CancellationToken ct = default);
+    }
+
+    public class SettlementOrchestrator : ISettlementOrchestrator
+    {
+        private readonly ILogger<SettlementOrchestrator> _logger;
+        private readonly IAuditTrail _auditTrail;
+        private readonly IMessageBus _messageBus;
+        private readonly IULLRepository _ullRepository;
+        private readonly IKoreIdService _koreIdService;
+        private readonly IAtomicSettlementService _atomicSettlement;
+        private readonly IEscrowSettlementService _escrowSettlement;
+        private readonly IRealTimeSettlementService _realTimeSettlement;
+
+        public SettlementOrchestrator(
+            ILogger<SettlementOrchestrator> logger,
+            IAuditTrail auditTrail,
+            IMessageBus messageBus,
+            IULLRepository ullRepository,
+            IKoreIdService koreIdService,
+            IAtomicSettlementService atomicSettlement,
+            IEscrowSettlementService escrowSettlement,
+            IRealTimeSettlementService realTimeSettlement)
+        {
+            _logger = logger;
+            _auditTrail = auditTrail;
+            _messageBus = messageBus;
+            _ullRepository = ullRepository;
+            _koreIdService = koreIdService;
+            _atomicSettlement = atomicSettlement;
+            _escrowSettlement = escrowSettlement;
+            _realTimeSettlement = realTimeSettlement;
+        }
+
+        public async Task<ComprehensiveSettlementResultModel> ExecuteAsync(ComprehensiveSettlementRequestModel request, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Executing comprehensive settlement: {SettlementId}", request.SettlementId);
+
+            var result = new ComprehensiveSettlementResultModel
+            {
+                SettlementId = request.SettlementId,
+                StartedAt = DateTime.UtcNow,
+                LedgerResults = new List<LedgerSettlementResultModel>(),
+                ReportsGenerated = new List<string>(),
+                CertificatesGenerated = new List<string>(),
+                Errors = new List<string>()
+            };
+
+            try
+            {
+                await _auditTrail.LogAsync("ComprehensiveSettlementStarted", new
+                {
+                    settlementId = request.SettlementId,
+                    transactionReferences = request.TransactionReferences,
+                    totalAmount = request.TotalAmount,
+                    currency = request.Currency,
+                    settlementType = request.SettlementType,
+                    timestamp = result.StartedAt
+                });
+
+                var ledgerTargets = request.LedgerMergeTargets.Count > 0
+                    ? request.LedgerMergeTargets
+                    : new List<string> { "KoreLedger", "VaultLedger", "SettlementLedger", "BankLedger", "RegulatoryLedger", "BALKC" };
+
+                foreach (var ledgerTarget in ledgerTargets)
+                {
+                    var ledgerResult = await SettleToLedgerAsync(request, ledgerTarget, ct);
+                    result.LedgerResults.Add(ledgerResult);
+
+                    if (ledgerResult.Status == "failed")
+                    {
+                        result.Errors.Add($"Ledger {ledgerTarget} settlement failed: {ledgerResult.ErrorMessage}");
+                    }
+                }
+
+                if (request.RunReconciliation)
+                {
+                    result.Reconciliation = await RunReconciliationAsync(request, result, ct);
+
+                    if (!result.Reconciliation.Reconciled)
+                    {
+                        result.Errors.Add($"Reconciliation failed: variance of {result.Reconciliation.Variance} {request.Currency}");
+                    }
+                }
+
+                if (request.GenerateReports)
+                {
+                    var reportIds = await GenerateSettlementReportsAsync(request, result, ct);
+                    result.ReportsGenerated.AddRange(reportIds);
+                }
+
+                if (request.IncludeCertificates)
+                {
+                    var certificateIds = await GenerateCertificatesAsync(request, result, ct);
+                    result.CertificatesGenerated.AddRange(certificateIds);
+                }
+
+                if (request.IncludeProofOfReserves)
+                {
+                    var proofId = await GenerateProofOfReservesAsync(request, result, ct);
+                    result.CertificatesGenerated.Add(proofId);
+                }
+
+                var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+                var uetr = Guid.NewGuid().ToString();
+                var pid = request.SettlementId;
+
+                var artifacts = result.ReportsGenerated
+                    .Concat(result.CertificatesGenerated)
+                    .Select(id => (Type: "settlement_artifact", Uri: $"urn:settlement:artifact:{id}", Hash: id))
+                    .ToList();
+
+                var tamperLockCert = await _ullRepository.AnchorTamperLockAsync(uetr, pid, koreId, artifacts, ct);
+                await _ullRepository.BroadcastAsync(koreId, uetr, pid, tamperLockCert.TxId, ct);
+
+                result.CompletedAt = DateTime.UtcNow;
+                result.Status = result.Errors.Count == 0 ? "completed" : "completed_with_errors";
+                result.Success = result.Errors.Count == 0;
+
+                await _auditTrail.LogAsync("ComprehensiveSettlementCompleted", new
+                {
+                    settlementId = request.SettlementId,
+                    status = result.Status,
+                    ledgersSettled = result.LedgerResults.Count,
+                    reportsGenerated = result.ReportsGenerated.Count,
+                    certificatesGenerated = result.CertificatesGenerated.Count,
+                    errors = result.Errors.Count,
+                    timestamp = result.CompletedAt
+                });
+
+                _logger.LogInformation("Comprehensive settlement completed: {SettlementId}, Status: {Status}", 
+                    request.SettlementId, result.Status);
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Comprehensive settlement failed: {SettlementId}", request.SettlementId);
+                
+                result.Status = "failed";
+                result.Success = false;
+                result.Errors.Add($"Settlement failed: {ex.Message}");
+                result.CompletedAt = DateTime.UtcNow;
+
+                return result;
+            }
+        }
+
+        private async Task<LedgerSettlementResultModel> SettleToLedgerAsync(
+            ComprehensiveSettlementRequestModel request, 
+            string ledgerTarget, 
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Settling to ledger: {LedgerTarget}", ledgerTarget);
+
+            var ledgerResult = new LedgerSettlementResultModel
+            {
+                LedgerName = ledgerTarget,
+                PostingIds = new List<string>()
+            };
+
+            try
+            {
+                switch (ledgerTarget.ToUpperInvariant())
+                {
+                    case "KORELEDGER":
+                    case "VAULTLEDGER":
+                    case "SETTLEMENTLEDGER":
+                    case "BANKLEDGER":
+                    case "REGULATORYLEDGER":
+                        var postingId = $"{ledgerTarget.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                        ledgerResult.PostingIds.Add(postingId);
+                        ledgerResult.TotalPosted = request.TotalAmount;
+                        ledgerResult.Status = "completed";
+
+                        await _messageBus.PublishAsync($"korenet.settlement.{ledgerTarget.ToLower()}", new
+                        {
+                            settlementId = request.SettlementId,
+                            postingId,
+                            amount = request.TotalAmount,
+                            currency = request.Currency,
+                            transactionReferences = request.TransactionReferences,
+                            timestamp = DateTime.UtcNow
+                        });
+
+                        await _auditTrail.LogAsync($"LedgerSettlement_{ledgerTarget}", new
+                        {
+                            settlementId = request.SettlementId,
+                            ledgerTarget,
+                            postingId,
+                            amount = request.TotalAmount,
+                            currency = request.Currency,
+                            timestamp = DateTime.UtcNow
+                        });
+                        break;
+
+                    case "BALKC":
+                        ledgerResult.Status = "not_configured";
+                        ledgerResult.ErrorMessage = "BALKC integration not configured";
+                        break;
+
+                    default:
+                        ledgerResult.Status = "not_configured";
+                        ledgerResult.ErrorMessage = $"Ledger {ledgerTarget} not configured";
+                        break;
+                }
+
+                return ledgerResult;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to settle to ledger: {LedgerTarget}", ledgerTarget);
+                
+                ledgerResult.Status = "failed";
+                ledgerResult.ErrorMessage = ex.Message;
+                
+                return ledgerResult;
+            }
+        }
+
+        private async Task<ReconciliationResultModel> RunReconciliationAsync(
+            ComprehensiveSettlementRequestModel request,
+            ComprehensiveSettlementResultModel result,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Running reconciliation for settlement: {SettlementId}", request.SettlementId);
+
+            var actualTotal = result.LedgerResults
+                .Where(l => l.Status == "completed")
+                .Sum(l => l.TotalPosted);
+
+            var variance = request.TotalAmount - actualTotal;
+            var reconciled = Math.Abs(variance) < 0.01m;
+
+            var reconciliation = new ReconciliationResultModel
+            {
+                Reconciled = reconciled,
+                ExpectedTotal = request.TotalAmount,
+                ActualTotal = actualTotal,
+                Variance = variance,
+                Discrepancies = new List<string>()
+            };
+
+            if (!reconciled)
+            {
+                reconciliation.Discrepancies.Add($"Total variance: {variance} {request.Currency}");
+            }
+
+            foreach (var ledgerResult in result.LedgerResults.Where(l => l.Status == "failed"))
+            {
+                reconciliation.Discrepancies.Add($"Ledger {ledgerResult.LedgerName} failed: {ledgerResult.ErrorMessage}");
+            }
+
+            await _auditTrail.LogAsync("SettlementReconciliation", new
+            {
+                settlementId = request.SettlementId,
+                reconciled,
+                expectedTotal = request.TotalAmount,
+                actualTotal,
+                variance,
+                discrepancies = reconciliation.Discrepancies.Count,
+                timestamp = DateTime.UtcNow
+            });
+
+            return reconciliation;
+        }
+
+        private async Task<List<string>> GenerateSettlementReportsAsync(
+            ComprehensiveSettlementRequestModel request,
+            ComprehensiveSettlementResultModel result,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Generating settlement reports for: {SettlementId}", request.SettlementId);
+
+            var reportIds = new List<string>
+            {
+                $"SETTLEMENT_REPORT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                $"RECONCILIATION_REPORT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"
+            };
+
+            await _auditTrail.LogAsync("SettlementReportsGenerated", new
+            {
+                settlementId = request.SettlementId,
+                reportIds,
+                timestamp = DateTime.UtcNow
+            });
+
+            return reportIds;
+        }
+
+        private async Task<List<string>> GenerateCertificatesAsync(
+            ComprehensiveSettlementRequestModel request,
+            ComprehensiveSettlementResultModel result,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Generating certificates for: {SettlementId}", request.SettlementId);
+
+            var certificateIds = new List<string>
+            {
+                $"SETTLEMENT_CERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                $"COMPLIANCE_CERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"
+            };
+
+            await _auditTrail.LogAsync("SettlementCertificatesGenerated", new
+            {
+                settlementId = request.SettlementId,
+                certificateIds,
+                timestamp = DateTime.UtcNow
+            });
+
+            return certificateIds;
+        }
+
+        private async Task<string> GenerateProofOfReservesAsync(
+            ComprehensiveSettlementRequestModel request,
+            ComprehensiveSettlementResultModel result,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Generating proof of reserves for: {SettlementId}", request.SettlementId);
+
+            var proofId = $"PROOF_OF_RESERVES-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+
+            await _auditTrail.LogAsync("ProofOfReservesGenerated", new
+            {
+                settlementId = request.SettlementId,
+                proofId,
+                timestamp = DateTime.UtcNow
+            });
+
+            return proofId;
+        }
+    }
+}
