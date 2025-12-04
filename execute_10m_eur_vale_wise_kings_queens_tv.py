@@ -30,8 +30,7 @@ try:
 except ImportError:
     pyjwt = None
 
-import urllib3
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+# TLS certificate verification is enabled for secure API communication
 
 logging.basicConfig(
     level=logging.INFO,
@@ -234,7 +233,6 @@ class ValeWise10MEURPaymentWorkflow:
                 json=credit_line_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
             )
 
             if response.status_code in [200, 201, 202]:
@@ -309,7 +307,7 @@ class ValeWise10MEURPaymentWorkflow:
                 json=escrow_contract,
                 headers=headers,
                 timeout=60,
-                verify=False,
+
             )
 
             if response.status_code in [200, 201, 202]:
@@ -367,7 +365,7 @@ class ValeWise10MEURPaymentWorkflow:
                 json=reserve_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+
             )
 
             if response.status_code in [200, 201, 202]:
@@ -425,7 +423,7 @@ class ValeWise10MEURPaymentWorkflow:
                 headers=headers,
                 json=quote_payload,
                 timeout=60,
-                verify=False,
+
             )
 
             if quote_response.status_code == 200:
@@ -449,7 +447,7 @@ class ValeWise10MEURPaymentWorkflow:
                     headers=headers,
                     json=recipient_payload,
                     timeout=60,
-                    verify=False,
+    
                 )
 
                 if recipient_response.status_code in [200, 201]:
@@ -468,7 +466,7 @@ class ValeWise10MEURPaymentWorkflow:
                         headers=headers,
                         json=transfer_payload,
                         timeout=60,
-                        verify=False,
+        
                     )
 
                     if transfer_response.status_code in [200, 201]:
@@ -537,7 +535,7 @@ class ValeWise10MEURPaymentWorkflow:
                 json=transfer_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+
             )
 
             if response.status_code in [200, 201, 202]:
@@ -598,7 +596,7 @@ class ValeWise10MEURPaymentWorkflow:
                 json=settlement_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+
             )
 
             if response.status_code in [200, 201, 202]:
@@ -750,7 +748,7 @@ class ValeWise10MEURPaymentWorkflow:
                 json=ull_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+
             )
 
             broadcast_id = f"ULLV-{uuid.uuid4().hex[:8].upper()}"
