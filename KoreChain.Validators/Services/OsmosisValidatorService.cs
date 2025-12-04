@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealOsmosisTransaction(string toAddress, double amount, string currency)
         {
+            var osmosisRpcUrl = Environment.GetEnvironmentVariable("OSMOSIS_RPC_URL");
+            var osmosisMnemonic = Environment.GetEnvironmentVariable("OSMOSIS_MNEMONIC");
+            
+            if (string.IsNullOrEmpty(osmosisRpcUrl) || string.IsNullOrEmpty(osmosisMnemonic))
+            {
+                // PRODUCTION: No simulation allowed - real blockchain integration required
+                if (true) // PRODUCTION: Always require real blockchain integration
+                {
+                    await _auditTrail.LogAsync("OsmosisValidatorService", new
+                    {
+                        action = "CreateRealOsmosisTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Osmosis credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Osmosis transaction requires OSMOSIS_RPC_URL and OSMOSIS_MNEMONIC. " +
+                        "Configure proper blockchain credentials for production.");
+                }
+                
+                await _auditTrail.LogAsync("OsmosisValidatorService", new
+                {
+                    action = "CreateSimulatedOsmosisTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-osmosis_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Osmosis-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("OsmosisValidatorService", new
             {
                 action = "CreateRealOsmosisTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"osmosis_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Osmosis"
-            };
+            throw new NotImplementedException(
+                "Real Osmosis transaction not yet implemented. " +
+                "Configure CosmJS SDK and implement OSMO transfer.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

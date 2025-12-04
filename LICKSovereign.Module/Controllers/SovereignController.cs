@@ -1,0 +1,139 @@
+using LICKSovereign.Module.Abstractions;
+using LICKSovereign.Module.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace LICKSovereign.Module.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class SovereignController : ControllerBase
+    {
+        private readonly ILogger<SovereignController> _logger;
+        private readonly ISovereignOnboardingService _onboardingService;
+        private readonly IPostmanGeneratorService _postmanGenerator;
+
+        public SovereignController(
+            ILogger<SovereignController> logger,
+            ISovereignOnboardingService onboardingService,
+            IPostmanGeneratorService postmanGenerator)
+        {
+            _logger = logger;
+            _onboardingService = onboardingService;
+            _postmanGenerator = postmanGenerator;
+        }
+
+        [HttpPost("register")]
+        public async Task<ActionResult<SovereignRegistrationResponse>> RegisterSovereign(
+            [FromBody] SovereignRegistrationRequest request)
+        {
+            _logger.LogInformation("Sovereign registration request received: {SovereignName}", request.SovereignName);
+
+            try
+            {
+                var response = await _onboardingService.RegisterSovereignAsync(request);
+
+                if (response.Status == "Failed")
+                {
+                    return BadRequest(response);
+                }
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error registering sovereign: {SovereignName}", request.SovereignName);
+                return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            }
+        }
+
+        [HttpGet("{sovereignId}/documents/validate")]
+        public async Task<ActionResult<bool>> ValidateDocuments(
+            string sovereignId,
+            [FromBody] List<SovereignDocument> documents)
+        {
+            _logger.LogInformation("Document validation request for sovereign: {SovereignId}", sovereignId);
+
+            try
+            {
+                var isValid = await _onboardingService.ValidateDocumentsAsync(sovereignId, documents);
+                return Ok(new { sovereignId, isValid, timestamp = DateTime.UtcNow });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error validating documents for sovereign: {SovereignId}", sovereignId);
+                return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            }
+        }
+
+        [HttpGet("{sovereignId}/sla/metrics")]
+        public async Task<ActionResult<SLAMetrics>> GetSLAMetrics(
+            string sovereignId,
+            [FromQuery] DateTime? startDate,
+            [FromQuery] DateTime? endDate)
+        {
+            _logger.LogInformation("SLA metrics request for sovereign: {SovereignId}", sovereignId);
+
+            try
+            {
+                var metrics = await _onboardingService.GetSLAMetricsAsync(sovereignId, startDate, endDate);
+                return Ok(metrics);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting SLA metrics for sovereign: {SovereignId}", sovereignId);
+                return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            }
+        }
+
+        [HttpPost("postman/collection")]
+        public async Task<ActionResult<string>> GeneratePostmanCollection(
+            [FromBody] Dictionary<string, string> request)
+        {
+            _logger.LogInformation("Postman collection generation request");
+
+            try
+            {
+                var sovereignDomain = request.GetValueOrDefault("sovereignDomain", "example-sovereign.com");
+                var collection = await _postmanGenerator.GenerateCollectionAsync(sovereignDomain);
+                var json = await _postmanGenerator.ExportCollectionAsync(collection);
+
+                return Ok(new { collection = json, timestamp = DateTime.UtcNow });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error generating Postman collection");
+                return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            }
+        }
+
+        [HttpPost("postman/environment")]
+        public async Task<ActionResult<string>> GeneratePostmanEnvironment(
+            [FromBody] Dictionary<string, string> request)
+        {
+            _logger.LogInformation("Postman environment generation request");
+
+            try
+            {
+                var sovereignDomain = request.GetValueOrDefault("sovereignDomain", "example-sovereign.com");
+                var jwtToken = request.GetValueOrDefault("jwtToken", "<INSERT-JWT>");
+                var jwksUrl = request.GetValueOrDefault("jwksUrl", $"https://{sovereignDomain}/.well-known/jwks.json");
+
+                var environment = await _postmanGenerator.GenerateEnvironmentAsync(sovereignDomain, jwtToken, jwksUrl);
+                var json = await _postmanGenerator.ExportEnvironmentAsync(environment);
+
+                return Ok(new { environment = json, timestamp = DateTime.UtcNow });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error generating Postman environment");
+                return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            }
+        }
+    }
+}

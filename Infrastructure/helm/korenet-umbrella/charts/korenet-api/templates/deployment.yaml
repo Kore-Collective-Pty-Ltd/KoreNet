@@ -40,12 +40,17 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
-              containerPort: {{ .Values.service.targetPort }}
+              containerPort: {{ .Values.service.http.targetPort | default 8080 }}
               protocol: TCP
           env:
             {{- toYaml .Values.env | nindent 12 }}
             - name: ASPNETCORE_URLS
               value: "http://0.0.0.0:8080"
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORE_LICK_HMAC_KEY
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:

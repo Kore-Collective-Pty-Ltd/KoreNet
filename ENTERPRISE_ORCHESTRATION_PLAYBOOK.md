@@ -774,7 +774,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenetcloud
+    - secretName: wildcardcloudcert
       hosts:
         - {module-name}.korenet.cloud
 

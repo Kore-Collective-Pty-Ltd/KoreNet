@@ -45,24 +45,44 @@ namespace Fabric.Data.Services
         {
             try
             {
-                var vault = await _vaultRepository.GetByIdAsync(request.VaultId);
+                var vault = await _vaultRepository.GetByIdOrNameAsync(request.VaultId);
 
                 if (vault == null)
                 {
                     return new GetVaultResponse { Found = false, Error = "Vault not found" };
                 }
 
-                var decryptedOwnerId = await _encryption.DecryptAsync(vault.EncryptedOwnerId);
+                string decryptedOwnerId;
+                try
+                {
+                    if (string.IsNullOrWhiteSpace(vault.EncryptedOwnerId))
+                    {
+                        decryptedOwnerId = string.IsNullOrWhiteSpace(vault.OwnerId)
+                            ? "system"
+                            : vault.OwnerId;
+                    }
+                    else
+                    {
+                        decryptedOwnerId = await _encryption.DecryptAsync(vault.EncryptedOwnerId);
+                    }
+                }
+                catch (Exception decryptEx)
+                {
+                    _logger?.LogWarning($"Failed to decrypt OwnerId for vault {request.VaultId}: {decryptEx.Message}. Using encrypted value as fallback.");
+                    decryptedOwnerId = !string.IsNullOrWhiteSpace(vault.OwnerId)
+                        ? vault.OwnerId
+                        : (vault.EncryptedOwnerId ?? "system");
+                }
 
                 return new GetVaultResponse
                 {
                     Found = true,
                     VaultId = vault.Id,
                     Balance = vault.Balance,
-                    Currency = vault.Currency,
+                    Currency = vault.Currency ?? "ZAR",
                     OwnerId = decryptedOwnerId,
-                    IssuedCards = { vault.IssuedCards },
-                    PairedWallets = { vault.PairedWallets }
+                    IssuedCards = { vault.IssuedCards ?? Array.Empty<string>() },
+                    PairedWallets = { vault.PairedWallets ?? Array.Empty<string>() }
                 };
             }
             catch (Exception ex)
@@ -107,6 +127,7 @@ namespace Fabric.Data.Services
                 var vault = new VaultRecord
                 {
                     Id = vaultId,
+                    OwnerId = request.OwnerId,
                     EncryptedOwnerId = encryptedOwnerId,
 
                     VaultType = VaultType.PayLockX,
@@ -144,17 +165,43 @@ namespace Fabric.Data.Services
 
                 foreach (var vault in vaults)
                 {
-                    var decryptedOwnerId = await _encryption.DecryptAsync(vault.EncryptedOwnerId);
+                    string decryptedOwnerId;
+                    try
+                    {
+                        if (string.IsNullOrWhiteSpace(vault.EncryptedOwnerId))
+                        {
+                            decryptedOwnerId = string.IsNullOrWhiteSpace(vault.OwnerId)
+                                ? "system"
+                                : vault.OwnerId;
+                        }
+                        else
+                        {
+                            decryptedOwnerId = await _encryption.DecryptAsync(vault.EncryptedOwnerId);
+                        }
+                    }
+                    catch (Exception decryptEx)
+                    {
+                        _logger?.LogWarning(
+                            decryptEx,
+                            "Failed to decrypt OwnerId for vault {VaultId}: {Message}. Using fallback owner id.",
+                            vault.Id,
+                            decryptEx.Message
+                        );
+
+                        decryptedOwnerId = !string.IsNullOrWhiteSpace(vault.OwnerId)
+                            ? vault.OwnerId
+                            : (vault.EncryptedOwnerId ?? "system");
+                    }
 
                     vaultSummaries.Add(new VaultSummaryProto
                     {
                         VaultId = vault.Id,
-                        VaultName = vault.VaultName,
+                        VaultName = vault.VaultName ?? string.Empty,
                         Balance = vault.Balance,
-                        Currency = vault.Currency,
+                        Currency = vault.Currency ?? "ZAR",
                         OwnerId = decryptedOwnerId,
-                        IssuedCards = { vault.IssuedCards },
-                        PairedWallets = { vault.PairedWallets },
+                        IssuedCards = { vault.IssuedCards ?? Array.Empty<string>() },
+                        PairedWallets = { vault.PairedWallets ?? Array.Empty<string>() },
                         CreatedAt = vault.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ssZ")
                     });
                 }
@@ -381,6 +428,7 @@ namespace Fabric.Data.Services
                 var vault = new VaultRecord
                 {
                     Id = vaultKoreId,
+                    OwnerId = req.OwnerId,
                     Balance = req.InitialBalance,
                     EncryptedOwnerId = encryptedOwnerId,
                     VaultType = vaultType,
@@ -441,6 +489,7 @@ namespace Fabric.Data.Services
                 var vault = new VaultRecord
                 {
                     Id = vaultKoreId,
+                    OwnerId = req.OwnerId,
                     Balance = req.InitialBalance,
                     EncryptedOwnerId = encryptedOwnerId,
                     VaultType = VaultType.Sovereign,

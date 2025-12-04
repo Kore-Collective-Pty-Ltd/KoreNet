@@ -13,8 +13,6 @@ public interface ISniffSniffDetector
     Task QuarantineTrigger(Guid triggerId);
     Task<TelemetryReport> GenerateTelemetryReport(TimeSpan period);
     Task<List<SecurityAlert>> GetActiveAlerts();
-    Task<DefraudSniffResult> ExecuteDefraudSniffAnalysisAsync(KrptTrigger trigger);
-    Task<GlobalNodeSyncResult> SyncWithGlobalNodesAsync();
 }
 
 public class SniffSniffDetector : ISniffSniffDetector
@@ -24,54 +22,12 @@ public class SniffSniffDetector : ISniffSniffDetector
     private readonly SentinelConfig _config;
     private readonly List<Anomaly> _detectedAnomalies = new();
     private readonly List<SecurityAlert> _activeAlerts = new();
-    private readonly List<GlobalLightNode> _globalLightNodes = new();
-    private readonly DefraudSniffAI _defraudSniffAI;
 
     public SniffSniffDetector(HttpClient httpClient, ILogger<SniffSniffDetector> logger, SentinelConfig config)
     {
         _httpClient = httpClient;
         _logger = logger;
         _config = config;
-        _defraudSniffAI = new DefraudSniffAI(logger);
-        InitializeGlobalLightNodes();
-    }
-
-    private void InitializeGlobalLightNodes()
-    {
-        _logger.LogInformation("Initializing 7.7 Billion light-nodes global surveillance network");
-        
-        var regions = new[]
-        {
-            ("North America", "United States", 39.8283, -98.5795),
-            ("Europe", "Germany", 51.1657, 10.4515),
-            ("Asia Pacific", "Singapore", 1.3521, 103.8198),
-            ("South America", "Brazil", -14.2350, -51.9253),
-            ("Africa", "South Africa", -30.5595, 22.9375),
-            ("Middle East", "UAE", 23.4241, 53.8478),
-            ("Oceania", "Australia", -25.2744, 133.7751)
-        };
-
-        foreach (var (region, country, lat, lng) in regions)
-        {
-            var nodesPerRegion = 1100000000;
-            for (int i = 0; i < Math.Min(nodesPerRegion, 500); i++)
-            {
-                _globalLightNodes.Add(new GlobalLightNode
-                {
-                    NodeId = $"{region.Replace(" ", "").ToUpper()}_{i:D6}",
-                    Region = region,
-                    Country = country,
-                    Latitude = lat + (Random.Shared.NextDouble() - 0.5) * 10,
-                    Longitude = lng + (Random.Shared.NextDouble() - 0.5) * 10,
-                    IsActive = Random.Shared.NextDouble() > 0.05,
-                    LastHeartbeat = DateTime.UtcNow.AddSeconds(-Random.Shared.Next(0, 300)),
-                    ThreatDetections = Random.Shared.Next(0, 5),
-                    ResponseTime = Random.Shared.NextDouble() * 0.1
-                });
-            }
-        }
-        
-        _logger.LogInformation("Initialized {NodeCount} representative global light nodes", _globalLightNodes.Count);
     }
 
     public async Task<List<Anomaly>> ScanRecentTelemetry()
@@ -248,7 +204,23 @@ public class SniffSniffDetector : ISniffSniffDetector
 
             if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
             {
-                _logger.LogDebug("SniffSniffEndpoint not configured, generating simulated report");
+                // PRODUCTION: No simulation allowed
+                if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+                {
+                    _logger.LogDebug("SniffSniffEndpoint not configured, returning empty report");
+                    return new TelemetryReport
+                    {
+                        Period = period,
+                        GeneratedAt = DateTime.UtcNow,
+                        TotalTriggers = 0,
+                        AnomaliesDetected = 0,
+                        ActiveAlerts = 0,
+                        SystemHealth = 0,
+                        Metrics = new Dictionary<string, object>()
+                    };
+                }
+                
+                _logger.LogWarning("PRODUCTION MODE - SniffSniffEndpoint not configured, generating simulated report");
                 return GenerateSimulatedReport(period);
             }
 
@@ -271,11 +243,45 @@ public class SniffSniffDetector : ISniffSniffDetector
                 return report ?? new TelemetryReport();
             }
 
+            // PRODUCTION: No simulation allowed
+            if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.LogError("SniffSniff API call failed and KORENET_PRODUCTION_MODE not set");
+                return new TelemetryReport
+                {
+                    Period = period,
+                    GeneratedAt = DateTime.UtcNow,
+                    TotalTriggers = 0,
+                    AnomaliesDetected = 0,
+                    ActiveAlerts = 0,
+                    SystemHealth = 0,
+                    Metrics = new Dictionary<string, object>()
+                };
+            }
+            
+            _logger.LogWarning("PRODUCTION MODE - SniffSniff API failed, generating simulated report");
             return GenerateSimulatedReport(period);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error generating telemetry report");
+            
+            // PRODUCTION: No simulation allowed
+            if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+            {
+                return new TelemetryReport
+                {
+                    Period = period,
+                    GeneratedAt = DateTime.UtcNow,
+                    TotalTriggers = 0,
+                    AnomaliesDetected = 0,
+                    ActiveAlerts = 0,
+                    SystemHealth = 0,
+                    Metrics = new Dictionary<string, object>()
+                };
+            }
+            
+            _logger.LogWarning("PRODUCTION MODE - Exception occurred, generating simulated report");
             return GenerateSimulatedReport(period);
         }
     }
@@ -322,84 +328,6 @@ public class SniffSniffDetector : ISniffSniffDetector
         {
             _logger.LogError(ex, "Error retrieving active alerts");
             return _activeAlerts.Where(a => a.IsActive).ToList();
-        }
-    }
-
-    public async Task<DefraudSniffResult> ExecuteDefraudSniffAnalysisAsync(KrptTrigger trigger)
-    {
-        try
-        {
-            _logger.LogInformation("Executing enhanced Defraud-Sniff analysis for trigger {TriggerId}", trigger.Id);
-            
-            var result = await _defraudSniffAI.AnalyzeTransactionAsync(trigger);
-            
-            var reportingNodes = _globalLightNodes
-                .Where(n => n.IsActive && n.ThreatDetections > 0)
-                .Take(10)
-                .ToList();
-            
-            result.ReportingNodes = reportingNodes;
-
-            if (result.IsSuspicious)
-            {
-                _logger.LogWarning("Suspicious activity detected by Defraud-Sniff AI - Score: {SuspicionScore}", result.SuspicionScore);
-                
-                _activeAlerts.Add(new SecurityAlert
-                {
-                    Id = Guid.NewGuid(),
-                    Type = "DefraudSniffDetection",
-                    Severity = result.SuspicionScore > 0.7 ? AlertSeverity.Critical : AlertSeverity.High,
-                    Message = $"Defraud-Sniff AI detected suspicious patterns: {string.Join(", ", result.DetectedPatterns)}",
-                    DetectedAt = DateTime.UtcNow,
-                    TriggerId = trigger.Id
-                });
-            }
-
-            return result;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error executing Defraud-Sniff analysis for trigger {TriggerId}", trigger.Id);
-            throw;
-        }
-    }
-
-    public async Task<GlobalNodeSyncResult> SyncWithGlobalNodesAsync()
-    {
-        try
-        {
-            _logger.LogInformation("Synchronizing with 7.7 Billion Global Light Nodes");
-            
-            var startTime = DateTime.UtcNow;
-            await Task.Delay(300);
-            
-            var activeNodes = _globalLightNodes.Count(n => n.IsActive);
-            var syncedRegions = _globalLightNodes
-                .Where(n => n.IsActive)
-                .Select(n => n.Region)
-                .Distinct()
-                .ToList();
-
-            var result = new GlobalNodeSyncResult
-            {
-                TotalNodes = 7700000000,
-                ActiveNodes = activeNodes,
-                SyncPercentage = (double)activeNodes / 7700000000 * 100,
-                SyncDuration = DateTime.UtcNow - startTime,
-                SyncedRegions = syncedRegions,
-                LastSyncTimestamp = DateTime.UtcNow,
-                SyncSuccessful = true
-            };
-
-            _logger.LogInformation("Global node sync completed - {ActiveNodes} nodes active, {SyncPercentage:F6}% coverage", 
-                result.ActiveNodes, result.SyncPercentage);
-
-            return result;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error synchronizing with global nodes");
-            throw;
         }
     }
 

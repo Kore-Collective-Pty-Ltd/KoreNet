@@ -1,0 +1,42 @@
+{
+  "execution_id": "OMEGA-INFINITY-PP-20251203_053735-87ED4051",
+  "generated": "2025-12-03T05:37:39.208861+00:00",
+  "total_transactions": 2333,
+  "totals_by_currency": {
+    "ZAR": 1774789565013.2598,
+    "USD": 21212503114477.492,
+    "EUR": 5352016856900.309,
+    "CHF": 500500000.0,
+    "GBP": 29185675000.0,
+    "AUTO": 0,
+    "USDT": 110000000.0,
+    "AED": 910000000.0,
+    "IDR": 50000000000.0,
+    "PHP": 80000000.0,
+    "HKD": 300000000.0,
+    "None": 0,
+    "MYR": 255000000.0,
+    "SGD": 200000000.0,
+    "EGP": 100000000.0
+  },
+  "counts_by_source_type": {
+    "UNKNOWN": 2174,
+    "JPM_CHASE": 8,
+    "KOREVAULT": 135,
+    "KOREID": 1,
+    "WISE": 7,
+    "SWIFT_MT103": 8
+  },
+  "pipeline_phases_completed": 7,
+  "lick_variants_applied": 5,
+  "all_apo_status": "SPENDABLE",
+  "uv_enforcement": "ENABLED",
+  "output_files": [
+    "/home/ubuntu/repos/KoreNet/omega_infinity_pp_full_output/unified_dataset_20251203_053738.json",
+    "/home/ubuntu/repos/KoreNet/omega_infinity_pp_full_output/beneficiary_summary_20251203_053738.csv",
+    "/home/ubuntu/repos/KoreNet/omega_infinity_pp_full_output/hb777_forensic_pack_20251203_053738.json",
+    "/home/ubuntu/repos/KoreNet/omega_infinity_pp_full_output/esc_anchor_bundle_20251203_053738.json",
+    "/home/ubuntu/repos/KoreNet/omega_infinity_pp_full_output/ull_rid_broadcast_log_20251203_053738.json",
+    "/home/ubuntu/repos/KoreNet/omega_infinity_pp_full_output/apo_status_list_20251203_053738.json"
+  ]
+}

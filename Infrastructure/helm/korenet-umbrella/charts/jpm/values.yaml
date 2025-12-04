@@ -1,0 +1,299 @@
+# JPM Module Helm Chart Values
+# Version: 7.7.7
+# Production-grade configuration for JPMorgan Chase Bank integration
+
+# Global settings (inherited from umbrella chart)
+global:
+  version: "7.7.7"
+  imageRegistry: korenetsacr.azurecr.io
+  imagePullSecrets:
+    - name: acr-secret
+  productionMode: true
+  allowMocks: false
+  strictProduction: true
+
+# Module enablement
+enabled: true
+
+# Replica configuration
+replicaCount: 3
+
+# Image configuration
+image:
+  repository: korenetsacr.azurecr.io/korenet/jpm
+  tag: "7.7.7"
+  pullPolicy: Always
+
+# Service account
+serviceAccount:
+  create: true
+  name: jpm-service-account
+  annotations:
+    azure.workload.identity/client-id: ""
+
+# Pod configuration
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1000
+  capabilities:
+    drop:
+      - ALL
+
+# Service configuration
+service:
+  type: ClusterIP
+  httpPort: 8080
+  grpcPort: 50051
+  annotations:
+    service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+
+# Ingress configuration
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: jpm.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - jpm.korenet.cloud
+
+# gRPC Ingress configuration
+grpcIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: jpm-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - jpm-grpc.korenet.cloud
+
+# Resource limits
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+  requests:
+    cpu: 500m
+    memory: 1Gi
+
+# Autoscaling
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+# Health checks
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+startupProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 30
+
+# Node selector
+nodeSelector:
+  kubernetes.io/os: linux
+
+# Tolerations
+tolerations: []
+
+# Affinity
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - jpm
+          topologyKey: kubernetes.io/hostname
+
+# Environment variables
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: JPM_MODULE_VERSION
+    value: "7.7.7"
+  - name: KORENET_PRODUCTION_MODE
+    value: "true"
+  - name: ENABLE_SANDBOX
+    value: "true"
+  - name: ENABLE_LEDGER_SIMULATION
+    value: "true"
+  - name: ENABLE_NOSTRO_VOSTRO_MIRROR
+    value: "true"
+  - name: ENABLE_STUCK_LEDGER_DIAGNOSTICS
+    value: "true"
+  - name: ENABLE_FORCED_RELEASE
+    value: "true"
+  - name: ENABLE_CALLBACK_SIMULATION
+    value: "true"
+  - name: ENABLE_TRACE_LOGGING
+    value: "true"
+
+# Secret environment variables (from Azure Key Vault)
+envFromSecrets:
+  - name: JPM_ACCOUNT_NUMBER
+    secretName: korenet-secrets
+    secretKey: JPM-ACCOUNT-NUMBER
+  - name: JPM_ROUTING_NUMBER
+    secretName: korenet-secrets
+    secretKey: JPM-ROUTING-NUMBER
+  - name: JPM_SWIFT_CODE
+    secretName: korenet-secrets
+    secretKey: JPM-SWIFT-CODE
+  - name: JPM_ACCOUNT_NAME
+    secretName: korenet-secrets
+    secretKey: JPM-ACCOUNT-NAME
+  - name: JWT_SECRET
+    secretName: korenet-secrets
+    secretKey: jwt-secret
+  - name: LICK_HMAC_KEY
+    secretName: korenet-secrets
+    secretKey: KORE_LICK_HMAC_KEY
+
+# ConfigMap data
+configMap:
+  JPM_BIC: "CHASUS33"
+  JPM_CLEARING_SYSTEM: "CHIPS"
+  JPM_BANK_NAME: "JPMorgan Chase Bank N.A."
+  JPM_BANK_ADDRESS: "383 Madison Avenue, New York, NY 10179"
+  JPM_LEI: "8I5DZWZKVSZI1NUHU748"
+  COMPLIANCE_LEVEL: "FDIC_INSURED"
+  MULTI_SIG_THRESHOLD: "2"
+  AUTHORIZED_SIGNERS: "General Benjii,BW Maiden,Governor,Kore Society Sovereign DAO Cooperative"
+
+# Volume mounts
+volumeMounts:
+  - name: tmp
+    mountPath: /tmp
+  - name: config
+    mountPath: /app/config
+    readOnly: true
+
+volumes:
+  - name: tmp
+    emptyDir: {}
+  - name: config
+    configMap:
+      name: jpm-config
+
+# Service mesh integration
+serviceMesh:
+  enabled: true
+  mtls: true
+
+# Monitoring
+monitoring:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    scrapeTimeout: 10s
+
+# Logging
+logging:
+  level: Information
+  format: json
+  includeScopes: true
+
+# Feature flags
+features:
+  pacs008Generation: true
+  sandboxSimulation: true
+  nostroVostroMirror: true
+  stuckLedgerDiagnostics: true
+  forcedRelease: true
+  callbackNotifications: true
+  traceLogging: true
+  complianceChecks: true
+  omniViewIntegration: true
+  uvLickIntegration: true
+  ullBroadcast: true
+  escrowProtection: true
+
+# Integration endpoints
+integrations:
+  fabricData:
+    host: fabric-data.korenet.svc
+    port: 50051
+    protocol: grpc
+  korenetApi:
+    host: api.korenet.svc
+    port: 8080
+    protocol: http
+  koreVault:
+    host: korevault.korenet.svc
+    port: 8080
+    protocol: http
+  koreLedger:
+    host: koreledger.korenet.svc
+    port: 8080
+    protocol: http
+  sentinel:
+    host: sentinel.korenet.svc
+    port: 8080
+    protocol: http
+  omniView:
+    host: omniview.korenet.svc
+    port: 8080
+    protocol: http

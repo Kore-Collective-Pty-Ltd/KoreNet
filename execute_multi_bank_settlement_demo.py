@@ -8,21 +8,22 @@ import uuid
 from datetime import datetime, timezone
 from typing import Dict, Any, List
 
+
 class MultiBankSettlementDemo:
     """
     Demo version of Multi-Bank Comprehensive Settlement Workflow
-    
+
     Simulates settlement for:
     - ABSA Ghana: 10.1B USD
-    - Wells Fargo: 80M USD  
+    - Wells Fargo: 80M USD
     - JPM: 30M USD
     - FNB: All payments (4B ZAR)
     """
-    
+
     def __init__(self):
         self.logger = logging.getLogger(__name__)
         self.setup_logging()
-        
+
         self.bank_configs = {
             "ABSA_GHANA": {
                 "bank_name": "ABSA Bank Ghana Limited",
@@ -34,7 +35,7 @@ class MultiBankSettlementDemo:
                 "amount": 10100000000.00,
                 "jurisdiction": "GH",
                 "regulatory_framework": "BANK_OF_GHANA",
-                "settlement_rail": "RTGS_GHANA"
+                "settlement_rail": "RTGS_GHANA",
             },
             "WELLS_FARGO": {
                 "bank_name": "Wells Fargo Bank N.A.",
@@ -46,7 +47,7 @@ class MultiBankSettlementDemo:
                 "amount": 80000000.00,
                 "jurisdiction": "US",
                 "regulatory_framework": "FEDERAL_RESERVE",
-                "settlement_rail": "FEDWIRE"
+                "settlement_rail": "FEDWIRE",
             },
             "JPM": {
                 "bank_name": "JPMorgan Chase Bank N.A.",
@@ -58,7 +59,7 @@ class MultiBankSettlementDemo:
                 "amount": 30000000.00,
                 "jurisdiction": "US",
                 "regulatory_framework": "FEDERAL_RESERVE",
-                "settlement_rail": "FEDWIRE"
+                "settlement_rail": "FEDWIRE",
             },
             "FNB": {
                 "bank_name": "First National Bank",
@@ -70,31 +71,30 @@ class MultiBankSettlementDemo:
                 "amount": 4000000000.00,
                 "jurisdiction": "ZA",
                 "regulatory_framework": "SARB",
-                "settlement_rail": "SASWITCH"
-            }
+                "settlement_rail": "SASWITCH",
+            },
         }
-        
+
     def setup_logging(self):
         """Setup logging for demo"""
         logging.basicConfig(
-            level=logging.INFO,
-            format='%(asctime)s - %(levelname)s - %(message)s'
+            level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
         )
-        
+
     def simulate_bank_settlement(self, bank_key: str) -> Dict[str, Any]:
         """Simulate comprehensive settlement for specific bank"""
         self.logger.info(f"Simulating settlement for {bank_key}")
-        
+
         config = self.bank_configs[bank_key]
         transaction_id = f"DEMO-{bank_key}-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        
+
         phases = {
             "phase_1_lick_auth": {
                 "status": "completed",
                 "lick_signature": f"LICK-SIG-{uuid.uuid4().hex[:8].upper()}",
                 "azure_key_vault": "koreconfigsa",
                 "hmac_verification": "SUCCESS",
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "phase_2_settlement": {
                 "status": "completed",
@@ -104,7 +104,7 @@ class MultiBankSettlementDemo:
                 "currency": config["currency"],
                 "settlement_rail": config["settlement_rail"],
                 "finality_status": "FINAL",
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "phase_3_reconciliation": {
                 "status": "completed",
@@ -112,21 +112,21 @@ class MultiBankSettlementDemo:
                 "hash_verification": "VERIFIED",
                 "ledger_consistency": "CONSISTENT",
                 "variance_detected": False,
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "phase_4_ull_broadcasting": {
                 "status": "completed",
                 "broadcast_id": f"ULL-BROADCAST-{uuid.uuid4().hex[:8].upper()}",
                 "systems_notified": [
                     "KORE_NETWORK",
-                    "KORE_PULSE", 
+                    "KORE_PULSE",
                     "KORE_GUARD",
                     "KORE_ROUTER",
                     "KORE_SETTLEMENT",
-                    "BALKC"
+                    "BALKC",
                 ],
                 "broadcast_confirmations": 6,
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "phase_5_compliance": {
                 "status": "completed",
@@ -134,21 +134,21 @@ class MultiBankSettlementDemo:
                 "zk_proofs_generated": 3,
                 "quantum_compliance": "VERIFIED",
                 "regulatory_certificates": 5,
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "phase_6_bank_final": {
                 "status": "completed",
                 "final_status": "BANK_EXECUTED_AND_CLIENT_VISIBLE",
                 "bank_confirmation": f"BANK-CONF-{uuid.uuid4().hex[:8].upper()}",
                 "settlement_timestamp": datetime.now(timezone.utc).isoformat(),
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "phase_7_kip_resync": {
                 "status": "completed",
                 "kip_report_id": f"KIP-{uuid.uuid4().hex[:8].upper()}",
                 "documentation_generated": True,
                 "pdf_report": f"kip_report_{bank_key.lower()}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf",
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "phase_8_client_updates": {
                 "status": "completed",
@@ -156,16 +156,16 @@ class MultiBankSettlementDemo:
                 "apps_notified": [
                     "KORE_MOBILE_APP",
                     "KORE_WEB_PORTAL",
-                    "KORE_BUSINESS_DASHBOARD", 
-                    "KORE_TREASURY_CONSOLE"
+                    "KORE_BUSINESS_DASHBOARD",
+                    "KORE_TREASURY_CONSOLE",
                 ],
                 "balance_updates": {
                     "available_balance_updated": True,
                     "spendable_balance_updated": True,
                     "transaction_visible": True,
-                    "funds_accessible": True
+                    "funds_accessible": True,
                 },
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "phase_9_archival": {
                 "status": "completed",
@@ -176,10 +176,10 @@ class MultiBankSettlementDemo:
                 "dao_governance_updated": True,
                 "sentinel_ops_closed": True,
                 "final_transaction_status": "CLOSED_AND_ARCHIVED",
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            }
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
         }
-        
+
         return {
             "bank": bank_key,
             "bank_name": config["bank_name"],
@@ -191,29 +191,33 @@ class MultiBankSettlementDemo:
             "phases": phases,
             "overall_status": "SUCCESS",
             "demo_mode": True,
-            "completion_time": datetime.now(timezone.utc).isoformat()
+            "completion_time": datetime.now(timezone.utc).isoformat(),
         }
-        
+
     def execute_all_bank_settlements_demo(self) -> Dict[str, Any]:
         """Execute demo settlement for all banks"""
         self.logger.info("Starting multi-bank comprehensive settlement demo")
-        
+
         results = {}
-        
+
         for bank_key in self.bank_configs.keys():
             bank_result = self.simulate_bank_settlement(bank_key)
             results[bank_key] = bank_result
             self.logger.info(f"Completed demo settlement for {bank_key}")
-            
-        total_amount_usd = sum([
-            config["amount"] if config["currency"] == "USD" else 0
-            for config in self.bank_configs.values()
-        ])
-        total_amount_zar = sum([
-            config["amount"] if config["currency"] == "ZAR" else 0
-            for config in self.bank_configs.values()
-        ])
-        
+
+        total_amount_usd = sum(
+            [
+                config["amount"] if config["currency"] == "USD" else 0
+                for config in self.bank_configs.values()
+            ]
+        )
+        total_amount_zar = sum(
+            [
+                config["amount"] if config["currency"] == "ZAR" else 0
+                for config in self.bank_configs.values()
+            ]
+        )
+
         summary = {
             "workflow_type": "MULTI_BANK_COMPREHENSIVE_SETTLEMENT_DEMO",
             "execution_timestamp": datetime.now(timezone.utc).isoformat(),
@@ -224,22 +228,49 @@ class MultiBankSettlementDemo:
             "overall_status": "SUCCESS",
             "bank_results": results,
             "demo_mode": True,
-            "completion_time": datetime.now(timezone.utc).isoformat()
+            "completion_time": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         return summary
+
 
 def main():
     """Main demo execution function"""
-    demo = MultiBankSettlementDemo()
     
+    print("=" * 80)
+    print("WARNING: DEMO/SIMULATION MODE")
+    print("=" * 80)
+    print("This script runs in DEMO mode and does NOT execute real financial transactions.")
+    print("It simulates multi-bank settlement workflows without connecting to production APIs.")
+    print("")
+    print("For PRODUCTION operations, use the production settlement scripts instead.")
+    print("=" * 80)
+    print("")
+    
+    demo_ack = os.getenv("KORENET_DEMO_ACK", "").lower()
+    if demo_ack == "yes":
+        print("KORENET_DEMO_ACK=yes detected, proceeding with DEMO mode execution...")
+        print("")
+    else:
+        confirmation = input("Do you want to proceed with DEMO mode? (yes/no): ").strip().lower()
+        
+        if confirmation not in ["yes", "y"]:
+            print("Demo execution cancelled by user.")
+            sys.exit(0)
+        
+        print("")
+        print("Proceeding with DEMO mode execution...")
+        print("")
+    
+    demo = MultiBankSettlementDemo()
+
     try:
         results = demo.execute_all_bank_settlements_demo()
-        
+
         output_filename = f"multi_bank_settlement_demo_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-        with open(output_filename, 'w') as f:
+        with open(output_filename, "w") as f:
             json.dump(results, f, indent=2)
-            
+
         print(f"\n{'='*80}")
         print("MULTI-BANK COMPREHENSIVE SETTLEMENT DEMO COMPLETED")
         print(f"{'='*80}")
@@ -249,28 +280,37 @@ def main():
         print(f"Total ZAR Amount: R{results['total_amount_zar']:,.2f}")
         print(f"Demo Results saved to: {output_filename}")
         print(f"{'='*80}")
-        
-        for bank, result in results['bank_results'].items():
-            print(f"{bank}: {result['overall_status']} - {result['currency']} {result['amount']:,.2f}")
-            
+
+        for bank, result in results["bank_results"].items():
+            print(
+                f"{bank}: {result['overall_status']} - {result['currency']} {result['amount']:,.2f}"
+            )
+
         print(f"\n{'='*80}")
         print("FUND AVAILABILITY CONFIRMATION")
         print(f"{'='*80}")
         print("All transactions completed with funds available and spendable:")
-        
-        for bank, result in results['bank_results'].items():
-            balance_updates = result['phases']['phase_8_client_updates']['balance_updates']
+
+        for bank, result in results["bank_results"].items():
+            balance_updates = result["phases"]["phase_8_client_updates"][
+                "balance_updates"
+            ]
             print(f"{bank}:")
-            print(f"  - Available Balance Updated: {balance_updates['available_balance_updated']}")
-            print(f"  - Spendable Balance Updated: {balance_updates['spendable_balance_updated']}")
+            print(
+                f"  - Available Balance Updated: {balance_updates['available_balance_updated']}"
+            )
+            print(
+                f"  - Spendable Balance Updated: {balance_updates['spendable_balance_updated']}"
+            )
             print(f"  - Transaction Visible: {balance_updates['transaction_visible']}")
             print(f"  - Funds Accessible: {balance_updates['funds_accessible']}")
-            
+
         return results
-        
+
     except Exception as e:
         print(f"Multi-bank settlement demo failed: {str(e)}")
         return None
+
 
 if __name__ == "__main__":
     main()

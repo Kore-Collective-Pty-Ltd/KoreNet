@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OneKore - World Expert Global Search Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .search-box {
+            background: white;
+            padding: 30px;
+            border-radius: var(--radius-xl);
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-xl);
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 20px;
+            font-size: 18px;
+            border: 2px solid var(--kore-gray-300);
+            border-radius: var(--radius-lg);
+            transition: all var(--transition-base);
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--kore-primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .search-result {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 15px;
+            transition: all var(--transition-base);
+        }
+        
+        .search-result:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">🔍 OneKore - Global Search Portal</h1>
+        
+        <div class="search-box">
+            <input type="text" id="globalSearch" class="search-input" placeholder="Search across all KoreNet services..." />
+            <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="btn btn-small" onclick="searchFilter('all')">All</button>
+                <button class="btn btn-small" onclick="searchFilter('payments')">Payments</button>
+                <button class="btn btn-small" onclick="searchFilter('cards')">Cards</button>
+                <button class="btn btn-small" onclick="searchFilter('users')">Users</button>
+                <button class="btn btn-small" onclick="searchFilter('transactions')">Transactions</button>
+            </div>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Indexed Items</div>
+                <div class="stat-value" id="indexedItems">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Search Queries (24h)</div>
+                <div class="stat-value" id="searchQueries">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Avg Response Time</div>
+                <div class="stat-value" id="avgResponseTime">0ms</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Data Sources</div>
+                <div class="stat-value" id="dataSources">0</div>
+            </div>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div class="kore-card">
+            <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Search Results</h2>
+            <div id="searchResults">
+                <div class="empty-state">Enter a search query to begin</div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        let searchTimeout = null;
+        let currentFilter = 'all';
+        
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'ONEKORE',
+                    gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                });
+                
+                await loadStatistics();
+                
+                // Setup search
+                document.getElementById('globalSearch').addEventListener('input', (e) => {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => {
+                        performSearch(e.target.value);
+                    }, 500);
+                });
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function performSearch(query) {
+            if (!query || query.length < 2) {
+                document.getElementById('searchResults').innerHTML = '<div class="empty-state">Enter at least 2 characters to search</div>';
+                return;
+            }
+            
+            try {
+                const container = document.getElementById('searchResults');
+                container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Searching...</p></div>';
+                
+                const results = await KoreCore.bffFetch(`/onekore/search?q=${encodeURIComponent(query)}&filter=${currentFilter}`);
+                
+                if (!results || results.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No results found</div>';
+                    return;
+                }
+                
+                container.innerHTML = results.map(result => `
+                    <div class="search-result">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                            <div>
+                                <div style="font-size: 18px; font-weight: 700; color: var(--kore-gray-700);">
+                                    ${result.title || 'N/A'}
+                                </div>
+                                <div style="color: var(--kore-gray-500); font-size: 14px; margin-top: 5px;">
+                                    ${result.type || 'N/A'} • ${result.source || 'N/A'}
+                                </div>
+                            </div>
+                            <span style="background: var(--kore-gray-100); padding: 4px 12px; border-radius: var(--radius-full); font-size: 12px; font-weight: 600;">
+                                ${result.relevance || 0}% match
+                            </span>
+                        </div>
+                        <div style="color: var(--kore-gray-600); font-size: 14px; margin-bottom: 15px;">
+                            ${result.description || 'N/A'}
+                        </div>
+                        <button class="btn btn-small" onclick="viewResult('${result.id}', '${result.type}')">View Details</button>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Search error:', error);
+                document.getElementById('searchResults').innerHTML = '<div class="alert alert-error">Search failed</div>';
+            }
+        }
+        
+        function searchFilter(filter) {
+            currentFilter = filter;
+            const query = document.getElementById('globalSearch').value;
+            if (query && query.length >= 2) {
+                performSearch(query);
+            }
+        }
+        
+        function viewResult(id, type) {
+            window.location.href = `/${type}/${id}`;
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/onekore/statistics');
+                
+                document.getElementById('indexedItems').textContent = stats.indexedItems || 0;
+                document.getElementById('searchQueries').textContent = stats.searchQueries || 0;
+                document.getElementById('avgResponseTime').textContent = `${stats.avgResponseTime || 0}ms`;
+                document.getElementById('dataSources').textContent = stats.dataSources || 0;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+    </script>
+</body>
+</html>

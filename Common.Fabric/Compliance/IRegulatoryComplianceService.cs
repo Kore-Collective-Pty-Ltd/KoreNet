@@ -24,5 +24,10 @@ namespace Common.Fabric.Compliance
         string GetComprehensiveCertificateSection();
         string GetComprehensiveSSISection();
         string GetMt103LinkedCertificatesSection();
+        Task<KYCVerificationResult> VerifyEntityKYCAsync(string entityId);
+        Task<AMLScreeningResult> PerformEntityAMLScreeningAsync(string entityId);
+        Task<bool> ValidateCorporateInformationAsync(string registrationNumber);
+        Task<CorporateInformationSheet> GetCISDataAsync(string registrationNumber);
+        Task<string> GenerateCISCertificateAsync(string registrationNumber);
     }
 }

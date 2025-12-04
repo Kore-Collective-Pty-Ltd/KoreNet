@@ -15,13 +15,11 @@ namespace KoreNet.API.Controllers
     public class PaymentController : ControllerBase
     {
         private readonly IVaultHandler _vaultHandler;
-        private readonly IMorrisonHandler _morrisonHandler;
         private readonly IKoreIdService _koreIdService;
 
-        public PaymentController(IVaultHandler vaultHandler, IMorrisonHandler morrisonHandler, IKoreIdService koreIdService)
+        public PaymentController(IVaultHandler vaultHandler, IKoreIdService koreIdService)
         {
             _vaultHandler = vaultHandler;
-            _morrisonHandler = morrisonHandler;
             _koreIdService = koreIdService;
         }
 
@@ -45,7 +43,7 @@ namespace KoreNet.API.Controllers
                             VaultName = vault.VaultName,
                             Status = "Active",
                             Balance = vault.Balance,
-                            Provider = cardDescription.Contains("Kore Black") || cardDescription.Contains("Ambient Black") ? "Morrison (Ultra)" : "Standard"
+                            Provider = "KoreNet"
                         });
                     }
                 }
@@ -71,7 +69,7 @@ namespace KoreNet.API.Controllers
                     authorized = request.Amount <= 10000.0,
                     authCode = _koreIdService.GenerateTransactionKoreId().Substring(0, 6).ToUpper(),
                     timestamp = DateTime.UtcNow,
-                    provider = "Morrison (Ultra Test Environment)"
+                    provider = "KoreNet"
                 };
 
                 return Ok(result);
@@ -93,7 +91,7 @@ namespace KoreNet.API.Controllers
                     previousStatus = "Active",
                     newStatus = request.Status,
                     updatedAt = DateTime.UtcNow,
-                    provider = "Morrison (Ultra)"
+                    provider = "KoreNet"
                 };
 
                 return Ok(result);
@@ -123,7 +121,7 @@ namespace KoreNet.API.Controllers
                         VaultName = vault.VaultName,
                         Status = "Active",
                         Balance = vault.Balance,
-                        Provider = cardDescription.Contains("Kore Black") || cardDescription.Contains("Ambient Black") ? "Morrison (Ultra)" : "Standard"
+                        Provider = "KoreNet"
                     });
                 }
             }
@@ -132,7 +130,7 @@ namespace KoreNet.API.Controllers
 <!DOCTYPE html>
 <html>
 <head>
-    <title>KoreNet Payment Management - Morrison Cards</title>
+    <title>KoreNet Payment Management</title>
     <style>
         body {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background: #f8f9fa; }}
         .header {{ background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; margin-bottom: 30px; }}
@@ -156,7 +154,7 @@ namespace KoreNet.API.Controllers
         .test-section {{ margin: 15px 0; }}
         .input-field {{ padding: 10px; margin: 5px; border: 2px solid #ddd; border-radius: 6px; font-size: 14px; }}
         .input-field:focus {{ border-color: #667eea; outline: none; }}
-        .morrison-badge {{ background: linear-gradient(45deg, #FF6B6B, #4ECDC4); color: white; padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }}
+        .provider-badge {{ background: linear-gradient(45deg, #667eea, #764ba2); color: white; padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }}
         .stats-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0; }}
         .stat-card {{ background: white; padding: 20px; border-radius: 8px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }}
         .stat-number {{ font-size: 24px; font-weight: bold; color: #667eea; }}
@@ -170,7 +168,7 @@ namespace KoreNet.API.Controllers
             
             if (selectedCard) {{
                 const cardData = JSON.parse(selectedCard);
-                const providerBadge = cardData.provider.includes('Morrison') ? '<span class=""morrison-badge"">Morrison Ultra</span>' : '<span class=""badge"">Standard</span>';
+                const providerBadge = '<span class=""provider-badge"">' + cardData.provider + '</span>';
                 detailsDiv.innerHTML = `
                     <h4>${{cardData.cardDescription}} ${{providerBadge}}</h4>
                     <p><strong>Vault:</strong> ${{cardData.vaultName}}</p>
@@ -207,7 +205,7 @@ namespace KoreNet.API.Controllers
                     <p><strong>Amount:</strong> €${{parseFloat(amount).toLocaleString('en-US', {{minimumFractionDigits: 2}})}}</p>
                     <p><strong>Merchant:</strong> ${{merchant || 'Test Merchant'}}</p>
                     <p><strong>Auth Code:</strong> ${{authCode}}</p>
-                    <p><strong>Provider:</strong> Morrison (Ultra Test Environment)</p>
+                    <p><strong>Provider:</strong> KoreNet</p>
                     <p><strong>Timestamp:</strong> ${{new Date().toLocaleString()}}</p>
                 </div>
             `;
@@ -229,7 +227,7 @@ namespace KoreNet.API.Controllers
                     <p><strong>Previous Status:</strong> Active</p>
                     <p><strong>New Status:</strong> ${{status}}</p>
                     <p><strong>Updated:</strong> ${{new Date().toLocaleString()}}</p>
-                    <p><strong>Provider:</strong> Morrison (Ultra)</p>
+                    <p><strong>Provider:</strong> KoreNet</p>
                 </div>
             `;
         }}
@@ -247,8 +245,8 @@ namespace KoreNet.API.Controllers
             <div class='stat-label'>Total Cards</div>
         </div>
         <div class='stat-card'>
-            <div class='stat-number'>{cards.Count(c => c.Provider.Contains("Morrison"))}</div>
-            <div class='stat-label'>Morrison Cards</div>
+            <div class='stat-number'>{cards.Count(c => c.Status == "Active")}</div>
+            <div class='stat-label'>Active Cards</div>
         </div>
         <div class='stat-card'>
             <div class='stat-number'>{vaults.Count}</div>
@@ -263,7 +261,7 @@ namespace KoreNet.API.Controllers
     <div class='payment-section'>
         <h2>💳 Card Selection & Details</h2>
         <select id='cardDropdown' class='card-dropdown' onchange='updateCardDetails()'>
-            <option value=''>Select a Morrison card...</option>
+            <option value=''>Select a card...</option>
             {string.Join("", cards.Select(c => $@"
             <option value='{System.Text.Json.JsonSerializer.Serialize(c).Replace("'", "&apos;")}'>{c.CardDescription} - {c.VaultName} ({c.Provider})</option>
             "))}
@@ -295,8 +293,8 @@ namespace KoreNet.API.Controllers
     
     <div class='payment-section'>
         <h2>📊 System Information</h2>
-        <p><strong>Integration:</strong> Morrison Module with Ultra Virtual Cards (Test Environment)</p>
-        <p><strong>Supported Card Types:</strong> Kore Black, Ambient Black</p>
+        <p><strong>Integration:</strong> KoreNet Card Management System</p>
+        <p><strong>Supported Card Types:</strong> All KoreNet Virtual Cards</p>
         <p><strong>API Version:</strong> KoreNet Enterprise v1.0</p>
         <p><strong>Last Updated:</strong> {DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC</p>
     </div>

@@ -1,0 +1,246 @@
+
+replicaCount: 3
+
+image:
+  repository: korenetsacr.azurecr.io/korenet/acquisition-bond
+  pullPolicy: Always
+  tag: "7.7.7"
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: "acquisition-bond"
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: "acquisition-bond-sa"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+  allowPrivilegeEscalation: false
+
+service:
+  type: ClusterIP
+  port: 8080
+  targetPort: 8080
+  grpcPort: 50051
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+  hosts:
+    - host: acquisition-bond.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: bonds.korenet.cloud
+      paths:
+        - path: /acquisition
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - acquisition-bond.korenet.cloud
+        - bonds.korenet.cloud
+
+grpcIngress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+  hosts:
+    - host: acquisition-bond-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - acquisition-bond-grpc.korenet.cloud
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+  requests:
+    cpu: 500m
+    memory: 1Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values:
+                  - acquisition-bond
+          topologyKey: kubernetes.io/hostname
+
+env:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  ASPNETCORE_URLS: "http://+:8080"
+  BLOCKCHAIN_MODE: "PRODUCTION"
+  LLOYDS_INTEGRATION_MODE: "PRODUCTION"
+  PLATFORM_ACCESS_MODE: "LIVE"
+  SENTINEL_MONITORING_ENABLED: "true"
+  COSMOSDB_MIRRORING_ENABLED: "true"
+  KORELEDGER_SYNC_ENABLED: "true"
+  KOREID_AMLKYC_ENABLED: "true"
+  LICK_SIGNATURE_VALIDATION_ENABLED: "true"
+  KORECHAIN_NOTARIZATION_ENABLED: "true"
+
+secrets:
+  keyVaultName: "koreconfigsa"
+  secrets:
+    - name: JWT_SECRET_KEY
+      key: "JWT-API-KEY"
+    - name: LICK_HMAC_KEY
+      key: "KORE_LICK_HMAC_KEY"
+    - name: COSMOSDB_CONNECTION_STRING
+      key: "COSMOSDB_CONNECTION_STRING"
+    - name: STORAGE_CONNECTION_STRING
+      key: "STORAGE_CONNECTION_STRING"
+    - name: SERVICEBUS_CONNECTION_STRING
+      key: "SERVICEBUS_CONNECTION_STRING"
+    - name: LLOYDS_API_KEY
+      key: "LLOYDS_API_KEY"
+    - name: KORECHAIN_API_KEY
+      key: "KORECHAIN_API_KEY"
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 15
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 20
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+persistence:
+  enabled: true
+  storageClass: "managed-premium"
+  accessMode: ReadWriteOnce
+  size: 100Gi
+  mountPath: /app/data/bonds
+
+cosmosDb:
+  enabled: true
+  accountName: "korenet-bonds-cosmos"
+  databaseName: "KoreNetBonds"
+  containerName: "AcquisitionBonds"
+  partitionKey: "/bondId"
+  autoSyncEnabled: true
+  syncIntervalSeconds: 30
+
+koreLedger:
+  enabled: true
+  endpoint: "https://ledger.korenet.cloud"
+  autoSyncEnabled: true
+  syncIntervalSeconds: 60
+
+sentinel:
+  enabled: true
+  claimAlertsEnabled: true
+  expiryAlertsEnabled: true
+  misuseAlertsEnabled: true
+  alertRecipients:
+    - "alerts@korenet.cloud"
+    - "compliance@korenet.cloud"
+    - "bryan@korechain.cloud"
+
+lloyds:
+  enabled: true
+  mode: "PRODUCTION"
+  apiEndpoint: "https://api.lloyds.com/v1"
+  syndicateNumber: "TBD"
+  underwriter: "Lloyd's of London"
+  payoutMultiplier: 2.0
+
+platformAccess:
+  enabled: true
+  platforms:
+    - name: "KoreChain.io"
+      url: "https://korechain.io"
+      apiEndpoint: "https://api.korechain.io"
+      features:
+        - "settlement"
+        - "ledger_reconciliation"
+        - "live_operations"
+        - "fund_management"
+    - name: "KoreConex"
+      url: "https://koreconex.com"
+      apiEndpoint: "https://api.koreconex.com"
+      features:
+        - "settlement"
+        - "ledger_reconciliation"
+        - "live_operations"
+        - "fund_management"
+
+amlKyc:
+  enabled: true
+  screeningProviders:
+    - "Chainalysis"
+    - "Elliptic"
+    - "ComplyAdvantage"
+  screeningIntervalSeconds: 15
+  complianceLevel: "enhanced_due_diligence"
+
+monitoring:
+  enabled: true
+  prometheus:
+    enabled: true
+    port: 9090
+  grafana:
+    enabled: true
+  jaeger:
+    enabled: true
+  applicationInsights:
+    enabled: true
+    instrumentationKey: ""

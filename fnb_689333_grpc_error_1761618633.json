@@ -1,0 +1,7 @@
+{
+  "error": "gRPC execution failed",
+  "status_code": "StatusCode.UNAVAILABLE",
+  "details": "Received http2 header with status: 503",
+  "endpoint": "fabric.korenet.cloud:443",
+  "timestamp": "2025-10-28T02:30:33.628423+00:00"
+}

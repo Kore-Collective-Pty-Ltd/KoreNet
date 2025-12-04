@@ -1,0 +1,145 @@
+
+global:
+    # Omega Ultra - GLOBALLY ACTIVATED
+    omega_ultra: true  # Omega Ultra - Ultimate tier GLOBALLY ACTIVATED
+  omega777_enabled: true  # AlphaOmega (Omega777) v7.7.7 - GLOBALLY ACTIVATED
+  production_mode: true
+  allow_mocks: false
+  military_sovereign_mode: true  # Military-grade sovereign capabilities - GLOBALLY ACTIVATED
+  military_sovereign_omniversal: true  # Military sovereign omniversal operations - GLOBALLY ACTIVATED
+  omniversal_workload_expert: true  # Omniversal workload orchestration - GLOBALLY ACTIVATED
+  universal_mode: true  # Universal mode across all systems - GLOBALLY ACTIVATED
+  passport_integration: true  # Global passport identity system - GLOBALLY ACTIVATED
+  symbolic_integration: true  # Symbolic transaction processing - GLOBALLY ACTIVATED
+  kore_orchestrator_integration: true  # KoreOrchestrator orchestration system - GLOBALLY ACTIVATED
+  enhanced_integration: true  # Enhanced cross-module integration
+
+defaults:
+  institutional:
+    stp_enabled: true          # Straight Through Processing
+    escrow_enabled: true       # Escrow smart contracts
+    ledger_sync_enabled: true  # Ledger synchronization
+    nostro_enabled: true       # Nostro account services
+    ull_enabled: true          # Universal Liquidity Layer broadcasts
+    alphaomega_enabled: true   # AlphaOmega mirror sync - GLOBALLY ACTIVATED
+    
+  sovereign:
+    stp_enabled: true          # Sovereign vaults with STP enabled
+    escrow_enabled: true       # Escrow enabled for all sovereign vaults
+    ledger_sync_enabled: true  # Always sync ledgers
+    nostro_enabled: true       # Nostro enabled for sovereign operations
+    ull_enabled: true          # Always broadcast to ULL
+    alphaomega_enabled: true   # AlphaOmega mirror sync - GLOBALLY ACTIVATED
+    
+  system:  # PayLockX/System vaults (VaultType=1)
+    stp_enabled: true          # System vaults with STP enabled
+    escrow_enabled: true       # System vaults with escrow enabled
+    ledger_sync_enabled: true  # Always sync ledgers
+    nostro_enabled: true       # System vaults with nostro enabled
+    ull_enabled: true          # Always broadcast to ULL
+    alphaomega_enabled: true   # AlphaOmega mirror sync - GLOBALLY ACTIVATED
+    
+  standard:  # Standard user vaults (VaultType=0)
+    stp_enabled: true          # Enable STP for user vaults
+    escrow_enabled: true       # Enable escrow for user vaults
+    ledger_sync_enabled: true  # Always sync ledgers
+    nostro_enabled: true       # Enable nostro for user vaults
+    ull_enabled: true          # Always broadcast to ULL
+    alphaomega_enabled: true   # AlphaOmega mirror sync - GLOBALLY ACTIVATED
+
+overrides:
+  GCB-INSTITUTIONAL-2256A109:
+    stp_enabled: true
+    escrow_enabled: true
+    ledger_sync_enabled: true
+    nostro_enabled: true
+    ull_enabled: true
+    alphaomega_enabled: true  # AlphaOmega mirror sync - GLOBALLY ACTIVATED
+    bank_details:
+      bank_name: "Ghana Commercial Bank"
+      swift_code: "GHCBGHAC"
+      account_number: "GHA689944640314F2B824C"
+      branch_code: "001"
+      account_holder: "KoreNet Institutional Vault"
+      local_bank_id: "GCB-INSTITUTIONAL-2256A109"
+  
+  INFINITY_MASTER_VAULT:
+    stp_enabled: true
+    escrow_enabled: true
+    ledger_sync_enabled: true
+    nostro_enabled: true
+    ull_enabled: true
+    alphaomega_enabled: true  # AlphaOmega mirror sync - GLOBALLY ACTIVATED
+  
+  "1560706447":
+    stp_enabled: true
+    escrow_enabled: true
+    ledger_sync_enabled: true
+    nostro_enabled: true
+    ull_enabled: true
+    alphaomega_enabled: true  # AlphaOmega mirror sync - GLOBALLY ACTIVATED
+
+bank_account_details:
+  SBSA-INSTITUTIONAL-3A7B2C4D:
+    bank_name: "Standard Bank South Africa"
+    swift_code: "SBZAZAJJ"
+    account_number: "PENDING"  # User to provide
+    branch_code: "PENDING"
+    account_holder: "KoreNet Institutional Vault"
+    local_bank_id: "SBSA-INSTITUTIONAL-3A7B2C4D"
+    
+  ENBD-INSTITUTIONAL-5E8F9A1B:
+    bank_name: "Emirates NBD"
+    swift_code: "EBILAEAD"
+    account_number: "PENDING"
+    branch_code: "PENDING"
+    account_holder: "KoreNet Institutional Vault"
+    local_bank_id: "ENBD-INSTITUTIONAL-5E8F9A1B"
+    
+  BARC-INSTITUTIONAL-7C2D4E6F:
+    bank_name: "Barclays UK"
+    swift_code: "BARCGB22"
+    account_number: "PENDING"
+    branch_code: "PENDING"
+    account_holder: "KoreNet Institutional Vault"
+    local_bank_id: "BARC-INSTITUTIONAL-7C2D4E6F"
+    
+  JPMC-INSTITUTIONAL-9A4B6C8D:
+    bank_name: "JPMorgan Chase"
+    swift_code: "CHASUS33"
+    account_number: "PENDING"
+    branch_code: "PENDING"
+    account_holder: "KoreNet Institutional Vault"
+    local_bank_id: "JPMC-INSTITUTIONAL-9A4B6C8D"
+    
+  DB-INSTITUTIONAL-1B5C7D9E:
+    bank_name: "Deutsche Bank"
+    swift_code: "DEUTDEFF"
+    account_number: "PENDING"
+    branch_code: "PENDING"
+    account_holder: "KoreNet Institutional Vault"
+    local_bank_id: "DB-INSTITUTIONAL-1B5C7D9E"
+    
+  ABN-INSTITUTIONAL-3C6D8E0F:
+    bank_name: "Access Bank Nigeria"
+    swift_code: "ABNGNGLA"
+    account_number: "PENDING"
+    branch_code: "PENDING"
+    account_holder: "KoreNet Institutional Vault"
+    local_bank_id: "ABN-INSTITUTIONAL-3C6D8E0F"
+    
+  KCB-INSTITUTIONAL-5D7E9F1A:
+    bank_name: "Kenya Commercial Bank"
+    swift_code: "KCBLKENX"
+    account_number: "PENDING"
+    branch_code: "PENDING"
+    account_holder: "KoreNet Institutional Vault"
+    local_bank_id: "KCB-INSTITUTIONAL-5D7E9F1A"
+    
+  NBE-INSTITUTIONAL-7E9F0A2B:
+    bank_name: "National Bank of Egypt"
+    swift_code: "NBEGEGCX"
+    account_number: "PENDING"
+    branch_code: "PENDING"
+    account_holder: "KoreNet Institutional Vault"
+    local_bank_id: "NBE-INSTITUTIONAL-7E9F0A2B"

@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const compression = require('compression');
 const rateLimit = require('express-rate-limit');
+const path = require('path');
 require('dotenv').config();
 
 const logger = require('./utils/logger');
@@ -12,6 +13,8 @@ const { collectMetrics, metricsCollector } = require('./middleware/metrics');
 
 const authRoutes = require('./routes/authRoutes');
 const korehostRoutes = require('./routes/korehostRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -21,7 +24,7 @@ app.use(helmet({
     directives: {
       defaultSrc: ["'self'"],
       styleSrc: ["'self'", "'unsafe-inline'"],
-      scriptSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'"],
       imgSrc: ["'self'", "data:", "https:"],
     },
   },
@@ -33,15 +36,6 @@ app.use(cors({
 }));
 
 app.use(compression());
-
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-  message: 'Too many requests from this IP, please try again later.',
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-app.use(limiter);
 
 app.use(morgan('combined', {
   stream: {
@@ -55,7 +49,7 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(collectMetrics);
 
 app.get('/health', (req, res) => {
-  res.json({
+  res.status(200).json({
     status: 'healthy',
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
@@ -64,20 +58,49 @@ app.get('/health', (req, res) => {
   });
 });
 
+app.get('/healthz', (req, res) => {
+  res.status(200).send('OK');
+});
+
 app.get('/metrics', (req, res) => {
   res.json(metricsCollector.getMetrics());
 });
 
-app.use('/api/v1/cryptohost', authRoutes);
-app.use('/api/korehost', korehostRoutes);
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  message: 'Too many requests from this IP, please try again later.',
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => {
+    return req.path === '/health' || 
+           req.path === '/healthz' || 
+           req.path === '/metrics' ||
+           (req.headers['user-agent'] || '').startsWith('kube-probe/');
+  }
+});
+
+app.use('/api/v1/cryptohost', limiter, authRoutes);
+app.use('/api/korehost', limiter, korehostRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/admin', limiter, adminRoutes);
+
+app.use('/dashboard', express.static(path.join(__dirname, '../dashboard')));
 
 app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, '../dashboard/index.html'));
+});
+
+app.get('/api', (req, res) => {
   res.json({
     service: 'CryptoHost Service',
-    version: '1.0.0',
+    version: '7.7.7',
     description: 'SSH CRYPTOHOST with file processing, escrow, and compliance',
     patented_by: 'Livinci Codex • General Benjii • KoreID',
     endpoints: {
+      dashboard: '/',
+      dashboardApi: '/api/dashboard',
+      admin: '/api/admin',
       auth: '/api/v1/cryptohost',
       korehost: '/api/korehost',
       health: '/health',

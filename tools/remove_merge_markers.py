@@ -23,7 +23,6 @@ Usage examples:
 from __future__ import annotations
 
 
-
 import argparse
 
 import os
@@ -39,21 +38,20 @@ import time
 from typing import Tuple
 
 
-
-
-
-DEFAULT_SKIP_DIRS = {'.git', 'node_modules', 'venv', 'env', '__pycache__', 'dist', 'build'}
-
-
-
+DEFAULT_SKIP_DIRS = {
+    ".git",
+    "node_modules",
+    "venv",
+    "env",
+    "__pycache__",
+    "dist",
+    "build",
+}
 
 
 def is_binary_bytes(b: bytes) -> bool:
 
     return b"\x00" in b
-
-
-
 
 
 def make_backup(path: str, backup_ext: str) -> str:
@@ -75,46 +73,37 @@ def make_backup(path: str, backup_ext: str) -> str:
     return alt
 
 
-
-
-
-def process_file(path: str, marker_re: re.Pattern, dry_run: bool, backup_ext: str) -> Tuple[bool, str]:
+def process_file(
+    path: str, marker_re: re.Pattern, dry_run: bool, backup_ext: str
+) -> Tuple[bool, str]:
 
     try:
 
-        with open(path, 'rb') as f:
+        with open(path, "rb") as f:
 
             b = f.read()
 
     except Exception as e:
 
-        return False, f'read_error:{e}'
-
-
+        return False, f"read_error:{e}"
 
     if is_binary_bytes(b):
 
-        return False, 'binary_skipped'
-
-
+        return False, "binary_skipped"
 
     try:
 
-        text = b.decode('utf-8', errors='replace')
+        text = b.decode("utf-8", errors="replace")
 
     except Exception as e:
 
-        return False, f'decode_error:{e}'
-
-
+        return False, f"decode_error:{e}"
 
     lines = text.splitlines(keepends=True)
 
     new_lines = []
 
     found = False
-
-
 
     for ln in lines:
 
@@ -124,17 +113,15 @@ def process_file(path: str, marker_re: re.Pattern, dry_run: bool, backup_ext: st
 
             continue
 
-
-
         # handle inline variants like '' or '' or similar
 
-        if re.search(r'(<<+HEAD|>>+HEAD|<{2,}HEAD|>{2,}HEAD)', ln):
+        if re.search(r"(<<+HEAD|>>+HEAD|<{2,}HEAD|>{2,}HEAD)", ln):
 
             found = True
 
-            cleaned = re.sub(r'(<<+HEAD|>>+HEAD|<{2,}HEAD|>{2,}HEAD)', '', ln)
+            cleaned = re.sub(r"(<<+HEAD|>>+HEAD|<{2,}HEAD|>{2,}HEAD)", "", ln)
 
-            if cleaned.strip() == '':
+            if cleaned.strip() == "":
 
                 continue
 
@@ -142,23 +129,15 @@ def process_file(path: str, marker_re: re.Pattern, dry_run: bool, backup_ext: st
 
             continue
 
-
-
         new_lines.append(ln)
-
-
 
     if not found:
 
-        return False, 'no_markers'
-
-
+        return False, "no_markers"
 
     if dry_run:
 
-        return True, 'would_modify'
-
-
+        return True, "would_modify"
 
     try:
 
@@ -166,13 +145,11 @@ def process_file(path: str, marker_re: re.Pattern, dry_run: bool, backup_ext: st
 
     except Exception as e:
 
-        return False, f'backup_failed:{e}'
-
-
+        return False, f"backup_failed:{e}"
 
     try:
 
-        with open(path, 'w', encoding='utf-8') as f:
+        with open(path, "w", encoding="utf-8") as f:
 
             f.writelines(new_lines)
 
@@ -188,45 +165,50 @@ def process_file(path: str, marker_re: re.Pattern, dry_run: bool, backup_ext: st
 
             pass
 
-        return False, f'write_error:{e}'
-
-
+        return False, f"write_error:{e}"
 
     return True, backup
 
 
-
-
-
 def main(argv=None) -> int:
 
-    p = argparse.ArgumentParser(description='Recursively remove git merge/conflict marker lines from text files')
+    p = argparse.ArgumentParser(
+        description="Recursively remove git merge/conflict marker lines from text files"
+    )
 
-    p.add_argument('--root', default='.', help='Root directory to scan (default: current directory)')
+    p.add_argument(
+        "--root",
+        default=".",
+        help="Root directory to scan (default: current directory)",
+    )
 
-    p.add_argument('--dry-run', action='store_true', help='List files that would be changed (do not modify)')
+    p.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="List files that would be changed (do not modify)",
+    )
 
-    p.add_argument('--skip', default='', help='Comma-separated additional directory names to skip')
+    p.add_argument(
+        "--skip", default="", help="Comma-separated additional directory names to skip"
+    )
 
-    p.add_argument('--backup-ext', default='.mergebak', help='Backup extension to use for original files')
+    p.add_argument(
+        "--backup-ext",
+        default=".mergebak",
+        help="Backup extension to use for original files",
+    )
 
-    p.add_argument('--verbose', action='store_true', help='Print verbose progress')
+    p.add_argument("--verbose", action="store_true", help="Print verbose progress")
 
     args = p.parse_args(argv)
 
-
-
-    extra_skip = {x.strip() for x in args.skip.split(',') if x.strip()}
+    extra_skip = {x.strip() for x in args.skip.split(",") if x.strip()}
 
     skip_dirs = DEFAULT_SKIP_DIRS.union(extra_skip)
 
-
-
     # marker: lines that start (optionally whitespace) with 3+ < or > or =
 
-    marker_re = re.compile(r'^\s*(<{3,}|>{3,}|={3,}).*$', flags=re.MULTILINE)
-
-
+    marker_re = re.compile(r"^\s*(<{3,}|>{3,}|={3,}).*$", flags=re.MULTILINE)
 
     files_scanned = 0
 
@@ -234,11 +216,7 @@ def main(argv=None) -> int:
 
     files_failed = []
 
-
-
     root = os.path.abspath(args.root)
-
-
 
     for dirpath, dirnames, filenames in os.walk(root):
 
@@ -264,11 +242,9 @@ def main(argv=None) -> int:
 
             else:
 
-                if info not in ('no_markers', 'binary_skipped'):
+                if info not in ("no_markers", "binary_skipped"):
 
                     files_failed.append((path, info))
-
-
 
     print(f"Scanned files: {files_scanned}")
 
@@ -284,8 +260,6 @@ def main(argv=None) -> int:
 
             print(f" MODIFIED: {pth} (backup: {info})")
 
-
-
     if files_failed:
 
         print(f"Files with errors: {len(files_failed)}")
@@ -294,15 +268,10 @@ def main(argv=None) -> int:
 
             print(f"  {err}: {pth}")
 
-
-
     return 0
 
 
-
-
-
-if __name__ == '__main__':
+if __name__ == "__main__":
 
     raise SystemExit(main())
 
@@ -337,15 +306,9 @@ import shutil
 import time
 
 
-
-
-
 def is_binary_string(bytes_data: bytes) -> bool:
 
     return b"\x00" in bytes_data
-
-
-
 
 
 def make_backup(path: str, backup_ext: str) -> str:
@@ -367,14 +330,11 @@ def make_backup(path: str, backup_ext: str) -> str:
     return alt
 
 
-
-
-
 def process_file(path: str, marker_re: re.Pattern, dry_run: bool, backup_ext: str):
 
     try:
 
-        with open(path, 'rb') as f:
+        with open(path, "rb") as f:
 
             b = f.read()
 
@@ -382,31 +342,23 @@ def process_file(path: str, marker_re: re.Pattern, dry_run: bool, backup_ext: st
 
         return False, f"read_error:{e}"
 
-
-
     if is_binary_string(b):
 
         return False, "binary_skipped"
 
-
-
     try:
 
-        text = b.decode('utf-8', errors='replace')
+        text = b.decode("utf-8", errors="replace")
 
     except Exception as e:
 
         return False, f"decode_error:{e}"
-
-
 
     lines = text.splitlines(keepends=True)
 
     new_lines = []
 
     found = False
-
-
 
     for ln in lines:
 
@@ -416,13 +368,13 @@ def process_file(path: str, marker_re: re.Pattern, dry_run: bool, backup_ext: st
 
             continue
 
-        if re.search(r'<<+HEAD|>>+HEAD', ln):
+        if re.search(r"<<+HEAD|>>+HEAD", ln):
 
             found = True
 
-            cleaned = re.sub(r'<<+HEAD|>>+HEAD', '', ln)
+            cleaned = re.sub(r"<<+HEAD|>>+HEAD", "", ln)
 
-            if cleaned.strip() == '':
+            if cleaned.strip() == "":
 
                 continue
 
@@ -432,19 +384,13 @@ def process_file(path: str, marker_re: re.Pattern, dry_run: bool, backup_ext: st
 
         new_lines.append(ln)
 
-
-
     if not found:
 
         return False, "no_markers"
 
-
-
     if dry_run:
 
         return True, "would_modify"
-
-
 
     try:
 
@@ -454,11 +400,9 @@ def process_file(path: str, marker_re: re.Pattern, dry_run: bool, backup_ext: st
 
         return False, f"backup_failed:{e}"
 
-
-
     try:
 
-        with open(path, 'w', encoding='utf-8') as f:
+        with open(path, "w", encoding="utf-8") as f:
 
             f.writelines(new_lines)
 
@@ -474,12 +418,7 @@ def process_file(path: str, marker_re: re.Pattern, dry_run: bool, backup_ext: st
 
         return False, f"write_error:{e}"
 
-
-
     return True, backup_path
-
-
-
 
 
 def main(argv=None):
@@ -488,39 +427,59 @@ def main(argv=None):
 
         argv = sys.argv[1:]
 
-    parser = argparse.ArgumentParser(description="Recursively remove Git merge/conflict marker lines from text files.")
+    parser = argparse.ArgumentParser(
+        description="Recursively remove Git merge/conflict marker lines from text files."
+    )
 
-    parser.add_argument('--dry-run', action='store_true', help='Do not modify files, just print which files would be changed.')
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Do not modify files, just print which files would be changed.",
+    )
 
-    parser.add_argument('--root', default='.', help='Root directory to scan (default: current directory).')
+    parser.add_argument(
+        "--root",
+        default=".",
+        help="Root directory to scan (default: current directory).",
+    )
 
-    parser.add_argument('--skip', default='', help='Comma-separated directory names to skip in addition to defaults.')
+    parser.add_argument(
+        "--skip",
+        default="",
+        help="Comma-separated directory names to skip in addition to defaults.",
+    )
 
-    parser.add_argument('--backup-ext', default='.mergebak', help='Backup extension to use for original files.')
+    parser.add_argument(
+        "--backup-ext",
+        default=".mergebak",
+        help="Backup extension to use for original files.",
+    )
 
     args = parser.parse_args(argv)
 
+    default_skip = {
+        ".git",
+        "node_modules",
+        "venv",
+        "env",
+        "__pycache__",
+        "dist",
+        "build",
+    }
 
-
-    default_skip = {'.git', 'node_modules', 'venv', 'env', '__pycache__', 'dist', 'build'}
-
-    extra = {x.strip() for x in args.skip.split(',') if x.strip()} if args.skip else set()
+    extra = (
+        {x.strip() for x in args.skip.split(",") if x.strip()} if args.skip else set()
+    )
 
     skip_dirs = default_skip.union(extra)
 
-
-
-    marker_re = re.compile(r'^\s*(<{3,}|>{3,}|={3,}).*$', flags=re.MULTILINE)
-
-
+    marker_re = re.compile(r"^\s*(<{3,}|>{3,}|={3,}).*$", flags=re.MULTILINE)
 
     files_scanned = 0
 
     files_changed = []
 
     files_failed = []
-
-
 
     for dirpath, dirnames, filenames in os.walk(args.root):
 
@@ -544,8 +503,6 @@ def main(argv=None):
 
                     files_failed.append((path, info))
 
-
-
     print(f"Scanned files: {files_scanned}")
 
     print(f"Files changed: {len(files_changed)}")
@@ -568,15 +525,9 @@ def main(argv=None):
 
             print(f"  {err}: {p}")
 
-
-
     return 0
 
 
-
-
-
-if __name__ == '__main__':
+if __name__ == "__main__":
 
     sys.exit(main())
-

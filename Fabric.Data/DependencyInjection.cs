@@ -23,13 +23,16 @@ namespace Fabric.Data
             services.AddScoped<IBankAccountPairingRepository, BankAccountPairingRepository>();
             services.AddScoped<IULLRepository, ULLRepository>();
             services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
+            services.AddScoped<INostroRepository, NostroRepository>();
 
-            services.AddGrpc();
             services.AddScoped<VaultGrpcService>();
             services.AddScoped<IdentityGrpcService>();
             services.AddScoped<ValuesGrpcService>();
             services.AddScoped<SequenceGrpcService>();
+            services.AddScoped<NostroGrpcService>();
             services.AddScoped<IKoreGuidRegistryService, KoreGuidRegistryService>();
+            services.AddHttpClient<IMinimalSamosSettlementClient, MinimalSamosSettlementClient>();
+            services.AddScoped<RealTreasuryTransferService>();
 
             return services;
         }
