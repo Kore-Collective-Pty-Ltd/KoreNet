@@ -231,6 +231,167 @@ namespace KoreNet.API.Services
                         ["settlement_type"] = "T+0",
                         ["api_integration"] = "REVOLUT_BUSINESS_API_V2"
                     }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "CITIBANK-50B-USD-POOL",
+                    PoolName = "Citibank 50B USD Global Liquidity Pool",
+                    BankCode = "CITIBANK",
+                    BankName = "Citibank N.A.",
+                    SwiftCode = "CITIUS33",
+                    Currency = "USD",
+                    TotalCapacity = 50_000_000_000m,
+                    AvailableCapacity = 50_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "CITIBANK-GLOBAL-TREASURY-VAULT-50B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Citibank Global Treasury Pool",
+                        ["operator"] = "CitibankGlobalTreasuryController",
+                        ["region"] = "Global",
+                        ["regulatory_jurisdiction"] = "US"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "JPM-100B-USD-POOL",
+                    PoolName = "JP Morgan 100B USD Institutional Pool",
+                    BankCode = "JPM",
+                    BankName = "JPMorgan Chase Bank N.A.",
+                    SwiftCode = "CHASUS33",
+                    Currency = "USD",
+                    TotalCapacity = 100_000_000_000m,
+                    AvailableCapacity = 100_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "JPM-INSTITUTIONAL-VAULT-100B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "JP Morgan Institutional Pool",
+                        ["operator"] = "JPMInstitutionalController",
+                        ["region"] = "Global",
+                        ["regulatory_jurisdiction"] = "US"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "FIDELITY-25B-USD-POOL",
+                    PoolName = "Fidelity 25B USD Investment Pool",
+                    BankCode = "FIDELITY",
+                    BankName = "Fidelity Investments",
+                    SwiftCode = "FIDEUS33",
+                    Currency = "USD",
+                    TotalCapacity = 25_000_000_000m,
+                    AvailableCapacity = 25_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "FIDELITY-INVESTMENT-VAULT-25B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Fidelity Investment Pool",
+                        ["operator"] = "FidelityInvestmentController",
+                        ["region"] = "US",
+                        ["regulatory_jurisdiction"] = "US"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "BOFA-75B-USD-POOL",
+                    PoolName = "Bank of America 75B USD Corporate Pool",
+                    BankCode = "BOFA",
+                    BankName = "Bank of America N.A.",
+                    SwiftCode = "BOFAUS3N",
+                    Currency = "USD",
+                    TotalCapacity = 75_000_000_000m,
+                    AvailableCapacity = 75_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "BOFA-CORPORATE-VAULT-75B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Bank of America Corporate Pool",
+                        ["operator"] = "BOFACorporateController",
+                        ["region"] = "US",
+                        ["regulatory_jurisdiction"] = "US"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "BARCLAYS-30B-GBP-POOL",
+                    PoolName = "Barclays 30B GBP UK Pool",
+                    BankCode = "BARCLAYS",
+                    BankName = "Barclays Bank PLC",
+                    SwiftCode = "BABORAJJ",
+                    Currency = "GBP",
+                    TotalCapacity = 30_000_000_000m,
+                    AvailableCapacity = 30_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "BARCLAYS-UK-TREASURY-VAULT-30B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Barclays UK Treasury Pool",
+                        ["operator"] = "BarclaysUKTreasuryController",
+                        ["region"] = "UK",
+                        ["regulatory_jurisdiction"] = "UK"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "HSBC-UK-40B-GBP-POOL",
+                    PoolName = "HSBC UK 40B GBP Pool",
+                    BankCode = "HSBC-UK",
+                    BankName = "HSBC UK Bank PLC",
+                    SwiftCode = "HBUKGB4B",
+                    Currency = "GBP",
+                    TotalCapacity = 40_000_000_000m,
+                    AvailableCapacity = 40_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "HSBC-UK-TREASURY-VAULT-40B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "HSBC UK Treasury Pool",
+                        ["operator"] = "HSBCUKTreasuryController",
+                        ["region"] = "UK",
+                        ["regulatory_jurisdiction"] = "UK"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "BOC-HK-50B-HKD-POOL",
+                    PoolName = "Bank of China HK 50B HKD Pool",
+                    BankCode = "BOC-HK",
+                    BankName = "Bank of China (Hong Kong) Limited",
+                    SwiftCode = "BKCHHKHH",
+                    Currency = "HKD",
+                    TotalCapacity = 50_000_000_000m,
+                    AvailableCapacity = 50_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "BOC-HK-TREASURY-VAULT-50B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Bank of China HK Treasury Pool",
+                        ["operator"] = "BOCHKTreasuryController",
+                        ["region"] = "Hong Kong",
+                        ["regulatory_jurisdiction"] = "HK"
+                    }
                 }
             };
 
