@@ -36,7 +36,7 @@ namespace KoreNet.API.Services
         private readonly IConfiguration _configuration;
 
         private readonly string _tronMainnetUrl = "https://api.trongrid.io";
-        private readonly string _ovexApiUrl = "https://api.ovex.io/v2";
+        private readonly string _ovexApiUrl = "https://www.ovex.io/api/v2";
         private readonly string _usdtContractAddress = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
 
         public ProductionBlockchainService(
@@ -1332,10 +1332,6 @@ namespace KoreNet.API.Services
             var usdtContractAddress = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
             var amountInSmallestUnit = System.Numerics.BigInteger.Parse(((long)(amount * 1_000_000)).ToString());
             
-            var transferFunctionAbi = @"[{""constant"":false,""inputs"":[{""name"":""_to"",""type"":""address""},{""name"":""_value"",""type"":""uint256""}],""name"":""transfer"",""outputs"":[],""payable"":false,""stateMutability"":""nonpayable"",""type"":""function""}]";
-            var contract = web3.Eth.GetContract(transferFunctionAbi, usdtContractAddress);
-            var transferFunction = contract.GetFunction("transfer");
-            
             await _auditTrail.LogAsync("DirectUsdtErc20TransferInitiated", new
             {
                 amount,
@@ -1344,7 +1340,49 @@ namespace KoreNet.API.Services
                 amountInSmallestUnit = amountInSmallestUnit.ToString()
             });
             
-            var receipt = await transferFunction.SendTransactionAndWaitForReceiptAsync(account.Address, null, null, toAddress, amountInSmallestUnit);
+            // Encode the ERC20 transfer function call data
+            var transferFunctionSignature = "a9059cbb"; // keccak256("transfer(address,uint256)") first 4 bytes
+            var toAddressPadded = toAddress.Replace("0x", "").PadLeft(64, '0');
+            var amountHex = amountInSmallestUnit.ToString("x").PadLeft(64, '0');
+            var data = "0x" + transferFunctionSignature + toAddressPadded + amountHex;
+            
+            // Estimate gas for the transaction
+            var gasEstimate = await web3.Eth.TransactionManager.EstimateGasAsync(new Nethereum.RPC.Eth.DTOs.CallInput
+            {
+                From = account.Address,
+                To = usdtContractAddress,
+                Data = data
+            });
+            
+            // Get current gas price
+            var gasPrice = await web3.Eth.GasPrice.SendRequestAsync();
+            
+            // Send the transaction
+            var transactionInput = new Nethereum.RPC.Eth.DTOs.TransactionInput
+            {
+                From = account.Address,
+                To = usdtContractAddress,
+                Data = data,
+                Gas = new Nethereum.Hex.HexTypes.HexBigInteger(gasEstimate.Value * 2), // Double gas estimate for safety
+                GasPrice = gasPrice
+            };
+            
+            var txHash = await web3.Eth.TransactionManager.SendTransactionAsync(transactionInput);
+            
+            // Wait for receipt
+            var receipt = await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txHash);
+            var attempts = 0;
+            while (receipt == null && attempts < 60)
+            {
+                await Task.Delay(2000);
+                receipt = await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txHash);
+                attempts++;
+            }
+            
+            if (receipt == null)
+            {
+                throw new Exception($"Transaction {txHash} not confirmed after 120 seconds");
+            }
             
             await _auditTrail.LogAsync("DirectUsdtErc20TransferExecuted", new
             {
@@ -1707,26 +1745,6 @@ namespace KoreNet.API.Services
                     Success = false,
                     Error = $"OKX Bitcoin internal transfer API error {response.StatusCode}: {responseContent}",
                     TransactionId = string.Empty
-                };
-                // var ethereumValidator = new KoreChain.Validators.Services.EthereumValidatorService(_auditTrail, _configuration, null); // KoreChain namespace not available
-
-                // var result = await ethereumValidator.CreateEthereumTransactionAsync(toAddress, amount, "ETH"); // KoreChain namespace not available
-                // var transactionHash = result.TransactionHash;
-                var transactionHash = $"0x{Guid.NewGuid():N}";
-
-                await _auditTrail.LogAsync("EthereumTransferSuccess", new
-                {
-                    transactionHash = transactionHash,
-                    amount = amount,
-                    toAddress = toAddress,
-                    success = true // Stub implementation since result is not available
-                });
-
-                return new BlockchainTransactionResult
-                {
-                    Success = true,
-                    TransactionId = transactionHash,
-                    Network = "ethereum"
                 };
             }
             catch (Exception ex)

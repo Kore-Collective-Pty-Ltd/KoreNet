@@ -38,20 +38,23 @@ print(f"\n{'='*80}")
 print("EMIRATES 19M USD PAYMENT - PRODUCTION EXECUTION (CORRECTED)")
 print(f"{'='*80}\n")
 
+
 def generate_kore_id():
     timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
     unique_id = str(uuid.uuid4())[:8].upper()
     return f"KORE-TXN-{timestamp}-{unique_id}"
+
 
 def generate_lick_signature(body_json: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     canonical = f"{body_json}\n{timestamp}".encode()
     return hmac.new(JWT_SECRET, canonical, hashlib.sha256).hexdigest()
 
+
 def execute_emirates_payment():
     """Execute Emirates payment via gRPC Fabric"""
     kore_id = generate_kore_id()
-    
+
     print(f"Payment Details:")
     print(f"  Amount: ${AMOUNT:,.2f} {CURRENCY}")
     print(f"  KoreID: {kore_id}")
@@ -68,7 +71,7 @@ def execute_emirates_payment():
     print(f"\nMode: FULL PRODUCTION (No Mock/Simulation)")
     print(f"Settlement: T+0 (Same-day)")
     print(f"{'='*80}\n")
-    
+
     payment_request = {
         "kore_id": kore_id,
         "amount": AMOUNT,
@@ -89,15 +92,23 @@ def execute_emirates_payment():
         "settlement_type": "T+0",
         "payment_purpose": "Trade settlement",
         "sync_systems": [
-            "koreid", "korenow", "korenation", "korerouter",
-            "koreoracle", "koreledger", "ull", "universal_settlement",
-            "payment_reconciler", "payment_gateway", "visibility",
-            "escrow_contract"
+            "koreid",
+            "korenow",
+            "korenation",
+            "korerouter",
+            "koreoracle",
+            "koreledger",
+            "ull",
+            "universal_settlement",
+            "payment_reconciler",
+            "payment_gateway",
+            "visibility",
+            "escrow_contract",
         ],
         "ledger_operations": {
             "merge_settlement_ledger": True,
             "merge_deposit_ledger": True,
-            "settlement_first": True
+            "settlement_first": True,
         },
         "production_mode": True,
         "flash_settle": True,
@@ -105,57 +116,54 @@ def execute_emirates_payment():
         "dry_run": False,
         "auto_approval": False,
         "auto_clearing": False,
-        "auto_finalization": False
+        "auto_finalization": False,
     }
-    
-    body_json = json.dumps(payment_request, separators=(',', ':'))
+
+    body_json = json.dumps(payment_request, separators=(",", ":"))
     timestamp = str(int(time.time() * 1000))
     signature = generate_lick_signature(body_json, timestamp)
-    
+
     grpc_endpoint = "fabric.korenet.com:443"
     service = "fabric.payments.v1.Payments"
     method = "ExecuteInternationalPayment"
-    
+
     metadata = [
         f"x-lick-ts:{timestamp}",
         f"x-lick-sig:{signature}",
         f"x-sentinel-trace:{str(uuid.uuid4())}",
         f"x-krpt-route:direct",
         f"idempotency_key:{str(uuid.uuid4())}",
-        f"audit_tags:org=KORE,env=prod,team=payments"
+        f"audit_tags:org=KORE,env=prod,team=payments",
     ]
-    
+
     print("Executing via gRPC Fabric...")
     print(f"  → Endpoint: {grpc_endpoint}")
     print(f"  → Service: {service}/{method}")
     print(f"  → Production Mode: TRUE")
     print(f"  → LICK authentication enabled")
     print(f"  → Settlement-first process enabled")
-    
+
     metadata_args = []
     for m in metadata:
         metadata_args.extend(["-H", m])
-    
+
     cmd = [
         "grpcurl",
-        "-d", body_json,
+        "-d",
+        body_json,
         *metadata_args,
-        "-format", "json",
+        "-format",
+        "json",
         grpc_endpoint,
-        f"{service}/{method}"
+        f"{service}/{method}",
     ]
-    
+
     try:
         print(f"\n  Executing gRPC call...")
-        result = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            timeout=180
-        )
-        
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+
         print(f"\n  Return code: {result.returncode}")
-        
+
         if result.returncode == 0:
             print(f"  ✓ Payment executed successfully")
             if result.stdout:
@@ -171,7 +179,7 @@ def execute_emirates_payment():
                 print(f"  Error: {result.stderr[:1000]}")
             if result.stdout:
                 print(f"  Output: {result.stdout[:1000]}")
-        
+
         return {
             "kore_id": kore_id,
             "amount": AMOUNT,
@@ -184,23 +192,16 @@ def execute_emirates_payment():
             "error": result.stderr[:2000] if result.stderr else None,
             "timestamp": datetime.now().isoformat(),
             "mode": "PRODUCTION",
-            "settlement": "T+0"
+            "settlement": "T+0",
         }
-    
+
     except subprocess.TimeoutExpired:
         print(f"  ✗ Timeout after 180 seconds")
-        return {
-            "kore_id": kore_id,
-            "status": "timeout",
-            "error": "gRPC call timeout"
-        }
+        return {"kore_id": kore_id, "status": "timeout", "error": "gRPC call timeout"}
     except Exception as e:
         print(f"  ✗ Error: {str(e)}")
-        return {
-            "kore_id": kore_id,
-            "status": "error",
-            "error": str(e)
-        }
+        return {"kore_id": kore_id, "status": "error", "error": str(e)}
+
 
 print("\n🔹 EXECUTING EMIRATES 19M USD PAYMENT")
 result = execute_emirates_payment()
@@ -214,19 +215,15 @@ results = {
     "payment_details": {
         "amount": AMOUNT,
         "currency": CURRENCY,
-        "sender": {
-            "vault": SENDER_VAULT,
-            "bank": SENDER_BANK,
-            "swift": SENDER_SWIFT
-        },
+        "sender": {"vault": SENDER_VAULT, "bank": SENDER_BANK, "swift": SENDER_SWIFT},
         "beneficiary": {
             "name": BENEFICIARY_NAME,
             "account": BENEFICIARY_ACCOUNT,
             "iban": BENEFICIARY_IBAN,
             "bank": BENEFICIARY_BANK,
             "location": BENEFICIARY_BANK_LOCATION,
-            "swift": BENEFICIARY_SWIFT
-        }
+            "swift": BENEFICIARY_SWIFT,
+        },
     },
     "execution_result": result,
     "production_mode": True,
@@ -235,11 +232,11 @@ results = {
         "Bank name corrected to Emirates Islamic Bank (P.J.S.C)",
         "Disabled auto-processing (auto_approval, auto_clearing, auto_finalization set to False)",
         "Enabled production mode",
-        "Enabled settlement-first process"
-    ]
+        "Enabled settlement-first process",
+    ],
 }
 
-with open(results_file, 'w') as f:
+with open(results_file, "w") as f:
     json.dump(results, f, indent=2)
 
 print(f"\n{'='*80}")
@@ -257,4 +254,4 @@ print(f"  Mode: FULL PRODUCTION")
 print(f"  Settlement: T+0")
 print()
 
-sys.exit(0 if result.get('status') == 'success' else 1)
+sys.exit(0 if result.get("status") == "success" else 1)

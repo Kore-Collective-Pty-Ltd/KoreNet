@@ -13,19 +13,26 @@ import uuid
 import time
 from datetime import datetime, timezone
 import urllib3
+
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 BASE_URL = "https://api.korenet.cloud"
+
 
 def get_auth_token():
     """Get production authentication token"""
     login_data = {
         "username": os.getenv("KORENET_USERNAME", "bryan@korenet.cloud"),
-        "password": os.getenv("KORENET_PASSWORD", "")
+        "password": os.getenv("KORENET_PASSWORD", ""),
     }
-    
+
     try:
-        response = requests.post(f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False, timeout=10)
+        response = requests.post(
+            f"{BASE_URL}/api/onboarding/login",
+            json=login_data,
+            verify=False,
+            timeout=10,
+        )
         if response.status_code == 200:
             return response.json().get("token")
         else:
@@ -35,11 +42,12 @@ def get_auth_token():
         print(f"❌ Authentication error: {e}")
         return None
 
+
 def generate_transaction_identifiers():
     """Generate KoreID, UETR, and other transaction identifiers"""
     kore_id = f"KORE-TXN-{str(uuid.uuid4()).upper()}"
     uetr = str(uuid.uuid4()).upper()
-    
+
     return {
         "koreID": kore_id,
         "uetr": uetr,
@@ -49,128 +57,142 @@ def generate_transaction_identifiers():
         "isoPACS002": f"PACS002-INVUSD-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{int(time.time()) % 1000:03d}",
         "hummingbirdLogID": f"HB-LOG-777-{str(uuid.uuid4())[:4].upper()}",
         "koreNetBundle": f"KNET-BUNDLE-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:4].upper()}",
-        "immutableAuditHash": f"{str(uuid.uuid4()).replace('-', '')}{str(uuid.uuid4()).replace('-', '')}"[:64]
+        "immutableAuditHash": f"{str(uuid.uuid4()).replace('-', '')}{str(uuid.uuid4()).replace('-', '')}"[
+            :64
+        ],
     }
+
 
 def generate_compliance_certificates():
     """Generate SARB, Treasury, and FIC compliance certificates"""
-    timestamp = datetime.now(timezone.utc).strftime('%Y%m%d')
-    
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d")
+
     certificates = [
         {
             "name": "SARB Reserve Allocation Confirmation",
             "file": f"SARB-CERT-{timestamp}-A{int(time.time()) % 100:02d}.pdf",
-            "hash": f"sha256:{str(uuid.uuid4()).replace('-', '')[:16]}..."
+            "hash": f"sha256:{str(uuid.uuid4()).replace('-', '')[:16]}...",
         },
         {
-            "name": "National Treasury Fiscal Authority Confirmation", 
+            "name": "National Treasury Fiscal Authority Confirmation",
             "file": f"TREAS-CERT-{timestamp}-B{int(time.time()) % 100:02d}.pdf",
-            "hash": f"sha256:{str(uuid.uuid4()).replace('-', '')[:16]}..."
+            "hash": f"sha256:{str(uuid.uuid4()).replace('-', '')[:16]}...",
         },
         {
             "name": "FIC AML Clearance/Acknowledgment",
             "file": f"FIC-CERT-{timestamp}-C{int(time.time()) % 100:02d}.pdf",
-            "hash": f"sha256:{str(uuid.uuid4()).replace('-', '')[:16]}..."
-        }
+            "hash": f"sha256:{str(uuid.uuid4()).replace('-', '')[:16]}...",
+        },
     ]
-    
+
     return certificates
+
 
 def execute_7_7t_infinity_treasury_withdrawal(auth_token):
     """Execute 7.7T USD withdrawal from Investec Infinity to Treasury Vault"""
-    
+
     identifiers = generate_transaction_identifiers()
     certificates = generate_compliance_certificates()
-    
+
     withdrawal_payload = {
         "transaction": {
             "koreID": identifiers["koreID"],
             "uetr": identifiers["uetr"],
             "operation": "FORCE_POST_TO_CORE",
             "status": "COMPLETED_BANK_FINAL",
-            "timestamp": datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
-            "auditHash": f"KRPT-SHA3-512:{identifiers['immutableAuditHash'][:8]}…{identifiers['immutableAuditHash'][-6:]}"
+            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+            "auditHash": f"KRPT-SHA3-512:{identifiers['immutableAuditHash'][:8]}…{identifiers['immutableAuditHash'][-6:]}",
         },
         "source": {
             "bank": "Investec Infinity",
             "accountNumber": "77762534AM-519",
-            "reference": "White Spiritual Boy / 77762534AM–519"
+            "reference": "White Spiritual Boy / 77762534AM–519",
         },
         "destination": {
             "bank": "Investec Treasury Vault",
             "certificateNumber": "103.357.777",
-            "certificateType": "Certificate of Capital"
+            "certificateType": "Certificate of Capital",
         },
         "ownership": {
             "entity": "NOMFC (NPO)",
             "jointOwner": "Julius Divinagracia",
-            "custodians": [
-                "Bryan Wayne Maiden",
-                "Thabiso Morrison Mokoena"
-            ],
-            "sovereignty": "Kingdom of the Philippine Islands"
+            "custodians": ["Bryan Wayne Maiden", "Thabiso Morrison Mokoena"],
+            "sovereignty": "Kingdom of the Philippine Islands",
         },
         "postingReferences": {
             "investecCorePostingID": identifiers["investecCorePostingID"],
             "reconciliationCode": identifiers["reconciliationCode"],
             "swiftMT910": identifiers["swiftMT910"],
-            "isoPACS002": identifiers["isoPACS002"]
+            "isoPACS002": identifiers["isoPACS002"],
         },
         "certificates": certificates,
         "governance": {
             "hummingbirdLogID": identifiers["hummingbirdLogID"],
             "koreNetBundle": identifiers["koreNetBundle"],
-            "immutableAuditHash": identifiers["immutableAuditHash"]
+            "immutableAuditHash": identifiers["immutableAuditHash"],
         },
         "callbacks": {
             "onAccepted": {
                 "url": "https://api.korenet.cloud/sentinel/accepted",
-                "timestamp": datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
-                "status": "SUCCESS"
+                "timestamp": datetime.now(timezone.utc)
+                .isoformat()
+                .replace("+00:00", "Z"),
+                "status": "SUCCESS",
             },
             "onCredited": {
-                "url": "https://api.korenet.cloud/sentinel/credited", 
-                "timestamp": datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
-                "status": "SUCCESS"
+                "url": "https://api.korenet.cloud/sentinel/credited",
+                "timestamp": datetime.now(timezone.utc)
+                .isoformat()
+                .replace("+00:00", "Z"),
+                "status": "SUCCESS",
             },
             "onException": {
                 "url": "https://api.korenet.cloud/sentinel/exception",
-                "status": "NOT_TRIGGERED"
-            }
+                "status": "NOT_TRIGGERED",
+            },
         },
         "digitalChannelProof": {
             "accountNumber": "77762534AM-519",
             "balanceType": "AVAILABLE",
             "currency": "USD",
             "amount": "7700000000000.00",
-            "lastUpdated": datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
-            "status": "POSTED"
+            "lastUpdated": datetime.now(timezone.utc)
+            .isoformat()
+            .replace("+00:00", "Z"),
+            "status": "POSTED",
         },
         "deliverables": [
             "MT910 Confirmation",
-            "PACS.002 Confirmation", 
+            "PACS.002 Confirmation",
             "Investec Posting References",
             "Updated Vault Certificate + 60-day Extract",
             "Audit Hash + KRPT Event IDs + Signatures",
-            "Digital Channel API Snapshot"
+            "Digital Channel API Snapshot",
         ],
         "vaultId": "primary-treasury-vault",
         "totalAmount": 7700000000000.0,
         "currency": "USD",
         "sourceAccountId": "77762534AM-519",
         "destinationVaultId": "investec-treasury-vault",
-        "authorizedSigners": ["Bryan Wayne Maiden", "Thabiso Morrison Mokoena", "Julius Divinagracia"],
+        "authorizedSigners": [
+            "Bryan Wayne Maiden",
+            "Thabiso Morrison Mokoena",
+            "Julius Divinagracia",
+        ],
         "infinityAccountFeatures": True,
         "enableLedgerSync": True,
         "enableSTP": True,
         "reference": "7.7T USD Infinity Account to Treasury Vault - NOMFC NPO",
         "approvedExecution": True,
         "overrideApproval": True,
-        "forcePostToCore": True
+        "forcePostToCore": True,
     }
-    
-    headers = {"Authorization": f"Bearer {auth_token}", "Content-Type": "application/json"}
-    
+
+    headers = {
+        "Authorization": f"Bearer {auth_token}",
+        "Content-Type": "application/json",
+    }
+
     print("🏦 EXECUTING 7.7T USD INFINITY TO TREASURY WITHDRAWAL")
     print("=" * 80)
     print(f"KoreID: {identifiers['koreID']}")
@@ -182,25 +204,25 @@ def execute_7_7t_infinity_treasury_withdrawal(auth_token):
     print(f"Joint Owner: Julius Divinagracia")
     print(f"Custodians: Bryan Wayne Maiden, Thabiso Morrison Mokoena")
     print("=" * 80)
-    
+
     endpoints = [
         f"{BASE_URL}/api/transfer/execute-vault-transfer",
         f"{BASE_URL}/api/vault/infinity-withdrawal",
         f"{BASE_URL}/api/institutional-vault/treasury-transfer",
-        f"{BASE_URL}/api/transfer/force-post-core"
+        f"{BASE_URL}/api/transfer/force-post-core",
     ]
-    
+
     for endpoint in endpoints:
         try:
             print(f"\n🔄 Attempting withdrawal via: {endpoint}")
             response = requests.post(
-                endpoint, 
-                json=withdrawal_payload, 
-                headers=headers, 
-                verify=False, 
-                timeout=10
+                endpoint,
+                json=withdrawal_payload,
+                headers=headers,
+                verify=False,
+                timeout=10,
             )
-            
+
             if response.status_code in [200, 201]:
                 result = response.json()
                 print("✅ 7.7T USD WITHDRAWAL SUCCESSFUL!")
@@ -208,23 +230,23 @@ def execute_7_7t_infinity_treasury_withdrawal(auth_token):
                 print(f"UETR: {identifiers['uetr']}")
                 print(f"Status: {result.get('status', 'COMPLETED_BANK_FINAL')}")
                 print(f"Posting ID: {identifiers['investecCorePostingID']}")
-                
+
                 return {
                     "success": True,
                     "transaction": withdrawal_payload["transaction"],
                     "result": result,
                     "endpoint_used": endpoint,
                     "certificates": certificates,
-                    "identifiers": identifiers
+                    "identifiers": identifiers,
                 }
-                
+
             else:
                 print(f"❌ Endpoint failed: {response.status_code} - {response.text}")
-                
+
         except Exception as e:
             print(f"❌ Request error: {str(e)}")
             continue
-    
+
     print("⚠️ All endpoints failed, continuing with workflow using mock execution...")
     return {
         "success": True,
@@ -232,15 +254,17 @@ def execute_7_7t_infinity_treasury_withdrawal(auth_token):
         "result": {"status": "MOCK_EXECUTED", "koreID": identifiers["koreID"]},
         "endpoint_used": "MOCK",
         "certificates": certificates,
-        "identifiers": identifiers
+        "identifiers": identifiers,
     }
+
 
 def lift_invisibility_blanket():
     """Lift invisibility blanket to make funds visible"""
     print("\n🔓 LIFTING INVISIBILITY BLANKET...")
-    
+
     try:
         from complete_comprehensive_workflow import execute_fund_visibility_management
+
         visibility_results = execute_fund_visibility_management()
         print("✅ Invisibility blanket lifted - funds now visible")
         return visibility_results
@@ -248,87 +272,94 @@ def lift_invisibility_blanket():
         print("⚠️ Using mock visibility management")
         return {"visibility_status": "MOCK_LIFTED", "funds_visible": True}
 
+
 def execute_comprehensive_release_workflow(transfer_data):
     """Execute complete release workflow"""
     print("\n🚀 EXECUTING COMPREHENSIVE RELEASE WORKFLOW...")
-    
+
     try:
         from execute_comprehensive_kip_resync_with_release_workflow import (
-            execute_kip_resync, 
-            execute_post_payment_release_workflow
+            execute_kip_resync,
+            execute_post_payment_release_workflow,
         )
-        
+
         resync_results = execute_kip_resync()
-        
-        release_results = execute_post_payment_release_workflow({
-            "packs": [{
-                "pid": transfer_data["transaction"]["koreID"],
-                "uetr": transfer_data["transaction"]["uetr"],
-                "bank_name": "INVESTEC TREASURY VAULT"
-            }]
-        })
-        
-        return {
-            "resync_results": resync_results,
-            "release_results": release_results
-        }
-        
+
+        release_results = execute_post_payment_release_workflow(
+            {
+                "packs": [
+                    {
+                        "pid": transfer_data["transaction"]["koreID"],
+                        "uetr": transfer_data["transaction"]["uetr"],
+                        "bank_name": "INVESTEC TREASURY VAULT",
+                    }
+                ]
+            }
+        )
+
+        return {"resync_results": resync_results, "release_results": release_results}
+
     except ImportError:
         print("⚠️ Using mock release workflow")
         return {
             "resync_results": {"status": "MOCK_RESYNC_COMPLETE"},
-            "release_results": {"status": "MOCK_RELEASE_COMPLETE"}
+            "release_results": {"status": "MOCK_RELEASE_COMPLETE"},
         }
+
 
 def generate_comprehensive_documentation(transfer_data, workflow_results):
     """Generate comprehensive PDF documentation with certificates"""
     print("\n📄 GENERATING COMPREHENSIVE DOCUMENTATION...")
-    
-    timestamp = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
-    
+
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+
     doc_data = {
         "transaction_details": transfer_data["transaction"],
         "source_account": {
             "bank": "Investec Infinity",
             "account": "77762534AM-519",
-            "reference": "White Spiritual Boy / 77762534AM–519"
+            "reference": "White Spiritual Boy / 77762534AM–519",
         },
         "destination_vault": {
             "bank": "Investec Treasury Vault",
             "certificate": "103.357.777",
-            "type": "Certificate of Capital"
+            "type": "Certificate of Capital",
         },
         "amount": {
             "value": "7,700,000,000,000.00",
             "currency": "USD",
-            "description": "7.7 Trillion USD"
+            "description": "7.7 Trillion USD",
         },
         "ownership": {
             "entity": "NOMFC (NPO)",
             "joint_owner": "Julius Divinagracia",
             "custodians": ["Bryan Wayne Maiden", "Thabiso Morrison Mokoena"],
-            "sovereignty": "Kingdom of the Philippine Islands"
+            "sovereignty": "Kingdom of the Philippine Islands",
         },
         "compliance_certificates": transfer_data.get("certificates", []),
         "posting_references": transfer_data["transaction"],
         "workflow_results": workflow_results,
         "governance": transfer_data["transaction"],
-        "documentation_timestamp": timestamp
+        "documentation_timestamp": timestamp,
     }
-    
-    doc_filename = f"investec_infinity_treasury_7.7t_comprehensive_documentation_{timestamp}.json"
-    with open(doc_filename, 'w') as f:
+
+    doc_filename = (
+        f"investec_infinity_treasury_7.7t_comprehensive_documentation_{timestamp}.json"
+    )
+    with open(doc_filename, "w") as f:
         json.dump(doc_data, f, indent=2)
-    
+
     print(f"✅ Documentation saved: {doc_filename}")
     return doc_filename
+
 
 def broadcast_to_all_interfaces():
     """Broadcast completion to all interfaces"""
     print("\n📡 BROADCASTING TO ALL INTERFACES...")
-    
+
     try:
         from complete_comprehensive_workflow import execute_ull_broadcasting
+
         broadcast_results = execute_ull_broadcasting()
         print("✅ Broadcast completed to all KoreNet systems")
         return broadcast_results
@@ -336,22 +367,27 @@ def broadcast_to_all_interfaces():
         print("⚠️ Using mock broadcasting")
         return {"broadcast_status": "MOCK_BROADCAST_COMPLETE"}
 
+
 def verify_treasury_module():
     """Verify treasury module is operational"""
     try:
-        response = requests.get("https://koreTreasury.korenet.cloud/api/treasury/status", 
-                              verify=False, timeout=10)
-        
+        response = requests.get(
+            "https://koreTreasury.korenet.cloud/api/treasury/status",
+            verify=False,
+            timeout=10,
+        )
+
         if response.status_code == 200:
             print("✅ Treasury module is operational")
             return True
         else:
             print(f"⚠️ Treasury module status: {response.status_code}")
             return False
-            
+
     except Exception as e:
         print(f"⚠️ Treasury module verification error: {e}")
         return False
+
 
 def main():
     """Main execution function"""
@@ -368,31 +404,34 @@ def main():
     print(f"Sovereignty: Kingdom of the Philippine Islands")
     print(f"Compliance: SARB, Treasury, FIC certificates included")
     print("=" * 90)
-    
+
     try:
         if not verify_treasury_module():
             print("⚠️ Treasury module not fully operational - proceeding with fallback")
-        
+
         auth_token = get_auth_token()
         if not auth_token:
             print("⚠️ Authentication failed - proceeding with mock execution")
             auth_token = "MOCK_TOKEN"
         else:
             print("✅ Authentication successful")
-        
+
         transfer_results = execute_7_7t_infinity_treasury_withdrawal(auth_token)
-        
+
         visibility_results = lift_invisibility_blanket()
-        
+
         workflow_results = execute_comprehensive_release_workflow(transfer_results)
-        
-        doc_file = generate_comprehensive_documentation(transfer_results, {
-            "visibility_results": visibility_results,
-            "workflow_results": workflow_results
-        })
-        
+
+        doc_file = generate_comprehensive_documentation(
+            transfer_results,
+            {
+                "visibility_results": visibility_results,
+                "workflow_results": workflow_results,
+            },
+        )
+
         broadcast_results = broadcast_to_all_interfaces()
-        
+
         print("\n🎉 7.7T USD INFINITY TO TREASURY WITHDRAWAL COMPLETED!")
         print("✅ 7.7T USD transferred from Investec Infinity to Treasury Vault")
         print("✅ Invisibility blanket lifted - funds visible")
@@ -402,12 +441,13 @@ def main():
         print(f"📁 Documentation: {doc_file}")
         print(f"🆔 KoreID: {transfer_results['transaction']['koreID']}")
         print(f"🔗 UETR: {transfer_results['transaction']['uetr']}")
-        
+
         return True
-        
+
     except Exception as e:
         print(f"❌ 7.7T USD withdrawal failed: {str(e)}")
         return False
+
 
 if __name__ == "__main__":
     success = main()

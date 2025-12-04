@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealSuiTransaction(string toAddress, double amount, string currency)
         {
+            var suiRpcUrl = Environment.GetEnvironmentVariable("SUI_RPC_URL");
+            var suiPrivateKey = Environment.GetEnvironmentVariable("SUI_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(suiRpcUrl) || string.IsNullOrEmpty(suiPrivateKey))
+            {
+                // PRODUCTION: No simulation allowed - real blockchain integration required
+                if (true) // PRODUCTION: Always require real blockchain integration
+                {
+                    await _auditTrail.LogAsync("SuiValidatorService", new
+                    {
+                        action = "CreateRealSuiTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Sui credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Sui transaction requires SUI_RPC_URL and SUI_PRIVATE_KEY. " +
+                        "Configure proper blockchain credentials for production.");
+                }
+                
+                await _auditTrail.LogAsync("SuiValidatorService", new
+                {
+                    action = "CreateSimulatedSuiTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-sui_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Sui-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("SuiValidatorService", new
             {
                 action = "CreateRealSuiTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"sui_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Sui"
-            };
+            throw new NotImplementedException(
+                "Real Sui transaction not yet implemented. " +
+                "Configure Sui SDK and implement transfer transaction.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

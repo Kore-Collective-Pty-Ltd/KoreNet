@@ -21,8 +21,8 @@ requests.packages.urllib3.disable_warnings(category=InsecureRequestWarning)
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
-    datefmt='%Y-%m-%d %H:%M:%S'
+    format="%(asctime)s - %(levelname)s - %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
 )
 logger = logging.getLogger(__name__)
 
@@ -46,7 +46,7 @@ CENTRAL_BANK_GHANA = {
     "country": "Ghana",
     "currency_authority": "GHS_USD_DUAL",
     "account_type": "CENTRAL_BANK_RESERVE",
-    "regulatory_status": "SOVEREIGN_AUTHORITY"
+    "regulatory_status": "SOVEREIGN_AUTHORITY",
 }
 
 # ABSA Ghana Nostro Configuration
@@ -59,7 +59,7 @@ ABSA_GHANA_NOSTRO = {
     "country": "Ghana",
     "account_type": "NOSTRO_CORRESPONDENT",
     "correspondent_bank": "ABSA Bank Ghana Limited",
-    "settlement_network": "SWIFT_GPI"
+    "settlement_network": "SWIFT_GPI",
 }
 
 # Vault Configuration
@@ -70,37 +70,43 @@ VAULT_SPECIFICATIONS = {
     "currency": "USD",
     "vault_type": "central_bank_sovereign",
     "security_level": "QUANTUM_RESISTANT",
-    "regulatory_compliance": "BOG_SARB_COMPLIANCE"
+    "regulatory_compliance": "BOG_SARB_COMPLIANCE",
 }
+
 
 def get_auth_token():
     """Get production authentication token"""
     return AUTH_TOKEN
 
+
 def generate_lick_signature(payload, timestamp):
     """Generate LICK HMAC signature for authentication"""
     message = f"{json.dumps(payload, sort_keys=True)}{timestamp}"
     signature = hmac.new(
-        LICK_SECRET.encode(),
-        message.encode(),
-        hashlib.sha256
+        LICK_SECRET.encode(), message.encode(), hashlib.sha256
     ).hexdigest()
     return signature
+
 
 def get_session():
     """Get requests session with retry strategy"""
     session = requests.Session()
     return session
 
+
 def create_central_bank_ghana_vault():
     """Create Central Bank of Ghana vault with 10B reserve and 50B callable capacity"""
     logger.info("🏦 CREATING CENTRAL BANK OF GHANA SOVEREIGN VAULT")
-    logger.info(f"   Reserve Vault: USD {VAULT_SPECIFICATIONS['reserve_vault_amount']:,.2f}")
-    logger.info(f"   Callable Vault: USD {VAULT_SPECIFICATIONS['callable_vault_amount']:,.2f}")
+    logger.info(
+        f"   Reserve Vault: USD {VAULT_SPECIFICATIONS['reserve_vault_amount']:,.2f}"
+    )
+    logger.info(
+        f"   Callable Vault: USD {VAULT_SPECIFICATIONS['callable_vault_amount']:,.2f}"
+    )
     logger.info(f"   Total Capacity: USD {VAULT_SPECIFICATIONS['total_capacity']:,.2f}")
-    
+
     timestamp = datetime.now(timezone.utc).isoformat()
-    
+
     vault_request = {
         "custodianId": "governor@bog.gov.gh",
         "vaultAmount": VAULT_SPECIFICATIONS["total_capacity"],
@@ -120,13 +126,13 @@ def create_central_bank_ghana_vault():
             "BANK OF GHANA RESERVES",
             ABSA_GHANA_NOSTRO["nostro_account_number"],
             "BOG.CENTRAL.RESERVE",
-            "ABSA.GHANA.CORRESPONDENT"
+            "ABSA.GHANA.CORRESPONDENT",
         ],
         "authorizedSigners": [
             "Dr. Ernest Addison (Governor)",
             "Elsie Addo Awadzi (Deputy Governor)",
             "Maxwell Opoku-Afari (Deputy Governor)",
-            "John Gyamfi (Deputy Governor)"
+            "John Gyamfi (Deputy Governor)",
         ],
         "multiSignatureThreshold": 2,
         "enableEscrow": True,
@@ -142,20 +148,20 @@ def create_central_bank_ghana_vault():
         "centralBankCode": CENTRAL_BANK_GHANA["central_bank_code"],
         "regulatoryAuthority": CENTRAL_BANK_GHANA["regulatory_authority"],
         "currencyAuthority": CENTRAL_BANK_GHANA["currency_authority"],
-        "settlementNetwork": ABSA_GHANA_NOSTRO["settlement_network"]
+        "settlementNetwork": ABSA_GHANA_NOSTRO["settlement_network"],
     }
-    
+
     # Generate LICK signature
     signature = generate_lick_signature(vault_request, timestamp)
-    
+
     headers = {
         "Authorization": f"Bearer {get_auth_token()}",
         "Content-Type": "application/json",
         "X-KoreNet-Client": "central-bank-ghana/v1.0",
         "X-LICK-Signature": signature,
-        "X-LICK-Timestamp": timestamp
+        "X-LICK-Timestamp": timestamp,
     }
-    
+
     logger.info(f"📋 Central Bank Ghana Vault Creation Details:")
     logger.info(f"   Custodian: {vault_request['custodianId']}")
     logger.info(f"   Total Amount: USD {vault_request['vaultAmount']:,.2f}")
@@ -166,7 +172,7 @@ def create_central_bank_ghana_vault():
     logger.info(f"   Correspondent: {vault_request['correspondentBank']}")
     logger.info(f"   Nostro Account: {vault_request['nostroAccountNumber']}")
     logger.info(f"   Signers: {', '.join(vault_request['authorizedSigners'])}")
-    
+
     session = get_session()
     try:
         response = session.post(
@@ -174,9 +180,9 @@ def create_central_bank_ghana_vault():
             json=vault_request,
             headers=headers,
             verify=False,
-            timeout=60
+            timeout=60,
         )
-        
+
         if response.status_code == 200:
             result = response.json()
             vault_id = result.get("vaultId")
@@ -187,24 +193,29 @@ def create_central_bank_ghana_vault():
             logger.info(f"   Account: {result.get('sovereignAccountNumber')}")
             logger.info(f"   Local Bank ID: {result.get('localBankId')}")
             logger.info(f"   Reserve Amount: USD {result.get('reserveAmount', 0):,.2f}")
-            logger.info(f"   Callable Amount: USD {result.get('callableAmount', 0):,.2f}")
+            logger.info(
+                f"   Callable Amount: USD {result.get('callableAmount', 0):,.2f}"
+            )
             logger.info(f"   Total Capacity: USD {result.get('vaultAmount', 0):,.2f}")
             return vault_id, result
         else:
-            logger.error(f"❌ Central Bank Ghana vault creation failed: {response.status_code}")
+            logger.error(
+                f"❌ Central Bank Ghana vault creation failed: {response.status_code}"
+            )
             logger.error(f"   Response: {response.text}")
             return None, None
-            
+
     except Exception as e:
         logger.error(f"❌ Error creating Central Bank Ghana vault: {str(e)}")
         return None, None
 
+
 def pair_with_absa_ghana_nostro(vault_id):
     """Pair the vault with ABSA Ghana nostro account"""
     logger.info("🔗 PAIRING VAULT WITH ABSA GHANA NOSTRO ACCOUNT")
-    
+
     timestamp = datetime.now(timezone.utc).isoformat()
-    
+
     pairing_request = {
         "vaultId": vault_id,
         "nostroBank": ABSA_GHANA_NOSTRO["bank_name"],
@@ -216,18 +227,18 @@ def pair_with_absa_ghana_nostro(vault_id):
         "pairingType": "central_bank_correspondent",
         "enableRealTimeSync": True,
         "enableAutomaticSettlement": True,
-        "enableLiquidityManagement": True
+        "enableLiquidityManagement": True,
     }
-    
+
     signature = generate_lick_signature(pairing_request, timestamp)
-    
+
     headers = {
         "Authorization": f"Bearer {get_auth_token()}",
         "Content-Type": "application/json",
         "X-LICK-Signature": signature,
-        "X-LICK-Timestamp": timestamp
+        "X-LICK-Timestamp": timestamp,
     }
-    
+
     session = get_session()
     try:
         response = session.post(
@@ -235,9 +246,9 @@ def pair_with_absa_ghana_nostro(vault_id):
             json=pairing_request,
             headers=headers,
             verify=False,
-            timeout=60
+            timeout=60,
         )
-        
+
         if response.status_code == 200:
             result = response.json()
             logger.info("✅ ABSA Ghana nostro pairing successful:")
@@ -245,21 +256,22 @@ def pair_with_absa_ghana_nostro(vault_id):
             logger.info(f"   Nostro Account: {result.get('nostroAccountNumber')}")
             logger.info(f"   Settlement Network: {result.get('settlementNetwork')}")
             logger.info(f"   Real-time Sync: {result.get('realTimeSyncEnabled')}")
-            return result.get('pairingId'), result
+            return result.get("pairingId"), result
         else:
             logger.error(f"❌ ABSA Ghana nostro pairing failed: {response.status_code}")
             return None, None
-            
+
     except Exception as e:
         logger.error(f"❌ Error pairing ABSA Ghana nostro: {str(e)}")
         return None, None
 
+
 def initialize_vault_facilities(vault_id):
     """Initialize STP, ledger sync, and escrow facilities"""
     logger.info("⚙️ INITIALIZING VAULT FACILITIES")
-    
+
     timestamp = datetime.now(timezone.utc).isoformat()
-    
+
     facilities_config = {
         "vaultId": vault_id,
         "facilities": {
@@ -267,44 +279,44 @@ def initialize_vault_facilities(vault_id):
                 "enabled": True,
                 "processingMode": "real_time",
                 "validationLevel": "enhanced",
-                "autoProcessingLimit": 1000000.0  # 1M USD
+                "autoProcessingLimit": 1000000.0,  # 1M USD
             },
             "ledgerSync": {
                 "enabled": True,
                 "syncFrequency": "real_time",
                 "backupFrequency": "hourly",
-                "auditTrailEnabled": True
+                "auditTrailEnabled": True,
             },
             "escrowFacilities": {
                 "enabled": True,
                 "maxEscrowAmount": 5000000000.0,  # 5B USD
                 "escrowTypes": ["payment_escrow", "trade_finance", "guarantee_escrow"],
-                "autoReleaseEnabled": True
+                "autoReleaseEnabled": True,
             },
             "nostroCapability": {
                 "enabled": True,
                 "settlementMethods": ["SWIFT_GPI", "RTGS", "ACH"],
                 "liquidityManagement": True,
-                "overdraftProtection": True
-            }
+                "overdraftProtection": True,
+            },
         },
         "complianceSettings": {
             "regulatoryReporting": True,
             "amlCompliance": True,
             "sanctionsScreening": True,
-            "transactionMonitoring": True
-        }
+            "transactionMonitoring": True,
+        },
     }
-    
+
     signature = generate_lick_signature(facilities_config, timestamp)
-    
+
     headers = {
         "Authorization": f"Bearer {get_auth_token()}",
         "Content-Type": "application/json",
         "X-LICK-Signature": signature,
-        "X-LICK-Timestamp": timestamp
+        "X-LICK-Timestamp": timestamp,
     }
-    
+
     session = get_session()
     try:
         response = session.post(
@@ -312,31 +324,38 @@ def initialize_vault_facilities(vault_id):
             json=facilities_config,
             headers=headers,
             verify=False,
-            timeout=60
+            timeout=60,
         )
-        
+
         if response.status_code == 200:
             result = response.json()
             logger.info("✅ Vault facilities initialized successfully:")
             logger.info(f"   STP Enabled: {result.get('stpEnabled')}")
             logger.info(f"   Ledger Sync: {result.get('ledgerSyncEnabled')}")
-            logger.info(f"   Escrow Facilities: {result.get('escrowFacilitiesEnabled')}")
-            logger.info(f"   Nostro Capability: {result.get('nostroCapabilityEnabled')}")
+            logger.info(
+                f"   Escrow Facilities: {result.get('escrowFacilitiesEnabled')}"
+            )
+            logger.info(
+                f"   Nostro Capability: {result.get('nostroCapabilityEnabled')}"
+            )
             return result
         else:
-            logger.error(f"❌ Vault facilities initialization failed: {response.status_code}")
+            logger.error(
+                f"❌ Vault facilities initialization failed: {response.status_code}"
+            )
             return None
-            
+
     except Exception as e:
         logger.error(f"❌ Error initializing vault facilities: {str(e)}")
         return None
 
+
 def register_vault_with_bank(vault_id, local_bank_id):
     """Register the vault with the Central Bank of Ghana"""
     logger.info("📋 REGISTERING VAULT WITH CENTRAL BANK OF GHANA")
-    
+
     timestamp = datetime.now(timezone.utc).isoformat()
-    
+
     registration_request = {
         "vaultId": vault_id,
         "localBankId": local_bank_id,
@@ -350,18 +369,18 @@ def register_vault_with_bank(vault_id, local_bank_id):
         "currency": VAULT_SPECIFICATIONS["currency"],
         "complianceLevel": "central_bank_grade",
         "operationalStatus": "active",
-        "registrationDate": timestamp
+        "registrationDate": timestamp,
     }
-    
+
     signature = generate_lick_signature(registration_request, timestamp)
-    
+
     headers = {
         "Authorization": f"Bearer {get_auth_token()}",
         "Content-Type": "application/json",
         "X-LICK-Signature": signature,
-        "X-LICK-Timestamp": timestamp
+        "X-LICK-Timestamp": timestamp,
     }
-    
+
     session = get_session()
     try:
         response = session.post(
@@ -369,31 +388,34 @@ def register_vault_with_bank(vault_id, local_bank_id):
             json=registration_request,
             headers=headers,
             verify=False,
-            timeout=60
+            timeout=60,
         )
-        
+
         if response.status_code == 200:
             result = response.json()
             logger.info("✅ Vault registered with Central Bank of Ghana:")
             logger.info(f"   Registration ID: {result.get('registrationId')}")
             logger.info(f"   Local Bank ID: {result.get('localBankId')}")
             logger.info(f"   Status: {result.get('registrationStatus')}")
-            return result.get('registrationId'), result
+            return result.get("registrationId"), result
         else:
             logger.error(f"❌ Vault registration failed: {response.status_code}")
             return None, None
-            
+
     except Exception as e:
         logger.error(f"❌ Error registering vault: {str(e)}")
         return None, None
 
+
 def generate_vault_certificate(vault_id, local_bank_id, registration_id):
     """Generate vault certificate with local bank ID"""
     logger.info("📜 GENERATING VAULT CERTIFICATE")
-    
+
     timestamp = datetime.now(timezone.utc).isoformat()
-    certificate_id = f"BOG-VAULT-CERT-{timestamp.replace(':', '').replace('-', '')[:14]}"
-    
+    certificate_id = (
+        f"BOG-VAULT-CERT-{timestamp.replace(':', '').replace('-', '')[:14]}"
+    )
+
     certificate_data = {
         "certificateId": certificate_id,
         "vaultId": vault_id,
@@ -409,44 +431,44 @@ def generate_vault_certificate(vault_id, local_bank_id, registration_id):
             "reserveAmount": VAULT_SPECIFICATIONS["reserve_vault_amount"],
             "callableAmount": VAULT_SPECIFICATIONS["callable_vault_amount"],
             "currency": VAULT_SPECIFICATIONS["currency"],
-            "securityLevel": VAULT_SPECIFICATIONS["security_level"]
+            "securityLevel": VAULT_SPECIFICATIONS["security_level"],
         },
         "correspondentBank": {
             "bankName": ABSA_GHANA_NOSTRO["bank_name"],
             "swiftCode": ABSA_GHANA_NOSTRO["swift_code"],
-            "nostroAccount": ABSA_GHANA_NOSTRO["nostro_account_number"]
+            "nostroAccount": ABSA_GHANA_NOSTRO["nostro_account_number"],
         },
         "facilities": {
             "stpEnabled": True,
             "ledgerSyncEnabled": True,
             "escrowFacilitiesEnabled": True,
-            "nostroCapabilityEnabled": True
+            "nostroCapabilityEnabled": True,
         },
         "compliance": {
             "regulatoryCompliance": VAULT_SPECIFICATIONS["regulatory_compliance"],
             "complianceLevel": "central_bank_grade",
-            "auditStatus": "compliant"
+            "auditStatus": "compliant",
         },
         "issuanceDate": timestamp,
         "validFrom": timestamp,
-        "certificateStatus": "active"
+        "certificateStatus": "active",
     }
-    
+
     # Generate certificate hash for integrity
     certificate_hash = hashlib.sha256(
         json.dumps(certificate_data, sort_keys=True).encode()
     ).hexdigest()
-    
+
     certificate_data["certificateHash"] = certificate_hash
     signature = generate_lick_signature(certificate_data, timestamp)
-    
+
     headers = {
         "Authorization": f"Bearer {get_auth_token()}",
         "Content-Type": "application/json",
         "X-LICK-Signature": signature,
-        "X-LICK-Timestamp": timestamp
+        "X-LICK-Timestamp": timestamp,
     }
-    
+
     session = get_session()
     try:
         response = session.post(
@@ -454,9 +476,9 @@ def generate_vault_certificate(vault_id, local_bank_id, registration_id):
             json=certificate_data,
             headers=headers,
             verify=False,
-            timeout=60
+            timeout=60,
         )
-        
+
         if response.status_code == 200:
             result = response.json()
             logger.info("✅ Vault certificate generated successfully:")
@@ -466,19 +488,29 @@ def generate_vault_certificate(vault_id, local_bank_id, registration_id):
             logger.info(f"   Status: {result.get('certificateStatus')}")
             return certificate_id, result
         else:
-            logger.error(f"❌ Vault certificate generation failed: {response.status_code}")
+            logger.error(
+                f"❌ Vault certificate generation failed: {response.status_code}"
+            )
             return None, None
-            
+
     except Exception as e:
         logger.error(f"❌ Error generating vault certificate: {str(e)}")
         return None, None
 
-def generate_comprehensive_documentation(vault_id, vault_result, pairing_result, facilities_result, registration_result, certificate_result):
+
+def generate_comprehensive_documentation(
+    vault_id,
+    vault_result,
+    pairing_result,
+    facilities_result,
+    registration_result,
+    certificate_result,
+):
     """Generate comprehensive vault creation documentation"""
     logger.info("📄 GENERATING COMPREHENSIVE VAULT DOCUMENTATION")
-    
-    timestamp = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
-    
+
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+
     documentation = {
         "document_id": f"BOG-VAULT-DOC-{timestamp}",
         "document_type": "CENTRAL_BANK_GHANA_VAULT_CREATION_DOCUMENTATION",
@@ -491,11 +523,11 @@ def generate_comprehensive_documentation(vault_id, vault_result, pairing_result,
                 "currency": "USD",
                 "breakdown": {
                     "reserve_vault": VAULT_SPECIFICATIONS["reserve_vault_amount"],
-                    "callable_vault": VAULT_SPECIFICATIONS["callable_vault_amount"]
-                }
+                    "callable_vault": VAULT_SPECIFICATIONS["callable_vault_amount"],
+                },
             },
             "central_bank": CENTRAL_BANK_GHANA,
-            "correspondent_bank": ABSA_GHANA_NOSTRO
+            "correspondent_bank": ABSA_GHANA_NOSTRO,
         },
         "vault_details": vault_result,
         "nostro_pairing": pairing_result,
@@ -510,96 +542,114 @@ def generate_comprehensive_documentation(vault_id, vault_result, pairing_result,
             "real_time_settlement": True,
             "liquidity_management": True,
             "regulatory_reporting": True,
-            "quantum_security": True
+            "quantum_security": True,
         },
         "compliance_status": {
             "regulatory_authority": "Bank of Ghana",
             "compliance_level": "central_bank_grade",
             "security_level": "QUANTUM_RESISTANT",
             "audit_status": "compliant",
-            "certification_status": "certified"
-        }
+            "certification_status": "certified",
+        },
     }
-    
+
     # Save documentation to file
     filename = f"central_bank_ghana_vault_documentation_{timestamp}.json"
     filepath = os.path.join(os.getcwd(), filename)
-    
+
     try:
-        with open(filepath, 'w') as f:
+        with open(filepath, "w") as f:
             json.dump(documentation, f, indent=2, default=str)
-        
+
         logger.info(f"✅ Documentation saved to: {filename}")
-        
+
         # Generate summary
-        logger.info("\n" + "="*80)
+        logger.info("\n" + "=" * 80)
         logger.info("🏦 CENTRAL BANK OF GHANA VAULT CREATION SUMMARY")
-        logger.info("="*80)
+        logger.info("=" * 80)
         logger.info(f"Vault ID: {vault_id}")
-        logger.info(f"Local Bank ID: {registration_result.get('localBankId') if registration_result else 'N/A'}")
-        logger.info(f"Certificate ID: {certificate_result.get('certificateId') if certificate_result else 'N/A'}")
-        logger.info(f"Total Capacity: USD {VAULT_SPECIFICATIONS['total_capacity']:,.2f}")
-        logger.info(f"Reserve Vault: USD {VAULT_SPECIFICATIONS['reserve_vault_amount']:,.2f}")
-        logger.info(f"Callable Vault: USD {VAULT_SPECIFICATIONS['callable_vault_amount']:,.2f}")
+        logger.info(
+            f"Local Bank ID: {registration_result.get('localBankId') if registration_result else 'N/A'}"
+        )
+        logger.info(
+            f"Certificate ID: {certificate_result.get('certificateId') if certificate_result else 'N/A'}"
+        )
+        logger.info(
+            f"Total Capacity: USD {VAULT_SPECIFICATIONS['total_capacity']:,.2f}"
+        )
+        logger.info(
+            f"Reserve Vault: USD {VAULT_SPECIFICATIONS['reserve_vault_amount']:,.2f}"
+        )
+        logger.info(
+            f"Callable Vault: USD {VAULT_SPECIFICATIONS['callable_vault_amount']:,.2f}"
+        )
         logger.info(f"Central Bank: {CENTRAL_BANK_GHANA['bank_name']}")
         logger.info(f"SWIFT Code: {CENTRAL_BANK_GHANA['swift_code']}")
         logger.info(f"Correspondent: {ABSA_GHANA_NOSTRO['bank_name']}")
         logger.info(f"Nostro Account: {ABSA_GHANA_NOSTRO['nostro_account_number']}")
-        logger.info("="*80)
-        
+        logger.info("=" * 80)
+
         return filename, documentation
-        
+
     except Exception as e:
         logger.error(f"❌ Error saving documentation: {str(e)}")
         return None, documentation
 
+
 def main():
     """Main execution function"""
     logger.info("🏛️ Central Bank of Ghana Vault Creation")
-    logger.info("="*80)
+    logger.info("=" * 80)
     logger.info("Creating sovereign vault with:")
     logger.info(f"   Reserve Vault: USD 10,000,000,000.00")
     logger.info(f"   Callable Vault: USD 50,000,000,000.00")
     logger.info(f"   Total Capacity: USD 60,000,000,000.00")
     logger.info(f"   Central Bank: {CENTRAL_BANK_GHANA['bank_name']}")
     logger.info(f"   Correspondent: {ABSA_GHANA_NOSTRO['bank_name']}")
-    logger.info("="*80)
-    
+    logger.info("=" * 80)
+
     try:
         # Step 1: Create Central Bank Ghana vault
         vault_id, vault_result = create_central_bank_ghana_vault()
         if not vault_id:
             logger.error("❌ Failed to create vault, stopping execution")
             return
-        
+
         # Step 2: Pair with ABSA Ghana nostro account
         pairing_id, pairing_result = pair_with_absa_ghana_nostro(vault_id)
-        
+
         # Step 3: Initialize vault facilities
         facilities_result = initialize_vault_facilities(vault_id)
-        
+
         # Step 4: Register vault with Central Bank
         local_bank_id = f"BOG-{ABSA_GHANA_NOSTRO['nostro_account_number']}"
-        registration_id, registration_result = register_vault_with_bank(vault_id, local_bank_id)
-        
+        registration_id, registration_result = register_vault_with_bank(
+            vault_id, local_bank_id
+        )
+
         # Step 5: Generate vault certificate
         certificate_id, certificate_result = generate_vault_certificate(
             vault_id, local_bank_id, registration_id
         )
-        
+
         # Step 6: Generate comprehensive documentation
         doc_filename, documentation = generate_comprehensive_documentation(
-            vault_id, vault_result, pairing_result, facilities_result,
-            registration_result, certificate_result
+            vault_id,
+            vault_result,
+            pairing_result,
+            facilities_result,
+            registration_result,
+            certificate_result,
         )
-        
+
         logger.info("\n🎉 Central Bank of Ghana vault creation completed successfully!")
         logger.info(f"   Documentation saved: {doc_filename}")
         logger.info("   All systems operational and certified")
-        
+
     except Exception as e:
         logger.error(f"❌ Critical error during vault creation: {str(e)}")
         raise
+
 
 if __name__ == "__main__":
     main()

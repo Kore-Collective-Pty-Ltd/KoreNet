@@ -1,0 +1,181 @@
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bank-korenet-ingress
+  namespace: default
+  labels:
+    app: korenet
+    component: bank-portal
+    version: v7.7.7
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+    nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+spec:
+  tls:
+  - hosts:
+    - bank.korenet.cloud
+    - "*.bank.korenet.cloud"
+    - nvc.bank.korenet.cloud
+    - jpmorgan.bank.korenet.cloud
+    - jpm.bank.korenet.cloud
+    - fidelity.bank.korenet.cloud
+    - eib.bank.korenet.cloud
+    - prologis.korenet.cloud
+    - dstar.bank.korenet.cloud
+    - bhb.bank.korenet.cloud
+    - barclays.bank.korenet.cloud
+    secretName: wildcardbankcert
+  rules:
+  - host: bank.korenet.cloud
+    http:
+      paths:
+      - path: /api(/|$)(.*)
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+  
+  - host: nvc.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+  
+  - host: jpmorgan.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+  
+  - host: fidelity.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+  
+  - host: eib.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+  
+  - host: bhb.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+  
+  - host: jpm.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+  
+  - host: barclays.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+  
+  - host: prologis.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+  
+  - host: dstar.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bank-korenet-grpc-ingress
+  namespace: default
+  labels:
+    app: korenet
+    component: bank-portal-grpc
+    version: v7.7.7
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+spec:
+  tls:
+  - hosts:
+    - grpc.bank.korenet.cloud
+    secretName: wildcardbankcert
+  rules:
+  - host: grpc.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: fabric-data
+            port:
+              number: 50051

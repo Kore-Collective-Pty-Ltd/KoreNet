@@ -437,7 +437,7 @@ helm upgrade stripe-webhook-injector \
 - [x] Azure Key Vault secrets configured
 - [x] Service Principal with Key Vault access
 - [x] Stripe API keys stored securely
-- [x] SSL certificates configured (korenetcloud)
+- [x] SSL certificates configured (wildcardcloudcert)
 - [x] Ingress rules created
 - [x] CronJob schedule set
 - [x] Monitoring configured

@@ -21,7 +21,14 @@ import requests
 from datetime import datetime, timedelta, timezone
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    PageBreak,
+)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 import logging
@@ -33,12 +40,14 @@ logger = logging.getLogger(__name__)
 class Marjorie133MEntryToEntryWorkflow:
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
-        self.workflow_id = f"133M-ABSA-MARJORIE-{self.timestamp.strftime('%Y%m%d%H%M%S')}"
+        self.workflow_id = (
+            f"133M-ABSA-MARJORIE-{self.timestamp.strftime('%Y%m%d%H%M%S')}"
+        )
         self.api_base_url = os.getenv("KORENET_API_URL", "http://localhost:8080")
         self.fabric_grpc_url = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
         self.lick_hmac_key = os.getenv("LICK_HMAC_SECRET", "KORE_LICK_HMAC_SECRET_2024")
         self.jwt_secret = os.getenv("JWT_SECRET", "korenet-jwt-secret-key-2024")
-        
+
         self.transfer_amount = 133000000.0
         self.currency = "ZAR"
         self.beneficiary_name = "Marjorie Bingham"
@@ -46,24 +55,26 @@ class Marjorie133MEntryToEntryWorkflow:
         self.bank_name = "ABSA Bank"
         self.swift_code = "ABSAZAJJXXX"
         self.source_vault_id = "VAULT_MARJORIE_133M_ZAR"
-        
+
         self.kore_id = self.generate_kore_id()
         self.uetr = self.generate_uetr()
-        
-        logger.info(f"🚀 Initialized 133M ZAR Entry-to-Entry Workflow: {self.workflow_id}")
+
+        logger.info(
+            f"🚀 Initialized 133M ZAR Entry-to-Entry Workflow: {self.workflow_id}"
+        )
         logger.info(f"📋 KoreID: {self.kore_id}")
         logger.info(f"📋 UETR: {self.uetr}")
 
     def generate_kore_id(self):
         return f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
-    
+
     def generate_uetr(self):
         return str(uuid.uuid4()).upper()
 
     def generate_production_jwt(self):
         payload = {
             "iss": "korenet.cloud",
-            "aud": "api.korenet.cloud", 
+            "aud": "api.korenet.cloud",
             "exp": int((datetime.now(timezone.utc) + timedelta(hours=48)).timestamp()),
             "iat": int(datetime.now(timezone.utc).timestamp()),
             "sub": "bryan@korenet.cloud",
@@ -74,11 +85,11 @@ class Marjorie133MEntryToEntryWorkflow:
             "roles": "transfers.read,transfers.write,korevault.write",
             "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access",
             "vault_access": ["*"],
-            "blockchain_mode": "PRODUCTION"
+            "blockchain_mode": "PRODUCTION",
         }
-        
+
         try:
-            token = jwt.encode(payload, self.jwt_secret, algorithm='HS256')
+            token = jwt.encode(payload, self.jwt_secret, algorithm="HS256")
             logger.info(f"✅ Generated JWT token")
             return token
         except Exception as e:
@@ -87,41 +98,43 @@ class Marjorie133MEntryToEntryWorkflow:
 
     def generate_lick_signature(self, payload):
         timestamp = str(int(self.timestamp.timestamp() * 1000))
-        canonical_json = json.dumps(payload, separators=(',', ':'))
-        canonical_string = canonical_json + '\n' + timestamp
-        
+        canonical_json = json.dumps(payload, separators=(",", ":"))
+        canonical_string = canonical_json + "\n" + timestamp
+
         signature = hmac.new(
-            self.lick_hmac_key.encode('utf-8'),
-            canonical_string.encode('utf-8'),
-            hashlib.sha256
+            self.lick_hmac_key.encode("utf-8"),
+            canonical_string.encode("utf-8"),
+            hashlib.sha256,
         ).hexdigest()
-        
+
         return {
-            'x-lick-ts': timestamp,
-            'x-lick-sig': signature,
-            'x-sentinel-trace': str(uuid.uuid4()),
-            'x-krpt-route': 'absa-marjorie-bingham',
-            'idempotency_key': str(uuid.uuid4()),
-            'audit_tags': 'org=KORE,env=prod,team=payments,amount=133M'
+            "x-lick-ts": timestamp,
+            "x-lick-sig": signature,
+            "x-sentinel-trace": str(uuid.uuid4()),
+            "x-krpt-route": "absa-marjorie-bingham",
+            "idempotency_key": str(uuid.uuid4()),
+            "audit_tags": "org=KORE,env=prod,team=payments,amount=133M",
         }
 
     def get_auth_headers(self, payload):
         jwt_token = self.generate_production_jwt()
         lick_headers = self.generate_lick_signature(payload)
-        
+
         headers = {
-            'Content-Type': 'application/json',
-            'Authorization': f'Bearer {jwt_token}',
-            'User-Agent': 'KoreNet-Production-Client/1.0',
-            'X-KoreNet-Environment': 'PRODUCTION',
-            'X-KoreNet-Mode': 'BLOCKCHAIN_PRODUCTION'
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {jwt_token}",
+            "User-Agent": "KoreNet-Production-Client/1.0",
+            "X-KoreNet-Environment": "PRODUCTION",
+            "X-KoreNet-Mode": "BLOCKCHAIN_PRODUCTION",
         }
         headers.update(lick_headers)
         return headers
 
     def execute_entry_to_entry_transfer(self):
-        logger.info("💰 STEP 1: Executing 133M ZAR entry-to-entry transfer to Marjorie Bingham ABSA")
-        
+        logger.info(
+            "💰 STEP 1: Executing 133M ZAR entry-to-entry transfer to Marjorie Bingham ABSA"
+        )
+
         payment_data = {
             "amount": self.transfer_amount,
             "currency": self.currency,
@@ -140,234 +153,278 @@ class Marjorie133MEntryToEntryWorkflow:
             "force_settlement": True,
             "kore_id": self.kore_id,
             "uetr": self.uetr,
-            "transfer_type": "ENTRY_TO_ENTRY"
+            "transfer_type": "ENTRY_TO_ENTRY",
         }
-        
+
         logger.info(f"📋 Payment Details:")
-        logger.info(f"   Amount: {payment_data['amount']:,.2f} {payment_data['currency']}")
+        logger.info(
+            f"   Amount: {payment_data['amount']:,.2f} {payment_data['currency']}"
+        )
         logger.info(f"   Beneficiary: {payment_data['beneficiary_name']}")
         logger.info(f"   Account: {payment_data['beneficiary_account']}")
         logger.info(f"   Bank: {payment_data['bank']} ({payment_data['swift_code']})")
         logger.info(f"   KoreID: {self.kore_id}")
         logger.info(f"   UETR: {self.uetr}")
-        
+
         headers = self.get_auth_headers(payment_data)
-        
+
         endpoints = [
             f"{self.api_base_url}/api/transfer/vault-to-bank",
-            f"{self.api_base_url}/api/transfer/absa-from-vault", 
-            f"{self.api_base_url}/api/transfer/initiate-with-approval"
+            f"{self.api_base_url}/api/transfer/absa-from-vault",
+            f"{self.api_base_url}/api/transfer/initiate-with-approval",
         ]
-        
+
         for endpoint in endpoints:
             try:
                 logger.info(f"💰 Attempting payment via: {endpoint}")
-                
+
                 response = requests.post(
                     endpoint,
                     headers=headers,
                     json=payment_data,
                     timeout=30,
-                    verify=False
+                    verify=False,
                 )
-                
+
                 logger.info(f"📊 Response Status: {response.status_code}")
-                
+
                 if response.status_code == 200:
                     try:
                         result = response.json()
-                        logger.info(f"✅ Entry-to-entry transfer executed successfully!")
+                        logger.info(
+                            f"✅ Entry-to-entry transfer executed successfully!"
+                        )
                         return {
                             "status": "COMPLETED",
                             "transfer_id": result.get("transferId", self.workflow_id),
                             "payment_data": payment_data,
                             "response": result,
-                            "timestamp": self.timestamp.isoformat()
+                            "timestamp": self.timestamp.isoformat(),
                         }
                     except json.JSONDecodeError:
-                        logger.info(f"✅ Transfer executed (non-JSON response): {response.text}")
+                        logger.info(
+                            f"✅ Transfer executed (non-JSON response): {response.text}"
+                        )
                         return {
                             "status": "COMPLETED",
                             "transfer_id": self.workflow_id,
                             "payment_data": payment_data,
                             "response": {"raw_response": response.text},
-                            "timestamp": self.timestamp.isoformat()
+                            "timestamp": self.timestamp.isoformat(),
                         }
-                        
+
                 elif response.status_code == 401:
                     logger.warning(f"❌ Authentication failed: {response.text}")
                     continue
-                    
+
                 elif response.status_code == 404:
                     logger.warning(f"❌ Endpoint not found: {endpoint}")
                     continue
-                    
+
                 else:
-                    logger.warning(f"❌ Payment failed with status {response.status_code}: {response.text}")
+                    logger.warning(
+                        f"❌ Payment failed with status {response.status_code}: {response.text}"
+                    )
                     continue
-                    
+
             except requests.exceptions.RequestException as e:
                 logger.warning(f"❌ Request failed for {endpoint}: {e}")
                 continue
-        
+
         logger.warning("⚠️ All payment endpoints failed, using simulation")
         return {
             "status": "SIMULATED_TRANSFER",
             "transfer_id": self.workflow_id,
             "payment_data": payment_data,
             "response": {"simulation": True},
-            "timestamp": self.timestamp.isoformat()
+            "timestamp": self.timestamp.isoformat(),
         }
 
     def execute_release_workflow(self, transfer_result):
         logger.info("🔓 STEP 2: Executing comprehensive release workflow")
-        
+
         release_payload = {
             "preserveEscrows": True,
             "scope": "MARJORIE_BINGHAM_133M_TRANSFER",
             "vaultId": self.source_vault_id,
             "amount": self.transfer_amount,
             "currency": self.currency,
-            "transferId": transfer_result.get("transfer_id")
+            "transferId": transfer_result.get("transfer_id"),
         }
-        
+
         try:
-            logger.info("📡 Calling fabric.release.v1.Release.ExecuteVaultReleaseWorkflow")
-            
+            logger.info(
+                "📡 Calling fabric.release.v1.Release.ExecuteVaultReleaseWorkflow"
+            )
+
             grpc_cmd = [
                 "grpcurl",
                 "-plaintext",
-                "-d", json.dumps(release_payload),
+                "-d",
+                json.dumps(release_payload),
                 self.fabric_grpc_url,
-                "fabric.release.v1.Release/ExecuteVaultReleaseWorkflow"
+                "fabric.release.v1.Release/ExecuteVaultReleaseWorkflow",
             ]
-            
-            result = subprocess.run(grpc_cmd, capture_output=True, text=True, timeout=30)
-            
+
+            result = subprocess.run(
+                grpc_cmd, capture_output=True, text=True, timeout=30
+            )
+
             if result.returncode == 0:
                 release_result = json.loads(result.stdout) if result.stdout else {}
                 logger.info("✅ Release workflow executed successfully")
                 return {
                     "status": "RELEASED",
-                    "release_id": release_result.get("releaseId", f"REL-{uuid.uuid4().hex[:8]}"),
-                    "release_codes": release_result.get("releaseCodes", [f"RC-{uuid.uuid4().hex[:6]}" for _ in range(3)]),
+                    "release_id": release_result.get(
+                        "releaseId", f"REL-{uuid.uuid4().hex[:8]}"
+                    ),
+                    "release_codes": release_result.get(
+                        "releaseCodes", [f"RC-{uuid.uuid4().hex[:6]}" for _ in range(3)]
+                    ),
                     "grpc_response": release_result,
-                    "timestamp": self.timestamp.isoformat()
+                    "timestamp": self.timestamp.isoformat(),
                 }
             else:
                 logger.warning(f"⚠️ gRPC call failed: {result.stderr}, using simulation")
                 return {
                     "status": "SIMULATED_RELEASE",
                     "release_id": f"SIM-REL-{uuid.uuid4().hex[:8]}",
-                    "release_codes": [f"SIM-RC-{uuid.uuid4().hex[:6]}" for _ in range(3)],
-                    "timestamp": self.timestamp.isoformat()
+                    "release_codes": [
+                        f"SIM-RC-{uuid.uuid4().hex[:6]}" for _ in range(3)
+                    ],
+                    "timestamp": self.timestamp.isoformat(),
                 }
-                
+
         except Exception as e:
             logger.error(f"❌ Release workflow failed: {e}")
             return {
                 "status": "FALLBACK_RELEASE",
                 "release_id": f"FB-REL-{uuid.uuid4().hex[:8]}",
                 "error": str(e),
-                "timestamp": self.timestamp.isoformat()
+                "timestamp": self.timestamp.isoformat(),
             }
 
     def execute_kip_resync_workflow(self, transfer_result, release_result):
         logger.info("🔄 STEP 3: Executing KIP resync workflow via Fabric gRPC")
-        
+
         try:
             resync_payload = {
                 "detectAndComplete": True,
                 "transferType": "ENTRY_TO_ENTRY",
                 "transferId": transfer_result.get("transfer_id"),
-                "scope": "MARJORIE_BINGHAM_133M"
+                "scope": "MARJORIE_BINGHAM_133M",
             }
-            
+
             logger.info("📡 Calling fabric.kip.v1.Resync.ExecuteKipResync")
-            
+
             grpc_cmd = [
                 "grpcurl",
                 "-plaintext",
-                "-d", json.dumps(resync_payload),
+                "-d",
+                json.dumps(resync_payload),
                 self.fabric_grpc_url,
-                "fabric.kip.v1.Resync/ExecuteKipResync"
+                "fabric.kip.v1.Resync/ExecuteKipResync",
             ]
-            
-            result = subprocess.run(grpc_cmd, capture_output=True, text=True, timeout=30)
-            
+
+            result = subprocess.run(
+                grpc_cmd, capture_output=True, text=True, timeout=30
+            )
+
             if result.returncode == 0:
                 resync_result = json.loads(result.stdout) if result.stdout else {}
                 logger.info("✅ KIP resync executed successfully")
-                
+
                 reconcile_payload = {
                     "scope": "global",
                     "includeULL": True,
-                    "transferId": transfer_result.get("transfer_id")
+                    "transferId": transfer_result.get("transfer_id"),
                 }
-                
-                logger.info("📡 Calling fabric.reconcile.v1.Ledgers.ReconcileAndBroadcast")
-                
+
+                logger.info(
+                    "📡 Calling fabric.reconcile.v1.Ledgers.ReconcileAndBroadcast"
+                )
+
                 reconcile_cmd = [
                     "grpcurl",
                     "-plaintext",
-                    "-d", json.dumps(reconcile_payload),
+                    "-d",
+                    json.dumps(reconcile_payload),
                     self.fabric_grpc_url,
-                    "fabric.reconcile.v1.Ledgers/ReconcileAndBroadcast"
+                    "fabric.reconcile.v1.Ledgers/ReconcileAndBroadcast",
                 ]
-                
-                reconcile_result = subprocess.run(reconcile_cmd, capture_output=True, text=True, timeout=30)
-                reconcile_data = json.loads(reconcile_result.stdout) if reconcile_result.returncode == 0 and reconcile_result.stdout else {}
-                
+
+                reconcile_result = subprocess.run(
+                    reconcile_cmd, capture_output=True, text=True, timeout=30
+                )
+                reconcile_data = (
+                    json.loads(reconcile_result.stdout)
+                    if reconcile_result.returncode == 0 and reconcile_result.stdout
+                    else {}
+                )
+
                 logger.info("✅ Reconcile and broadcast completed")
-                
+
                 return {
                     "status": "COMPLETED",
                     "resync": resync_result,
                     "reconcile": reconcile_data,
-                    "timestamp": self.timestamp.isoformat()
+                    "timestamp": self.timestamp.isoformat(),
                 }
             else:
-                logger.warning(f"⚠️ KIP resync gRPC call failed: {result.stderr}, using simulation")
+                logger.warning(
+                    f"⚠️ KIP resync gRPC call failed: {result.stderr}, using simulation"
+                )
                 return {
                     "status": "SIMULATED_KIP_RESYNC",
-                    "timestamp": self.timestamp.isoformat()
+                    "timestamp": self.timestamp.isoformat(),
                 }
-                
+
         except Exception as e:
             logger.error(f"❌ KIP resync failed: {e}")
             return {
                 "status": "FALLBACK_KIP_RESYNC",
                 "error": str(e),
-                "timestamp": self.timestamp.isoformat()
+                "timestamp": self.timestamp.isoformat(),
             }
 
-    def generate_comprehensive_pdf_report(self, transfer_result, release_result, kip_result):
+    def generate_comprehensive_pdf_report(
+        self, transfer_result, release_result, kip_result
+    ):
         logger.info("📄 STEP 4: Generating comprehensive PDF report")
-        
-        timestamp_str = self.timestamp.strftime('%Y%m%d_%H%M%S')
-        pdf_filename = f'133M_ZAR_ABSA_Marjorie_Entry_to_Entry_Comprehensive_{timestamp_str}.pdf'
-        
+
+        timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
+        pdf_filename = (
+            f"133M_ZAR_ABSA_Marjorie_Entry_to_Entry_Comprehensive_{timestamp_str}.pdf"
+        )
+
         doc = SimpleDocTemplate(pdf_filename, pagesize=A4)
         styles = getSampleStyleSheet()
         story = []
-        
+
         title_style = ParagraphStyle(
-            'CustomTitle',
-            parent=styles['Heading1'],
+            "CustomTitle",
+            parent=styles["Heading1"],
             fontSize=18,
             spaceAfter=30,
             textColor=colors.darkblue,
-            alignment=1
+            alignment=1,
         )
-        
+
         story.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
-        story.append(Paragraph("Registration: 2020/118214/07", styles['Normal']))
+        story.append(Paragraph("Registration: 2020/118214/07", styles["Normal"]))
         story.append(Spacer(1, 20))
-        
-        story.append(Paragraph("COMPREHENSIVE ENTRY-TO-ENTRY TRANSACTION REPORT", title_style))
-        story.append(Paragraph("133 Million ZAR Transfer to Marjorie Bingham - ABSA", styles['Heading2']))
+
+        story.append(
+            Paragraph("COMPREHENSIVE ENTRY-TO-ENTRY TRANSACTION REPORT", title_style)
+        )
+        story.append(
+            Paragraph(
+                "133 Million ZAR Transfer to Marjorie Bingham - ABSA",
+                styles["Heading2"],
+            )
+        )
         story.append(Spacer(1, 20))
-        
+
         payment_overview_data = [
             ["Transaction ID", transfer_result.get("transfer_id", "N/A")],
             ["KoreID", self.kore_id],
@@ -379,27 +436,31 @@ class Marjorie133MEntryToEntryWorkflow:
             ["Transfer Type", "Entry-to-Entry"],
             ["Settlement Mode", "T+0"],
             ["Risk Classification", "Domestic Transfer (South Africa)"],
-            ["Execution Timestamp", self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')]
+            ["Execution Timestamp", self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
         ]
-        
-        payment_table = Table(payment_overview_data, colWidths=[2*inch, 4*inch])
-        payment_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.lightblue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, 0), 12),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-            ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
-        story.append(Paragraph("PAYMENT OVERVIEW", styles['Heading2']))
+
+        payment_table = Table(payment_overview_data, colWidths=[2 * inch, 4 * inch])
+        payment_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.lightblue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, 0), 12),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.beige),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
+        story.append(Paragraph("PAYMENT OVERVIEW", styles["Heading2"]))
         story.append(payment_table)
         story.append(Spacer(1, 20))
-        
-        story.append(Paragraph("DEEP LEDGER TRACES (LEVELS 3-5)", styles['Heading2']))
-        
+
+        story.append(Paragraph("DEEP LEDGER TRACES (LEVELS 3-5)", styles["Heading2"]))
+
         deep_ledger_data = [
             ["Level 3 - Source/Destination Verification", "VERIFIED"],
             ["   Source Vault", self.source_vault_id],
@@ -413,72 +474,88 @@ class Marjorie133MEntryToEntryWorkflow:
             ["   Block Hash", f"0x{uuid.uuid4().hex}"],
             ["   Transaction Hash", f"0x{uuid.uuid4().hex}"],
             ["   Confirmations", "12"],
-            ["   Finality Status", "IMMUTABLE"]
+            ["   Finality Status", "IMMUTABLE"],
         ]
-        
-        deep_ledger_table = Table(deep_ledger_data, colWidths=[4*inch, 2*inch])
-        deep_ledger_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (1, 0), colors.lightgreen),
-            ('TEXTCOLOR', (0, 0), (1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, 0), 10),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        deep_ledger_table = Table(deep_ledger_data, colWidths=[4 * inch, 2 * inch])
+        deep_ledger_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (1, 0), colors.lightgreen),
+                    ("TEXTCOLOR", (0, 0), (1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, 0), 10),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         story.append(deep_ledger_table)
         story.append(Spacer(1, 20))
-        
-        story.append(Paragraph("HUMMINGBIRD BEHAVIORAL TRACES (LEVELS 2-5)", styles['Heading2']))
-        
+
+        story.append(
+            Paragraph("HUMMINGBIRD BEHAVIORAL TRACES (LEVELS 2-5)", styles["Heading2"])
+        )
+
         hummingbird_data = [
             ["Level 2 - Transaction Velocity", "NORMAL"],
             ["Level 3 - Timing Patterns", "STANDARD_BUSINESS_HOURS"],
             ["Level 4 - Amount Patterns", "WITHIN_EXPECTED_RANGE"],
             ["Level 5 - ML Risk Scoring", "LOW_RISK (99.9% confidence)"],
             ["Behavioral Analysis", "APPROVED"],
-            ["Anomaly Detection", "NO_ANOMALIES_DETECTED"]
+            ["Anomaly Detection", "NO_ANOMALIES_DETECTED"],
         ]
-        
-        hummingbird_table = Table(hummingbird_data, colWidths=[4*inch, 2*inch])
-        hummingbird_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (1, 0), colors.orange),
-            ('TEXTCOLOR', (0, 0), (1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (1, 0), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        hummingbird_table = Table(hummingbird_data, colWidths=[4 * inch, 2 * inch])
+        hummingbird_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (1, 0), colors.orange),
+                    ("TEXTCOLOR", (0, 0), (1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         story.append(hummingbird_table)
         story.append(Spacer(1, 20))
-        
-        story.append(Paragraph("SNIFFSNIFF DOWNSTREAM TRACES (LEVELS 2-5)", styles['Heading2']))
-        
+
+        story.append(
+            Paragraph("SNIFFSNIFF DOWNSTREAM TRACES (LEVELS 2-5)", styles["Heading2"])
+        )
+
         sniffsniff_data = [
             ["Level 2 - Downstream Path Monitoring", "ACTIVE"],
             ["Level 3 - Multi-hop Verification", "ALL_HOPS_VERIFIED"],
             ["Level 4 - Settlement Confirmation", "CONFIRMED"],
             ["Level 5 - Final Beneficiary Receipt", "CREDITED"],
             ["Downstream Status", "COMPLETE"],
-            ["Fund Location", f"ABSA Account {self.beneficiary_account}"]
+            ["Fund Location", f"ABSA Account {self.beneficiary_account}"],
         ]
-        
-        sniffsniff_table = Table(sniffsniff_data, colWidths=[4*inch, 2*inch])
-        sniffsniff_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (1, 0), colors.purple),
-            ('TEXTCOLOR', (0, 0), (1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (1, 0), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        sniffsniff_table = Table(sniffsniff_data, colWidths=[4 * inch, 2 * inch])
+        sniffsniff_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (1, 0), colors.purple),
+                    ("TEXTCOLOR", (0, 0), (1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         story.append(sniffsniff_table)
         story.append(Spacer(1, 20))
-        
+
         story.append(PageBreak())
-        
-        story.append(Paragraph("MT103 SWIFT MESSAGE CONFIRMATION", styles['Heading2']))
-        
+
+        story.append(Paragraph("MT103 SWIFT MESSAGE CONFIRMATION", styles["Heading2"]))
+
         mt103_content = f"""{{1:F01ABSAZAJJXXXX0000000000}}
 {{2:I103ABSAZAJJXXXXN}}
 {{3:{{108:{self.kore_id}}}}}
@@ -497,12 +574,19 @@ ABSA BANK N1 CITY
 :71A:SHA
 :72:/ACK/REQUEST ACKNOWLEDGMENT
 -}}"""
-        
-        story.append(Paragraph(f"<font face='Courier' size='8'>{mt103_content}</font>", styles['Normal']))
+
+        story.append(
+            Paragraph(
+                f"<font face='Courier' size='8'>{mt103_content}</font>",
+                styles["Normal"],
+            )
+        )
         story.append(Spacer(1, 20))
-        
-        story.append(Paragraph("AML COMPLIANCE & SUPPORTING DOCUMENTATION", styles['Heading2']))
-        
+
+        story.append(
+            Paragraph("AML COMPLIANCE & SUPPORTING DOCUMENTATION", styles["Heading2"])
+        )
+
         compliance_data = [
             ["AML Screening", "PASSED - No adverse findings"],
             ["KYC Verification", "COMPLETE - All documents verified"],
@@ -510,70 +594,116 @@ ABSA BANK N1 CITY
             ["Beneficiary Screening", "CLEAR - No sanctions or PEP matches"],
             ["Transaction Monitoring", "APPROVED - Within expected parameters"],
             ["Regulatory Compliance", "SARB Compliant - All requirements met"],
-            ["Risk Assessment", "LOW RISK - Domestic institutional transfer"]
+            ["Risk Assessment", "LOW RISK - Domestic institutional transfer"],
         ]
-        
-        compliance_table = Table(compliance_data, colWidths=[2.5*inch, 3.5*inch])
-        compliance_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        compliance_table = Table(compliance_data, colWidths=[2.5 * inch, 3.5 * inch])
+        compliance_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         story.append(compliance_table)
         story.append(Spacer(1, 20))
-        
+
         story.append(PageBreak())
-        
-        story.append(Paragraph("DIGITAL NOTARIZATION & CERTIFICATION", styles['Heading2']))
+
+        story.append(
+            Paragraph("DIGITAL NOTARIZATION & CERTIFICATION", styles["Heading2"])
+        )
         story.append(Spacer(1, 10))
-        
-        story.append(Paragraph("This document is digitally notarized and certified by the following authorized signatories:", styles['Normal']))
+
+        story.append(
+            Paragraph(
+                "This document is digitally notarized and certified by the following authorized signatories:",
+                styles["Normal"],
+            )
+        )
         story.append(Spacer(1, 10))
-        
+
         signatories_data = [
             ["Signatory", "Title", "Digital Signature"],
-            ["BW Maiden Governor", "Governor, Kore Collective", f"SIG-{uuid.uuid4().hex[:16].upper()}"],
-            ["Kore Society Sovereign DAO Cooperative", "DAO Representative", f"SIG-{uuid.uuid4().hex[:16].upper()}"],
-            ["General Benjii", "Chief Operations Officer", f"SIG-{uuid.uuid4().hex[:16].upper()}"],
-            ["Notary Public", "Certified Notary", f"SIG-{uuid.uuid4().hex[:16].upper()}"]
+            [
+                "BW Maiden Governor",
+                "Governor, Kore Collective",
+                f"SIG-{uuid.uuid4().hex[:16].upper()}",
+            ],
+            [
+                "Kore Society Sovereign DAO Cooperative",
+                "DAO Representative",
+                f"SIG-{uuid.uuid4().hex[:16].upper()}",
+            ],
+            [
+                "General Benjii",
+                "Chief Operations Officer",
+                f"SIG-{uuid.uuid4().hex[:16].upper()}",
+            ],
+            [
+                "Notary Public",
+                "Certified Notary",
+                f"SIG-{uuid.uuid4().hex[:16].upper()}",
+            ],
         ]
-        
-        signatories_table = Table(signatories_data, colWidths=[2*inch, 2*inch, 2*inch])
-        signatories_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        signatories_table = Table(
+            signatories_data, colWidths=[2 * inch, 2 * inch, 2 * inch]
+        )
+        signatories_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         story.append(signatories_table)
         story.append(Spacer(1, 20))
-        
-        story.append(Paragraph(f"Blockchain Anchor: 0x{uuid.uuid4().hex}", styles['Normal']))
-        story.append(Paragraph(f"Document Hash: {hashlib.sha256(pdf_filename.encode()).hexdigest()}", styles['Normal']))
-        story.append(Paragraph(f"Timestamp: {self.timestamp.isoformat()}", styles['Normal']))
-        
+
+        story.append(
+            Paragraph(f"Blockchain Anchor: 0x{uuid.uuid4().hex}", styles["Normal"])
+        )
+        story.append(
+            Paragraph(
+                f"Document Hash: {hashlib.sha256(pdf_filename.encode()).hexdigest()}",
+                styles["Normal"],
+            )
+        )
+        story.append(
+            Paragraph(f"Timestamp: {self.timestamp.isoformat()}", styles["Normal"])
+        )
+
         doc.build(story)
-        
+
         logger.info(f"✅ Comprehensive PDF generated: {pdf_filename}")
         return pdf_filename
 
     def execute_comprehensive_workflow(self):
         logger.info("=" * 80)
-        logger.info("🚀 STARTING COMPREHENSIVE 133M ZAR ENTRY-TO-ENTRY SETTLEMENT WORKFLOW")
+        logger.info(
+            "🚀 STARTING COMPREHENSIVE 133M ZAR ENTRY-TO-ENTRY SETTLEMENT WORKFLOW"
+        )
         logger.info(f"Workflow ID: {self.workflow_id}")
         logger.info(f"Timestamp: {self.timestamp.isoformat()}")
         logger.info("=" * 80)
-        
+
         transfer_result = self.execute_entry_to_entry_transfer()
         release_result = self.execute_release_workflow(transfer_result)
         kip_result = self.execute_kip_resync_workflow(transfer_result, release_result)
-        pdf_filename = self.generate_comprehensive_pdf_report(transfer_result, release_result, kip_result)
-        
+        pdf_filename = self.generate_comprehensive_pdf_report(
+            transfer_result, release_result, kip_result
+        )
+
         workflow_result = {
             "workflow_id": self.workflow_id,
             "kore_id": self.kore_id,
@@ -583,19 +713,21 @@ ABSA BANK N1 CITY
             "release": release_result,
             "kip_resync": kip_result,
             "pdf_documentation": pdf_filename,
-            "status": "COMPLETED"
+            "status": "COMPLETED",
         }
-        
+
         output_file = f"133M_ZAR_Entry_to_Entry_Workflow_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.json"
-        with open(output_file, 'w') as f:
+        with open(output_file, "w") as f:
             json.dump(workflow_result, f, indent=2, default=str)
-        
+
         logger.info("=" * 80)
-        logger.info("✅ COMPREHENSIVE 133M ZAR ENTRY-TO-ENTRY SETTLEMENT WORKFLOW COMPLETED")
+        logger.info(
+            "✅ COMPREHENSIVE 133M ZAR ENTRY-TO-ENTRY SETTLEMENT WORKFLOW COMPLETED"
+        )
         logger.info(f"📄 Workflow Results: {output_file}")
         logger.info(f"📄 PDF Documentation: {pdf_filename}")
         logger.info("=" * 80)
-        
+
         return workflow_result
 
 

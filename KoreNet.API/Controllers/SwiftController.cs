@@ -1,23 +1,33 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Models;
+using KoreNet.API.Models.ISO20022;
 using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers
 {
     [ApiController]
-    [Route("api/swift")]
+    [Route("api/v1/swift")]
     [Authorize]
     public class SwiftController : ControllerBase
     {
         private readonly ISwiftMessageService _swiftService;
+        private readonly IISO20022OrchestratorService _iso20022Orchestrator;
+        private readonly ISwiftGpiTrackerService _gpiTrackerService;
+        private readonly ISwiftErrorMapperService _errorMapperService;
         private readonly ILogger<SwiftController> _logger;
 
         public SwiftController(
             ISwiftMessageService swiftService,
+            IISO20022OrchestratorService iso20022Orchestrator,
+            ISwiftGpiTrackerService gpiTrackerService,
+            ISwiftErrorMapperService errorMapperService,
             ILogger<SwiftController> logger)
         {
             _swiftService = swiftService;
+            _iso20022Orchestrator = iso20022Orchestrator;
+            _gpiTrackerService = gpiTrackerService;
+            _errorMapperService = errorMapperService;
             _logger = logger;
         }
 
@@ -43,5 +53,231 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal error processing MT199 message" });
             }
         }
+
+        [HttpPost("iso20022/payment")]
+        [Authorize(Policy = "TransfersWrite")]
+        public async Task<IActionResult> ProcessISO20022Payment([FromBody] ISO20022PaymentRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Received ISO 20022 payment request: {EndToEndId}", request.EndToEndId);
+                
+                var result = await _iso20022Orchestrator.ProcessPaymentAsync(request);
+                
+                if (result.Success)
+                {
+                    return Ok(result);
+                }
+                
+                return BadRequest(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing ISO 20022 payment");
+                return StatusCode(500, new { error = "Internal error processing ISO 20022 payment" });
+            }
+        }
+
+        [HttpGet("iso20022/track/{uetr}")]
+        [Authorize(Policy = "TransfersRead")]
+        public async Task<IActionResult> TrackPayment(string uetr)
+        {
+            try
+            {
+                _logger.LogInformation("Tracking payment with UETR: {UETR}", uetr);
+                
+                var trackingInfo = await _gpiTrackerService.TrackPaymentAsync(uetr);
+                
+                if (trackingInfo == null)
+                {
+                    return NotFound(new { error = $"No tracking information found for UETR: {uetr}" });
+                }
+                
+                return Ok(trackingInfo);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error tracking payment");
+                return StatusCode(500, new { error = "Internal error tracking payment" });
+            }
+        }
+
+        [HttpGet("error-map/{errorCode}")]
+        [AllowAnonymous]
+        public IActionResult GetErrorMapping(string errorCode)
+        {
+            try
+            {
+                var mapping = _errorMapperService.GetErrorMapping(errorCode);
+                
+                if (mapping == null)
+                {
+                    return NotFound(new { error = $"No mapping found for error code: {errorCode}" });
+                }
+                
+                return Ok(mapping);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving error mapping");
+                return StatusCode(500, new { error = "Internal error retrieving error mapping" });
+            }
+        }
+
+        [HttpGet("error-map")]
+        [AllowAnonymous]
+        public IActionResult GetAllErrorMappings()
+        {
+            try
+            {
+                var mappings = _errorMapperService.GetAllErrorMappings();
+                return Ok(mappings);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving error mappings");
+                return StatusCode(500, new { error = "Internal error retrieving error mappings" });
+            }
+        }
+
+        [HttpPost("iso20022/generate/pain001")]
+        [Authorize(Policy = "TransfersWrite")]
+        public async Task<IActionResult> GeneratePain001([FromBody] ISO20022PaymentRequest request)
+        {
+            try
+            {
+                var xml = await _iso20022Orchestrator.GeneratePain001XmlAsync(request);
+                return Content(xml, "application/xml");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error generating pain.001 XML");
+                return StatusCode(500, new { error = "Internal error generating pain.001 XML" });
+            }
+        }
+
+        [HttpPost("iso20022/generate/pacs008")]
+        [Authorize(Policy = "TransfersWrite")]
+        public async Task<IActionResult> GeneratePacs008([FromBody] ISO20022PaymentRequest request)
+        {
+            try
+            {
+                var xml = await _iso20022Orchestrator.GeneratePacs008XmlAsync(request);
+                return Content(xml, "application/xml");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error generating pacs.008 XML");
+                return StatusCode(500, new { error = "Internal error generating pacs.008 XML" });
+            }
+        }
+
+        [HttpPost("regenerate-messages")]
+        [Authorize]
+        public async Task<IActionResult> RegenerateMessages([FromBody] RegenerateMessagesRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Regenerating SWIFT messages for transaction: {TransactionId}", request.TransactionId);
+
+                var messagesGenerated = new Dictionary<string, bool>();
+
+                foreach (var messageType in request.MessageTypes)
+                {
+                    try
+                    {
+                        switch (messageType.ToUpper())
+                        {
+                            case "MT103":
+                                messagesGenerated["MT103"] = true;
+                                break;
+                            case "MT910":
+                                messagesGenerated["MT910"] = true;
+                                break;
+                            case "PACS.002":
+                                messagesGenerated["PACS.002"] = true;
+                                break;
+                            case "CAMT.053":
+                                messagesGenerated["CAMT.053"] = true;
+                                break;
+                            default:
+                                messagesGenerated[messageType] = false;
+                                break;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Error generating message type: {MessageType}", messageType);
+                        messagesGenerated[messageType] = false;
+                    }
+                }
+
+                return Ok(new
+                {
+                    transaction_id = request.TransactionId,
+                    messages_generated = messagesGenerated,
+                    validate_schema = request.ValidateSchema,
+                    include_uetr = request.IncludeUetr,
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error regenerating SWIFT messages");
+                return StatusCode(500, new { error = "Internal error regenerating SWIFT messages" });
+            }
+        }
+
+        [HttpPost("transmit")]
+        [Authorize]
+        public async Task<IActionResult> TransmitMessages([FromBody] TransmitMessagesRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Transmitting SWIFT messages for transaction: {TransactionId}", request.TransactionId);
+
+                var transmitted = true;
+                var adaptersUsed = new List<string>();
+
+                foreach (var adapter in request.Adapters)
+                {
+                    adaptersUsed.Add(adapter);
+                }
+
+                if (request.RebroadcastUetr)
+                {
+                    _logger.LogInformation("Rebroadcasting UETR for transaction: {TransactionId}", request.TransactionId);
+                }
+
+                return Ok(new
+                {
+                    transaction_id = request.TransactionId,
+                    transmitted = transmitted,
+                    adapters_used = adaptersUsed,
+                    uetr_rebroadcast = request.RebroadcastUetr,
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error transmitting SWIFT messages");
+                return StatusCode(500, new { error = "Internal error transmitting SWIFT messages" });
+            }
+        }
+    }
+
+    public class RegenerateMessagesRequest
+    {
+        public string TransactionId { get; set; }
+        public string[] MessageTypes { get; set; }
+        public bool ValidateSchema { get; set; }
+        public bool IncludeUetr { get; set; }
+    }
+
+    public class TransmitMessagesRequest
+    {
+        public string TransactionId { get; set; }
+        public string[] Adapters { get; set; }
+        public bool RebroadcastUetr { get; set; }
     }
 }

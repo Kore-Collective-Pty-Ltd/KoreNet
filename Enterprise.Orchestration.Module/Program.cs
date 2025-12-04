@@ -1,5 +1,6 @@
 using Enterprise.Orchestration.Module.Services;
 using Common.Fabric;
+using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,13 +16,13 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Add module services
-builder.Services.AddScoped<IEnterprise.OrchestrationService, Enterprise.OrchestrationService>();
+builder.Services.AddScoped<IEnterpriseOrchestrationService, EnterpriseOrchestrationService>();
+builder.Services.AddScoped<IEnterpriseOrchestrationEngine, EnterpriseOrchestrationEngine>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
     .WithTracing(tracing => tracing
         .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
         .AddOtlpExporter());
 
 var app = builder.Build();
@@ -36,8 +37,22 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<Enterprise.OrchestrationGrpcService>();
 
+
+// Comprehensive omniversal health endpoints
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "Enterprise.Orchestration", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "Enterprise.Orchestration", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "Enterprise.Orchestration", version = "7.7.7" }));
+app.MapGet("/health/omniversal", () => Results.Ok(new { 
+    status = "omniversal", 
+    module = "Enterprise.Orchestration", 
+    version = "7.7.7",
+    aiMlEnabled = true,
+    monitoringEnabled = true,
+    orchestrationEnabled = true,
+    validationEnabled = true,
+    crossModuleIntegration = true
+}));
+
 
 app.Run();

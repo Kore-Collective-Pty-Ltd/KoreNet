@@ -41,8 +41,10 @@ korenet-api:
     className: "nginx"
     annotations:
       cert-manager.io/cluster-issuer: "akv-issuer"
-      deployment.timestamp: "2025-10-08T12:31:30Z"
-      deployment.trigger: "code-security-enabled-deployment"
+      deployment.timestamp: "2025-10-18T15:35:00Z"
+      deployment.trigger: "universal-lick-production-deployment"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     tls:
       - secretName: korenet-api-tls
         hosts:
@@ -97,6 +99,15 @@ korenet-api:
       value: korenet.cloud
     - name: JWT__Audience
       value: api.korenet.cloud
+    - name: LICK__HmacKey
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: UNIVERSAL_LICK_HMAC_KEY
+    - name: LICK__UniversalMode
+      value: "true"
+    - name: LICK__ValidityHours
+      value: "24"
     - name: OVEX_JWT_TOKEN
       valueFrom:
         secretKeyRef:
@@ -136,6 +147,63 @@ korevalues:
 
 lick:
   enabled: true
+
+licksovereign:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/licksovereign
+    tag: "7.7.7"
+    pullPolicy: Always
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    hosts:
+      - host: sovereign.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenet-api-tls
+        hosts:
+          - sovereign.korenet.cloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: JWT_SECRET_KEY
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: jwt-secret-key
+    - name: SLA__CriticalResponseTimeMs
+      value: "3000"
+    - name: SLA__WarningResponseTimeMs
+      value: "5000"
+    - name: SLA__FailResponseTimeMs
+      value: "8000"
+    - name: Azure__KeyVault__Uri
+      value: "https://korenet-kv.vault.azure.net"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
 
 korepulse:
   enabled: true
@@ -392,3 +460,64 @@ rabbitmq:
 
 cert-manager:
   enabled: true
+
+kores2siban:
+  enabled: true
+  replicaCount: 2
+  image:
+    registry: korenetsacr.azurecr.io
+    repository: kores2siban
+    tag: "7.7.7"
+    pullPolicy: Always
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+    hosts:
+      - host: s2siban.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenet-api-tls
+        hosts:
+          - s2siban.korenet.cloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: JWT__Issuer
+      value: "sovereign-gateway"
+    - name: JWT__Audience
+      value: "bank-core"
+    - name: SLA__FailRateThreshold
+      value: "0.01"
+    - name: SLA__LatencyThresholdMs
+      value: "1500"
+    - name: SLA__AlertEmail
+      value: "sla-alerts@korenet.cloud"
+    - name: Azure__KeyVaultUri
+      value: "https://koreconfigsa.vault.azure.net"
+    - name: ConnectionStrings__FabricDb
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: FABRIC_DB_CONNECTION_STRING
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80

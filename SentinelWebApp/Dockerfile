@@ -1,0 +1,14 @@
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+COPY ["SentinelWebApp/SentinelWebApp.csproj", "SentinelWebApp/"]
+COPY ["Sentinel.Core/Sentinel.Core.csproj", "Sentinel.Core/"]
+RUN dotnet restore "SentinelWebApp/SentinelWebApp.csproj"
+COPY SentinelWebApp/ SentinelWebApp/
+COPY Sentinel.Core/ Sentinel.Core/
+WORKDIR "/src/SentinelWebApp"
+RUN dotnet publish "SentinelWebApp.csproj" -c Release -o /app/publish
+
+FROM nginx:alpine
+COPY --from=build /app/publish/wwwroot /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]

@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+option csharp_namespace = "ULL.Module";
+
+package ull;
+
+service ULLService {
+  rpc GetHealth (HealthRequest) returns (HealthResponse);
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  bool is_healthy = 1;
+  string version = 2;
+  string timestamp = 3;
+}

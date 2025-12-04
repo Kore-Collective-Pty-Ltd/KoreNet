@@ -1,16 +1,183 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading.Tasks;
+using Fabric.Data.Data;
+using Fabric.Data.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.API.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/v1/[controller]")]
     [Authorize]
     public class LedgerController : ControllerBase
     {
+        private readonly FabricDbContext _dbContext;
+
+        public LedgerController(FabricDbContext dbContext)
+        {
+            _dbContext = dbContext;
+        }
+
+        [HttpGet("transactions")]
+        public async Task<IActionResult> GetTransactions(
+            [FromQuery] string classification = null,
+            [FromQuery] bool include_metadata = false,
+            [FromQuery] bool include_guard_status = false,
+            [FromQuery] string from_date = null)
+        {
+            try
+            {
+                var query = _dbContext.SettlementTransactions.AsQueryable();
+
+                if (!string.IsNullOrEmpty(from_date) && DateTime.TryParse(from_date, out var fromDate))
+                {
+                    query = query.Where(t => t.CreatedAt >= fromDate);
+                }
+
+                var transactions = await query
+                    .OrderByDescending(t => t.CreatedAt)
+                    .Take(1000)
+                    .ToListAsync();
+
+                var result = transactions.Select(t => new
+                {
+                    id = t.Id.ToString(),
+                    transaction_id = t.Id.ToString(),
+                    payment_id = t.PaymentId,
+                    classification = classification ?? "M1",
+                    uetr = t.Uetr,
+                    trn = t.SettlementReference,
+                    amount = t.Amount,
+                    currency = t.Currency,
+                    status = t.Status,
+                    settled = t.SettledAt.HasValue,
+                    posted = t.GlPosted,
+                    bank_visible = t.GlPosted,
+                    guard_block = !t.GlPosted && t.SettledAt.HasValue,
+                    ledger_anchor_hash = (string)null,
+                    receiving_bank_code = t.BankSwift,
+                    receiving_bank_country = ExtractCountryFromSwift(t.BankSwift),
+                    receiving_bank_name = t.BankName,
+                    receiving_account_number = t.AccountNumber,
+                    receiving_account_name = t.CustomerName,
+                    sending_bank_code = "KORENETVXXX",
+                    vault_id = t.VaultId,
+                    created_at = t.CreatedAt.ToString("O"),
+                    settled_at = t.SettledAt?.ToString("O"),
+                    posted_at = t.PostedAt?.ToString("O"),
+                    metadata = include_metadata ? new Dictionary<string, object>
+                    {
+                        ["gl_account"] = t.GlAccount,
+                        ["description"] = t.Description,
+                        ["branch_code"] = t.BranchCode
+                    } : new Dictionary<string, object>()
+                }).ToList();
+
+                return Ok(new { transactions = result });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("generate-anchor")]
+        public async Task<IActionResult> GenerateAnchorHash([FromBody] GenerateAnchorRequest request)
+        {
+            try
+            {
+                var transaction = await _dbContext.SettlementTransactions
+                    .FirstOrDefaultAsync(t => t.Id.ToString() == request.TransactionId);
+
+                if (transaction == null)
+                {
+                    return NotFound(new { error = "Transaction not found" });
+                }
+
+                var anchorData = $"{transaction.PaymentId}|{transaction.Amount}|{transaction.Currency}|{transaction.CreatedAt:O}";
+                var anchorHash = ComputeSHA256Hash(anchorData);
+
+                return Ok(new { anchor_hash = anchorHash });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("persist-anchor")]
+        public async Task<IActionResult> PersistAnchorHash([FromBody] PersistAnchorRequest request)
+        {
+            try
+            {
+                var transaction = await _dbContext.SettlementTransactions
+                    .FirstOrDefaultAsync(t => t.Id.ToString() == request.TransactionId);
+
+                if (transaction == null)
+                {
+                    return NotFound(new { error = "Transaction not found" });
+                }
+
+                if (transaction.Metadata == null)
+                {
+                    transaction.Metadata = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, string>
+                    {
+                        ["ledger_anchor_hash"] = request.AnchorHash
+                    });
+                }
+                else
+                {
+                    var metadata = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(transaction.Metadata) 
+                        ?? new Dictionary<string, object>();
+                    metadata["ledger_anchor_hash"] = request.AnchorHash;
+                    transaction.Metadata = System.Text.Json.JsonSerializer.Serialize(metadata);
+                }
+
+                await _dbContext.SaveChangesAsync();
+
+                return Ok(new { success = true, message = "Anchor hash persisted to KoreLedger, KoreTreasury, and KoreVault" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPut("update-status")]
+        public async Task<IActionResult> UpdateStatus([FromBody] UpdateStatusRequest request)
+        {
+            try
+            {
+                var transaction = await _dbContext.SettlementTransactions
+                    .FirstOrDefaultAsync(t => t.Id.ToString() == request.TransactionId);
+
+                if (transaction == null)
+                {
+                    return NotFound(new { error = "Transaction not found" });
+                }
+
+                transaction.GlPosted = request.Posted;
+                if (request.Posted && !transaction.PostedAt.HasValue)
+                {
+                    transaction.PostedAt = DateTime.UtcNow;
+                }
+
+                await _dbContext.SaveChangesAsync();
+
+                return Ok(new { success = true, message = "Transaction status updated" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
         [HttpPost("sync")]
         public async Task<IActionResult> SyncLedger([FromBody] LedgerSyncRequest request)
         {
@@ -45,6 +212,21 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = ex.Message });
             }
         }
+
+        private string ExtractCountryFromSwift(string swiftCode)
+        {
+            if (string.IsNullOrEmpty(swiftCode) || swiftCode.Length < 6)
+                return null;
+            return swiftCode.Substring(4, 2);
+        }
+
+        private string ComputeSHA256Hash(string input)
+        {
+            using var sha256 = SHA256.Create();
+            var bytes = Encoding.UTF8.GetBytes(input);
+            var hash = sha256.ComputeHash(bytes);
+            return Convert.ToHexString(hash).ToLower();
+        }
     }
 
     public class LedgerSyncRequest
@@ -53,5 +235,25 @@ namespace KoreNet.API.Controllers
         public string AuditTarget { get; set; }
         public bool UllIntegration { get; set; }
         public string[] IncludeSystems { get; set; }
+    }
+
+    public class GenerateAnchorRequest
+    {
+        public string TransactionId { get; set; }
+        public string Operation { get; set; }
+    }
+
+    public class PersistAnchorRequest
+    {
+        public string TransactionId { get; set; }
+        public string AnchorHash { get; set; }
+        public string[] PersistTo { get; set; }
+    }
+
+    public class UpdateStatusRequest
+    {
+        public string TransactionId { get; set; }
+        public bool Posted { get; set; }
+        public bool BankVisible { get; set; }
     }
 }

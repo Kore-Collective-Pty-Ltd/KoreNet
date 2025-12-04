@@ -1,0 +1,16 @@
+{
+  "entity": "Francis Hendrika van Heerden",
+  "account_number": "9047683782",
+  "region": "SA",
+  "uetr": "cfefd26c-055d-45a0-b99f-4d45468a3c05",
+  "trn": "PAY-20251118-3782",
+  "test_payment_amount": "ZAR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T04:30:29.502806"
+}

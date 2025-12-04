@@ -16,10 +16,12 @@ from typing import Dict, Any, List
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
 class Capitec10BZARRootTraceAnalysis:
     def __init__(self):
         self.transfer_data = {
-            "transferId": "CAPITEC-10B-ZAR-ROOT-TRACE-" + str(int(datetime.datetime.now().timestamp())),
+            "transferId": "CAPITEC-10B-ZAR-ROOT-TRACE-"
+            + str(int(datetime.datetime.now().timestamp())),
             "koreId": "KORE-TXN-10B-CAPITEC-" + uuid.uuid4().hex[:8].upper(),
             "uetr": str(uuid.uuid4()),
             "amount": 10000000000.00,  # 10 Billion ZAR
@@ -37,9 +39,9 @@ class Capitec10BZARRootTraceAnalysis:
             "sourceVault": "Capitec-ZAR-Vault-50B-Sovereign",
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
             "analysisType": "ROOT_TRACE_DEEP_ANALYSIS",
-            "priority": "SOVEREIGN_GRADE_URGENT"
+            "priority": "SOVEREIGN_GRADE_URGENT",
         }
-        
+
         self.ssi_details = {
             "beneficiaryName": "BW MAIDEN",
             "primaryAccount": "1560706447",
@@ -56,16 +58,18 @@ class Capitec10BZARRootTraceAnalysis:
             "purposeCode": "1000",
             "purposeDescription": "Sovereign Operations - High Value Transfer",
             "regulatoryReporting": "SARB_REQUIRED",
-            "complianceLevel": "SOVEREIGN_GRADE_ENHANCED"
+            "complianceLevel": "SOVEREIGN_GRADE_ENHANCED",
         }
-    
+
     def generate_root_trace_analysis(self) -> str:
         """Generate comprehensive root trace deep analysis"""
-        logger.info("🔍 Generating Root Trace Deep Analysis for 10B ZAR Capitec Transfer")
-        
+        logger.info(
+            "🔍 Generating Root Trace Deep Analysis for 10B ZAR Capitec Transfer"
+        )
+
         timestamp = int(datetime.datetime.now().timestamp())
         filename = f"capitec_10b_zar_root_trace_analysis_{timestamp}.txt"
-        
+
         analysis_content = f"""
 ═══════════════════════════════════════════════════════════════
                     KORE COLLECTIVE PTY LTD
@@ -375,20 +379,20 @@ High Value Operations: VERIFIED_AND_READY
 
 ═══════════════════════════════════════════════════════════════
 """
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             f.write(analysis_content.strip())
-        
+
         logger.info(f"✅ Root Trace Analysis generated: {filename}")
         return filename
-    
+
     def generate_ssi_detailed_report(self) -> str:
         """Generate detailed SSI (Standing Settlement Instructions) report"""
         logger.info("📋 Generating SSI Detailed Report")
-        
+
         timestamp = int(datetime.datetime.now().timestamp())
         filename = f"capitec_10b_zar_ssi_report_{timestamp}.txt"
-        
+
         ssi_content = f"""
 ═══════════════════════════════════════════════════════════════
                     KORE COLLECTIVE PTY LTD
@@ -589,20 +593,20 @@ Digital Signature: {hashlib.sha256(f'SSI_CAPITEC_10B_{timestamp}'.encode()).hexd
 
 ═══════════════════════════════════════════════════════════════
 """
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             f.write(ssi_content.strip())
-        
+
         logger.info(f"✅ SSI Report generated: {filename}")
         return filename
-    
+
     def generate_comprehensive_documentation(self) -> dict:
         """Generate all comprehensive documentation"""
         logger.info("📚 Generating Comprehensive Root Trace Documentation")
-        
+
         root_trace = self.generate_root_trace_analysis()
         ssi_report = self.generate_ssi_detailed_report()
-        
+
         result = {
             "status": "SUCCESS",
             "transferId": self.transfer_data["transferId"],
@@ -614,25 +618,28 @@ Digital Signature: {hashlib.sha256(f'SSI_CAPITEC_10B_{timestamp}'.encode()).hexd
             "analysisType": self.transfer_data["analysisType"],
             "documentation": {
                 "rootTraceAnalysis": root_trace,
-                "ssiDetailedReport": ssi_report
+                "ssiDetailedReport": ssi_report,
             },
             "ssiDetails": self.ssi_details,
-            "timestamp": self.transfer_data["timestamp"]
+            "timestamp": self.transfer_data["timestamp"],
         }
-        
+
         timestamp = int(datetime.datetime.now().timestamp())
-        results_filename = f"capitec_10b_zar_comprehensive_analysis_results_{timestamp}.json"
-        with open(results_filename, 'w') as f:
+        results_filename = (
+            f"capitec_10b_zar_comprehensive_analysis_results_{timestamp}.json"
+        )
+        with open(results_filename, "w") as f:
             json.dump(result, f, indent=2)
-        
+
         logger.info("✅ Comprehensive Root Trace Analysis completed")
         return result
+
 
 def main():
     """Main execution function"""
     analyzer = Capitec10BZARRootTraceAnalysis()
     result = analyzer.generate_comprehensive_documentation()
-    
+
     logger.info("🎉 CAPITEC 10B ZAR ROOT TRACE ANALYSIS COMPLETE")
     logger.info(f"Transfer ID: {result['transferId']}")
     logger.info(f"KoreID: {result['koreId']}")
@@ -641,6 +648,7 @@ def main():
     logger.info(f"Analysis Type: {result['analysisType']}")
     logger.info(f"Root Trace Analysis: {result['documentation']['rootTraceAnalysis']}")
     logger.info(f"SSI Report: {result['documentation']['ssiDetailedReport']}")
+
 
 if __name__ == "__main__":
     main()

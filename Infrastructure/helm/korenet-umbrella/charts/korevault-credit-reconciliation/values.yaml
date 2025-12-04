@@ -1,42 +1,42 @@
 replicaCount: 3
-
 image:
   repository: korenetsacr.azurecr.io/korevault-credit-reconciliation
   pullPolicy: IfNotPresent
-  tag: "7.7.7"
-
+  tag: 7.7.7
 imagePullSecrets:
-  - name: acr-secret
-
+- name: acr-secret
 serviceAccount:
   create: false
-  name: "korenet-deploy"
-
+  name: korenet-deploy
 service:
   type: ClusterIP
   port: 80
+  targetPort: 80
+  name: http
   grpcPort: 50051
-  targetPort: 8080
   grpcTargetPort: 50051
-
 ingress:
   enabled: true
   className: nginx
   annotations:
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: GRPC
   hosts:
-    - host: credit-recon.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: credit-recon.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-    - secretName: korenetcloud
-      hosts:
-        - credit-recon.korenet.cloud
-
+  - secretName: korenetcloud
+    hosts:
+    - credit-recon.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "korevault-credit-reconciliation.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 2000m
@@ -44,14 +44,12 @@ resources:
   requests:
     cpu: 1000m
     memory: 2Gi
-
 autoscaling:
   enabled: true
   minReplicas: 3
   maxReplicas: 20
   targetCPUUtilizationPercentage: 70
   targetMemoryUtilizationPercentage: 80
-
 postgresql:
   enabled: true
   auth:
@@ -67,7 +65,6 @@ postgresql:
     persistence:
       enabled: true
       size: 100Gi
-
 redis:
   enabled: true
   auth:
@@ -77,7 +74,6 @@ redis:
     persistence:
       enabled: true
       size: 10Gi
-
 rabbitmq:
   enabled: true
   auth:
@@ -86,133 +82,127 @@ rabbitmq:
   persistence:
     enabled: true
     size: 20Gi
-
 env:
-  - name: ASPNETCORE_ENVIRONMENT
-    value: "Production"
-  - name: BlockchainMonitor__Enabled
-    value: "true"
-  - name: BlockchainMonitor__Providers__ETH
-    valueFrom:
-      configMapKeyRef:
-        name: korevault-integration-config
-        key: ETH_PROVIDER
-  - name: BlockchainMonitor__Providers__BNB
-    valueFrom:
-      configMapKeyRef:
-        name: korevault-integration-config
-        key: BNB_PROVIDER
-  - name: CreditProcessor__AutoCredit
-    value: "true"
-  - name: Integration__KoreID__Enabled
-    value: "true"
-  - name: Integration__KoreID__BaseUrl
-    valueFrom:
-      configMapKeyRef:
-        name: korevault-integration-config
-        key: KOREID_BASE_URL
-  - name: Integration__KoreNation__Enabled
-    value: "true"
-  - name: Integration__KoreNation__BaseUrl
-    valueFrom:
-      configMapKeyRef:
-        name: korevault-integration-config
-        key: KORENATION_BASE_URL
-  - name: Integration__KoreNow__Enabled
-    value: "true"
-  - name: Integration__KoreNow__BaseUrl
-    valueFrom:
-      configMapKeyRef:
-        name: korevault-integration-config
-        key: KORENOW_BASE_URL
-  - name: Integration__SentinelPersonas__Enabled
-    value: "true"
-  - name: Integration__SentinelPersonas__BaseUrl
-    valueFrom:
-      configMapKeyRef:
-        name: korevault-integration-config
-        key: SENTINEL_BASE_URL
-  - name: Integration__SniffSniff__Enabled
-    value: "true"
-  - name: Integration__SniffSniff__BaseUrl
-    valueFrom:
-      configMapKeyRef:
-        name: korevault-integration-config
-        key: SNIFFSNIFF_BASE_URL
-  - name: Integration__Hummingbird__Enabled
-    value: "true"
-  - name: Integration__Hummingbird__BaseUrl
-    valueFrom:
-      configMapKeyRef:
-        name: korevault-integration-config
-        key: HUMMINGBIRD_BASE_URL
-  - name: Integration__KoreAI__Enabled
-    value: "true"
-  - name: Integration__DevinAI__Enabled
-    value: "true"
-  - name: Azure__EventGrid__Enabled
-    value: "true"
-  - name: Azure__EventGrid__TopicEndpoint
-    valueFrom:
-      configMapKeyRef:
-        name: korevault-integration-config
-        key: AZURE_EVENTGRID_ENDPOINT
-  - name: Azure__SignalR__Enabled
-    value: "true"
-  - name: Azure__Fabric__Enabled
-    value: "true"
-  - name: Azure__AIFoundry__Enabled
-    value: "true"
-  - name: Azure__AIFoundry__ProjectName
-    valueFrom:
-      configMapKeyRef:
-        name: korevault-integration-config
-        key: AZURE_AI_FOUNDRY_PROJECT
-  - name: Azure__MachineLearning__Enabled
-    value: "true"
-  - name: Azure__MachineLearning__WorkspaceName
-    valueFrom:
-      configMapKeyRef:
-        name: korevault-integration-config
-        key: AZURE_ML_WORKSPACE
-  - name: Orchestration__CrossModuleIntegration
-    value: "true"
-  - name: Orchestration__ParallelProcessing
-    value: "20"
-  - name: Orchestration__ValidationLevel
-    value: "EXPERT"
-  - name: Orchestration__CertificationStandard
-    value: "WORLD_EXPERT"
-  - name: Orchestration__DeploymentAutomation
-    value: "MILITARY"
-
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: BlockchainMonitor__Enabled
+  value: 'true'
+- name: BlockchainMonitor__Providers__ETH
+  valueFrom:
+    configMapKeyRef:
+      name: korevault-integration-config
+      key: ETH_PROVIDER
+- name: BlockchainMonitor__Providers__BNB
+  valueFrom:
+    configMapKeyRef:
+      name: korevault-integration-config
+      key: BNB_PROVIDER
+- name: CreditProcessor__AutoCredit
+  value: 'true'
+- name: Integration__KoreID__Enabled
+  value: 'true'
+- name: Integration__KoreID__BaseUrl
+  valueFrom:
+    configMapKeyRef:
+      name: korevault-integration-config
+      key: KOREID_BASE_URL
+- name: Integration__KoreNation__Enabled
+  value: 'true'
+- name: Integration__KoreNation__BaseUrl
+  valueFrom:
+    configMapKeyRef:
+      name: korevault-integration-config
+      key: KORENATION_BASE_URL
+- name: Integration__KoreNow__Enabled
+  value: 'true'
+- name: Integration__KoreNow__BaseUrl
+  valueFrom:
+    configMapKeyRef:
+      name: korevault-integration-config
+      key: KORENOW_BASE_URL
+- name: Integration__SentinelPersonas__Enabled
+  value: 'true'
+- name: Integration__SentinelPersonas__BaseUrl
+  valueFrom:
+    configMapKeyRef:
+      name: korevault-integration-config
+      key: SENTINEL_BASE_URL
+- name: Integration__SniffSniff__Enabled
+  value: 'true'
+- name: Integration__SniffSniff__BaseUrl
+  valueFrom:
+    configMapKeyRef:
+      name: korevault-integration-config
+      key: SNIFFSNIFF_BASE_URL
+- name: Integration__Hummingbird__Enabled
+  value: 'true'
+- name: Integration__Hummingbird__BaseUrl
+  valueFrom:
+    configMapKeyRef:
+      name: korevault-integration-config
+      key: HUMMINGBIRD_BASE_URL
+- name: Integration__KoreAI__Enabled
+  value: 'true'
+- name: Integration__DevinAI__Enabled
+  value: 'true'
+- name: Azure__EventGrid__Enabled
+  value: 'true'
+- name: Azure__EventGrid__TopicEndpoint
+  valueFrom:
+    configMapKeyRef:
+      name: korevault-integration-config
+      key: AZURE_EVENTGRID_ENDPOINT
+- name: Azure__SignalR__Enabled
+  value: 'true'
+- name: Azure__Fabric__Enabled
+  value: 'true'
+- name: Azure__AIFoundry__Enabled
+  value: 'true'
+- name: Azure__AIFoundry__ProjectName
+  valueFrom:
+    configMapKeyRef:
+      name: korevault-integration-config
+      key: AZURE_AI_FOUNDRY_PROJECT
+- name: Azure__MachineLearning__Enabled
+  value: 'true'
+- name: Azure__MachineLearning__WorkspaceName
+  valueFrom:
+    configMapKeyRef:
+      name: korevault-integration-config
+      key: AZURE_ML_WORKSPACE
+- name: Orchestration__CrossModuleIntegration
+  value: 'true'
+- name: Orchestration__ParallelProcessing
+  value: '20'
+- name: Orchestration__ValidationLevel
+  value: EXPERT
+- name: Orchestration__CertificationStandard
+  value: WORLD_EXPERT
+- name: Orchestration__DeploymentAutomation
+  value: MILITARY
 livenessProbe:
   httpGet:
     path: /health
     port: 80
   initialDelaySeconds: 30
   periodSeconds: 10
-
 readinessProbe:
   httpGet:
     path: /health
     port: 80
   initialDelaySeconds: 20
   periodSeconds: 10
-
 nodeSelector: {}
-
 tolerations: []
-
 affinity:
   podAntiAffinity:
     preferredDuringSchedulingIgnoredDuringExecution:
-      - weight: 100
-        podAffinityTerm:
-          labelSelector:
-            matchExpressions:
-              - key: app
-                operator: In
-                values:
-                  - korevault-credit-reconciliation
-          topologyKey: kubernetes.io/hostname
+    - weight: 100
+      podAffinityTerm:
+        labelSelector:
+          matchExpressions:
+          - key: app
+            operator: In
+            values:
+            - korevault-credit-reconciliation
+        topologyKey: kubernetes.io/hostname

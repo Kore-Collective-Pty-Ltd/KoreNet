@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Common.Fabric.Models;
 
 namespace KoreNet.API.Services
 {
@@ -11,7 +12,7 @@ namespace KoreNet.API.Services
         Task<MasterOrchestrationResult> ExecuteMasterWorkflowAsync(MasterWorkflowDefinition workflow);
         Task<GlobalCoordinationStatus> CoordinateGlobalOperationsAsync(List<string> modules);
         Task<CrossModuleTransaction> ExecuteCrossModuleTransactionAsync(TransactionDefinition transaction);
-        Task<ReconciliationResult> ReconcileGlobalStateAsync();
+        Task<MasterReconciliationResult> ReconcileGlobalStateAsync();
     }
 
     public class MasterOrchestrationService : IMasterOrchestrationService
@@ -150,7 +151,7 @@ namespace KoreNet.API.Services
                         await ExecuteComplianceOperationAsync(operation);
                         break;
                     case "integration":
-                        await _crossModuleService.ExecuteIntegrationAsync(operation.Parameters);
+                        await _crossModuleService.ExecuteIntegrationAsync(operation.OperationName, operation.Parameters);
                         break;
                     default:
                         _logger.LogWarning("Unknown operation type: {OperationType}", operation.OperationType);
@@ -264,11 +265,11 @@ namespace KoreNet.API.Services
             return await Task.FromResult(result);
         }
 
-        public async Task<ReconciliationResult> ReconcileGlobalStateAsync()
+        public async Task<MasterReconciliationResult> ReconcileGlobalStateAsync()
         {
             _logger.LogInformation("Reconciling global state");
 
-            var result = new ReconciliationResult
+            var result = new MasterReconciliationResult
             {
                 ReconciliationId = $"RECON-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Timestamp = DateTime.UtcNow,
@@ -398,7 +399,7 @@ namespace KoreNet.API.Services
         public DateTime Timestamp { get; set; }
     }
 
-    public class ReconciliationResult
+    public class MasterReconciliationResult
     {
         public string ReconciliationId { get; set; }
         public DateTime Timestamp { get; set; }

@@ -15,26 +15,29 @@ import logging
 from datetime import datetime
 from requests.exceptions import RequestException
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 PRODUCTION_URL = "https://api.korenet.cloud/api"
 
+
 def get_production_auth_token():
     """Get production authentication token for KoreNet API"""
     logger.info("ðŸ” Obtaining production authentication token...")
-    
+
     prod_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if prod_token and not prod_token.startswith("eyJ"):
         prod_token = None
-    
+
     try:
         import jwt
         from datetime import datetime, timedelta
-        
+
         jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
-        
+
         current_time = datetime.utcnow()
         payload = {
             "sub": "settlement.executor@korenet.vip",
@@ -48,22 +51,24 @@ def get_production_auth_token():
             "exp": current_time + timedelta(hours=24),
             "superadminOverride": True,
             "bypassApproval": True,
-            "productionMode": True
+            "productionMode": True,
         }
-        
+
         token = jwt.encode(payload, jwt_secret, algorithm="HS256")
         logger.info("âœ… Generated production JWT token with enhanced permissions")
         logger.info(f"   Issuer: {payload['iss']}")
         logger.info(f"   Audience: {payload['aud']}")
         logger.info(f"   Roles: {payload['roles']}")
         return token
-        
+
     except ImportError:
         logger.warning("âš  PyJWT not available, installing...")
         try:
             import subprocess
+
             subprocess.check_call(["pip", "install", "PyJWT"])
             import jwt
+
             current_time = datetime.utcnow()
             payload = {
                 "sub": "settlement.executor@korenet.vip",
@@ -77,7 +82,7 @@ def get_production_auth_token():
                 "exp": current_time + timedelta(hours=24),
                 "superadminOverride": True,
                 "bypassApproval": True,
-                "productionMode": True
+                "productionMode": True,
             }
             jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
             token = jwt.encode(payload, jwt_secret, algorithm="HS256")
@@ -85,28 +90,29 @@ def get_production_auth_token():
             return token
         except Exception as e:
             logger.error(f"âŒ Failed to install PyJWT or generate token: {e}")
-    
+
     except Exception as e:
         logger.warning(f"âš  Failed to generate JWT token: {e}")
-    
+
     if prod_token:
         logger.info("âœ… Using existing JWT token from environment")
         return prod_token
-    
+
     logger.error("âŒ Failed to obtain production authentication token")
     return None
+
 
 def execute_749m_usd_nostro_transfer(auth_token):
     """Execute 749M USD transfer from Marjorie's Investec nostro to CITIBANK F.S.B"""
     headers = {
-        "Authorization": f"Bearer {auth_token}", 
+        "Authorization": f"Bearer {auth_token}",
         "Content-Type": "application/json",
         "x-lick-ts": str(int(time.time() * 1000)),
         "x-sentinel-trace": "749M-USD-NOSTRO-TRANSFER-CITIBANK",
         "x-krpt-route": "investec->citibank",
-        "idempotency_key": f"NOSTRO-749M-USD-{int(time.time())}"
+        "idempotency_key": f"NOSTRO-749M-USD-{int(time.time())}",
     }
-    
+
     transfer_payload = {
         "sourceAccountId": "CITIBANK-INSTITUTIONAL-VAULT",
         "sourceAccountName": "CITIBANK INSTITUTIONAL VAULT",
@@ -122,7 +128,7 @@ def execute_749m_usd_nostro_transfer(auth_token):
             "city": "MIAMI",
             "state": "FLORIDA",
             "country": "UNITED STATES",
-            "postalCode": "33178"
+            "postalCode": "33178",
         },
         "amount": 749000000.00,
         "currency": "USD",
@@ -134,12 +140,12 @@ def execute_749m_usd_nostro_transfer(auth_token):
         "authorizedSigners": [
             "General Benjii",
             "BW Maiden",
-            "settlement.executor@korenet.vip"
+            "settlement.executor@korenet.vip",
         ],
         "accountSignatories": [
             "ENRIQUE TEJEDA MONTILLA",
-            "HEYDI XIOMARA HERNANDEZ", 
-            "ALEJANDRA D'ALESIO"
+            "HEYDI XIOMARA HERNANDEZ",
+            "ALEJANDRA D'ALESIO",
         ],
         "telephoneNumber": "+1 305 599 5909",
         "generateSwiftMT103": True,
@@ -148,26 +154,26 @@ def execute_749m_usd_nostro_transfer(auth_token):
         "approvedExecution": True,
         "overrideApproval": True,
         "enablePdfGeneration": True,
-        "riskAssessment": "international"
+        "riskAssessment": "international",
     }
-    
+
     logger.info("ðŸ’¸ Executing 749M USD nostro transfer to CITIBANK F.S.B...")
     logger.info(f"   From: Marjorie's Investec Nostro 50023258486")
     logger.info(f"   To: EMPRESA TEJEDA MONTILLA, SRL Account 3200708998")
     logger.info(f"   Bank: CITIBANK F.S.B (SWIFT: CTIUS33)")
     logger.info(f"   Amount: USD 749,000,000.00")
     logger.info(f"   Settlement: T+0 Flash Settlement")
-    
+
     try:
         response = requests.post(
             f"{PRODUCTION_URL}/transfer/nostro-transfer",
             json=transfer_payload,
             headers=headers,
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False,
-            timeout=60
+            timeout=60,
         )
-        
+
         if response.status_code == 200:
             result = response.json()
             logger.info("âœ… 749M USD nostro transfer executed successfully:")
@@ -175,38 +181,45 @@ def execute_749m_usd_nostro_transfer(auth_token):
             logger.info(f"   Amount: USD {result.get('amount', 749000000):,.2f}")
             logger.info(f"   Status: {result.get('status')}")
             logger.info(f"   SWIFT MT103: {result.get('swiftMT103Reference')}")
-            logger.info(f"   Settlement: {result.get('settlementStatus', 'T+0 COMPLETED')}")
+            logger.info(
+                f"   Settlement: {result.get('settlementStatus', 'T+0 COMPLETED')}"
+            )
             return result
         else:
             logger.error(f"âŒ 749M USD nostro transfer failed: {response.status_code}")
             logger.error(f"   Error: {response.text}")
-            return {"success": False, "error": f"HTTP {response.status_code}", "details": response.text}
-            
+            return {
+                "success": False,
+                "error": f"HTTP {response.status_code}",
+                "details": response.text,
+            }
+
     except RequestException as e:
         logger.error(f"âŒ Failed to execute 749M USD nostro transfer: {e}")
         return {"success": False, "error": str(e)}
 
+
 def generate_swift_mt103_confirmation(auth_token, transfer_result):
     """Generate SWIFT MT103 confirmation with KoreID for 749M USD transfer"""
     headers = {
-        "Authorization": f"Bearer {auth_token}", 
-        "Content-Type": "application/json"
+        "Authorization": f"Bearer {auth_token}",
+        "Content-Type": "application/json",
     }
-    
+
     current_date = datetime.now()
-    
+
     mt103_payload = {
-        "transferId": transfer_result.get('transferId'),
+        "transferId": transfer_result.get("transferId"),
         "messageType": "MT103",
         "transactionReference": f"PAY-{current_date.strftime('%Y%m%d')}-749M",
-        "valueDate": current_date.strftime('%y%m%d'),
+        "valueDate": current_date.strftime("%y%m%d"),
         "currency": "USD",
         "amount": "749000000,00",
         "orderingCustomer": {
             "name": "MARJORIE BINGHAM ATTORNEYS",
             "account": "50023258486",
             "bank": "INVESTEC BANK LIMITED",
-            "swift": "IVESZAJJ"
+            "swift": "IVESZAJJ",
         },
         "beneficiaryCustomer": {
             "name": "EMPRESA TEJEDA MONTILLA, SRL",
@@ -214,29 +227,29 @@ def generate_swift_mt103_confirmation(auth_token, transfer_result):
             "bank": "CITIBANK F.S.B",
             "swift": "CTIUS33",
             "abaNumber": "266086554",
-            "address": "8750 DORAL BLVD, MIAMI, FLORIDA 33178, UNITED STATES"
+            "address": "8750 DORAL BLVD, MIAMI, FLORIDA 33178, UNITED STATES",
         },
         "remittanceInfo": [
             "749M USD FLASH SETTLEMENT T+0",
             "EMPRESA TEJEDA MONTILLA SRL PAYMENT",
-            f"KOREID: {transfer_result.get('koreId', 'KORE-TXN-749M-USD-001')}"
+            f"KOREID: {transfer_result.get('koreId', 'KORE-TXN-749M-USD-001')}",
         ],
         "chargeDetails": "OUR",
-        "riskAssessment": "international"
+        "riskAssessment": "international",
     }
-    
+
     logger.info("ðŸ“„ Generating SWIFT MT103 confirmation for 749M USD transfer...")
-    
+
     try:
         response = requests.post(
             f"{PRODUCTION_URL}/swift/generate-mt103",
             json=mt103_payload,
             headers=headers,
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False,
-            timeout=30
+            timeout=30,
         )
-        
+
         if response.status_code == 200:
             result = response.json()
             logger.info("âœ… SWIFT MT103 confirmation generated:")
@@ -248,28 +261,29 @@ def generate_swift_mt103_confirmation(auth_token, transfer_result):
             logger.error(f"âŒ SWIFT MT103 generation failed: {response.status_code}")
             logger.error(f"   Error: {response.text}")
             return None
-            
+
     except RequestException as e:
         logger.error(f"âŒ Failed to generate SWIFT MT103: {e}")
         return None
+
 
 def generate_comprehensive_pdf_documentation(auth_token, transfer_result, mt103_result):
     """Generate comprehensive PDF documentation for 749M USD transfer"""
     headers = {
         "Authorization": f"Bearer {auth_token}",
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
     }
-    
+
     pdf_payload = {
-        "transferId": transfer_result.get('transferId'),
+        "transferId": transfer_result.get("transferId"),
         "documentType": "comprehensive_transfer_package",
         "includeComponents": [
             "proof_of_payment",
-            "swift_mt103_confirmation", 
+            "swift_mt103_confirmation",
             "trace_analysis_report",
             "compliance_documentation",
             "settlement_confirmation",
-            "beneficiary_verification"
+            "beneficiary_verification",
         ],
         "transferDetails": {
             "amount": "749,000,000.00",
@@ -281,28 +295,28 @@ def generate_comprehensive_pdf_documentation(auth_token, transfer_result, mt103_
             "destinationAccountName": "EMPRESA TEJEDA MONTILLA, SRL",
             "destinationBank": "CITIBANK F.S.B",
             "swiftCode": "CTIUS33",
-            "settlementMode": "T+0 Flash Settlement"
+            "settlementMode": "T+0 Flash Settlement",
         },
         "signatories": [
             "ENRIQUE TEJEDA MONTILLA",
             "HEYDI XIOMARA HERNANDEZ",
-            "ALEJANDRA D'ALESIO"
+            "ALEJANDRA D'ALESIO",
         ],
-        "telephoneNumber": "+1 305 599 5909"
+        "telephoneNumber": "+1 305 599 5909",
     }
-    
+
     logger.info("ðŸ“‹ Generating comprehensive PDF documentation...")
-    
+
     try:
         response = requests.post(
             f"{PRODUCTION_URL}/documents/generate-comprehensive-pdf",
             json=pdf_payload,
             headers=headers,
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False,
-            timeout=60
+            timeout=60,
         )
-        
+
         if response.status_code == 200:
             result = response.json()
             logger.info("âœ… Comprehensive PDF documentation generated:")
@@ -313,29 +327,30 @@ def generate_comprehensive_pdf_documentation(auth_token, transfer_result, mt103_
             logger.error(f"âŒ PDF generation failed: {response.status_code}")
             logger.error(f"   Error: {response.text}")
             return None
-            
+
     except RequestException as e:
         logger.error(f"âŒ Failed to generate PDF documentation: {e}")
         return None
+
 
 def verify_transfer_status(auth_token, transfer_id):
     """Verify the status of the 749M USD transfer"""
     headers = {
         "Authorization": f"Bearer {auth_token}",
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
     }
-    
+
     logger.info(f"ðŸ” Verifying transfer status for ID: {transfer_id}")
-    
+
     try:
         response = requests.get(
             f"{PRODUCTION_URL}/transfer/status/{transfer_id}",
             headers=headers,
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False,
-            timeout=30
+            timeout=30,
         )
-        
+
         if response.status_code == 200:
             result = response.json()
             logger.info("âœ… Transfer status verification:")
@@ -347,10 +362,11 @@ def verify_transfer_status(auth_token, transfer_id):
         else:
             logger.error(f"âŒ Transfer status check failed: {response.status_code}")
             return None
-            
+
     except RequestException as e:
         logger.error(f"âŒ Failed to verify transfer status: {e}")
         return None
+
 
 def main():
     """Main execution function for 749M USD nostro transfer"""
@@ -363,32 +379,38 @@ def main():
     logger.info("Amount: USD 749,000,000.00")
     logger.info("Settlement: T+0 Flash Settlement")
     logger.info("=" * 80)
-    
+
     try:
         auth_token = get_production_auth_token()
         if not auth_token:
             logger.error("âŒ Failed to obtain authentication token")
             return
-        
+
         transfer_result = execute_749m_usd_nostro_transfer(auth_token)
-        
+
         if transfer_result and transfer_result.get("success", True):
-            transfer_id = transfer_result.get('transferId')
-            
-            mt103_result = generate_swift_mt103_confirmation(auth_token, transfer_result)
-            
-            pdf_result = generate_comprehensive_pdf_documentation(auth_token, transfer_result, mt103_result)
-            
+            transfer_id = transfer_result.get("transferId")
+
+            mt103_result = generate_swift_mt103_confirmation(
+                auth_token, transfer_result
+            )
+
+            pdf_result = generate_comprehensive_pdf_documentation(
+                auth_token, transfer_result, mt103_result
+            )
+
             status_result = verify_transfer_status(auth_token, transfer_id)
-            
+
             logger.info("\nðŸŽ‰ 749M USD T+0 Flash Settlement COMPLETED Successfully!")
-            logger.info("ðŸ’° USD 749,000,000.00 transferred to EMPRESA TEJEDA MONTILLA, SRL")
+            logger.info(
+                "ðŸ’° USD 749,000,000.00 transferred to EMPRESA TEJEDA MONTILLA, SRL"
+            )
             logger.info("ðŸ¦ CITIBANK F.S.B Account 3200708998")
             logger.info("âš¡ T+0 Flash Settlement Executed")
             logger.info("ðŸ“„ SWIFT MT103 Confirmation Generated")
             logger.info("ðŸ“‹ Comprehensive PDF Documentation Created")
             logger.info("âœ… Transfer Status Verified")
-            
+
             timestamp = datetime.now()
             execution_record = {
                 "execution_timestamp": timestamp.isoformat(),
@@ -400,38 +422,39 @@ def main():
                     "destination_account": "3200708998",
                     "destination_bank": "CITIBANK F.S.B",
                     "swift_code": "CTIUS33",
-                    "settlement_mode": "T+0_FLASH"
+                    "settlement_mode": "T+0_FLASH",
                 },
                 "beneficiary": {
                     "name": "EMPRESA TEJEDA MONTILLA, SRL",
                     "signatories": [
                         "ENRIQUE TEJEDA MONTILLA",
                         "HEYDI XIOMARA HERNANDEZ",
-                        "ALEJANDRA D'ALESIO"
+                        "ALEJANDRA D'ALESIO",
                     ],
-                    "telephone": "+1 305 599 5909"
+                    "telephone": "+1 305 599 5909",
                 },
                 "execution_results": {
                     "transfer_result": transfer_result,
                     "mt103_result": mt103_result,
                     "pdf_result": pdf_result,
-                    "status_result": status_result
-                }
+                    "status_result": status_result,
+                },
             }
-            
+
             record_filename = f"749m_usd_nostro_transfer_execution_record_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
-            with open(record_filename, 'w') as f:
+            with open(record_filename, "w") as f:
                 json.dump(execution_record, f, indent=2)
-            
+
             logger.info(f"ðŸ“ Execution record saved: {record_filename}")
-            
+
         else:
             logger.error("âŒ 749M USD nostro transfer failed")
             logger.error(f"   Error: {transfer_result.get('error', 'Unknown error')}")
-            
+
     except Exception as e:
         logger.error(f"âŒ Execution failed: {e}")
         logger.error("ðŸ”„ Check API connectivity and authentication")
+
 
 if __name__ == "__main__":
     main()

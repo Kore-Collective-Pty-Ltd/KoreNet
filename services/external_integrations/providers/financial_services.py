@@ -14,58 +14,88 @@ import hashlib
 import hmac
 from urllib.parse import urljoin
 
+
 class FinancialServicesManager:
     """
     Manager for all financial services integrations
     Supports: Wise, Revolut, Payoneer (Vale handled separately via Vale Generic Bridge)
     """
-    
+
     def __init__(self, fabric_channel_manager):
         self.logger = logging.getLogger(__name__)
         self.fabric_channel_manager = fabric_channel_manager
-        
+
         # Financial service configurations
         self.services = {
             "wise": {
                 "name": "Wise",
                 "api_base": "https://api.wise.com/v1",
-                "supported_currencies": ["USD", "EUR", "GBP", "CAD", "AUD", "ZAR", "SGD", "JPY"],
-                "services": ["transfers", "multi_currency_account", "debit_cards", "business_accounts"]
+                "supported_currencies": [
+                    "USD",
+                    "EUR",
+                    "GBP",
+                    "CAD",
+                    "AUD",
+                    "ZAR",
+                    "SGD",
+                    "JPY",
+                ],
+                "services": [
+                    "transfers",
+                    "multi_currency_account",
+                    "debit_cards",
+                    "business_accounts",
+                ],
             },
             "revolut": {
                 "name": "Revolut Business",
                 "api_base": "https://b2b.revolut.com/api/1.0",
-                "supported_currencies": ["USD", "EUR", "GBP", "CAD", "AUD", "CHF", "PLN", "RON"],
-                "services": ["payments", "fx_trading", "business_accounts", "cards", "merchant_api"]
+                "supported_currencies": [
+                    "USD",
+                    "EUR",
+                    "GBP",
+                    "CAD",
+                    "AUD",
+                    "CHF",
+                    "PLN",
+                    "RON",
+                ],
+                "services": [
+                    "payments",
+                    "fx_trading",
+                    "business_accounts",
+                    "cards",
+                    "merchant_api",
+                ],
             },
             "payoneer": {
                 "name": "Payoneer",
                 "api_base": "https://api.payoneer.com/v2",
                 "supported_currencies": ["USD", "EUR", "GBP", "CAD", "AUD", "JPY"],
-                "services": ["payouts", "payments", "marketplace", "working_capital"]
-            }
+                "services": ["payouts", "payments", "marketplace", "working_capital"],
+            },
         }
-        
+
         # Active sessions
         self.sessions: Dict[str, aiohttp.ClientSession] = {}
-    
+
     async def initialize_provider(self, service_id: str) -> bool:
         """Initialize specific financial service"""
-        
+
         try:
             if service_id not in self.services:
                 self.logger.error(f"Unknown financial service: {service_id}")
                 return False
-            
+
             service = self.services[service_id]
-            
+
             # Create HTTP session with service-specific headers
             headers = {
                 "User-Agent": f"KoreNet-{service['name']}-Integration/1.0",
                 "Accept": "application/json",
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
             }
-            
+
             # Add service-specific authentication headers
             if service_id == "wise":
                 headers.update(self._get_wise_headers())
@@ -73,12 +103,14 @@ class FinancialServicesManager:
                 headers.update(self._get_revolut_headers())
             elif service_id == "payoneer":
                 headers.update(self._get_payoneer_headers())
-            
+
             self.sessions[service_id] = aiohttp.ClientSession(
-                timeout=aiohttp.ClientTimeout(total=60),  # Financial services may be slower
-                headers=headers
+                timeout=aiohttp.ClientTimeout(
+                    total=60
+                ),  # Financial services may be slower
+                headers=headers,
             )
-            
+
             # Test API connection
             health = await self._test_service_connection(service_id)
             if health:
@@ -87,76 +119,84 @@ class FinancialServicesManager:
             else:
                 self.logger.error(f"Failed to connect to {service['name']}")
                 return False
-                
+
         except Exception as e:
             self.logger.error(f"Error initializing {service_id}: {e}")
             return False
-    
+
     def _get_wise_headers(self) -> Dict[str, str]:
         """Get Wise authentication headers"""
         import os
+
         return {
             "Authorization": f"Bearer {os.getenv('WISE_API_TOKEN', '')}",
-            "X-2fa-approval": os.getenv('WISE_2FA_APPROVAL', ''),
-            "X-Signature": self._generate_wise_signature()
+            "X-2fa-approval": os.getenv("WISE_2FA_APPROVAL", ""),
+            "X-Signature": self._generate_wise_signature(),
         }
-    
+
     def _get_revolut_headers(self) -> Dict[str, str]:
         """Get Revolut authentication headers"""
         import os
+
         return {
             "Authorization": f"Bearer {os.getenv('REVOLUT_API_TOKEN', '')}",
-            "X-Request-ID": f"korenet-{datetime.now().timestamp()}"
+            "X-Request-ID": f"korenet-{datetime.now().timestamp()}",
         }
-    
+
     def _get_payoneer_headers(self) -> Dict[str, str]:
         """Get Payoneer authentication headers"""
         import os
+
         return {
             "Authorization": f"Bearer {os.getenv('PAYONEER_API_TOKEN', '')}",
-            "X-Payoneer-Client-Id": os.getenv('PAYONEER_CLIENT_ID', ''),
-            "X-Request-ID": f"korenet-{datetime.now().timestamp()}"
+            "X-Payoneer-Client-Id": os.getenv("PAYONEER_CLIENT_ID", ""),
+            "X-Request-ID": f"korenet-{datetime.now().timestamp()}",
         }
-    
+
     def _generate_wise_signature(self) -> str:
         """Generate Wise API signature"""
         import os
+
         # This would implement Wise's signature generation algorithm
         # For now, return empty string
         return ""
-    
+
     async def _test_service_connection(self, service_id: str) -> bool:
         """Test connection to financial service"""
-        
+
         try:
             service = self.services[service_id]
             session = self.sessions[service_id]
-            
+
             # Service-specific health check endpoints
             health_endpoints = {
                 "wise": "/profiles",
                 "revolut": "/accounts",
-                "payoneer": "/programs"
+                "payoneer": "/programs",
             }
-            
+
             endpoint = health_endpoints.get(service_id, "/")
-            
+
             async with session.get(urljoin(service["api_base"], endpoint)) as response:
                 return response.status in [200, 201, 401]  # 401 is OK for auth test
-                
+
         except Exception as e:
             self.logger.error(f"Health check failed for {service_id}: {e}")
             return False
-    
-    async def process_transaction(self, service_id: str, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def process_transaction(
+        self, service_id: str, transaction_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process financial service transaction"""
-        
+
         try:
             # Log transaction in Fabric
-            await self._log_financial_transaction(service_id, "initiated", transaction_data)
-            
+            await self._log_financial_transaction(
+                service_id, "initiated", transaction_data
+            )
+
             transaction_type = transaction_data.get("type", "transfer")
-            
+
             if transaction_type == "transfer":
                 result = await self._process_transfer(service_id, transaction_data)
             elif transaction_type == "payment":
@@ -167,25 +207,29 @@ class FinancialServicesManager:
                 result = await self._process_payout(service_id, transaction_data)
             else:
                 raise ValueError(f"Unknown transaction type: {transaction_type}")
-            
+
             # Log completion in Fabric
             await self._log_financial_transaction(service_id, "completed", result)
-            
+
             return result
-            
+
         except Exception as e:
             # Log error in Fabric
-            await self._log_financial_transaction(service_id, "failed", {"error": str(e)})
+            await self._log_financial_transaction(
+                service_id, "failed", {"error": str(e)}
+            )
             return {
                 "success": False,
                 "error": str(e),
                 "service": service_id,
-                "transaction_type": transaction_data.get("type", "unknown")
+                "transaction_type": transaction_data.get("type", "unknown"),
             }
-    
-    async def _process_transfer(self, service_id: str, transfer_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _process_transfer(
+        self, service_id: str, transfer_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process money transfer"""
-        
+
         try:
             if service_id == "wise":
                 return await self._wise_transfer(transfer_data)
@@ -195,17 +239,13 @@ class FinancialServicesManager:
                 return await self._payoneer_transfer(transfer_data)
             else:
                 raise ValueError(f"Unsupported service: {service_id}")
-                
+
         except Exception as e:
-            return {
-                "success": False,
-                "error": str(e),
-                "service": service_id
-            }
-    
+            return {"success": False, "error": str(e), "service": service_id}
+
     async def _wise_transfer(self, transfer_data: Dict[str, Any]) -> Dict[str, Any]:
         """Process Wise transfer"""
-        
+
         # Mock Wise transfer implementation
         return {
             "success": True,
@@ -217,12 +257,12 @@ class FinancialServicesManager:
             "target_currency": transfer_data.get("target_currency"),
             "recipient": transfer_data.get("recipient"),
             "status": "processing",
-            "wise_quote_id": f"WQ{int(datetime.now().timestamp())}"
+            "wise_quote_id": f"WQ{int(datetime.now().timestamp())}",
         }
-    
+
     async def _revolut_transfer(self, transfer_data: Dict[str, Any]) -> Dict[str, Any]:
         """Process Revolut transfer"""
-        
+
         return {
             "success": True,
             "transfer_id": f"REV-{datetime.now().timestamp()}",
@@ -231,12 +271,12 @@ class FinancialServicesManager:
             "currency": transfer_data.get("currency"),
             "recipient": transfer_data.get("recipient"),
             "reference": transfer_data.get("reference"),
-            "status": "processing"
+            "status": "processing",
         }
-    
+
     async def _payoneer_transfer(self, transfer_data: Dict[str, Any]) -> Dict[str, Any]:
         """Process Payoneer transfer"""
-        
+
         return {
             "success": True,
             "payout_id": f"PAY-{datetime.now().timestamp()}",
@@ -245,12 +285,14 @@ class FinancialServicesManager:
             "currency": transfer_data.get("currency"),
             "payee": transfer_data.get("payee"),
             "description": transfer_data.get("description"),
-            "status": "processing"
+            "status": "processing",
         }
-    
-    async def _process_payment(self, service_id: str, payment_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _process_payment(
+        self, service_id: str, payment_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process payment transaction"""
-        
+
         return {
             "success": True,
             "payment_id": f"{service_id.upper()}-PAY-{datetime.now().timestamp()}",
@@ -258,19 +300,21 @@ class FinancialServicesManager:
             "amount": payment_data.get("amount"),
             "currency": payment_data.get("currency"),
             "merchant": payment_data.get("merchant"),
-            "status": "processing"
+            "status": "processing",
         }
-    
-    async def _process_fx_exchange(self, service_id: str, fx_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _process_fx_exchange(
+        self, service_id: str, fx_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process FX exchange transaction"""
-        
+
         if service_id not in ["wise", "revolut"]:
             return {
                 "success": False,
                 "error": f"FX exchange not supported for {service_id}",
-                "service": service_id
+                "service": service_id,
             }
-        
+
         return {
             "success": True,
             "exchange_id": f"{service_id.upper()}-FX-{datetime.now().timestamp()}",
@@ -280,12 +324,14 @@ class FinancialServicesManager:
             "target_currency": fx_data.get("target_currency"),
             "exchange_rate": fx_data.get("rate", 1.0),
             "target_amount": fx_data.get("source_amount", 0) * fx_data.get("rate", 1.0),
-            "status": "processing"
+            "status": "processing",
         }
-    
-    async def _process_payout(self, service_id: str, payout_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _process_payout(
+        self, service_id: str, payout_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process payout transaction"""
-        
+
         return {
             "success": True,
             "payout_id": f"{service_id.upper()}-PAYOUT-{datetime.now().timestamp()}",
@@ -294,13 +340,13 @@ class FinancialServicesManager:
             "currency": payout_data.get("currency"),
             "recipient": payout_data.get("recipient"),
             "method": payout_data.get("method"),
-            "status": "processing"
+            "status": "processing",
         }
-    
+
     # Special Wise methods (high priority)
     async def wise_create_quote(self, quote_data: Dict[str, Any]) -> Dict[str, Any]:
         """Create Wise transfer quote"""
-        
+
         return {
             "success": True,
             "quote_id": f"WQ{int(datetime.now().timestamp())}",
@@ -311,12 +357,14 @@ class FinancialServicesManager:
             "rate": 0.85,
             "fee": quote_data.get("source_amount", 0) * 0.005,  # 0.5% fee
             "expires_at": (datetime.now(timezone.utc).timestamp() + 1800),  # 30 minutes
-            "service": "wise"
+            "service": "wise",
         }
-    
-    async def wise_create_recipient(self, recipient_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def wise_create_recipient(
+        self, recipient_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Create Wise recipient"""
-        
+
         return {
             "success": True,
             "recipient_id": f"WR{int(datetime.now().timestamp())}",
@@ -324,13 +372,13 @@ class FinancialServicesManager:
             "email": recipient_data.get("email"),
             "currency": recipient_data.get("currency"),
             "type": recipient_data.get("type", "email"),
-            "service": "wise"
+            "service": "wise",
         }
-    
+
     # Special Revolut methods
     async def revolut_get_accounts(self) -> Dict[str, Any]:
         """Get Revolut business accounts"""
-        
+
         return {
             "success": True,
             "accounts": [
@@ -339,35 +387,37 @@ class FinancialServicesManager:
                     "name": "KoreNet Main Account",
                     "currency": "USD",
                     "balance": 50000.00,
-                    "state": "active"
+                    "state": "active",
                 },
                 {
-                    "id": "rev-account-2", 
+                    "id": "rev-account-2",
                     "name": "KoreNet EUR Account",
                     "currency": "EUR",
                     "balance": 25000.00,
-                    "state": "active"
-                }
+                    "state": "active",
+                },
             ],
-            "service": "revolut"
+            "service": "revolut",
         }
-    
-    async def revolut_get_exchange_rate(self, from_currency: str, to_currency: str) -> Dict[str, Any]:
+
+    async def revolut_get_exchange_rate(
+        self, from_currency: str, to_currency: str
+    ) -> Dict[str, Any]:
         """Get Revolut exchange rate"""
-        
+
         return {
             "success": True,
             "from_currency": from_currency,
             "to_currency": to_currency,
             "rate": 1.08,  # Mock EUR/USD rate
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "service": "revolut"
+            "service": "revolut",
         }
-    
+
     # Special Payoneer methods
     async def payoneer_get_program_details(self) -> Dict[str, Any]:
         """Get Payoneer program details"""
-        
+
         return {
             "success": True,
             "program_id": "korenet-program",
@@ -375,37 +425,39 @@ class FinancialServicesManager:
             "status": "active",
             "available_balance": 100000.00,
             "currency": "USD",
-            "service": "payoneer"
+            "service": "payoneer",
         }
-    
-    async def _log_financial_transaction(self, service_id: str, status: str, data: Dict[str, Any]):
+
+    async def _log_financial_transaction(
+        self, service_id: str, status: str, data: Dict[str, Any]
+    ):
         """Log financial transaction in Fabric"""
-        
+
         try:
             log_data = {
                 "action": "log_financial_transaction",
                 "service_id": service_id,
                 "status": status,
                 "data": data,
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             await self.fabric_channel_manager.invoke_chaincode(
                 channel_name="external-integrations",
                 chaincode_name="external-integration-chaincode",
                 function_name="LogFinancialTransaction",
-                args=[json.dumps(log_data)]
+                args=[json.dumps(log_data)],
             )
-            
+
         except Exception as e:
             self.logger.error(f"Failed to log financial transaction in Fabric: {e}")
-    
+
     async def cleanup(self):
         """Cleanup financial services sessions"""
-        
+
         for service_id, session in self.sessions.items():
             if session:
                 await session.close()
-        
+
         self.sessions.clear()
         self.logger.info("Financial services manager cleanup completed")

@@ -14,6 +14,13 @@ public enum AccessLevel
 
 public enum PersonaType
 {
+    Benjii,
+    AI,
+    SniffSniff,
+    MASS,
+    Sentinel,
+    Hummingbird,
+    
     KoreDoctor,
     KoreOracle,
     KorePulse,
@@ -22,10 +29,54 @@ public enum PersonaType
     KoreGuard,
     KoreSettlement,
     KoreBridge,
-    Morrison,
-    KoreMesh,
+    KoreNation,
+    KoreHQ,
+    OneKore,
+    Supersonic,
+    KoreID,
+    KoreIdentity,
+    KorePayX,
+    KorePay,
+    KoreLedger,
+    KoreNow,
     KoreTunnel,
-    KoreVaultDAO
+    KoreMesh,
+    KoreVaultDAO,
+    
+    ULL,
+    UniversalSettlement,
+    UniversalVisibility,
+    KIP,
+    UPayGateway,
+    UFR,
+    UPR,
+    
+    Quest,
+    Vale,
+    SaharaSands,
+    GetBack,
+    AfriCommodityNexus,
+    RRR,
+    Stablecoins,
+    
+    Symbolic,
+    Passport,
+    KoreUp,
+    Morrison,
+    
+    CBDCBridge,
+    ValeLiquidityBridge,
+    QuantumBridge,
+    BarclaysSupernode,
+    CrossChainBridge,
+    AtomicSwap,
+    
+    OpenBanking,
+    QuantumSecurity,
+    Watchdog,
+    ApiKoreMesh,
+    GlobalMesh,
+    QuantumHandshake
 }
 
 public class OrchestrationRequest
@@ -33,13 +84,26 @@ public class OrchestrationRequest
     public string RequestId { get; set; } = Guid.NewGuid().ToString();
     public string UserId { get; set; } = string.Empty;
     public string VaultId { get; set; } = string.Empty;
+    public string? KoreId { get; set; }
+    public string? PersonaType { get; set; }
     public AccessLevel Level { get; set; } = AccessLevel.Basic;
     public List<PersonaType> RequiredPersonas { get; set; } = new();
     public Dictionary<string, object> Parameters { get; set; } = new();
+    
     public bool EnableCrossLevelIntegration { get; set; } = true;
+    public bool EnableCrossModuleIntegration { get; set; } = true;
     public bool EnableBlockchainIntegration { get; set; } = true;
+    public bool EnableAIIntegration { get; set; } = true;
     public bool EnableAIEnhancements { get; set; } = true;
     public bool EnableNVIDIAAcceleration { get; set; } = false;
+    
+    public bool EnableKorePulseIntegration { get; set; } = false;
+    public bool EnableKoreIDIntegration { get; set; } = false;
+    public bool EnablePassportIntegration { get; set; } = false;
+    public bool EnableSymbolicIntegration { get; set; } = false;
+    public bool EnableKoreNowIntegration { get; set; } = false;
+    public bool EnableKoreRouterIntegration { get; set; } = false;
+    
     public string? EscrowContractAddress { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

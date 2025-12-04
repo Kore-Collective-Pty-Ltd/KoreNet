@@ -1,0 +1,46 @@
+image:
+  repository: korenetsacr.azurecr.io/fabric.data
+  tag: 7.7.7
+  pullPolicy: Always
+replicaCount: 2
+service:
+  type: ClusterIP
+  http:
+    port: 80
+  grpc:
+    port: 50051
+  signalr:
+    port: 8080
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: GRPC
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/enable-grpc: 'true'
+  hosts:
+  - host: fabric.data.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: korenetcloud
+    hosts:
+    - fabric.data.korenet.cloud
+resources:
+  limits:
+    cpu: 2000m
+    memory: 2Gi
+  requests:
+    cpu: 200m
+    memory: 256Mi
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 75
+env:
+  ASPNETCORE_ENVIRONMENT: Production
+  ASPNETCORE_URLS: http://+:80;http://+:50051;http://+:8080

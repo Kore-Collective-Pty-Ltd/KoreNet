@@ -10,20 +10,33 @@ from requests.exceptions import RequestException
 API_BASE = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud")
 TOKEN = os.environ.get("KORENET_PROD_TOKEN") or os.environ.get("JWT_BEARER")
 
+
 def headers():
     if TOKEN:
         return {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
     return {"Content-Type": "application/json"}
 
+
 def try_get(path, params=None):
     try:
-        r = requests.get(f"{API_BASE}{path}", headers=headers(), params=params or {}, timeout=30)
+        r = requests.get(
+            f"{API_BASE}{path}", headers=headers(), params=params or {}, timeout=30
+        )
         if r.status_code == 404:
             return None, 404, "not_found"
         r.raise_for_status()
-        return r.json() if "application/json" in r.headers.get("content-type","").lower() else r.text, r.status_code, "ok"
+        return (
+            (
+                r.json()
+                if "application/json" in r.headers.get("content-type", "").lower()
+                else r.text
+            ),
+            r.status_code,
+            "ok",
+        )
     except RequestException as e:
         return {"error": str(e)}, 0, "error"
+
 
 def search_local_equity_docs():
     out = []
@@ -40,6 +53,7 @@ def search_local_equity_docs():
             pass
     return out
 
+
 def filter_candidates(items, needle):
     res = []
     for it in items:
@@ -47,6 +61,7 @@ def filter_candidates(items, needle):
         if needle.lower() in s:
             res.append(it)
     return res
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -76,15 +91,24 @@ def main():
             candidates.append(record)
 
     for loc in locals_:
-        candidates.append({"vaultId": loc["vaultId"], "name": "local_equity_uganda_doc", "raw": {"source": loc["source"]}})
+        candidates.append(
+            {
+                "vaultId": loc["vaultId"],
+                "name": "local_equity_uganda_doc",
+                "raw": {"source": loc["source"]},
+            }
+        )
 
-    filtered = filter_candidates(candidates, args.keyword) if args.keyword else candidates
+    filtered = (
+        filter_candidates(candidates, args.keyword) if args.keyword else candidates
+    )
 
     if args.print_first and filtered:
         print(filtered[0]["vaultId"] or "")
         return
 
     print(json.dumps({"keyword": args.keyword, "candidates": filtered}, indent=2))
+
 
 if __name__ == "__main__":
     main()

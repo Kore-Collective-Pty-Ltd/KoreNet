@@ -1,0 +1,121 @@
+---
+# Source: fabric-data/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: fabric-data
+  labels:
+    helm.sh/chart: fabric-data-7.7.7
+    app.kubernetes.io/name: fabric-data
+    app.kubernetes.io/instance: fabric-data
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+automountServiceAccountToken: true
+---
+# Source: fabric-data/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: fabric-data
+  labels:
+    helm.sh/chart: fabric-data-7.7.7
+    app.kubernetes.io/name: fabric-data
+    app.kubernetes.io/instance: fabric-data
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+  selector:
+    app.kubernetes.io/name: fabric-data
+    app.kubernetes.io/instance: fabric-data
+---
+# Source: fabric-data/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fabric-data
+  labels:
+    helm.sh/chart: fabric-data-7.7.7
+    app.kubernetes.io/name: fabric-data
+    app.kubernetes.io/instance: fabric-data
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fabric-data
+      app.kubernetes.io/instance: fabric-data
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: fabric-data
+        app.kubernetes.io/instance: fabric-data
+    spec:
+      serviceAccountName: fabric-data
+      securityContext:
+        fsGroup: 2000
+      containers:
+        - name: fabric-data
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: "korenetsacr.azurecr.io/fabric-data:4.5.2"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5001
+              protocol: TCP
+            - name: grpc
+              containerPort: 50051
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: ASPNETCORE_URLS
+              value: http://+:8081
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: Encryption__Key
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
+          livenessProbe:
+            tcpSocket:
+              port: 5001
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 5001
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 250m
+              memory: 256Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

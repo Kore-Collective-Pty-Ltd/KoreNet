@@ -3,17 +3,25 @@ import hashlib
 from datetime import datetime
 from typing import Dict
 
+
 def settlement_tx_id() -> str:
     return f"KESF-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+
 
 def compliance_certificate() -> str:
     return f"CC-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
 
+
 def release_id() -> str:
     return datetime.utcnow().strftime("REL-%Y%m%d%H%M%S")
 
+
 def pid_codes() -> Dict[str, str]:
-    return {"primary": f"PID-{uuid.uuid4().hex[:8].upper()}", "secondary": f"PID-{uuid.uuid4().hex[:8].upper()}"}
+    return {
+        "primary": f"PID-{uuid.uuid4().hex[:8].upper()}",
+        "secondary": f"PID-{uuid.uuid4().hex[:8].upper()}",
+    }
+
 
 def verification_hash(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()

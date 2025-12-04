@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
@@ -6,10 +6,15 @@
     <UserSecretsId>896d56a1-8a87-41f7-b3a5-4b3888c69bcc</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="Handlers/MorrisonHandler.cs" />
+    <Compile Remove="Controllers/MorrisonController.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.0.9" />
     <PackageReference Include="Grpc.Net.Client" Version="2.*" />
-    <PackageReference Include="Google.Protobuf" Version="3.*" />
+    <PackageReference Include="Google.Protobuf" Version="3.28.3" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.9" />
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="7.*" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="7.2.0" />
     <PackageReference Include="Serilog.AspNetCore" Version="8.*" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.9" />
     <PackageReference Include="Microsoft.ApplicationInsights.AspNetCore" Version="2.*" />
@@ -26,37 +31,41 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.*" PrivateAssets="All" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="9.0.9" />
     <PackageReference Include="Grpc.Tools" Version="2.*" PrivateAssets="All" />
-    <PackageReference Include="Nethereum.Web3" Version="4.29.0" />
+    <PackageReference Include="Nethereum.Web3" Version="5.0.0" />
     <PackageReference Include="Stripe.net" Version="45.*" />
     <PackageReference Include="Microsoft.Identity.Client" Version="4.*" />
     <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.*" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.*" />
     <PackageReference Include="Polly" Version="8.*" />
     <PackageReference Include="Polly.Extensions.Http" Version="3.*" />
-    <PackageReference Include="OpenTelemetry" Version="1.7.*" />
-    <PackageReference Include="OpenTelemetry.Api" Version="1.7.*" />
+    <PackageReference Include="OpenTelemetry" Version="1.10.*" />
+    <PackageReference Include="OpenTelemetry.Api" Version="1.10.*" />
     <PackageReference Include="OpenTelemetry.Exporter.Jaeger" Version="1.5.*" />
-    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.7.*" />
-    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.7.*" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.10.*" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.10.*" />
     <PackageReference Include="MediatR" Version="12.*" />
     <PackageReference Include="Npgsql" Version="9.*" />
     <PackageReference Include="Dapper" Version="2.*" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.*" />
   </ItemGroup>
   <ItemGroup>
     <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" />
-    <Protobuf Include="../KoreSettlement.Module/Protos/postpaymentreport.proto" GrpcServices="Client" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
     <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
-    <ProjectReference Include="../KoreNet.Data/KoreNet.Data.csproj" />
-    <ProjectReference Include="../KoreSettlement.Module/KoreSettlement.Module.csproj" />
     <ProjectReference Include="../LICK.Module/LICK.Module.csproj" />
-    <ProjectReference Include="../Stablecoin.Module/Stablecoin.Module.csproj" />
-    <ProjectReference Include="../Morrison.Module/Morrison.Module.csproj" />
-    <ProjectReference Include="../KoreChain.Validators/KoreChain.Validators.csproj" />
     <ProjectReference Include="../KoreSettlement.Module/KoreSettlement.Module.csproj" />
+    <ProjectReference Include="../Stablecoin.Module/Stablecoin.Module.csproj" />
+    <ProjectReference Include="../KoreVaultDAO.Module/KoreVaultDAO.Module.csproj" />
+    <ProjectReference Include="../KoreTunnel.Module/KoreTunnel.Module.csproj" />
     <ProjectReference Include="../KoreVault.Master/KoreVault.Master.csproj" />
+    <ProjectReference Include="../KoreRouter.Module/KoreRouter.Module.csproj" />
+    <ProjectReference Include="../KoreLedger.Module/KoreLedger.Module.csproj" />
+    <ProjectReference Include="../UCC.Module/UCC.Module.csproj" />
+    <ProjectReference Include="../ULL.Module/ULL.Module.csproj" />
+    <ProjectReference Include="../Treasury.Module/Treasury.Module.csproj" />
+    <ProjectReference Include="../Escrow.Module/Escrow.Module.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.9">

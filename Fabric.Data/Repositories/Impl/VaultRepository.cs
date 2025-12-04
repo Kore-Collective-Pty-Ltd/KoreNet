@@ -23,6 +23,25 @@ namespace Fabric.Data.Repositories.Impl
             return await _context.Vaults.FirstOrDefaultAsync(v => v.Id == koreId);
         }
 
+        public async Task<VaultRecord?> GetByNameAsync(string vaultName)
+        {
+            return await _context.Vaults.FirstOrDefaultAsync(v => 
+                v.VaultName != null && v.VaultName.ToLower() == vaultName.ToLower());
+        }
+
+        public async Task<VaultRecord?> GetByIdOrNameAsync(string identifier)
+        {
+            if (string.IsNullOrWhiteSpace(identifier))
+                return null;
+
+            var vault = await _context.Vaults.FirstOrDefaultAsync(v => v.Id == identifier);
+            if (vault != null)
+                return vault;
+
+            return await _context.Vaults.FirstOrDefaultAsync(v => 
+                v.VaultName != null && v.VaultName.ToLower() == identifier.ToLower());
+        }
+
         public async Task<VaultRecord> CreateAsync(VaultRecord vault)
         {
             _context.Vaults.Add(vault);

@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealNanoTransaction(string toAddress, double amount, string currency)
         {
+            var nanoRpcUrl = Environment.GetEnvironmentVariable("NANO_RPC_URL");
+            var nanoWalletId = Environment.GetEnvironmentVariable("NANO_WALLET_ID");
+            
+            if (string.IsNullOrEmpty(nanoRpcUrl) || string.IsNullOrEmpty(nanoWalletId))
+            {
+                // PRODUCTION: No simulation allowed - real blockchain integration required
+                if (true) // PRODUCTION: Always require real blockchain integration
+                {
+                    await _auditTrail.LogAsync("NanoValidatorService", new
+                    {
+                        action = "CreateRealNanoTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Nano RPC credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Nano transaction requires NANO_RPC_URL and NANO_WALLET_ID. " +
+                        "Configure proper blockchain credentials for production.");
+                }
+                
+                await _auditTrail.LogAsync("NanoValidatorService", new
+                {
+                    action = "CreateSimulatedNanoTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-nano_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Nano-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("NanoValidatorService", new
             {
                 action = "CreateRealNanoTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"nano_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Nano"
-            };
+            throw new NotImplementedException(
+                "Real Nano transaction not yet implemented. " +
+                "Configure Nano node RPC and implement send RPC call.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

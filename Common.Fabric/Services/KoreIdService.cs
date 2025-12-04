@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Common.Fabric.Services
@@ -10,6 +11,7 @@ namespace Common.Fabric.Services
     {
         string GenerateKoreId(KoreIdType type);
         bool ValidateKoreId(string koreId);
+        Task<KoreIdAsyncValidationResult> ValidateKoreIdAsync(string koreId, CancellationToken ct = default);
         KoreIdType GetKoreIdType(string koreId);
         string GenerateTransactionKoreId();
         string GenerateEntityKoreId();
@@ -22,8 +24,19 @@ namespace Common.Fabric.Services
         string ExtractTimestampFromKoreId(string koreId);
         string GenerateKoreIdWithCustomPrefix(string prefix);
         bool IsKoreIdExpired(string koreId, TimeSpan maxAge);
-        string GenerateSpecialKoreId(string specialType, string idType);
-        string GenerateCertificateKoreId();
+        
+        string GenerateCardKoreId();
+        string GeneratePairingKoreId();
+        string GenerateSettlementKoreId();
+        string GenerateRegistrationKoreId();
+        string GenerateSyncKoreId();
+        string GenerateBroadcastKoreId();
+    }
+    
+    public class KoreIdAsyncValidationResult
+    {
+        public bool IsValid { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
     }
 
     public class KoreIdService : IKoreIdService
@@ -59,6 +72,8 @@ namespace Common.Fabric.Services
                 KoreIdType.QuantumSatellite => GenerateTypedKoreId("SAT"),
                 KoreIdType.AssetRegistry => GenerateTypedKoreId("ASR"),
                 KoreIdType.ClearingChannel => GenerateTypedKoreId("CLR"),
+                KoreIdType.ChatSession => GenerateTypedKoreId("CHS"),
+                KoreIdType.ChatMessage => GenerateTypedKoreId("CHM"),
                 _ => GenerateStandardKoreId()
             };
         }
@@ -133,6 +148,16 @@ namespace Common.Fabric.Services
                    QuantumSatelliteKoreIdPattern.IsMatch(koreId) ||
                    AssetRegistryKoreIdPattern.IsMatch(koreId) ||
                    ClearingChannelKoreIdPattern.IsMatch(koreId);
+        }
+
+        public Task<KoreIdAsyncValidationResult> ValidateKoreIdAsync(string koreId, CancellationToken ct = default)
+        {
+            var isValid = ValidateKoreId(koreId);
+            return Task.FromResult(new KoreIdAsyncValidationResult
+            {
+                IsValid = isValid,
+                ErrorMessage = isValid ? string.Empty : "KoreID format validation failed"
+            });
         }
 
         public KoreIdType GetKoreIdType(string koreId)
@@ -251,22 +276,42 @@ namespace Common.Fabric.Services
             return DateTime.UtcNow - timestamp > maxAge;
         }
 
-        public string GenerateSpecialKoreId(string specialType, string idType)
-        {
-            return GenerateKoreIdDisplay(idType, null, "USD");
-        }
-
-        public string GenerateCertificateKoreId()
-        {
-            return GenerateKoreId(KoreIdType.AssetRegistry);
-        }
-
         private string GenerateRandomAlphanumeric(int length)
         {
             const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
             var random = new Random();
             return new string(Enumerable.Repeat(chars, length)
                 .Select(s => s[random.Next(s.Length)]).ToArray());
+        }
+
+        public string GenerateCardKoreId()
+        {
+            return GenerateTypedKoreId("CRD");
+        }
+
+        public string GeneratePairingKoreId()
+        {
+            return GenerateTypedKoreId("PAR");
+        }
+
+        public string GenerateSettlementKoreId()
+        {
+            return GenerateTypedKoreId("STL");
+        }
+
+        public string GenerateRegistrationKoreId()
+        {
+            return GenerateTypedKoreId("REG");
+        }
+
+        public string GenerateSyncKoreId()
+        {
+            return GenerateTypedKoreId("SYN");
+        }
+
+        public string GenerateBroadcastKoreId()
+        {
+            return GenerateTypedKoreId("BRD");
         }
     }
 
@@ -302,6 +347,8 @@ namespace Common.Fabric.Services
         AssetRegistry,
         ClearingChannel,
         OracleData,
-        CrossChainBridge
+        CrossChainBridge,
+        ChatSession,
+        ChatMessage
     }
 }
