@@ -392,6 +392,1432 @@ namespace KoreNet.API.Services
                         ["region"] = "Hong Kong",
                         ["regulatory_jurisdiction"] = "HK"
                     }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "HSBC-HK-30B-HKD-POOL",
+                    PoolName = "HSBC Hong Kong 30B HKD Pool",
+                    BankCode = "HSBC-HK",
+                    BankName = "The Hongkong and Shanghai Banking Corporation Limited",
+                    SwiftCode = "HSBCHKHH",
+                    Currency = "HKD",
+                    TotalCapacity = 30_000_000_000m,
+                    AvailableCapacity = 30_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "HSBC-HK-TREASURY-VAULT-30B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "HSBC Hong Kong Treasury Pool",
+                        ["operator"] = "HSBCHKTreasuryController",
+                        ["region"] = "Hong Kong",
+                        ["regulatory_jurisdiction"] = "HK"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "LLOYDS-25B-GBP-POOL",
+                    PoolName = "Lloyds Bank 25B GBP Pool",
+                    BankCode = "LLOYDS",
+                    BankName = "Lloyds Bank PLC",
+                    SwiftCode = "LOYDGB2L",
+                    Currency = "GBP",
+                    TotalCapacity = 25_000_000_000m,
+                    AvailableCapacity = 25_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "LLOYDS-UK-TREASURY-VAULT-25B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Lloyds UK Treasury Pool",
+                        ["operator"] = "LloydsUKTreasuryController",
+                        ["region"] = "UK",
+                        ["regulatory_jurisdiction"] = "UK"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "UBS-50B-CHF-POOL",
+                    PoolName = "UBS 50B CHF Pool",
+                    BankCode = "UBS",
+                    BankName = "UBS AG",
+                    SwiftCode = "UBSWCHZH",
+                    Currency = "CHF",
+                    TotalCapacity = 50_000_000_000m,
+                    AvailableCapacity = 50_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "UBS-SWISS-TREASURY-VAULT-50B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "UBS Swiss Treasury Pool",
+                        ["operator"] = "UBSSwissTreasuryController",
+                        ["region"] = "Switzerland",
+                        ["regulatory_jurisdiction"] = "CH"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "DEUTSCHE-40B-EUR-POOL",
+                    PoolName = "Deutsche Bank 40B EUR Pool",
+                    BankCode = "DEUTSCHE",
+                    BankName = "Deutsche Bank AG",
+                    SwiftCode = "DEUTDEFF",
+                    Currency = "EUR",
+                    TotalCapacity = 40_000_000_000m,
+                    AvailableCapacity = 40_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "DEUTSCHE-TREASURY-VAULT-40B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Deutsche Bank Treasury Pool",
+                        ["operator"] = "DeutscheBankTreasuryController",
+                        ["region"] = "Germany",
+                        ["regulatory_jurisdiction"] = "EU"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "MACQUARIE-20B-AUD-POOL",
+                    PoolName = "Macquarie Bank 20B AUD Pool",
+                    BankCode = "MACQUARIE",
+                    BankName = "Macquarie Bank Limited",
+                    SwiftCode = "MACQAU2S",
+                    Currency = "AUD",
+                    TotalCapacity = 20_000_000_000m,
+                    AvailableCapacity = 20_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "MACQUARIE-TREASURY-VAULT-20B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Macquarie Bank Treasury Pool",
+                        ["operator"] = "MacquarieTreasuryController",
+                        ["region"] = "Australia",
+                        ["regulatory_jurisdiction"] = "AU"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "METROBANK-MANILA-10B-PHP-POOL",
+                    PoolName = "Metro Bank Manila 10B PHP Pool",
+                    BankCode = "METROBANK-MANILA",
+                    BankName = "Metropolitan Bank and Trust Company",
+                    SwiftCode = "MBTCPHMM",
+                    Currency = "PHP",
+                    TotalCapacity = 10_000_000_000m,
+                    AvailableCapacity = 10_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "METROBANK-MANILA-TREASURY-VAULT-10B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Metro Bank Manila Treasury Pool",
+                        ["operator"] = "MetroBankManilaTreasuryController",
+                        ["region"] = "Philippines",
+                        ["regulatory_jurisdiction"] = "PH"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "CDC-MANILA-5B-PHP-POOL",
+                    PoolName = "CDC Manila 5B PHP Pool",
+                    BankCode = "CDC-MANILA",
+                    BankName = "China Development Corporation Manila",
+                    SwiftCode = "CDCMPHMM",
+                    Currency = "PHP",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "CDC-MANILA-TREASURY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "CDC Manila Treasury Pool",
+                        ["operator"] = "CDCManilaTreasuryController",
+                        ["region"] = "Philippines",
+                        ["regulatory_jurisdiction"] = "PH"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "HAMILTON-RESERVE-10B-USD-POOL",
+                    PoolName = "Hamilton Reserve Bank 10B USD Pool",
+                    BankCode = "HAMILTON",
+                    BankName = "Hamilton Reserve Bank",
+                    SwiftCode = "HMRBUS33",
+                    Currency = "USD",
+                    TotalCapacity = 10_000_000_000m,
+                    AvailableCapacity = 10_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "HAMILTON-RESERVE-VAULT-10B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Hamilton Reserve Treasury Pool",
+                        ["operator"] = "HamiltonReserveTreasuryController",
+                        ["region"] = "Caribbean",
+                        ["regulatory_jurisdiction"] = "KN"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "BARCLAYS-SUISSE-20B-CHF-POOL",
+                    PoolName = "Barclays Suisse 20B CHF Pool",
+                    BankCode = "BARCLAYS-SUISSE",
+                    BankName = "Barclays Bank (Suisse) SA",
+                    SwiftCode = "BABORAJJ",
+                    Currency = "CHF",
+                    TotalCapacity = 20_000_000_000m,
+                    AvailableCapacity = 20_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "BARCLAYS-SUISSE-TREASURY-VAULT-20B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Barclays Suisse Treasury Pool",
+                        ["operator"] = "BarclaysSuisseTreasuryController",
+                        ["region"] = "Switzerland",
+                        ["regulatory_jurisdiction"] = "CH"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "WELLS-FARGO-60B-USD-POOL",
+                    PoolName = "Wells Fargo 60B USD Pool",
+                    BankCode = "WELLSFARGO",
+                    BankName = "Wells Fargo Bank N.A.",
+                    SwiftCode = "WFBIUS6S",
+                    Currency = "USD",
+                    TotalCapacity = 60_000_000_000m,
+                    AvailableCapacity = 60_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "WELLS-FARGO-TREASURY-VAULT-60B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Wells Fargo Treasury Pool",
+                        ["operator"] = "WellsFargoTreasuryController",
+                        ["region"] = "US",
+                        ["regulatory_jurisdiction"] = "US"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "STANBIC-UGANDA-5B-UGX-POOL",
+                    PoolName = "Stanbic Uganda 5B UGX Pool",
+                    BankCode = "STANBIC-UGANDA",
+                    BankName = "Stanbic Bank Uganda Limited",
+                    SwiftCode = "SBICUGKX",
+                    Currency = "UGX",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "STANBIC-UGANDA-TREASURY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Stanbic Uganda Treasury Pool",
+                        ["operator"] = "StanbicUgandaTreasuryController",
+                        ["region"] = "Uganda",
+                        ["regulatory_jurisdiction"] = "UG"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "STANBIC-GHANA-5B-GHS-POOL",
+                    PoolName = "Stanbic Ghana 5B GHS Pool",
+                    BankCode = "STANBIC-GHANA",
+                    BankName = "Stanbic Bank Ghana Limited",
+                    SwiftCode = "SBICGHAC",
+                    Currency = "GHS",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "STANBIC-GHANA-TREASURY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Stanbic Ghana Treasury Pool",
+                        ["operator"] = "StanbicGhanaTreasuryController",
+                        ["region"] = "Ghana",
+                        ["regulatory_jurisdiction"] = "GH"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "STANBIC-ZIMBABWE-5B-ZWL-POOL",
+                    PoolName = "Stanbic Zimbabwe 5B ZWL Pool",
+                    BankCode = "STANBIC-ZIMBABWE",
+                    BankName = "Stanbic Bank Zimbabwe Limited",
+                    SwiftCode = "SBICZWHX",
+                    Currency = "ZWL",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "STANBIC-ZIMBABWE-TREASURY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Stanbic Zimbabwe Treasury Pool",
+                        ["operator"] = "StanbicZimbabweTreasuryController",
+                        ["region"] = "Zimbabwe",
+                        ["regulatory_jurisdiction"] = "ZW"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "ABSA-GHANA-5B-GHS-POOL",
+                    PoolName = "ABSA Ghana 5B GHS Pool",
+                    BankCode = "ABSA-GHANA",
+                    BankName = "ABSA Bank Ghana Limited",
+                    SwiftCode = "BABORAJJ",
+                    Currency = "GHS",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "ABSA-GHANA-TREASURY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "ABSA Ghana Treasury Pool",
+                        ["operator"] = "ABSAGhanaTreasuryController",
+                        ["region"] = "Ghana",
+                        ["regulatory_jurisdiction"] = "GH"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "CALBANK-GHANA-3B-GHS-POOL",
+                    PoolName = "CalBank Ghana 3B GHS Pool",
+                    BankCode = "CALBANK",
+                    BankName = "CalBank PLC",
+                    SwiftCode = "CABORAJJ",
+                    Currency = "GHS",
+                    TotalCapacity = 3_000_000_000m,
+                    AvailableCapacity = 3_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "CALBANK-GHANA-TREASURY-VAULT-3B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "CalBank Ghana Treasury Pool",
+                        ["operator"] = "CalBankGhanaTreasuryController",
+                        ["region"] = "Ghana",
+                        ["regulatory_jurisdiction"] = "GH"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "BANKABC-ZIMBABWE-3B-ZWL-POOL",
+                    PoolName = "Bank ABC Zimbabwe 3B ZWL Pool",
+                    BankCode = "BANKABC-ZW",
+                    BankName = "African Banking Corporation Zimbabwe",
+                    SwiftCode = "ABORAJJ",
+                    Currency = "ZWL",
+                    TotalCapacity = 3_000_000_000m,
+                    AvailableCapacity = 3_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "BANKABC-ZIMBABWE-TREASURY-VAULT-3B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Bank ABC Zimbabwe Treasury Pool",
+                        ["operator"] = "BankABCZimbabweTreasuryController",
+                        ["region"] = "Zimbabwe",
+                        ["regulatory_jurisdiction"] = "ZW"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "BANKABC-KENYA-3B-KES-POOL",
+                    PoolName = "Bank ABC Kenya 3B KES Pool",
+                    BankCode = "BANKABC-KE",
+                    BankName = "African Banking Corporation Kenya",
+                    SwiftCode = "ABORAJJ",
+                    Currency = "KES",
+                    TotalCapacity = 3_000_000_000m,
+                    AvailableCapacity = 3_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "BANKABC-KENYA-TREASURY-VAULT-3B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Bank ABC Kenya Treasury Pool",
+                        ["operator"] = "BankABCKenyaTreasuryController",
+                        ["region"] = "Kenya",
+                        ["regulatory_jurisdiction"] = "KE"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "BANKABC-UGANDA-3B-UGX-POOL",
+                    PoolName = "Bank ABC Uganda 3B UGX Pool",
+                    BankCode = "BANKABC-UG",
+                    BankName = "African Banking Corporation Uganda",
+                    SwiftCode = "ABORAJJ",
+                    Currency = "UGX",
+                    TotalCapacity = 3_000_000_000m,
+                    AvailableCapacity = 3_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "BANKABC-UGANDA-TREASURY-VAULT-3B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Bank ABC Uganda Treasury Pool",
+                        ["operator"] = "BankABCUgandaTreasuryController",
+                        ["region"] = "Uganda",
+                        ["regulatory_jurisdiction"] = "UG"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "BANK-OF-UGANDA-10B-UGX-POOL",
+                    PoolName = "Bank of Uganda 10B UGX Pool",
+                    BankCode = "BOU",
+                    BankName = "Bank of Uganda",
+                    SwiftCode = "ABORAJJ",
+                    Currency = "UGX",
+                    TotalCapacity = 10_000_000_000m,
+                    AvailableCapacity = 10_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "BANK-OF-UGANDA-TREASURY-VAULT-10B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Bank of Uganda Central Bank Pool",
+                        ["operator"] = "BankOfUgandaTreasuryController",
+                        ["region"] = "Uganda",
+                        ["regulatory_jurisdiction"] = "UG"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "EQUITY-BCDC-5B-CDF-POOL",
+                    PoolName = "Equity BCDC 5B CDF Pool",
+                    BankCode = "EQUITY-BCDC",
+                    BankName = "Equity BCDC",
+                    SwiftCode = "EABORAJJ",
+                    Currency = "CDF",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "EQUITY-BCDC-TREASURY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Equity BCDC Treasury Pool",
+                        ["operator"] = "EquityBCDCTreasuryController",
+                        ["region"] = "DRC",
+                        ["regulatory_jurisdiction"] = "CD"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "EQUITY-UGANDA-5B-UGX-POOL",
+                    PoolName = "Equity Bank Uganda 5B UGX Pool",
+                    BankCode = "EQUITY-UGANDA",
+                    BankName = "Equity Bank Uganda Limited",
+                    SwiftCode = "EQBLUGKA",
+                    Currency = "UGX",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "EQUITY-UGANDA-TREASURY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Equity Bank Uganda Treasury Pool",
+                        ["operator"] = "EquityUgandaTreasuryController",
+                        ["region"] = "Uganda",
+                        ["regulatory_jurisdiction"] = "UG"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "EXIM-UGANDA-3B-UGX-POOL",
+                    PoolName = "Exim Bank Uganda 3B UGX Pool",
+                    BankCode = "EXIM-UGANDA",
+                    BankName = "Exim Bank Uganda Limited",
+                    SwiftCode = "EABORAJJ",
+                    Currency = "UGX",
+                    TotalCapacity = 3_000_000_000m,
+                    AvailableCapacity = 3_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "EXIM-UGANDA-TREASURY-VAULT-3B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Exim Bank Uganda Treasury Pool",
+                        ["operator"] = "EximUgandaTreasuryController",
+                        ["region"] = "Uganda",
+                        ["regulatory_jurisdiction"] = "UG"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "GCB-GHANA-5B-GHS-POOL",
+                    PoolName = "GCB Bank Ghana 5B GHS Pool",
+                    BankCode = "GCB",
+                    BankName = "GCB Bank Limited",
+                    SwiftCode = "GHCBGHAC",
+                    Currency = "GHS",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "GCB-GHANA-TREASURY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "GCB Bank Ghana Treasury Pool",
+                        ["operator"] = "GCBGhanaTreasuryController",
+                        ["region"] = "Ghana",
+                        ["regulatory_jurisdiction"] = "GH"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "BOG-GHANA-20B-GHS-POOL",
+                    PoolName = "Bank of Ghana 20B GHS Pool",
+                    BankCode = "BOG",
+                    BankName = "Bank of Ghana",
+                    SwiftCode = "BAABORAJJ",
+                    Currency = "GHS",
+                    TotalCapacity = 20_000_000_000m,
+                    AvailableCapacity = 20_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "BOG-GHANA-CENTRAL-VAULT-20B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Bank of Ghana Central Bank Pool",
+                        ["operator"] = "BankOfGhanaTreasuryController",
+                        ["region"] = "Ghana",
+                        ["regulatory_jurisdiction"] = "GH"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "ACCESS-BOTSWANA-3B-BWP-POOL",
+                    PoolName = "Access Bank Botswana 3B BWP Pool",
+                    BankCode = "ACCESS-BOTSWANA",
+                    BankName = "Access Bank Botswana Limited",
+                    SwiftCode = "ABORAJJ",
+                    Currency = "BWP",
+                    TotalCapacity = 3_000_000_000m,
+                    AvailableCapacity = 3_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "ACCESS-BOTSWANA-TREASURY-VAULT-3B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Access Bank Botswana Treasury Pool",
+                        ["operator"] = "AccessBotswanaTreasuryController",
+                        ["region"] = "Botswana",
+                        ["regulatory_jurisdiction"] = "BW"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "AFRICAN-BANK-5B-ZAR-POOL",
+                    PoolName = "African Bank 5B ZAR Pool",
+                    BankCode = "AFRICAN-BANK",
+                    BankName = "African Bank Limited",
+                    SwiftCode = "AABORAJJ",
+                    Currency = "ZAR",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "AFRICAN-BANK-TREASURY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "African Bank Treasury Pool",
+                        ["operator"] = "AfricanBankTreasuryController",
+                        ["region"] = "South Africa",
+                        ["regulatory_jurisdiction"] = "ZA"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "ACCESS-BANK-SA-5B-ZAR-POOL",
+                    PoolName = "Access Bank South Africa 5B ZAR Pool",
+                    BankCode = "ACCESS-BANK-SA",
+                    BankName = "Access Bank South Africa",
+                    SwiftCode = "ABORAJJ",
+                    Currency = "ZAR",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "ACCESS-BANK-SA-TREASURY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Access Bank SA Treasury Pool",
+                        ["operator"] = "AccessBankSATreasuryController",
+                        ["region"] = "South Africa",
+                        ["regulatory_jurisdiction"] = "ZA"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "ITHALA-3B-ZAR-POOL",
+                    PoolName = "Ithala Bank 3B ZAR Pool",
+                    BankCode = "ITHALA",
+                    BankName = "Ithala SOC Limited",
+                    SwiftCode = "ITHLZAJJ",
+                    Currency = "ZAR",
+                    TotalCapacity = 3_000_000_000m,
+                    AvailableCapacity = 3_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "ITHALA-TREASURY-VAULT-3B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Ithala Bank Treasury Pool",
+                        ["operator"] = "IthalaTreasuryController",
+                        ["region"] = "South Africa",
+                        ["regulatory_jurisdiction"] = "ZA"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "SASFIN-5B-ZAR-POOL",
+                    PoolName = "Sasfin Bank 5B ZAR Pool",
+                    BankCode = "SASFIN",
+                    BankName = "Sasfin Bank Limited",
+                    SwiftCode = "SASFZAJJ",
+                    Currency = "ZAR",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "SASFIN-TREASURY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Sasfin Bank Treasury Pool",
+                        ["operator"] = "SasfinTreasuryController",
+                        ["region"] = "South Africa",
+                        ["regulatory_jurisdiction"] = "ZA"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "BIDVEST-5B-ZAR-POOL",
+                    PoolName = "Bidvest Bank 5B ZAR Pool",
+                    BankCode = "BIDVEST",
+                    BankName = "Bidvest Bank Limited",
+                    SwiftCode = "BIDZAJJ",
+                    Currency = "ZAR",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "BIDVEST-TREASURY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Bidvest Bank Treasury Pool",
+                        ["operator"] = "BidvestTreasuryController",
+                        ["region"] = "South Africa",
+                        ["regulatory_jurisdiction"] = "ZA"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "TYMEBANK-5B-ZAR-POOL",
+                    PoolName = "TymeBank 5B ZAR Pool",
+                    BankCode = "TYMEBANK",
+                    BankName = "TymeBank Limited",
+                    SwiftCode = "TABORAJJ",
+                    Currency = "ZAR",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "TYMEBANK-TREASURY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "TymeBank Treasury Pool",
+                        ["operator"] = "TymeBankTreasuryController",
+                        ["region"] = "South Africa",
+                        ["regulatory_jurisdiction"] = "ZA"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "PAYONEER-10B-USD-POOL",
+                    PoolName = "Payoneer 10B USD Pool",
+                    BankCode = "PAYONEER",
+                    BankName = "Payoneer Global Inc",
+                    SwiftCode = "PAYOUS33",
+                    Currency = "USD",
+                    TotalCapacity = 10_000_000_000m,
+                    AvailableCapacity = 10_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "PAYONEER-TREASURY-VAULT-10B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Payoneer Global Treasury Pool",
+                        ["operator"] = "PayoneerTreasuryController",
+                        ["region"] = "Global",
+                        ["regulatory_jurisdiction"] = "US"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "BINANCE-50B-USDT-POOL",
+                    PoolName = "Binance 50B USDT Pool",
+                    BankCode = "BINANCE",
+                    BankName = "Binance Holdings Limited",
+                    SwiftCode = "BINAUS33",
+                    Currency = "USDT",
+                    TotalCapacity = 50_000_000_000m,
+                    AvailableCapacity = 50_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "BINANCE-TREASURY-VAULT-50B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Binance Exchange Treasury Pool",
+                        ["operator"] = "BinanceTreasuryController",
+                        ["region"] = "Global",
+                        ["regulatory_jurisdiction"] = "KY"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "OKX-30B-USDT-POOL",
+                    PoolName = "OKX 30B USDT Pool",
+                    BankCode = "OKX",
+                    BankName = "OKX Exchange",
+                    SwiftCode = "OKXUS33",
+                    Currency = "USDT",
+                    TotalCapacity = 30_000_000_000m,
+                    AvailableCapacity = 30_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "OKX-TREASURY-VAULT-30B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "OKX Exchange Treasury Pool",
+                        ["operator"] = "OKXTreasuryController",
+                        ["region"] = "Global",
+                        ["regulatory_jurisdiction"] = "SC"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "KRAKEN-20B-USD-POOL",
+                    PoolName = "Kraken 20B USD Pool",
+                    BankCode = "KRAKEN",
+                    BankName = "Kraken Digital Asset Exchange",
+                    SwiftCode = "KRKNUS33",
+                    Currency = "USD",
+                    TotalCapacity = 20_000_000_000m,
+                    AvailableCapacity = 20_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "KRAKEN-TREASURY-VAULT-20B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Kraken Exchange Treasury Pool",
+                        ["operator"] = "KrakenTreasuryController",
+                        ["region"] = "Global",
+                        ["regulatory_jurisdiction"] = "US"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "COINBASE-40B-USD-POOL",
+                    PoolName = "Coinbase 40B USD Pool",
+                    BankCode = "COINBASE",
+                    BankName = "Coinbase Global Inc",
+                    SwiftCode = "COINUS33",
+                    Currency = "USD",
+                    TotalCapacity = 40_000_000_000m,
+                    AvailableCapacity = 40_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "COINBASE-TREASURY-VAULT-40B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Coinbase Exchange Treasury Pool",
+                        ["operator"] = "CoinbaseTreasuryController",
+                        ["region"] = "Global",
+                        ["regulatory_jurisdiction"] = "US"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "SPECTRACOIN-5B-EUR-POOL",
+                    PoolName = "SpectraCoin 5B EUR Pool",
+                    BankCode = "SPECTRACOIN",
+                    BankName = "SpectraCoin UAB",
+                    SwiftCode = "SPECLT22",
+                    Currency = "EUR",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "SPECTRACOIN-TREASURY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "SpectraCoin Treasury Pool",
+                        ["operator"] = "SpectraCoinTreasuryController",
+                        ["region"] = "Europe",
+                        ["regulatory_jurisdiction"] = "LT"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "VALE-100B-USD-POOL",
+                    PoolName = "Vale 100B USD Pool",
+                    BankCode = "VALE",
+                    BankName = "Vale S.A.",
+                    SwiftCode = "VALEBR33",
+                    Currency = "USD",
+                    TotalCapacity = 100_000_000_000m,
+                    AvailableCapacity = 100_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "VALE-TREASURY-VAULT-100B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Vale Corporate Treasury Pool",
+                        ["operator"] = "ValeTreasuryController",
+                        ["region"] = "Brazil",
+                        ["regulatory_jurisdiction"] = "BR"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "UPSTREAM-10B-USD-POOL",
+                    PoolName = "Upstream 10B USD Pool",
+                    BankCode = "UPSTREAM",
+                    BankName = "Upstream Exchange",
+                    SwiftCode = "UPSTUS33",
+                    Currency = "USD",
+                    TotalCapacity = 10_000_000_000m,
+                    AvailableCapacity = 10_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "UPSTREAM-TREASURY-VAULT-10B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Upstream Exchange Treasury Pool",
+                        ["operator"] = "UpstreamTreasuryController",
+                        ["region"] = "Global",
+                        ["regulatory_jurisdiction"] = "US"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "OVEX-5B-ZAR-POOL",
+                    PoolName = "OVEX 5B ZAR Pool",
+                    BankCode = "OVEX",
+                    BankName = "OVEX (Pty) Ltd",
+                    SwiftCode = "OVEXZAJJ",
+                    Currency = "ZAR",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "OVEX-TREASURY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "OVEX Exchange Treasury Pool",
+                        ["operator"] = "OVEXTreasuryController",
+                        ["region"] = "South Africa",
+                        ["regulatory_jurisdiction"] = "ZA"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "VALE-100B-USD-POOL",
+                    PoolName = "Vale S.A. 100B USD Pool",
+                    BankCode = "VALE",
+                    BankName = "Vale S.A.",
+                    SwiftCode = "VALEBRRJ",
+                    Currency = "USD",
+                    TotalCapacity = 100_000_000_000m,
+                    AvailableCapacity = 100_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "VALE-TREASURY-VAULT-100B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Vale S.A. Corporate Treasury Pool",
+                        ["operator"] = "ValeTreasuryController",
+                        ["region"] = "Brazil",
+                        ["regulatory_jurisdiction"] = "BR"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "KASIKORN-20B-THB-POOL",
+                    PoolName = "Kasikorn Bank 20B THB Pool",
+                    BankCode = "KASIKORN",
+                    BankName = "Kasikorn Bank PCL",
+                    SwiftCode = "KASITHBK",
+                    Currency = "THB",
+                    TotalCapacity = 20_000_000_000m,
+                    AvailableCapacity = 20_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "KASIKORN-TREASURY-VAULT-20B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Kasikorn Bank Treasury Pool",
+                        ["operator"] = "KasikornTreasuryController",
+                        ["region"] = "Thailand",
+                        ["regulatory_jurisdiction"] = "TH"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "KB-BANK-30B-KRW-POOL",
+                    PoolName = "KB Kookmin Bank 30B KRW Pool",
+                    BankCode = "KB-BANK",
+                    BankName = "KB Kookmin Bank",
+                    SwiftCode = "CZNBKRSE",
+                    Currency = "KRW",
+                    TotalCapacity = 30_000_000_000_000m,
+                    AvailableCapacity = 30_000_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "KB-BANK-TREASURY-VAULT-30T",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "KB Kookmin Bank Treasury Pool",
+                        ["operator"] = "KBBankTreasuryController",
+                        ["region"] = "South Korea",
+                        ["regulatory_jurisdiction"] = "KR"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "MANDIRI-50B-IDR-POOL",
+                    PoolName = "Bank Mandiri 50B IDR Pool",
+                    BankCode = "MANDIRI",
+                    BankName = "Bank Mandiri (Persero) Tbk",
+                    SwiftCode = "BMRIIDJA",
+                    Currency = "IDR",
+                    TotalCapacity = 50_000_000_000_000m,
+                    AvailableCapacity = 50_000_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "MANDIRI-TREASURY-VAULT-50T",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Bank Mandiri Treasury Pool",
+                        ["operator"] = "MandiriTreasuryController",
+                        ["region"] = "Indonesia",
+                        ["regulatory_jurisdiction"] = "ID"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "LLOYDS-OF-LONDON-50B-GBP-POOL",
+                    PoolName = "Lloyd's of London 50B GBP Pool",
+                    BankCode = "LLOYDS-OF-LONDON",
+                    BankName = "Lloyd's of London",
+                    SwiftCode = "LLOYGB2L",
+                    Currency = "GBP",
+                    TotalCapacity = 50_000_000_000m,
+                    AvailableCapacity = 50_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "LLOYDS-OF-LONDON-TREASURY-VAULT-50B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Lloyd's of London Insurance Treasury Pool",
+                        ["operator"] = "LloydsOfLondonTreasuryController",
+                        ["region"] = "UK",
+                        ["regulatory_jurisdiction"] = "GB"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "COMMONWEALTH-RESERVE-100B-USD-POOL",
+                    PoolName = "Commonwealth Reserve 100B USD Pool",
+                    BankCode = "COMMONWEALTH-RESERVE",
+                    BankName = "Commonwealth Reserve Bank",
+                    SwiftCode = "CWRBUS33",
+                    Currency = "USD",
+                    TotalCapacity = 100_000_000_000m,
+                    AvailableCapacity = 100_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "COMMONWEALTH-RESERVE-TREASURY-VAULT-100B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Commonwealth Reserve Treasury Pool",
+                        ["operator"] = "CommonwealthReserveTreasuryController",
+                        ["region"] = "Global",
+                        ["regulatory_jurisdiction"] = "US"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "ING-BANK-30B-EUR-POOL",
+                    PoolName = "ING Bank 30B EUR Pool",
+                    BankCode = "ING",
+                    BankName = "ING Bank N.V.",
+                    SwiftCode = "INGBNL2A",
+                    Currency = "EUR",
+                    TotalCapacity = 30_000_000_000m,
+                    AvailableCapacity = 30_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "ING-BANK-TREASURY-VAULT-30B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "ING Bank Treasury Pool",
+                        ["operator"] = "INGBankTreasuryController",
+                        ["region"] = "Netherlands",
+                        ["regulatory_jurisdiction"] = "NL"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "CURRENCY-CLOUD-10B-MULTI-POOL",
+                    PoolName = "Currency Cloud 10B Multi Pool",
+                    BankCode = "CURRENCY-CLOUD",
+                    BankName = "Currency Cloud Limited",
+                    SwiftCode = "CCLDGB2L",
+                    Currency = "MULTI",
+                    TotalCapacity = 10_000_000_000m,
+                    AvailableCapacity = 10_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "CURRENCY-CLOUD-TREASURY-VAULT-10B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Currency Cloud Treasury Pool",
+                        ["operator"] = "CurrencyCloudTreasuryController",
+                        ["region"] = "UK",
+                        ["regulatory_jurisdiction"] = "GB"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "DISCOVERY-BANK-5B-ZAR-POOL",
+                    PoolName = "Discovery Bank 5B ZAR Pool",
+                    BankCode = "DISCOVERY",
+                    BankName = "Discovery Bank Limited",
+                    SwiftCode = "DISCZAJJXXX",
+                    Currency = "ZAR",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "DISCOVERY-TREASURY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Discovery Bank Treasury Pool",
+                        ["operator"] = "DiscoveryTreasuryController",
+                        ["region"] = "South Africa",
+                        ["regulatory_jurisdiction"] = "ZA"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "UBA-20B-NGN-POOL",
+                    PoolName = "United Bank for Africa 20B NGN Pool",
+                    BankCode = "UBA",
+                    BankName = "United Bank for Africa Plc",
+                    SwiftCode = "ABORAJJ",
+                    Currency = "NGN",
+                    TotalCapacity = 20_000_000_000_000m,
+                    AvailableCapacity = 20_000_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "UBA-TREASURY-VAULT-20T",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "UBA Treasury Pool",
+                        ["operator"] = "UBATreasuryController",
+                        ["region"] = "Nigeria",
+                        ["regulatory_jurisdiction"] = "NG"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "ECOBANK-15B-XOF-POOL",
+                    PoolName = "Ecobank 15B XOF Pool",
+                    BankCode = "ECOBANK",
+                    BankName = "Ecobank Transnational Incorporated",
+                    SwiftCode = "EABORAJJ",
+                    Currency = "XOF",
+                    TotalCapacity = 15_000_000_000_000m,
+                    AvailableCapacity = 15_000_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "ECOBANK-TREASURY-VAULT-15T",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Ecobank Treasury Pool",
+                        ["operator"] = "EcobankTreasuryController",
+                        ["region"] = "West Africa",
+                        ["regulatory_jurisdiction"] = "TG"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "STANCHART-HK-30B-HKD-POOL",
+                    PoolName = "Standard Chartered Hong Kong 30B HKD Pool",
+                    BankCode = "STANCHART-HK",
+                    BankName = "Standard Chartered Bank (Hong Kong) Limited",
+                    SwiftCode = "SCBLHKHH",
+                    Currency = "HKD",
+                    TotalCapacity = 30_000_000_000m,
+                    AvailableCapacity = 30_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "STANCHART-HK-TREASURY-VAULT-30B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Standard Chartered HK Treasury Pool",
+                        ["operator"] = "StanChartHKTreasuryController",
+                        ["region"] = "Hong Kong",
+                        ["regulatory_jurisdiction"] = "HK"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "STANCHART-LONDON-40B-GBP-POOL",
+                    PoolName = "Standard Chartered London 40B GBP Pool",
+                    BankCode = "STANCHART-LONDON",
+                    BankName = "Standard Chartered Bank PLC",
+                    SwiftCode = "SCBLGB2L",
+                    Currency = "GBP",
+                    TotalCapacity = 40_000_000_000m,
+                    AvailableCapacity = 40_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "STANCHART-LONDON-TREASURY-VAULT-40B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Standard Chartered London Treasury Pool",
+                        ["operator"] = "StanChartLondonTreasuryController",
+                        ["region"] = "UK",
+                        ["regulatory_jurisdiction"] = "GB"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "STANCHART-BOTSWANA-5B-BWP-POOL",
+                    PoolName = "Standard Chartered Botswana 5B BWP Pool",
+                    BankCode = "STANCHART-BOTSWANA",
+                    BankName = "Standard Chartered Bank Botswana Limited",
+                    SwiftCode = "SCBLBWGX",
+                    Currency = "BWP",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "STANCHART-BOTSWANA-TREASURY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Standard Chartered Botswana Treasury Pool",
+                        ["operator"] = "StanChartBotswanaTreasuryController",
+                        ["region"] = "Botswana",
+                        ["regulatory_jurisdiction"] = "BW"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "STANCHART-SINGAPORE-50B-SGD-POOL",
+                    PoolName = "Standard Chartered Singapore 50B SGD Pool",
+                    BankCode = "STANCHART-SINGAPORE",
+                    BankName = "Standard Chartered Bank (Singapore) Limited",
+                    SwiftCode = "SCBLSGSG",
+                    Currency = "SGD",
+                    TotalCapacity = 50_000_000_000m,
+                    AvailableCapacity = 50_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "STANCHART-SINGAPORE-TREASURY-VAULT-50B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Standard Chartered Singapore Treasury Pool",
+                        ["operator"] = "StanChartSingaporeTreasuryController",
+                        ["region"] = "Singapore",
+                        ["regulatory_jurisdiction"] = "SG"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "STANCHART-SA-10B-ZAR-POOL",
+                    PoolName = "Standard Chartered South Africa 10B ZAR Pool",
+                    BankCode = "STANCHART-SA",
+                    BankName = "Standard Chartered Bank South Africa",
+                    SwiftCode = "SCBLZAJJ",
+                    Currency = "ZAR",
+                    TotalCapacity = 10_000_000_000m,
+                    AvailableCapacity = 10_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "STANCHART-SA-TREASURY-VAULT-10B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Standard Chartered SA Treasury Pool",
+                        ["operator"] = "StanChartSATreasuryController",
+                        ["region"] = "South Africa",
+                        ["regulatory_jurisdiction"] = "ZA"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "MASTERCARD-100B-USD-POOL",
+                    PoolName = "Mastercard 100B USD Pool",
+                    BankCode = "MASTERCARD",
+                    BankName = "Mastercard International Incorporated",
+                    SwiftCode = "MASTUS33",
+                    Currency = "USD",
+                    TotalCapacity = 100_000_000_000m,
+                    AvailableCapacity = 100_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "MASTERCARD-TREASURY-VAULT-100B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Mastercard Global Treasury Pool",
+                        ["operator"] = "MastercardTreasuryController",
+                        ["region"] = "Global",
+                        ["regulatory_jurisdiction"] = "US"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "VISA-150B-USD-POOL",
+                    PoolName = "Visa 150B USD Pool",
+                    BankCode = "VISA",
+                    BankName = "Visa Inc.",
+                    SwiftCode = "VISAUS33",
+                    Currency = "USD",
+                    TotalCapacity = 150_000_000_000m,
+                    AvailableCapacity = 150_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "VISA-TREASURY-VAULT-150B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Visa Global Treasury Pool",
+                        ["operator"] = "VisaTreasuryController",
+                        ["region"] = "Global",
+                        ["regulatory_jurisdiction"] = "US"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "DISCOVERY-CARD-5B-ZAR-POOL",
+                    PoolName = "Discovery Card 5B ZAR Pool",
+                    BankCode = "DISCOVERY-CARD",
+                    BankName = "Discovery Card Services",
+                    SwiftCode = "DISCZAJJ",
+                    Currency = "ZAR",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "DISCOVERY-CARD-TREASURY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Discovery Card Treasury Pool",
+                        ["operator"] = "DiscoveryCardTreasuryController",
+                        ["region"] = "South Africa",
+                        ["regulatory_jurisdiction"] = "ZA"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "AMEX-80B-USD-POOL",
+                    PoolName = "American Express 80B USD Pool",
+                    BankCode = "AMEX",
+                    BankName = "American Express Company",
+                    SwiftCode = "AABORAJJ",
+                    Currency = "USD",
+                    TotalCapacity = 80_000_000_000m,
+                    AvailableCapacity = 80_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "AMEX-TREASURY-VAULT-80B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "American Express Global Treasury Pool",
+                        ["operator"] = "AmexTreasuryController",
+                        ["region"] = "Global",
+                        ["regulatory_jurisdiction"] = "US"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "DINERS-20B-USD-POOL",
+                    PoolName = "Diners Club 20B USD Pool",
+                    BankCode = "DINERS",
+                    BankName = "Diners Club International",
+                    SwiftCode = "DABORAJJ",
+                    Currency = "USD",
+                    TotalCapacity = 20_000_000_000m,
+                    AvailableCapacity = 20_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "DINERS-TREASURY-VAULT-20B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Diners Club Global Treasury Pool",
+                        ["operator"] = "DinersTreasuryController",
+                        ["region"] = "Global",
+                        ["regulatory_jurisdiction"] = "US"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "UNIONPAY-200B-CNY-POOL",
+                    PoolName = "UnionPay 200B CNY Pool",
+                    BankCode = "UNIONPAY",
+                    BankName = "China UnionPay Co., Ltd.",
+                    SwiftCode = "CUPCCNSH",
+                    Currency = "CNY",
+                    TotalCapacity = 200_000_000_000m,
+                    AvailableCapacity = 200_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "UNIONPAY-TREASURY-VAULT-200B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "UnionPay Global Treasury Pool",
+                        ["operator"] = "UnionPayTreasuryController",
+                        ["region"] = "China",
+                        ["regulatory_jurisdiction"] = "CN"
+                    }
                 }
             };
 
