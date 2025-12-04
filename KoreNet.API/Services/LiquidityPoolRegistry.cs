@@ -160,6 +160,77 @@ namespace KoreNet.API.Services
                         ["operator"] = "InvestecNostroController",
                         ["nostro_type"] = "INFINITY"
                     }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "ABN-AMRO-10B-EUR-POOL",
+                    PoolName = "ABN AMRO 10B EUR Liquidity Pool",
+                    BankCode = "ABNAMRO",
+                    BankName = "ABN AMRO Bank N.V.",
+                    SwiftCode = "ABNANL2A",
+                    Currency = "EUR",
+                    TotalCapacity = 10_000_000_000m,
+                    AvailableCapacity = 10_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "ABN-AMRO-TREASURY-VAULT-10B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "ABN AMRO Treasury Pool",
+                        ["operator"] = "ABNAMROTreasuryController",
+                        ["region"] = "Netherlands",
+                        ["regulatory_jurisdiction"] = "EU"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "WISE-5B-MULTI-POOL",
+                    PoolName = "Wise 5B Multi-Currency Liquidity Pool",
+                    BankCode = "WISE",
+                    BankName = "Wise Payments Limited",
+                    SwiftCode = "TRABORAJJ",
+                    Currency = "MULTI",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "WISE-MULTI-CURRENCY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Wise Multi-Currency Pool",
+                        ["operator"] = "WisePaymentsController",
+                        ["supported_currencies"] = "EUR,USD,GBP,ZAR,AUD,CAD,CHF,JPY,SGD,HKD",
+                        ["settlement_type"] = "T+0",
+                        ["api_integration"] = "WISE_API_V3"
+                    }
+                },
+                new LiquidityPoolInfo
+                {
+                    PoolId = "REVOLUT-5B-MULTI-POOL",
+                    PoolName = "Revolut 5B Multi-Currency Liquidity Pool",
+                    BankCode = "REVOLUT",
+                    BankName = "Revolut Ltd",
+                    SwiftCode = "REVOGB2L",
+                    Currency = "MULTI",
+                    TotalCapacity = 5_000_000_000m,
+                    AvailableCapacity = 5_000_000_000m,
+                    ReservedCapacity = 0m,
+                    VaultId = "REVOLUT-MULTI-CURRENCY-VAULT-5B",
+                    Status = "ACTIVE",
+                    OmniVisionEnabled = true,
+                    TreasuryAttached = true,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        ["source_fund"] = "Revolut Business Pool",
+                        ["operator"] = "RevolutBusinessController",
+                        ["supported_currencies"] = "EUR,USD,GBP,ZAR,AUD,CAD,CHF,JPY,SGD,HKD,PLN,CZK,SEK,NOK,DKK",
+                        ["settlement_type"] = "T+0",
+                        ["api_integration"] = "REVOLUT_BUSINESS_API_V2"
+                    }
                 }
             };
 
