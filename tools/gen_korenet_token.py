@@ -1,10 +1,12 @@
 import os, sys, base64, hashlib, json, time, hmac
 
+
 def try_b64(s: str) -> bytes | None:
     try:
         return base64.b64decode(s, validate=True)
     except Exception:
         return None
+
 
 def derive_key_from_config(raw_secret: str) -> bytes:
     key_bytes = None
@@ -28,16 +30,23 @@ def derive_key_from_config(raw_secret: str) -> bytes:
         key_bytes = hashlib.sha256(key_bytes).digest()
     return key_bytes
 
+
 def b64url(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
 
+
 def sign_hs256(header: dict, payload: dict, key: bytes) -> str:
-    header_b64 = b64url(json.dumps(header, separators=(",", ":"), sort_keys=True).encode("utf-8"))
-    payload_b64 = b64url(json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8"))
+    header_b64 = b64url(
+        json.dumps(header, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    )
+    payload_b64 = b64url(
+        json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    )
     signing_input = f"{header_b64}.{payload_b64}".encode("ascii")
     sig = hmac.new(key, signing_input, hashlib.sha256).digest()
     sig_b64 = b64url(sig)
     return f"{header_b64}.{payload_b64}.{sig_b64}"
+
 
 def main():
     if len(sys.argv) < 2:
@@ -59,11 +68,24 @@ def main():
         "name": email,
         "email": email,
         "role": "superadmin",
-        "roles": ["transfers.write", "transfers.read", "pdf.view", "korevault.read", "korevault.write"],
-        "permissions": ["transfer:execute", "transfer:approve", "vault:read", "vault:update", "blockchain:mainnet"]
+        "roles": [
+            "transfers.write",
+            "transfers.read",
+            "pdf.view",
+            "korevault.read",
+            "korevault.write",
+        ],
+        "permissions": [
+            "transfer:execute",
+            "transfer:approve",
+            "vault:read",
+            "vault:update",
+            "blockchain:mainnet",
+        ],
     }
     token = sign_hs256(header, payload, key)
     print(token)
+
 
 if __name__ == "__main__":
     main()

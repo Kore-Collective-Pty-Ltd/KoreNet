@@ -28,24 +28,51 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealKusamaTransaction(string toAddress, double amount, string currency)
         {
+            var kusamaWsUrl = Environment.GetEnvironmentVariable("KUSAMA_WS_URL");
+            var kusamaMnemonic = Environment.GetEnvironmentVariable("KUSAMA_MNEMONIC");
+            
+            if (string.IsNullOrEmpty(kusamaWsUrl) || string.IsNullOrEmpty(kusamaMnemonic))
+            {
+                // PRODUCTION: No simulation allowed - real blockchain integration required
+                if (true) // PRODUCTION: Always require real blockchain integration
+                {
+                    await _auditTrail.LogAsync("KusamaValidatorService", new
+                    {
+                        action = "CreateRealKusamaTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Kusama credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Kusama transaction requires KUSAMA_WS_URL and KUSAMA_MNEMONIC. " +
+                        "Configure proper blockchain credentials for production.");
+                }
+                
+                await _auditTrail.LogAsync("KusamaValidatorService", new
+                {
+                    action = "CreateSimulatedKusamaTransaction",
+                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
+                    TransactionHash = $"SIM-kusama_{Guid.NewGuid():N}",
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    BlockNumber = "pending",
+                    NetworkName = "Kusama-SIMULATED"
+                };
+            }
+            
             await _auditTrail.LogAsync("KusamaValidatorService", new
             {
                 action = "CreateRealKusamaTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = $"kusama_{Guid.NewGuid():N}",
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Kusama"
-            };
+            throw new NotImplementedException(
+                "Real Kusama transaction not yet implemented. " +
+                "Configure Polkadot.js API and implement transfer extrinsic.");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

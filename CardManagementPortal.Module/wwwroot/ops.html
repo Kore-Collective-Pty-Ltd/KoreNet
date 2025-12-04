@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet Operations - World Expert Operations Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        
+        .ops-card {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 15px;
+            transition: all var(--transition-base);
+        }
+        
+        .ops-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .operation-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-running {
+            background: var(--kore-success-bg);
+            color: var(--kore-success-text);
+        }
+        
+        .status-pending {
+            background: var(--kore-warning-bg);
+            color: var(--kore-warning-text);
+        }
+        
+        .status-failed {
+            background: var(--kore-error-bg);
+            color: var(--kore-error-text);
+        }
+        
+        .pulse-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+        
+        .pulse-active {
+            background: var(--kore-success);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">⚙️ World Expert Operations Portal</h1>
+        
+        <!-- Statistics Dashboard -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Active Operations</div>
+                <div class="stat-value" id="activeOps">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Operations Today</div>
+                <div class="stat-value" id="opsToday">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Success Rate</div>
+                <div class="stat-value" id="successRate">0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Avg Processing Time</div>
+                <div class="stat-value" id="avgProcessingTime">0s</div>
+            </div>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="operations">Operations</button>
+            <button class="tab" data-tab="korepulse">KorePulse Monitoring</button>
+            <button class="tab" data-tab="jobs">Background Jobs</button>
+            <button class="tab" data-tab="workflows">Workflows</button>
+            <button class="tab" data-tab="health">System Health</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <!-- Operations Tab -->
+        <div id="tab-operations" class="tab-content active">
+            <div class="kore-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">Active Operations</h2>
+                    <button class="btn" onclick="refreshOperations()">🔄 Refresh</button>
+                </div>
+                <div id="operationsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading operations...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- KorePulse Monitoring Tab -->
+        <div id="tab-korepulse" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">KorePulse Real-Time Monitoring</h2>
+                
+                <div class="alert alert-info" style="margin-bottom: 20px;">
+                    <strong>KorePulse Status:</strong> <span class="pulse-indicator pulse-active"></span> Active and monitoring all services
+                </div>
+                
+                <div id="korepulseContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading KorePulse metrics...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Background Jobs Tab -->
+        <div id="tab-jobs" class="tab-content">
+            <div class="kore-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">Background Jobs</h2>
+                    <button class="btn" onclick="refreshJobs()">🔄 Refresh</button>
+                </div>
+                <div id="jobsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading background jobs...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Workflows Tab -->
+        <div id="tab-workflows" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Workflow Management</h2>
+                <div id="workflowsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading workflows...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- System Health Tab -->
+        <div id="tab-health" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">System Health Overview</h2>
+                <div id="healthContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading system health...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        let refreshInterval = null;
+        
+        // Initialize portal
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                // Authenticate user
+                const user = await KoreCore.whoAmI();
+                
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                // Check RBAC - only SuperAdmin and Operations can access
+                if (!KoreCore.hasAnyRole('SuperAdmin', 'Operations')) {
+                    KoreUI.Toast.error('Access denied - insufficient permissions');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                // Inject header
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KORENET OPERATIONS',
+                    gradient: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)'
+                });
+                
+                // Initialize tabs
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                // Load data
+                await loadOperations();
+                await loadKorePulse();
+                await loadJobs();
+                await loadWorkflows();
+                await loadSystemHealth();
+                await loadStatistics();
+                
+                // Start auto-refresh (every 15 seconds)
+                startAutoRefresh();
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        function startAutoRefresh() {
+            refreshInterval = setInterval(async () => {
+                await loadOperations();
+                await loadKorePulse();
+                await loadStatistics();
+            }, 15000); // Refresh every 15 seconds
+        }
+        
+        window.addEventListener('beforeunload', () => {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+            }
+        });
+        
+        async function loadOperations() {
+            try {
+                const container = document.getElementById('operationsContainer');
+                
+                const operations = await KoreCore.bffFetch('/ops/operations');
+                
+                if (!operations || operations.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No active operations</div>';
+                    return;
+                }
+                
+                container.innerHTML = operations.map(op => {
+                    const statusClass = op.status === 'running' ? 'status-running' : 
+                                       op.status === 'pending' ? 'status-pending' : 'status-failed';
+                    
+                    return `
+                        <div class="ops-card">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                                <div>
+                                    <div style="font-size: 18px; font-weight: 700; color: var(--kore-gray-700);">
+                                        ${op.name || 'N/A'}
+                                    </div>
+                                    <div style="color: var(--kore-gray-500); font-size: 14px; margin-top: 5px;">
+                                        ${op.description || 'N/A'}
+                                    </div>
+                                </div>
+                                <span class="operation-status ${statusClass}">
+                                    ${op.status === 'running' ? '● Running' : 
+                                      op.status === 'pending' ? '⏳ Pending' : '✗ Failed'}
+                                </span>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 15px;">
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Started</div>
+                                    <div style="font-size: 14px; font-weight: 600;">
+                                        ${op.startedAt ? KoreCore.formatRelativeTime(op.startedAt) : 'N/A'}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Progress</div>
+                                    <div style="font-size: 14px; font-weight: 600;">${op.progress || 0}%</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Initiated By</div>
+                                    <div style="font-size: 14px; font-weight: 600;">${op.initiatedBy || 'System'}</div>
+                                </div>
+                            </div>
+                            
+                            ${op.progress ? `
+                                <div style="background: var(--kore-gray-200); height: 8px; border-radius: var(--radius-full); overflow: hidden; margin-top: 10px;">
+                                    <div style="background: linear-gradient(90deg, var(--kore-success) 0%, var(--kore-primary) 100%); height: 100%; width: ${op.progress}%; transition: width var(--transition-base);"></div>
+                                </div>
+                            ` : ''}
+                            
+                            <div style="margin-top: 15px; display: flex; gap: 10px;">
+                                <button class="btn btn-small" onclick="viewOperation('${op.id}')">View Details</button>
+                                ${op.status === 'running' ? `
+                                    <button class="btn btn-small btn-error" onclick="cancelOperation('${op.id}')">Cancel</button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+            } catch (error) {
+                console.error('Operations loading error:', error);
+                const container = document.getElementById('operationsContainer');
+                container.innerHTML = '<div class="alert alert-error">Failed to load operations</div>';
+            }
+        }
+        
+        async function loadKorePulse() {
+            try {
+                const container = document.getElementById('korepulseContainer');
+                
+                const metrics = await KoreCore.bffFetch('/ops/korepulse/metrics');
+                
+                if (!metrics) {
+                    container.innerHTML = '<div class="empty-state">No KorePulse metrics available</div>';
+                    return;
+                }
+                
+                container.innerHTML = `
+                    <div class="grid grid-3">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Request Rate</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">
+                                ${metrics.requestRate || 0}/s
+                            </div>
+                        </div>
+                        
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Error Rate</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: ${(metrics.errorRate || 0) > 5 ? 'var(--kore-error)' : 'var(--kore-success)'};">
+                                ${metrics.errorRate || 0}%
+                            </div>
+                        </div>
+                        
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Avg Latency</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">
+                                ${metrics.avgLatency || 0}ms
+                            </div>
+                        </div>
+                    </div>
+                    
+                    ${metrics.services && metrics.services.length > 0 ? `
+                        <div class="kore-card" style="margin-top: 20px;">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Service Health</h4>
+                            <div class="grid grid-2">
+                                ${metrics.services.map(service => `
+                                    <div style="padding: 15px; background: var(--kore-gray-50); border-radius: var(--radius-md);">
+                                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                                            <div>
+                                                <div style="font-weight: 600;">${service.name}</div>
+                                                <div style="font-size: 13px; color: var(--kore-gray-500);">
+                                                    ${service.responseTime || 0}ms avg
+                                                </div>
+                                            </div>
+                                            <div style="font-size: 24px;">
+                                                ${service.healthy ? '✓' : '✗'}
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                `;
+                
+            } catch (error) {
+                console.error('KorePulse loading error:', error);
+                const container = document.getElementById('korepulseContainer');
+                container.innerHTML = '<div class="alert alert-error">Failed to load KorePulse metrics</div>';
+            }
+        }
+        
+        async function loadJobs() {
+            try {
+                const container = document.getElementById('jobsContainer');
+                
+                const jobs = await KoreCore.bffFetch('/ops/jobs');
+                
+                if (!jobs || jobs.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No background jobs</div>';
+                    return;
+                }
+                
+                container.innerHTML = jobs.map(job => {
+                    const statusClass = job.status === 'completed' ? 'status-running' : 
+                                       job.status === 'running' ? 'status-pending' : 'status-failed';
+                    
+                    return `
+                        <div class="ops-card">
+                            <div style="display: flex; justify-content: space-between; align-items: start;">
+                                <div>
+                                    <div style="font-weight: 600;">${job.name || 'N/A'}</div>
+                                    <div style="font-size: 13px; color: var(--kore-gray-500); margin-top: 5px;">
+                                        ${job.description || 'N/A'}
+                                    </div>
+                                </div>
+                                <span class="operation-status ${statusClass}">
+                                    ${job.status || 'unknown'}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+            } catch (error) {
+                console.error('Jobs loading error:', error);
+                const container = document.getElementById('jobsContainer');
+                container.innerHTML = '<div class="alert alert-error">Failed to load background jobs</div>';
+            }
+        }
+        
+        async function loadWorkflows() {
+            try {
+                const container = document.getElementById('workflowsContainer');
+                
+                const workflows = await KoreCore.bffFetch('/ops/workflows');
+                
+                if (!workflows || workflows.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No workflows configured</div>';
+                    return;
+                }
+                
+                container.innerHTML = workflows.map(workflow => `
+                    <div class="ops-card">
+                        <div style="font-weight: 600; margin-bottom: 10px;">${workflow.name || 'N/A'}</div>
+                        <div style="font-size: 13px; color: var(--kore-gray-600);">
+                            ${workflow.description || 'N/A'}
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <button class="btn btn-small" onclick="executeWorkflow('${workflow.id}')">Execute</button>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Workflows loading error:', error);
+                const container = document.getElementById('workflowsContainer');
+                container.innerHTML = '<div class="alert alert-error">Failed to load workflows</div>';
+            }
+        }
+        
+        async function loadSystemHealth() {
+            try {
+                const container = document.getElementById('healthContainer');
+                
+                const health = await KoreCore.bffFetch('/ops/health');
+                
+                container.innerHTML = `
+                    <div class="grid grid-2">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Overall Health</h4>
+                            <div style="font-size: 48px; font-weight: 800; color: ${health.healthy ? 'var(--kore-success)' : 'var(--kore-error)'};">
+                                ${health.healthy ? '✓' : '✗'}
+                            </div>
+                            <div style="margin-top: 10px; color: var(--kore-gray-600);">
+                                ${health.healthy ? 'All systems operational' : 'System degraded'}
+                            </div>
+                        </div>
+                        
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Uptime</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">
+                                ${health.uptime || '99.9%'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('System health loading error:', error);
+                const container = document.getElementById('healthContainer');
+                container.innerHTML = '<div class="alert alert-error">Failed to load system health</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/ops/statistics');
+                
+                document.getElementById('activeOps').textContent = stats.activeOps || 0;
+                document.getElementById('opsToday').textContent = stats.opsToday || 0;
+                document.getElementById('successRate').textContent = `${stats.successRate || 0}%`;
+                document.getElementById('avgProcessingTime').textContent = `${stats.avgProcessingTime || 0}s`;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+                // Silently fail - statistics are not critical
+            }
+        }
+        
+        async function refreshOperations() {
+            KoreUI.Toast.info('Refreshing operations...');
+            await loadOperations();
+            KoreUI.Toast.success('Operations refreshed');
+        }
+        
+        async function refreshJobs() {
+            KoreUI.Toast.info('Refreshing jobs...');
+            await loadJobs();
+            KoreUI.Toast.success('Jobs refreshed');
+        }
+        
+        function viewOperation(opId) {
+            window.location.href = `/ops/operations/${opId}`;
+        }
+        
+        async function cancelOperation(opId) {
+            try {
+                await KoreCore.bffFetch(`/ops/operations/${opId}/cancel`, {
+                    method: 'POST'
+                });
+                
+                KoreUI.Toast.success('Operation cancelled');
+                await loadOperations();
+                
+            } catch (error) {
+                console.error('Cancel operation error:', error);
+                KoreUI.Toast.error('Failed to cancel operation');
+            }
+        }
+        
+        async function executeWorkflow(workflowId) {
+            try {
+                KoreUI.Toast.info('Executing workflow...');
+                
+                await KoreCore.bffFetch(`/ops/workflows/${workflowId}/execute`, {
+                    method: 'POST'
+                });
+                
+                KoreUI.Toast.success('Workflow execution started');
+                await loadOperations();
+                
+            } catch (error) {
+                console.error('Workflow execution error:', error);
+                KoreUI.Toast.error('Failed to execute workflow');
+            }
+        }
+        
+        // Setup tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>

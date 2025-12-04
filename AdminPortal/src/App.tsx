@@ -1,0 +1,213 @@
+import React, { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { LoginPage } from './components/LoginPage';
+import { LandingPage } from './components/LandingPage';
+import { AdminDashboard } from './components/AdminDashboard';
+import { UserManagement } from './components/UserManagement';
+import { SecurityRights } from './components/SecurityRights';
+import { SystemMonitoring } from './components/SystemMonitoring';
+import { EmbeddedAIAssistant } from './components/EmbeddedAIAssistant';
+import { Navigation } from './components/Navigation';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { DashboardEmbed } from './components/DashboardEmbed';
+import { PaymentsHub } from './components/PaymentsHub';
+import { TreasuryHub } from './components/TreasuryHub';
+import { OpsHub } from './components/OpsHub';
+import { dashboards } from './dashboards';
+import './App.css';
+
+interface User {
+  id: string;
+  username: string;
+  email: string;
+  role: string;
+  permissions: string[];
+  koreId?: string;
+  vipAddress?: string;
+}
+
+interface AuthState {
+  isAuthenticated: boolean;
+  user: User | null;
+  token: string | null;
+}
+
+const App: React.FC = () => {
+  const [authState, setAuthState] = useState<AuthState>({
+    isAuthenticated: false,
+    user: null,
+    token: null
+  });
+  const [currentPage, setCurrentPage] = useState('dashboard');
+  const [lastUserAction, setLastUserAction] = useState('');
+
+  useEffect(() => {
+    const token = localStorage.getItem('korenet_admin_token');
+    const userData = localStorage.getItem('korenet_admin_user');
+    
+    if (token && userData) {
+      setAuthState({
+        isAuthenticated: true,
+        user: JSON.parse(userData),
+        token
+      });
+    }
+  }, []);
+
+  const handleLogin = async (credentials: { username: string; password: string }) => {
+    try {
+      const mockUser: User = {
+        id: '1',
+        username: credentials.username,
+        email: `${credentials.username}@korenet.cloud`,
+        role: 'admin',
+        permissions: ['user_management', 'security_rights', 'system_monitoring', 'audit_logs'],
+        koreId: `KORE-${Date.now()}`,
+        vipAddress: `${credentials.username}.korenet.vip`
+      };
+
+      const mockToken = `jwt_token_${Date.now()}`;
+
+      localStorage.setItem('korenet_admin_token', mockToken);
+      localStorage.setItem('korenet_admin_user', JSON.stringify(mockUser));
+
+      setAuthState({
+        isAuthenticated: true,
+        user: mockUser,
+        token: mockToken
+      });
+
+      setLastUserAction('User logged in successfully');
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: 'Authentication failed' };
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('korenet_admin_token');
+    localStorage.removeItem('korenet_admin_user');
+    setAuthState({
+      isAuthenticated: false,
+      user: null,
+      token: null
+    });
+    setLastUserAction('User logged out');
+  };
+
+  const handleAISuggestion = async (suggestion: string) => {
+    console.log(`AI Suggestion for ${currentPage}:`, suggestion);
+    setLastUserAction(`AI suggested: ${suggestion}`);
+  };
+
+  const updateUserAction = (action: string) => {
+    setLastUserAction(action);
+  };
+
+  if (!authState.isAuthenticated) {
+    return (
+      <Router>
+        <Routes>
+          <Route path="/login" element={<LoginPage onLogin={handleLogin} />} />
+          <Route path="/" element={<LandingPage />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </Router>
+    );
+  }
+
+  return (
+    <Router>
+      <div className="admin-app">
+        <Navigation 
+          currentPage={currentPage} 
+          onPageChange={setCurrentPage}
+          user={authState.user!}
+          onLogout={handleLogout}
+        />
+        
+        <EmbeddedAIAssistant 
+          pageContext={currentPage}
+          userAction={lastUserAction}
+          onSuggestionApplied={handleAISuggestion}
+          user={authState.user!}
+        />
+        
+        <main className="admin-main-content">
+          <Routes>
+            <Route 
+              path="/dashboard" 
+              element={
+                <AdminDashboard 
+                  user={authState.user!}
+                  onUserAction={updateUserAction}
+                />
+              } 
+            />
+            <Route 
+              path="/users" 
+              element={
+                <UserManagement 
+                  user={authState.user!}
+                  onUserAction={updateUserAction}
+                />
+              } 
+            />
+            <Route 
+              path="/security" 
+              element={
+                <SecurityRights 
+                  user={authState.user!}
+                  onUserAction={updateUserAction}
+                />
+              } 
+            />
+            <Route 
+              path="/monitoring" 
+              element={
+                <SystemMonitoring 
+                  user={authState.user!}
+                  onUserAction={updateUserAction}
+                />
+              } 
+            />
+            {dashboards.map(dashboard => (
+              <Route
+                key={dashboard.id}
+                path={dashboard.path}
+                element={
+                  <ErrorBoundary>
+                    {dashboard.useHub ? (
+                      dashboard.id === 'payments' ? (
+                        <PaymentsHub user={authState.user!} />
+                      ) : dashboard.id === 'treasury' ? (
+                        <TreasuryHub user={authState.user!} />
+                      ) : dashboard.id === 'ops' ? (
+                        <OpsHub user={authState.user!} />
+                      ) : (
+                        <DashboardEmbed 
+                          url={dashboard.url} 
+                          title={`${dashboard.label} Dashboard`}
+                          dashboardId={dashboard.id}
+                        />
+                      )
+                    ) : (
+                      <DashboardEmbed 
+                        url={dashboard.url} 
+                        title={`${dashboard.label} Dashboard`}
+                        dashboardId={dashboard.id}
+                      />
+                    )}
+                  </ErrorBoundary>
+                }
+              />
+            ))}
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          </Routes>
+        </main>
+      </div>
+    </Router>
+  );
+};
+
+export default App;

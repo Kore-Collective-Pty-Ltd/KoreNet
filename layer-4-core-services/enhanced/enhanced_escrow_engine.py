@@ -32,8 +32,10 @@ import aiohttp
 
 logger = logging.getLogger(__name__)
 
+
 class EscrowStatus(Enum):
     """Escrow transaction status"""
+
     CREATED = "CREATED"
     FUNDED = "FUNDED"
     ACTIVE = "ACTIVE"
@@ -43,8 +45,10 @@ class EscrowStatus(Enum):
     EXPIRED = "EXPIRED"
     CANCELLED = "CANCELLED"
 
+
 class EscrowType(Enum):
     """Types of escrow arrangements"""
+
     SIMPLE = "SIMPLE"  # Basic 2-party escrow
     MULTI_PARTY = "MULTI_PARTY"  # Multiple beneficiaries
     MILESTONE = "MILESTONE"  # Release based on milestones
@@ -52,8 +56,10 @@ class EscrowType(Enum):
     CONDITIONAL = "CONDITIONAL"  # Smart contract conditions
     DISPUTE_RESOLUTION = "DISPUTE_RESOLUTION"  # With arbitration
 
+
 class ReleaseCondition(Enum):
     """Escrow release conditions"""
+
     MANUAL_RELEASE = "MANUAL_RELEASE"
     TIME_BASED = "TIME_BASED"
     MILESTONE_COMPLETION = "MILESTONE_COMPLETION"
@@ -61,17 +67,21 @@ class ReleaseCondition(Enum):
     MULTI_SIGNATURE = "MULTI_SIGNATURE"
     EXTERNAL_VERIFICATION = "EXTERNAL_VERIFICATION"
 
+
 class DisputeStatus(Enum):
     """Dispute resolution status"""
+
     NO_DISPUTE = "NO_DISPUTE"
     DISPUTE_RAISED = "DISPUTE_RAISED"
     UNDER_REVIEW = "UNDER_REVIEW"
     ARBITRATION = "ARBITRATION"
     RESOLVED = "RESOLVED"
 
+
 @dataclass
 class EscrowParty:
     """Escrow participant information"""
+
     party_id: str
     party_type: str  # BUYER, SELLER, AGENT, ARBITRATOR
     name: str
@@ -80,14 +90,16 @@ class EscrowParty:
     wallet_address: Optional[str] = None
     verification_status: str = "PENDING"
     role_permissions: List[str] = None
-    
+
     def __post_init__(self):
         if self.role_permissions is None:
             self.role_permissions = []
 
+
 @dataclass
 class EscrowCondition:
     """Escrow release condition"""
+
     condition_id: str
     condition_type: ReleaseCondition
     description: str
@@ -95,14 +107,16 @@ class EscrowCondition:
     is_met: bool = False
     verification_data: Optional[Dict[str, Any]] = None
     created_timestamp: str = ""
-    
+
     def __post_init__(self):
         if not self.created_timestamp:
             self.created_timestamp = datetime.now(timezone.utc).isoformat()
 
+
 @dataclass
 class EscrowMilestone:
     """Milestone for staged release"""
+
     milestone_id: str
     description: str
     percentage: float  # Percentage of total amount
@@ -110,14 +124,16 @@ class EscrowMilestone:
     status: str = "PENDING"
     completion_timestamp: Optional[str] = None
     verification_signatures: List[Dict[str, str]] = None
-    
+
     def __post_init__(self):
         if self.verification_signatures is None:
             self.verification_signatures = []
 
+
 @dataclass
 class EscrowTransaction:
     """Complete escrow transaction record"""
+
     escrow_id: str
     escrow_type: EscrowType
     status: EscrowStatus
@@ -137,16 +153,18 @@ class EscrowTransaction:
     transaction_hash: Optional[str] = None
     release_signatures: List[Dict[str, str]] = None
     audit_trail: List[Dict[str, Any]] = None
-    
+
     def __post_init__(self):
         if self.release_signatures is None:
             self.release_signatures = []
         if self.audit_trail is None:
             self.audit_trail = []
 
+
 @dataclass
 class DisputeRecord:
     """Dispute resolution record"""
+
     dispute_id: str
     escrow_id: str
     raised_by: str
@@ -157,21 +175,24 @@ class DisputeRecord:
     status: DisputeStatus
     resolution: Optional[str] = None
     created_timestamp: str = ""
-    
+
     def __post_init__(self):
         if not self.created_timestamp:
             self.created_timestamp = datetime.now(timezone.utc).isoformat()
 
+
 class EnhancedEscrowEngine:
     """Enhanced Escrow Engine for Global Secure Settlement Network"""
-    
-    def __init__(self, 
-                 blockchain_config: Dict[str, Any] = None,
-                 signing_key: str = None,
-                 arbitration_service_url: str = None):
+
+    def __init__(
+        self,
+        blockchain_config: Dict[str, Any] = None,
+        signing_key: str = None,
+        arbitration_service_url: str = None,
+    ):
         """
         Initialize Enhanced Escrow Engine
-        
+
         Args:
             blockchain_config: Blockchain network configuration
             signing_key: Private key for escrow engine signatures
@@ -180,24 +201,26 @@ class EnhancedEscrowEngine:
         self.blockchain_config = blockchain_config or {}
         self.signing_key = signing_key or self._generate_signing_key()
         self.arbitration_service_url = arbitration_service_url
-        
+
         # Active escrow transactions
         self.active_escrows: Dict[str, EscrowTransaction] = {}
         self.dispute_records: Dict[str, DisputeRecord] = {}
-        
+
         logger.info("Enhanced Escrow Engine initialized")
 
-    async def create_escrow(self, 
-                          amount: Union[str, Decimal],
-                          currency: str,
-                          parties: List[EscrowParty],
-                          escrow_type: EscrowType = EscrowType.SIMPLE,
-                          conditions: List[EscrowCondition] = None,
-                          milestones: List[EscrowMilestone] = None,
-                          expiry_hours: int = 168) -> str:  # Default 7 days
+    async def create_escrow(
+        self,
+        amount: Union[str, Decimal],
+        currency: str,
+        parties: List[EscrowParty],
+        escrow_type: EscrowType = EscrowType.SIMPLE,
+        conditions: List[EscrowCondition] = None,
+        milestones: List[EscrowMilestone] = None,
+        expiry_hours: int = 168,
+    ) -> str:  # Default 7 days
         """
         Create new escrow transaction
-        
+
         Args:
             amount: Escrow amount
             currency: Currency code
@@ -206,24 +229,24 @@ class EnhancedEscrowEngine:
             conditions: Release conditions
             milestones: Milestone definitions
             expiry_hours: Expiry time in hours
-            
+
         Returns:
             str: Escrow ID
         """
         try:
             escrow_id = self._generate_escrow_id()
             current_time = datetime.now(timezone.utc)
-            
+
             # Validate parties
             if len(parties) < 2:
                 raise ValueError("Escrow requires at least 2 parties")
-            
+
             # Validate amount
             if isinstance(amount, str):
                 amount = Decimal(amount)
             if amount <= 0:
                 raise ValueError("Escrow amount must be positive")
-            
+
             # Default conditions
             if conditions is None:
                 conditions = [
@@ -231,10 +254,10 @@ class EnhancedEscrowEngine:
                         condition_id=str(uuid.uuid4()),
                         condition_type=ReleaseCondition.MULTI_SIGNATURE,
                         description="Requires multi-party signature for release",
-                        parameters={"required_signatures": len(parties) - 1}
+                        parameters={"required_signatures": len(parties) - 1},
                     )
                 ]
-            
+
             # Default milestones for simple escrow
             if milestones is None and escrow_type == EscrowType.MILESTONE:
                 milestones = [
@@ -242,12 +265,12 @@ class EnhancedEscrowEngine:
                         milestone_id=str(uuid.uuid4()),
                         description="Full delivery completion",
                         percentage=100.0,
-                        conditions=conditions
+                        conditions=conditions,
                     )
                 ]
             elif milestones is None:
                 milestones = []
-            
+
             # Create escrow transaction
             escrow_transaction = EscrowTransaction(
                 escrow_id=escrow_id,
@@ -262,88 +285,95 @@ class EnhancedEscrowEngine:
                 milestones=milestones,
                 dispute_status=DisputeStatus.NO_DISPUTE,
                 smart_contract_address=None,  # Will be set if smart contract deployed
-                blockchain_network=self.blockchain_config.get('network', 'ethereum'),
+                blockchain_network=self.blockchain_config.get("network", "ethereum"),
                 creation_timestamp=current_time.isoformat(),
-                expiry_timestamp=(current_time + timedelta(hours=expiry_hours)).isoformat(),
-                last_updated=current_time.isoformat()
+                expiry_timestamp=(
+                    current_time + timedelta(hours=expiry_hours)
+                ).isoformat(),
+                last_updated=current_time.isoformat(),
             )
-            
+
             # Deploy smart contract if needed
             if escrow_type in [EscrowType.CONDITIONAL, EscrowType.TIME_LOCKED]:
                 contract_address = await self._deploy_smart_contract(escrow_transaction)
                 escrow_transaction.smart_contract_address = contract_address
-            
+
             # Add to audit trail
-            await self._add_audit_event(escrow_transaction, "ESCROW_CREATED", {
-                "amount": str(amount),
-                "currency": currency,
-                "parties_count": len(parties),
-                "escrow_type": escrow_type.value
-            })
-            
+            await self._add_audit_event(
+                escrow_transaction,
+                "ESCROW_CREATED",
+                {
+                    "amount": str(amount),
+                    "currency": currency,
+                    "parties_count": len(parties),
+                    "escrow_type": escrow_type.value,
+                },
+            )
+
             # Store escrow
             self.active_escrows[escrow_id] = escrow_transaction
-            
+
             logger.info(f"Escrow created: {escrow_id} - {currency} {amount}")
             return escrow_id
-            
+
         except Exception as e:
             logger.error(f"Failed to create escrow: {e}")
             raise
 
-    async def fund_escrow(self, 
-                         escrow_id: str,
-                         funding_source: str,
-                         funding_transaction_hash: str) -> bool:
+    async def fund_escrow(
+        self, escrow_id: str, funding_source: str, funding_transaction_hash: str
+    ) -> bool:
         """
         Fund escrow with specified amount
-        
+
         Args:
             escrow_id: Escrow transaction ID
             funding_source: Source account/wallet
             funding_transaction_hash: Blockchain transaction hash
-            
+
         Returns:
             bool: True if funding successful
         """
         try:
             if escrow_id not in self.active_escrows:
                 raise ValueError(f"Escrow {escrow_id} not found")
-            
+
             escrow = self.active_escrows[escrow_id]
-            
+
             if escrow.status != EscrowStatus.CREATED:
                 raise ValueError(f"Escrow {escrow_id} is not in CREATED status")
-            
+
             # Verify funding transaction on blockchain
             funding_verified = await self._verify_funding_transaction(
-                funding_transaction_hash, 
-                escrow.total_amount, 
-                escrow.currency
+                funding_transaction_hash, escrow.total_amount, escrow.currency
             )
-            
+
             if not funding_verified:
                 raise ValueError("Funding transaction verification failed")
-            
+
             # Update escrow
             escrow.funding_source = funding_source
             escrow.transaction_hash = funding_transaction_hash
             escrow.status = EscrowStatus.FUNDED
             escrow.last_updated = datetime.now(timezone.utc).isoformat()
-            
+
             # Add audit event
-            await self._add_audit_event(escrow, "ESCROW_FUNDED", {
-                "funding_source": funding_source,
-                "transaction_hash": funding_transaction_hash,
-                "amount": str(escrow.total_amount)
-            })
-            
+            await self._add_audit_event(
+                escrow,
+                "ESCROW_FUNDED",
+                {
+                    "funding_source": funding_source,
+                    "transaction_hash": funding_transaction_hash,
+                    "amount": str(escrow.total_amount),
+                },
+            )
+
             # Activate escrow
             await self._activate_escrow(escrow)
-            
+
             logger.info(f"Escrow funded: {escrow_id}")
             return True
-            
+
         except Exception as e:
             logger.error(f"Failed to fund escrow {escrow_id}: {e}")
             raise
@@ -353,80 +383,89 @@ class EnhancedEscrowEngine:
         try:
             escrow.status = EscrowStatus.ACTIVE
             escrow.last_updated = datetime.now(timezone.utc).isoformat()
-            
+
             # Start monitoring conditions
             await self._start_condition_monitoring(escrow)
-            
+
             # Notify parties
-            await self._notify_parties(escrow, "ESCROW_ACTIVATED", {
-                "escrow_id": escrow.escrow_id,
-                "amount": str(escrow.total_amount),
-                "currency": escrow.currency
-            })
-            
+            await self._notify_parties(
+                escrow,
+                "ESCROW_ACTIVATED",
+                {
+                    "escrow_id": escrow.escrow_id,
+                    "amount": str(escrow.total_amount),
+                    "currency": escrow.currency,
+                },
+            )
+
             await self._add_audit_event(escrow, "ESCROW_ACTIVATED", {})
-            
+
             logger.info(f"Escrow activated: {escrow.escrow_id}")
-            
+
         except Exception as e:
             logger.error(f"Failed to activate escrow: {e}")
             raise
 
-    async def add_signature(self, 
-                          escrow_id: str,
-                          party_id: str,
-                          signature: str,
-                          signature_type: str = "RELEASE") -> bool:
+    async def add_signature(
+        self,
+        escrow_id: str,
+        party_id: str,
+        signature: str,
+        signature_type: str = "RELEASE",
+    ) -> bool:
         """
         Add party signature for escrow release
-        
+
         Args:
             escrow_id: Escrow transaction ID
             party_id: Signing party ID
             signature: Digital signature
             signature_type: Type of signature (RELEASE, MILESTONE, DISPUTE)
-            
+
         Returns:
             bool: True if signature accepted
         """
         try:
             if escrow_id not in self.active_escrows:
                 raise ValueError(f"Escrow {escrow_id} not found")
-            
+
             escrow = self.active_escrows[escrow_id]
-            
+
             # Verify party is authorized
             party = next((p for p in escrow.parties if p.party_id == party_id), None)
             if not party:
-                raise ValueError(f"Party {party_id} not authorized for escrow {escrow_id}")
-            
+                raise ValueError(
+                    f"Party {party_id} not authorized for escrow {escrow_id}"
+                )
+
             # Verify signature
             if not await self._verify_signature(party, signature, escrow_id):
                 raise ValueError("Invalid signature")
-            
+
             # Add signature
             signature_record = {
                 "party_id": party_id,
                 "signature": signature,
                 "signature_type": signature_type,
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             escrow.release_signatures.append(signature_record)
             escrow.last_updated = datetime.now(timezone.utc).isoformat()
-            
-            await self._add_audit_event(escrow, "SIGNATURE_ADDED", {
-                "party_id": party_id,
-                "signature_type": signature_type
-            })
-            
+
+            await self._add_audit_event(
+                escrow,
+                "SIGNATURE_ADDED",
+                {"party_id": party_id, "signature_type": signature_type},
+            )
+
             # Check if release conditions are met
             if signature_type == "RELEASE":
                 await self._check_release_conditions(escrow)
-            
+
             logger.info(f"Signature added to escrow {escrow_id} by party {party_id}")
             return True
-            
+
         except Exception as e:
             logger.error(f"Failed to add signature: {e}")
             raise
@@ -435,54 +474,68 @@ class EnhancedEscrowEngine:
         """Check if all release conditions are met"""
         try:
             all_conditions_met = True
-            
+
             for condition in escrow.conditions:
                 if not await self._evaluate_condition(escrow, condition):
                     all_conditions_met = False
                     break
-            
+
             # Check milestone completion for milestone-based escrows
             if escrow.escrow_type == EscrowType.MILESTONE:
-                milestone_conditions_met = await self._check_milestone_completion(escrow)
+                milestone_conditions_met = await self._check_milestone_completion(
+                    escrow
+                )
                 all_conditions_met = all_conditions_met and milestone_conditions_met
-            
+
             if all_conditions_met:
                 await self._release_escrow(escrow)
-            
+
         except Exception as e:
             logger.error(f"Failed to check release conditions: {e}")
             raise
 
-    async def _evaluate_condition(self, 
-                                escrow: EscrowTransaction, 
-                                condition: EscrowCondition) -> bool:
+    async def _evaluate_condition(
+        self, escrow: EscrowTransaction, condition: EscrowCondition
+    ) -> bool:
         """Evaluate specific release condition"""
         try:
             if condition.condition_type == ReleaseCondition.MULTI_SIGNATURE:
-                required_sigs = condition.parameters.get("required_signatures", len(escrow.parties) - 1)
-                release_signatures = [s for s in escrow.release_signatures if s["signature_type"] == "RELEASE"]
+                required_sigs = condition.parameters.get(
+                    "required_signatures", len(escrow.parties) - 1
+                )
+                release_signatures = [
+                    s
+                    for s in escrow.release_signatures
+                    if s["signature_type"] == "RELEASE"
+                ]
                 return len(release_signatures) >= required_sigs
-            
+
             elif condition.condition_type == ReleaseCondition.TIME_BASED:
                 release_time = condition.parameters.get("release_time")
                 if release_time:
-                    return datetime.now(timezone.utc) >= datetime.fromisoformat(release_time.replace('Z', '+00:00'))
+                    return datetime.now(timezone.utc) >= datetime.fromisoformat(
+                        release_time.replace("Z", "+00:00")
+                    )
                 return False
-            
+
             elif condition.condition_type == ReleaseCondition.SMART_CONTRACT:
                 if escrow.smart_contract_address:
-                    return await self._check_smart_contract_conditions(escrow, condition)
+                    return await self._check_smart_contract_conditions(
+                        escrow, condition
+                    )
                 return False
-            
+
             elif condition.condition_type == ReleaseCondition.EXTERNAL_VERIFICATION:
                 verification_url = condition.parameters.get("verification_url")
                 if verification_url:
-                    return await self._check_external_verification(verification_url, escrow, condition)
+                    return await self._check_external_verification(
+                        verification_url, escrow, condition
+                    )
                 return False
-            
+
             # Manual release or other conditions
             return condition.is_met
-            
+
         except Exception as e:
             logger.error(f"Failed to evaluate condition {condition.condition_id}: {e}")
             return False
@@ -492,74 +545,88 @@ class EnhancedEscrowEngine:
         try:
             if escrow.status != EscrowStatus.ACTIVE:
                 raise ValueError(f"Escrow {escrow.escrow_id} is not in ACTIVE status")
-            
+
             # Execute blockchain transfer
             transfer_hash = await self._execute_blockchain_transfer(
                 escrow.funding_source,
                 escrow.destination_account,
                 escrow.total_amount,
-                escrow.currency
+                escrow.currency,
             )
-            
+
             # Update escrow status
             escrow.status = EscrowStatus.RELEASED
             escrow.transaction_hash = transfer_hash
             escrow.last_updated = datetime.now(timezone.utc).isoformat()
-            
+
             # Add audit event
-            await self._add_audit_event(escrow, "ESCROW_RELEASED", {
-                "transfer_hash": transfer_hash,
-                "amount": str(escrow.total_amount),
-                "destination": escrow.destination_account
-            })
-            
+            await self._add_audit_event(
+                escrow,
+                "ESCROW_RELEASED",
+                {
+                    "transfer_hash": transfer_hash,
+                    "amount": str(escrow.total_amount),
+                    "destination": escrow.destination_account,
+                },
+            )
+
             # Notify parties
-            await self._notify_parties(escrow, "ESCROW_RELEASED", {
-                "escrow_id": escrow.escrow_id,
-                "amount": str(escrow.total_amount),
-                "transfer_hash": transfer_hash
-            })
-            
+            await self._notify_parties(
+                escrow,
+                "ESCROW_RELEASED",
+                {
+                    "escrow_id": escrow.escrow_id,
+                    "amount": str(escrow.total_amount),
+                    "transfer_hash": transfer_hash,
+                },
+            )
+
             # Remove from active escrows
             del self.active_escrows[escrow.escrow_id]
-            
+
             logger.info(f"Escrow released: {escrow.escrow_id} - {transfer_hash}")
-            
+
         except Exception as e:
             logger.error(f"Failed to release escrow {escrow.escrow_id}: {e}")
             raise
 
-    async def raise_dispute(self, 
-                          escrow_id: str,
-                          raised_by: str,
-                          dispute_reason: str,
-                          evidence_documents: List[str] = None) -> str:
+    async def raise_dispute(
+        self,
+        escrow_id: str,
+        raised_by: str,
+        dispute_reason: str,
+        evidence_documents: List[str] = None,
+    ) -> str:
         """
         Raise dispute for escrow transaction
-        
+
         Args:
             escrow_id: Escrow transaction ID
             raised_by: Party raising the dispute
             dispute_reason: Reason for dispute
             evidence_documents: Supporting evidence documents
-            
+
         Returns:
             str: Dispute ID
         """
         try:
             if escrow_id not in self.active_escrows:
                 raise ValueError(f"Escrow {escrow_id} not found")
-            
+
             escrow = self.active_escrows[escrow_id]
-            
+
             if escrow.status not in [EscrowStatus.ACTIVE, EscrowStatus.FUNDED]:
-                raise ValueError(f"Cannot raise dispute for escrow in {escrow.status} status")
-            
+                raise ValueError(
+                    f"Cannot raise dispute for escrow in {escrow.status} status"
+                )
+
             # Verify party is authorized to raise dispute
             party = next((p for p in escrow.parties if p.party_id == raised_by), None)
             if not party:
-                raise ValueError(f"Party {raised_by} not authorized for escrow {escrow_id}")
-            
+                raise ValueError(
+                    f"Party {raised_by} not authorized for escrow {escrow_id}"
+                )
+
             # Create dispute record
             dispute_id = self._generate_dispute_id()
             dispute_record = DisputeRecord(
@@ -569,70 +636,77 @@ class EnhancedEscrowEngine:
                 dispute_reason=dispute_reason,
                 evidence_documents=evidence_documents or [],
                 resolution_deadline=(datetime.now() + timedelta(days=14)).isoformat(),
-                status=DisputeStatus.DISPUTE_RAISED
+                status=DisputeStatus.DISPUTE_RAISED,
             )
-            
+
             # Update escrow status
             escrow.status = EscrowStatus.DISPUTED
             escrow.dispute_status = DisputeStatus.DISPUTE_RAISED
             escrow.last_updated = datetime.now(timezone.utc).isoformat()
-            
+
             # Store dispute record
             self.dispute_records[dispute_id] = dispute_record
-            
+
             # Add audit event
-            await self._add_audit_event(escrow, "DISPUTE_RAISED", {
-                "dispute_id": dispute_id,
-                "raised_by": raised_by,
-                "reason": dispute_reason
-            })
-            
+            await self._add_audit_event(
+                escrow,
+                "DISPUTE_RAISED",
+                {
+                    "dispute_id": dispute_id,
+                    "raised_by": raised_by,
+                    "reason": dispute_reason,
+                },
+            )
+
             # Assign arbitrator if arbitration service available
             if self.arbitration_service_url:
                 arbitrator = await self._assign_arbitrator(dispute_record)
                 dispute_record.arbitrator_assigned = arbitrator
                 dispute_record.status = DisputeStatus.ARBITRATION
-            
+
             # Notify parties
-            await self._notify_parties(escrow, "DISPUTE_RAISED", {
-                "dispute_id": dispute_id,
-                "raised_by": raised_by,
-                "reason": dispute_reason
-            })
-            
+            await self._notify_parties(
+                escrow,
+                "DISPUTE_RAISED",
+                {
+                    "dispute_id": dispute_id,
+                    "raised_by": raised_by,
+                    "reason": dispute_reason,
+                },
+            )
+
             logger.info(f"Dispute raised for escrow {escrow_id}: {dispute_id}")
             return dispute_id
-            
+
         except Exception as e:
             logger.error(f"Failed to raise dispute: {e}")
             raise
 
-    async def resolve_dispute(self, 
-                            dispute_id: str,
-                            resolution: str,
-                            resolved_by: str) -> bool:
+    async def resolve_dispute(
+        self, dispute_id: str, resolution: str, resolved_by: str
+    ) -> bool:
         """
         Resolve escrow dispute
-        
+
         Args:
             dispute_id: Dispute ID
             resolution: Resolution decision
             resolved_by: Who resolved the dispute
-            
+
         Returns:
             bool: True if resolution successful
         """
         try:
             if dispute_id not in self.dispute_records:
                 raise ValueError(f"Dispute {dispute_id} not found")
-            
+
             dispute = self.dispute_records[dispute_id]
             escrow = self.active_escrows[dispute.escrow_id]
-            
+
             # Update dispute record
             dispute.resolution = resolution
             dispute.status = DisputeStatus.RESOLVED
-            
+
             # Update escrow based on resolution
             if "RELEASE" in resolution.upper():
                 await self._release_escrow(escrow)
@@ -641,25 +715,30 @@ class EnhancedEscrowEngine:
             else:
                 escrow.status = EscrowStatus.ACTIVE
                 escrow.dispute_status = DisputeStatus.RESOLVED
-            
+
             escrow.last_updated = datetime.now(timezone.utc).isoformat()
-            
+
             # Add audit event
-            await self._add_audit_event(escrow, "DISPUTE_RESOLVED", {
-                "dispute_id": dispute_id,
-                "resolution": resolution,
-                "resolved_by": resolved_by
-            })
-            
+            await self._add_audit_event(
+                escrow,
+                "DISPUTE_RESOLVED",
+                {
+                    "dispute_id": dispute_id,
+                    "resolution": resolution,
+                    "resolved_by": resolved_by,
+                },
+            )
+
             # Notify parties
-            await self._notify_parties(escrow, "DISPUTE_RESOLVED", {
-                "dispute_id": dispute_id,
-                "resolution": resolution
-            })
-            
+            await self._notify_parties(
+                escrow,
+                "DISPUTE_RESOLVED",
+                {"dispute_id": dispute_id, "resolution": resolution},
+            )
+
             logger.info(f"Dispute resolved: {dispute_id}")
             return True
-            
+
         except Exception as e:
             logger.error(f"Failed to resolve dispute {dispute_id}: {e}")
             raise
@@ -672,23 +751,24 @@ class EnhancedEscrowEngine:
                 escrow.destination_account or "escrow_holding",
                 escrow.funding_source,
                 escrow.total_amount,
-                escrow.currency
+                escrow.currency,
             )
-            
+
             escrow.status = EscrowStatus.REFUNDED
             escrow.transaction_hash = refund_hash
             escrow.last_updated = datetime.now(timezone.utc).isoformat()
-            
-            await self._add_audit_event(escrow, "ESCROW_REFUNDED", {
-                "refund_hash": refund_hash,
-                "amount": str(escrow.total_amount)
-            })
-            
+
+            await self._add_audit_event(
+                escrow,
+                "ESCROW_REFUNDED",
+                {"refund_hash": refund_hash, "amount": str(escrow.total_amount)},
+            )
+
             # Remove from active escrows
             del self.active_escrows[escrow.escrow_id]
-            
+
             logger.info(f"Escrow refunded: {escrow.escrow_id}")
-            
+
         except Exception as e:
             logger.error(f"Failed to refund escrow: {e}")
             raise
@@ -698,15 +778,17 @@ class EnhancedEscrowEngine:
         try:
             if escrow_id not in self.active_escrows:
                 return None
-            
+
             escrow = self.active_escrows[escrow_id]
-            
+
             # Calculate completion percentage
             completion_percentage = 0.0
             if escrow.milestones:
-                completed_milestones = [m for m in escrow.milestones if m.status == "COMPLETED"]
+                completed_milestones = [
+                    m for m in escrow.milestones if m.status == "COMPLETED"
+                ]
                 completion_percentage = sum(m.percentage for m in completed_milestones)
-            
+
             return {
                 "escrow_id": escrow.escrow_id,
                 "status": escrow.status.value,
@@ -720,9 +802,9 @@ class EnhancedEscrowEngine:
                 "smart_contract_address": escrow.smart_contract_address,
                 "creation_time": escrow.creation_timestamp,
                 "expiry_time": escrow.expiry_timestamp,
-                "last_updated": escrow.last_updated
+                "last_updated": escrow.last_updated,
             }
-            
+
         except Exception as e:
             logger.error(f"Failed to get escrow status: {e}")
             return None
@@ -731,22 +813,21 @@ class EnhancedEscrowEngine:
 
     def _generate_escrow_id(self) -> str:
         """Generate unique escrow ID"""
-        timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
+        timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
         return f"ESC-{timestamp}-{uuid.uuid4().hex[:8].upper()}"
 
     def _generate_dispute_id(self) -> str:
         """Generate unique dispute ID"""
-        timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
+        timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
         return f"DIS-{timestamp}-{uuid.uuid4().hex[:8].upper()}"
 
     def _generate_signing_key(self) -> str:
         """Generate escrow engine signing key"""
         return hashlib.sha256(f"escrow_engine_{uuid.uuid4()}".encode()).hexdigest()
 
-    async def _verify_funding_transaction(self, 
-                                        tx_hash: str, 
-                                        expected_amount: Decimal, 
-                                        currency: str) -> bool:
+    async def _verify_funding_transaction(
+        self, tx_hash: str, expected_amount: Decimal, currency: str
+    ) -> bool:
         """Verify funding transaction on blockchain"""
         # Simulated blockchain verification
         # In production, this would query actual blockchain networks
@@ -755,20 +836,22 @@ class EnhancedEscrowEngine:
     async def _deploy_smart_contract(self, escrow: EscrowTransaction) -> str:
         """Deploy smart contract for escrow"""
         # Simulated smart contract deployment
-        contract_address = f"0x{hashlib.sha256(escrow.escrow_id.encode()).hexdigest()[:40]}"
+        contract_address = (
+            f"0x{hashlib.sha256(escrow.escrow_id.encode()).hexdigest()[:40]}"
+        )
         return contract_address
 
-    async def _execute_blockchain_transfer(self, 
-                                         from_address: str,
-                                         to_address: str, 
-                                         amount: Decimal,
-                                         currency: str) -> str:
+    async def _execute_blockchain_transfer(
+        self, from_address: str, to_address: str, amount: Decimal, currency: str
+    ) -> str:
         """Execute blockchain transfer"""
         # Simulated blockchain transfer
         tx_hash = f"0x{hashlib.sha256(f'{from_address}{to_address}{amount}'.encode()).hexdigest()}"
         return tx_hash
 
-    async def _verify_signature(self, party: EscrowParty, signature: str, message: str) -> bool:
+    async def _verify_signature(
+        self, party: EscrowParty, signature: str, message: str
+    ) -> bool:
         """Verify digital signature"""
         # Simulated signature verification
         # In production, this would use actual cryptographic verification
@@ -783,30 +866,32 @@ class EnhancedEscrowEngine:
         """Check if all required milestones are completed"""
         if not escrow.milestones:
             return True
-        
+
         completed_percentage = sum(
             m.percentage for m in escrow.milestones if m.status == "COMPLETED"
         )
         return completed_percentage >= 100.0
 
-    async def _check_smart_contract_conditions(self, 
-                                             escrow: EscrowTransaction,
-                                             condition: EscrowCondition) -> bool:
+    async def _check_smart_contract_conditions(
+        self, escrow: EscrowTransaction, condition: EscrowCondition
+    ) -> bool:
         """Check smart contract conditions"""
         # Simulated smart contract condition check
         return True
 
-    async def _check_external_verification(self, 
-                                         verification_url: str,
-                                         escrow: EscrowTransaction,
-                                         condition: EscrowCondition) -> bool:
+    async def _check_external_verification(
+        self,
+        verification_url: str,
+        escrow: EscrowTransaction,
+        condition: EscrowCondition,
+    ) -> bool:
         """Check external verification service"""
         try:
             async with aiohttp.ClientSession() as session:
                 async with session.get(verification_url, timeout=10) as response:
                     if response.status == 200:
                         result = await response.json()
-                        return result.get('verified', False)
+                        return result.get("verified", False)
             return False
         except Exception:
             return False
@@ -816,10 +901,9 @@ class EnhancedEscrowEngine:
         # Simulated arbitrator assignment
         return f"ARBITRATOR-{uuid.uuid4().hex[:8].upper()}"
 
-    async def _notify_parties(self, 
-                            escrow: EscrowTransaction, 
-                            event_type: str,
-                            event_data: Dict[str, Any]) -> None:
+    async def _notify_parties(
+        self, escrow: EscrowTransaction, event_type: str, event_data: Dict[str, Any]
+    ) -> None:
         """Notify escrow parties of events"""
         try:
             for party in escrow.parties:
@@ -828,43 +912,43 @@ class EnhancedEscrowEngine:
         except Exception as e:
             logger.error(f"Failed to notify parties: {e}")
 
-    async def _add_audit_event(self, 
-                             escrow: EscrowTransaction,
-                             event_type: str,
-                             event_data: Dict[str, Any]) -> None:
+    async def _add_audit_event(
+        self, escrow: EscrowTransaction, event_type: str, event_data: Dict[str, Any]
+    ) -> None:
         """Add event to escrow audit trail"""
         try:
             audit_event = {
                 "event_type": event_type,
                 "event_data": event_data,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "signature": await self._sign_audit_event(event_type, event_data)
+                "signature": await self._sign_audit_event(event_type, event_data),
             }
-            
+
             escrow.audit_trail.append(audit_event)
-            
+
         except Exception as e:
             logger.error(f"Failed to add audit event: {e}")
 
-    async def _sign_audit_event(self, event_type: str, event_data: Dict[str, Any]) -> str:
+    async def _sign_audit_event(
+        self, event_type: str, event_data: Dict[str, Any]
+    ) -> str:
         """Sign audit event for integrity"""
         message = f"{event_type}:{json.dumps(event_data, sort_keys=True)}"
         signature = hmac.new(
-            self.signing_key.encode(),
-            message.encode(),
-            hashlib.sha256
+            self.signing_key.encode(), message.encode(), hashlib.sha256
         ).hexdigest()
         return signature
 
+
 # Example usage and testing
 if __name__ == "__main__":
-    
+
     async def test_enhanced_escrow_engine():
         """Test Enhanced Escrow Engine functionality"""
-        
+
         # Initialize escrow engine
         escrow_engine = EnhancedEscrowEngine()
-        
+
         # Create test parties
         buyer = EscrowParty(
             party_id="BUYER-001",
@@ -872,23 +956,23 @@ if __name__ == "__main__":
             name="John Smith",
             digital_signature_public_key="buyer_public_key_123",
             contact_info={"email": "buyer@example.com"},
-            role_permissions=["INITIATE_ESCROW", "RELEASE_FUNDS"]
+            role_permissions=["INITIATE_ESCROW", "RELEASE_FUNDS"],
         )
-        
+
         seller = EscrowParty(
-            party_id="SELLER-001", 
+            party_id="SELLER-001",
             party_type="SELLER",
             name="Jane Doe",
             digital_signature_public_key="seller_public_key_456",
             contact_info={"email": "seller@example.com"},
-            role_permissions=["RECEIVE_FUNDS", "PROVIDE_DELIVERY_CONFIRMATION"]
+            role_permissions=["RECEIVE_FUNDS", "PROVIDE_DELIVERY_CONFIRMATION"],
         )
-        
+
         parties = [buyer, seller]
-        
+
         print("Testing Enhanced Escrow Engine")
         print("=" * 50)
-        
+
         # Create escrow
         print("Creating escrow transaction...")
         escrow_id = await escrow_engine.create_escrow(
@@ -896,91 +980,79 @@ if __name__ == "__main__":
             currency="USD",
             parties=parties,
             escrow_type=EscrowType.SIMPLE,
-            expiry_hours=168  # 7 days
+            expiry_hours=168,  # 7 days
         )
         print(f"  Escrow created: {escrow_id}")
-        
+
         # Fund escrow
         print(f"\\nFunding escrow...")
         funding_success = await escrow_engine.fund_escrow(
-            escrow_id,
-            "buyer_wallet_address_123",
-            "0xfunding_transaction_hash_456"
+            escrow_id, "buyer_wallet_address_123", "0xfunding_transaction_hash_456"
         )
         print(f"  Funding successful: {funding_success}")
-        
+
         # Check status
         status = await escrow_engine.get_escrow_status(escrow_id)
         print(f"\\nEscrow Status:")
         print(f"  Status: {status['status']}")
         print(f"  Amount: {status['currency']} {status['amount']}")
         print(f"  Parties: {status['parties_count']}")
-        
+
         # Add buyer signature
         print(f"\\nAdding buyer signature...")
         buyer_signature = "buyer_signature_hash_789"
         sig_success = await escrow_engine.add_signature(
-            escrow_id,
-            buyer.party_id,
-            buyer_signature,
-            "RELEASE"
+            escrow_id, buyer.party_id, buyer_signature, "RELEASE"
         )
         print(f"  Buyer signature added: {sig_success}")
-        
+
         # Add seller signature (this should trigger release)
         print(f"\\nAdding seller signature...")
         seller_signature = "seller_signature_hash_abc"
         sig_success = await escrow_engine.add_signature(
-            escrow_id,
-            seller.party_id,
-            seller_signature,
-            "RELEASE"
+            escrow_id, seller.party_id, seller_signature, "RELEASE"
         )
         print(f"  Seller signature added: {sig_success}")
-        
+
         # Check final status
         final_status = await escrow_engine.get_escrow_status(escrow_id)
         if final_status:
             print(f"\\nFinal Status: {final_status['status']}")
         else:
             print(f"\\nEscrow completed and removed from active escrows")
-        
+
         # Test dispute scenario
         print(f"\\n" + "=" * 30)
         print("Testing Dispute Scenario")
         print("=" * 30)
-        
+
         # Create another escrow for dispute testing
         dispute_escrow_id = await escrow_engine.create_escrow(
             amount="25000.00",
             currency="EUR",
             parties=parties,
-            escrow_type=EscrowType.SIMPLE
+            escrow_type=EscrowType.SIMPLE,
         )
-        
+
         # Fund it
         await escrow_engine.fund_escrow(
-            dispute_escrow_id,
-            "buyer_wallet_address_123",
-            "0xfunding_tx_dispute_test"
+            dispute_escrow_id, "buyer_wallet_address_123", "0xfunding_tx_dispute_test"
         )
-        
+
         # Raise dispute
         dispute_id = await escrow_engine.raise_dispute(
             dispute_escrow_id,
             buyer.party_id,
             "Goods not delivered as described",
-            ["evidence_doc_1.pdf", "evidence_doc_2.jpg"]
+            ["evidence_doc_1.pdf", "evidence_doc_2.jpg"],
         )
         print(f"Dispute raised: {dispute_id}")
-        
+
         # Resolve dispute
         resolved = await escrow_engine.resolve_dispute(
-            dispute_id,
-            "REFUND to buyer - goods not delivered",
-            "ARBITRATOR-12345"
+            dispute_id, "REFUND to buyer - goods not delivered", "ARBITRATOR-12345"
         )
         print(f"Dispute resolved: {resolved}")
-    
+
     # Run async test
     asyncio.run(test_enhanced_escrow_engine())

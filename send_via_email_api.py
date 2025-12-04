@@ -32,7 +32,7 @@ Jarret Geldenhuys
 Investec Bank Limited
 jarrett.geldenhuys@investec.com
 +27 11 286 9481""",
-    "attachments": []
+    "attachments": [],
 }
 
 # Find and encode attachments
@@ -49,7 +49,7 @@ attachment_patterns = [
     "~/attachments/*/10.+Investec_remittance_advice_20253009.pdf",
     "~/attachments/*/11.+AOP_Form23_15B.pdf",
     "~/attachments/*/12.+MASTER_CONSOLIDATED_PACK_ALL_PAYMENTS_20251001.pdf",
-    "~/attachments/*/13.+DOA-TT-HSBC-50B2025-300925.pdf"
+    "~/attachments/*/13.+DOA-TT-HSBC-50B2025-300925.pdf",
 ]
 
 print("\nEncoding attachments...")
@@ -59,13 +59,11 @@ for pattern in attachment_patterns:
     for filepath in files:
         try:
             filename = os.path.basename(filepath)
-            with open(filepath, 'rb') as f:
-                content = base64.b64encode(f.read()).decode('utf-8')
-                email_data["attachments"].append({
-                    "filename": filename,
-                    "content": content,
-                    "encoding": "base64"
-                })
+            with open(filepath, "rb") as f:
+                content = base64.b64encode(f.read()).decode("utf-8")
+                email_data["attachments"].append(
+                    {"filename": filename, "content": content, "encoding": "base64"}
+                )
                 print(f"  ✓ {filename}")
         except Exception as e:
             print(f"  ✗ {filename}: {e}")
@@ -81,14 +79,14 @@ try:
         json=email_data,
         headers={
             "Content-Type": "application/json",
-            "User-Agent": "KoreNet-Email-Client/1.0"
+            "User-Agent": "KoreNet-Email-Client/1.0",
         },
-        timeout=60
+        timeout=60,
     )
-    
+
     print(f"\nStatus Code: {response.status_code}")
     print(f"Response: {response.text}")
-    
+
     if response.status_code == 200 or response.status_code == 202:
         print("\n" + "=" * 80)
         print("✅ ✅ ✅ EMAIL SENT SUCCESSFULLY ✅ ✅ ✅")
@@ -105,7 +103,7 @@ try:
         print("=" * 80)
         print(f"Error: HTTP {response.status_code}")
         print(f"Response: {response.text}")
-        
+
 except requests.exceptions.RequestException as e:
     print("\n" + "=" * 80)
     print("⚠️  API CONNECTION FAILED")
@@ -113,4 +111,3 @@ except requests.exceptions.RequestException as e:
     print(f"Error: {e}")
     print("\nThe email service may not be fully configured.")
     print("Fallback: Email saved locally at LINGLAN_HSBC_HK_EMAIL_20251013_161245.eml")
-

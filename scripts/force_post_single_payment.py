@@ -6,6 +6,7 @@ from scripts.release_manager import resync_kip_visibility_payload, force_post_to
 
 from datetime import datetime
 
+
 def main():
     # Hardcoded payment details for Ana ABSA
     tx = {
@@ -16,7 +17,7 @@ def main():
             "currency": "USD",
             "destination": {"vaultId": "V-ABSA-ANA", "pid": "P-ANA"},
         },
-        "signature": {"timestamp": "2025-09-26T00:00:00Z", "signedHash": "kip-release"}
+        "signature": {"timestamp": "2025-09-26T00:00:00Z", "signedHash": "kip-release"},
     }
     payload = resync_kip_visibility_payload(tx)
     endpoint = os.environ.get("CORE_ENDPOINT")
@@ -40,6 +41,7 @@ def main():
     print("\nPOST Response:")
     print(json.dumps(result, indent=2))
     print("--- END OF REPORT ---\n")
+
 
 if __name__ == "__main__":
     main()

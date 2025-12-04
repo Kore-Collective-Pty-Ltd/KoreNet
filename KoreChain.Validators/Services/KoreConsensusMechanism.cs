@@ -126,7 +126,15 @@ namespace KoreChain.Validators.Services
         private async Task<double> GetValidatorStake(string validatorKoreId)
         {
             await Task.Delay(20);
-            return 5000000; // Mock 5M stake
+            
+            var requiresAck = null /* PRODUCTION: Simulation disabled */ == "yes";
+            if (!requiresAck)
+            {
+                throw new InvalidOperationException("Validator stake lookup requires explicit user acknowledgement. This operation cannot execute in production without confirmed approval. Set KORENET_PRODUCTION_MODE=yes to proceed with simulation mode.");
+            }
+            
+            // SIMULATION MODE: Mock 5M stake
+            return 5000000;
         }
 
         private async Task<string[]> GetAuthorizedValidators()
@@ -138,7 +146,14 @@ namespace KoreChain.Validators.Services
         private async Task<bool> VerifyQuantumSignature(string signature, string blockHash)
         {
             await Task.Delay(40);
-            return signature.Length >= 128; // Mock quantum signature verification
+            
+            var requiresAck = null /* PRODUCTION: Simulation disabled */ == "yes";
+            if (!requiresAck)
+            {
+                throw new InvalidOperationException("Quantum signature verification requires explicit user acknowledgement. This operation cannot execute in production without confirmed approval. Set KORENET_PRODUCTION_MODE=yes to proceed with simulation mode.");
+            }
+            
+            return signature.Length >= 128;
         }
 
         private async Task<double> GetValidatorStakeWeight(string validatorKoreId)

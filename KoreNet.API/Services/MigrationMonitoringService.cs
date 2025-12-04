@@ -46,7 +46,7 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Performing health check for migration {MigrationId}", migrationId);
 
-            var checks = new List<HealthCheck>();
+            var checks = new List<Models.HealthCheck>();
 
             var progressCheck = await CheckMigrationProgressAsync(migrationId, ct);
             checks.Add(progressCheck);
@@ -173,68 +173,63 @@ namespace KoreNet.API.Services
             return true;
         }
 
-        private async Task<HealthCheck> CheckMigrationProgressAsync(string migrationId, CancellationToken ct)
+        private async Task<Models.HealthCheck> CheckMigrationProgressAsync(string migrationId, CancellationToken ct)
         {
             await Task.Delay(50, ct);
 
-            return new HealthCheck
+            return new Models.HealthCheck
             {
                 Name = "Migration Progress",
                 Status = "HEALTHY",
-                Message = "Migration progressing normally",
-                ResponseTimeMs = 50
+                Message = "Migration progressing normally"
             };
         }
 
-        private async Task<HealthCheck> CheckCacheHealthAsync(string migrationId, CancellationToken ct)
+        private async Task<Models.HealthCheck> CheckCacheHealthAsync(string migrationId, CancellationToken ct)
         {
             await Task.Delay(50, ct);
 
-            return new HealthCheck
+            return new Models.HealthCheck
             {
                 Name = "Cache Health",
                 Status = "HEALTHY",
-                Message = "Cache responding normally",
-                ResponseTimeMs = 10
+                Message = "Cache responding normally"
             };
         }
 
-        private async Task<HealthCheck> CheckBlockchainHealthAsync(string migrationId, CancellationToken ct)
+        private async Task<Models.HealthCheck> CheckBlockchainHealthAsync(string migrationId, CancellationToken ct)
         {
             await Task.Delay(50, ct);
 
-            return new HealthCheck
+            return new Models.HealthCheck
             {
                 Name = "Blockchain Connectivity",
                 Status = "HEALTHY",
-                Message = "Blockchain anchoring operational",
-                ResponseTimeMs = 100
+                Message = "Blockchain anchoring operational"
             };
         }
 
-        private async Task<HealthCheck> CheckDatabaseHealthAsync(CancellationToken ct)
+        private async Task<Models.HealthCheck> CheckDatabaseHealthAsync(CancellationToken ct)
         {
             await Task.Delay(50, ct);
 
-            return new HealthCheck
+            return new Models.HealthCheck
             {
                 Name = "Database Connection",
                 Status = "HEALTHY",
-                Message = "Database connections healthy",
-                ResponseTimeMs = 25
+                Message = "Database connections healthy"
             };
         }
 
-        private async Task<HealthCheck> CheckExternalServicesAsync(CancellationToken ct)
+        private async Task<Models.HealthCheck> CheckExternalServicesAsync(CancellationToken ct)
         {
             await Task.Delay(50, ct);
 
-            return new HealthCheck
+            return new Models.HealthCheck
             {
                 Name = "External Services",
                 Status = "HEALTHY",
-                Message = "All external services operational",
-                ResponseTimeMs = 150
+                Message = "All external services operational"
             };
         }
     }

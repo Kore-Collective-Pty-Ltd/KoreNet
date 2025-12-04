@@ -1,0 +1,332 @@
+{
+  "execution_id": "LICK-CHAIN-20251129_124053-FEDC7531",
+  "payment": {
+    "transfer_id": "90b7ad77-fe57-4e76-abec-c7bc1a037c30",
+    "kore_id": "KORE-TXN-20251129-13189D79",
+    "uetr": "ab5a625e-e484-4ca5-b906-5bc83a00d143",
+    "amount": 2500000.0,
+    "currency": "ZAR",
+    "beneficiary": "DR LI STRYDOM",
+    "account": "4051895797",
+    "bank": "ABSA Bank Limited",
+    "swift_bic": "ABSAZAJJ",
+    "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "settlement_route": "sarb-samos->absa",
+    "signers": [
+      "bryan-maiden",
+      "general-benjii"
+    ],
+    "original_execution_time": "2025-11-29T08:55:53.191534+00:00",
+    "original_status": "success"
+  },
+  "lick_signatures": {
+    "sovereign": {
+      "domain": "sovereign",
+      "signature": "a0f749ff8e09c61d24aa5d1f6f12d4a29a778324421b90d5ef156ac7445ee2a2",
+      "timestamp": "1764420053064",
+      "algorithm": "HMAC-SHA256",
+      "format": "hex-lowercase",
+      "canonical_input": "{\"operation\":\"SOVEREIGN_SIGN\",\"transfer_id\":\"90b7ad77-fe57-4e76-abec-c7bc1a037c30\",\"kore_id\":\"KORE-T..."
+    },
+    "universal": {
+      "domain": "universal",
+      "signature": "bb6662399a6598bbdadd3b71fd3382c0b8a2e3a3148654603b6893bca99fd342",
+      "timestamp": "1764420053064",
+      "algorithm": "HMAC-SHA256",
+      "format": "hex-lowercase",
+      "canonical_input": "{\"operation\":\"UNIVERSAL_VERIFY\",\"transfer_id\":\"90b7ad77-fe57-4e76-abec-c7bc1a037c30\",\"kore_id\":\"KORE..."
+    },
+    "infinity": {
+      "domain": "infinity",
+      "signature": "0450e8692e9aaf691718e221b447a1ea50761d46ed4371b4a9f9f7cbf7df1540",
+      "timestamp": "1764420053064",
+      "algorithm": "HMAC-SHA256",
+      "format": "hex-lowercase",
+      "canonical_input": "{\"operation\":\"INFINITY_ENFORCE\",\"transfer_id\":\"90b7ad77-fe57-4e76-abec-c7bc1a037c30\",\"kore_id\":\"KORE..."
+    },
+    "omega": {
+      "domain": "omega",
+      "signature": "b76303a0a323366ffa5fd3f84296198d6d3a689e676856829b27b7bbbb8b8a4d",
+      "timestamp": "1764420053064",
+      "algorithm": "HMAC-SHA256",
+      "format": "hex-lowercase",
+      "canonical_input": "{\"operation\":\"OMEGA_SETTLE\",\"transfer_id\":\"90b7ad77-fe57-4e76-abec-c7bc1a037c30\",\"kore_id\":\"KORE-TXN..."
+    },
+    "omega_omega_prime_infinity": {
+      "domain": "omega-omega-prime-infinity",
+      "signature": "5bba69a0843f3ffa0edf1d32ef8db0504430ed3f55dae9a7bdd68ce57affc6d8",
+      "timestamp": "1764420053064",
+      "algorithm": "HMAC-SHA256",
+      "format": "hex-lowercase",
+      "canonical_input": "{\"operation\":\"OMEGA_OMEGA_PRIME_INFINITY\",\"transfer_id\":\"90b7ad77-fe57-4e76-abec-c7bc1a037c30\",\"kore..."
+    }
+  },
+  "visibility_enforcement": {},
+  "apo_status": {
+    "transfer_id": "90b7ad77-fe57-4e76-abec-c7bc1a037c30",
+    "kore_id": "KORE-TXN-20251129-13189D79",
+    "stages_completed": [
+      {
+        "stage": "VISIBLE",
+        "completed_at": "2025-11-29T12:40:53.064427+00:00",
+        "enforced_by": "OMEGA_OMEGA_PRIME_INFINITY_LICK"
+      },
+      {
+        "stage": "DEPENDABLE",
+        "completed_at": "2025-11-29T12:40:53.164557+00:00",
+        "enforced_by": "OMEGA_OMEGA_PRIME_INFINITY_LICK"
+      },
+      {
+        "stage": "AVAILABLE",
+        "completed_at": "2025-11-29T12:40:53.264722+00:00",
+        "enforced_by": "OMEGA_OMEGA_PRIME_INFINITY_LICK"
+      },
+      {
+        "stage": "SPENDABLE",
+        "completed_at": "2025-11-29T12:40:53.364939+00:00",
+        "enforced_by": "OMEGA_OMEGA_PRIME_INFINITY_LICK"
+      }
+    ],
+    "final_status": "SPENDABLE",
+    "timestamp": "2025-11-29T12:40:53.064419+00:00"
+  },
+  "ull_broadcasts": {
+    "transfer_id": "90b7ad77-fe57-4e76-abec-c7bc1a037c30",
+    "kore_id": "KORE-TXN-20251129-13189D79",
+    "systems_notified": [
+      {
+        "system": "KoreNetwork",
+        "status": "NOTIFIED",
+        "visibility_status": "SPENDABLE",
+        "timestamp": "2025-11-29T12:40:53.465225+00:00"
+      },
+      {
+        "system": "KorePulse",
+        "status": "NOTIFIED",
+        "visibility_status": "SPENDABLE",
+        "timestamp": "2025-11-29T12:40:53.465248+00:00"
+      },
+      {
+        "system": "KoreGuard",
+        "status": "NOTIFIED",
+        "visibility_status": "SPENDABLE",
+        "timestamp": "2025-11-29T12:40:53.465257+00:00"
+      },
+      {
+        "system": "KoreRouter",
+        "status": "NOTIFIED",
+        "visibility_status": "SPENDABLE",
+        "timestamp": "2025-11-29T12:40:53.465291+00:00"
+      },
+      {
+        "system": "KoreSettlement",
+        "status": "NOTIFIED",
+        "visibility_status": "SPENDABLE",
+        "timestamp": "2025-11-29T12:40:53.465304+00:00"
+      },
+      {
+        "system": "KoreLedger",
+        "status": "NOTIFIED",
+        "visibility_status": "SPENDABLE",
+        "timestamp": "2025-11-29T12:40:53.465312+00:00"
+      },
+      {
+        "system": "ULL",
+        "status": "NOTIFIED",
+        "visibility_status": "SPENDABLE",
+        "timestamp": "2025-11-29T12:40:53.465319+00:00"
+      },
+      {
+        "system": "KoreMesh",
+        "status": "NOTIFIED",
+        "visibility_status": "SPENDABLE",
+        "timestamp": "2025-11-29T12:40:53.465328+00:00"
+      },
+      {
+        "system": "GlobalMesh",
+        "status": "NOTIFIED",
+        "visibility_status": "SPENDABLE",
+        "timestamp": "2025-11-29T12:40:53.465335+00:00"
+      },
+      {
+        "system": "APIKoreMesh",
+        "status": "NOTIFIED",
+        "visibility_status": "SPENDABLE",
+        "timestamp": "2025-11-29T12:40:53.465343+00:00"
+      }
+    ],
+    "broadcast_timestamp": "2025-11-29T12:40:53.465212+00:00"
+  },
+  "kip_documentation": {
+    "kip_reference": "KIP-LICK-CHAIN-20251129_124053-FEDC7531",
+    "payment_details": {
+      "transfer_id": "90b7ad77-fe57-4e76-abec-c7bc1a037c30",
+      "kore_id": "KORE-TXN-20251129-13189D79",
+      "uetr": "ab5a625e-e484-4ca5-b906-5bc83a00d143",
+      "amount": 2500000.0,
+      "currency": "ZAR",
+      "beneficiary": "DR LI STRYDOM",
+      "account": "4051895797",
+      "bank": "ABSA Bank Limited",
+      "swift_bic": "ABSAZAJJ",
+      "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "settlement_route": "sarb-samos->absa",
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "original_execution_time": "2025-11-29T08:55:53.191534+00:00",
+      "original_status": "success"
+    },
+    "lick_chain": {
+      "sovereign": {
+        "domain": "sovereign",
+        "signature": "a0f749ff8e09c61d24aa5d1f6f12d4a29a778324421b90d5ef156ac7445ee2a2",
+        "timestamp": "1764420053064",
+        "algorithm": "HMAC-SHA256",
+        "format": "hex-lowercase",
+        "canonical_input": "{\"operation\":\"SOVEREIGN_SIGN\",\"transfer_id\":\"90b7ad77-fe57-4e76-abec-c7bc1a037c30\",\"kore_id\":\"KORE-T..."
+      },
+      "universal": {
+        "domain": "universal",
+        "signature": "bb6662399a6598bbdadd3b71fd3382c0b8a2e3a3148654603b6893bca99fd342",
+        "timestamp": "1764420053064",
+        "algorithm": "HMAC-SHA256",
+        "format": "hex-lowercase",
+        "canonical_input": "{\"operation\":\"UNIVERSAL_VERIFY\",\"transfer_id\":\"90b7ad77-fe57-4e76-abec-c7bc1a037c30\",\"kore_id\":\"KORE..."
+      },
+      "infinity": {
+        "domain": "infinity",
+        "signature": "0450e8692e9aaf691718e221b447a1ea50761d46ed4371b4a9f9f7cbf7df1540",
+        "timestamp": "1764420053064",
+        "algorithm": "HMAC-SHA256",
+        "format": "hex-lowercase",
+        "canonical_input": "{\"operation\":\"INFINITY_ENFORCE\",\"transfer_id\":\"90b7ad77-fe57-4e76-abec-c7bc1a037c30\",\"kore_id\":\"KORE..."
+      },
+      "omega": {
+        "domain": "omega",
+        "signature": "b76303a0a323366ffa5fd3f84296198d6d3a689e676856829b27b7bbbb8b8a4d",
+        "timestamp": "1764420053064",
+        "algorithm": "HMAC-SHA256",
+        "format": "hex-lowercase",
+        "canonical_input": "{\"operation\":\"OMEGA_SETTLE\",\"transfer_id\":\"90b7ad77-fe57-4e76-abec-c7bc1a037c30\",\"kore_id\":\"KORE-TXN..."
+      },
+      "omega_omega_prime_infinity": {
+        "domain": "omega-omega-prime-infinity",
+        "signature": "5bba69a0843f3ffa0edf1d32ef8db0504430ed3f55dae9a7bdd68ce57affc6d8",
+        "timestamp": "1764420053064",
+        "algorithm": "HMAC-SHA256",
+        "format": "hex-lowercase",
+        "canonical_input": "{\"operation\":\"OMEGA_OMEGA_PRIME_INFINITY\",\"transfer_id\":\"90b7ad77-fe57-4e76-abec-c7bc1a037c30\",\"kore..."
+      }
+    },
+    "apo_visibility": {
+      "transfer_id": "90b7ad77-fe57-4e76-abec-c7bc1a037c30",
+      "kore_id": "KORE-TXN-20251129-13189D79",
+      "stages_completed": [
+        {
+          "stage": "VISIBLE",
+          "completed_at": "2025-11-29T12:40:53.064427+00:00",
+          "enforced_by": "OMEGA_OMEGA_PRIME_INFINITY_LICK"
+        },
+        {
+          "stage": "DEPENDABLE",
+          "completed_at": "2025-11-29T12:40:53.164557+00:00",
+          "enforced_by": "OMEGA_OMEGA_PRIME_INFINITY_LICK"
+        },
+        {
+          "stage": "AVAILABLE",
+          "completed_at": "2025-11-29T12:40:53.264722+00:00",
+          "enforced_by": "OMEGA_OMEGA_PRIME_INFINITY_LICK"
+        },
+        {
+          "stage": "SPENDABLE",
+          "completed_at": "2025-11-29T12:40:53.364939+00:00",
+          "enforced_by": "OMEGA_OMEGA_PRIME_INFINITY_LICK"
+        }
+      ],
+      "final_status": "SPENDABLE",
+      "timestamp": "2025-11-29T12:40:53.064419+00:00"
+    },
+    "ull_broadcasts": {
+      "transfer_id": "90b7ad77-fe57-4e76-abec-c7bc1a037c30",
+      "kore_id": "KORE-TXN-20251129-13189D79",
+      "systems_notified": [
+        {
+          "system": "KoreNetwork",
+          "status": "NOTIFIED",
+          "visibility_status": "SPENDABLE",
+          "timestamp": "2025-11-29T12:40:53.465225+00:00"
+        },
+        {
+          "system": "KorePulse",
+          "status": "NOTIFIED",
+          "visibility_status": "SPENDABLE",
+          "timestamp": "2025-11-29T12:40:53.465248+00:00"
+        },
+        {
+          "system": "KoreGuard",
+          "status": "NOTIFIED",
+          "visibility_status": "SPENDABLE",
+          "timestamp": "2025-11-29T12:40:53.465257+00:00"
+        },
+        {
+          "system": "KoreRouter",
+          "status": "NOTIFIED",
+          "visibility_status": "SPENDABLE",
+          "timestamp": "2025-11-29T12:40:53.465291+00:00"
+        },
+        {
+          "system": "KoreSettlement",
+          "status": "NOTIFIED",
+          "visibility_status": "SPENDABLE",
+          "timestamp": "2025-11-29T12:40:53.465304+00:00"
+        },
+        {
+          "system": "KoreLedger",
+          "status": "NOTIFIED",
+          "visibility_status": "SPENDABLE",
+          "timestamp": "2025-11-29T12:40:53.465312+00:00"
+        },
+        {
+          "system": "ULL",
+          "status": "NOTIFIED",
+          "visibility_status": "SPENDABLE",
+          "timestamp": "2025-11-29T12:40:53.465319+00:00"
+        },
+        {
+          "system": "KoreMesh",
+          "status": "NOTIFIED",
+          "visibility_status": "SPENDABLE",
+          "timestamp": "2025-11-29T12:40:53.465328+00:00"
+        },
+        {
+          "system": "GlobalMesh",
+          "status": "NOTIFIED",
+          "visibility_status": "SPENDABLE",
+          "timestamp": "2025-11-29T12:40:53.465335+00:00"
+        },
+        {
+          "system": "APIKoreMesh",
+          "status": "NOTIFIED",
+          "visibility_status": "SPENDABLE",
+          "timestamp": "2025-11-29T12:40:53.465343+00:00"
+        }
+      ],
+      "broadcast_timestamp": "2025-11-29T12:40:53.465212+00:00"
+    },
+    "compliance": {
+      "kyc_status": "VERIFIED",
+      "aml_status": "CLEARED",
+      "sanctions_screening": "PASSED",
+      "regulatory_compliance": "FULLY_COMPLIANT"
+    },
+    "settlement": {
+      "method": "T+0 SARB SAMOS",
+      "route": "sarb-samos->absa",
+      "status": "SETTLED",
+      "timestamp": "2025-11-29T08:55:53.191534+00:00"
+    },
+    "generated_at": "2025-11-29T12:40:53.465377+00:00"
+  }
+}

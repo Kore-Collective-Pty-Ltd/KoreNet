@@ -49,6 +49,7 @@ cryptography>=41.0.0
 azure-identity==1.15.0
 azure-keyvault-secrets==4.7.0
 azure-storage-blob>=12.19.0
+azure-monitor-query>=1.2.0
 
 # gRPC support
 grpcio>=1.59.0

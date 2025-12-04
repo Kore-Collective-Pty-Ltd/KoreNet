@@ -1,6 +1,6 @@
 namespace MicrosoftFabric.Integration.Module.Services;
 
-public interface IMicrosoftFabric.IntegrationService
+public interface IMicrosoftFabricIntegrationService
 {
     Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default);
     Task<HealthCheckResult> GetHealthAsync();

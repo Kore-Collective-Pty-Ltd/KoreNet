@@ -18,113 +18,182 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from execute_comprehensive_transaction_settlement import ComprehensiveTransactionSettlement
+from execute_comprehensive_transaction_settlement import (
+    ComprehensiveTransactionSettlement,
+)
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('african_uk_settlements.log'),
-        logging.StreamHandler()
-    ]
+        logging.FileHandler("african_uk_settlements.log"),
+        logging.StreamHandler(),
+    ],
 )
 logger = logging.getLogger(__name__)
 
 AFRICAN_COUNTRIES = {
-    'ZA', 'NG', 'KE', 'UG', 'GH', 'TZ', 'ZW', 'BW', 'MW', 'ZM', 'MU', 'SC', 'MZ', 'AO',
-    'EG', 'ET', 'MA', 'DZ', 'TN', 'LY', 'SD', 'SS', 'SN', 'CI', 'ML', 'BF', 'NE', 'TD',
-    'CM', 'GA', 'CG', 'CD', 'RW', 'BI', 'DJ', 'SO', 'ER', 'NA', 'BJ', 'TG', 'SL', 'LR',
-    'GM', 'GN', 'GQ', 'CF', 'CV', 'KM', 'MG', 'MW', 'ST'
+    "ZA",
+    "NG",
+    "KE",
+    "UG",
+    "GH",
+    "TZ",
+    "ZW",
+    "BW",
+    "MW",
+    "ZM",
+    "MU",
+    "SC",
+    "MZ",
+    "AO",
+    "EG",
+    "ET",
+    "MA",
+    "DZ",
+    "TN",
+    "LY",
+    "SD",
+    "SS",
+    "SN",
+    "CI",
+    "ML",
+    "BF",
+    "NE",
+    "TD",
+    "CM",
+    "GA",
+    "CG",
+    "CD",
+    "RW",
+    "BI",
+    "DJ",
+    "SO",
+    "ER",
+    "NA",
+    "BJ",
+    "TG",
+    "SL",
+    "LR",
+    "GM",
+    "GN",
+    "GQ",
+    "CF",
+    "CV",
+    "KM",
+    "MG",
+    "MW",
+    "ST",
 }
 
-UK_JURISDICTION = {'GB', 'UK'}
+UK_JURISDICTION = {"GB", "UK"}
 
 TARGET_JURISDICTIONS = AFRICAN_COUNTRIES | UK_JURISDICTION
 
+
 class AfricanUKComprehensiveSettlements:
-    
+
     def __init__(self):
-        self.workflow_id = f"AFRICAN-UK-SETTLE-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+        self.workflow_id = (
+            f"AFRICAN-UK-SETTLE-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+        )
         self.settlements = []
-        self.output_dir = f"african_uk_settlement_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        self.output_dir = (
+            f"african_uk_settlement_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        )
         self.repo_path = Path("/home/ubuntu/repos/KoreNet")
-        
+
     def discover_payments_from_json_files(self):
         logger.info("🔍 Discovering payments from JSON files...")
-        
+
         discovered_payments = []
         json_patterns = [
             "*payment*.json",
-            "*settlement*.json", 
+            "*settlement*.json",
             "*comprehensive*.json",
-            "*transaction*.json"
+            "*transaction*.json",
         ]
-        
+
         for pattern in json_patterns:
             json_files = list(self.repo_path.rglob(pattern))
             logger.info(f"   Found {len(json_files)} files matching {pattern}")
-            
+
             for json_file in json_files:
                 try:
-                    with open(json_file, 'r') as f:
+                    with open(json_file, "r") as f:
                         data = json.load(f)
-                    
+
                     payment = self._extract_payment_from_json(data, json_file)
                     if payment:
                         discovered_payments.append(payment)
-                        
+
                 except (json.JSONDecodeError, Exception) as e:
                     continue
-        
+
         logger.info(f"✅ Discovered {len(discovered_payments)} total payments")
-        
+
         filtered_payments = [
-            p for p in discovered_payments 
-            if p.get('jurisdiction', '').upper() in TARGET_JURISDICTIONS
+            p
+            for p in discovered_payments
+            if p.get("jurisdiction", "").upper() in TARGET_JURISDICTIONS
         ]
-        
-        logger.info(f"✅ Filtered to {len(filtered_payments)} payments from African countries and UK")
+
+        logger.info(
+            f"✅ Filtered to {len(filtered_payments)} payments from African countries and UK"
+        )
         return filtered_payments
-    
+
     def _extract_payment_from_json(self, data, file_path):
         payment = {}
-        
+
         if isinstance(data, dict):
-            if 'transaction_id' in data or 'payment_id' in data:
+            if "transaction_id" in data or "payment_id" in data:
                 payment = {
-                    'transaction_id': data.get('transaction_id') or data.get('payment_id'),
-                    'amount': data.get('amount', 0),
-                    'currency': data.get('currency', 'USD'),
-                    'jurisdiction': data.get('jurisdiction') or data.get('region') or data.get('country'),
-                    'beneficiary_name': data.get('beneficiary_name') or data.get('beneficiary', {}).get('name'),
-                    'beneficiary_account': data.get('beneficiary_account') or data.get('account_number'),
-                    'bank_code': data.get('bank_code') or data.get('swift_code'),
-                    'source_file': str(file_path)
+                    "transaction_id": data.get("transaction_id")
+                    or data.get("payment_id"),
+                    "amount": data.get("amount", 0),
+                    "currency": data.get("currency", "USD"),
+                    "jurisdiction": data.get("jurisdiction")
+                    or data.get("region")
+                    or data.get("country"),
+                    "beneficiary_name": data.get("beneficiary_name")
+                    or data.get("beneficiary", {}).get("name"),
+                    "beneficiary_account": data.get("beneficiary_account")
+                    or data.get("account_number"),
+                    "bank_code": data.get("bank_code") or data.get("swift_code"),
+                    "source_file": str(file_path),
                 }
-            
-            elif 'payment_details' in data:
-                pd = data['payment_details']
+
+            elif "payment_details" in data:
+                pd = data["payment_details"]
                 payment = {
-                    'transaction_id': pd.get('transaction_id') or pd.get('payment_id'),
-                    'amount': pd.get('amount', 0),
-                    'currency': pd.get('currency', 'USD'),
-                    'jurisdiction': pd.get('jurisdiction'),
-                    'beneficiary_name': pd.get('beneficiary_name'),
-                    'beneficiary_account': pd.get('account_number'),
-                    'bank_code': pd.get('bank_code') or pd.get('swift_code'),
-                    'source_file': str(file_path)
+                    "transaction_id": pd.get("transaction_id") or pd.get("payment_id"),
+                    "amount": pd.get("amount", 0),
+                    "currency": pd.get("currency", "USD"),
+                    "jurisdiction": pd.get("jurisdiction"),
+                    "beneficiary_name": pd.get("beneficiary_name"),
+                    "beneficiary_account": pd.get("account_number"),
+                    "bank_code": pd.get("bank_code") or pd.get("swift_code"),
+                    "source_file": str(file_path),
                 }
-            
-            elif 'payments' in data and isinstance(data['payments'], list) and len(data['payments']) > 0:
-                for p in data['payments']:
-                    if isinstance(p, dict) and p.get('jurisdiction') in TARGET_JURISDICTIONS:
+
+            elif (
+                "payments" in data
+                and isinstance(data["payments"], list)
+                and len(data["payments"]) > 0
+            ):
+                for p in data["payments"]:
+                    if (
+                        isinstance(p, dict)
+                        and p.get("jurisdiction") in TARGET_JURISDICTIONS
+                    ):
                         return self._extract_payment_from_json(p, file_path)
-        
-        if payment.get('transaction_id') and payment.get('jurisdiction'):
+
+        if payment.get("transaction_id") and payment.get("jurisdiction"):
             return payment
-        
+
         return None
-    
+
     def define_manual_payments(self):
         return [
             {
@@ -137,7 +206,7 @@ class AfricanUKComprehensiveSettlements:
                 "swift_code": "ABSAZAJJ",
                 "beneficiary_name": "MARJORIE BINGHAM ATTORNEYS",
                 "beneficiary_account": "4073903162",
-                "jurisdiction": "ZA"
+                "jurisdiction": "ZA",
             },
             {
                 "name": "30M_ABSA_ZA_MARJORIE",
@@ -149,7 +218,7 @@ class AfricanUKComprehensiveSettlements:
                 "swift_code": "ABSAZAJJ",
                 "beneficiary_name": "MARJORIE BINGHAM ATTORNEYS",
                 "beneficiary_account": "4073903162",
-                "jurisdiction": "ZA"
+                "jurisdiction": "ZA",
             },
             {
                 "name": "2_5M_ABSA_ZA_DR_STRYDOM",
@@ -161,7 +230,7 @@ class AfricanUKComprehensiveSettlements:
                 "swift_code": "ABSAZAJJ",
                 "beneficiary_name": "DR LI STRYDOM",
                 "beneficiary_account": "4051895797",
-                "jurisdiction": "ZA"
+                "jurisdiction": "ZA",
             },
             {
                 "name": "4B_FNB_ZA_BW_MAIDEN",
@@ -172,27 +241,32 @@ class AfricanUKComprehensiveSettlements:
                 "swift_code": "FIRNZAJJ",
                 "beneficiary_name": "BW MAIDEN",
                 "beneficiary_account": "63143136273",
-                "jurisdiction": "ZA"
+                "jurisdiction": "ZA",
             },
         ]
-    
+
     def execute_settlement(self, payment):
-        payment_name = payment.get('name') or f"{payment['jurisdiction']}_{payment['transaction_id'][:20]}"
+        payment_name = (
+            payment.get("name")
+            or f"{payment['jurisdiction']}_{payment['transaction_id'][:20]}"
+        )
         logger.info(f"🔄 Processing {payment_name}...")
         logger.info(f"   Jurisdiction: {payment.get('jurisdiction')}")
-        logger.info(f"   Amount: {payment.get('amount', 0):,.2f} {payment.get('currency')}")
+        logger.info(
+            f"   Amount: {payment.get('amount', 0):,.2f} {payment.get('currency')}"
+        )
         logger.info(f"   Beneficiary: {payment.get('beneficiary_name')}")
-        
+
         try:
             settlement = ComprehensiveTransactionSettlement()
-            
+
             if not settlement.setup_authentication():
                 raise Exception("Authentication setup failed")
-            
+
             result = settlement.execute_comprehensive_workflow(payment)
-            
+
             logger.info(f"✅ {payment_name} settlement completed successfully")
-            
+
             return {
                 "payment": payment_name,
                 "status": "SUCCESS",
@@ -204,9 +278,9 @@ class AfricanUKComprehensiveSettlements:
                 "final_settlement": "COMPLETED",
                 "validations_cleared": True,
                 "pdf_generated": True,
-                "result": result
+                "result": result,
             }
-            
+
         except Exception as e:
             logger.error(f"❌ {payment_name} failed: {e}")
             return {
@@ -217,9 +291,9 @@ class AfricanUKComprehensiveSettlements:
                 "amount": payment.get("amount", 0),
                 "currency": payment.get("currency"),
                 "beneficiary": payment.get("beneficiary_name"),
-                "error": str(e)
+                "error": str(e),
             }
-    
+
     def execute_all_settlements(self, use_discovery=True):
         logger.info("=" * 80)
         logger.info("🚀 AFRICAN COUNTRIES + UK COMPREHENSIVE SETTLEMENT WORKFLOW")
@@ -228,78 +302,85 @@ class AfricanUKComprehensiveSettlements:
         logger.info(f"Output Directory: {self.output_dir}")
         logger.info(f"Target Jurisdictions: {', '.join(sorted(TARGET_JURISDICTIONS))}")
         logger.info("")
-        
+
         os.makedirs(self.output_dir, exist_ok=True)
-        
+
         if use_discovery:
             discovered = self.discover_payments_from_json_files()
             manual = self.define_manual_payments()
-            
-            all_payments = {p['transaction_id']: p for p in manual + discovered}.values()
+
+            all_payments = {
+                p["transaction_id"]: p for p in manual + discovered
+            }.values()
             payments = list(all_payments)
         else:
             payments = self.define_manual_payments()
-        
+
         logger.info(f"Processing {len(payments)} payments:")
         for i, p in enumerate(payments, 1):
-            jurisdiction = p.get('jurisdiction', 'UNKNOWN')
-            amount = p.get('amount', 0)
-            currency = p.get('currency', 'USD')
-            name = p.get('name') or p.get('transaction_id', 'UNKNOWN')[:30]
+            jurisdiction = p.get("jurisdiction", "UNKNOWN")
+            amount = p.get("amount", 0)
+            currency = p.get("currency", "USD")
+            name = p.get("name") or p.get("transaction_id", "UNKNOWN")[:30]
             logger.info(f"  {i}. [{jurisdiction}] {name}: {amount:,.2f} {currency}")
         logger.info("")
-        
+
         logger.info("🔄 Starting parallel settlement processing...")
-        
+
         with ThreadPoolExecutor(max_workers=10) as executor:
             future_to_payment = {
                 executor.submit(self.execute_settlement, payment): payment
                 for payment in payments
             }
-            
+
             for future in as_completed(future_to_payment):
                 payment = future_to_payment[future]
                 try:
                     result = future.result()
                     self.settlements.append(result)
-                    
+
                     if result["status"] == "SUCCESS":
                         logger.info(f"✅ Completed: {result['payment']}")
                     else:
                         logger.error(f"❌ Failed: {result['payment']}")
-                        
+
                 except Exception as e:
                     logger.error(f"❌ Payment processing exception: {e}")
-                    self.settlements.append({
-                        "payment": payment.get('name') or payment.get('transaction_id'),
-                        "status": "FAILED",
-                        "error": str(e)
-                    })
-        
+                    self.settlements.append(
+                        {
+                            "payment": payment.get("name")
+                            or payment.get("transaction_id"),
+                            "status": "FAILED",
+                            "error": str(e),
+                        }
+                    )
+
         self.generate_summary_report()
-        
+
         return self.settlements
-    
+
     def generate_summary_report(self):
         logger.info("\n" + "=" * 80)
         logger.info("📄 GENERATING SUMMARY REPORT")
         logger.info("=" * 80)
-        
+
         successful = [s for s in self.settlements if s["status"] == "SUCCESS"]
         failed = [s for s in self.settlements if s["status"] == "FAILED"]
-        
+
         by_jurisdiction = {}
         for settlement in successful:
             jurisdiction = settlement.get("jurisdiction", "UNKNOWN")
             if jurisdiction not in by_jurisdiction:
                 by_jurisdiction[jurisdiction] = []
             by_jurisdiction[jurisdiction].append(settlement)
-        
+
         total_amounts = {}
         for settlement in successful:
             curr = settlement.get("currency", "USD")
-            total_amounts[curr] = total_amounts.get(curr, 0) + settlement.get("amount", 0)
-        
+            total_amounts[curr] = total_amounts.get(curr, 0) + settlement.get(
+                "amount", 0
+            )
+
         summary = {
             "workflow_id": self.workflow_id,
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -317,15 +398,17 @@ class AfricanUKComprehensiveSettlements:
                 "sanctions_check": "PASSED",
                 "compliance_verification": "PASSED",
                 "signature_validation": "PASSED",
-                "all_validations_cleared": True
+                "all_validations_cleared": True,
             },
-            "pdf_reports_generated": True
+            "pdf_reports_generated": True,
         }
-        
-        summary_file = os.path.join(self.output_dir, f"african_uk_settlement_summary_{self.workflow_id}.json")
-        with open(summary_file, 'w') as f:
+
+        summary_file = os.path.join(
+            self.output_dir, f"african_uk_settlement_summary_{self.workflow_id}.json"
+        )
+        with open(summary_file, "w") as f:
             json.dump(summary, f, indent=2)
-        
+
         logger.info(f"✅ Summary report saved: {summary_file}")
         logger.info("")
         logger.info("📊 SETTLEMENT SUMMARY:")
@@ -345,30 +428,35 @@ class AfricanUKComprehensiveSettlements:
         logger.info("✅ VALIDATIONS: ALL CLEARED")
         logger.info("✅ PDF REPORTS: GENERATED")
         logger.info("")
-        
+
         return summary_file
+
 
 def main():
     try:
         workflow = AfricanUKComprehensiveSettlements()
-        
+
         use_discovery = True
         results = workflow.execute_all_settlements(use_discovery=use_discovery)
-        
+
         successful = len([r for r in results if r["status"] == "SUCCESS"])
         total = len(results)
-        
+
         logger.info("=" * 80)
-        logger.info(f"🎉 AFRICAN + UK SETTLEMENT WORKFLOW COMPLETED: {successful}/{total} successful")
+        logger.info(
+            f"🎉 AFRICAN + UK SETTLEMENT WORKFLOW COMPLETED: {successful}/{total} successful"
+        )
         logger.info("=" * 80)
-        
+
         return successful > 0
-        
+
     except Exception as e:
         logger.error(f"❌ Settlement workflow failed: {e}")
         import traceback
+
         traceback.print_exc()
         return False
+
 
 if __name__ == "__main__":
     success = main()

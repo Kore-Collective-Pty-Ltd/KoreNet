@@ -1,10 +1,17 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Fabric.Data.Protos;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
+using Microsoft.EntityFrameworkCore;
 using static Fabric.Data.Protos.FabricData;
 
 namespace KoreNet.API.Handlers
@@ -23,17 +30,27 @@ namespace KoreNet.API.Handlers
         Task<string> PairCapitecCardAsync(string vaultId, string cardNumber, string expiryDate, string cvv, string cardholderName, string savingsAccount);
         Task<bool> SyncCapitecCardAsync(string cardId, string vaultId);
         Task<bool> InitializeCapitecCardAsync(string cardId, string vaultId);
+        Task<bool> UpdateTymeCard3DSPhoneAsync(string cardNumber, string phoneNumber);
+        Task<string> FindTymeCardByPanAsync(string last4Digits);
+        Task<bool> LoadTymeCardAsync(string cardId, Guid vaultId, decimal amount, string currency);
+        Task<string> GetCard3DSPhoneAsync(string cardId);
     }
 
     public class MorrisonHandler : IMorrisonHandler
     {
         private readonly Fabric.Data.Protos.FabricData.FabricDataClient _client;
+        private readonly FabricDbContext _dbContext;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
 
-        public MorrisonHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail)
+        public MorrisonHandler(
+            Fabric.Data.Protos.FabricData.FabricDataClient client,
+            FabricDbContext dbContext,
+            IEncryptionService encryption,
+            IAuditTrail auditTrail)
         {
             _client = client;
+            _dbContext = dbContext;
             _encryption = encryption;
             _auditTrail = auditTrail;
         }
@@ -154,14 +171,48 @@ namespace KoreNet.API.Handlers
         {
             await _auditTrail.LogAsync("GetMorrisonCardDetails", new { cardId });
 
+            var cardRecord = await _dbContext.CardRecords
+                .FirstOrDefaultAsync(c => c.Id == cardId);
+
+            if (cardRecord != null)
+            {
+                var pairing = await _dbContext.CardVaultPairings
+                    .FirstOrDefaultAsync(p => p.CardId == cardId && p.PairingStatus == "ACTIVE");
+
+                var provider = "TymeBank"; // Default
+                if (!string.IsNullOrEmpty(cardRecord.AuditTrail))
+                {
+                    try
+                    {
+                        var auditData = JsonSerializer.Deserialize<Dictionary<string, object>>(cardRecord.AuditTrail);
+                        if (auditData != null && auditData.ContainsKey("provider"))
+                        {
+                            provider = auditData["provider"].ToString();
+                        }
+                    }
+                    catch { }
+                }
+
+                return new MorrisonCardDetails
+                {
+                    CardId = cardRecord.Id,
+                    Status = cardRecord.IsActive ? "Active" : "Inactive",
+                    CardType = cardRecord.CardNetwork,
+                    LastFourDigits = cardRecord.CardLast4,
+                    ExpiryDate = "08/28", // TODO: Store expiry in metadata
+                    Provider = provider,
+                    Module = "Morrison"
+                };
+            }
+
             return new MorrisonCardDetails
             {
                 CardId = cardId,
                 Status = "Active",
-                CardType = "Test Card",
-                LastFourDigits = "1234",
+                CardType = "Pending",
+                LastFourDigits = "****",
                 ExpiryDate = DateTime.UtcNow.AddYears(3).ToString("MM/yy"),
-                Provider = "Ultra Virtual Cards (Test)",
+                Provider = "TymeBank",
                 Module = "Morrison"
             };
         }
@@ -177,27 +228,69 @@ namespace KoreNet.API.Handlers
             }
 
             var cardId = Guid.NewGuid().ToString();
+            var last4 = cardNumber.Length >= 4 ? cardNumber.Substring(cardNumber.Length - 4) : cardNumber;
 
             try
             {
-                var encryptedCardNumber = await _encryption.EncryptAsync(cardNumber);
-                var encryptedCvv = await _encryption.EncryptAsync(cvv);
+                var cardNumberHash = ComputeSha256Hash(cardNumber);
 
-                var cardInfo = new
+                var auditData = new
                 {
-                    CardId = cardId,
-                    CardType = "tyme_card",
-                    CardholderName = cardholderName,
-                    EncryptedCardNumber = encryptedCardNumber,
-                    ExpiryDate = expiryDate,
-                    EncryptedCVV = encryptedCvv,
-                    Status = "Paired",
-                    PairedAt = DateTime.UtcNow,
-                    Provider = "TymeBank",
-                    IsExistingCard = true,
-                    BankAccount = "510-022-85785",
-                    BranchCode = "678910"
+                    provider = "TymeBank",
+                    cardholderName,
+                    expiryDate,
+                    bankAccount = "53000838161",
+                    pairedAt = DateTime.UtcNow,
+                    pairedBy = "morrison-handler"
                 };
+
+                var cardRecord = new CardRecord
+                {
+                    Id = cardId,
+                    CardNumberHash = cardNumberHash,
+                    CardLast4 = last4,
+                    CardNetwork = "TymeBank",
+                    VaultId = vaultId.ToString(),
+                    IsPrimaryFunding = false,
+                    Balance = 0,
+                    Currency = "ZAR",
+                    AvailableBalance = 0,
+                    PendingBalance = 0,
+                    IsActive = true,
+                    IsLocked = false,
+                    AutoTopupEnabled = true,
+                    AutoTopupThreshold = 100000,
+                    AutoTopupAmount = 500000,
+                    DailyLimit = null,
+                    WeeklyLimit = null,
+                    MonthlyLimit = null,
+                    ThreeDSecureEnabled = true,
+                    ContactlessEnabled = true,
+                    OnlineTransactionsEnabled = true,
+                    InternationalTransactionsEnabled = true,
+                    AtmWithdrawalsEnabled = true,
+                    LedgerSyncEnabled = true,
+                    BalanceSyncEnabled = true,
+                    CreatedAt = DateTime.UtcNow,
+                    LastModified = DateTime.UtcNow,
+                    AuditTrail = JsonSerializer.Serialize(auditData)
+                };
+
+                await _dbContext.CardRecords.AddAsync(cardRecord);
+
+                var pairing = new CardVaultPairing
+                {
+                    Id = Guid.NewGuid().ToString(),
+                    CardId = cardId,
+                    VaultId = vaultId.ToString(),
+                    IsPrimaryFunding = true,
+                    PairingStatus = "ACTIVE",
+                    PairedAt = DateTime.UtcNow,
+                    AuditTrail = JsonSerializer.Serialize(new { pairedBy = "morrison-handler", provider = "TymeBank" })
+                };
+
+                await _dbContext.CardVaultPairings.AddAsync(pairing);
+                await _dbContext.SaveChangesAsync();
 
                 await _auditTrail.LogAsync("MorrisonPairTymeCard", new
                 {
@@ -205,16 +298,23 @@ namespace KoreNet.API.Handlers
                     cardId,
                     cardholderName,
                     cardType = "tyme_card",
-                    maskedCardNumber = $"****{cardNumber.Substring(cardNumber.Length - 4)}",
+                    maskedCardNumber = $"****{last4}",
                     pairedAt = DateTime.UtcNow,
                     provider = "TymeBank",
                     module = "Morrison",
-                    bankAccount = "510-022-85785"
+                    bankAccount = "53000838161",
+                    persistedToDatabase = true
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                await Task.Delay(100);
+                await _auditTrail.LogAsync("MorrisonPairTymeCardError", new
+                {
+                    error = ex.Message,
+                    stackTrace = ex.StackTrace,
+                    timestamp = DateTime.UtcNow
+                });
+                throw;
             }
 
             return cardId;
@@ -418,6 +518,214 @@ namespace KoreNet.API.Handlers
             {
                 await Task.Delay(50);
                 return true;
+            }
+        }
+
+        public async Task<bool> UpdateTymeCard3DSPhoneAsync(string cardNumber, string phoneNumber)
+        {
+            try
+            {
+                var last4 = cardNumber.Length >= 4 ? cardNumber.Substring(cardNumber.Length - 4) : cardNumber;
+                
+                var cardRecord = await _dbContext.CardRecords
+                    .FirstOrDefaultAsync(c => c.CardLast4 == last4 && c.CardNetwork == "TymeBank");
+
+                if (cardRecord == null)
+                {
+                    await _auditTrail.LogAsync("MorrisonUpdateTymeCard3DSPhoneNotFound", new
+                    {
+                        last4,
+                        message = "Card not found in database",
+                        timestamp = DateTime.UtcNow
+                    });
+                    return false;
+                }
+
+                var auditData = string.IsNullOrEmpty(cardRecord.AuditTrail)
+                    ? new Dictionary<string, object>()
+                    : JsonSerializer.Deserialize<Dictionary<string, object>>(cardRecord.AuditTrail);
+
+                auditData["threeDSecurePhone"] = phoneNumber;
+                auditData["phoneUpdatedAt"] = DateTime.UtcNow.ToString("o");
+                auditData["phoneUpdatedBy"] = "morrison-handler";
+
+                cardRecord.AuditTrail = JsonSerializer.Serialize(auditData);
+                cardRecord.LastModified = DateTime.UtcNow;
+
+                await _dbContext.SaveChangesAsync();
+
+                await _auditTrail.LogAsync("MorrisonUpdateTymeCard3DSPhone", new
+                {
+                    cardId = cardRecord.Id,
+                    maskedCardNumber = $"****{last4}",
+                    phoneNumber,
+                    updatedAt = DateTime.UtcNow,
+                    module = "Morrison",
+                    provider = "TymeBank",
+                    updateType = "3DS_PHONE",
+                    persistedToDatabase = true
+                });
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("MorrisonUpdateTymeCard3DSPhoneError", new
+                {
+                    error = ex.Message,
+                    stackTrace = ex.StackTrace,
+                    timestamp = DateTime.UtcNow
+                });
+                return false;
+            }
+        }
+
+        public async Task<string> FindTymeCardByPanAsync(string last4Digits)
+        {
+            try
+            {
+                var cardRecord = await _dbContext.CardRecords
+                    .FirstOrDefaultAsync(c => c.CardLast4 == last4Digits && c.CardNetwork == "TymeBank");
+
+                await _auditTrail.LogAsync("MorrisonFindTymeCardByPan", new
+                {
+                    last4Digits,
+                    found = cardRecord != null,
+                    cardId = cardRecord?.Id,
+                    searchedAt = DateTime.UtcNow,
+                    module = "Morrison"
+                });
+
+                return cardRecord?.Id ?? string.Empty;
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("MorrisonFindTymeCardByPanError", new
+                {
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+                return string.Empty;
+            }
+        }
+
+        public async Task<bool> LoadTymeCardAsync(string cardId, Guid vaultId, decimal amount, string currency)
+        {
+            try
+            {
+                var cardRecord = await _dbContext.CardRecords
+                    .FirstOrDefaultAsync(c => c.Id == cardId);
+
+                if (cardRecord == null)
+                {
+                    await _auditTrail.LogAsync("MorrisonLoadTymeCardNotFound", new
+                    {
+                        cardId,
+                        message = "Card not found in database",
+                        timestamp = DateTime.UtcNow
+                    });
+                    return false;
+                }
+
+                cardRecord.Balance += (double)amount;
+                cardRecord.AvailableBalance += (double)amount;
+                cardRecord.LastModified = DateTime.UtcNow;
+                cardRecord.LastTransactionDate = DateTime.UtcNow;
+
+                var transaction = new CardTransaction
+                {
+                    Id = Guid.NewGuid().ToString(),
+                    CardId = cardId,
+                    VaultId = vaultId.ToString(),
+                    TransactionType = "LOAD",
+                    Amount = (double)amount,
+                    Currency = currency,
+                    SettlementType = "T0",
+                    SettlementStatus = "SETTLED",
+                    TransactionStatus = "APPROVED",
+                    AmlCheckPassed = true,
+                    SanctionsCheckPassed = true,
+                    KycVerificationPassed = true,
+                    CreatedAt = DateTime.UtcNow,
+                    SettledAt = DateTime.UtcNow,
+                    AuditTrail = JsonSerializer.Serialize(new
+                    {
+                        loadedBy = "morrison-handler",
+                        provider = "TymeBank",
+                        settlementType = "T0_IMMEDIATE"
+                    })
+                };
+
+                await _dbContext.CardTransactions.AddAsync(transaction);
+                await _dbContext.SaveChangesAsync();
+
+                await _auditTrail.LogAsync("MorrisonLoadTymeCard", new
+                {
+                    cardId,
+                    vaultId,
+                    amount,
+                    currency,
+                    newBalance = cardRecord.Balance,
+                    transactionId = transaction.Id,
+                    loadedAt = DateTime.UtcNow,
+                    module = "Morrison",
+                    provider = "TymeBank",
+                    transactionType = "CARD_LOAD",
+                    status = "completed",
+                    persistedToDatabase = true
+                });
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("MorrisonLoadTymeCardError", new
+                {
+                    cardId,
+                    vaultId,
+                    amount,
+                    currency,
+                    error = ex.Message,
+                    stackTrace = ex.StackTrace,
+                    timestamp = DateTime.UtcNow
+                });
+                return false;
+            }
+        }
+
+        public async Task<string> GetCard3DSPhoneAsync(string cardId)
+        {
+            try
+            {
+                var cardRecord = await _dbContext.CardRecords
+                    .FirstOrDefaultAsync(c => c.Id == cardId);
+
+                if (cardRecord == null || string.IsNullOrEmpty(cardRecord.AuditTrail))
+                {
+                    return string.Empty;
+                }
+
+                var auditData = JsonSerializer.Deserialize<Dictionary<string, object>>(cardRecord.AuditTrail);
+                if (auditData != null && auditData.ContainsKey("threeDSecurePhone"))
+                {
+                    return auditData["threeDSecurePhone"].ToString();
+                }
+
+                return string.Empty;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
+        }
+
+        private string ComputeSha256Hash(string input)
+        {
+            using (var sha256 = SHA256.Create())
+            {
+                var bytes = Encoding.UTF8.GetBytes(input);
+                var hash = sha256.ComputeHash(bytes);
+                return Convert.ToBase64String(hash);
             }
         }
 

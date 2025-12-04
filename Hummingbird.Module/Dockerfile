@@ -4,10 +4,12 @@ EXPOSE 5020
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY ["Hummingbird.Module.csproj", "./"]
-RUN dotnet restore "./Hummingbird.Module.csproj"
+COPY ["Hummingbird.Module/Hummingbird.Module.csproj", "Hummingbird.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreChain.Validators/KoreChain.Validators.csproj", "KoreChain.Validators/"]
+RUN dotnet restore "Hummingbird.Module/Hummingbird.Module.csproj"
 COPY . .
-WORKDIR "/src"
+WORKDIR "/src/Hummingbird.Module"
 RUN dotnet build "Hummingbird.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish

@@ -36,8 +36,10 @@ import aiofiles
 
 logger = logging.getLogger(__name__)
 
+
 class NetworkStatus(Enum):
     """Hyperledger Fabric network status"""
+
     INITIALIZING = "INITIALIZING"
     DEPLOYING = "DEPLOYING"
     RUNNING = "RUNNING"
@@ -47,31 +49,39 @@ class NetworkStatus(Enum):
     ERROR = "ERROR"
     MAINTENANCE = "MAINTENANCE"
 
+
 class NodeType(Enum):
     """Fabric node types"""
+
     PEER = "PEER"
     ORDERER = "ORDERER"
     CA = "CA"
     CLI = "CLI"
 
+
 class NodeStatus(Enum):
     """Individual node status"""
+
     STARTING = "STARTING"
     HEALTHY = "HEALTHY"
     UNHEALTHY = "UNHEALTHY"
     STOPPED = "STOPPED"
     ERROR = "ERROR"
 
+
 class ChannelPolicy(Enum):
     """Channel access policies"""
+
     PUBLIC = "PUBLIC"
     PRIVATE = "PRIVATE"
     CONSORTIUM = "CONSORTIUM"
     REGULATORY = "REGULATORY"
 
+
 @dataclass
 class OrganizationConfig:
     """Fabric organization configuration"""
+
     org_name: str
     org_id: str
     msp_id: str
@@ -82,16 +92,18 @@ class OrganizationConfig:
     ca_port: int = 7054
     peer_ports: List[int] = None
     anchor_peer_port: Optional[int] = None
-    
+
     def __post_init__(self):
         if self.peer_ports is None:
             self.peer_ports = [7051 + i * 1000 for i in range(self.peer_count)]
         if self.anchor_peer_port is None:
             self.anchor_peer_port = self.peer_ports[0] if self.peer_ports else 7051
 
+
 @dataclass
 class ChannelConfig:
     """Fabric channel configuration"""
+
     channel_id: str
     channel_name: str
     organizations: List[str]
@@ -100,14 +112,16 @@ class ChannelConfig:
     batch_timeout: str = "2s"
     max_message_count: int = 500
     anchor_peers: Dict[str, List[str]] = None
-    
+
     def __post_init__(self):
         if self.anchor_peers is None:
             self.anchor_peers = {}
 
+
 @dataclass
 class ChaincodeConfig:
     """Chaincode deployment configuration"""
+
     chaincode_id: str
     chaincode_name: str
     version: str
@@ -118,9 +132,11 @@ class ChaincodeConfig:
     collections_config: Optional[str] = None
     sequence: int = 1
 
+
 @dataclass
 class FabricNode:
     """Fabric network node"""
+
     node_id: str
     node_type: NodeType
     organization: str
@@ -134,9 +150,11 @@ class FabricNode:
     last_heartbeat: str = ""
     error_message: Optional[str] = None
 
+
 @dataclass
 class FabricNetwork:
     """Complete Fabric network configuration"""
+
     network_id: str
     network_name: str
     organizations: List[OrganizationConfig]
@@ -148,23 +166,26 @@ class FabricNetwork:
     status: NetworkStatus = NetworkStatus.INITIALIZING
     creation_timestamp: str = ""
     last_updated: str = ""
-    
+
     def __post_init__(self):
         if not self.creation_timestamp:
             self.creation_timestamp = datetime.now(timezone.utc).isoformat()
         if not self.last_updated:
             self.last_updated = self.creation_timestamp
 
+
 class HyperledgerFabricNetworkManager:
     """Hyperledger Fabric Network Manager for Global Secure Settlement Network"""
-    
-    def __init__(self,
-                 fabric_config: Dict[str, Any] = None,
-                 docker_config: Dict[str, Any] = None,
-                 monitoring_config: Dict[str, Any] = None):
+
+    def __init__(
+        self,
+        fabric_config: Dict[str, Any] = None,
+        docker_config: Dict[str, Any] = None,
+        monitoring_config: Dict[str, Any] = None,
+    ):
         """
         Initialize Hyperledger Fabric Network Manager
-        
+
         Args:
             fabric_config: Fabric network configuration
             docker_config: Docker deployment configuration
@@ -174,51 +195,55 @@ class HyperledgerFabricNetworkManager:
         self.docker_config = docker_config or {
             "network_name": "settlement-network",
             "base_port": 7050,
-            "ca_base_port": 7054
+            "ca_base_port": 7054,
         }
         self.monitoring_config = monitoring_config or {
             "health_check_interval": 30,
             "metrics_collection_interval": 60,
-            "log_retention_days": 30
+            "log_retention_days": 30,
         }
-        
+
         # Active networks and nodes
         self.fabric_networks: Dict[str, FabricNetwork] = {}
         self.active_nodes: Dict[str, FabricNode] = {}
         self.deployed_chaincodes: Dict[str, ChaincodeConfig] = {}
-        
+
         # Network paths and directories
-        self.network_path = Path(self.fabric_config.get('network_path', './fabric-network'))
-        self.crypto_path = self.network_path / 'crypto-config'
-        self.channel_artifacts_path = self.network_path / 'channel-artifacts'
-        self.chaincode_path = self.network_path / 'chaincode'
-        
+        self.network_path = Path(
+            self.fabric_config.get("network_path", "./fabric-network")
+        )
+        self.crypto_path = self.network_path / "crypto-config"
+        self.channel_artifacts_path = self.network_path / "channel-artifacts"
+        self.chaincode_path = self.network_path / "chaincode"
+
         # Ensure directories exist
         self._create_directories()
-        
+
         logger.info("Hyperledger Fabric Network Manager initialized")
 
-    async def create_fabric_network(self,
-                                  network_name: str,
-                                  organizations: List[OrganizationConfig],
-                                  channels: List[ChannelConfig] = None,
-                                  orderer_config: Dict[str, Any] = None) -> str:
+    async def create_fabric_network(
+        self,
+        network_name: str,
+        organizations: List[OrganizationConfig],
+        channels: List[ChannelConfig] = None,
+        orderer_config: Dict[str, Any] = None,
+    ) -> str:
         """
         Create new Hyperledger Fabric network
-        
+
         Args:
             network_name: Name of the network
             organizations: List of organizations to include
             channels: Channel configurations
             orderer_config: Orderer service configuration
-            
+
         Returns:
             str: Network ID
         """
         try:
             network_id = self._generate_network_id()
             current_time = datetime.now(timezone.utc)
-            
+
             # Default orderer configuration
             if orderer_config is None:
                 orderer_config = {
@@ -226,9 +251,9 @@ class HyperledgerFabricNetworkManager:
                     "orderer_count": 3,
                     "batch_timeout": "2s",
                     "max_message_count": 500,
-                    "batch_size": 10
+                    "batch_size": 10,
                 }
-            
+
             # Default channel if none provided
             if channels is None:
                 channels = [
@@ -236,10 +261,10 @@ class HyperledgerFabricNetworkManager:
                         channel_id="settlement-channel",
                         channel_name="Settlement Channel",
                         organizations=[org.org_id for org in organizations],
-                        policy=ChannelPolicy.CONSORTIUM
+                        policy=ChannelPolicy.CONSORTIUM,
                     )
                 ]
-            
+
             # Create network configuration
             fabric_network = FabricNetwork(
                 network_id=network_id,
@@ -252,18 +277,18 @@ class HyperledgerFabricNetworkManager:
                 ca_tls_enabled=True,
                 status=NetworkStatus.INITIALIZING,
                 creation_timestamp=current_time.isoformat(),
-                last_updated=current_time.isoformat()
+                last_updated=current_time.isoformat(),
             )
-            
+
             # Store network configuration
             self.fabric_networks[network_id] = fabric_network
-            
+
             # Start async deployment
             asyncio.create_task(self._deploy_fabric_network_async(network_id))
-            
+
             logger.info(f"Fabric network creation started: {network_id}")
             return network_id
-            
+
         except Exception as e:
             logger.error(f"Failed to create Fabric network: {e}")
             raise
@@ -274,116 +299,127 @@ class HyperledgerFabricNetworkManager:
             network = self.fabric_networks[network_id]
             network.status = NetworkStatus.DEPLOYING
             network.last_updated = datetime.now(timezone.utc).isoformat()
-            
+
             # Step 1: Generate crypto materials
             logger.info(f"Generating crypto materials for network {network_id}")
             await self._generate_crypto_materials(network)
-            
+
             # Step 2: Generate genesis block and channel configurations
             logger.info(f"Generating genesis block and channel artifacts")
             await self._generate_channel_artifacts(network)
-            
+
             # Step 3: Deploy CA services
             logger.info(f"Deploying Certificate Authority services")
             await self._deploy_ca_services(network)
-            
+
             # Step 4: Deploy orderer services
             logger.info(f"Deploying orderer services")
             await self._deploy_orderer_services(network)
-            
+
             # Step 5: Deploy peer services
             logger.info(f"Deploying peer services")
             await self._deploy_peer_services(network)
-            
+
             # Step 6: Create channels
             logger.info(f"Creating channels")
             await self._create_channels(network)
-            
+
             # Step 7: Join peers to channels
             logger.info(f"Joining peers to channels")
             await self._join_peers_to_channels(network)
-            
+
             # Step 8: Update anchor peers
             logger.info(f"Updating anchor peers")
             await self._update_anchor_peers(network)
-            
+
             # Step 9: Start monitoring
             logger.info(f"Starting network monitoring")
             await self._start_network_monitoring(network)
-            
+
             # Update network status
             network.status = NetworkStatus.RUNNING
             network.last_updated = datetime.now(timezone.utc).isoformat()
-            
+
             logger.info(f"Fabric network deployment completed: {network_id}")
-            
+
         except Exception as e:
             logger.error(f"Failed to deploy Fabric network {network_id}: {e}")
             network.status = NetworkStatus.ERROR
             network.last_updated = datetime.now(timezone.utc).isoformat()
 
-    async def deploy_chaincode(self,
-                             network_id: str,
-                             chaincode_config: ChaincodeConfig,
-                             channel_id: str) -> bool:
+    async def deploy_chaincode(
+        self, network_id: str, chaincode_config: ChaincodeConfig, channel_id: str
+    ) -> bool:
         """
         Deploy chaincode to Fabric network
-        
+
         Args:
             network_id: Target network ID
             chaincode_config: Chaincode configuration
             channel_id: Target channel ID
-            
+
         Returns:
             bool: True if deployment successful
         """
         try:
             if network_id not in self.fabric_networks:
                 raise ValueError(f"Network {network_id} not found")
-            
+
             network = self.fabric_networks[network_id]
-            
+
             if network.status != NetworkStatus.RUNNING:
                 raise ValueError(f"Network {network_id} is not running")
-            
-            logger.info(f"Deploying chaincode {chaincode_config.chaincode_id} to channel {channel_id}")
-            
+
+            logger.info(
+                f"Deploying chaincode {chaincode_config.chaincode_id} to channel {channel_id}"
+            )
+
             # Step 1: Package chaincode
             package_id = await self._package_chaincode(chaincode_config)
-            
+
             # Step 2: Install chaincode on all peers
             await self._install_chaincode_on_peers(network, package_id, channel_id)
-            
+
             # Step 3: Approve chaincode for organizations
-            await self._approve_chaincode_for_orgs(network, chaincode_config, channel_id, package_id)
-            
+            await self._approve_chaincode_for_orgs(
+                network, chaincode_config, channel_id, package_id
+            )
+
             # Step 4: Commit chaincode definition
-            await self._commit_chaincode_definition(network, chaincode_config, channel_id)
-            
+            await self._commit_chaincode_definition(
+                network, chaincode_config, channel_id
+            )
+
             # Step 5: Initialize chaincode if required
             if chaincode_config.init_required:
                 await self._initialize_chaincode(network, chaincode_config, channel_id)
-            
+
             # Store chaincode configuration
-            self.deployed_chaincodes[f"{network_id}:{channel_id}:{chaincode_config.chaincode_id}"] = chaincode_config
-            
-            logger.info(f"Chaincode {chaincode_config.chaincode_id} deployed successfully")
+            self.deployed_chaincodes[
+                f"{network_id}:{channel_id}:{chaincode_config.chaincode_id}"
+            ] = chaincode_config
+
+            logger.info(
+                f"Chaincode {chaincode_config.chaincode_id} deployed successfully"
+            )
             return True
-            
+
         except Exception as e:
             logger.error(f"Failed to deploy chaincode: {e}")
             return False
 
-    async def invoke_chaincode(self,
-                             network_id: str,
-                             channel_id: str,
-                             chaincode_id: str,
-                             function_name: str,
-                             args: List[str] = None,
-                             transient_data: Dict[str, Any] = None) -> Dict[str, Any]:
+    async def invoke_chaincode(
+        self,
+        network_id: str,
+        channel_id: str,
+        chaincode_id: str,
+        function_name: str,
+        args: List[str] = None,
+        transient_data: Dict[str, Any] = None,
+    ) -> Dict[str, Any]:
         """
         Invoke chaincode function
-        
+
         Args:
             network_id: Target network ID
             channel_id: Target channel ID
@@ -391,106 +427,124 @@ class HyperledgerFabricNetworkManager:
             function_name: Function to invoke
             args: Function arguments
             transient_data: Private data for function
-            
+
         Returns:
             Dict: Invocation result
         """
         try:
             if network_id not in self.fabric_networks:
                 raise ValueError(f"Network {network_id} not found")
-            
+
             network = self.fabric_networks[network_id]
             args = args or []
-            
+
             # Build peer command
             peer_cmd = [
-                "peer", "chaincode", "invoke",
-                "-o", f"orderer0.{network.organizations[0].domain}:7050",
-                "--tls", "true",
-                "--cafile", str(self.crypto_path / "ordererOrganizations" / f"{network.organizations[0].domain}" / "orderers" / f"orderer0.{network.organizations[0].domain}" / "msp" / "tlscacerts" / "tlsca-cert.pem"),
-                "-C", channel_id,
-                "-n", chaincode_id,
-                "-c", json.dumps({
-                    "function": function_name,
-                    "Args": args
-                })
+                "peer",
+                "chaincode",
+                "invoke",
+                "-o",
+                f"orderer0.{network.organizations[0].domain}:7050",
+                "--tls",
+                "true",
+                "--cafile",
+                str(
+                    self.crypto_path
+                    / "ordererOrganizations"
+                    / f"{network.organizations[0].domain}"
+                    / "orderers"
+                    / f"orderer0.{network.organizations[0].domain}"
+                    / "msp"
+                    / "tlscacerts"
+                    / "tlsca-cert.pem"
+                ),
+                "-C",
+                channel_id,
+                "-n",
+                chaincode_id,
+                "-c",
+                json.dumps({"function": function_name, "Args": args}),
             ]
-            
+
             # Add transient data if provided
             if transient_data:
                 transient_json = json.dumps(transient_data)
                 peer_cmd.extend(["--transient", transient_json])
-            
+
             # Execute chaincode invocation
             result = await self._execute_peer_command(network, peer_cmd)
-            
+
             return {
                 "success": True,
                 "transaction_id": result.get("transaction_id"),
                 "payload": result.get("payload"),
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
         except Exception as e:
             logger.error(f"Failed to invoke chaincode: {e}")
             return {
                 "success": False,
                 "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
-    async def query_chaincode(self,
-                            network_id: str,
-                            channel_id: str,
-                            chaincode_id: str,
-                            function_name: str,
-                            args: List[str] = None) -> Dict[str, Any]:
+    async def query_chaincode(
+        self,
+        network_id: str,
+        channel_id: str,
+        chaincode_id: str,
+        function_name: str,
+        args: List[str] = None,
+    ) -> Dict[str, Any]:
         """
         Query chaincode function
-        
+
         Args:
             network_id: Target network ID
             channel_id: Target channel ID
             chaincode_id: Chaincode ID
             function_name: Function to query
             args: Function arguments
-            
+
         Returns:
             Dict: Query result
         """
         try:
             if network_id not in self.fabric_networks:
                 raise ValueError(f"Network {network_id} not found")
-            
+
             network = self.fabric_networks[network_id]
             args = args or []
-            
+
             # Build peer command
             peer_cmd = [
-                "peer", "chaincode", "query",
-                "-C", channel_id,
-                "-n", chaincode_id,
-                "-c", json.dumps({
-                    "function": function_name,
-                    "Args": args
-                })
+                "peer",
+                "chaincode",
+                "query",
+                "-C",
+                channel_id,
+                "-n",
+                chaincode_id,
+                "-c",
+                json.dumps({"function": function_name, "Args": args}),
             ]
-            
+
             # Execute chaincode query
             result = await self._execute_peer_command(network, peer_cmd)
-            
+
             return {
                 "success": True,
                 "payload": result.get("payload"),
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
         except Exception as e:
             logger.error(f"Failed to query chaincode: {e}")
             return {
                 "success": False,
                 "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
     async def get_network_status(self, network_id: str) -> Optional[Dict[str, Any]]:
@@ -498,41 +552,52 @@ class HyperledgerFabricNetworkManager:
         try:
             if network_id not in self.fabric_networks:
                 return None
-            
+
             network = self.fabric_networks[network_id]
-            
+
             # Get node statuses
-            network_nodes = [node for node in self.active_nodes.values() 
-                           if node.node_id.startswith(network_id)]
-            
+            network_nodes = [
+                node
+                for node in self.active_nodes.values()
+                if node.node_id.startswith(network_id)
+            ]
+
             node_health = {
                 "total_nodes": len(network_nodes),
-                "healthy_nodes": len([n for n in network_nodes if n.status == NodeStatus.HEALTHY]),
-                "unhealthy_nodes": len([n for n in network_nodes if n.status == NodeStatus.UNHEALTHY]),
-                "stopped_nodes": len([n for n in network_nodes if n.status == NodeStatus.STOPPED])
+                "healthy_nodes": len(
+                    [n for n in network_nodes if n.status == NodeStatus.HEALTHY]
+                ),
+                "unhealthy_nodes": len(
+                    [n for n in network_nodes if n.status == NodeStatus.UNHEALTHY]
+                ),
+                "stopped_nodes": len(
+                    [n for n in network_nodes if n.status == NodeStatus.STOPPED]
+                ),
             }
-            
+
             # Get channel information
             channel_info = []
             for channel in network.channels:
-                channel_info.append({
-                    "channel_id": channel.channel_id,
-                    "channel_name": channel.channel_name,
-                    "organizations": len(channel.organizations),
-                    "policy": channel.policy.value
-                })
-            
+                channel_info.append(
+                    {
+                        "channel_id": channel.channel_id,
+                        "channel_name": channel.channel_name,
+                        "organizations": len(channel.organizations),
+                        "policy": channel.policy.value,
+                    }
+                )
+
             # Get chaincode information
             deployed_chaincodes = [
                 {
                     "chaincode_id": cc.chaincode_id,
                     "version": cc.version,
-                    "language": cc.language
+                    "language": cc.language,
                 }
                 for key, cc in self.deployed_chaincodes.items()
                 if key.startswith(network_id)
             ]
-            
+
             return {
                 "network_id": network_id,
                 "network_name": network.network_name,
@@ -545,9 +610,9 @@ class HyperledgerFabricNetworkManager:
                 "channel_info": channel_info,
                 "deployed_chaincodes": deployed_chaincodes,
                 "creation_timestamp": network.creation_timestamp,
-                "last_updated": network.last_updated
+                "last_updated": network.last_updated,
             }
-            
+
         except Exception as e:
             logger.error(f"Failed to get network status: {e}")
             return None
@@ -557,27 +622,30 @@ class HyperledgerFabricNetworkManager:
         try:
             if network_id not in self.fabric_networks:
                 raise ValueError(f"Network {network_id} not found")
-            
+
             network = self.fabric_networks[network_id]
             network.status = NetworkStatus.STOPPING
-            
+
             # Stop all containers for this network
-            network_nodes = [node for node in self.active_nodes.values() 
-                           if node.node_id.startswith(network_id)]
-            
+            network_nodes = [
+                node
+                for node in self.active_nodes.values()
+                if node.node_id.startswith(network_id)
+            ]
+
             for node in network_nodes:
                 await self._stop_container(node.container_name)
                 node.status = NodeStatus.STOPPED
-            
+
             # Remove network containers and volumes
             await self._cleanup_network_resources(network_id)
-            
+
             network.status = NetworkStatus.STOPPED
             network.last_updated = datetime.now(timezone.utc).isoformat()
-            
+
             logger.info(f"Network {network_id} stopped successfully")
             return True
-            
+
         except Exception as e:
             logger.error(f"Failed to stop network {network_id}: {e}")
             return False
@@ -592,16 +660,16 @@ class HyperledgerFabricNetworkManager:
                 self.crypto_path,
                 self.channel_artifacts_path,
                 self.chaincode_path,
-                self.network_path / 'docker-compose',
-                self.network_path / 'scripts',
-                self.network_path / 'config'
+                self.network_path / "docker-compose",
+                self.network_path / "scripts",
+                self.network_path / "config",
             ]
-            
+
             for directory in directories:
                 directory.mkdir(parents=True, exist_ok=True)
-                
+
             logger.info("Network directories created successfully")
-            
+
         except Exception as e:
             logger.error(f"Failed to create directories: {e}")
             raise
@@ -611,24 +679,27 @@ class HyperledgerFabricNetworkManager:
         try:
             # Generate crypto-config.yaml
             crypto_config = self._build_crypto_config(network)
-            crypto_config_path = self.network_path / 'crypto-config.yaml'
-            
-            async with aiofiles.open(crypto_config_path, 'w') as f:
+            crypto_config_path = self.network_path / "crypto-config.yaml"
+
+            async with aiofiles.open(crypto_config_path, "w") as f:
                 await f.write(yaml.dump(crypto_config, default_flow_style=False))
-            
+
             # Run cryptogen tool
             cmd = [
-                "cryptogen", "generate",
-                "--config", str(crypto_config_path),
-                "--output", str(self.crypto_path)
+                "cryptogen",
+                "generate",
+                "--config",
+                str(crypto_config_path),
+                "--output",
+                str(self.crypto_path),
             ]
-            
+
             result = await self._run_command(cmd)
             if result.returncode != 0:
                 raise Exception(f"Cryptogen failed: {result.stderr}")
-                
+
             logger.info("Crypto materials generated successfully")
-            
+
         except Exception as e:
             logger.error(f"Failed to generate crypto materials: {e}")
             raise
@@ -638,56 +709,73 @@ class HyperledgerFabricNetworkManager:
         try:
             # Generate configtx.yaml
             configtx = self._build_configtx(network)
-            configtx_path = self.network_path / 'configtx.yaml'
-            
-            async with aiofiles.open(configtx_path, 'w') as f:
+            configtx_path = self.network_path / "configtx.yaml"
+
+            async with aiofiles.open(configtx_path, "w") as f:
                 await f.write(yaml.dump(configtx, default_flow_style=False))
-            
+
             # Set FABRIC_CFG_PATH
             env = os.environ.copy()
-            env['FABRIC_CFG_PATH'] = str(self.network_path)
-            
+            env["FABRIC_CFG_PATH"] = str(self.network_path)
+
             # Generate genesis block
             genesis_cmd = [
                 "configtxgen",
-                "-profile", "OrdererGenesis",
-                "-outputBlock", str(self.channel_artifacts_path / "genesis.block"),
-                "-channelID", "system-channel"
+                "-profile",
+                "OrdererGenesis",
+                "-outputBlock",
+                str(self.channel_artifacts_path / "genesis.block"),
+                "-channelID",
+                "system-channel",
             ]
-            
+
             result = await self._run_command(genesis_cmd, env=env)
             if result.returncode != 0:
                 raise Exception(f"Genesis block generation failed: {result.stderr}")
-            
+
             # Generate channel configuration transactions
             for channel in network.channels:
                 channel_cmd = [
                     "configtxgen",
-                    "-profile", "ChannelProfile",
-                    "-outputCreateChannelTx", str(self.channel_artifacts_path / f"{channel.channel_id}.tx"),
-                    "-channelID", channel.channel_id
+                    "-profile",
+                    "ChannelProfile",
+                    "-outputCreateChannelTx",
+                    str(self.channel_artifacts_path / f"{channel.channel_id}.tx"),
+                    "-channelID",
+                    channel.channel_id,
                 ]
-                
+
                 result = await self._run_command(channel_cmd, env=env)
                 if result.returncode != 0:
-                    raise Exception(f"Channel tx generation failed for {channel.channel_id}: {result.stderr}")
-                
+                    raise Exception(
+                        f"Channel tx generation failed for {channel.channel_id}: {result.stderr}"
+                    )
+
                 # Generate anchor peer updates
                 for org in network.organizations:
                     anchor_cmd = [
                         "configtxgen",
-                        "-profile", "ChannelProfile",
-                        "-outputAnchorPeersUpdate", str(self.channel_artifacts_path / f"{org.msp_id}anchors_{channel.channel_id}.tx"),
-                        "-channelID", channel.channel_id,
-                        "-asOrg", org.msp_id
+                        "-profile",
+                        "ChannelProfile",
+                        "-outputAnchorPeersUpdate",
+                        str(
+                            self.channel_artifacts_path
+                            / f"{org.msp_id}anchors_{channel.channel_id}.tx"
+                        ),
+                        "-channelID",
+                        channel.channel_id,
+                        "-asOrg",
+                        org.msp_id,
                     ]
-                    
+
                     result = await self._run_command(anchor_cmd, env=env)
                     if result.returncode != 0:
-                        logger.warning(f"Anchor peer update generation failed for {org.msp_id}: {result.stderr}")
-            
+                        logger.warning(
+                            f"Anchor peer update generation failed for {org.msp_id}: {result.stderr}"
+                        )
+
             logger.info("Channel artifacts generated successfully")
-            
+
         except Exception as e:
             logger.error(f"Failed to generate channel artifacts: {e}")
             raise
@@ -698,10 +786,10 @@ class HyperledgerFabricNetworkManager:
             for org in network.organizations:
                 if not org.ca_enabled:
                     continue
-                
+
                 ca_container_name = f"ca.{org.domain}"
                 ca_node_id = f"{network.network_id}:ca:{org.org_id}"
-                
+
                 # CA container configuration
                 ca_config = {
                     "image": "hyperledger/fabric-ca:latest",
@@ -710,18 +798,18 @@ class HyperledgerFabricNetworkManager:
                         "FABRIC_CA_HOME=/etc/hyperledger/fabric-ca-server",
                         f"FABRIC_CA_SERVER_CA_NAME=ca.{org.domain}",
                         f"FABRIC_CA_SERVER_TLS_ENABLED={str(network.ca_tls_enabled).lower()}",
-                        f"FABRIC_CA_SERVER_PORT={org.ca_port}"
+                        f"FABRIC_CA_SERVER_PORT={org.ca_port}",
                     ],
                     "ports": [f"{org.ca_port}:{org.ca_port}"],
                     "volumes": [
                         f"{self.crypto_path}/peerOrganizations/{org.domain}/ca/:/etc/hyperledger/fabric-ca-server-config"
                     ],
-                    "networks": [self.docker_config["network_name"]]
+                    "networks": [self.docker_config["network_name"]],
                 }
-                
+
                 # Deploy CA container
                 await self._deploy_container(ca_config)
-                
+
                 # Register CA node
                 ca_node = FabricNode(
                     node_id=ca_node_id,
@@ -731,13 +819,13 @@ class HyperledgerFabricNetworkManager:
                     port=org.ca_port,
                     container_name=ca_container_name,
                     status=NodeStatus.STARTING,
-                    last_heartbeat=datetime.now(timezone.utc).isoformat()
+                    last_heartbeat=datetime.now(timezone.utc).isoformat(),
                 )
-                
+
                 self.active_nodes[ca_node_id] = ca_node
-            
+
             logger.info("CA services deployed successfully")
-            
+
         except Exception as e:
             logger.error(f"Failed to deploy CA services: {e}")
             raise
@@ -746,13 +834,15 @@ class HyperledgerFabricNetworkManager:
         """Deploy orderer services"""
         try:
             orderer_count = network.orderer_config.get("orderer_count", 1)
-            
+
             for i in range(orderer_count):
-                orderer_domain = network.organizations[0].domain  # Use first org's domain for orderers
+                orderer_domain = network.organizations[
+                    0
+                ].domain  # Use first org's domain for orderers
                 orderer_container_name = f"orderer{i}.{orderer_domain}"
                 orderer_node_id = f"{network.network_id}:orderer:{i}"
                 orderer_port = 7050 + i
-                
+
                 # Orderer container configuration
                 orderer_config = {
                     "image": "hyperledger/fabric-orderer:latest",
@@ -771,22 +861,22 @@ class HyperledgerFabricNetworkManager:
                         "ORDERER_GENERAL_TLS_ROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]",
                         "ORDERER_GENERAL_CLUSTER_CLIENTCERTIFICATE=/var/hyperledger/orderer/tls/server.crt",
                         "ORDERER_GENERAL_CLUSTER_CLIENTPRIVATEKEY=/var/hyperledger/orderer/tls/server.key",
-                        "ORDERER_GENERAL_CLUSTER_ROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]"
+                        "ORDERER_GENERAL_CLUSTER_ROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]",
                     ],
                     "working_dir": "/opt/gopath/src/github.com/hyperledger/fabric",
                     "command": "orderer",
                     "volumes": [
                         f"{self.channel_artifacts_path}/genesis.block:/var/hyperledger/orderer/orderer.genesis.block",
                         f"{self.crypto_path}/ordererOrganizations/{orderer_domain}/orderers/{orderer_container_name}/msp:/var/hyperledger/orderer/msp",
-                        f"{self.crypto_path}/ordererOrganizations/{orderer_domain}/orderers/{orderer_container_name}/tls/:/var/hyperledger/orderer/tls"
+                        f"{self.crypto_path}/ordererOrganizations/{orderer_domain}/orderers/{orderer_container_name}/tls/:/var/hyperledger/orderer/tls",
                     ],
                     "ports": [f"{orderer_port}:{orderer_port}"],
-                    "networks": [self.docker_config["network_name"]]
+                    "networks": [self.docker_config["network_name"]],
                 }
-                
+
                 # Deploy orderer container
                 await self._deploy_container(orderer_config)
-                
+
                 # Register orderer node
                 orderer_node = FabricNode(
                     node_id=orderer_node_id,
@@ -796,13 +886,13 @@ class HyperledgerFabricNetworkManager:
                     port=orderer_port,
                     container_name=orderer_container_name,
                     status=NodeStatus.STARTING,
-                    last_heartbeat=datetime.now(timezone.utc).isoformat()
+                    last_heartbeat=datetime.now(timezone.utc).isoformat(),
                 )
-                
+
                 self.active_nodes[orderer_node_id] = orderer_node
-            
+
             logger.info("Orderer services deployed successfully")
-            
+
         except Exception as e:
             logger.error(f"Failed to deploy orderer services: {e}")
             raise
@@ -815,14 +905,15 @@ class HyperledgerFabricNetworkManager:
                     peer_container_name = f"peer{i}.{org.domain}"
                     peer_node_id = f"{network.network_id}:peer:{org.org_id}:{i}"
                     peer_port = org.peer_ports[i]
-                    
+
                     # Peer container configuration
                     peer_config = {
                         "image": "hyperledger/fabric-peer:latest",
                         "container_name": peer_container_name,
                         "environment": [
                             "CORE_VM_ENDPOINT=unix:///host/var/run/docker.sock",
-                            "CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=" + self.docker_config["network_name"],
+                            "CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE="
+                            + self.docker_config["network_name"],
                             "FABRIC_LOGGING_SPEC=INFO",
                             f"CORE_PEER_TLS_ENABLED={str(network.tls_enabled).lower()}",
                             "CORE_PEER_GOSSIP_USELEADERELECTION=true",
@@ -841,8 +932,9 @@ class HyperledgerFabricNetworkManager:
                             f"CORE_PEER_LOCALMSPID={org.msp_id}",
                             "CORE_OPERATIONS_LISTENADDRESS=0.0.0.0:9443",
                             "CORE_METRICS_PROVIDER=prometheus",
-                            "CHAINCODE_AS_A_SERVICE_BUILDER_CONFIG={\"peername\":\"%s\"}" % peer_container_name,
-                            "CORE_CHAINCODE_EXECUTETIMEOUT=300s"
+                            'CHAINCODE_AS_A_SERVICE_BUILDER_CONFIG={"peername":"%s"}'
+                            % peer_container_name,
+                            "CORE_CHAINCODE_EXECUTETIMEOUT=300s",
                         ],
                         "working_dir": "/opt/gopath/src/github.com/hyperledger/fabric/peer",
                         "command": "peer node start",
@@ -850,18 +942,15 @@ class HyperledgerFabricNetworkManager:
                             "/var/run/:/host/var/run/",
                             f"{self.crypto_path}/peerOrganizations/{org.domain}/peers/{peer_container_name}/msp:/etc/hyperledger/fabric/msp",
                             f"{self.crypto_path}/peerOrganizations/{org.domain}/peers/{peer_container_name}/tls:/etc/hyperledger/fabric/tls",
-                            f"{peer_container_name}:/var/hyperledger/production"
+                            f"{peer_container_name}:/var/hyperledger/production",
                         ],
-                        "ports": [
-                            f"{peer_port}:{peer_port}",
-                            f"9443:9443"
-                        ],
-                        "networks": [self.docker_config["network_name"]]
+                        "ports": [f"{peer_port}:{peer_port}", f"9443:9443"],
+                        "networks": [self.docker_config["network_name"]],
                     }
-                    
+
                     # Deploy peer container
                     await self._deploy_container(peer_config)
-                    
+
                     # Register peer node
                     peer_node = FabricNode(
                         node_id=peer_node_id,
@@ -871,13 +960,13 @@ class HyperledgerFabricNetworkManager:
                         port=peer_port,
                         container_name=peer_container_name,
                         status=NodeStatus.STARTING,
-                        last_heartbeat=datetime.now(timezone.utc).isoformat()
+                        last_heartbeat=datetime.now(timezone.utc).isoformat(),
                     )
-                    
+
                     self.active_nodes[peer_node_id] = peer_node
-            
+
             logger.info("Peer services deployed successfully")
-            
+
         except Exception as e:
             logger.error(f"Failed to deploy peer services: {e}")
             raise
@@ -888,20 +977,36 @@ class HyperledgerFabricNetworkManager:
             for channel in network.channels:
                 # Create channel
                 create_cmd = [
-                    "peer", "channel", "create",
-                    "-o", f"orderer0.{network.organizations[0].domain}:7050",
-                    "-c", channel.channel_id,
-                    "-f", str(self.channel_artifacts_path / f"{channel.channel_id}.tx"),
-                    "--tls", "true",
-                    "--cafile", str(self.crypto_path / "ordererOrganizations" / f"{network.organizations[0].domain}" / "orderers" / f"orderer0.{network.organizations[0].domain}" / "msp" / "tlscacerts" / "tlsca-cert.pem")
+                    "peer",
+                    "channel",
+                    "create",
+                    "-o",
+                    f"orderer0.{network.organizations[0].domain}:7050",
+                    "-c",
+                    channel.channel_id,
+                    "-f",
+                    str(self.channel_artifacts_path / f"{channel.channel_id}.tx"),
+                    "--tls",
+                    "true",
+                    "--cafile",
+                    str(
+                        self.crypto_path
+                        / "ordererOrganizations"
+                        / f"{network.organizations[0].domain}"
+                        / "orderers"
+                        / f"orderer0.{network.organizations[0].domain}"
+                        / "msp"
+                        / "tlscacerts"
+                        / "tlsca-cert.pem"
+                    ),
                 ]
-                
+
                 result = await self._execute_peer_command(network, create_cmd)
                 if not result.get("success", False):
                     raise Exception(f"Failed to create channel {channel.channel_id}")
-            
+
             logger.info("Channels created successfully")
-            
+
         except Exception as e:
             logger.error(f"Failed to create channels: {e}")
             raise
@@ -913,22 +1018,29 @@ class HyperledgerFabricNetworkManager:
                 for org in network.organizations:
                     if org.org_id not in channel.organizations:
                         continue
-                    
+
                     for i in range(org.peer_count):
                         join_cmd = [
-                            "peer", "channel", "join",
-                            "-b", f"{channel.channel_id}.block"
+                            "peer",
+                            "channel",
+                            "join",
+                            "-b",
+                            f"{channel.channel_id}.block",
                         ]
-                        
+
                         # Set environment for specific peer
                         peer_env = self._get_peer_environment(network, org, i)
-                        result = await self._execute_peer_command(network, join_cmd, env=peer_env)
-                        
+                        result = await self._execute_peer_command(
+                            network, join_cmd, env=peer_env
+                        )
+
                         if not result.get("success", False):
-                            logger.warning(f"Failed to join peer{i}.{org.domain} to channel {channel.channel_id}")
-            
+                            logger.warning(
+                                f"Failed to join peer{i}.{org.domain} to channel {channel.channel_id}"
+                            )
+
             logger.info("Peers joined to channels successfully")
-            
+
         except Exception as e:
             logger.error(f"Failed to join peers to channels: {e}")
             raise
@@ -940,28 +1052,51 @@ class HyperledgerFabricNetworkManager:
                 for org in network.organizations:
                     if org.org_id not in channel.organizations:
                         continue
-                    
-                    anchor_tx_file = self.channel_artifacts_path / f"{org.msp_id}anchors_{channel.channel_id}.tx"
+
+                    anchor_tx_file = (
+                        self.channel_artifacts_path
+                        / f"{org.msp_id}anchors_{channel.channel_id}.tx"
+                    )
                     if not anchor_tx_file.exists():
                         continue
-                    
+
                     update_cmd = [
-                        "peer", "channel", "update",
-                        "-o", f"orderer0.{network.organizations[0].domain}:7050",
-                        "-c", channel.channel_id,
-                        "-f", str(anchor_tx_file),
-                        "--tls", "true",
-                        "--cafile", str(self.crypto_path / "ordererOrganizations" / f"{network.organizations[0].domain}" / "orderers" / f"orderer0.{network.organizations[0].domain}" / "msp" / "tlscacerts" / "tlsca-cert.pem")
+                        "peer",
+                        "channel",
+                        "update",
+                        "-o",
+                        f"orderer0.{network.organizations[0].domain}:7050",
+                        "-c",
+                        channel.channel_id,
+                        "-f",
+                        str(anchor_tx_file),
+                        "--tls",
+                        "true",
+                        "--cafile",
+                        str(
+                            self.crypto_path
+                            / "ordererOrganizations"
+                            / f"{network.organizations[0].domain}"
+                            / "orderers"
+                            / f"orderer0.{network.organizations[0].domain}"
+                            / "msp"
+                            / "tlscacerts"
+                            / "tlsca-cert.pem"
+                        ),
                     ]
-                    
+
                     peer_env = self._get_peer_environment(network, org, 0)
-                    result = await self._execute_peer_command(network, update_cmd, env=peer_env)
-                    
+                    result = await self._execute_peer_command(
+                        network, update_cmd, env=peer_env
+                    )
+
                     if not result.get("success", False):
-                        logger.warning(f"Failed to update anchor peer for {org.msp_id} on channel {channel.channel_id}")
-            
+                        logger.warning(
+                            f"Failed to update anchor peer for {org.msp_id} on channel {channel.channel_id}"
+                        )
+
             logger.info("Anchor peers updated successfully")
-            
+
         except Exception as e:
             logger.error(f"Failed to update anchor peers: {e}")
             raise
@@ -972,7 +1107,7 @@ class HyperledgerFabricNetworkManager:
             # Start monitoring task for this network
             asyncio.create_task(self._monitor_network_health(network.network_id))
             logger.info(f"Network monitoring started for {network.network_id}")
-            
+
         except Exception as e:
             logger.error(f"Failed to start network monitoring: {e}")
 
@@ -981,38 +1116,50 @@ class HyperledgerFabricNetworkManager:
         try:
             while network_id in self.fabric_networks:
                 network = self.fabric_networks[network_id]
-                
-                if network.status not in [NetworkStatus.RUNNING, NetworkStatus.UPDATING]:
+
+                if network.status not in [
+                    NetworkStatus.RUNNING,
+                    NetworkStatus.UPDATING,
+                ]:
                     await asyncio.sleep(self.monitoring_config["health_check_interval"])
                     continue
-                
+
                 # Check node health
-                network_nodes = [node for node in self.active_nodes.values() 
-                               if node.node_id.startswith(network_id)]
-                
+                network_nodes = [
+                    node
+                    for node in self.active_nodes.values()
+                    if node.node_id.startswith(network_id)
+                ]
+
                 for node in network_nodes:
                     try:
                         # Check container status
-                        container_healthy = await self._check_container_health(node.container_name)
-                        
+                        container_healthy = await self._check_container_health(
+                            node.container_name
+                        )
+
                         if container_healthy:
                             node.status = NodeStatus.HEALTHY
                             node.last_heartbeat = datetime.now(timezone.utc).isoformat()
                         else:
                             node.status = NodeStatus.UNHEALTHY
                             node.error_message = "Container health check failed"
-                            
+
                     except Exception as e:
                         node.status = NodeStatus.ERROR
                         node.error_message = str(e)
-                
+
                 # Update network status based on node health
-                healthy_nodes = [n for n in network_nodes if n.status == NodeStatus.HEALTHY]
-                if len(healthy_nodes) < len(network_nodes) * 0.5:  # Less than 50% healthy
+                healthy_nodes = [
+                    n for n in network_nodes if n.status == NodeStatus.HEALTHY
+                ]
+                if (
+                    len(healthy_nodes) < len(network_nodes) * 0.5
+                ):  # Less than 50% healthy
                     network.status = NetworkStatus.ERROR
-                
+
                 await asyncio.sleep(self.monitoring_config["health_check_interval"])
-                
+
         except Exception as e:
             logger.error(f"Network monitoring error for {network_id}: {e}")
 
@@ -1020,17 +1167,14 @@ class HyperledgerFabricNetworkManager:
 
     def _generate_network_id(self) -> str:
         """Generate unique network ID"""
-        timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
+        timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
         return f"FABRIC-NET-{timestamp}-{uuid.uuid4().hex[:8].upper()}"
 
     def _build_crypto_config(self, network: FabricNetwork) -> Dict[str, Any]:
         """Build crypto-config.yaml content"""
         # Implementation for building crypto configuration
         # This would generate the full crypto-config.yaml structure
-        return {
-            "OrdererOrgs": [],
-            "PeerOrgs": []
-        }
+        return {"OrdererOrgs": [], "PeerOrgs": []}
 
     def _build_configtx(self, network: FabricNetwork) -> Dict[str, Any]:
         """Build configtx.yaml content"""
@@ -1042,7 +1186,7 @@ class HyperledgerFabricNetworkManager:
             "Application": {},
             "Orderer": {},
             "Channel": {},
-            "Profiles": {}
+            "Profiles": {},
         }
 
     async def _run_command(self, cmd: List[str], env: Dict[str, str] = None) -> Any:
@@ -1052,17 +1196,21 @@ class HyperledgerFabricNetworkManager:
                 *cmd,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
-                env=env
+                env=env,
             )
-            
+
             stdout, stderr = await process.communicate()
-            
-            return type('Result', (), {
-                'returncode': process.returncode,
-                'stdout': stdout.decode(),
-                'stderr': stderr.decode()
-            })()
-            
+
+            return type(
+                "Result",
+                (),
+                {
+                    "returncode": process.returncode,
+                    "stdout": stdout.decode(),
+                    "stderr": stderr.decode(),
+                },
+            )()
+
         except Exception as e:
             logger.error(f"Command execution failed: {e}")
             raise
@@ -1070,15 +1218,20 @@ class HyperledgerFabricNetworkManager:
     async def _deploy_container(self, container_config: Dict[str, Any]) -> None:
         """Deploy Docker container using docker-compose"""
         import subprocess
+
         compose_file = container_config.get("compose_file")
         if compose_file:
-            result = subprocess.run(["docker-compose", "-f", compose_file, "up", "-d"], capture_output=True)
+            result = subprocess.run(
+                ["docker-compose", "-f", compose_file, "up", "-d"], capture_output=True
+            )
             if result.returncode != 0:
                 raise Exception(f"Docker Compose failed: {result.stderr.decode()}")
         else:
             raise Exception("No compose_file provided in container_config")
 
-    async def _execute_peer_command(self, network: FabricNetwork, cmd: List[str], env: Dict[str, str] = None) -> Dict[str, Any]:
+    async def _execute_peer_command(
+        self, network: FabricNetwork, cmd: List[str], env: Dict[str, str] = None
+    ) -> Dict[str, Any]:
         """Execute peer command with proper environment"""
         # Implementation for executing peer commands
         # This would set up the proper peer environment and execute commands
@@ -1089,60 +1242,126 @@ class HyperledgerFabricNetworkManager:
         # Implementation for packaging chaincode
         return f"package_{chaincode_config.chaincode_id}_{chaincode_config.version}"
 
-    async def _install_chaincode_on_peers(self, network: FabricNetwork, package_id: str, channel_id: str) -> None:
+    async def _install_chaincode_on_peers(
+        self, network: FabricNetwork, package_id: str, channel_id: str
+    ) -> None:
         """Install chaincode on all relevant peers"""
         for peer in network.peers:
             cmd = ["peer", "lifecycle", "chaincode", "install", package_id]
             env = peer.get("env", {})
             result = await self._run_command(cmd, env)
             if result.returncode != 0:
-                raise Exception(f"Chaincode install failed on peer {peer['name']}: {result.stderr}")
+                raise Exception(
+                    f"Chaincode install failed on peer {peer['name']}: {result.stderr}"
+                )
 
-    async def _approve_chaincode_for_orgs(self, network: FabricNetwork, chaincode_config: ChaincodeConfig, channel_id: str, package_id: str) -> None:
+    async def _approve_chaincode_for_orgs(
+        self,
+        network: FabricNetwork,
+        chaincode_config: ChaincodeConfig,
+        channel_id: str,
+        package_id: str,
+    ) -> None:
         """Approve chaincode for organizations"""
         for org in network.organizations:
-            cmd = ["peer", "lifecycle", "chaincode", "approveformyorg",
-                   "--channelID", channel_id,
-                   "--name", chaincode_config.chaincode_id,
-                   "--version", chaincode_config.version,
-                   "--package-id", package_id]
+            cmd = [
+                "peer",
+                "lifecycle",
+                "chaincode",
+                "approveformyorg",
+                "--channelID",
+                channel_id,
+                "--name",
+                chaincode_config.chaincode_id,
+                "--version",
+                chaincode_config.version,
+                "--package-id",
+                package_id,
+            ]
             env = org.get("env", {})
             result = await self._run_command(cmd, env)
             if result.returncode != 0:
-                raise Exception(f"Chaincode approval failed for org {org['name']}: {result.stderr}")
+                raise Exception(
+                    f"Chaincode approval failed for org {org['name']}: {result.stderr}"
+                )
 
-    async def _commit_chaincode_definition(self, network: FabricNetwork, chaincode_config: ChaincodeConfig, channel_id: str) -> None:
+    async def _commit_chaincode_definition(
+        self, network: FabricNetwork, chaincode_config: ChaincodeConfig, channel_id: str
+    ) -> None:
         """Commit chaincode definition"""
-        cmd = ["peer", "lifecycle", "chaincode", "commit",
-               "--channelID", channel_id,
-               "--name", chaincode_config.chaincode_id,
-               "--version", chaincode_config.version]
+        cmd = [
+            "peer",
+            "lifecycle",
+            "chaincode",
+            "commit",
+            "--channelID",
+            channel_id,
+            "--name",
+            chaincode_config.chaincode_id,
+            "--version",
+            chaincode_config.version,
+        ]
         env = network.get("env", {})
         result = await self._run_command(cmd, env)
         if result.returncode != 0:
             raise Exception(f"Chaincode commit failed: {result.stderr}")
+
     # --- Cross-Chain Bridge Stubs ---
-    async def bridge_to_ethereum(self, asset_id: str, amount: float, recipient: str) -> dict:
+    async def bridge_to_ethereum(
+        self, asset_id: str, amount: float, recipient: str
+    ) -> dict:
         """Bridge asset to Ethereum network"""
         # TODO: Implement actual bridge logic
-        return {"status": "success", "network": "Ethereum", "asset_id": asset_id, "amount": amount, "recipient": recipient}
+        return {
+            "status": "success",
+            "network": "Ethereum",
+            "asset_id": asset_id,
+            "amount": amount,
+            "recipient": recipient,
+        }
 
-    async def bridge_to_bitcoin(self, asset_id: str, amount: float, recipient: str) -> dict:
+    async def bridge_to_bitcoin(
+        self, asset_id: str, amount: float, recipient: str
+    ) -> dict:
         """Bridge asset to Bitcoin network"""
         # TODO: Implement actual bridge logic
-        return {"status": "success", "network": "Bitcoin", "asset_id": asset_id, "amount": amount, "recipient": recipient}
+        return {
+            "status": "success",
+            "network": "Bitcoin",
+            "asset_id": asset_id,
+            "amount": amount,
+            "recipient": recipient,
+        }
 
-    async def bridge_to_tron(self, asset_id: str, amount: float, recipient: str) -> dict:
+    async def bridge_to_tron(
+        self, asset_id: str, amount: float, recipient: str
+    ) -> dict:
         """Bridge asset to TRON network"""
         # TODO: Implement actual bridge logic
-        return {"status": "success", "network": "TRON", "asset_id": asset_id, "amount": amount, "recipient": recipient}
+        return {
+            "status": "success",
+            "network": "TRON",
+            "asset_id": asset_id,
+            "amount": amount,
+            "recipient": recipient,
+        }
 
-    async def bridge_to_hyperledger(self, asset_id: str, amount: float, recipient: str) -> dict:
+    async def bridge_to_hyperledger(
+        self, asset_id: str, amount: float, recipient: str
+    ) -> dict:
         """Bridge asset to Hyperledger Fabric network"""
         # TODO: Implement actual bridge logic
-        return {"status": "success", "network": "Hyperledger Fabric", "asset_id": asset_id, "amount": amount, "recipient": recipient}
+        return {
+            "status": "success",
+            "network": "Hyperledger Fabric",
+            "asset_id": asset_id,
+            "amount": amount,
+            "recipient": recipient,
+        }
 
-    async def _initialize_chaincode(self, network: FabricNetwork, chaincode_config: ChaincodeConfig, channel_id: str) -> None:
+    async def _initialize_chaincode(
+        self, network: FabricNetwork, chaincode_config: ChaincodeConfig, channel_id: str
+    ) -> None:
         """Initialize chaincode"""
         # Implementation for chaincode initialization
         pass
@@ -1162,23 +1381,26 @@ class HyperledgerFabricNetworkManager:
         # Implementation for checking container health
         return True
 
-    def _get_peer_environment(self, network: FabricNetwork, org: OrganizationConfig, peer_index: int) -> Dict[str, str]:
+    def _get_peer_environment(
+        self, network: FabricNetwork, org: OrganizationConfig, peer_index: int
+    ) -> Dict[str, str]:
         """Get environment variables for peer commands"""
         # Implementation for setting up peer environment
         return {}
 
+
 # Example usage and testing
 if __name__ == "__main__":
-    
+
     async def test_hyperledger_fabric_network():
         """Test Hyperledger Fabric Network Manager functionality"""
-        
+
         # Initialize Fabric network manager
         fabric_manager = HyperledgerFabricNetworkManager()
-        
+
         print("Testing Hyperledger Fabric Network Manager")
         print("=" * 50)
-        
+
         # Create test organizations
         org1 = OrganizationConfig(
             org_name="Settlement Bank",
@@ -1186,48 +1408,46 @@ if __name__ == "__main__":
             msp_id="SettlementBankMSP",
             domain="settlementbank.com",
             peer_count=2,
-            ca_enabled=True
+            ca_enabled=True,
         )
-        
+
         org2 = OrganizationConfig(
             org_name="Compliance Corp",
             org_id="compliancecorp",
             msp_id="ComplianceCorpMSP",
             domain="compliancecorp.com",
             peer_count=2,
-            ca_enabled=True
+            ca_enabled=True,
         )
-        
+
         organizations = [org1, org2]
-        
+
         # Create test channels
         settlement_channel = ChannelConfig(
             channel_id="settlement-channel",
             channel_name="Settlement Channel",
             organizations=["settlementbank", "compliancecorp"],
-            policy=ChannelPolicy.CONSORTIUM
+            policy=ChannelPolicy.CONSORTIUM,
         )
-        
+
         compliance_channel = ChannelConfig(
             channel_id="compliance-channel",
             channel_name="Compliance Channel",
             organizations=["compliancecorp"],
-            policy=ChannelPolicy.PRIVATE
+            policy=ChannelPolicy.PRIVATE,
         )
-        
+
         channels = [settlement_channel, compliance_channel]
-        
+
         print("\\nCreating Fabric network...")
         network_id = await fabric_manager.create_fabric_network(
-            "Global Settlement Network",
-            organizations,
-            channels
+            "Global Settlement Network", organizations, channels
         )
         print(f"  Network creation started: {network_id}")
-        
+
         # Wait for deployment
         await asyncio.sleep(10)
-        
+
         # Check network status
         status = await fabric_manager.get_network_status(network_id)
         if status:
@@ -1237,12 +1457,12 @@ if __name__ == "__main__":
             print(f"  Organizations: {status['organizations']}")
             print(f"  Channels: {status['channels']}")
             print(f"  Node Health: {status['node_health']}")
-        
+
         # Test chaincode deployment
         print(f"\\n" + "=" * 30)
         print("Testing Chaincode Deployment")
         print("=" * 30)
-        
+
         settlement_chaincode = ChaincodeConfig(
             chaincode_id="settlement-contract",
             chaincode_name="Settlement Smart Contract",
@@ -1250,16 +1470,14 @@ if __name__ == "__main__":
             language="golang",
             source_path="./chaincode/settlement",
             endorsement_policy="OR('SettlementBankMSP.peer', 'ComplianceCorpMSP.peer')",
-            init_required=True
+            init_required=True,
         )
-        
+
         deployment_success = await fabric_manager.deploy_chaincode(
-            network_id,
-            settlement_chaincode,
-            "settlement-channel"
+            network_id, settlement_chaincode, "settlement-channel"
         )
         print(f"Chaincode deployment successful: {deployment_success}")
-        
+
         # Test chaincode invocation
         if deployment_success:
             print(f"\\nTesting chaincode invocation...")
@@ -1268,19 +1486,19 @@ if __name__ == "__main__":
                 "settlement-channel",
                 "settlement-contract",
                 "InitLedger",
-                []
+                [],
             )
             print(f"  Invocation successful: {invoke_result['success']}")
-            
+
             # Test chaincode query
             query_result = await fabric_manager.query_chaincode(
                 network_id,
                 "settlement-channel",
                 "settlement-contract",
                 "GetAllSettlements",
-                []
+                [],
             )
             print(f"  Query successful: {query_result['success']}")
-    
+
     # Run async test
     asyncio.run(test_hyperledger_fabric_network())

@@ -1,7 +1,16 @@
 from datetime import datetime
 from typing import Dict
 
-def build_pacs008_xml(message_id: str, amount: float, ccy: str, beneficiary_name: str, beneficiary_account: str, kore_id: str, uetr: str) -> str:
+
+def build_pacs008_xml(
+    message_id: str,
+    amount: float,
+    ccy: str,
+    beneficiary_name: str,
+    beneficiary_account: str,
+    kore_id: str,
+    uetr: str,
+) -> str:
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>

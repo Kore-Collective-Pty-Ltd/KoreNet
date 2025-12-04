@@ -15,6 +15,11 @@ spec:
       labels:
         app: bitcoin-node
     spec:
+      tolerations:
+      - key: dedicated
+        operator: Equal
+        value: bitcoin-core
+        effect: NoSchedule
       securityContext:
         fsGroup: 1000
         runAsUser: 1000
@@ -36,9 +41,19 @@ spec:
           - "-txindex=1"
           - "-daemon=0"
           - "-printtoconsole=1"
-          - "-dbcache=8192"
-          - "-maxmempool=4096"
-          - "-maxconnections=250"
+          - "-dbcache=65536"
+          - "-maxmempool=32768"
+          - "-maxconnections=500"
+          - "-assumevalid=1"
+          - "-par=32"
+          - "-checkblocks=0"
+          - "-checklevel=0"
+          - "-maxsigcachesize=2048"
+          - "-maxscriptcachesize=2048"
+          - "-blocksonly=0"
+          - "-maxorphantx=1000"
+          - "-maxuploadtarget=0"
+          - "-prune=0"
         ports:
         - containerPort: 8332
           name: rpc
@@ -48,11 +63,11 @@ spec:
           protocol: TCP
         resources:
           requests:
-            cpu: "2"
-            memory: 4Gi
-          limits:
             cpu: "8"
-            memory: 16Gi
+            memory: 32Gi
+          limits:
+            cpu: "32"
+            memory: 128Gi
         volumeMounts:
         - name: bitcoin-data
           mountPath: /home/bitcoin/.bitcoin
@@ -63,10 +78,10 @@ spec:
             - -rpcuser=bryanadmin
             - -rpcpassword=S!exy123!@#
             - getblockchaininfo
-          initialDelaySeconds: 120
-          periodSeconds: 30
-          timeoutSeconds: 10
-          failureThreshold: 3
+          initialDelaySeconds: 600
+          periodSeconds: 120
+          timeoutSeconds: 60
+          failureThreshold: 10
         readinessProbe:
           exec:
             command:
@@ -74,10 +89,10 @@ spec:
             - -rpcuser=bryanadmin
             - -rpcpassword=S!exy123!@#
             - getblockchaininfo
-          initialDelaySeconds: 60
-          periodSeconds: 10
-          timeoutSeconds: 5
-          failureThreshold: 3
+          initialDelaySeconds: 600
+          periodSeconds: 120
+          timeoutSeconds: 60
+          failureThreshold: 10
       volumes:
       - name: bitcoin-data
         persistentVolumeClaim:

@@ -1,7 +1,7 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
 
-namespace KoreNet.API.Services
+namespace KoreNet.API.Services.Routing
 {
     public interface IWiseRoutingService
     {

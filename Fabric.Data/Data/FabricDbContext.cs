@@ -36,6 +36,25 @@ namespace Fabric.Data.Data
         public DbSet<TreasuryReservation> TreasuryReservations { get; set; }
         public DbSet<TreasuryTransfer> TreasuryTransfers { get; set; }
 
+        public DbSet<CardRecord> CardRecords { get; set; }
+        public DbSet<CardVaultPairing> CardVaultPairings { get; set; }
+        public DbSet<CardTransaction> CardTransactions { get; set; }
+
+        public DbSet<CISRecord> CISRecords { get; set; }
+        public DbSet<CISOfficerRecord> CISOfficers { get; set; }
+        public DbSet<CISDocumentRecord> CISDocuments { get; set; }
+        public DbSet<CISBiometricRecord> CISBiometrics { get; set; }
+        public DbSet<ULLComplianceBroadcastEntity> ULLComplianceBroadcasts { get; set; }
+        public DbSet<UccFilingRecord> UccFilings { get; set; }
+
+        public DbSet<NostroAccountEntity> NostroAccounts { get; set; }
+        public DbSet<NostroPaymentAuthorizationEntity> NostroPaymentAuthorizations { get; set; }
+        public DbSet<NostroTransactionEntity> NostroTransactions { get; set; }
+        public DbSet<VaultForcedCreditEntity> VaultForcedCredits { get; set; }
+
+        public DbSet<CreditLineEntity> CreditLines { get; set; }
+        public DbSet<CreditLineTransactionEntity> CreditLineTransactions { get; set; }
+
         protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
@@ -50,33 +69,19 @@ namespace Fabric.Data.Data
 
             model.Entity<VaultRecord>()
                 .Property(e => e.AuthorizedSigners)
-                .HasConversion(
-                    v => string.Join(',', v),
-                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries))
-                .Metadata.SetValueComparer(new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<string[]>(
-                    (c1, c2) => c1.SequenceEqual(c2),
-                    c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
-                    c => c.ToArray()));
+                .HasColumnType("text[]");
 
             model.Entity<VaultRecord>()
                 .Property(e => e.PairedWallets)
-                .HasConversion(
-                    v => string.Join(',', v),
-                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries))
-                .Metadata.SetValueComparer(new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<string[]>(
-                    (c1, c2) => c1.SequenceEqual(c2),
-                    c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
-                    c => c.ToArray()));
+                .HasColumnType("text[]");
 
             model.Entity<VaultRecord>()
                 .Property(e => e.IssuedCards)
-                .HasConversion(
-                    v => string.Join(',', v),
-                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries))
-                .Metadata.SetValueComparer(new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<string[]>(
-                    (c1, c2) => c1.SequenceEqual(c2),
-                    c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
-                    c => c.ToArray()));
+                .HasColumnType("text[]");
+
+            model.Entity<VaultRecord>()
+                .Property(e => e.IntegrationTags)
+                .HasColumnType("text[]");
 
             model.Entity<BankAccountPairing>()
                 .HasKey(b => b.Id);
@@ -91,13 +96,10 @@ namespace Fabric.Data.Data
 
             model.Entity<BankAccountPairing>()
                 .Property(e => e.AuthorizedSigners)
+                .HasColumnType("text")
                 .HasConversion(
-                    v => string.Join(',', v),
-                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries))
-                .Metadata.SetValueComparer(new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<string[]>(
-                    (c1, c2) => c1.SequenceEqual(c2),
-                    c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
-                    c => c.ToArray()));
+                    v => string.Join(",", v),
+                    v => string.IsNullOrEmpty(v) ? Array.Empty<string>() : v.Split(',', StringSplitOptions.RemoveEmptyEntries));
 
             model.Entity<BankAccountPairing>()
                 .HasOne(b => b.Vault)
@@ -176,6 +178,202 @@ namespace Fabric.Data.Data
 
             model.Entity<MigrationNotificationRecord>()
                 .HasIndex(n => new { n.Status, n.CreatedAt });
+
+            model.Entity<CardRecord>()
+                .ToTable("CardRecords")
+                .HasKey(c => c.Id);
+            
+            model.Entity<CardRecord>()
+                .Property(c => c.Id)
+                .HasColumnName("Id");
+
+            model.Entity<CardRecord>()
+                .HasIndex(c => c.CardNumberHash)
+                .IsUnique();
+
+            model.Entity<CardRecord>()
+                .HasIndex(c => c.VaultId);
+
+            model.Entity<CardVaultPairing>()
+                .ToTable("CardVaultPairings")
+                .HasKey(p => p.Id);
+
+            model.Entity<CardVaultPairing>()
+                .HasIndex(p => p.CardId);
+
+            model.Entity<CardVaultPairing>()
+                .HasIndex(p => p.VaultId);
+
+            model.Entity<CardVaultPairing>()
+                .HasIndex(p => new { p.CardId, p.VaultId });
+
+            model.Entity<CardTransaction>()
+                .ToTable("CardTransactions")
+                .HasKey(t => t.Id);
+
+            model.Entity<CardTransaction>()
+                .Property(t => t.Id)
+                .HasMaxLength(34);
+
+            model.Entity<CardTransaction>()
+                .HasIndex(t => t.CardId);
+
+            model.Entity<CardTransaction>()
+                .HasIndex(t => t.VaultId);
+
+            model.Entity<CardTransaction>()
+                .HasIndex(t => t.SettlementId);
+
+            model.Entity<CardTransaction>()
+                .HasIndex(t => t.TransactionStatus);
+
+            model.Entity<CardTransaction>()
+                .HasIndex(t => t.CreatedAt);
+
+            model.Entity<ULLComplianceBroadcastEntity>()
+                .HasKey(b => b.Id);
+
+            model.Entity<ULLComplianceBroadcastEntity>()
+                .HasIndex(b => b.BroadcastId)
+                .IsUnique();
+
+            model.Entity<ULLComplianceBroadcastEntity>()
+                .HasIndex(b => b.EntityId);
+
+            model.Entity<ULLComplianceBroadcastEntity>()
+                .HasIndex(b => b.Timestamp);
+
+            model.Entity<ULLComplianceBroadcastEntity>()
+                .HasIndex(b => new { b.EntityId, b.Timestamp });
+
+            model.Entity<ULLComplianceBroadcastEntity>()
+                .HasIndex(b => b.KYCStatus);
+
+            model.Entity<ULLComplianceBroadcastEntity>()
+                .HasIndex(b => b.AMLStatus);
+
+            model.Entity<ULLComplianceBroadcastEntity>()
+                .HasIndex(b => b.OFACScreeningStatus);
+
+            model.Entity<UccFilingRecord>()
+                .HasKey(u => u.Id);
+
+            model.Entity<UccFilingRecord>()
+                .HasIndex(u => u.VaultId);
+
+            model.Entity<UccFilingRecord>()
+                .HasIndex(u => u.FilingNumber);
+
+            model.Entity<UccFilingRecord>()
+                .HasIndex(u => u.Status);
+
+            model.Entity<UccFilingRecord>()
+                .HasIndex(u => u.VerificationStatus);
+
+            model.Entity<UccFilingRecord>()
+                .HasIndex(u => new { u.VaultId, u.Status });
+
+            model.Entity<UccFilingRecord>()
+                .HasOne(u => u.Vault)
+                .WithMany()
+                .HasForeignKey(u => u.VaultId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            model.Entity<UccFilingRecord>()
+                .Property(u => u.CollateralValue)
+                .HasPrecision(38, 2);
+
+            model.Entity<UccFilingRecord>()
+                .Property(u => u.M1Value)
+                .HasPrecision(38, 2);
+
+            model.Entity<UccFilingRecord>()
+                .Property(u => u.M0Value)
+                .HasPrecision(38, 2);
+
+            model.Entity<UccFilingRecord>()
+                .Property(u => u.M00Value)
+                .HasPrecision(38, 2);
+
+            model.Entity<NostroAccountEntity>()
+                .HasKey(n => n.NostroAccountId);
+
+            model.Entity<NostroAccountEntity>()
+                .HasIndex(n => n.VaultId);
+
+            model.Entity<NostroAccountEntity>()
+                .HasIndex(n => n.SwiftCode);
+
+            model.Entity<NostroAccountEntity>()
+                .HasIndex(n => new { n.VaultId, n.Currency });
+
+            model.Entity<NostroPaymentAuthorizationEntity>()
+                .HasKey(a => a.AuthorizationId);
+
+            model.Entity<NostroPaymentAuthorizationEntity>()
+                .HasIndex(a => a.VaultId);
+
+            model.Entity<NostroPaymentAuthorizationEntity>()
+                .HasIndex(a => a.NostroAccountId);
+
+            model.Entity<NostroPaymentAuthorizationEntity>()
+                .HasIndex(a => new { a.VaultId, a.IsActive });
+
+            model.Entity<NostroTransactionEntity>()
+                .HasKey(t => t.TransactionId);
+
+            model.Entity<NostroTransactionEntity>()
+                .HasIndex(t => t.PaymentId);
+
+            model.Entity<NostroTransactionEntity>()
+                .HasIndex(t => t.UETR);
+
+            model.Entity<NostroTransactionEntity>()
+                .HasIndex(t => t.SourceVaultId);
+
+            model.Entity<NostroTransactionEntity>()
+                .HasIndex(t => t.TargetNostroAccountId);
+
+            model.Entity<NostroTransactionEntity>()
+                .HasIndex(t => t.Status);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasKey(f => f.Id);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.VaultId);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.CorrelationId)
+                .IsUnique();
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.Uetr);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.Status);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.Classification);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.CreatedAt);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.TargetBankName);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => f.Currency);
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => new { f.VaultId, f.Status });
+
+            model.Entity<VaultForcedCreditEntity>()
+                .HasIndex(f => new { f.CreatedAt, f.Status });
+
+            model.Entity<VaultForcedCreditEntity>()
+                .Property(f => f.Amount)
+                .HasPrecision(18, 2);
         }
     }
 }

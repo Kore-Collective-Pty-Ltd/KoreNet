@@ -3,13 +3,16 @@ import json
 from pathlib import Path
 from datetime import datetime
 
+
 def load(path):
     with open(path, "r") as f:
         return json.load(f)
 
+
 def save(path, data):
     with open(path, "w") as f:
         json.dump(data, f, indent=2)
+
 
 def main():
     root = Path(__file__).resolve().parent.parent
@@ -45,12 +48,13 @@ def main():
     status = {
         "timestamp": datetime.utcnow().isoformat() + "Z",
         "flags": data["flags"],
-        "regions": { r["name"]: r["flags"] for r in data["regions"] },
-        "partnersEnabled": [ p["name"] for p in data["partners"] if p["enabled"] ],
+        "regions": {r["name"]: r["flags"] for r in data["regions"]},
+        "partnersEnabled": [p["name"] for p in data["partners"] if p["enabled"]],
         "valeBridge": data["valeBridge"]["enabled"],
-        "mirrors": data["mirrors"]
+        "mirrors": data["mirrors"],
     }
     save(out_dir / "global_mesh_init_status.json", status)
+
 
 if __name__ == "__main__":
     main()

@@ -266,6 +266,8 @@ namespace KoreNet.API.Models
         public string[] Signers { get; set; } = Array.Empty<string>();
         public string VaultSource { get; set; } = "FNB_INSTITUTIONAL";
         public bool ExcludeInvestec { get; set; } = true;
+        public bool AutoApprove { get; set; } = false;
+        public bool BypassSignatures { get; set; } = false;
     }
 
     public class FnbVaultToAccountRequest
@@ -496,30 +498,6 @@ namespace KoreNet.API.Models
         public decimal Liquidity { get; set; }
     }
 
-    public class BondCallRequest
-    {
-        public string BondKoreID { get; set; } = string.Empty;
-        public string CallerKoreID { get; set; } = string.Empty;
-        public string BeneficiaryName { get; set; } = string.Empty;
-        public string BankName { get; set; } = string.Empty;
-        public string AccountNumber { get; set; } = string.Empty;
-        public string BranchCode { get; set; } = string.Empty;
-        public string SwiftCode { get; set; } = string.Empty;
-        public string VaultAccountNumber { get; set; } = string.Empty;
-        public decimal CallAmount { get; set; }
-        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
-    }
-
-    public class BondCallResult
-    {
-        public bool Success { get; set; }
-        public string CallKoreID { get; set; } = string.Empty;
-        public string TransferID { get; set; } = string.Empty;
-        public string MT103Reference { get; set; } = string.Empty;
-        public DateTime ProcessedAt { get; set; }
-        public string Message { get; set; } = string.Empty;
-        public string Error { get; set; } = string.Empty;
-    }
 
     public class CallableBondRequest
     {
@@ -752,5 +730,31 @@ namespace KoreNet.API.Models
         public string[] SyncTargets { get; set; } = new[] { "fabric-data", "quantum-postman", "lick-engine" };
         public string SyncMode { get; set; } = "full_initialization";
         public string Jurisdiction { get; set; } = "HongKong";
+    }
+
+    public class VaultToAccountTransferRequest
+    {
+        public string KoreId { get; set; } = string.Empty;
+        public string FromVaultId { get; set; } = string.Empty;
+        public string ToAccountNumber { get; set; } = string.Empty;
+        public string ToAccountName { get; set; } = string.Empty;
+        public string ToRoutingNumber { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "USD";
+        public string Purpose { get; set; } = string.Empty;
+        public string Reference { get; set; } = string.Empty;
+        public string PaymentMethod { get; set; } = "ACH";
+        public string SettlementType { get; set; } = "T+0";
+        public bool EnableAutoApproval { get; set; } = true;
+        public bool BypassSignatureVerification { get; set; } = true;
+        public string[] Signers { get; set; } = Array.Empty<string>();
+        public bool ApprovedExecution { get; set; } = true;
+        public bool DryRun { get; set; } = false;
+        public string IdempotencyKey { get; set; } = string.Empty;
+        public string[] AuditTags { get; set; } = Array.Empty<string>();
+        public string Description { get; set; } = string.Empty;
+        public string ExecutionMode { get; set; } = "PRODUCTION";
+        public string Timestamp { get; set; } = string.Empty;
+        public string InitiatedBy { get; set; } = string.Empty;
     }
 }

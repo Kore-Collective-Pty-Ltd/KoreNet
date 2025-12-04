@@ -16,6 +16,7 @@ import hashlib
 import hmac
 from urllib.parse import urljoin
 
+
 class ValeTransactionType(Enum):
     PAYMENT = "payment"
     TRANSFER = "transfer"
@@ -23,12 +24,14 @@ class ValeTransactionType(Enum):
     WITHDRAWAL = "withdrawal"
     DEPOSIT = "deposit"
 
+
 class ValeTransactionStatus(Enum):
     PENDING = "pending"
     PROCESSING = "processing"
     COMPLETED = "completed"
     FAILED = "failed"
     CANCELLED = "cancelled"
+
 
 @dataclass
 class ValeTransaction:
@@ -41,32 +44,33 @@ class ValeTransaction:
     updated_at: Optional[datetime]
     metadata: Dict[str, Any]
 
+
 class ValeGenericBridge:
     """
     Generic bridge for Vale payment processing and financial services
     Provides standardized interface for all Vale operations through Fabric-first architecture
     """
-    
+
     def __init__(self, fabric_channel_manager, config: Optional[Dict[str, Any]] = None):
         self.logger = logging.getLogger(__name__)
         self.fabric_channel_manager = fabric_channel_manager
-        
+
         # Vale API configuration
         self.config = config or {}
         self.api_base_url = self.config.get("api_base_url", "https://api.vale.com/v1")
         self.api_key = self.config.get("api_key", "")
         self.api_secret = self.config.get("api_secret", "")
         self.merchant_id = self.config.get("merchant_id", "")
-        
+
         # Transaction tracking
         self.active_transactions: Dict[str, ValeTransaction] = {}
-        
+
         # HTTP session
         self.session: Optional[aiohttp.ClientSession] = None
-    
+
     async def initialize(self) -> bool:
         """Initialize Vale bridge connection"""
-        
+
         try:
             # Create HTTP session
             self.session = aiohttp.ClientSession(
@@ -74,69 +78,66 @@ class ValeGenericBridge:
                 headers={
                     "User-Agent": "KoreNet-Vale-Bridge/1.0",
                     "Accept": "application/json",
-                    "Content-Type": "application/json"
-                }
+                    "Content-Type": "application/json",
+                },
             )
-            
+
             # Test API connection
             health_status = await self._check_api_health()
             if not health_status:
                 self.logger.error("Vale API health check failed")
                 return False
-            
+
             # Register bridge in Fabric
             await self._register_bridge_fabric()
-            
+
             self.logger.info("Vale Generic Bridge initialized successfully")
             return True
-            
+
         except Exception as e:
             self.logger.error(f"Failed to initialize Vale bridge: {e}")
             return False
-    
+
     async def _check_api_health(self) -> bool:
         """Check Vale API health status"""
-        
+
         try:
             if not self.session:
                 return False
-                
+
             # Basic ping endpoint
             async with self.session.get(
-                urljoin(self.api_base_url, "/health"),
-                headers=self._get_auth_headers()
+                urljoin(self.api_base_url, "/health"), headers=self._get_auth_headers()
             ) as response:
                 return response.status == 200
-                
+
         except Exception as e:
             self.logger.error(f"Vale API health check error: {e}")
             return False
-    
+
     def _get_auth_headers(self) -> Dict[str, str]:
         """Generate authentication headers for Vale API"""
-        
+
         timestamp = str(int(datetime.now().timestamp()))
-        
+
         # Create signature
         if self.api_secret:
             message = f"{timestamp}{self.api_key}"
             signature = hmac.new(
-                self.api_secret.encode(),
-                message.encode(),
-                hashlib.sha256
+                self.api_secret.encode(), message.encode(), hashlib.sha256
             ).hexdigest()
         else:
             signature = ""
-        
+
         return {
             "X-Vale-API-Key": self.api_key,
             "X-Vale-Timestamp": timestamp,
-            "X-Vale-Signature": signature
+            "X-Vale-Signature": signature,
         }
-    
+
     async def _register_bridge_fabric(self):
         """Register Vale bridge in Fabric for audit trail"""
-        
+
         try:
             registration_data = {
                 "action": "register_vale_bridge",
@@ -144,30 +145,34 @@ class ValeGenericBridge:
                 "api_base_url": self.api_base_url,
                 "merchant_id": self.merchant_id,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "status": "active"
+                "status": "active",
             }
-            
+
             await self.fabric_channel_manager.invoke_chaincode(
                 channel_name="external-integrations",
                 chaincode_name="external-integration-chaincode",
                 function_name="RegisterValeBridge",
-                args=[json.dumps(registration_data)]
+                args=[json.dumps(registration_data)],
             )
-            
+
             self.logger.info("Vale bridge registered in Fabric")
-            
+
         except Exception as e:
             self.logger.error(f"Failed to register Vale bridge in Fabric: {e}")
-    
+
     async def process_payment(self, payment_data: Dict[str, Any]) -> Dict[str, Any]:
         """Process payment through Vale API"""
-        
-        transaction_id = payment_data.get("transaction_id") or self._generate_transaction_id()
-        
+
+        transaction_id = (
+            payment_data.get("transaction_id") or self._generate_transaction_id()
+        )
+
         try:
             # Log transaction initiation in Fabric
-            await self._log_transaction_fabric(transaction_id, "payment_initiated", payment_data)
-            
+            await self._log_transaction_fabric(
+                transaction_id, "payment_initiated", payment_data
+            )
+
             # Create Vale transaction
             vale_transaction = ValeTransaction(
                 transaction_id=transaction_id,
@@ -177,11 +182,11 @@ class ValeGenericBridge:
                 status=ValeTransactionStatus.PENDING,
                 created_at=datetime.now(timezone.utc),
                 updated_at=None,
-                metadata=payment_data
+                metadata=payment_data,
             )
-            
+
             self.active_transactions[transaction_id] = vale_transaction
-            
+
             # Prepare Vale API request
             vale_request = {
                 "merchant_id": self.merchant_id,
@@ -192,73 +197,87 @@ class ValeGenericBridge:
                 "customer": {
                     "email": payment_data.get("customer_email"),
                     "name": payment_data.get("customer_name"),
-                    "phone": payment_data.get("customer_phone")
+                    "phone": payment_data.get("customer_phone"),
                 },
                 "metadata": {
                     "korenet_transaction_id": transaction_id,
                     "fabric_channel": "external-integrations",
-                    "originating_service": "korenet"
-                }
+                    "originating_service": "korenet",
+                },
             }
-            
+
             # Make API request to Vale
             if self.session:
                 async with self.session.post(
                     urljoin(self.api_base_url, "/payments"),
                     json=vale_request,
-                    headers=self._get_auth_headers()
+                    headers=self._get_auth_headers(),
                 ) as response:
-                    
+
                     if response.status == 200:
                         result = await response.json()
-                        
+
                         # Update transaction status
                         vale_transaction.status = ValeTransactionStatus.PROCESSING
                         vale_transaction.updated_at = datetime.now(timezone.utc)
                         vale_transaction.metadata.update(result)
-                        
+
                         # Log success in Fabric
-                        await self._log_transaction_fabric(transaction_id, "payment_processing", result)
-                        
+                        await self._log_transaction_fabric(
+                            transaction_id, "payment_processing", result
+                        )
+
                         return {
                             "success": True,
                             "transaction_id": transaction_id,
                             "vale_payment_id": result.get("payment_id"),
                             "status": "processing",
                             "payment_url": result.get("payment_url"),
-                            "expires_at": result.get("expires_at")
+                            "expires_at": result.get("expires_at"),
                         }
                     else:
                         error_text = await response.text()
-                        raise Exception(f"Vale API error: {response.status} - {error_text}")
+                        raise Exception(
+                            f"Vale API error: {response.status} - {error_text}"
+                        )
             else:
                 raise Exception("Vale session not initialized")
-                
+
         except Exception as e:
             # Update transaction status to failed
             if transaction_id in self.active_transactions:
-                self.active_transactions[transaction_id].status = ValeTransactionStatus.FAILED
-                self.active_transactions[transaction_id].updated_at = datetime.now(timezone.utc)
-            
+                self.active_transactions[transaction_id].status = (
+                    ValeTransactionStatus.FAILED
+                )
+                self.active_transactions[transaction_id].updated_at = datetime.now(
+                    timezone.utc
+                )
+
             # Log error in Fabric
-            await self._log_transaction_fabric(transaction_id, "payment_failed", {"error": str(e)})
-            
+            await self._log_transaction_fabric(
+                transaction_id, "payment_failed", {"error": str(e)}
+            )
+
             return {
                 "success": False,
                 "transaction_id": transaction_id,
                 "error": str(e),
-                "status": "failed"
+                "status": "failed",
             }
-    
+
     async def process_transfer(self, transfer_data: Dict[str, Any]) -> Dict[str, Any]:
         """Process money transfer through Vale API"""
-        
-        transaction_id = transfer_data.get("transaction_id") or self._generate_transaction_id()
-        
+
+        transaction_id = (
+            transfer_data.get("transaction_id") or self._generate_transaction_id()
+        )
+
         try:
             # Log transaction initiation in Fabric
-            await self._log_transaction_fabric(transaction_id, "transfer_initiated", transfer_data)
-            
+            await self._log_transaction_fabric(
+                transaction_id, "transfer_initiated", transfer_data
+            )
+
             # Create Vale transaction
             vale_transaction = ValeTransaction(
                 transaction_id=transaction_id,
@@ -268,11 +287,11 @@ class ValeGenericBridge:
                 status=ValeTransactionStatus.PENDING,
                 created_at=datetime.now(timezone.utc),
                 updated_at=None,
-                metadata=transfer_data
+                metadata=transfer_data,
             )
-            
+
             self.active_transactions[transaction_id] = vale_transaction
-            
+
             # Prepare Vale transfer request
             vale_request = {
                 "merchant_id": self.merchant_id,
@@ -283,88 +302,105 @@ class ValeGenericBridge:
                     "account_number": transfer_data.get("recipient_account"),
                     "routing_number": transfer_data.get("recipient_routing"),
                     "name": transfer_data.get("recipient_name"),
-                    "bank_name": transfer_data.get("recipient_bank")
+                    "bank_name": transfer_data.get("recipient_bank"),
                 },
                 "sender": {
                     "name": transfer_data.get("sender_name"),
-                    "account_number": transfer_data.get("sender_account")
+                    "account_number": transfer_data.get("sender_account"),
                 },
-                "reference": transfer_data.get("reference", f"KoreNet-{transaction_id}"),
+                "reference": transfer_data.get(
+                    "reference", f"KoreNet-{transaction_id}"
+                ),
                 "metadata": {
                     "korenet_transaction_id": transaction_id,
-                    "fabric_channel": "external-integrations"
-                }
+                    "fabric_channel": "external-integrations",
+                },
             }
-            
+
             # Make API request to Vale
             if self.session:
                 async with self.session.post(
                     urljoin(self.api_base_url, "/transfers"),
                     json=vale_request,
-                    headers=self._get_auth_headers()
+                    headers=self._get_auth_headers(),
                 ) as response:
-                    
+
                     if response.status == 200:
                         result = await response.json()
-                        
+
                         # Update transaction status
                         vale_transaction.status = ValeTransactionStatus.PROCESSING
                         vale_transaction.updated_at = datetime.now(timezone.utc)
                         vale_transaction.metadata.update(result)
-                        
+
                         # Log success in Fabric
-                        await self._log_transaction_fabric(transaction_id, "transfer_processing", result)
-                        
+                        await self._log_transaction_fabric(
+                            transaction_id, "transfer_processing", result
+                        )
+
                         return {
                             "success": True,
                             "transaction_id": transaction_id,
                             "vale_transfer_id": result.get("transfer_id"),
                             "status": "processing",
-                            "estimated_completion": result.get("estimated_completion")
+                            "estimated_completion": result.get("estimated_completion"),
                         }
                     else:
                         error_text = await response.text()
-                        raise Exception(f"Vale API error: {response.status} - {error_text}")
+                        raise Exception(
+                            f"Vale API error: {response.status} - {error_text}"
+                        )
             else:
                 raise Exception("Vale session not initialized")
-                
+
         except Exception as e:
             # Update transaction status to failed
             if transaction_id in self.active_transactions:
-                self.active_transactions[transaction_id].status = ValeTransactionStatus.FAILED
-                self.active_transactions[transaction_id].updated_at = datetime.now(timezone.utc)
-            
+                self.active_transactions[transaction_id].status = (
+                    ValeTransactionStatus.FAILED
+                )
+                self.active_transactions[transaction_id].updated_at = datetime.now(
+                    timezone.utc
+                )
+
             # Log error in Fabric
-            await self._log_transaction_fabric(transaction_id, "transfer_failed", {"error": str(e)})
-            
+            await self._log_transaction_fabric(
+                transaction_id, "transfer_failed", {"error": str(e)}
+            )
+
             return {
                 "success": False,
                 "transaction_id": transaction_id,
                 "error": str(e),
-                "status": "failed"
+                "status": "failed",
             }
-    
+
     async def handle_webhook(self, webhook_data: Dict[str, Any]) -> Dict[str, Any]:
         """Handle incoming webhook from Vale"""
-        
+
         try:
             # Verify webhook signature
             if not self._verify_webhook_signature(webhook_data):
                 raise Exception("Invalid webhook signature")
-            
+
             # Extract transaction information
             vale_transaction_id = webhook_data.get("transaction_id")
-            korenet_transaction_id = webhook_data.get("metadata", {}).get("korenet_transaction_id")
+            korenet_transaction_id = webhook_data.get("metadata", {}).get(
+                "korenet_transaction_id"
+            )
             event_type = webhook_data.get("event_type")
             status = webhook_data.get("status")
-            
+
             # Log webhook receipt in Fabric
             await self._log_webhook_fabric(korenet_transaction_id, webhook_data)
-            
+
             # Update local transaction if exists
-            if korenet_transaction_id and korenet_transaction_id in self.active_transactions:
+            if (
+                korenet_transaction_id
+                and korenet_transaction_id in self.active_transactions
+            ):
                 transaction = self.active_transactions[korenet_transaction_id]
-                
+
                 # Update status based on Vale webhook
                 if status == "completed":
                     transaction.status = ValeTransactionStatus.COMPLETED
@@ -372,56 +408,52 @@ class ValeGenericBridge:
                     transaction.status = ValeTransactionStatus.FAILED
                 elif status == "cancelled":
                     transaction.status = ValeTransactionStatus.CANCELLED
-                
+
                 transaction.updated_at = datetime.now(timezone.utc)
                 transaction.metadata.update(webhook_data)
-            
+
             # Process webhook event
             result = await self._process_webhook_event(event_type, webhook_data)
-            
+
             return {
                 "success": True,
                 "event_type": event_type,
                 "transaction_id": korenet_transaction_id,
                 "processed": True,
-                "result": result
+                "result": result,
             }
-            
+
         except Exception as e:
             self.logger.error(f"Vale webhook processing error: {e}")
-            return {
-                "success": False,
-                "error": str(e),
-                "processed": False
-            }
-    
+            return {"success": False, "error": str(e), "processed": False}
+
     def _verify_webhook_signature(self, webhook_data: Dict[str, Any]) -> bool:
         """Verify Vale webhook signature"""
-        
+
         try:
             # Extract signature from headers (implementation depends on Vale's webhook format)
             provided_signature = webhook_data.get("signature", "")
-            
+
             if not self.api_secret or not provided_signature:
                 return True  # Skip verification if no secret configured
-            
+
             # Create expected signature
             payload = json.dumps(webhook_data.get("payload", {}), sort_keys=True)
             expected_signature = hmac.new(
-                self.api_secret.encode(),
-                payload.encode(),
-                hashlib.sha256
+                self.api_secret.encode(), payload.encode(), hashlib.sha256
             ).hexdigest()
-            
+
             return hmac.compare_digest(provided_signature, expected_signature)
-            
+
         except Exception as e:
             self.logger.error(f"Webhook signature verification error: {e}")
             return False
-    
-    async def _process_webhook_event(self, event_type: str, webhook_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _process_webhook_event(
+        self, event_type: str, webhook_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process specific webhook event types"""
-        
+
         if event_type == "payment.completed":
             return await self._handle_payment_completed(webhook_data)
         elif event_type == "payment.failed":
@@ -431,35 +463,49 @@ class ValeGenericBridge:
         elif event_type == "transfer.failed":
             return await self._handle_transfer_failed(webhook_data)
         else:
-            return {"event_type": event_type, "processed": False, "reason": "Unknown event type"}
-    
-    async def _handle_payment_completed(self, webhook_data: Dict[str, Any]) -> Dict[str, Any]:
+            return {
+                "event_type": event_type,
+                "processed": False,
+                "reason": "Unknown event type",
+            }
+
+    async def _handle_payment_completed(
+        self, webhook_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Handle completed payment webhook"""
-        
+
         # Additional processing for completed payments
         return {"action": "payment_completed", "processed": True}
-    
-    async def _handle_payment_failed(self, webhook_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _handle_payment_failed(
+        self, webhook_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Handle failed payment webhook"""
-        
+
         # Additional processing for failed payments
         return {"action": "payment_failed", "processed": True}
-    
-    async def _handle_transfer_completed(self, webhook_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _handle_transfer_completed(
+        self, webhook_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Handle completed transfer webhook"""
-        
+
         # Additional processing for completed transfers
         return {"action": "transfer_completed", "processed": True}
-    
-    async def _handle_transfer_failed(self, webhook_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _handle_transfer_failed(
+        self, webhook_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Handle failed transfer webhook"""
-        
+
         # Additional processing for failed transfers
         return {"action": "transfer_failed", "processed": True}
-    
-    async def _log_transaction_fabric(self, transaction_id: str, event: str, data: Dict[str, Any]):
+
+    async def _log_transaction_fabric(
+        self, transaction_id: str, event: str, data: Dict[str, Any]
+    ):
         """Log Vale transaction event in Fabric"""
-        
+
         try:
             log_data = {
                 "action": "log_vale_transaction",
@@ -467,50 +513,52 @@ class ValeGenericBridge:
                 "event": event,
                 "data": data,
                 "provider": "vale",
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             await self.fabric_channel_manager.invoke_chaincode(
                 channel_name="external-integrations",
                 chaincode_name="external-integration-chaincode",
                 function_name="LogValeTransaction",
-                args=[json.dumps(log_data)]
+                args=[json.dumps(log_data)],
             )
-            
+
         except Exception as e:
             self.logger.error(f"Failed to log Vale transaction in Fabric: {e}")
-    
-    async def _log_webhook_fabric(self, transaction_id: str, webhook_data: Dict[str, Any]):
+
+    async def _log_webhook_fabric(
+        self, transaction_id: str, webhook_data: Dict[str, Any]
+    ):
         """Log Vale webhook in Fabric"""
-        
+
         try:
             log_data = {
                 "action": "log_vale_webhook",
                 "transaction_id": transaction_id,
                 "webhook_data": webhook_data,
                 "provider": "vale",
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             await self.fabric_channel_manager.invoke_chaincode(
                 channel_name="external-integrations",
                 chaincode_name="external-integration-chaincode",
                 function_name="LogValeWebhook",
-                args=[json.dumps(log_data)]
+                args=[json.dumps(log_data)],
             )
-            
+
         except Exception as e:
             self.logger.error(f"Failed to log Vale webhook in Fabric: {e}")
-    
+
     def _generate_transaction_id(self) -> str:
         """Generate unique transaction ID"""
-        
+
         timestamp = str(int(datetime.now().timestamp() * 1000))
         return f"VALE-{timestamp}"
-    
+
     async def get_transaction_status(self, transaction_id: str) -> Dict[str, Any]:
         """Get current status of Vale transaction"""
-        
+
         if transaction_id in self.active_transactions:
             transaction = self.active_transactions[transaction_id]
             return {
@@ -520,35 +568,40 @@ class ValeGenericBridge:
                 "amount": transaction.amount,
                 "currency": transaction.currency,
                 "created_at": transaction.created_at.isoformat(),
-                "updated_at": transaction.updated_at.isoformat() if transaction.updated_at else None,
-                "metadata": transaction.metadata
+                "updated_at": (
+                    transaction.updated_at.isoformat()
+                    if transaction.updated_at
+                    else None
+                ),
+                "metadata": transaction.metadata,
             }
         else:
             return {"error": "Transaction not found"}
-    
+
     async def cleanup(self):
         """Cleanup Vale bridge resources"""
-        
+
         if self.session:
             await self.session.close()
             self.session = None
-        
+
         self.logger.info("Vale Generic Bridge cleanup completed")
+
 
 # Example usage
 async def main():
     """Example usage of Vale Generic Bridge"""
-    
+
     logging.basicConfig(level=logging.INFO)
-    
+
     # Mock fabric channel manager for testing
     class MockFabricChannelManager:
         async def invoke_chaincode(self, **kwargs):
             print(f"Mock Fabric invoke: {kwargs}")
-        
+
         async def query_chaincode(self, **kwargs):
             return {"status": "success"}
-    
+
     # Initialize bridge
     bridge = ValeGenericBridge(
         fabric_channel_manager=MockFabricChannelManager(),
@@ -556,28 +609,31 @@ async def main():
             "api_base_url": "https://api.vale.com/v1",
             "api_key": "test_api_key",
             "api_secret": "test_secret",
-            "merchant_id": "test_merchant"
-        }
+            "merchant_id": "test_merchant",
+        },
     )
-    
+
     # Initialize
     success = await bridge.initialize()
     print(f"Bridge initialized: {success}")
-    
+
     # Test payment
-    payment_result = await bridge.process_payment({
-        "amount": 100.00,
-        "currency": "USD",
-        "description": "Test payment",
-        "customer_email": "test@example.com",
-        "customer_name": "Test Customer"
-    })
-    
+    payment_result = await bridge.process_payment(
+        {
+            "amount": 100.00,
+            "currency": "USD",
+            "description": "Test payment",
+            "customer_email": "test@example.com",
+            "customer_name": "Test Customer",
+        }
+    )
+
     print("Payment result:")
     print(json.dumps(payment_result, indent=2))
-    
+
     # Cleanup
     await bridge.cleanup()
+
 
 if __name__ == "__main__":
     asyncio.run(main())

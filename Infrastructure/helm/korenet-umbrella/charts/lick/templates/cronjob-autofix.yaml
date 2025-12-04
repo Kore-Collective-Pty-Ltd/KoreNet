@@ -1,0 +1,86 @@
+{{- if .Values.autoRecovery.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "lick.fullname" . }}-autofix
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "lick.labels" . | nindent 4 }}
+    component: auto-recovery
+spec:
+  schedule: {{ .Values.autoRecovery.schedule | quote }}
+  successfulJobsHistoryLimit: {{ .Values.autoRecovery.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.autoRecovery.failedJobsHistoryLimit }}
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: {{ .Values.autoRecovery.backoffLimit }}
+      template:
+        metadata:
+          labels:
+            {{- include "lick.labels" . | nindent 12 }}
+            component: auto-recovery
+            job: autofix
+        spec:
+          serviceAccountName: {{ include "lick.fullname" . }}-autofix
+          restartPolicy: OnFailure
+          containers:
+          - name: autofix
+            image: {{ .Values.autoRecovery.image.repository }}:{{ .Values.autoRecovery.image.tag }}
+            imagePullPolicy: {{ .Values.autoRecovery.image.pullPolicy }}
+            command:
+            - /bin/bash
+            - /scripts/run_all.sh
+            env:
+            - name: POSTGRES_HOST
+              value: {{ .Values.autoRecovery.postgres.host | quote }}
+            - name: POSTGRES_PORT
+              value: {{ .Values.autoRecovery.postgres.port | quote }}
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.autoRecovery.postgres.secretName }}
+                  key: username
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.autoRecovery.postgres.secretName }}
+                  key: password
+            - name: POSTGRES_DB
+              value: {{ .Values.autoRecovery.postgres.database | quote }}
+            - name: REDIS_HOST
+              value: {{ .Values.autoRecovery.redis.host | quote }}
+            - name: REDIS_PORT
+              value: {{ .Values.autoRecovery.redis.port | quote }}
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.autoRecovery.redis.secretName }}
+                  key: password
+                  optional: true
+            - name: CI_WEBHOOK_URL
+              value: {{ .Values.autoRecovery.ciWebhook.url | quote }}
+            - name: CI_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.autoRecovery.ciWebhook.secretName }}
+                  key: {{ .Values.autoRecovery.ciWebhook.secretKey }}
+                  optional: true
+            - name: AUDIT_DB_CONN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.autoRecovery.auditDb.connectionStringSecretName }}
+                  key: {{ .Values.autoRecovery.auditDb.connectionStringSecretKey }}
+                  optional: true
+            volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+            resources:
+              {{- toYaml .Values.autoRecovery.resources | nindent 14 }}
+          volumes:
+          - name: scripts
+            configMap:
+              name: {{ include "lick.fullname" . }}-autofix
+              defaultMode: 0755
+{{- end }}

@@ -1,0 +1,245 @@
+enabled: true
+replicaCount: 1
+
+image:
+  repository: korenetsacr.azurecr.io/ledger-monitor
+  tag: 7.7.9
+  pullPolicy: Always
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ledger-monitor-sa
+
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/grpc-backend: "true"
+  hosts:
+  - host: ledger-monitor.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: korenetcloud
+    hosts:
+    - ledger-monitor.korenet.cloud
+
+cronJob:
+  enabled: true
+  schedule: "*/5 * * * *"  # Every 5 minutes for real-time monitoring
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 5
+  failedJobsHistoryLimit: 5
+  restartPolicy: OnFailure
+  
+  image:
+    repository: korenetsacr.azurecr.io/ledger-monitor
+    tag: 7.7.9
+  
+  command:
+  - python
+  - /app/ledger_monitor.py
+  
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+    requests:
+      cpu: 1000m
+      memory: 2Gi
+
+env:
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: ORCHESTRATION_LEVEL
+  value: Military
+- name: UNIVERSAL_MODE
+  value: 'true'
+- name: OMNIVERSAL_MODE
+  value: 'true'
+- name: CATEGORY
+  value: financial
+- name: MONITORING_INTERVAL_SECONDS
+  value: '300'
+- name: SETTLEMENT_INTEGRATION_ENABLED
+  value: 'true'
+- name: ULL_INTEGRATION_ENABLED
+  value: 'true'
+- name: DUAL_POSTING_ENABLED
+  value: 'true'
+- name: FINAL_POSTING_ENABLED
+  value: 'true'
+- name: SENTINEL_ENABLED
+  value: 'true'
+- name: SNIFFSNIFF_ENABLED
+  value: 'true'
+- name: HUMMINGBIRD_ENABLED
+  value: 'true'
+- name: KOREAI_ENABLED
+  value: 'true'
+- name: DEVINAI_ENABLED
+  value: 'true'
+- name: MICROSOFT_FABRIC_ENABLED
+  value: 'true'
+- name: EVENTGRID_ENABLED
+  value: 'true'
+- name: SIGNALR_ENABLED
+  value: 'true'
+- name: NVIDIA_FOUNDRY_PROJECT
+  value: nvidia
+- name: LICK_AUTHENTICATION_ENABLED
+  value: 'true'
+- name: MILITARY_GRADE_SECURITY
+  value: 'true'
+- name: KORESETTLEMENT_ENDPOINT
+  value: koresettlement.korenet.svc.cluster.local:8080
+- name: ULL_ENDPOINT
+  value: ull.korenet.svc.cluster.local:8080
+- name: KORELEDGER_ENDPOINT
+  value: koreledger.korenet.svc.cluster.local:8080
+- name: KOREVAULT_LEDGER_ENDPOINT
+  value: korevault-ledger.korenet.svc.cluster.local:8080
+- name: FABRIC_DATA_ENDPOINT
+  value: fabric-data.korenet.svc.cluster.local:50051
+- name: ACCESS_LEVEL
+  value: WorldExpert
+- name: ROUTER_INTEGRATION_ENABLED
+  value: 'true'
+- name: ESCROW_INTEGRATION_ENABLED
+  value: 'true'
+- name: TREASURY_INTEGRATION_ENABLED
+  value: 'true'
+- name: ORCHESTRATOR_INTEGRATION_ENABLED
+  value: 'true'
+- name: SENTINEL_TRACING_ENABLED
+  value: 'true'
+- name: KOREROUTER_ENDPOINT
+  value: korenet-korerouter.korenet.svc.cluster.local
+- name: ESCROW_ENDPOINT
+  value: korenet-escrow.korenet.svc.cluster.local
+- name: TREASURY_ENDPOINT
+  value: korenet-treasury.korenet.svc.cluster.local
+- name: KOREORCHESTRATOR_ENDPOINT
+  value: korenet-koreorchestrator.korenet.svc.cluster.local
+- name: SENTINEL_TRACER_ENDPOINT
+  value: sentinel.korenet.cloud:443
+- name: CORRELATION_TTL_SECONDS
+  value: '3600'
+- name: UCC_INTEGRATION_ENABLED
+  value: 'true'
+- name: UCC_ENDPOINT
+  value: korenet-ucc.korenet.svc.cluster.local
+- name: DATABASE_CONNECTION_STRING
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: postgres-connection-string
+- name: JWT_SECRET_KEY
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: jwt-secret
+- name: ENCRYPTION_KEY
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: encryption-key
+- name: RABBITMQ_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: rabbitmq-password
+
+ledgerMonitoring:
+  enabled: true
+  bankLedgerReconciliation: true
+  coreLedgerSync: true
+  mt103ConfirmationIntake: true
+  pacsReconciliation: true
+  dailyBalanceSnapshots: true
+  ullSnapshots: true
+  discrepancyDetection: true
+  automaticCorrection: true
+  auditTrail: true
+  realTimeAlerts: true
+
+settlementIntegration:
+  enabled: true
+  finalPosting: true
+  dualPosting: true
+  t0Settlement: true
+  multiRailSettlement: true
+  crossBorderSettlement: true
+  escrowManagement: true
+  automaticReconciliation: true
+
+ullIntegration:
+  enabled: true
+  quantumLiquidityCalculation: true
+  complianceBroadcasting: true
+  liquidityMonitoring: true
+  riskAssessment: true
+  tamperLockCertificates: true
+  blockchainAnchoring: true
+
+militaryGradeSecurity:
+  enabled: true
+  zeroTrust: true
+  mTLS: true
+  encryption:
+    atRest: true
+    inTransit: true
+    algorithm: AES-256-GCM
+  intrusionDetection: true
+  anomalyDetection: true
+  multiFactorAuth: true
+  roleBasedAccess: true
+  auditLogging:
+    enabled: true
+    immutable: true
+    realTimeAlerts: true
+
+universalFeatures:
+  enabled: true
+  multiCurrency: true
+  multiRail: true
+  multiJurisdiction: true
+  multiBlockchain: true
+  crossChainReconciliation: true
+  globalLedgerSync: true
+
+omniversalFeatures:
+  enabled: true
+  quantumReadiness: true
+  aiOrchestration: true
+  predictiveAnalytics: true
+  selfHealing: true
+  adaptiveCompliance: true
+  cosmicScale: true
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+  requests:
+    cpu: 1000m
+    memory: 2Gi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

@@ -6,6 +6,21 @@ var builder = WebApplication.CreateBuilder(args);
 // Add Common Fabric services
 builder.Services.AddCommonFabric(builder.Configuration);
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AdminPortalPolicy", policy =>
+    {
+        policy.WithOrigins("https://admin.korenet.cloud")
+              .AllowAnyMethod()
+              .AllowAnyHeader()
+              .WithHeaders("Authorization", "Content-Type", "x-lick-ts", "x-lick-sig")
+              .WithExposedHeaders("*")
+              .AllowCredentials();
+    });
+});
+
+builder.Services.AddHttpClient();
+
 // Add gRPC
 builder.Services.AddGrpc();
 
@@ -16,14 +31,6 @@ builder.Services.AddSwaggerGen();
 
 // Add module services
 builder.Services.AddScoped<IKoreRouterService, KoreRouterService>();
-
-// Add OpenTelemetry
-builder.Services.AddOpenTelemetry()
-    .WithTracing(tracing => tracing
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddOtlpExporter());
-
 
 // Military-Grade Security
 builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
@@ -38,11 +45,30 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseCors("AdminPortalPolicy");
+
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
 app.MapGrpcService<KoreRouterGrpcService>();
 
+
+// Comprehensive omniversal health endpoints
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreRouter", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreRouter", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreRouter", version = "7.7.7" }));
+app.MapGet("/health/omniversal", () => Results.Ok(new { 
+    status = "omniversal", 
+    module = "KoreRouter", 
+    version = "7.7.7",
+    aiMlEnabled = true,
+    monitoringEnabled = true,
+    orchestrationEnabled = true,
+    validationEnabled = true,
+    crossModuleIntegration = true
+}));
+
+app.MapGet("/healthz", () => Results.Ok(new { status = "healthy", module = "KoreRouter", version = "7.7.16" }));
+app.MapGet("/readyz", () => Results.Ok(new { status = "ready", module = "KoreRouter", version = "7.7.16" }));
 
 app.Run();

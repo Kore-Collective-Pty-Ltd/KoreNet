@@ -1,41 +1,17 @@
 syntax = "proto3";
-package kore.vault;
 
-option java_package = "com.kore.vault";
-option go_package = "github.com/kore/vault;vault";
+option csharp_namespace = "KoreVaultDAO.Module";
 
-import "google/protobuf/timestamp.proto";
-
-
-message Vault {
-  uint64 id = 1;
-  string owner = 2;
-  double balance = 3;
-  repeated string tags = 4;
-}
-
-message Account {
-  uint64 id = 1;
-  string name = 2;
-  string currency = 3;
-  double available = 4;
-}
-
-message Transaction {
-  uint64 tx_id = 1;
-  uint64 from_account = 2;
-  uint64 to_account = 3;
-  double amount = 4;
-  string status = 5;
-  google.protobuf.Timestamp created_at = 6;
-}
-
-message GetVaultRequest { uint64 id = 1; }
-message GetVaultResponse { Vault vault = 1; }
-message CreateTransactionRequest { Transaction tx = 1; }
-message CreateTransactionResponse { bool success = 1; string message = 2; }
+package korevaultdao;
 
 service KoreVaultDAOService {
-  rpc GetVault (GetVaultRequest) returns (GetVaultResponse);
-  rpc CreateTransaction (CreateTransactionRequest) returns (CreateTransactionResponse);
+  rpc GetHealth (HealthRequest) returns (HealthResponse);
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  bool is_healthy = 1;
+  string version = 2;
+  string timestamp = 3;
 }

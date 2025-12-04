@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using System.Linq;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
-using KoreChain.Validators.Services;
 
-using KoreChain.Validators;
+
+
 using Microsoft.Extensions.Logging;
 
 namespace KorePulse.Module.Services
@@ -29,7 +29,7 @@ namespace KorePulse.Module.Services
         Task<List<SystemAnomaly>> DetectAnomaliesAsync();
     }
 
-    public class KoreDoctorDiagnosticService : PulseService, IKoreDoctorDiagnosticService
+    public class KoreDoctorDiagnosticService : IKoreDoctorDiagnosticService
     {
         private readonly IValidatorCoordinatorService _validatorCoordinator;
         private readonly ILogger<KoreDoctorDiagnosticService> _logger;
@@ -39,7 +39,7 @@ namespace KorePulse.Module.Services
             IAuditTrail auditTrail,
             IValidatorCoordinatorService validatorCoordinator,
             ILogger<KoreDoctorDiagnosticService> logger)
-            : base(encryption, auditTrail)
+            
         {
             _validatorCoordinator = validatorCoordinator;
             _logger = logger;

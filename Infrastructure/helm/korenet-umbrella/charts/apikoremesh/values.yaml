@@ -1,60 +1,55 @@
 replicaCount: 2
-
 image:
   repository: korenetsacr.azurecr.io/korenet/apikoremesh
   pullPolicy: Always
-  tag: "7.7.7"
-
+  tag: 7.7.7
 imagePullSecrets:
-  - name: acr-secret
-
-nameOverride: ""
-fullnameOverride: ""
-
+- name: acr-secret
+nameOverride: ''
+fullnameOverride: ''
 serviceAccount:
   create: true
   automount: true
   annotations: {}
-  name: ""
-
+  name: ''
 podAnnotations: {}
 podLabels: {}
-
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 1000
-
 securityContext:
   allowPrivilegeEscalation: false
   capabilities:
     drop:
     - ALL
   readOnlyRootFilesystem: true
-
 service:
   type: ClusterIP
   port: 5022
   targetPort: 5022
   name: http
-
 ingress:
   enabled: true
   className: nginx
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: GRPC
   hosts:
-    - host: apikoremesh.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: apikoremesh.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-    - secretName: korenetcloud
-      hosts:
-        - apikoremesh.korenet.cloud
-
+  - secretName: korenetcloud
+    hosts:
+    - apikoremesh.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "apikoremesh.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 500m
@@ -62,45 +57,69 @@ resources:
   requests:
     cpu: 250m
     memory: 256Mi
-
 livenessProbe:
   httpGet:
     path: /health
     port: 5022
   initialDelaySeconds: 30
   periodSeconds: 10
-
 readinessProbe:
   httpGet:
     path: /health
     port: 5022
   initialDelaySeconds: 20
   periodSeconds: 10
-
 autoscaling:
   enabled: false
   minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80
-
 volumes: []
 volumeMounts: []
-
 nodeSelector: {}
 tolerations: []
 affinity: {}
-
 env:
-  - name: ASPNETCORE_ENVIRONMENT
-    value: "Production"
-  - name: ASPNETCORE_URLS
-    value: "http://+:5022"
-  - name: JWT__SecretKey
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret
-  - name: JWT__Issuer
-    value: "korenet.cloud"
-  - name: JWT__Audience
-    value: "api.korenet.cloud"
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: ASPNETCORE_URLS
+  value: http://+:5022
+- name: JWT__SecretKey
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: jwt-secret
+- name: JWT__Issuer
+  value: korenet.cloud
+- name: JWT__Audience
+  value: api.korenet.cloud
+
+# Omniversal Integration Configuration
+omniversalIntegration:
+  enabled: true
+  aiMl:
+    enabled: true
+    sniffSniff: true
+    hummingbird: true
+    koreAI: true
+    devinAI: true
+    nvidiaAI: true
+  monitoring:
+    enabled: true
+    korePulse: true
+    structuredLogging: true
+    auditTrail: true
+  orchestration:
+    enabled: true
+    messageBus: true
+    eventDriven: true
+  validation:
+    enabled: true
+    koreId: true
+    compliance: true
+    policy: true
+  crossModule:
+    enabled: true
+    grpc: true
+    rabbitmq: true
+    redis: true

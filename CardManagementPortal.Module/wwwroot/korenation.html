@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNation - World Expert Global Network Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">🌍 KoreNation - World Expert Global Network Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Members</div>
+                <div class="stat-value" id="totalMembers">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Regions</div>
+                <div class="stat-value" id="activeRegions">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Network Volume</div>
+                <div class="stat-value" id="networkVolume">$0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Global Reach</div>
+                <div class="stat-value" id="globalReach">0</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="network">Global Network</button>
+            <button class="tab" data-tab="members">Members</button>
+            <button class="tab" data-tab="regions">Regions</button>
+            <button class="tab" data-tab="analytics">Analytics</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-network" class="tab-content active">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">KoreNation Global Network</h2>
+                <div class="alert alert-info" style="margin-bottom: 20px;">
+                    KoreNation connects the global KoreNet ecosystem with sovereign, universal, and omniversal integration.
+                </div>
+                <div id="networkContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading global network...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-members" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Network Members</h2>
+                <div id="membersContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading members...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-regions" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Global Regions</h2>
+                <div id="regionsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading regions...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-analytics" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Network Analytics</h2>
+                <div id="analyticsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading analytics...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KORENATION',
+                    gradient: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                await loadNetwork();
+                await loadMembers();
+                await loadRegions();
+                await loadAnalytics();
+                await loadStatistics();
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadNetwork() {
+            try {
+                const container = document.getElementById('networkContainer');
+                const network = await KoreCore.bffFetch('/korenation/network');
+                
+                container.innerHTML = `
+                    <div class="grid grid-3">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Network Status</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
+                            <div style="margin-top: 10px; color: var(--kore-gray-600);">Fully Operational</div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Global Coverage</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">
+                                ${network.coverage || 0}%
+                            </div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Network Health</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">
+                                ${network.health || 100}%
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Network loading error:', error);
+                document.getElementById('networkContainer').innerHTML = '<div class="alert alert-error">Failed to load global network</div>';
+            }
+        }
+        
+        async function loadMembers() {
+            try {
+                const container = document.getElementById('membersContainer');
+                const members = await KoreCore.bffFetch('/korenation/members');
+                
+                if (!members || members.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No members found</div>';
+                    return;
+                }
+                
+                container.innerHTML = members.map(member => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${member.name || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">${member.region || 'N/A'}</div>
+                            </div>
+                            <div>${KoreUI.renderStatusBadge(member.status || 'active')}</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Members loading error:', error);
+                document.getElementById('membersContainer').innerHTML = '<div class="alert alert-error">Failed to load members</div>';
+            }
+        }
+        
+        async function loadRegions() {
+            try {
+                const container = document.getElementById('regionsContainer');
+                const regions = await KoreCore.bffFetch('/korenation/regions');
+                
+                if (!regions || regions.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No regions found</div>';
+                    return;
+                }
+                
+                container.innerHTML = regions.map(region => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="font-weight: 600; margin-bottom: 5px;">${region.name || 'N/A'}</div>
+                        <div style="font-size: 13px; color: var(--kore-gray-600);">
+                            ${region.memberCount || 0} members • ${region.volume ? KoreCore.formatCurrency(region.volume, 'USD') : 'N/A'} volume
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Regions loading error:', error);
+                document.getElementById('regionsContainer').innerHTML = '<div class="alert alert-error">Failed to load regions</div>';
+            }
+        }
+        
+        async function loadAnalytics() {
+            try {
+                const container = document.getElementById('analyticsContainer');
+                const analytics = await KoreCore.bffFetch('/korenation/analytics');
+                
+                container.innerHTML = `
+                    <div class="grid grid-2">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Total Network Volume</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">
+                                ${KoreCore.formatCurrency(analytics.totalVolume || 0, 'USD')}
+                            </div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Growth Rate</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">
+                                +${analytics.growthRate || 0}%
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Analytics loading error:', error);
+                document.getElementById('analyticsContainer').innerHTML = '<div class="alert alert-error">Failed to load analytics</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/korenation/statistics');
+                
+                document.getElementById('totalMembers').textContent = stats.totalMembers || 0;
+                document.getElementById('activeRegions').textContent = stats.activeRegions || 0;
+                document.getElementById('networkVolume').textContent = KoreCore.formatCurrency(stats.networkVolume || 0, 'USD');
+                document.getElementById('globalReach').textContent = stats.globalReach || 0;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+</body>
+</html>
