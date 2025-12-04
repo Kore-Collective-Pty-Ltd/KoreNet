@@ -434,17 +434,19 @@ class LosReyesSovereignVaultOrchestrator:
     # PROMISSORY BOND CREATION
     # =========================================================================
     
-    def create_promissory_bond(self) -> Dict[str, Any]:
-        """Create 20B USD promissory bond callable in 1 year and 1 day"""
+    def create_promissory_bond(self, surety_bond_config: Dict[str, Any]) -> Dict[str, Any]:
+        """Create 20B USD promissory bond issued from the vault surety bond, callable in 1 year and 1 day"""
         print("\n" + "="*80)
-        print("📜 CREATING 20B USD PROMISSORY BOND (1 YEAR + 1 DAY MATURITY)")
+        print("📜 ISSUING 20B USD PROMISSORY BOND FROM VAULT SURETY BOND")
         print("="*80)
         
         maturity_date = self.datetime_utc + timedelta(days=PROMISSORY_BOND_MATURITY_DAYS)
         
+        # Promissory bond is a derivative instrument issued from the surety bond
         promissory_bond_config = {
             "bond_id": self.promissory_bond_id,
-            "bond_type": "PROMISSORY_BOND",
+            "bond_type": "PROMISSORY_BOND_DERIVATIVE",
+            "derivative_type": "ISSUED_FROM_SURETY_BOND",
             "face_value": float(PROMISSORY_BOND_AMOUNT),
             "currency": VAULT_CURRENCY,
             "issue_date": self.datetime_utc.isoformat() + "Z",
@@ -454,6 +456,16 @@ class LosReyesSovereignVaultOrchestrator:
             "callable_date": maturity_date.isoformat() + "Z",
             "settlement_terms": "T+0",
             "vault_id": self.vault_id,
+            # Parent surety bond relationship
+            "parent_instrument": {
+                "type": "SURETY_BOND",
+                "bond_id": self.surety_bond_id,
+                "face_value": float(VAULT_AMOUNT),
+                "relationship": "DERIVATIVE_ISSUANCE",
+                "issuance_authority": "VAULT_SURETY_BOND_COLLATERAL",
+                "collateral_ratio": float(PROMISSORY_BOND_AMOUNT / VAULT_AMOUNT * 100),
+                "surety_bond_reference": surety_bond_config.get("bond_id", self.surety_bond_id)
+            },
             "surety_bond_id": self.surety_bond_id,
             "owner": VAULT_OWNER,
             "custodian": VAULT_CUSTODIAN,
@@ -469,11 +481,21 @@ class LosReyesSovereignVaultOrchestrator:
                 "treasury_name": "KoreNet Sovereign Treasury",
                 "sovereign_authority": "Kore Society Sovereign DAO Cooperative"
             },
+            "issuance_terms": {
+                "issued_from": "VAULT_SURETY_BOND",
+                "parent_bond_id": self.surety_bond_id,
+                "issuance_ratio": "40%",  # 20B from 50B surety
+                "remaining_surety_capacity": float(VAULT_AMOUNT - PROMISSORY_BOND_AMOUNT),
+                "subordination": "PARI_PASSU_WITH_SURETY",
+                "cross_default": True,
+                "acceleration_clause": True
+            },
             "callable_mechanism": {
                 "submission_email": "bryan@korenet.cloud",
-                "required_documents": ["Invoice", "Bond Certificate", "Maturity Notice"],
+                "required_documents": ["Invoice", "Bond Certificate", "Maturity Notice", "Surety Bond Confirmation"],
                 "execution_timeline": "T+0 (Upon Maturity)",
-                "settlement_method": "SWIFT/Wire Transfer"
+                "settlement_method": "SWIFT/Wire Transfer",
+                "settlement_source": "VAULT_SURETY_BOND_PROCEEDS"
             },
             "exchange_registrations": {
                 "binance": self.binance_registration_id,
@@ -482,10 +504,13 @@ class LosReyesSovereignVaultOrchestrator:
         }
         
         print(f"✅ Promissory Bond ID: {self.promissory_bond_id}")
+        print(f"✅ Issued From: Vault Surety Bond ({self.surety_bond_id})")
         print(f"✅ Face Value: ${PROMISSORY_BOND_AMOUNT:,.2f} {VAULT_CURRENCY}")
+        print(f"✅ Issuance Ratio: 40% of Surety Bond (20B from 50B)")
         print(f"✅ Issue Date: {self.datetime_utc.strftime('%Y-%m-%d')}")
         print(f"✅ Maturity Date: {maturity_date.strftime('%Y-%m-%d')} (1 year + 1 day)")
         print(f"✅ Lloyd's Wrap: {LLOYDS_WRAP_PERCENTAGE}%")
+        print(f"✅ Settlement Source: Vault Surety Bond Proceeds")
         
         return promissory_bond_config
     
@@ -1157,16 +1182,19 @@ class LosReyesSovereignVaultOrchestrator:
         story.append(surety_table)
         story.append(Spacer(1, 15))
         
-        # Promissory Bond
-        story.append(Paragraph("PROMISSORY BOND (20B USD)", styles['SectionHeader']))
+        # Promissory Bond (Issued from Surety Bond)
+        story.append(Paragraph("PROMISSORY BOND (20B USD) - ISSUED FROM VAULT SURETY BOND", styles['SectionHeader']))
         maturity_date = self.datetime_utc + timedelta(days=PROMISSORY_BOND_MATURITY_DAYS)
         prom_data = [
             ["Bond ID:", self.promissory_bond_id],
-            ["Bond Type:", "PROMISSORY BOND"],
+            ["Bond Type:", "PROMISSORY BOND DERIVATIVE"],
+            ["Issued From:", f"Vault Surety Bond ({self.surety_bond_id})"],
             ["Face Value:", f"${PROMISSORY_BOND_AMOUNT:,.2f} {VAULT_CURRENCY}"],
+            ["Issuance Ratio:", "40% of Surety Bond (20B from 50B)"],
             ["Issue Date:", self.datetime_utc.strftime("%Y-%m-%d")],
             ["Maturity Date:", maturity_date.strftime("%Y-%m-%d") + " (1 year + 1 day)"],
             ["Callable Status:", "CALLABLE AT MATURITY"],
+            ["Settlement Source:", "Vault Surety Bond Proceeds"],
             ["Lloyd's Wrap:", f"{LLOYDS_WRAP_PERCENTAGE}% Coverage"]
         ]
         prom_table = Table(prom_data, colWidths=[4*cm, 10*cm])
@@ -1762,8 +1790,8 @@ class LosReyesSovereignVaultOrchestrator:
             # Step 3: Create Lloyd's insurance wrap
             lloyd_config = self.create_lloyd_insurance_wrap()
             
-            # Step 4: Create promissory bond
-            promissory_bond = self.create_promissory_bond()
+            # Step 4: Create promissory bond (issued from vault surety bond)
+            promissory_bond = self.create_promissory_bond(surety_bond)
             
             # Step 5: Create KoreSafe wallets
             self.create_koresafe_wallets()
