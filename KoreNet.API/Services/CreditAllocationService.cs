@@ -27,7 +27,16 @@ namespace KoreNet.API.Services
             ["NEDBANK"] = "NEDBANK-10B-ZAR-POOL",
             ["STANDARD BANK"] = "STANDARD-BANK-15B-ZAR-POOL",
             ["STANDARD"] = "STANDARD-BANK-15B-ZAR-POOL",
-            ["INVESTEC"] = "INVESTEC-EUR-39.5T-POOL"
+            ["INVESTEC"] = "INVESTEC-EUR-39.5T-POOL",
+            ["ABN AMRO"] = "ABN-AMRO-10B-EUR-POOL",
+            ["ABNAMRO"] = "ABN-AMRO-10B-EUR-POOL",
+            ["ABN AMRO BANK"] = "ABN-AMRO-10B-EUR-POOL",
+            ["WISE"] = "WISE-5B-MULTI-POOL",
+            ["WISE PAYMENTS"] = "WISE-5B-MULTI-POOL",
+            ["TRANSFERWISE"] = "WISE-5B-MULTI-POOL",
+            ["REVOLUT"] = "REVOLUT-5B-MULTI-POOL",
+            ["REVOLUT LTD"] = "REVOLUT-5B-MULTI-POOL",
+            ["REVOLUT BUSINESS"] = "REVOLUT-5B-MULTI-POOL"
         };
 
         public CreditAllocationService(
