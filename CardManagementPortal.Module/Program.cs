@@ -5,6 +5,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Rewrite;
 using Common.Fabric.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -179,157 +180,53 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors("CardPortalPolicy");
+
+// URL rewriting for clean URLs - must run before static files
+var rewriteOptions = new RewriteOptions()
+    .AddRewrite("^(login)/?$", "login.html", skipRemainingRules: true)
+    .AddRewrite("^(activate)/?$", "activate.html", skipRemainingRules: true)
+    .AddRewrite("^(portal)/?$", "portal.html", skipRemainingRules: true)
+    .AddRewrite("^(dashboard)/?$", "dashboard.html", skipRemainingRules: true)
+    .AddRewrite("^(orchestration)/?$", "orchestration.html", skipRemainingRules: true)
+    .AddRewrite("^(banking)/?$", "banking.html", skipRemainingRules: true)
+    .AddRewrite("^(crypto)/?$", "crypto.html", skipRemainingRules: true)
+    .AddRewrite("^(payments)/?$", "payments.html", skipRemainingRules: true)
+    .AddRewrite("^(treasury)/?$", "treasury.html", skipRemainingRules: true)
+    .AddRewrite("^(settlement)/?$", "settlement.html", skipRemainingRules: true)
+    .AddRewrite("^(ops)/?$", "ops.html", skipRemainingRules: true)
+    .AddRewrite("^(vaults)/?$", "vaults.html", skipRemainingRules: true)
+    .AddRewrite("^(monitoring)/?$", "monitoring.html", skipRemainingRules: true)
+    .AddRewrite("^(security)/?$", "security.html", skipRemainingRules: true)
+    .AddRewrite("^(verifications)/?$", "verifications.html", skipRemainingRules: true)
+    .AddRewrite("^(admin)/?$", "admin.html", skipRemainingRules: true)
+    .AddRewrite("^(support)/?$", "support.html", skipRemainingRules: true)
+    .AddRewrite("^(client)/?$", "client.html", skipRemainingRules: true)
+    .AddRewrite("^(unified)/?$", "unified.html", skipRemainingRules: true)
+    .AddRewrite("^(onekore)/?$", "onekore.html", skipRemainingRules: true)
+    .AddRewrite("^(benjii)/?$", "benjii.html", skipRemainingRules: true)
+    .AddRewrite("^(sentinel)/?$", "sentinel.html", skipRemainingRules: true)
+    .AddRewrite("^(bonds)/?$", "bonds.html", skipRemainingRules: true)
+    .AddRewrite("^(korechain)/?$", "korechain.html", skipRemainingRules: true)
+    .AddRewrite("^(korepay)/?$", "korepay.html", skipRemainingRules: true)
+    .AddRewrite("^(sahara)/?$", "sahara.html", skipRemainingRules: true)
+    .AddRewrite("^(dex)/?$", "dex.html", skipRemainingRules: true)
+    .AddRewrite("^(exchange)/?$", "exchange.html", skipRemainingRules: true)
+    .AddRewrite("^(configuration)/?$", "configuration.html", skipRemainingRules: true)
+    .AddRewrite("^(governance)/?$", "governance.html", skipRemainingRules: true)
+    .AddRewrite("^(korenation)/?$", "korenation.html", skipRemainingRules: true)
+    .AddRewrite("^(omniversal)/?$", "omniversal.html", skipRemainingRules: true)
+    .AddRewrite("^(cryptohost)/?$", "cryptohost.html", skipRemainingRules: true)
+    .AddRewrite("^(kesf)/?$", "kesf.html", skipRemainingRules: true)
+    .AddRewrite("^(korenow)/?$", "korenow.html", skipRemainingRules: true);
+app.UseRewriter(rewriteOptions);
+
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-
-app.Use(async (ctx, next) =>
-{
-    if (HttpMethods.IsGet(ctx.Request.Method) && !ctx.Request.Path.StartsWithSegments("/api"))
-    {
-        if (ctx.Request.Path.Equals("/activate", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/activate.html";
-        }
-        else if (ctx.Request.Path.Equals("/portal", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/portal.html";
-        }
-        else if (ctx.Request.Path.Equals("/dashboard", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/dashboard.html";
-        }
-        else if (ctx.Request.Path.Equals("/orchestration", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/orchestration.html";
-        }
-        else if (ctx.Request.Path.Equals("/banking", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/banking.html";
-        }
-        else if (ctx.Request.Path.Equals("/crypto", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/crypto.html";
-        }
-        else if (ctx.Request.Path.Equals("/payments", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/payments.html";
-        }
-        else if (ctx.Request.Path.Equals("/treasury", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/treasury.html";
-        }
-        else if (ctx.Request.Path.Equals("/settlement", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/settlement.html";
-        }
-        else if (ctx.Request.Path.Equals("/ops", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/ops.html";
-        }
-        else if (ctx.Request.Path.Equals("/vaults", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/vaults.html";
-        }
-        else if (ctx.Request.Path.Equals("/monitoring", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/monitoring.html";
-        }
-        else if (ctx.Request.Path.Equals("/security", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/security.html";
-        }
-        else if (ctx.Request.Path.Equals("/verifications", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/verifications.html";
-        }
-        else if (ctx.Request.Path.Equals("/admin", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/admin.html";
-        }
-        else if (ctx.Request.Path.Equals("/support", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/support.html";
-        }
-        else if (ctx.Request.Path.Equals("/client", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/client.html";
-        }
-        else if (ctx.Request.Path.Equals("/unified", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/unified.html";
-        }
-        else if (ctx.Request.Path.Equals("/onekore", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/onekore.html";
-        }
-        else if (ctx.Request.Path.Equals("/benjii", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/benjii.html";
-        }
-        else if (ctx.Request.Path.Equals("/sentinel", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/sentinel.html";
-        }
-        else if (ctx.Request.Path.Equals("/bonds", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/bonds.html";
-        }
-        else if (ctx.Request.Path.Equals("/korechain", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/korechain.html";
-        }
-        else if (ctx.Request.Path.Equals("/korepay", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/korepay.html";
-        }
-        else if (ctx.Request.Path.Equals("/sahara", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/sahara.html";
-        }
-        else if (ctx.Request.Path.Equals("/dex", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/dex.html";
-        }
-        else if (ctx.Request.Path.Equals("/exchange", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/exchange.html";
-        }
-        else if (ctx.Request.Path.Equals("/configuration", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/configuration.html";
-        }
-        else if (ctx.Request.Path.Equals("/governance", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/governance.html";
-        }
-        else if (ctx.Request.Path.Equals("/korenation", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/korenation.html";
-        }
-        else if (ctx.Request.Path.Equals("/omniversal", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/omniversal.html";
-        }
-        else if (ctx.Request.Path.Equals("/cryptohost", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/cryptohost.html";
-        }
-        else if (ctx.Request.Path.Equals("/kesf", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/kesf.html";
-        }
-        else if (ctx.Request.Path.Equals("/korenow", StringComparison.OrdinalIgnoreCase))
-        {
-            ctx.Request.Path = "/korenow.html";
-        }
-    }
-    await next();
-});
-
-app.UseDefaultFiles();
-app.UseStaticFiles();
 
 app.MapFallbackToFile("index.html");
 
