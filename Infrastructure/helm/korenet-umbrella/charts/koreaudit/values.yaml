@@ -1,0 +1,269 @@
+enabled: true
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/koreaudit
+  tag: 7.7.7
+  pullPolicy: Always
+
+imagePullSecrets:
+  - name: acr-secret
+
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8082
+  grpc:
+    port: 50051
+    targetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  hosts:
+    - host: koreaudit.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - koreaudit.korenet.cloud
+
+# gRPC Ingress for inter-service communication
+grpcIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+  hosts:
+    - host: koreaudit-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - koreaudit-grpc.korenet.cloud
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8082;http://+:50051"
+  - name: AUDIT_KEY
+    valueFrom:
+      secretKeyRef:
+        name: kore-secrets
+        key: AUDIT_SIGNING_KEY
+        optional: true
+  - name: DB_URL
+    valueFrom:
+      secretKeyRef:
+        name: kore-secrets
+        key: KA_DB_URL
+        optional: true
+  - name: REDIS_URL
+    valueFrom:
+      secretKeyRef:
+        name: kore-secrets
+        key: KA_REDIS_URL
+        optional: true
+  - name: ORCHESTRATION_LEVEL
+    value: "Military"
+  - name: CATEGORY
+    value: "compliance"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+  - name: SENTINEL_ENABLED
+    value: "true"
+  - name: SNIFFSNIFF_ENABLED
+    value: "true"
+  - name: HUMMINGBIRD_ENABLED
+    value: "true"
+  - name: COMPLIANCE_STRICT_MODE
+    value: "true"
+  - name: SUPPORTED_CURRENCIES
+    value: "EUR,USD,ZAR,USDT,USDC,BTC,ETH,BNB,SOL"
+
+envFrom:
+  - secretRef:
+      name: korenet-secrets
+      optional: true
+
+resources:
+  limits:
+    cpu: 1500m
+    memory: 1.5Gi
+  requests:
+    cpu: 200m
+    memory: 384Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 8
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+healthCheck:
+  enabled: true
+  liveness:
+    path: /health/liveness
+    port: 8082
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readiness:
+    path: /health/readiness
+    port: 8082
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+serviceAccount:
+  create: false
+  name: "Korenet-deploy"
+  automount: true
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Monitoring Configuration
+monitoring:
+  enabled: true
+  prometheus:
+    enabled: true
+    port: 9090
+    path: /metrics
+  dashboards:
+    complianceMetrics:
+      enabled: true
+      title: "KoreAudit Compliance Metrics"
+      metrics:
+        - name: "koreaudit_audits_total"
+          type: "counter"
+          description: "Total audits processed"
+        - name: "koreaudit_approval_rate"
+          type: "gauge"
+          description: "Audit approval rate"
+        - name: "koreaudit_queue_depth"
+          type: "gauge"
+          description: "Audit queue depth"
+        - name: "koreaudit_processing_duration_seconds"
+          type: "histogram"
+          description: "Audit processing duration"
+        - name: "koreaudit_rejections_total"
+          type: "counter"
+          description: "Total audit rejections"
+          labels: ["reason", "compliance_profile"]
+
+# Omniversal Integration Configuration
+omniversalIntegration:
+  enabled: true
+  aiMl:
+    enabled: true
+    sniffSniff: true
+    hummingbird: true
+    koreAI: true
+    devinAI: true
+    nvidiaAI: true
+  monitoring:
+    enabled: true
+    korePulse: true
+    structuredLogging: true
+    auditTrail: true
+  orchestration:
+    enabled: true
+    messageBus: true
+    eventDriven: true
+  validation:
+    enabled: true
+    koreId: true
+    compliance: true
+    policy: true
+  crossModule:
+    enabled: true
+    grpc: true
+    rabbitmq: true
+    redis: true
+
+# KoreAudit Specific Configuration
+koreaudit:
+  complianceProfiles:
+    - name: "default"
+      enabled: true
+      checks:
+        - "KYC"
+        - "AML"
+        - "OFAC"
+      strictMode: false
+    - name: "high_value"
+      enabled: true
+      checks:
+        - "KYC"
+        - "AML"
+        - "OFAC"
+        - "BASEL_III"
+        - "FATF"
+      strictMode: true
+      thresholds:
+        EUR: 5000000000
+        USD: 10000000000
+        ZAR: 150000000000
+        BTC: 100
+        ETH: 1000
+    - name: "sovereign"
+      enabled: true
+      checks:
+        - "KYC"
+        - "AML"
+        - "OFAC"
+        - "BASEL_III"
+        - "FATF"
+        - "UCC"
+      strictMode: true
+      krptRequired: true
+      signatureThreshold: 4
+      signatories:
+        - "BW Maiden Governor"
+        - "Kore Society Sovereign DAO Cooperative"
+        - "General Benjii"
+        - "Notary Public"
+  signatureConfig:
+    algorithm: "RS256"
+    keySize: 4096
+    hardwareProtected: true
+    fipsCompliance: "140-3"
+  auditRetention:
+    enabled: true
+    retentionDays: 2555
+    blockchainAnchoring: true
+    blockchainNetwork: "EthereumMainnet"
+  alerts:
+    queueDepthThreshold: 50
+    failureRateThreshold: 0.05
+    alertChannel: "ops"
+  supportedCurrencies:
+    - "EUR"
+    - "USD"
+    - "ZAR"
+    - "USDT"
+    - "USDC"
+    - "BTC"
+    - "ETH"
+    - "BNB"
+    - "SOL"
