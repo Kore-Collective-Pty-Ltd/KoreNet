@@ -216,3 +216,19 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/jpm"
     condition: jpm.enabled
+  - name: korequantum
+    version: 7.7.7
+    repository: "file://./charts/korequantum"
+    condition: korequantum.enabled
+  - name: koreglobal
+    version: 7.7.7
+    repository: "file://./charts/koreglobal"
+    condition: koreglobal.enabled
+  - name: koreaudit
+    version: 7.7.7
+    repository: "file://./charts/koreaudit"
+    condition: koreaudit.enabled
+  - name: kore-orch
+    version: 7.7.7
+    repository: "file://./charts/kore-orch"
+    condition: kore-orch.enabled
