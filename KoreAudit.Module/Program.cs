@@ -7,8 +7,9 @@ var builder = WebApplication.CreateBuilder(args);
 // Add Common Fabric services
 builder.Services.AddCommonFabric(builder.Configuration);
 
-// Add gRPC
+// Add gRPC with reflection
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 
 // Add controllers
 builder.Services.AddControllers();
@@ -36,6 +37,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
+app.MapGrpcReflectionService();
 
 // Comprehensive omniversal health endpoints
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreAudit", version = "7.7.7" }));
