@@ -432,13 +432,15 @@ class KoreCollectiveTreasurySetup:
         
         registration_payload = {
             "vaultId": vault_id,
-            "bankName": "Capitec Business",
-            "swiftCode": "CABLZAJJ",
-            "routingNumber": "470010",
+            "bankName": "Stanbic Bank Uganda",
+            "swiftCode": "SBICUGKX",
+            "routingNumber": "KAMPALA-MAIN",
             "accountType": "TREASURY",
             "accountHolder": self.entity_name,
             "authorizedSigners": self.signatories,
-            "jurisdiction": "South Africa",
+            "jurisdiction": "Uganda",
+            "intermediaryBank": "Citibank N.A.",
+            "intermediarySwift": "CITIUS33XXX",
             "creditLineAmount": CREDIT_LINE,
             "initialFunding": INITIAL_FUNDING,
             "productionMode": PRODUCTION_ENABLED,
@@ -448,8 +450,9 @@ class KoreCollectiveTreasurySetup:
         
         headers = get_auth_headers(registration_payload)
         
-        print(f"Bank: Capitec Business")
-        print(f"SWIFT: CABLZAJJ")
+        print(f"Bank: Stanbic Bank Uganda")
+        print(f"SWIFT: SBICUGKX")
+        print(f"Intermediary: Citibank N.A. (CITIUS33XXX)")
         print(f"Account Holder: {self.entity_name}")
         print(f"Initial Funding: ${INITIAL_FUNDING:,.2f}")
         print(f"Credit Line: ${CREDIT_LINE:,.2f}")
@@ -480,9 +483,11 @@ class KoreCollectiveTreasurySetup:
         return {
             "status": "REGISTERED",
             "accountNumber": provisional_account,
-            "bankName": "Capitec Business",
-            "swiftCode": "CABLZAJJ",
-            "branchCode": "470010",
+            "bankName": "Stanbic Bank Uganda",
+            "swiftCode": "SBICUGKX",
+            "branchCode": "KAMPALA-MAIN",
+            "intermediaryBank": "Citibank N.A.",
+            "intermediarySwift": "CITIUS33XXX",
             "accountHolder": self.entity_name,
             "creditLine": CREDIT_LINE,
             "initialFunding": INITIAL_FUNDING,
