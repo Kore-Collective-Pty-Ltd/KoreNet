@@ -188,7 +188,11 @@ app.Use(async (ctx, next) =>
 {
     if (HttpMethods.IsGet(ctx.Request.Method) && !ctx.Request.Path.StartsWithSegments("/api"))
     {
-        if (ctx.Request.Path.Equals("/activate", StringComparison.OrdinalIgnoreCase))
+        if (ctx.Request.Path.Equals("/login", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Request.Path = "/login.html";
+        }
+        else if (ctx.Request.Path.Equals("/activate", StringComparison.OrdinalIgnoreCase))
         {
             ctx.Request.Path = "/activate.html";
         }
