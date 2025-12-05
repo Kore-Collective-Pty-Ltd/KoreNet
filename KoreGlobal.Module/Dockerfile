@@ -1,0 +1,27 @@
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+WORKDIR /app
+EXPOSE 8081
+EXPOSE 50051
+
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+COPY ["KoreGlobal.Module/KoreGlobal.Module.csproj", "KoreGlobal.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+RUN dotnet restore "KoreGlobal.Module/KoreGlobal.Module.csproj"
+COPY . .
+WORKDIR "/src/KoreGlobal.Module"
+RUN dotnet build "KoreGlobal.Module.csproj" -c Release -o /app/build
+
+FROM build AS publish
+RUN dotnet publish "KoreGlobal.Module.csproj" -c Release -o /app/publish /p:PublishSingleFile=false /p:SelfContained=false
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_URLS=http://+:8081
+ENV ORCHESTRATION_LEVEL=Military
+ENV CATEGORY=routing
+ENV BLOCKCHAIN_MODE=PRODUCTION
+ENV BRIDGE_MODE=production
+ENTRYPOINT ["dotnet", "KoreGlobal.Module.dll"]
