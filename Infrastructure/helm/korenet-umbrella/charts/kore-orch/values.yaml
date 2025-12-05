@@ -1,0 +1,279 @@
+enabled: true
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/kore-orch
+  tag: 7.7.7
+  pullPolicy: Always
+
+imagePullSecrets:
+  - name: acr-secret
+
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8085
+  grpc:
+    port: 50051
+    targetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  hosts:
+    - host: kore-orch.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - kore-orch.korenet.cloud
+
+# gRPC Ingress for inter-service communication
+grpcIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+  hosts:
+    - host: kore-orch-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - kore-orch-grpc.korenet.cloud
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8085;http://+:50051"
+  - name: KQ_SVC
+    value: "http://korequantum:8080"
+  - name: KG_SVC
+    value: "http://koreglobal:8081"
+  - name: KA_SVC
+    value: "http://koreaudit:8082"
+  - name: POST_SIGNING_KEY
+    valueFrom:
+      secretKeyRef:
+        name: kore-secrets
+        key: POST_SIGNING_KEY
+        optional: true
+  - name: DB_URL
+    valueFrom:
+      secretKeyRef:
+        name: kore-secrets
+        key: ORCH_DB_URL
+        optional: true
+  - name: REDIS_URL
+    valueFrom:
+      secretKeyRef:
+        name: kore-secrets
+        key: ORCH_REDIS_URL
+        optional: true
+  - name: ORCHESTRATION_LEVEL
+    value: "Military"
+  - name: CATEGORY
+    value: "orchestration"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+  - name: TRIPLE_FLOW_ENABLED
+    value: "true"
+  - name: IDEMPOTENCY_ENABLED
+    value: "true"
+  - name: AUTO_RECOIL_ENABLED
+    value: "true"
+  - name: SENTINEL_ENABLED
+    value: "true"
+  - name: SNIFFSNIFF_ENABLED
+    value: "true"
+  - name: HUMMINGBIRD_ENABLED
+    value: "true"
+  - name: SUPPORTED_CURRENCIES
+    value: "EUR,USD,ZAR,USDT,USDC,BTC,ETH,BNB,SOL"
+
+envFrom:
+  - secretRef:
+      name: korenet-secrets
+      optional: true
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 2Gi
+  requests:
+    cpu: 250m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+healthCheck:
+  enabled: true
+  liveness:
+    path: /health/liveness
+    port: 8085
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readiness:
+    path: /health/readiness
+    port: 8085
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+serviceAccount:
+  create: false
+  name: "Korenet-deploy"
+  automount: true
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# RBAC Configuration - Only kore-orch may call POST.BROADCAST endpoint
+rbac:
+  create: true
+  rules:
+    - apiGroups: [""]
+      resources: ["secrets"]
+      verbs: ["get", "list"]
+    - apiGroups: [""]
+      resources: ["configmaps"]
+      verbs: ["get", "list", "watch"]
+
+# Monitoring Configuration
+monitoring:
+  enabled: true
+  prometheus:
+    enabled: true
+    port: 9090
+    path: /metrics
+  dashboards:
+    orchestrationMetrics:
+      enabled: true
+      title: "KoreOrch Orchestration Metrics"
+      metrics:
+        - name: "koreorch_flows_total"
+          type: "counter"
+          description: "Total orchestration flows"
+        - name: "koreorch_flow_duration_seconds"
+          type: "histogram"
+          description: "Flow execution duration"
+        - name: "koreorch_flow_failures_total"
+          type: "counter"
+          description: "Total flow failures"
+          labels: ["step", "reason"]
+        - name: "koreorch_idempotency_hits"
+          type: "counter"
+          description: "Idempotency cache hits"
+        - name: "koreorch_auto_recoil_triggered"
+          type: "counter"
+          description: "Auto-recoil failsafe triggers"
+
+# Omniversal Integration Configuration
+omniversalIntegration:
+  enabled: true
+  aiMl:
+    enabled: true
+    sniffSniff: true
+    hummingbird: true
+    koreAI: true
+    devinAI: true
+    nvidiaAI: true
+  monitoring:
+    enabled: true
+    korePulse: true
+    structuredLogging: true
+    auditTrail: true
+  orchestration:
+    enabled: true
+    messageBus: true
+    eventDriven: true
+  validation:
+    enabled: true
+    koreId: true
+    compliance: true
+    policy: true
+  crossModule:
+    enabled: true
+    grpc: true
+    rabbitmq: true
+    redis: true
+
+# KoreOrch Specific Configuration
+koreorch:
+  tripleFlow:
+    enabled: true
+    flows:
+      - "GLOBAL>LOCAL"
+      - "LOCAL>GLOBAL"
+      - "MIRROR"
+    defaultMode: "TRIPLE_FLOW"
+  idempotency:
+    enabled: true
+    ttlSeconds: 86400
+    keyPrefix: "orch:idempotency:"
+  autoRecoil:
+    enabled: true
+    failingPolicy: "AUTO-RECOIL"
+    maxAttempts: 3
+    backoffMs: 5000
+  recursiveMirror:
+    enabled: true
+    maxAttempts: 5
+    backoffMs: 2000
+    ttlIncrease: 30
+  serviceEndpoints:
+    korequantum: "http://korequantum.default.svc.cluster.local:8080"
+    koreglobal: "http://koreglobal.default.svc.cluster.local:8081"
+    koreaudit: "http://koreaudit.default.svc.cluster.local:8082"
+  broadcastAuthorization:
+    enabled: true
+    allowedCallers:
+      - "kore-orch"
+    requireSignature: true
+  supportedCurrencies:
+    - "EUR"
+    - "USD"
+    - "ZAR"
+    - "USDT"
+    - "USDC"
+    - "BTC"
+    - "ETH"
+    - "BNB"
+    - "SOL"
+
+# Alerts Configuration
+alerts:
+  postFailureRate:
+    threshold: 0.05
+    windowMinutes: 5
+    channel: "pagerduty"
+  auditQueueDepth:
+    threshold: 50
+    channel: "ops"
+  routeFailure:
+    threshold: 3
+    action: "recursive-mirror"
