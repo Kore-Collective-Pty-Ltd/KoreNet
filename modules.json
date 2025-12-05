@@ -47,5 +47,12 @@
     "dockerfile": "KoreNet.API/Dockerfile",
     "image": "korenetsacr.azurecr.io/korenet/api",
     "version": "7.7.7"
+  },
+  {
+    "name": "cardportal",
+    "path": "CardManagementPortal.Module",
+    "dockerfile": "CardManagementPortal.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/cardportal",
+    "version": "7.7.7"
   }
 ]
