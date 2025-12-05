@@ -14,7 +14,6 @@ spec:
       labels:
         app: koreglobal
     spec:
-      serviceAccountName: Korenet-deploy
       containers:
       - name: koreglobal
         image: korenetsacr.azurecr.io/koreglobal:7.7.7
