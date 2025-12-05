@@ -10,6 +10,8 @@ COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 RUN dotnet restore "CardManagementPortal.Module/CardManagementPortal.Module.csproj"
 COPY CardManagementPortal.Module/ CardManagementPortal.Module/
 COPY Common.Fabric/ Common.Fabric/
+# Copy proto files needed by Common.Fabric (relative path ../Fabric.Data/Protos from Common.Fabric)
+COPY Fabric.Data/Protos/ Fabric.Data/Protos/
 WORKDIR /src/CardManagementPortal.Module
 RUN dotnet build "CardManagementPortal.Module.csproj" -c Release -o /app/build
 
