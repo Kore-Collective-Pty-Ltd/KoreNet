@@ -1,13 +1,15 @@
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 8443
 
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 COPY ["CardManagementPortal.Module/CardManagementPortal.Module.csproj", "CardManagementPortal.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 RUN dotnet restore "CardManagementPortal.Module/CardManagementPortal.Module.csproj"
 COPY CardManagementPortal.Module/ CardManagementPortal.Module/
+COPY Common.Fabric/ Common.Fabric/
 WORKDIR /src/CardManagementPortal.Module
 RUN dotnet build "CardManagementPortal.Module.csproj" -c Release -o /app/build
 
