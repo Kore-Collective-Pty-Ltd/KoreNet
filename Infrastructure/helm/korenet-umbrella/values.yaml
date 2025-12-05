@@ -510,3 +510,251 @@ sentinel-omniview:
       value: "Production"
     - name: OmniView__BaseUrl
       value: "https://omniview.korenet.cloud"
+
+# KoreQuantum - Valuation to Liquidity Engine
+korequantum:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: korenetsacr.azurecr.io/korequantum
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8080
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: korequantum.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    tls:
+    - hosts:
+      - korequantum.korenet.cloud
+      secretName: korenetcloud
+  grpcIngress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: korequantum-grpc.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - korequantum-grpc.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: SUPPORTED_CURRENCIES
+      value: "EUR,USD,ZAR,USDT,USDC,BTC,ETH,BNB,SOL"
+
+# KoreGlobal - Routing and Bridge Service
+koreglobal:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: korenetsacr.azurecr.io/koreglobal
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8081
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: koreglobal.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    tls:
+    - hosts:
+      - koreglobal.korenet.cloud
+      secretName: korenetcloud
+  grpcIngress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: koreglobal-grpc.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - koreglobal-grpc.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: BRIDGE_MODE
+      value: "production"
+    - name: SUPPORTED_CURRENCIES
+      value: "EUR,USD,ZAR,USDT,USDC,BTC,ETH,BNB,SOL"
+
+# KoreAudit - Approval, Compliance, and Stamp Service
+koreaudit:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/koreaudit
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8082
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: koreaudit.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    tls:
+    - hosts:
+      - koreaudit.korenet.cloud
+      secretName: korenetcloud
+  grpcIngress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: koreaudit-grpc.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - koreaudit-grpc.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: COMPLIANCE_STRICT_MODE
+      value: "true"
+    - name: SUPPORTED_CURRENCIES
+      value: "EUR,USD,ZAR,USDT,USDC,BTC,ETH,BNB,SOL"
+
+# KoreOrch - Triple-Flow Orchestration Controller
+kore-orch:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-orch
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8085
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: kore-orch.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    tls:
+    - hosts:
+      - kore-orch.korenet.cloud
+      secretName: korenetcloud
+  grpcIngress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: kore-orch-grpc.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - kore-orch-grpc.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: KQ_SVC
+      value: "http://korequantum.default.svc.cluster.local:8080"
+    - name: KG_SVC
+      value: "http://koreglobal.default.svc.cluster.local:8081"
+    - name: KA_SVC
+      value: "http://koreaudit.default.svc.cluster.local:8082"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: TRIPLE_FLOW_ENABLED
+      value: "true"
+    - name: IDEMPOTENCY_ENABLED
+      value: "true"
+    - name: AUTO_RECOIL_ENABLED
+      value: "true"
+    - name: SUPPORTED_CURRENCIES
+      value: "EUR,USD,ZAR,USDT,USDC,BTC,ETH,BNB,SOL"

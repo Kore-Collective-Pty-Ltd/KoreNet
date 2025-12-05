@@ -1,0 +1,240 @@
+enabled: true
+replicaCount: 3
+
+image:
+  repository: korenetsacr.azurecr.io/korequantum
+  tag: 7.7.7
+  pullPolicy: Always
+
+imagePullSecrets:
+  - name: acr-secret
+
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  hosts:
+    - host: korequantum.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - korequantum.korenet.cloud
+
+# gRPC Ingress for inter-service communication
+grpcIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+  hosts:
+    - host: korequantum-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - korequantum-grpc.korenet.cloud
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080;http://+:50051"
+  - name: DB_URL
+    valueFrom:
+      secretKeyRef:
+        name: kore-secrets
+        key: KQ_DB_URL
+        optional: true
+  - name: REDIS_URL
+    valueFrom:
+      secretKeyRef:
+        name: kore-secrets
+        key: KQ_REDIS_URL
+        optional: true
+  - name: JWT_ISSUER
+    valueFrom:
+      secretKeyRef:
+        name: kore-secrets
+        key: JWT_ISSUER
+        optional: true
+  - name: JWT_SIGNING_KEY
+    valueFrom:
+      secretKeyRef:
+        name: kore-secrets
+        key: JWT_SIGNING_KEY
+        optional: true
+  - name: ORCHESTRATION_LEVEL
+    value: "Military"
+  - name: CATEGORY
+    value: "financial"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+  - name: SENTINEL_ENABLED
+    value: "true"
+  - name: SNIFFSNIFF_ENABLED
+    value: "true"
+  - name: HUMMINGBIRD_ENABLED
+    value: "true"
+  - name: KOREAI_ENABLED
+    value: "true"
+  - name: DEVINAI_ENABLED
+    value: "true"
+  - name: MICROSOFT_FABRIC_ENABLED
+    value: "true"
+  - name: EVENTGRID_ENABLED
+    value: "true"
+  - name: SIGNALR_ENABLED
+    value: "true"
+  - name: SUPPORTED_CURRENCIES
+    value: "EUR,USD,ZAR,USDT,USDC,BTC,ETH,BNB,SOL"
+
+envFrom:
+  - secretRef:
+      name: korenet-secrets
+      optional: true
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 2Gi
+  requests:
+    cpu: 250m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+healthCheck:
+  enabled: true
+  liveness:
+    path: /health/liveness
+    port: 8080
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readiness:
+    path: /health/readiness
+    port: 8080
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+serviceAccount:
+  create: false
+  name: "Korenet-deploy"
+  automount: true
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Monitoring Configuration
+monitoring:
+  enabled: true
+  prometheus:
+    enabled: true
+    port: 9090
+    path: /metrics
+  dashboards:
+    valuationProcessing:
+      enabled: true
+      title: "KoreQuantum Valuation Processing"
+      metrics:
+        - name: "korequantum_valuations_total"
+          type: "counter"
+          description: "Total valuations processed"
+        - name: "korequantum_liquidity_tokens_created"
+          type: "counter"
+          description: "Total liquidity tokens created"
+        - name: "korequantum_conversion_duration_seconds"
+          type: "histogram"
+          description: "Valuation to liquidity conversion duration"
+        - name: "korequantum_conversion_failures_total"
+          type: "counter"
+          description: "Total conversion failures"
+          labels: ["reason"]
+
+# Omniversal Integration Configuration
+omniversalIntegration:
+  enabled: true
+  aiMl:
+    enabled: true
+    sniffSniff: true
+    hummingbird: true
+    koreAI: true
+    devinAI: true
+    nvidiaAI: true
+  monitoring:
+    enabled: true
+    korePulse: true
+    structuredLogging: true
+    auditTrail: true
+  orchestration:
+    enabled: true
+    messageBus: true
+    eventDriven: true
+  validation:
+    enabled: true
+    koreId: true
+    compliance: true
+    policy: true
+  crossModule:
+    enabled: true
+    grpc: true
+    rabbitmq: true
+    redis: true
+
+# KoreQuantum Specific Configuration
+korequantum:
+  valuationSources:
+    - name: "BEIJING"
+      enabled: true
+      priority: 100
+    - name: "GLOBAL"
+      enabled: true
+      priority: 90
+    - name: "LOCAL"
+      enabled: true
+      priority: 80
+  liquidityTokenConfig:
+    prefix: "LT"
+    expirationHours: 24
+    signatureAlgorithm: "RS256"
+  supportedCurrencies:
+    - "EUR"
+    - "USD"
+    - "ZAR"
+    - "USDT"
+    - "USDC"
+    - "BTC"
+    - "ETH"
+    - "BNB"
+    - "SOL"
