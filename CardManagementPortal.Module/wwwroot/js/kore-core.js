@@ -35,7 +35,7 @@ const KoreCore = (() => {
             const response = await fetch(url, mergedOptions);
             
             if (response.status === 401) {
-                window.location.href = '/index.html';
+                window.location.href = '/login';
                 throw new Error('Unauthorized - redirecting to login');
             }
             
@@ -86,7 +86,7 @@ const KoreCore = (() => {
             const userData = await bffFetch('/whoami');
             
             if (!userData.authenticated) {
-                window.location.href = '/index.html';
+                window.location.href = '/login';
                 return null;
             }
             
@@ -96,7 +96,7 @@ const KoreCore = (() => {
             return userData;
         } catch (error) {
             console.error('WhoAmI error:', error);
-            window.location.href = '/index.html';
+            window.location.href = '/login';
             return null;
         }
     }
@@ -342,7 +342,7 @@ const KoreCore = (() => {
         } finally {
             currentUser = null;
             userRoles = [];
-            window.location.href = '/index.html';
+            window.location.href = '/login';
         }
     }
     
