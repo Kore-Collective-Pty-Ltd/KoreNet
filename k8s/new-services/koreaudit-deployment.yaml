@@ -14,7 +14,6 @@ spec:
       labels:
         app: koreaudit
     spec:
-      serviceAccountName: Korenet-deploy
       containers:
       - name: koreaudit
         image: korenetsacr.azurecr.io/koreaudit:7.7.7

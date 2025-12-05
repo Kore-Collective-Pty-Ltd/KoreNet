@@ -14,7 +14,6 @@ spec:
       labels:
         app: kore-orch
     spec:
-      serviceAccountName: Korenet-deploy
       containers:
       - name: kore-orch
         image: korenetsacr.azurecr.io/kore-orch:7.7.7
