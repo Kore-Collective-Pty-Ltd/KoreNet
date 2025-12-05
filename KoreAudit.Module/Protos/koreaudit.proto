@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+option csharp_namespace = "KoreAudit.Module.Protos";
+
+package koreaudit;
+
+service KoreAuditService {
+  rpc Audit (AuditRequest) returns (AuditResponse);
+  rpc GetAuditRecord (GetAuditRecordRequest) returns (GetAuditRecordResponse);
+  rpc VerifySignature (VerifySignatureRequest) returns (VerifySignatureResponse);
+}
+
+message AuditRequest {
+  string token = 1;
+  string compliance_profile = 2;
+  map<string, string> meta = 3;
+}
+
+message AuditResponse {
+  string audit_id = 1;
+  string status = 2;
+  string signature = 3;
+}
+
+message GetAuditRecordRequest {
+  string audit_id = 1;
+}
+
+message GetAuditRecordResponse {
+  string id = 1;
+  string entity = 2;
+  string payload = 3;
+  string status = 4;
+  string signed_by = 5;
+  string timestamp = 6;
+}
+
+message VerifySignatureRequest {
+  string audit_id = 1;
+  string signature = 2;
+}
+
+message VerifySignatureResponse {
+  bool valid = 1;
+  string message = 2;
+}
