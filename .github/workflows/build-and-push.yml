@@ -302,6 +302,9 @@ jobs:
             "stripehook")
               DOCKERFILE_PATH="KoreNet.StripeWebhook/Dockerfile"
               ;;
+            "cardportal"|"cardmanagementportal")
+              DOCKERFILE_PATH="CardManagementPortal.Module/Dockerfile"
+              ;;
             "mesh")
               DOCKERFILE_PATH="GlobalMesh.Dashboard/Dockerfile"
               ;;
