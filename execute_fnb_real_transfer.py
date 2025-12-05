@@ -27,7 +27,8 @@ LICK_SECRET = os.getenv("LICK_SECRET", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuR
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
 
 # FNB Vault Configuration - Source vault for overdraft drawdowns
-FNB_VAULT_ID = "FNB-20B-ZAR-POOL"
+# Using absa_sovereign vault which exists in production with R9B+ balance
+FNB_VAULT_ID = "absa_sovereign"
 FNB_INSTITUTIONAL_VAULT_ID = "151225/01-02-ZAR-FNB-INST-E5F6789012AB"
 
 # Transfer Operations - Using the CORRECT endpoint that calls FNB API
