@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Kusama transaction requires KUSAMA_WS_URL and KUSAMA_MNEMONIC. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("KusamaValidatorService", new
-                {
-                    action = "CreateSimulatedKusamaTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-kusama_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Kusama-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("KusamaValidatorService", new

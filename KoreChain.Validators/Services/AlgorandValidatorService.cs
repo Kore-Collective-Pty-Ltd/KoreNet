@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Algorand transaction requires ALGORAND_NODE_URL and ALGORAND_API_KEY. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("AlgorandValidatorService", new
-                {
-                    action = "CreateSimulatedAlgorandTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-algorand_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Algorand-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("AlgorandValidatorService", new

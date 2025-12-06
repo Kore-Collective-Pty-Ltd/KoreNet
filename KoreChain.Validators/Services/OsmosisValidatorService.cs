@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Osmosis transaction requires OSMOSIS_RPC_URL and OSMOSIS_MNEMONIC. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("OsmosisValidatorService", new
-                {
-                    action = "CreateSimulatedOsmosisTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-osmosis_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Osmosis-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("OsmosisValidatorService", new

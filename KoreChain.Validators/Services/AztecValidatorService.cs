@@ -54,22 +54,6 @@ namespace KoreChain.Validators.Services
                         "Real Aztec transaction requires AZTEC_RPC_URL and AZTEC_PRIVATE_KEY. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("AztecValidatorService", new
-                {
-                    action = "CreateSimulatedAztecTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-aztec_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Aztec-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("AztecValidatorService", new
