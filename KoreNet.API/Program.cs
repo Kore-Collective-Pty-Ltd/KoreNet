@@ -563,6 +563,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IStripeWebhookService, KoreNet.A
 builder.Services.AddScoped<KoreNet.API.Services.IWiseWebhookService, KoreNet.API.Services.WiseWebhookService>();
 builder.Services.AddScoped<KoreNet.API.Services.Routing.IWiseRoutingService, KoreNet.API.Services.Routing.WiseRoutingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessService>();
+builder.Services.AddScoped<KoreNet.API.Services.ICurrencyCloudService, KoreNet.API.Services.CurrencyCloudService>();
 builder.Services.AddScoped<IWiseTransferService, WiseTransferAdapter>();
 builder.Services.AddScoped<Common.Fabric.Payments.IPaymentGateway, Common.Fabric.Payments.Adapters.Stripe.StripePaymentGateway>();
 builder.Services.AddScoped<Common.Fabric.Payments.Adapters.Wise.IWisePaymentsPort, KoreNet.API.Services.Payments.WisePaymentsAdapter>();
@@ -599,6 +600,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IQuantumIntegrationService, Kore
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.CurrencyCloudService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();
