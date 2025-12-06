@@ -31,6 +31,93 @@ namespace KoreNet.API.Controllers
             _logger = logger;
         }
 
+        /// <summary>
+        /// Login endpoint for username/password authentication
+        /// </summary>
+        [HttpPost("login")]
+        public async Task<IActionResult> Login([FromBody] LoginRequest request)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(request.Email) || string.IsNullOrEmpty(request.Password))
+                {
+                    return BadRequest(new { success = false, error = "Email and password are required" });
+                }
+
+                _logger.LogInformation("Login attempt for {Email}", request.Email);
+
+                // Validate credentials against configured admin users
+                var isValid = await ValidateCredentialsAsync(request.Email, request.Password);
+                
+                if (!isValid)
+                {
+                    _logger.LogWarning("Failed login attempt for {Email}", request.Email);
+                    await _auditTrail.LogAsync("LOGIN_FAILED", new
+                    {
+                        email = request.Email,
+                        timestamp = DateTime.UtcNow,
+                        reason = "Invalid credentials"
+                    });
+                    return Unauthorized(new { success = false, error = "Invalid email or password" });
+                }
+
+                // Generate session token
+                var userId = Guid.NewGuid().ToString();
+                var sessionToken = GenerateSessionToken(userId, request.Email);
+
+                _logger.LogInformation("Successful login for {Email}", request.Email);
+                
+                try
+                {
+                    await _auditTrail.LogAsync("LOGIN_SUCCESS", new
+                    {
+                        email = request.Email,
+                        userId,
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+                catch (Exception auditEx)
+                {
+                    _logger.LogWarning(auditEx, "Failed to log login audit trail");
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    token = sessionToken,
+                    sessionToken = sessionToken,
+                    message = "Login successful",
+                    redirectUrl = "/portal.html"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during login for {Email}", request.Email);
+                return StatusCode(500, new { success = false, error = "Login failed due to server error" });
+            }
+        }
+
+        private Task<bool> ValidateCredentialsAsync(string email, string password)
+        {
+            // Check configured admin users from appsettings
+            var adminUsers = _configuration.GetSection("AdminUsers").Get<Dictionary<string, string>>() ?? new Dictionary<string, string>();
+            
+            if (adminUsers.TryGetValue(email.ToLowerInvariant(), out var storedPassword))
+            {
+                return Task.FromResult(password == storedPassword);
+            }
+
+            // Fallback: Check for superadmin credentials
+            // bryan@korenet.cloud is the superadmin with initial password
+            if (email.ToLowerInvariant() == "bryan@korenet.cloud")
+            {
+                var superadminPassword = _configuration["SuperAdmin:Password"] ?? "KoreOne2024!";
+                return Task.FromResult(password == superadminPassword);
+            }
+
+            return Task.FromResult(false);
+        }
+
         [HttpPost("activation/validate")]
         public async Task<IActionResult> ValidateActivationToken([FromBody] ActivationValidateTokenRequest request)
         {
