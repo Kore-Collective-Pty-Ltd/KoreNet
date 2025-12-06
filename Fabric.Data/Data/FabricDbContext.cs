@@ -55,6 +55,8 @@ namespace Fabric.Data.Data
         public DbSet<CreditLineEntity> CreditLines { get; set; }
         public DbSet<CreditLineTransactionEntity> CreditLineTransactions { get; set; }
 
+        public DbSet<AuditEventEntity> AuditEvents { get; set; }
+
         protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
