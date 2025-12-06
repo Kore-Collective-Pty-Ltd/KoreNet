@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Secret Network transaction requires SECRET_LCD_URL and SECRET_MNEMONIC. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("SecretValidatorService", new
-                {
-                    action = "CreateSimulatedSecretTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-secret_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Secret-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("SecretValidatorService", new
