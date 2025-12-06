@@ -3577,14 +3577,8 @@ namespace KoreNet.API.Handlers
                     broadcastTargets = new[] { "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "BALKC" }
                 });
 
-                await _ullComplianceBroadcast.BroadcastComplianceStatusAsync(new Common.Fabric.ULL.ComplianceStatusUpdate
-                {
-                    TransactionId = paymentId,
-                    VaultId = resolvedVaultId,
-                    Status = "SETTLEMENT_COMPLETE",
-                    ComplianceLevel = "FULL",
-                    Timestamp = DateTime.UtcNow
-                });
+                // Broadcast compliance status for the vault entity
+                await _ullComplianceBroadcast.BroadcastComplianceStatusAsync(resolvedVaultId);
 
                 await _auditTrail.LogAsync("VaultRebindAfterSettlement.ReinstatingPairings", new
                 {
