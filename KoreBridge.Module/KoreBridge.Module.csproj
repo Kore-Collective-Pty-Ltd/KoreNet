@@ -37,9 +37,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Protobuf Include="Protos/common_messages.proto" GrpcServices="None" />
-    <Protobuf Include="Protos/cross_chain_bridge.proto" GrpcServices="Server" />
-    <Protobuf Include="Protos/korebridge.proto" GrpcServices="Server" />
+    <Protobuf Include="Protos/common_messages.proto" GrpcServices="None" ProtoRoot="Protos" />
+    <Protobuf Include="Protos/cross_chain_bridge.proto" GrpcServices="Server" ProtoRoot="Protos" />
+    <Protobuf Include="Protos/korebridge.proto" GrpcServices="Server" ProtoRoot="Protos" />
   </ItemGroup>
 
 </Project>

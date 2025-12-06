@@ -20,7 +20,7 @@ builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServe
     });
 });
 
-builder.Services.AddScoped<StablecoinService>();
+builder.Services.AddScoped<IStablecoinService, StablecoinModuleService>();
 builder.Services.AddSingleton<LickSigner>();
 
 builder.Services
@@ -47,7 +47,7 @@ app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGrpcService<StablecoinService>();
+app.MapGrpcService<StablecoinGrpcService>();
 app.MapGet("/", () => "Stablecoin Module - EURC Basket Peg System");
 
 // Comprehensive omniversal health endpoints
