@@ -15,14 +15,9 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Add module services
-builder.Services.AddScoped<IKoreTunnelService, KoreTunnelService>();
+builder.Services.AddScoped<IKoreTunnelService, KoreTunnelModuleService>();
 
-// Add OpenTelemetry
-builder.Services.AddOpenTelemetry()
-    .WithTracing(tracing => tracing
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddOtlpExporter());
+// OpenTelemetry configured via Common.Fabric
 
 var app = builder.Build();
 
