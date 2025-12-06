@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Sui transaction requires SUI_RPC_URL and SUI_PRIVATE_KEY. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("SuiValidatorService", new
-                {
-                    action = "CreateSimulatedSuiTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-sui_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Sui-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("SuiValidatorService", new

@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Ontology transaction requires ONTOLOGY_RPC_URL and ONTOLOGY_PRIVATE_KEY. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("OntologyValidatorService", new
-                {
-                    action = "CreateSimulatedOntologyTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-ontology_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Ontology-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("OntologyValidatorService", new

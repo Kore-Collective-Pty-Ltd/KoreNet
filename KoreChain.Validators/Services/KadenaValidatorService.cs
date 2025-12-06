@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Kadena transaction requires KADENA_API_HOST and KADENA_KEY_PAIR. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("KadenaValidatorService", new
-                {
-                    action = "CreateSimulatedKadenaTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-kadena_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Kadena-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("KadenaValidatorService", new
