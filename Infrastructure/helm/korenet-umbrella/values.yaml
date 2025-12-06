@@ -758,3 +758,90 @@ kore-orch:
       value: "true"
     - name: SUPPORTED_CURRENCIES
       value: "EUR,USD,ZAR,USDT,USDC,BTC,ETH,BNB,SOL"
+
+# Universal Abstraction Layer (UAL) - Unified facade to all KoreNet Universal services
+# Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
+ual:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: korenetsacr.azurecr.io/ual
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8080
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: ual.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    tls:
+    - hosts:
+      - ual.korenet.cloud
+      secretName: korenetcloud
+  grpcIngress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: ual-grpc.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - ual-grpc.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: UAL__Version
+      value: "7.7.7"
+    - name: UAL__Edition
+      value: "Omega Ultra Sovereign Edition"
+    - name: UAL__FabricDataEndpoint
+      value: "http://fabric-data.default.svc.cluster.local"
+    - name: UAL__KoreLedgerEndpoint
+      value: "http://koreledger.default.svc.cluster.local"
+    - name: UAL__KoreVaultEndpoint
+      value: "http://korevault-master.default.svc.cluster.local"
+    - name: UAL__KoreIdEndpoint
+      value: "http://koreid.default.svc.cluster.local"
+    - name: UAL__KorePulseEndpoint
+      value: "http://korepulse.default.svc.cluster.local"
+    - name: UAL__KoreSettlementEndpoint
+      value: "http://koresettlement.default.svc.cluster.local"
+    - name: UAL__EscrowEndpoint
+      value: "http://escrow.default.svc.cluster.local"
+    - name: UAL__ComplianceEndpoint
+      value: "http://compliance.default.svc.cluster.local"
+    - name: UAL__ULLEndpoint
+      value: "http://ull.default.svc.cluster.local"
+    - name: UAL__LICKEndpoint
+      value: "http://lick.default.svc.cluster.local"
+    - name: UAL__OmniViewEndpoint
+      value: "http://omniview.default.svc.cluster.local"
+    - name: UAL__KoreOrchestratorEndpoint
+      value: "http://koreorchestrator.default.svc.cluster.local"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: SUPPORTED_CURRENCIES
+      value: "EUR,USD,ZAR,USDT,USDC,BTC,ETH,BNB,SOL"
