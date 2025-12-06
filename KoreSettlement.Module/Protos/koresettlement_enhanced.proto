@@ -229,4 +229,16 @@ service KoreSettlementService {
   rpc ProcessSettlementBatch (SettlementBatchRequest) returns (SettlementBatchResponse);
   rpc HandleSettlementWebhook (SettlementWebhook) returns (google.protobuf.Empty);
   rpc GetSettlementStatus (SettlementStatusRequest) returns (SettlementStatusResponse);
+  rpc ProcessSettlement (SettlementRequest) returns (SettlementResponse);
+  rpc CalculateFinality (FinalityRequest) returns (FinalityResponse);
+  rpc ValidateSettlementPath (ValidationRequest) returns (ValidationResponse);
+  rpc GetHealth (HealthRequest) returns (HealthResponse);
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  bool is_healthy = 1;
+  string version = 2;
+  string timestamp = 3;
 }
