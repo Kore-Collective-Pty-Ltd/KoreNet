@@ -1074,8 +1074,11 @@
                 });
                 
                 if (response.ok) {
-                    const card = await response.json();
-                    showCardDetailsModal(card);
+                    const data = await response.json();
+                    // API returns {card: {...}, vaultBalance, transactions, fraudScore}
+                    // Extract the card object for the modal
+                    const cardData = data.card || data;
+                    showCardDetailsModal(cardData);
                 } else {
                     alert('Failed to load card details');
                 }
@@ -1094,6 +1097,13 @@
                 4: 'Active'
             }[card.status] || 'Unknown';
             
+            const networkText = {
+                0: 'Mastercard',
+                1: 'Visa',
+                2: 'Amex',
+                3: 'Discover'
+            }[card.network] || card.cardNetwork || 'Unknown';
+            
             const modal = document.createElement('div');
             modal.className = 'modal active';
             modal.innerHTML = `
@@ -1110,7 +1120,7 @@
                             <strong>Last 4 Digits:</strong> ${card.last4 || card.cardLast4 || 'N/A'}
                         </div>
                         <div style="margin-bottom: 15px;">
-                            <strong>Network:</strong> ${card.cardNetwork || 'N/A'}
+                            <strong>Network:</strong> ${networkText}
                         </div>
                         <div style="margin-bottom: 15px;">
                             <strong>Status:</strong> ${statusText}

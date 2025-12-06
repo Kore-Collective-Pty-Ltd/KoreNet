@@ -1343,8 +1343,9 @@ public class CardPortalBFFController : ControllerBase
     }
 
     /// <summary>
+    /// Get user bank accounts
     /// </summary>
-    [HttpGet("accounts")]
+    [HttpGet("bff/accounts")]
     public async Task<IActionResult> GetUserAccounts()
     {
         try
@@ -1381,8 +1382,9 @@ public class CardPortalBFFController : ControllerBase
     }
 
     /// <summary>
+    /// Get account transactions
     /// </summary>
-    [HttpGet("accounts/{accountId}/transactions")]
+    [HttpGet("bff/accounts/{accountId}/transactions")]
     public async Task<IActionResult> GetAccountTransactions(string accountId, [FromQuery] int limit = 50)
     {
         try
