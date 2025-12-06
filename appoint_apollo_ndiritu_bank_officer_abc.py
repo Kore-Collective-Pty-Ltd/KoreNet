@@ -661,11 +661,11 @@ class BankOfficerAppointmentOrchestrator:
         logger.info("=" * 80)
         logger.info("APPOINTING BANK OFFICER - AFRICAN BANKING CORPORATION")
         logger.info("=" * 80)
-        logger.info(f"Officer: {BANK_OFFICER_CONFIG['full_name']}")
+        logger.info(f"Appointment ID: {self.appointment_id}")
+        logger.info(f"Officer ID: {self.officer_id}")
+        logger.info(f"KoreID: {self.kore_id}")
         logger.info(f"Title: {BANK_OFFICER_CONFIG['title']}")
         logger.info(f"Role: {BANK_OFFICER_CONFIG['role']}")
-        logger.info(f"Passport: {BANK_OFFICER_CONFIG['passport']['number']}")
-        logger.info(f"Nationality: {BANK_OFFICER_CONFIG['personal_details']['nationality']}")
         logger.info(f"Bank: {ABC_BANK_CONFIG['bank_name']}")
         logger.info(f"Account: {ABC_TREASURY_ACCOUNT['account_number']}")
         logger.info("=" * 80)
@@ -684,14 +684,13 @@ class BankOfficerAppointmentOrchestrator:
         self.broadcast_to_ull()
         documentation = self.generate_documentation()
         
-        # Final summary
+        # Final summary - only log operational identifiers, not PII
         logger.info("=" * 80)
         logger.info("BANK OFFICER APPOINTMENT COMPLETED")
         logger.info("=" * 80)
         logger.info(f"Appointment ID: {self.appointment_id}")
         logger.info(f"Officer ID: {self.officer_id}")
         logger.info(f"KoreID: {self.kore_id}")
-        logger.info(f"Officer: {BANK_OFFICER_CONFIG['full_name']}")
         logger.info(f"Title: {BANK_OFFICER_CONFIG['title']}")
         logger.info(f"Bank: {ABC_BANK_CONFIG['bank_name']}")
         logger.info(f"Account: {ABC_TREASURY_ACCOUNT['account_number']}")
@@ -702,7 +701,6 @@ class BankOfficerAppointmentOrchestrator:
             "appointment_id": self.appointment_id,
             "officer_id": self.officer_id,
             "kore_id": self.kore_id,
-            "officer_name": BANK_OFFICER_CONFIG["full_name"],
             "title": BANK_OFFICER_CONFIG["title"],
             "role": BANK_OFFICER_CONFIG["role"],
             "bank": ABC_BANK_CONFIG["bank_name"],
@@ -717,13 +715,13 @@ def main():
     orchestrator = BankOfficerAppointmentOrchestrator()
     result = orchestrator.execute_complete_workflow()
     
+    # Print summary with operational identifiers only (no PII in console output)
     print("\n" + "=" * 80)
     print("BANK OFFICER APPOINTMENT SUMMARY")
     print("=" * 80)
     print(f"Appointment ID: {result['appointment_id']}")
     print(f"Officer ID: {result['officer_id']}")
     print(f"KoreID: {result['kore_id']}")
-    print(f"Officer: {result['officer_name']}")
     print(f"Title: {result['title']}")
     print(f"Role: {result['role']}")
     print(f"Bank: {result['bank']}")
