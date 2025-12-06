@@ -429,7 +429,7 @@ namespace KoreNet.API.Services
                     OverallHealth = healthData.OverallHealth,
                     ModuleHealth = healthData.ComponentHealth.ToDictionary(
                         kvp => kvp.Key,
-                        kvp => new ModuleHealthStatus
+                        kvp => new UALModuleHealthStatus
                         {
                             Status = kvp.Value.Status,
                             Uptime = kvp.Value.Uptime,
@@ -597,12 +597,12 @@ namespace KoreNet.API.Services
     {
         public bool Success { get; set; }
         public string OverallHealth { get; set; } = string.Empty;
-        public Dictionary<string, ModuleHealthStatus> ModuleHealth { get; set; } = new();
+        public Dictionary<string, UALModuleHealthStatus> ModuleHealth { get; set; } = new();
         public string? ErrorMessage { get; set; }
         public DateTime CheckedAt { get; set; }
     }
 
-    public class ModuleHealthStatus
+    public class UALModuleHealthStatus
     {
         public string Status { get; set; } = string.Empty;
         public double Uptime { get; set; }
