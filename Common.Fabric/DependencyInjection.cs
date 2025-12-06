@@ -114,6 +114,10 @@ namespace Common.Fabric
             services.AddHttpClient("Paystack");
 
             // services.AddScoped<LickAuthenticationService>();
+            
+            // Universal Abstraction Layer (UAL) - Unified facade to all KoreNet Universal services
+            // Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
+            services.AddScoped<IUniversalAbstractionLayer, UniversalAbstractionLayerService>();
 
             return services;
         }
