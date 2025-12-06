@@ -22,6 +22,230 @@ namespace Fabric.Data.Migrations.EF
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Fabric.Data.Entities.AuditVisibilityRepairEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("AffectedRows")
+                        .HasColumnType("integer")
+                        .HasColumnName("affected_rows");
+
+                    b.Property<decimal?>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("BankCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("bank_code");
+
+                    b.Property<string>("BankName")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("bank_name");
+
+                    b.Property<string>("BeneficiaryId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("beneficiary_id");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("error_message");
+
+                    b.Property<string>("IdempotencyKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<bool>("IsIdempotent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_idempotent");
+
+                    b.Property<string>("KoreChainAnchorHash")
+                        .HasMaxLength(66)
+                        .HasColumnType("character varying(66)")
+                        .HasColumnName("kore_chain_anchor_hash");
+
+                    b.Property<string>("KoreChainBlockNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kore_chain_block_number");
+
+                    b.Property<string>("KoreId")
+                        .HasMaxLength(34)
+                        .HasColumnType("character varying(34)")
+                        .HasColumnName("kore_id");
+
+                    b.Property<string>("Metadata")
+                        .HasColumnType("text")
+                        .HasColumnName("metadata");
+
+                    b.Property<string>("NewState")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("new_state");
+
+                    b.Property<string>("NewVisibilityStatus")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("new_visibility_status");
+
+                    b.Property<string>("OperationType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("operation_type");
+
+                    b.Property<string>("OperatorId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("operator_id");
+
+                    b.Property<string>("OperatorName")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("operator_name");
+
+                    b.Property<string>("OperatorRole")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("operator_role");
+
+                    b.Property<string>("PreviousState")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("previous_state");
+
+                    b.Property<string>("PreviousVisibilityStatus")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("previous_visibility_status");
+
+                    b.Property<string>("RepairAction")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("repair_action");
+
+                    b.Property<string>("RepairDetails")
+                        .HasColumnType("text")
+                        .HasColumnName("repair_details");
+
+                    b.Property<string>("RepairJobId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("repair_job_id");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("bytea")
+                        .HasColumnName("row_version");
+
+                    b.Property<string>("SentinelTriggerId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("sentinel_trigger_id");
+
+                    b.Property<string>("SqlExecuted")
+                        .HasColumnType("text")
+                        .HasColumnName("sql_executed");
+
+                    b.Property<bool>("Success")
+                        .HasColumnType("boolean")
+                        .HasColumnName("success");
+
+                    b.Property<string>("TargetEntityId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("target_entity_id");
+
+                    b.Property<string>("TargetEntityType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("target_entity_type");
+
+                    b.Property<string>("Uetr")
+                        .HasMaxLength(36)
+                        .HasColumnType("character varying(36)")
+                        .HasColumnName("uetr");
+
+                    b.Property<string>("UllBroadcastId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("ull_broadcast_id");
+
+                    b.Property<string>("VaultId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("vault_id");
+
+                    b.Property<bool>("WasAlreadyRepaired")
+                        .HasColumnType("boolean")
+                        .HasColumnName("was_already_repaired");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BankCode")
+                        .HasDatabaseName("IX_audit_visibility_repairs_bank_code");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("IX_audit_visibility_repairs_created_at");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("IX_audit_visibility_repairs_idempotency_key")
+                        .HasFilter("idempotency_key IS NOT NULL");
+
+                    b.HasIndex("KoreId")
+                        .HasDatabaseName("IX_audit_visibility_repairs_kore_id");
+
+                    b.HasIndex("RepairJobId")
+                        .HasDatabaseName("IX_audit_visibility_repairs_repair_job_id");
+
+                    b.HasIndex("TargetEntityId")
+                        .HasDatabaseName("IX_audit_visibility_repairs_target_entity_id");
+
+                    b.HasIndex("Uetr")
+                        .HasDatabaseName("IX_audit_visibility_repairs_uetr");
+
+                    b.HasIndex("VaultId")
+                        .HasDatabaseName("IX_audit_visibility_repairs_vault_id");
+
+                    b.HasIndex("OperationType", "CreatedAt")
+                        .HasDatabaseName("IX_audit_visibility_repairs_operation_type_created_at");
+
+                    b.HasIndex("TargetEntityType", "TargetEntityId")
+                        .HasDatabaseName("IX_audit_visibility_repairs_target_entity_type_target_entity_id");
+
+                    b.ToTable("audit_visibility_repairs");
+                });
+
             modelBuilder.Entity("Fabric.Data.Data.Models.BankAccountPairing", b =>
                 {
                     b.Property<string>("Id")
