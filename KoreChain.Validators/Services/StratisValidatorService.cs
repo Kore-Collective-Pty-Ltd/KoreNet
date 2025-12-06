@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Stratis transaction requires STRATIS_RPC_URL and STRATIS_PRIVATE_KEY. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("StratisValidatorService", new
-                {
-                    action = "CreateSimulatedStratisTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-stratis_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Stratis-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("StratisValidatorService", new
