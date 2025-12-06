@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Filecoin transaction requires FILECOIN_API_URL and FILECOIN_PRIVATE_KEY. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("FilecoinValidatorService", new
-                {
-                    action = "CreateSimulatedFilecoinTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-filecoin_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Filecoin-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("FilecoinValidatorService", new

@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Zilliqa transaction requires ZILLIQA_API_URL and ZILLIQA_PRIVATE_KEY. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("ZilliqaValidatorService", new
-                {
-                    action = "CreateSimulatedZilliqaTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-zilliqa_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Zilliqa-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("ZilliqaValidatorService", new
