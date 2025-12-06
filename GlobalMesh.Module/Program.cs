@@ -1,9 +1,9 @@
-using Grpc.Health.V1;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using Common.Fabric.Auth;
+using GlobalMesh.Module.Services;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,15 +11,21 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        var jwtSection = builder.Configuration.GetSection("JwtValidation");
-        var jwtOpts = jwtSection.Get<JwtValidationOptions>() ?? new JwtValidationOptions();
         options.RequireHttpsMetadata = false;
         options.SaveToken = true;
-        options.TokenValidationParameters = JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "korenet.cloud",
+            ValidAudience = builder.Configuration["Jwt:Audience"] ?? "api.korenet.cloud",
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"] ?? "KoreNet-Default-JWT-Key-7.7.7-Production"))
+        };
     });
 
 builder.Services.AddCors(options =>
@@ -31,7 +37,11 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 builder.Services.AddHealthChecks();
+
+// Register GlobalMesh services
+builder.Services.AddSingleton<IGlobalMeshService, GlobalMeshService>();
 
 var app = builder.Build();
 
@@ -41,7 +51,11 @@ app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health/checks");
+
+// Map gRPC services
+app.MapGrpcService<GlobalMeshGrpcService>();
+app.MapGrpcReflectionService();
 
 app.MapGet("/", () => new
 {
@@ -51,7 +65,6 @@ app.MapGet("/", () => new
     mode = "MILITARY_GRADE",
     description = "Global mesh dashboard and topology visualization service"
 });
-
 
 // Comprehensive omniversal health endpoints
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "GlobalMesh", version = "7.7.7" }));
