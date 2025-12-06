@@ -258,6 +258,78 @@ The engine implements comprehensive error handling:
 - KoreChain anchoring provides immutable proof
 - Operator identification required for all repairs
 
+## Deployment Runbook
+
+### Step 1: Apply Database Migration
+
+**Option A: Using EF Core (recommended)**
+```bash
+cd ~/repos/KoreNet
+dotnet ef database update --project Fabric.Data/Fabric.Data.csproj --startup-project KoreNet.API/KoreNet.API.csproj
+```
+
+**Option B: Direct SQL (if dotnet-ef unavailable)**
+```bash
+# Connect to your PostgreSQL database and run:
+psql -h <DB_HOST> -U <DB_USER> -d <DB_NAME> -f Fabric.Data/Migrations/CreateAuditVisibilityRepairsTable.sql
+```
+
+**Option C: Using psql directly**
+```sql
+-- Run the contents of Fabric.Data/Migrations/CreateAuditVisibilityRepairsTable.sql
+-- This creates the audit_visibility_repairs table with all indexes
+```
+
+### Step 2: Verify Migration
+
+```sql
+-- Verify table exists
+SELECT * FROM audit_visibility_repairs LIMIT 1;
+
+-- Verify indexes
+SELECT indexname FROM pg_indexes WHERE tablename = 'audit_visibility_repairs';
+```
+
+### Step 3: Execute Full Visibility Repair
+
+```bash
+curl -X POST https://<OMNIVIEW_BASE_URL>/api/v1/omniview/visibility-repair/execute \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <TOKEN>" \
+  -d '{
+    "operatorId": "SYSTEM",
+    "operatorName": "Universal Visibility Repair Engine v2",
+    "generateBankOfficerReports": true
+  }'
+```
+
+### Step 4: Verify Repairs
+
+```sql
+-- Check repair audit trail
+SELECT 
+    repair_job_id,
+    operation_type,
+    target_entity_type,
+    COUNT(*) as repair_count,
+    SUM(CASE WHEN success THEN 1 ELSE 0 END) as successful,
+    SUM(CASE WHEN NOT success THEN 1 ELSE 0 END) as failed
+FROM audit_visibility_repairs
+GROUP BY repair_job_id, operation_type, target_entity_type
+ORDER BY MAX(created_at) DESC;
+```
+
+### Troubleshooting
+
+**Migration fails with "relation already exists"**
+The table already exists. This is safe to ignore if the schema matches.
+
+**dotnet-ef not found**
+Install with: `dotnet tool install --global dotnet-ef`
+
+**Connection string issues**
+Ensure `appsettings.json` or environment variables contain valid PostgreSQL connection string.
+
 ## Version History
 
 | Version | Date | Changes |
