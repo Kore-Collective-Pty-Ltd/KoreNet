@@ -47,22 +47,6 @@ namespace KoreChain.Validators.Services
                         "Real Dash transaction requires DASH_RPC_URL and DASH_RPC_USER. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("DashValidatorService", new
-                {
-                    action = "CreateSimulatedDashTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-dash_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Dash-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("DashValidatorService", new

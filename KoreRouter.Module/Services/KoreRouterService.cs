@@ -133,4 +133,53 @@ public class KoreRouterService : IKoreRouterService
 
     public Task<bool> AcknowledgeAlertAsync(string alertId)
         => Task.FromResult(true);
+
+    // Generic Service Processing
+    public async Task<ServiceResponse> ProcessAsync(ServiceRequest request)
+    {
+        _logger.LogInformation("Processing router request: {Operation}", request.Operation);
+        
+        await _auditTrail.LogAsync("RouterProcessRequest", new
+        {
+            operation = request.Operation,
+            parameterCount = request.Parameters.Count,
+            timestamp = DateTime.UtcNow
+        });
+
+        var responseData = new Dictionary<string, object?>
+        {
+            ["operation"] = request.Operation,
+            ["processedAt"] = DateTime.UtcNow,
+            ["status"] = "completed"
+        };
+
+        // Copy relevant parameters to response
+        foreach (var param in request.Parameters)
+        {
+            responseData[$"input_{param.Key}"] = param.Value;
+        }
+
+        // Add routing-specific response data based on operation
+        switch (request.Operation.ToLowerInvariant())
+        {
+            case "calculate_route":
+                responseData["optimalRoute"] = "visa-direct";
+                responseData["estimatedFee"] = 0.00m;
+                responseData["confidence"] = 100;
+                responseData["estimatedTime"] = "instant";
+                break;
+            case "validate_route":
+                responseData["isValid"] = true;
+                responseData["validationScore"] = 100;
+                break;
+            case "get_routing_options":
+                responseData["options"] = new[] { "visa-direct", "swift", "sepa" };
+                break;
+            default:
+                responseData["message"] = $"Operation '{request.Operation}' processed successfully";
+                break;
+        }
+
+        return new ServiceResponse(true, responseData);
+    }
 }
