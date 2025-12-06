@@ -359,7 +359,7 @@ public class ULLGrpcService : ULL.Module.ULLService.ULLServiceBase
                 DestinationAccount = tracking.DestinationAccount,
                 TransactionHash = tracking.TransactionHash,
                 StartedAt = tracking.StartedAt.ToString("O"),
-                EstimatedCompletionAt = tracking.EstimatedCompletionAt.ToString("O")
+                EstimatedCompletionAt = tracking.EstimatedCompletionAt.ToString()
             };
 
             foreach (var phase in tracking.Phases)
@@ -415,7 +415,7 @@ public class ULLGrpcService : ULL.Module.ULLService.ULLServiceBase
             {
                 Success = true,
                 TransactionId = flow.TransactionId,
-                TotalDuration = flow.TotalDuration.ToString(),
+                TotalDuration = flow.TotalDuration.ToString(@"hh\:mm\:ss"),
                 CurrentStatus = flow.CurrentStatus
             };
 
@@ -425,7 +425,7 @@ public class ULLGrpcService : ULL.Module.ULLService.ULLServiceBase
                 {
                     Step = step.Step,
                     Component = step.Component,
-                    Timestamp = step.Timestamp.ToString("O"),
+                    Timestamp = step.Timestamp.ToString(),
                     Status = step.Status
                 });
             }
