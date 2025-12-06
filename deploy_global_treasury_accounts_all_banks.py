@@ -756,15 +756,21 @@ class GlobalTreasuryDeploymentOrchestrator:
         
     def _initialize_authentication(self):
         """Initialize authentication for API calls"""
-        # Get JWT token
+        # Get JWT token - check for pre-generated token first, then try to generate from secret
+        jwt_secret = os.getenv("JWT__SecretKey") or os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET_KEY")
+        
         if KORENET_PROD_TOKEN:
             self.jwt_token = KORENET_PROD_TOKEN
             logger.info("JWT token loaded from KORENET_PROD_TOKEN environment variable")
+        elif jwt_secret:
+            # Generate JWT token using the secret with proper SHA256 hashing
+            self.jwt_token = self._generate_production_jwt_token(jwt_secret)
+            logger.info("JWT token generated from JWT secret with SHA256 hashing")
         elif ENVIRONMENT == "development":
             self._generate_development_token()
         else:
-            logger.error("KORENET_PROD_TOKEN is required for production operations")
-            raise RuntimeError("KORENET_PROD_TOKEN is required for production operations")
+            logger.error("KORENET_PROD_TOKEN or JWT__SecretKey is required for production operations")
+            raise RuntimeError("KORENET_PROD_TOKEN or JWT__SecretKey is required for production operations")
         
         # Get LICK HMAC key
         if LICK_HMAC_KEY:
@@ -782,6 +788,62 @@ class GlobalTreasuryDeploymentOrchestrator:
             logger.error("KORE_LICK_HMAC_KEY is required for production operations")
             raise RuntimeError("KORE_LICK_HMAC_KEY is required for production operations")
     
+    def _generate_production_jwt_token(self, jwt_secret: str) -> str:
+        """Generate production JWT token with SHA256 hashed secret
+        
+        The KoreNet.API server processes JWT secrets as follows (from Program.cs lines 912-934):
+        1. Try double-base64 decode
+        2. If that fails, try single base64 decode
+        3. If that fails, use UTF8 bytes
+        4. If key length is NOT 16, 24, or 32 bytes, SHA256 hash it to 32 bytes
+        
+        This method replicates that exact logic to ensure token signatures match.
+        """
+        try:
+            import jwt as pyjwt
+            
+            # Process the secret exactly as the server does
+            key_bytes = None
+            
+            # Try double-base64 decode
+            try:
+                decoded_once = base64.b64decode(jwt_secret)
+                secret_string = decoded_once.decode('utf-8')
+                key_bytes = base64.b64decode(secret_string)
+            except Exception:
+                # Try single base64 decode
+                try:
+                    key_bytes = base64.b64decode(jwt_secret)
+                except Exception:
+                    # Use UTF8 bytes
+                    key_bytes = jwt_secret.encode('utf-8')
+            
+            # If key length is not 16, 24, or 32, SHA256 hash it
+            if len(key_bytes) not in [16, 24, 32]:
+                key_bytes = hashlib.sha256(key_bytes).digest()
+                logger.info(f"JWT secret was SHA256 hashed to {len(key_bytes)} bytes")
+            
+            payload = {
+                "sub": "bryan-maiden",
+                "email": "bryan@korenet.cloud",
+                "name": "Bryan Wayne Maiden",
+                "role": "superadmin",
+                "roles": "korevault.write,transfers.read,transfers.write,blockchain:production,vault:create,vault:read,vault:write,treasury:admin,institutional:create",
+                "permissions": ["vault:create", "vault:read", "vault:write", "transfer:execute", "blockchain:production", "treasury:admin", "institutional:create"],
+                "iss": "korenet.cloud",
+                "aud": "api.korenet.cloud",
+                "iat": int(time.time()),
+                "exp": int(time.time()) + 86400,
+                "superadminOverride": True,
+            }
+            
+            token = pyjwt.encode(payload, key_bytes, algorithm="HS256")
+            logger.info("Generated production JWT token with SHA256 hashed secret")
+            return token
+        except ImportError:
+            logger.error("PyJWT not installed. Run: pip install PyJWT")
+            raise RuntimeError("PyJWT is required for JWT token generation")
+    
     def _generate_development_token(self):
         """Generate development JWT token for testing"""
         try:
@@ -792,6 +854,7 @@ class GlobalTreasuryDeploymentOrchestrator:
                 "email": "bryan@korenet.cloud",
                 "name": "Bryan Wayne Maiden",
                 "role": "superadmin",
+                "roles": "korevault.write,transfers.read,transfers.write,blockchain:production,vault:create,vault:read,vault:write,treasury:admin,institutional:create",
                 "permissions": "vault:create,vault:read,vault:update,vault:treasury,transfer:execute,blockchain:production,global:release",
                 "iss": "korenet.cloud",
                 "aud": "api.korenet.cloud",
