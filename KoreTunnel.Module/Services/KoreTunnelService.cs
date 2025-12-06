@@ -4,14 +4,14 @@ using Microsoft.Extensions.Logging;
 
 namespace KoreTunnel.Module.Services;
 
-public class KoreTunnelService : IKoreTunnelService
+public class KoreTunnelModuleService : IKoreTunnelService
 {
-    private readonly ILogger<KoreTunnelService> _logger;
+    private readonly ILogger<KoreTunnelModuleService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
 
-    public KoreTunnelService(
-        ILogger<KoreTunnelService> logger,
+    public KoreTunnelModuleService(
+        ILogger<KoreTunnelModuleService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger)
     {
