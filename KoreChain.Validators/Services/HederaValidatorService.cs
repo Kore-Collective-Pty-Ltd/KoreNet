@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Hedera transaction requires HEDERA_ACCOUNT_ID and HEDERA_PRIVATE_KEY. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("HederaValidatorService", new
-                {
-                    action = "CreateSimulatedHederaTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-hedera_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Hedera-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("HederaValidatorService", new

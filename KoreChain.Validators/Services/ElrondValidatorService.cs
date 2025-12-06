@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Elrond transaction requires ELROND_API_URL and ELROND_PRIVATE_KEY. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("ElrondValidatorService", new
-                {
-                    action = "CreateSimulatedElrondTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-elrond_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Elrond-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("ElrondValidatorService", new

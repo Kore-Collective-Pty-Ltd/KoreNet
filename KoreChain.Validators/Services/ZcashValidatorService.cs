@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Zcash transaction requires ZCASH_RPC_URL and ZCASH_RPC_USER. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("ZcashValidatorService", new
-                {
-                    action = "CreateSimulatedZcashTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-zcash_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Zcash-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("ZcashValidatorService", new

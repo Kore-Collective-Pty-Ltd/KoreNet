@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Terra transaction requires TERRA_LCD_URL and TERRA_MNEMONIC. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("TerraValidatorService", new
-                {
-                    action = "CreateSimulatedTerraTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-terra_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Terra-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("TerraValidatorService", new
