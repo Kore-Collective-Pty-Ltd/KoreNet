@@ -19,11 +19,10 @@ from reportlab.lib import colors
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from reportlab.lib.colors import HexColor
 
-# Currency Cloud Configuration
-CURRENCY_CLOUD_BASE_URL = "https://api.currencycloud.com"
-CURRENCY_CLOUD_LOGIN_ID = "tmm@ambientresources.co.za"
-CURRENCY_CLOUD_PASSWORD = "8pEJBQ2UMei@jRc"
-CURRENCY_CLOUD_API_KEY = "b5c4b1a32c1c28e72d61b92e1c15fe8210c2caad205d04a479a67838c076a334"
+# Currency Cloud Configuration - credentials loaded from environment variables
+CURRENCY_CLOUD_BASE_URL = os.environ.get("CURRENCY_CLOUD_BASE_URL", "https://api.currencycloud.com")
+CURRENCY_CLOUD_LOGIN_ID = os.environ.get("CURRENCY_CLOUD_LOGIN_ID", "")
+CURRENCY_CLOUD_API_KEY = os.environ.get("CURRENCY_CLOUD_API_KEY", "")
 
 # Kore Collective Brand Colors
 KORE_BLUE = HexColor('#1E3A8A')
