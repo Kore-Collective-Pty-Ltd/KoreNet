@@ -55,6 +55,8 @@ namespace Fabric.Data.Data
         public DbSet<CreditLineEntity> CreditLines { get; set; }
         public DbSet<CreditLineTransactionEntity> CreditLineTransactions { get; set; }
 
+        public DbSet<AuditVisibilityRepairEntity> AuditVisibilityRepairs { get; set; }
+
         protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
@@ -373,6 +375,46 @@ namespace Fabric.Data.Data
 
             model.Entity<VaultForcedCreditEntity>()
                 .Property(f => f.Amount)
+                .HasPrecision(18, 2);
+
+            // AuditVisibilityRepair configuration
+            model.Entity<AuditVisibilityRepairEntity>()
+                .HasKey(a => a.Id);
+
+            model.Entity<AuditVisibilityRepairEntity>()
+                .HasIndex(a => a.RepairJobId);
+
+            model.Entity<AuditVisibilityRepairEntity>()
+                .HasIndex(a => a.TargetEntityId);
+
+            model.Entity<AuditVisibilityRepairEntity>()
+                .HasIndex(a => a.KoreId);
+
+            model.Entity<AuditVisibilityRepairEntity>()
+                .HasIndex(a => a.Uetr);
+
+            model.Entity<AuditVisibilityRepairEntity>()
+                .HasIndex(a => a.VaultId);
+
+            model.Entity<AuditVisibilityRepairEntity>()
+                .HasIndex(a => a.BankCode);
+
+            model.Entity<AuditVisibilityRepairEntity>()
+                .HasIndex(a => a.CreatedAt);
+
+            model.Entity<AuditVisibilityRepairEntity>()
+                .HasIndex(a => a.IdempotencyKey)
+                .IsUnique()
+                .HasFilter("[idempotency_key] IS NOT NULL");
+
+            model.Entity<AuditVisibilityRepairEntity>()
+                .HasIndex(a => new { a.TargetEntityType, a.TargetEntityId });
+
+            model.Entity<AuditVisibilityRepairEntity>()
+                .HasIndex(a => new { a.OperationType, a.CreatedAt });
+
+            model.Entity<AuditVisibilityRepairEntity>()
+                .Property(a => a.Amount)
                 .HasPrecision(18, 2);
         }
     }
