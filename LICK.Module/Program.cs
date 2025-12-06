@@ -21,7 +21,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Add module services
-builder.Services.AddScoped<ILICKService, LICKService>();
+builder.Services.AddScoped<ILICKService, LICKModuleService>();
 builder.Services.AddScoped<LICKGrpcService>();
 
 // Add OpenTelemetry
