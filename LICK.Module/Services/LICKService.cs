@@ -4,14 +4,14 @@ using Microsoft.Extensions.Logging;
 
 namespace LICK.Module.Services;
 
-public class LICKService : ILICKService
+public class LICKModuleService : ILICKService
 {
-    private readonly ILogger<LICKService> _logger;
+    private readonly ILogger<LICKModuleService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
 
-    public LICKService(
-        ILogger<LICKService> logger,
+    public LICKModuleService(
+        ILogger<LICKModuleService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger)
     {

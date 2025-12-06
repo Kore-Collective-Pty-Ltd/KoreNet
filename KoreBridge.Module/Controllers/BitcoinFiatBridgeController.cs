@@ -33,7 +33,7 @@ namespace KoreBridge.Module.Controllers
         }
 
         [HttpPost("transfer")]
-        public async Task<IActionResult> InitiateBridgeTransfer([FromBody] BridgeTransferRequest request)
+        public async Task<IActionResult> InitiateBridgeTransfer([FromBody] BitcoinFiatBridgeTransferRequest request)
         {
             try
             {

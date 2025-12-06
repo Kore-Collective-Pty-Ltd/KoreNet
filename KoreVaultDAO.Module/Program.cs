@@ -16,14 +16,9 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Add module services
-builder.Services.AddScoped<IKoreVaultDAOService, KoreVaultDAOService>();
+builder.Services.AddScoped<IKoreVaultDAOService, KoreVaultDAOModuleService>();
 
-// Add OpenTelemetry
-builder.Services.AddOpenTelemetry()
-    .WithTracing(tracing => tracing
-//         .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddOtlpExporter());
+// OpenTelemetry configured via Common.Fabric
 
 var app = builder.Build();
 
