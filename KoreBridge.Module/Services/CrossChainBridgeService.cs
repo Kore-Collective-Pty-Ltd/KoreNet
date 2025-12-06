@@ -6,11 +6,11 @@ using Microsoft.Extensions.Logging;
 
 namespace KoreBridge.Module.Services
 {
-    public class CrossChainBridgeService : Company.Protos.CrossChainBridgeService.CrossChainBridgeServiceBase
+    public class CrossChainBridgeGrpcService : Company.Protos.CrossChainBridgeService.CrossChainBridgeServiceBase
     {
-        private readonly ILogger<CrossChainBridgeService> _logger;
+        private readonly ILogger<CrossChainBridgeGrpcService> _logger;
 
-        public CrossChainBridgeService(ILogger<CrossChainBridgeService> logger)
+        public CrossChainBridgeGrpcService(ILogger<CrossChainBridgeGrpcService> logger)
         {
             _logger = logger;
         }
