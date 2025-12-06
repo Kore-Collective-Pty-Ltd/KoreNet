@@ -52,27 +52,6 @@ namespace KoreChain.Validators.Services
                         "Real Dogecoin transaction requires DOGECOIN_RPC_URL, DOGECOIN_RPC_USER, and DOGECOIN_RPC_PASSWORD environment variables. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                // SIMULATION MODE - only reachable when KORENET_PRODUCTION_MODE=yes
-                await _auditTrail.LogAsync("DogecoinValidatorService", new
-                {
-                    action = "CreateSimulatedDogecoinTransaction",
-                    toAddress,
-                    amount,
-                    currency,
-                    network = _blockchainName,
-                    simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-dogecoin_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Dogecoin-SIMULATED"
-                };
             }
             
             // TODO: Implement real Dogecoin RPC transaction

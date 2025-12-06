@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Waves transaction requires WAVES_NODE_URL and WAVES_SEED. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("WavesValidatorService", new
-                {
-                    action = "CreateSimulatedWavesTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-waves_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Waves-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("WavesValidatorService", new

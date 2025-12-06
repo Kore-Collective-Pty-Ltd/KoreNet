@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Flow transaction requires FLOW_ACCESS_NODE and FLOW_PRIVATE_KEY. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("FlowValidatorService", new
-                {
-                    action = "CreateSimulatedFlowTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-flow_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Flow-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("FlowValidatorService", new
