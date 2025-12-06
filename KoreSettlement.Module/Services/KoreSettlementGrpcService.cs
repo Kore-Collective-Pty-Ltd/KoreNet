@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace KoreSettlement.Module.Services;
 
-public class KoreSettlementGrpcService : Kore.Settlement.KoreSettlementService.KoreSettlementServiceBase
+public class KoreSettlementGrpcService : KoreSettlement.Module.Protos.KoreSettlementService.KoreSettlementServiceBase
 {
     private readonly IKoreSettlementService _service;
     private readonly IRealTimeSettlementService _realTimeSettlement;
