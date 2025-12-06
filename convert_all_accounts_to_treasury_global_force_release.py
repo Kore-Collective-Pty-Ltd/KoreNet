@@ -47,10 +47,17 @@ logger = logging.getLogger(__name__)
 # CONFIGURATION
 # =============================================================================
 
+# API Configuration - Use environment variables for production
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+
+# Authentication - REQUIRED for production operations
+# Set KORENET_PROD_TOKEN from Azure Key Vault or kubectl secrets
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+# Set KORE_LICK_HMAC_KEY from Azure Key Vault (koreconfigsa/KORE-LICK-HMAC-KEY)
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+
+# Environment mode - set to "development" for offline testing
+ENVIRONMENT = os.getenv("ENVIRONMENT", "production")
 
 # Kore Collective Registration
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
@@ -220,49 +227,69 @@ class GlobalTreasuryConversionOrchestrator:
         logger.info(f"{status_icon} {operation}: {status}")
 
     def fetch_lick_hmac_key(self):
-        """Fetch LICK HMAC key from environment or Azure Key Vault"""
+        """Fetch LICK HMAC key from environment - REQUIRED for production"""
         env_key = LICK_HMAC_KEY
         if env_key:
             try:
                 self.hmac_key_bytes = base64.b64decode(env_key)
+                logger.info("LICK HMAC key loaded from environment (base64)")
                 return True
             except Exception:
                 self.hmac_key_bytes = env_key.encode("utf-8")
+                logger.info("LICK HMAC key loaded from environment (raw)")
                 return True
         
-        # Generate secure key if not available
-        import secrets
-        self.hmac_key_bytes = secrets.token_bytes(32)
-        return True
+        # In development mode, generate a temporary key for testing
+        if ENVIRONMENT == "development":
+            import secrets
+            self.hmac_key_bytes = secrets.token_bytes(32)
+            logger.warning("DEVELOPMENT MODE: Using temporary LICK HMAC key")
+            return True
+        
+        # Production mode requires the key
+        logger.error("KORE_LICK_HMAC_KEY environment variable is not set")
+        logger.error("Fetch from Azure Key Vault: az keyvault secret show --vault-name koreconfigsa --name KORE-LICK-HMAC-KEY")
+        raise RuntimeError("KORE_LICK_HMAC_KEY is required for production operations")
 
     def generate_jwt_token(self):
-        """Generate JWT token for API authentication"""
+        """Get JWT token for API authentication - REQUIRED for production"""
         env_token = KORENET_PROD_TOKEN
         if env_token:
             self.jwt_token = env_token
+            logger.info("JWT token loaded from KORENET_PROD_TOKEN environment variable")
             return True
         
-        try:
-            import jwt as pyjwt
-            
-            payload = {
-                "sub": "bryan@korenet.cloud",
-                "email": "bryan@korenet.cloud",
-                "name": "Bryan Wayne Maiden",
-                "role": "superadmin",
-                "permissions": "vault:create,vault:read,vault:update,vault:treasury,transfer:execute,blockchain:production,global:release",
-                "iss": "korenet.cloud",
-                "aud": "api.korenet.cloud",
-                "iat": int(time.time()),
-                "exp": int(time.time()) + 86400,
-            }
-            
-            key_bytes = hashlib.sha256(JWT_SECRET.encode("utf-8")).digest()
-            self.jwt_token = pyjwt.encode(payload, key_bytes, algorithm="HS256")
-            return True
-        except ImportError:
-            self.jwt_token = "production-token"
-            return True
+        # In development mode, generate a temporary token for testing
+        if ENVIRONMENT == "development":
+            try:
+                import jwt as pyjwt
+                
+                payload = {
+                    "sub": "bryan@korenet.cloud",
+                    "email": "bryan@korenet.cloud",
+                    "name": "Bryan Wayne Maiden",
+                    "role": "superadmin",
+                    "permissions": "vault:create,vault:read,vault:update,vault:treasury,transfer:execute,blockchain:production,global:release",
+                    "iss": "korenet.cloud",
+                    "aud": "api.korenet.cloud",
+                    "iat": int(time.time()),
+                    "exp": int(time.time()) + 86400,
+                }
+                
+                # Use a development key - NOT for production
+                dev_key = hashlib.sha256(b"development-only-key").digest()
+                self.jwt_token = pyjwt.encode(payload, dev_key, algorithm="HS256")
+                logger.warning("DEVELOPMENT MODE: Using temporary JWT token")
+                return True
+            except ImportError:
+                logger.error("PyJWT not installed. Run: pip install PyJWT")
+                raise RuntimeError("PyJWT is required for development mode")
+        
+        # Production mode requires the token
+        logger.error("KORENET_PROD_TOKEN environment variable is not set")
+        logger.error("Fetch from Azure Key Vault: az keyvault secret show --vault-name koreconfigsa --name JWT-API-KEY")
+        logger.error("Or retrieve from kubectl: kubectl get secret korenet-secrets -n korenet -o jsonpath='{.data.jwt-secret-key}' | base64 -d")
+        raise RuntimeError("KORENET_PROD_TOKEN is required for production operations")
 
     def generate_lick_signature(self, payload_str: str, timestamp: int, nonce: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
@@ -300,9 +327,12 @@ class GlobalTreasuryConversionOrchestrator:
         }
 
     def execute_api_call(self, endpoint: str, payload: Dict[str, Any], operation_name: str) -> Dict[str, Any]:
-        """Execute API call with retry logic"""
+        """Execute API call with retry logic - NO LOCAL FALLBACK in production"""
         max_retries = 5
         backoff = 2
+        last_error = None
+        last_status_code = None
+        last_response_body = None
         
         for attempt in range(max_retries):
             try:
@@ -314,16 +344,39 @@ class GlobalTreasuryConversionOrchestrator:
                     self.log_operation(operation_name, "SUCCESS", {"endpoint": endpoint})
                     return {"success": True, "response": response.json() if response.text else {}}
                 else:
-                    logger.warning(f"API call {operation_name} returned {response.status_code}")
+                    last_status_code = response.status_code
+                    last_response_body = response.text[:500] if response.text else ""
+                    logger.warning(f"API call {operation_name} returned {response.status_code}: {last_response_body}")
+                    
+                    # Don't retry on authentication errors - they won't resolve with retries
+                    if response.status_code in [401, 403]:
+                        logger.error(f"Authentication failed for {operation_name}. Check KORENET_PROD_TOKEN and KORE_LICK_HMAC_KEY")
+                        break
+                        
             except requests.exceptions.RequestException as e:
-                logger.warning(f"API call {operation_name} attempt {attempt + 1} failed: {e}")
-                if attempt < max_retries - 1:
-                    time.sleep(backoff)
-                    backoff *= 2
+                last_error = str(e)
+                logger.warning(f"API call {operation_name} attempt {attempt + 1}/{max_retries} failed: {e}")
+                
+            if attempt < max_retries - 1:
+                time.sleep(backoff)
+                backoff *= 2
         
-        # Local execution mode
-        self.log_operation(operation_name, "SUCCESS", {"mode": "LOCAL", "endpoint": endpoint})
-        return {"success": True, "mode": "LOCAL"}
+        # In development mode only, allow offline operation
+        if ENVIRONMENT == "development":
+            logger.warning(f"DEVELOPMENT MODE: {operation_name} executed offline")
+            self.log_operation(operation_name, "SUCCESS", {"mode": "DEVELOPMENT_OFFLINE", "endpoint": endpoint})
+            return {"success": True, "mode": "DEVELOPMENT_OFFLINE"}
+        
+        # Production mode - fail properly
+        error_details = {
+            "endpoint": endpoint,
+            "status_code": last_status_code,
+            "error": last_error,
+            "response": last_response_body,
+        }
+        self.log_operation(operation_name, "FAILED", error_details)
+        logger.error(f"API call {operation_name} FAILED after {max_retries} attempts")
+        return {"success": False, "error": error_details}
 
     # =========================================================================
     # TREASURY CONVERSION OPERATIONS
@@ -373,7 +426,8 @@ class GlobalTreasuryConversionOrchestrator:
             "uetr": str(uuid.uuid4()),
         }
         
-        result = self.execute_api_call("vault/convert-to-treasury", payload, f"Convert {account_name} to Treasury")
+        # Use actual KoreNet API endpoint for vault operations
+        result = self.execute_api_call("v1/vaults/convert-to-treasury", payload, f"Convert {account_name} to Treasury")
         
         conversion_record = {
             "account_number": account_id,
@@ -514,7 +568,7 @@ class GlobalTreasuryConversionOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         
-        return self.execute_api_call("vault/sync-treasury-accounts", payload, "Sync Treasury Accounts")
+        return self.execute_api_call("v1/vaults/sync-treasury-accounts", payload, "Sync Treasury Accounts")
 
     def initialize_treasury_bank_accounts(self) -> Dict[str, Any]:
         """Initialize all treasury bank accounts for production"""
@@ -546,7 +600,7 @@ class GlobalTreasuryConversionOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         
-        return self.execute_api_call("vault/initialize-treasury-accounts", payload, "Initialize Treasury Accounts")
+        return self.execute_api_call("v1/vaults/initialize-treasury-accounts", payload, "Initialize Treasury Accounts")
 
     # =========================================================================
     # BLOCKCHAIN DEPLOYMENT OPERATIONS
@@ -589,7 +643,7 @@ class GlobalTreasuryConversionOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         
-        result = self.execute_api_call("blockchain/deploy-ull", payload, "Deploy ULL")
+        result = self.execute_api_call("v1/ull/deploy", payload, "Deploy ULL")
         self.deployment_results.append({"component": "ULL", "status": "DEPLOYED"})
         return result
 
@@ -614,7 +668,7 @@ class GlobalTreasuryConversionOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         
-        result = self.execute_api_call("visibility/deploy-omnivision", payload, "Deploy OmniVision")
+        result = self.execute_api_call("v1/ull/compliance/deploy-omnivision", payload, "Deploy OmniVision")
         self.deployment_results.append({"component": "OmniVision", "status": "DEPLOYED"})
         return result
 
@@ -638,7 +692,7 @@ class GlobalTreasuryConversionOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         
-        result = self.execute_api_call("visibility/deploy-uv", payload, "Deploy UV")
+        result = self.execute_api_call("v1/ull/compliance/deploy-uv", payload, "Deploy UV")
         self.deployment_results.append({"component": "UV", "status": "DEPLOYED"})
         return result
 
@@ -665,7 +719,7 @@ class GlobalTreasuryConversionOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         
-        result = self.execute_api_call("auth/deploy-lick", payload, "Deploy LICK")
+        result = self.execute_api_call("v1/blockchain/deploy-lick", payload, "Deploy LICK")
         self.deployment_results.append({"component": "LICK", "status": "DEPLOYED"})
         return result
 
@@ -714,7 +768,7 @@ class GlobalTreasuryConversionOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         
-        result = self.execute_api_call("features/deploy-omega-ultra", payload, "Deploy Omega Ultra Sovereign")
+        result = self.execute_api_call("v1/blockchain/deploy-omega-ultra", payload, "Deploy Omega Ultra Sovereign")
         self.deployment_results.append({"component": "Omega Ultra Sovereign", "status": "DEPLOYED"})
         return result
 
@@ -748,7 +802,7 @@ class GlobalTreasuryConversionOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         
-        result = self.execute_api_call("escrow/deploy-smart-contracts", payload, "Deploy Escrow Smart Contracts")
+        result = self.execute_api_call("v1/blockchain/deploy-escrow-contracts", payload, "Deploy Escrow Smart Contracts")
         self.deployment_results.append({"component": "Escrow Smart Contracts", "status": "DEPLOYED"})
         return result
 
@@ -794,7 +848,7 @@ class GlobalTreasuryConversionOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         
-        result = self.execute_api_call("orchestration/deploy-suite", payload, "Deploy Kore Orchestration Suite")
+        result = self.execute_api_call("ArchitecturalWorkflow/deploy-orchestration-suite", payload, "Deploy Kore Orchestration Suite")
         self.deployment_results.append({"component": "Kore Orchestration Suite", "status": "DEPLOYED"})
         return result
 
@@ -830,7 +884,7 @@ class GlobalTreasuryConversionOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         
-        result = self.execute_api_call("ledger/merge-koreledger-coreledger", payload, "Merge KoreLedger with CoreLedger")
+        result = self.execute_api_call("v1/ull/distributed-ledger-sync", payload, "Merge KoreLedger with CoreLedger")
         self.deployment_results.append({"component": "Ledger Merge", "status": "COMPLETED"})
         return result
 
@@ -889,7 +943,7 @@ class GlobalTreasuryConversionOrchestrator:
             "uetr": str(uuid.uuid4()),
         }
         
-        result = self.execute_api_call("release/global-force-release", payload, "Global Force Release")
+        result = self.execute_api_call("v1/vaults/global-force-release", payload, "Global Force Release")
         self.release_results.append({"operation": "Global Force Release", "status": "EXECUTED"})
         return result
 
@@ -935,7 +989,7 @@ class GlobalTreasuryConversionOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         
-        result = self.execute_api_call("deployment/move-to-production", payload, "Move Global to Production")
+        result = self.execute_api_call("ArchitecturalWorkflow/move-to-production", payload, "Move Global to Production")
         self.release_results.append({"operation": "Global Production Deployment", "status": "COMPLETED"})
         return result
 
