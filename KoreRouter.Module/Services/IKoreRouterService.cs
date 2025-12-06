@@ -51,6 +51,9 @@ public interface IKoreRouterService
     Task<IEnumerable<RequestLog>> GetRequestLogsAsync(RequestLogQuery query);
     Task<IEnumerable<RouteAlert>> GetActiveAlertsAsync();
     Task<bool> AcknowledgeAlertAsync(string alertId);
+    
+    // Generic Service Processing
+    Task<ServiceResponse> ProcessAsync(ServiceRequest request);
 }
 
 // Route Types
@@ -87,3 +90,7 @@ public record RequestLogQuery(string? RouteId = null, int? StatusCode = null, Da
 public record RouteAlert(string AlertId, string RouteId, string Type, string Severity, string Message, DateTime CreatedAt, bool IsAcknowledged);
 
 public record HealthCheckResult(bool IsHealthy, string Version, DateTime Timestamp, int ActiveRoutes, long TotalRequests);
+
+// Service Request/Response Types for generic processing
+public record ServiceRequest(string Operation, Dictionary<string, object> Parameters);
+public record ServiceResponse(bool Success, Dictionary<string, object?> Data, string? ErrorMessage = null);

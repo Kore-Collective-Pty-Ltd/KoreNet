@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Litecoin transaction requires LITECOIN_RPC_URL and LITECOIN_RPC_USER. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("LitecoinValidatorService", new
-                {
-                    action = "CreateSimulatedLitecoinTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-litecoin_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Litecoin-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("LitecoinValidatorService", new
