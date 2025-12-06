@@ -1,13 +1,21 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Common.Fabric;
 using Common.Fabric.Auth;
+using Common.Fabric.Services;
+using Common.Fabric.ULL;
+using Common.Fabric.Audit;
 using ULL.Module.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Add Common Fabric services (includes IUniversalVisibilityService, IULLComplianceBroadcastService, IAuditTrail)
+builder.Services.AddCommonFabric(builder.Configuration);
+
 // Add services
 builder.Services.AddControllers();
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -23,6 +31,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         options.TokenValidationParameters = JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
     });
 
+// Add ULL module services
+builder.Services.AddScoped<IULLService, ULLService>();
+builder.Services.AddScoped<ULLGrpcService>();
 
 // Military-Grade Security
 builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();

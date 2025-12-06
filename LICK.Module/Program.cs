@@ -1,5 +1,7 @@
 using LICK.Module.Services;
 using Common.Fabric;
+using Common.Fabric.Services;
+using Common.Fabric.Audit;
 using Fabric.Data;
 using OpenTelemetry.Trace;
 
@@ -9,8 +11,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddFabricData(builder.Configuration);
 
-// Add gRPC
+// Add gRPC with reflection
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 
 // Add controllers
 builder.Services.AddControllers();
@@ -19,13 +22,14 @@ builder.Services.AddSwaggerGen();
 
 // Add module services
 builder.Services.AddScoped<ILICKService, LICKService>();
+builder.Services.AddScoped<LICKGrpcService>();
 
 // Add OpenTelemetry
-// builder.Services.AddOpenTelemetry()
-//     .WithTracing(tracing => tracing
-//         .AddAspNetCoreInstrumentation()
-//         .AddHttpClientInstrumentation()
-//         .AddOtlpExporter());
+builder.Services.AddOpenTelemetry()
+    .WithTracing(tracing => tracing
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddOtlpExporter());
 
 var app = builder.Build();
 
@@ -39,7 +43,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-// app.MapGrpcService<LICKGrpcService>();
+app.MapGrpcService<LICKGrpcService>();
 
 
 // Comprehensive omniversal health endpoints
