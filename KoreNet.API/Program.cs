@@ -543,7 +543,7 @@ builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.LedgerWatcherA
 builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.CreditSettlementAdapter>();
 builder.Services.AddScoped<KoreNet.API.Controllers.AutoApprovalController>();
 builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
-builder.Services.AddScoped<Stablecoin.Module.Services.StablecoinService>();
+builder.Services.AddScoped<Stablecoin.Module.Services.IStablecoinService, Stablecoin.Module.Services.StablecoinModuleService>();
 builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
 builder.Services.AddScoped<Common.Fabric.Audit.IAuditTrail, Common.Fabric.Audit.AuditTrail>();
 // builder.Services.AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNet.API.Services.ComplianceDigestService>(); // Service not implemented
