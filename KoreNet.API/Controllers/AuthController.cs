@@ -374,10 +374,4 @@ namespace KoreNet.API.Controllers
         public string MfaMethod { get; set; } = "totp";
         public string? MfaCode { get; set; }
     }
-
-    public class LoginRequest
-    {
-        public string Email { get; set; } = string.Empty;
-        public string Password { get; set; } = string.Empty;
-    }
 }
