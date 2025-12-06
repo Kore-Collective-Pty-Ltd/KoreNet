@@ -42,7 +42,7 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
 app.MapGrpcService<KoreSettlementGrpcService>();
-app.MapGrpcReflectionService();
+// gRPC reflection is automatically available after AddGrpcReflection() - no explicit mapping needed
 
 
 // Comprehensive omniversal health endpoints
