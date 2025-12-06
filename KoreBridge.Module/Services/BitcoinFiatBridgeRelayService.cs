@@ -12,7 +12,7 @@ namespace KoreBridge.Module.Services
 {
     public interface IBitcoinFiatBridgeRelayService
     {
-        Task<BridgeTransferResult> InitiateBridgeTransferAsync(BridgeTransferRequest request);
+        Task<BridgeTransferResult> InitiateBridgeTransferAsync(BitcoinFiatBridgeTransferRequest request);
         Task<BridgeTransferStatus> GetTransferStatusAsync(string transferId);
         Task<List<BridgeTransferStatus>> GetPendingTransfersAsync();
         Task ProcessReconciliationCycleAsync();
@@ -68,7 +68,7 @@ namespace KoreBridge.Module.Services
             _logger.LogInformation("Bitcoin-Fiat Bridge Relay Service stopped");
         }
 
-        public async Task<BridgeTransferResult> InitiateBridgeTransferAsync(BridgeTransferRequest request)
+        public async Task<BridgeTransferResult> InitiateBridgeTransferAsync(BitcoinFiatBridgeTransferRequest request)
         {
             var transferId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
             var startTime = DateTime.UtcNow;
@@ -305,7 +305,7 @@ namespace KoreBridge.Module.Services
         }
     }
 
-    public class BridgeTransferRequest
+    public class BitcoinFiatBridgeTransferRequest
     {
         public string BitcoinTxId { get; set; } = string.Empty;
         public double Amount { get; set; }
