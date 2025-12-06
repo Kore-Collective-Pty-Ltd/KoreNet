@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real dYdX transaction requires DYDX_API_URL and DYDX_API_KEY. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("DyDxValidatorService", new
-                {
-                    action = "CreateSimulatedDyDxTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-dydx_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "DyDx-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("DyDxValidatorService", new

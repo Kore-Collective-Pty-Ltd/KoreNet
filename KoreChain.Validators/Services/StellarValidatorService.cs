@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Stellar transaction requires STELLAR_HORIZON_URL and STELLAR_SECRET_KEY. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("StellarValidatorService", new
-                {
-                    action = "CreateSimulatedStellarTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-stellar_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Stellar-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("StellarValidatorService", new

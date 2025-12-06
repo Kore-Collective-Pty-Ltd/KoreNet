@@ -4,14 +4,14 @@ using Microsoft.Extensions.Logging;
 
 namespace KoreVaultDAO.Module.Services;
 
-public class KoreVaultDAOService : IKoreVaultDAOService
+public class KoreVaultDAOModuleService : IKoreVaultDAOService
 {
-    private readonly ILogger<KoreVaultDAOService> _logger;
+    private readonly ILogger<KoreVaultDAOModuleService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
 
-    public KoreVaultDAOService(
-        ILogger<KoreVaultDAOService> logger,
+    public KoreVaultDAOModuleService(
+        ILogger<KoreVaultDAOModuleService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger)
     {
