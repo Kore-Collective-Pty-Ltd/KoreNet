@@ -148,6 +148,11 @@ builder.Services.AddScoped<Common.Fabric.Services.IKorePassportService, Common.F
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBlackscreenValidationService, KoreNet.API.Services.BlackscreenValidationService>();
 
+// Universal Abstraction Layer (UAL) - Unified facade to all KoreNet Universal services
+// Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
+builder.Services.AddScoped<Common.Fabric.Services.IUniversalAbstractionLayer, Common.Fabric.Services.UniversalAbstractionLayerService>();
+builder.Services.AddScoped<KoreNet.API.Services.IUALIntegrationService, KoreNet.API.Services.UALIntegrationService>();
+
 builder.Services.AddFabricData(builder.Configuration);
 
 var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb") ?? builder.Configuration.GetConnectionString("FabricDb");
