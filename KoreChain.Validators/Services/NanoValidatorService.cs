@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Nano transaction requires NANO_RPC_URL and NANO_WALLET_ID. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("NanoValidatorService", new
-                {
-                    action = "CreateSimulatedNanoTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-nano_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Nano-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("NanoValidatorService", new
