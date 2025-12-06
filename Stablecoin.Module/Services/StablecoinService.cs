@@ -4,14 +4,14 @@ using Microsoft.Extensions.Logging;
 
 namespace Stablecoin.Module.Services;
 
-public class StablecoinService : IStablecoinService
+public class StablecoinModuleService : IStablecoinService
 {
-    private readonly ILogger<StablecoinService> _logger;
+    private readonly ILogger<StablecoinModuleService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
 
-    public StablecoinService(
-        ILogger<StablecoinService> logger,
+    public StablecoinModuleService(
+        ILogger<StablecoinModuleService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger)
     {

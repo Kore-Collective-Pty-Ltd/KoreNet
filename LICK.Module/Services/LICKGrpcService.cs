@@ -140,7 +140,7 @@ public class LICKGrpcService : LICKService.LICKServiceBase
             _logger.LogInformation("Validating multi-signature with {Count} signatures, threshold {Threshold}",
                 request.Signatures.Count, request.Threshold);
 
-            var signatures = request.Signatures.Select(s => new Common.Fabric.Services.LickSignature
+            var signatures = request.Signatures.Select(s => new Common.Fabric.Models.LickSignature
             {
                 Payload = s.Payload,
                 Signature = s.Signature,
