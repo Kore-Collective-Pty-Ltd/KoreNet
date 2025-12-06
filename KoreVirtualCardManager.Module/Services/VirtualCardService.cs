@@ -1,4 +1,5 @@
-using KoreVirtualCardManager.Module.Models;
+using Common.Fabric.Audit;
+using Common.Fabric.Logging;
 using Microsoft.Extensions.Logging;
 
 namespace KoreVirtualCardManager.Module.Services;
@@ -6,126 +7,144 @@ namespace KoreVirtualCardManager.Module.Services;
 public class VirtualCardService : IVirtualCardService
 {
     private readonly ILogger<VirtualCardService> _logger;
-    private readonly Dictionary<string, VirtualCard> _cards = new();
+    private readonly IAuditTrail _auditTrail;
+    private readonly IStructuredLogger _structuredLogger;
 
-    public VirtualCardService(ILogger<VirtualCardService> logger)
+    public VirtualCardService(
+        ILogger<VirtualCardService> logger,
+        IAuditTrail auditTrail,
+        IStructuredLogger structuredLogger)
     {
         _logger = logger;
+        _auditTrail = auditTrail;
+        _structuredLogger = structuredLogger;
     }
 
-    public async Task<CreateVirtualCardResponse> CreateVirtualCardAsync(CreateVirtualCardRequest request, CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            var card = new VirtualCard
-            {
-                CardId = Guid.NewGuid().ToString(),
-                UserId = request.UserId,
-                CardNumber = GenerateCardNumber(),
-                CVV = GenerateCVV(),
-                ExpiryDate = GenerateExpiryDate(),
-                CardType = request.CardType,
-                Status = CardStatus.Active,
-                SpendingLimit = request.SpendingLimit,
-                AvailableBalance = request.SpendingLimit,
-                Currency = request.Currency,
-                CreatedAt = DateTime.UtcNow,
-                ExpiresAt = request.ExpiryHours.HasValue ? DateTime.UtcNow.AddHours(request.ExpiryHours.Value) : null,
-                AllowedMerchants = request.AllowedMerchants ?? new List<string>(),
-                Metadata = request.Metadata ?? new Dictionary<string, string>()
-            };
+    public Task<HealthCheckResult> GetHealthAsync()
+        => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
 
-            _cards[card.CardId] = card;
+    // Card Management
+    public Task<VirtualCard> CreateCardAsync(CreateCardRequest request)
+        => Task.FromResult(new VirtualCard(Guid.NewGuid().ToString(), request.UserId, request.CardName, request.Type, request.Currency, CardStatus.Active, DateTime.UtcNow, DateTime.UtcNow.AddYears(3)));
 
-            _logger.LogInformation("Created virtual card {CardId} for user {UserId}", card.CardId, request.UserId);
+    public Task<VirtualCard> GetCardAsync(string cardId)
+        => Task.FromResult(new VirtualCard(cardId, "user", "Card", CardType.MultiUse, "USD", CardStatus.Active, DateTime.UtcNow, DateTime.UtcNow.AddYears(3)));
 
-            return new CreateVirtualCardResponse
-            {
-                Success = true,
-                Card = card,
-                Message = "Virtual card created successfully"
-            };
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error creating virtual card for user {UserId}", request.UserId);
-            return new CreateVirtualCardResponse
-            {
-                Success = false,
-                Message = ex.Message
-            };
-        }
-    }
+    public Task<IEnumerable<VirtualCard>> ListCardsAsync(CardQuery query)
+        => Task.FromResult<IEnumerable<VirtualCard>>(Array.Empty<VirtualCard>());
 
-    public Task<VirtualCard?> GetVirtualCardAsync(string cardId, CancellationToken cancellationToken = default)
-    {
-        _cards.TryGetValue(cardId, out var card);
-        return Task.FromResult(card);
-    }
+    public Task<bool> UpdateCardAsync(string cardId, CardUpdate update)
+        => Task.FromResult(true);
 
-    public Task<List<VirtualCard>> GetUserCardsAsync(string userId, CancellationToken cancellationToken = default)
-    {
-        var userCards = _cards.Values.Where(c => c.UserId == userId).ToList();
-        return Task.FromResult(userCards);
-    }
+    public Task<bool> ActivateCardAsync(string cardId)
+        => Task.FromResult(true);
 
-    public async Task<bool> SuspendCardAsync(string cardId, CancellationToken cancellationToken = default)
-    {
-        if (_cards.TryGetValue(cardId, out var card))
-        {
-            card.Status = CardStatus.Suspended;
-            _logger.LogInformation("Suspended card {CardId}", cardId);
-            return true;
-        }
-        return false;
-    }
+    public Task<bool> DeactivateCardAsync(string cardId)
+        => Task.FromResult(true);
 
-    public async Task<bool> ActivateCardAsync(string cardId, CancellationToken cancellationToken = default)
-    {
-        if (_cards.TryGetValue(cardId, out var card))
-        {
-            card.Status = CardStatus.Active;
-            _logger.LogInformation("Activated card {CardId}", cardId);
-            return true;
-        }
-        return false;
-    }
+    public Task<bool> FreezeCardAsync(string cardId, string reason)
+        => Task.FromResult(true);
 
-    public async Task<bool> CancelCardAsync(string cardId, CancellationToken cancellationToken = default)
-    {
-        if (_cards.TryGetValue(cardId, out var card))
-        {
-            card.Status = CardStatus.Cancelled;
-            _logger.LogInformation("Cancelled card {CardId}", cardId);
-            return true;
-        }
-        return false;
-    }
+    public Task<bool> UnfreezeCardAsync(string cardId)
+        => Task.FromResult(true);
 
-    public async Task<bool> UpdateSpendingLimitAsync(string cardId, decimal newLimit, CancellationToken cancellationToken = default)
-    {
-        if (_cards.TryGetValue(cardId, out var card))
-        {
-            card.SpendingLimit = newLimit;
-            _logger.LogInformation("Updated spending limit for card {CardId} to {Limit}", cardId, newLimit);
-            return true;
-        }
-        return false;
-    }
+    public Task<bool> CancelCardAsync(string cardId, string reason)
+        => Task.FromResult(true);
 
-    private string GenerateCardNumber()
-    {
-        return $"4{Random.Shared.NextInt64(100000000000000, 999999999999999)}";
-    }
+    // Card Details
+    public Task<CardDetails> GetCardDetailsAsync(string cardId)
+        => Task.FromResult(new CardDetails(cardId, "4111111111111111", "12", "2027", "123", "CARDHOLDER NAME"));
 
-    private string GenerateCVV()
-    {
-        return Random.Shared.Next(100, 999).ToString();
-    }
+    public Task<bool> RegenerateCardNumberAsync(string cardId)
+        => Task.FromResult(true);
 
-    private string GenerateExpiryDate()
-    {
-        var expiry = DateTime.UtcNow.AddYears(3);
-        return $"{expiry.Month:D2}/{expiry.Year % 100:D2}";
-    }
+    public Task<bool> UpdateExpirationAsync(string cardId, DateTime newExpiration)
+        => Task.FromResult(true);
+
+    public Task<bool> UpdateCVVAsync(string cardId)
+        => Task.FromResult(true);
+
+    // Spending Controls
+    public Task<SpendingLimits> GetSpendingLimitsAsync(string cardId)
+        => Task.FromResult(new SpendingLimits(1000m, 5000m, 20000m, 500m, 10));
+
+    public Task<bool> SetSpendingLimitsAsync(string cardId, SpendingLimits limits)
+        => Task.FromResult(true);
+
+    public Task<bool> SetMerchantRestrictionsAsync(string cardId, MerchantRestrictions restrictions)
+        => Task.FromResult(true);
+
+    public Task<MerchantRestrictions> GetMerchantRestrictionsAsync(string cardId)
+        => Task.FromResult(new MerchantRestrictions(null, null, null, null));
+
+    public Task<bool> SetGeographicRestrictionsAsync(string cardId, GeographicRestrictions restrictions)
+        => Task.FromResult(true);
+
+    public Task<GeographicRestrictions> GetGeographicRestrictionsAsync(string cardId)
+        => Task.FromResult(new GeographicRestrictions(null, null, true, true));
+
+    // Transactions
+    public Task<CardTransaction> GetTransactionAsync(string transactionId)
+        => Task.FromResult(new CardTransaction(transactionId, "card", 100m, "USD", "Merchant", "5411", TransactionStatus.Captured, DateTime.UtcNow));
+
+    public Task<IEnumerable<CardTransaction>> GetCardTransactionsAsync(string cardId, TransactionQuery query)
+        => Task.FromResult<IEnumerable<CardTransaction>>(Array.Empty<CardTransaction>());
+
+    public Task<TransactionAuthorization> AuthorizeTransactionAsync(AuthorizationRequest request)
+        => Task.FromResult(new TransactionAuthorization(Guid.NewGuid().ToString(), request.CardId, request.Amount, true, null, DateTime.UtcNow));
+
+    public Task<bool> CaptureTransactionAsync(string authorizationId, decimal amount)
+        => Task.FromResult(true);
+
+    public Task<bool> VoidTransactionAsync(string transactionId, string reason)
+        => Task.FromResult(true);
+
+    public Task<RefundResult> RefundTransactionAsync(string transactionId, RefundRequest request)
+        => Task.FromResult(new RefundResult(Guid.NewGuid().ToString(), transactionId, request.Amount, RefundStatus.Processed, DateTime.UtcNow));
+
+    // Balance & Funding
+    public Task<CardBalance> GetBalanceAsync(string cardId)
+        => Task.FromResult(new CardBalance(cardId, 0m, 0m, 0m, "USD", DateTime.UtcNow));
+
+    public Task<bool> LoadFundsAsync(string cardId, LoadFundsRequest request)
+        => Task.FromResult(true);
+
+    public Task<bool> UnloadFundsAsync(string cardId, UnloadFundsRequest request)
+        => Task.FromResult(true);
+
+    public Task<IEnumerable<FundingTransaction>> GetFundingHistoryAsync(string cardId, FundingQuery query)
+        => Task.FromResult<IEnumerable<FundingTransaction>>(Array.Empty<FundingTransaction>());
+
+    // Notifications & Alerts
+    public Task<bool> ConfigureAlertsAsync(string cardId, AlertConfiguration config)
+        => Task.FromResult(true);
+
+    public Task<AlertConfiguration> GetAlertConfigurationAsync(string cardId)
+        => Task.FromResult(new AlertConfiguration(true, true, 100m, true, true));
+
+    public Task<IEnumerable<CardAlert>> GetCardAlertsAsync(string cardId, AlertQuery query)
+        => Task.FromResult<IEnumerable<CardAlert>>(Array.Empty<CardAlert>());
+
+    public Task<bool> AcknowledgeAlertAsync(string alertId)
+        => Task.FromResult(true);
+
+    // Fraud Detection
+    public Task<FraudAnalysis> AnalyzeTransactionAsync(string transactionId)
+        => Task.FromResult(new FraudAnalysis(transactionId, 10m, Array.Empty<RiskFactor>(), false, null));
+
+    public Task<IEnumerable<FraudAlert>> GetFraudAlertsAsync(string cardId)
+        => Task.FromResult<IEnumerable<FraudAlert>>(Array.Empty<FraudAlert>());
+
+    public Task<bool> ReportFraudAsync(string cardId, FraudReport report)
+        => Task.FromResult(true);
+
+    public Task<bool> ResolveFraudAlertAsync(string alertId, FraudResolution resolution)
+        => Task.FromResult(true);
+
+    // Reporting
+    public Task<CardStatement> GenerateStatementAsync(string cardId, DateTime from, DateTime to)
+        => Task.FromResult(new CardStatement(cardId, from, to, 0m, 0m, Array.Empty<StatementTransaction>(), DateTime.UtcNow));
+
+    public Task<SpendingReport> GenerateSpendingReportAsync(string cardId, DateTime from, DateTime to)
+        => Task.FromResult(new SpendingReport(cardId, from, to, 0m, Array.Empty<CategorySpending>(), Array.Empty<MerchantSpending>()));
 }
