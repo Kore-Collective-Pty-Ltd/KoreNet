@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Internet Computer transaction requires ICP_HOST_URL and ICP_IDENTITY_PEM. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("InternetComputerValidatorService", new
-                {
-                    action = "CreateSimulatedInternetComputerTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-ic_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "InternetComputer-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("InternetComputerValidatorService", new

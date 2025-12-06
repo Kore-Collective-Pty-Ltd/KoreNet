@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Fuel transaction requires FUEL_NODE_URL and FUEL_PRIVATE_KEY. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("FuelValidatorService", new
-                {
-                    action = "CreateSimulatedFuelTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-fuel_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Fuel-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("FuelValidatorService", new

@@ -133,9 +133,9 @@ public class ULLGrpcService : ULL.Module.ULLService.ULLServiceBase
             _logger.LogInformation("Getting ledger state for entity {EntityId} of type {EntityType}",
                 request.EntityId, request.EntityType);
 
-            var recentEntries = new List<LedgerEntry>
+            var recentEntries = new List<ULL.Module.LedgerEntry>
             {
-                new LedgerEntry
+                new ULL.Module.LedgerEntry
                 {
                     EntryId = $"ENTRY-{Guid.NewGuid():N}"[..20].ToUpper(),
                     Operation = "CREDIT",
@@ -144,7 +144,7 @@ public class ULLGrpcService : ULL.Module.ULLService.ULLServiceBase
                     Timestamp = DateTime.UtcNow.AddHours(-1).ToString("O"),
                     Reference = "Settlement completion"
                 },
-                new LedgerEntry
+                new ULL.Module.LedgerEntry
                 {
                     EntryId = $"ENTRY-{Guid.NewGuid():N}"[..20].ToUpper(),
                     Operation = "DEBIT",
