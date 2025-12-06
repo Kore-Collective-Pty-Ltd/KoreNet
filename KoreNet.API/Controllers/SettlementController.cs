@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Fabric.Data.Repositories;
 using Fabric.Data.Entities;
 using Common.Fabric.Services;
-using KoreNet.Data.Handlers;
+using KoreNet.API.Handlers;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 
