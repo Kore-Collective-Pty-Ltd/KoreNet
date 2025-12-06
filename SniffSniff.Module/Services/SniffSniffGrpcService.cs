@@ -1,9 +1,9 @@
 using Grpc.Core;
-using SniffSniff.Module;
+using SniffSniff.Module.Protos;
 
 namespace SniffSniff.Module.Services;
 
-public class SniffSniffGrpcService : global::SniffSniff.Module.SniffSniffService.SniffSniffServiceBase
+public class SniffSniffGrpcService : Protos.SniffSniffService.SniffSniffServiceBase
 {
     private readonly ISniffSniffService _service;
 
