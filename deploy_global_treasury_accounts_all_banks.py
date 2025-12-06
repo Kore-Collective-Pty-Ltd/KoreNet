@@ -997,7 +997,7 @@ class GlobalTreasuryDeploymentOrchestrator:
             }
             
             result = self.execute_api_call(
-                "v1/vaults/create-treasury-account",
+                "Vault/create-institutional",
                 payload,
                 f"Create Treasury Account: {bank.name} ({bank.swift_code})"
             )
