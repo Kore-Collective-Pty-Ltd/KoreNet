@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Tezos transaction requires TEZOS_RPC_URL and TEZOS_SECRET_KEY. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("TezosValidatorService", new
-                {
-                    action = "CreateSimulatedTezosTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-tezos_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Tezos-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("TezosValidatorService", new

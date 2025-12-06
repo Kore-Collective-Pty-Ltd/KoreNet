@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Injective transaction requires INJECTIVE_GRPC_URL and INJECTIVE_PRIVATE_KEY. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("InjectiveValidatorService", new
-                {
-                    action = "CreateSimulatedInjectiveTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-injective_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Injective-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("InjectiveValidatorService", new

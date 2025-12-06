@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real VeChain transaction requires VECHAIN_NODE_URL and VECHAIN_PRIVATE_KEY. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("VeChainValidatorService", new
-                {
-                    action = "CreateSimulatedVeChainTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-vechain_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "VeChain-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("VeChainValidatorService", new

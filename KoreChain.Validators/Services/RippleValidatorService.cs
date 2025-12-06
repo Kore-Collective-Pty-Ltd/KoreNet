@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Ripple/XRP transaction requires RIPPLE_SERVER_URL and RIPPLE_SECRET. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("RippleValidatorService", new
-                {
-                    action = "CreateSimulatedRippleTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-ripple_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Ripple-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("RippleValidatorService", new

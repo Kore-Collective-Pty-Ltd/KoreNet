@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Monero transaction requires MONERO_RPC_URL and MONERO_RPC_USER. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("MoneroValidatorService", new
-                {
-                    action = "CreateSimulatedMoneroTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-monero_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Monero-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("MoneroValidatorService", new
