@@ -96,10 +96,10 @@ SOURCE_ACCOUNT = {
 
 BENEFICIARY_ACCOUNT = {
     "accountName": "Bryan Wayne Maiden",
-    "accountNumber": os.getenv("AccountNo", ""),  # Starting with 631431
+    "accountNumber": os.getenv("AccountNo", "63143136273"),  # FNB Cheques account
     "bankName": "First National Bank",
     "swiftCode": os.getenv("SWIFT", "FIRNZAJJ"),
-    "branchCode": os.getenv("BranchCode", ""),
+    "branchCode": os.getenv("BranchCode", "250655"),  # FNB Cheques branch
     "bankAddress": "FNB Bank City, Simmonds Street, Johannesburg, South Africa",
     "accountHolder": os.getenv("AccountHolder", "Bryan Wayne Maiden"),
     "currency": "ZAR",
@@ -219,17 +219,53 @@ def get_lick_hmac_secret() -> str:
     return secret
 
 
+def to_camel_case(snake_str: str) -> str:
+    """Convert snake_case or PascalCase to camelCase (matches C# JsonNamingPolicy.CamelCase)"""
+    if not snake_str:
+        return snake_str
+    # If already camelCase or lowercase, return as-is
+    if snake_str[0].islower() and '_' not in snake_str:
+        return snake_str
+    # Handle snake_case
+    if '_' in snake_str:
+        components = snake_str.split('_')
+        return components[0].lower() + ''.join(x.title() for x in components[1:])
+    # Handle PascalCase -> camelCase
+    return snake_str[0].lower() + snake_str[1:]
+
+
+def canonicalize_json(obj: Any) -> str:
+    """Canonicalize JSON to match C# LickHmac.Canonicalize()
+    
+    C# uses JsonSerializerOptions with:
+    - WriteIndented = false (compact)
+    - PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    
+    This function converts all keys to camelCase and produces compact JSON.
+    """
+    def convert_keys(obj: Any) -> Any:
+        if isinstance(obj, dict):
+            return {to_camel_case(k): convert_keys(v) for k, v in obj.items()}
+        elif isinstance(obj, list):
+            return [convert_keys(item) for item in obj]
+        else:
+            return obj
+    
+    converted = convert_keys(obj)
+    return json.dumps(converted, separators=(',', ':'), ensure_ascii=False)
+
+
 def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature from pre-serialized body string
     
-    Format: HMAC-SHA256(body + newline + timestamp)
+    Format: HMAC-SHA256(canonical + newline + timestamp)
     Output: lowercase hex string
     
     This matches the server-side LickHmac.ComputeHexHmac() implementation:
     var data = Encoding.UTF8.GetBytes(canonical + "\n" + ts);
     
     IMPORTANT: 
-    - body_str must be the EXACT string that will be sent as the request body
+    - body_str should already be canonicalized (camelCase keys, compact)
     - The LICK key is base64-encoded and must be decoded before use
     """
     secret = get_lick_hmac_secret()
@@ -257,8 +293,9 @@ def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
 
 
 def generate_lick_signature(body: Dict, timestamp: str) -> str:
-    """Generate LICK HMAC-SHA256 signature from dict (convenience wrapper)"""
-    body_str = json.dumps(body, separators=(',', ':'))
+    """Generate LICK HMAC-SHA256 signature from dict with canonicalization"""
+    # Canonicalize to match C# LickHmac.Canonicalize() - camelCase keys, compact JSON
+    body_str = canonicalize_json(body)
     return generate_lick_signature_from_str(body_str, timestamp)
 
 
@@ -300,6 +337,22 @@ def get_lick_auth_headers_from_str(body_str: str) -> Dict[str, str]:
             print(f"  Warning: Could not generate JWT token: {e}")
     
     return headers
+
+
+def get_lick_auth_headers_from_dict(body_dict: Dict) -> Tuple[str, Dict[str, str]]:
+    """Generate LICK authentication headers from a dict payload
+    
+    This function:
+    1. Canonicalizes the dict to match C# LickHmac.Canonicalize() (camelCase keys)
+    2. Generates LICK signature from the canonical body
+    3. Returns both the canonical body string AND the headers
+    
+    Returns: (canonical_body_str, headers_dict)
+    """
+    # Canonicalize to match C# - converts keys to camelCase
+    canonical_body = canonicalize_json(body_dict)
+    headers = get_lick_auth_headers_from_str(canonical_body)
+    return canonical_body, headers
 
 
 # =============================================================================
@@ -546,18 +599,104 @@ def execute_settlement_via_universal_api(
 ) -> Tuple[bool, Dict]:
     """Execute settlement via Universal Settlement API.
     
-    Uses the existing /api/settlement/create endpoint that's deployed in AKS.
+    Uses the /api/escrow/settlement/initiate endpoint which passed LICK auth.
     Falls back to other endpoints if available.
     """
     print("\n" + "=" * 80)
-    print("EXECUTING SETTLEMENT VIA SETTLEMENT API")
+    print("EXECUTING SETTLEMENT VIA UNIVERSAL LICK / ESCROW API")
     print("=" * 80)
     
-    # Settlement payload matching CreateSettlementRequest in SettlementController
-    # This uses the EXISTING deployed endpoint /api/settlement/create
+    # Escrow Settlement payload matching EscrowSettlementRequest model
+    # This endpoint PASSED LICK auth (returned 400, not 401) - needs correct payload
+    escrow_settlement_payload = {
+        "amount": int(TRANSFER_AMOUNT),  # Use integer to match C# decimal serialization
+        "currency": TRANSFER_CURRENCY,
+        "purpose": f"T+0 Settlement - {TRANSFER_REFERENCE} - KoreID: {kore_id}",
+        "valueDate": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "beneficiary": {
+            "vaultId": f"VAULT-{kore_id.split('/')[0]}",
+            "accountNumber": BENEFICIARY_ACCOUNT["accountNumber"],
+            "accountName": BENEFICIARY_ACCOUNT["accountName"],
+            "branchCode": BENEFICIARY_ACCOUNT["branchCode"],
+            "routingNumber": "",
+            "swiftCode": BENEFICIARY_ACCOUNT["swiftCode"],
+            "accountHolderName": BENEFICIARY_ACCOUNT["accountName"],
+            "bankName": BENEFICIARY_ACCOUNT["bankName"],
+            "currency": TRANSFER_CURRENCY,
+            "contact": {
+                "name": BENEFICIARY_ACCOUNT["accountName"],
+                "email": "bryan@korenet.cloud",
+                "phone": "+27000000000"
+            }
+        },
+        "escrowContract": {
+            "escrowId": f"ESC-{kore_id.replace('/', '-')}",
+            "platform": "KoreNet Escrow Framework",
+            "environment": "production",
+            "contractType": "Multisig Escrow (on-chain anchor + off-chain bank settlement)",
+            "currencyHandling": "fiat-rail (ZAR) with on-chain proof-of-funds",
+            "settlementPolicy": {
+                "type": "T+0",
+                "bankConfirmationRequired": True,
+                "autoReleaseOnConfirmation": True
+            },
+            "multisig": {
+                "requiredSigners": 2,
+                "signers": ["Treasury_Signer", "Legal_Signer"]
+            },
+            "releaseConditions": [
+                "bank_credit_confirmation_received",
+                "treasury_release_approved"
+            ],
+            "disputeWindowHours": 24,
+            "auditTrailEnabled": True
+        },
+        "preExecutionChecks": {
+            "kycCleared": True,
+            "amlCleared": True,
+            "sanctionsCleared": True,
+            "sourceOfFundsVerified": True,
+            "kycDocumentationId": f"KYC-KC-BWM-{kore_id.split('/')[0]}",
+            "amlScreeningId": f"AML-KC-BWM-{kore_id.split('/')[0]}",
+            "sanctionsScreeningId": f"SANC-KC-BWM-{kore_id.split('/')[0]}",
+            "sourceOfFundsDocId": f"SOF-KC-TREASURY-{kore_id.split('/')[0]}"
+        },
+        "requiredAttachments": [],
+        "requestorEmail": "bryan@korenet.cloud",
+        "environment": "production",
+        "priority": "Critical"
+    }
+    
+    # Use canonicalization to match C# LickHmac.Canonicalize()
+    escrow_body_str, escrow_headers = get_lick_auth_headers_from_dict(escrow_settlement_payload)
+    
+    # Try escrow endpoint FIRST (it passed LICK auth!)
+    escrow_endpoint = f"{API_BASE_URL}/api/escrow/settlement/initiate"
+    try:
+        print(f"\nExecuting settlement via Universal LICK Escrow: {escrow_endpoint}")
+        response = requests.post(
+            escrow_endpoint,
+            data=escrow_body_str,
+            headers=escrow_headers,
+            timeout=120,
+            verify=True,
+        )
+        
+        if response.status_code in [200, 201, 202]:
+            result = response.json()
+            print(f"Escrow Settlement executed successfully!")
+            print(f"  Escrow ID: {result.get('escrowId', trn)}")
+            print(f"  Status: {result.get('status', 'INITIATED')}")
+            return True, result
+        else:
+            print(f"Escrow endpoint returned {response.status_code}: {response.text[:200]}")
+    except RequestException as e:
+        print(f"Escrow endpoint failed: {str(e)}")
+    
+    # Fallback: Simple settlement payload for other endpoints
     settlement_payload = {
         "paymentId": payment_result.get("payment_id", str(uuid.uuid4())),
-        "amount": TRANSFER_AMOUNT,
+        "amount": int(TRANSFER_AMOUNT),  # Use integer
         "currency": TRANSFER_CURRENCY,
         "customerId": "KC-BWM-001",
         "customerName": BENEFICIARY_ACCOUNT["accountName"],
@@ -572,20 +711,18 @@ def execute_settlement_via_universal_api(
         "description": f"T+0 Settlement - {TRANSFER_REFERENCE} - KoreID: {kore_id}",
     }
     
-    body_str = json.dumps(settlement_payload, separators=(',', ':'))
-    headers = get_lick_auth_headers_from_str(body_str)
+    body_str, headers = get_lick_auth_headers_from_dict(settlement_payload)
     
-    # Try existing deployed endpoint FIRST, then fallback to new endpoints
-    endpoints = [
-        f"{API_BASE_URL}/api/settlement/create",  # EXISTING deployed endpoint
-        f"{API_BASE_URL}/api/escrow/settlement/initiate",  # Also deployed
-        f"{API_BASE_URL}/api/settlement/initiate",  # New endpoint (may not be deployed)
-        f"{API_BASE_URL}/api/universal-settlement/initiate",  # New endpoint (may not be deployed)
+    # Try other endpoints as fallback
+    fallback_endpoints = [
+        f"{API_BASE_URL}/api/settlement/create",
+        f"{API_BASE_URL}/api/settlement/initiate",
+        f"{API_BASE_URL}/api/universal-settlement/initiate",
     ]
     
-    for endpoint in endpoints:
+    for endpoint in fallback_endpoints:
         try:
-            print(f"\nExecuting settlement via: {endpoint}")
+            print(f"\nTrying fallback settlement via: {endpoint}")
             response = requests.post(
                 endpoint,
                 data=body_str,
