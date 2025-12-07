@@ -40,7 +40,7 @@ ingress:
     nginx.ingress.kubernetes.io/enable-http2: 'true'
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
   clientAuth:
-    enabled: false
+    enabled: true
     verifyClient: optional
     secretName: korenet-client-mtls
     verifyDepth: 1
@@ -278,10 +278,10 @@ readinessProbe:
   timeoutSeconds: 3
   failureThreshold: 3
 persistence:
-  enabled: false
-  storageClass: ''
+  enabled: true
+  storageClass: 'managed-premium'
   accessMode: ReadWriteOnce
-  size: 1Gi
+  size: 10Gi
 sentinel:
   enabled: true
   storageSize: 1Gi

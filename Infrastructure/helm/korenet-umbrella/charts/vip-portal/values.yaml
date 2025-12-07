@@ -43,7 +43,10 @@ resources:
     memory: 256Mi
 
 autoscaling:
-  enabled: false
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
 
 nodeSelector: {}
 
