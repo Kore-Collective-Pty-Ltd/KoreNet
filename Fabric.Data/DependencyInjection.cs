@@ -34,6 +34,9 @@ namespace Fabric.Data
             services.AddHttpClient<IMinimalSamosSettlementClient, MinimalSamosSettlementClient>();
             services.AddScoped<RealTreasuryTransferService>();
 
+            services.AddScoped<IKRPTCleanupService, KRPTCleanupService>();
+            services.AddScoped<ISentinelOperatorPruneService, SentinelOperatorPruneService>();
+
             return services;
         }
     }
