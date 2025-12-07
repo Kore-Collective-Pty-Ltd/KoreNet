@@ -371,12 +371,17 @@ networkPolicy:
     - protocol: TCP
       port: 8333
 ingress:
-  enabled: false
+  enabled: true
   className: nginx
-  annotations: {}
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
   - host: bitcoin-node.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
-  tls: []
+  tls:
+  - secretName: korenetcloud
+    hosts:
+    - bitcoin-node.korenet.cloud
