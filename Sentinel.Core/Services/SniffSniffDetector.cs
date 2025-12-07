@@ -205,6 +205,7 @@ public class SniffSniffDetector : ISniffSniffDetector
             if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
             {
                 // PRODUCTION: No simulation allowed
+                var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_PRODUCTION_MODE");
                 if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
                 {
                     _logger.LogDebug("SniffSniffEndpoint not configured, returning empty report");
@@ -243,7 +244,7 @@ public class SniffSniffDetector : ISniffSniffDetector
                 return report ?? new TelemetryReport();
             }
 
-            var ackEnvVar2 = null /* PRODUCTION: Simulation disabled */;
+            var ackEnvVar2 = Environment.GetEnvironmentVariable("KORENET_PRODUCTION_MODE");
             if (string.IsNullOrEmpty(ackEnvVar2) || !ackEnvVar2.Equals("yes", StringComparison.OrdinalIgnoreCase))
             {
                 _logger.LogError("SniffSniff API call failed and KORENET_PRODUCTION_MODE not set");
@@ -266,7 +267,7 @@ public class SniffSniffDetector : ISniffSniffDetector
         {
             _logger.LogError(ex, "Error generating telemetry report");
             
-            var ackEnvVar3 = null /* PRODUCTION: Simulation disabled */;
+            var ackEnvVar3 = Environment.GetEnvironmentVariable("KORENET_PRODUCTION_MODE");
             if (string.IsNullOrEmpty(ackEnvVar3) || !ackEnvVar3.Equals("yes", StringComparison.OrdinalIgnoreCase))
             {
                 return new TelemetryReport
