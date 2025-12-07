@@ -1,0 +1,68 @@
+{
+  "executionTimestamp": "2025-12-07T11:27:27.463392+00:00",
+  "mode": "PRODUCTION",
+  "settlementType": "T+0",
+  "koreId": "07122501/5A60C417-E643-4FB5-A652-B9ED",
+  "uetr": "35797231-3391-47ed-a5e1-457c5547752c",
+  "trn": "ABSA-OB-20251207-341E",
+  "source": {
+    "accountName": "Kore Collective Pty Ltd - Commercial Treasury",
+    "accountNumber": "KC-ABSA-TREASURY-001",
+    "bankName": "ABSA Bank Limited",
+    "swiftCode": "ABSAZAJJ",
+    "branchCode": "632005",
+    "branchName": "ABSA Private Wealth Banking",
+    "bankAddress": "Absa, South Campus, Ground Floor, 15 Alice Lane, Sandton, 2196, South Africa",
+    "currency": "ZAR",
+    "accountType": "Commercial Treasury Account",
+    "coreledgerId": "KC-CORELEDGER-ABSA-TREASURY"
+  },
+  "beneficiary": {
+    "accountName": "Bryan Wayne Maiden",
+    "accountNumber": "1560706447",
+    "bankName": "First National Bank",
+    "swiftCode": "CABLZAJJ",
+    "branchCode": "470010",
+    "bankAddress": "FNB Bank City, Simmonds Street, Johannesburg, South Africa",
+    "accountHolder": "BW Maiden",
+    "currency": "ZAR"
+  },
+  "amount": {
+    "value": 1000000.0,
+    "currency": "ZAR",
+    "formatted": "ZAR 1.00 Million"
+  },
+  "reference": "KC-TREASURY-BWM-T0",
+  "purpose": "Treasury Distribution - T+0 Settlement",
+  "transferResult": {
+    "status": "PENDING_EXECUTION",
+    "transactionId": "ABSA-OB-20251207-341E",
+    "koreId": "07122501/5A60C417-E643-4FB5-A652-B9ED",
+    "uetr": "35797231-3391-47ed-a5e1-457c5547752c",
+    "message": "Transfer queued for execution via CoreLedger",
+    "executionMethod": "LOCAL_QUEUE",
+    "timestamp": "2025-12-07T11:27:26.804492+00:00"
+  },
+  "uvResult": {
+    "trackingId": "UV-07122501/5A60C417-E643-4FB5-A652-B9ED",
+    "status": "TRACKED",
+    "syncTargets": [
+      "omnivision",
+      "korePulse",
+      "koreGuard",
+      "koreRouter",
+      "koreSettlement",
+      "ull",
+      "masterVault"
+    ],
+    "timestamp": "2025-12-07T11:27:27.447462+00:00"
+  },
+  "pdfDocument": "/home/ubuntu/repos/KoreNet/docs/transfers/absa_openbanking/ABSA_OpenBanking_Transfer_Confirmation_20251207_112727.pdf",
+  "relationshipManager": {
+    "fullName": "Mphakong Matsomane",
+    "title": "Family Office Banker",
+    "department": "Private Wealth Banking",
+    "email": "Mphakong.Matsomane@absa.africa",
+    "phone": "+27 82 867 9484"
+  }
+}
