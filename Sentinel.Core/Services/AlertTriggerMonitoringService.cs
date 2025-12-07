@@ -318,6 +318,8 @@ public class TriggerExecution
     public DateTime ExecutedAt { get; set; } = DateTime.UtcNow;
     public string Context { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
+    public string TriggerName { get; set; } = string.Empty;
+    public string TriggeredBy { get; set; } = string.Empty;
 }
 
 public class WatchlistEntity
