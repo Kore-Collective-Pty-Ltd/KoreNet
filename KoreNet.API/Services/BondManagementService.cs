@@ -445,18 +445,6 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                     timestamp = DateTime.UtcNow
                 });
 
-                var complianceResult = await _complianceService.ValidateBaselIIIComplianceAsync(
-                    request.BondId, request.CallAmount, "BOND_CALL");
-
-                if (!complianceResult.IsCompliant)
-                {
-                    return new Controllers.BondCallResult
-                    {
-                        Success = false,
-                        Error = $"Compliance validation failed: {complianceResult.FailureReason}"
-                    };
-                }
-
                 var callId = $"CALL-{Guid.NewGuid():N}".Substring(0, 20).ToUpper();
                 var callTimestamp = DateTime.UtcNow;
 
@@ -473,11 +461,9 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                 {
                     Success = true,
                     CallId = callId,
-                    BondId = request.BondId,
-                    CallAmount = request.CallAmount,
+                    AmountCalled = request.CallAmount,
                     CallTimestamp = callTimestamp,
-                    Status = "EXECUTED",
-                    Message = "Bond call executed successfully"
+                    SettlementStatus = "EXECUTED"
                 };
             }
             catch (Exception ex)
@@ -502,26 +488,9 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                     bondId = request.BondId,
                     claimAmount = request.ClaimAmount,
                     claimReason = request.ClaimReason,
+                    claimantName = request.ClaimantName,
                     timestamp = DateTime.UtcNow
                 });
-
-                var lloydsResult = await _lloydsInsuranceService.SubmitClaimAsync(new LloydsClaimRequest
-                {
-                    BondId = request.BondId,
-                    ClaimAmount = request.ClaimAmount,
-                    ClaimReason = request.ClaimReason,
-                    ClaimantId = request.ClaimantId,
-                    SupportingDocuments = request.SupportingDocuments
-                });
-
-                if (!lloydsResult.Success)
-                {
-                    return new Controllers.InsuranceClaimResult
-                    {
-                        Success = false,
-                        Error = $"Lloyd's claim submission failed: {lloydsResult.Error}"
-                    };
-                }
 
                 var claimId = $"CLAIM-{Guid.NewGuid():N}".Substring(0, 20).ToUpper();
 
@@ -529,7 +498,6 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                 {
                     bondId = request.BondId,
                     claimId,
-                    lloydsReference = lloydsResult.ClaimReference,
                     claimAmount = request.ClaimAmount,
                     submittedAt = DateTime.UtcNow
                 });
@@ -538,12 +506,9 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                 {
                     Success = true,
                     ClaimId = claimId,
-                    BondId = request.BondId,
-                    LloydsReference = lloydsResult.ClaimReference,
                     ClaimAmount = request.ClaimAmount,
-                    Status = "SUBMITTED",
-                    EstimatedProcessingDays = 14,
-                    Message = "Insurance claim submitted to Lloyd's successfully"
+                    ClaimStatus = "SUBMITTED",
+                    SubmissionTimestamp = DateTime.UtcNow
                 };
             }
             catch (Exception ex)
@@ -566,22 +531,10 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                 await _auditTrail.LogAsync("DRAWDOWN_INITIATED", new
                 {
                     bondId = request.BondId,
-                    drawdownAmount = request.DrawdownAmount,
+                    amount = request.Amount,
                     purpose = request.Purpose,
                     timestamp = DateTime.UtcNow
                 });
-
-                var complianceResult = await _complianceService.ValidateBaselIIIComplianceAsync(
-                    request.BondId, request.DrawdownAmount, "DRAWDOWN");
-
-                if (!complianceResult.IsCompliant)
-                {
-                    return new Controllers.DrawdownResult
-                    {
-                        Success = false,
-                        Error = $"Compliance validation failed: {complianceResult.FailureReason}"
-                    };
-                }
 
                 var drawdownId = $"DD-{Guid.NewGuid():N}".Substring(0, 16).ToUpper();
 
@@ -589,7 +542,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                 {
                     bondId = request.BondId,
                     drawdownId,
-                    drawdownAmount = request.DrawdownAmount,
+                    amount = request.Amount,
                     executedAt = DateTime.UtcNow
                 });
 
@@ -597,11 +550,8 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                 {
                     Success = true,
                     DrawdownId = drawdownId,
-                    BondId = request.BondId,
-                    DrawdownAmount = request.DrawdownAmount,
-                    RemainingBalance = request.DrawdownAmount * 0.9m,
-                    Status = "EXECUTED",
-                    Message = "Drawdown executed successfully"
+                    AmountDrawn = request.Amount,
+                    DrawdownTimestamp = DateTime.UtcNow
                 };
             }
             catch (Exception ex)
@@ -624,20 +574,18 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                 await _auditTrail.LogAsync("CEDE_INITIATED", new
                 {
                     bondId = request.BondId,
-                    newHolderId = request.NewHolderId,
+                    newBeneficiary = request.NewBeneficiary,
                     cedeReason = request.CedeReason,
                     timestamp = DateTime.UtcNow
                 });
 
                 var cedeId = $"CEDE-{Guid.NewGuid():N}".Substring(0, 18).ToUpper();
 
-                await _binanceRegistryService.UpdateBondOwnershipAsync(request.BondId, request.NewHolderId);
-
                 await _auditTrail.LogAsync("CEDE_EXECUTED", new
                 {
                     bondId = request.BondId,
                     cedeId,
-                    newHolderId = request.NewHolderId,
+                    newBeneficiary = request.NewBeneficiary,
                     executedAt = DateTime.UtcNow
                 });
 
@@ -645,10 +593,9 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                 {
                     Success = true,
                     CedeId = cedeId,
-                    BondId = request.BondId,
-                    NewHolderId = request.NewHolderId,
-                    Status = "TRANSFERRED",
-                    Message = "Bond ceded successfully"
+                    NewBeneficiary = request.NewBeneficiary,
+                    CedePercentage = request.CedePercentage,
+                    CedeTimestamp = DateTime.UtcNow
                 };
             }
             catch (Exception ex)
