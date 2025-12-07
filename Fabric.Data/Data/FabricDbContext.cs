@@ -61,6 +61,13 @@ namespace Fabric.Data.Data
         public DbSet<BeneficiaryEntity> Beneficiaries { get; set; }
         public DbSet<AuditLedgerReAnchorEntity> AuditLedgerReAnchors { get; set; }
 
+        public DbSet<KRPTTriggerEntity> KRPTTriggers { get; set; }
+        public DbSet<KRPTEventEntity> KRPTEvents { get; set; }
+        public DbSet<KRPTQueueEntity> KRPTQueue { get; set; }
+        public DbSet<KRPTArchiveEntity> KRPTArchive { get; set; }
+        public DbSet<SentinelOperatorEntity> SentinelOperators { get; set; }
+        public DbSet<AuditSentinelOperatorEntity> AuditSentinelOperators { get; set; }
+
         protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
@@ -554,6 +561,273 @@ namespace Fabric.Data.Data
             model.Entity<AuditLedgerReAnchorEntity>()
                 .Property(a => a.Amount)
                 .HasPrecision(18, 2);
+
+            // KRPTTrigger configuration
+            model.Entity<KRPTTriggerEntity>()
+                .HasKey(k => k.Id);
+
+            model.Entity<KRPTTriggerEntity>()
+                .HasIndex(k => k.TriggerId)
+                .IsUnique();
+
+            model.Entity<KRPTTriggerEntity>()
+                .HasIndex(k => k.Name);
+
+            model.Entity<KRPTTriggerEntity>()
+                .HasIndex(k => k.TriggerType);
+
+            model.Entity<KRPTTriggerEntity>()
+                .HasIndex(k => k.VaultId);
+
+            model.Entity<KRPTTriggerEntity>()
+                .HasIndex(k => k.EnvironmentId);
+
+            model.Entity<KRPTTriggerEntity>()
+                .HasIndex(k => k.IncidentId);
+
+            model.Entity<KRPTTriggerEntity>()
+                .HasIndex(k => k.SentinelOperatorId);
+
+            model.Entity<KRPTTriggerEntity>()
+                .HasIndex(k => k.IsActive);
+
+            model.Entity<KRPTTriggerEntity>()
+                .HasIndex(k => k.IsArchived);
+
+            model.Entity<KRPTTriggerEntity>()
+                .HasIndex(k => k.CreatedAt);
+
+            model.Entity<KRPTTriggerEntity>()
+                .HasIndex(k => new { k.IsActive, k.IsArchived });
+
+            model.Entity<KRPTTriggerEntity>()
+                .HasIndex(k => new { k.VaultId, k.IsActive });
+
+            // KRPTEvent configuration
+            model.Entity<KRPTEventEntity>()
+                .HasKey(e => e.Id);
+
+            model.Entity<KRPTEventEntity>()
+                .HasIndex(e => e.EventId)
+                .IsUnique();
+
+            model.Entity<KRPTEventEntity>()
+                .HasIndex(e => e.TriggerId);
+
+            model.Entity<KRPTEventEntity>()
+                .HasIndex(e => e.EventType);
+
+            model.Entity<KRPTEventEntity>()
+                .HasIndex(e => e.VaultId);
+
+            model.Entity<KRPTEventEntity>()
+                .HasIndex(e => e.EnvironmentId);
+
+            model.Entity<KRPTEventEntity>()
+                .HasIndex(e => e.IncidentId);
+
+            model.Entity<KRPTEventEntity>()
+                .HasIndex(e => e.SentinelOperatorId);
+
+            model.Entity<KRPTEventEntity>()
+                .HasIndex(e => e.Status);
+
+            model.Entity<KRPTEventEntity>()
+                .HasIndex(e => e.IsArchived);
+
+            model.Entity<KRPTEventEntity>()
+                .HasIndex(e => e.RaisedAtUtc);
+
+            model.Entity<KRPTEventEntity>()
+                .HasIndex(e => e.CreatedAt);
+
+            model.Entity<KRPTEventEntity>()
+                .HasIndex(e => new { e.TriggerId, e.Status });
+
+            model.Entity<KRPTEventEntity>()
+                .HasIndex(e => new { e.IsArchived, e.RaisedAtUtc });
+
+            // KRPTQueue configuration
+            model.Entity<KRPTQueueEntity>()
+                .HasKey(q => q.Id);
+
+            model.Entity<KRPTQueueEntity>()
+                .HasIndex(q => q.QueueItemId)
+                .IsUnique();
+
+            model.Entity<KRPTQueueEntity>()
+                .HasIndex(q => q.TriggerId);
+
+            model.Entity<KRPTQueueEntity>()
+                .HasIndex(q => q.EventId);
+
+            model.Entity<KRPTQueueEntity>()
+                .HasIndex(q => q.ActionType);
+
+            model.Entity<KRPTQueueEntity>()
+                .HasIndex(q => q.Priority);
+
+            model.Entity<KRPTQueueEntity>()
+                .HasIndex(q => q.VaultId);
+
+            model.Entity<KRPTQueueEntity>()
+                .HasIndex(q => q.EnvironmentId);
+
+            model.Entity<KRPTQueueEntity>()
+                .HasIndex(q => q.SentinelOperatorId);
+
+            model.Entity<KRPTQueueEntity>()
+                .HasIndex(q => q.Status);
+
+            model.Entity<KRPTQueueEntity>()
+                .HasIndex(q => q.IsArchived);
+
+            model.Entity<KRPTQueueEntity>()
+                .HasIndex(q => q.ScheduledAt);
+
+            model.Entity<KRPTQueueEntity>()
+                .HasIndex(q => q.CreatedAt);
+
+            model.Entity<KRPTQueueEntity>()
+                .HasIndex(q => new { q.Status, q.Priority, q.ScheduledAt });
+
+            model.Entity<KRPTQueueEntity>()
+                .HasIndex(q => new { q.IsArchived, q.Status });
+
+            // KRPTArchive configuration
+            model.Entity<KRPTArchiveEntity>()
+                .HasKey(a => a.Id);
+
+            model.Entity<KRPTArchiveEntity>()
+                .HasIndex(a => a.ArchiveId)
+                .IsUnique();
+
+            model.Entity<KRPTArchiveEntity>()
+                .HasIndex(a => a.OriginalId);
+
+            model.Entity<KRPTArchiveEntity>()
+                .HasIndex(a => a.OriginalRecordId);
+
+            model.Entity<KRPTArchiveEntity>()
+                .HasIndex(a => a.RecordType);
+
+            model.Entity<KRPTArchiveEntity>()
+                .HasIndex(a => a.TriggerId);
+
+            model.Entity<KRPTArchiveEntity>()
+                .HasIndex(a => a.EventId);
+
+            model.Entity<KRPTArchiveEntity>()
+                .HasIndex(a => a.QueueItemId);
+
+            model.Entity<KRPTArchiveEntity>()
+                .HasIndex(a => a.VaultId);
+
+            model.Entity<KRPTArchiveEntity>()
+                .HasIndex(a => a.EnvironmentId);
+
+            model.Entity<KRPTArchiveEntity>()
+                .HasIndex(a => a.SentinelOperatorId);
+
+            model.Entity<KRPTArchiveEntity>()
+                .HasIndex(a => a.ArchiveCategory);
+
+            model.Entity<KRPTArchiveEntity>()
+                .HasIndex(a => a.ArchivedAt);
+
+            model.Entity<KRPTArchiveEntity>()
+                .HasIndex(a => a.CleanupJobId);
+
+            model.Entity<KRPTArchiveEntity>()
+                .HasIndex(a => new { a.RecordType, a.ArchivedAt });
+
+            // SentinelOperator configuration
+            model.Entity<SentinelOperatorEntity>()
+                .HasKey(s => s.Id);
+
+            model.Entity<SentinelOperatorEntity>()
+                .HasIndex(s => s.OperatorId)
+                .IsUnique();
+
+            model.Entity<SentinelOperatorEntity>()
+                .HasIndex(s => s.OperatorName);
+
+            model.Entity<SentinelOperatorEntity>()
+                .HasIndex(s => s.Email);
+
+            model.Entity<SentinelOperatorEntity>()
+                .HasIndex(s => s.OperatorType);
+
+            model.Entity<SentinelOperatorEntity>()
+                .HasIndex(s => s.Role);
+
+            model.Entity<SentinelOperatorEntity>()
+                .HasIndex(s => s.KoreIdentityId);
+
+            model.Entity<SentinelOperatorEntity>()
+                .HasIndex(s => s.AzurePrincipalId);
+
+            model.Entity<SentinelOperatorEntity>()
+                .HasIndex(s => s.AppRegistrationId);
+
+            model.Entity<SentinelOperatorEntity>()
+                .HasIndex(s => s.ServicePrincipalId);
+
+            model.Entity<SentinelOperatorEntity>()
+                .HasIndex(s => s.IsActive);
+
+            model.Entity<SentinelOperatorEntity>()
+                .HasIndex(s => s.IsAuthorized);
+
+            model.Entity<SentinelOperatorEntity>()
+                .HasIndex(s => s.IsCanonicalAllowed);
+
+            model.Entity<SentinelOperatorEntity>()
+                .HasIndex(s => s.CreatedAt);
+
+            model.Entity<SentinelOperatorEntity>()
+                .HasIndex(s => new { s.IsActive, s.IsAuthorized });
+
+            model.Entity<SentinelOperatorEntity>()
+                .HasIndex(s => new { s.Role, s.IsActive });
+
+            // AuditSentinelOperator configuration
+            model.Entity<AuditSentinelOperatorEntity>()
+                .HasKey(a => a.Id);
+
+            model.Entity<AuditSentinelOperatorEntity>()
+                .HasIndex(a => a.AuditId)
+                .IsUnique();
+
+            model.Entity<AuditSentinelOperatorEntity>()
+                .HasIndex(a => a.PruneJobId);
+
+            model.Entity<AuditSentinelOperatorEntity>()
+                .HasIndex(a => a.OperatorId);
+
+            model.Entity<AuditSentinelOperatorEntity>()
+                .HasIndex(a => a.OperatorName);
+
+            model.Entity<AuditSentinelOperatorEntity>()
+                .HasIndex(a => a.ActionType);
+
+            model.Entity<AuditSentinelOperatorEntity>()
+                .HasIndex(a => a.PerformedBy);
+
+            model.Entity<AuditSentinelOperatorEntity>()
+                .HasIndex(a => a.Success);
+
+            model.Entity<AuditSentinelOperatorEntity>()
+                .HasIndex(a => a.IsDryRun);
+
+            model.Entity<AuditSentinelOperatorEntity>()
+                .HasIndex(a => a.CreatedAt);
+
+            model.Entity<AuditSentinelOperatorEntity>()
+                .HasIndex(a => new { a.OperatorId, a.ActionType });
+
+            model.Entity<AuditSentinelOperatorEntity>()
+                .HasIndex(a => new { a.PruneJobId, a.CreatedAt });
         }
     }
 }
