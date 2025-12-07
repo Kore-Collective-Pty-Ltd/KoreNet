@@ -1,0 +1,120 @@
+{
+  "executionTimestamp": "2025-12-07T13:10:37.163960+00:00",
+  "mode": "PRODUCTION",
+  "paymentType": "BANK_PAYMENT",
+  "orchestrator": "FSO",
+  "settlementType": "T+0",
+  "paymentRail": "DOMESTIC_EFT",
+  "koreId": "07122501/359DA2DC-831F-45F0-A3F1-7872",
+  "uetr": "a22e5b1a-744c-4b70-b95d-4c18afbdf740",
+  "trn": "ABSA-OB-20251207-8870",
+  "source": {
+    "accountName": "Kore Collective Pty Ltd - Commercial Treasury",
+    "accountNumber": "4095419033",
+    "bankName": "ABSA Bank Limited",
+    "swiftCode": "ABSAZAJJ",
+    "branchCode": "632005",
+    "branchName": "ABSA Private Wealth Banking",
+    "bankAddress": "Absa, South Campus, Ground Floor, 15 Alice Lane, Sandton, 2196, South Africa",
+    "currency": "ZAR",
+    "accountType": "Commercial Treasury Account",
+    "coreledgerId": "KC-CORELEDGER-ABSA-TREASURY",
+    "iban": ""
+  },
+  "sourceFromCoreledger": {
+    "bank": "ABSA",
+    "swift": "ABSAZAJJ",
+    "currency": "ZAR",
+    "type": "NOSTRO",
+    "account": "4110296083",
+    "relationship_manager": "Francois Venter",
+    "bank_officer": "Zanele Khumalo"
+  },
+  "beneficiary": {
+    "accountName": "Bryan Wayne Maiden",
+    "accountNumber": "63143136273",
+    "bankName": "First National Bank",
+    "swiftCode": "FIRNZAJJ",
+    "branchCode": "250655",
+    "bankAddress": "FNB Bank City, Simmonds Street, Johannesburg, South Africa",
+    "accountHolder": "Bryan Wayne Maiden",
+    "currency": "ZAR"
+  },
+  "amount": {
+    "value": 1000000.0,
+    "currency": "ZAR",
+    "formatted": "ZAR 1.00 Million"
+  },
+  "reference": "KC-TREASURY-BWM-T0",
+  "purpose": "Treasury Distribution - T+0 Settlement",
+  "paymentResult": {
+    "payment_id": "6c7cc999-d9ef-4b99-818e-4bc1e224df3a",
+    "status": "routed_to_quantum",
+    "region": "UK",
+    "settlement_reference": "OB_UK_20251207_6c7cc999",
+    "mt103Message": "{1:F01ABSAZAJJXXXX0000000000}\n{2:I103FIRNZAJJXXXXN}\n{3:{108:a22e5b1a-744c-4b70-b95d-4c18afbdf740}}\n{4:\n:20:ABSA-OB-20251207-8870\n:23B:CRED\n:32A:251207ZAR1000000.00\n:33B:ZAR1000000.00\n:50K:/4095419033\nKore Collective Pty Ltd - Commercial Treasury\n70 Kruger Street President Park AH,\n:52A:ABSAZAJJ\n:53A:ABSAZAJJ\n:57A:FIRNZAJJ\n:59:/63143136273\nBryan Wayne Maiden\nFNB Bank City, Simmonds Street, Joh\n:70:KC-TREASURY-BWM-T0\n07122501/359DA2DC-831F-45F0-A3F1-7872\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n/REC/DOMESTIC EFT T+0 SETTLEMENT\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
+    "koreId": "07122501/359DA2DC-831F-45F0-A3F1-7872",
+    "uetr": "a22e5b1a-744c-4b70-b95d-4c18afbdf740",
+    "trn": "ABSA-OB-20251207-8870"
+  },
+  "settlementResult": {
+    "status": "PENDING_SETTLEMENT",
+    "settlementId": "ABSA-OB-20251207-8870",
+    "koreId": "07122501/359DA2DC-831F-45F0-A3F1-7872",
+    "uetr": "a22e5b1a-744c-4b70-b95d-4c18afbdf740",
+    "message": "Settlement queued for T+0 execution",
+    "executionMethod": "LOCAL_QUEUE",
+    "timestamp": "2025-12-07T13:10:35.096662+00:00"
+  },
+  "uvResult": {
+    "trackingId": "UV-07122501/359DA2DC-831F-45F0-A3F1-7872",
+    "status": "TRACKED",
+    "syncTargets": [
+      "omnivision",
+      "korePulse",
+      "koreGuard",
+      "koreRouter",
+      "koreSettlement",
+      "ull",
+      "masterVault"
+    ],
+    "timestamp": "2025-12-07T13:10:35.772606+00:00"
+  },
+  "omnivisionResult": {
+    "status": "LOCAL_TRACKED",
+    "trackingId": "OV-07122501/359DA2DC-831F-45F0-A3F1-7872",
+    "omnivisionId": "OV-ABSA-OB-20251207-8870",
+    "features": {
+      "deepLedgerTrace": true,
+      "hummingbirdDatalogic": true,
+      "sniffSniffMonitoring": true,
+      "crossSystemReconciliation": true
+    },
+    "timestamp": "2025-12-07T13:10:36.460473+00:00"
+  },
+  "monitoringResult": {
+    "status": "LOCAL_MONITORING",
+    "monitoringId": "MON-07122501/359DA2DC-831F-45F0-A3F1-7872",
+    "traces": {
+      "deepLedgerL1": "ACTIVE",
+      "deepLedgerL2": "ACTIVE",
+      "deepLedgerL3": "ACTIVE",
+      "deepLedgerL4": "ACTIVE",
+      "deepLedgerL5": "ACTIVE",
+      "sniffSniff": "ACTIVE",
+      "hummingbird": "ACTIVE"
+    },
+    "monitoringWindow": "120_MINUTES",
+    "timestamp": "2025-12-07T13:10:37.147491+00:00"
+  },
+  "pdfDocument": "/home/ubuntu/repos/KoreNet/docs/transfers/absa_openbanking/ABSA_OpenBanking_Transfer_Confirmation_20251207_131037.pdf",
+  "relationshipManager": {
+    "fullName": "Mphakong Matsomane",
+    "title": "Family Office Banker",
+    "department": "Private Wealth Banking",
+    "email": "Mphakong.Matsomane@absa.africa",
+    "phone": "+27 82 867 9484"
+  },
+  "webhookUrl": "https://api.korenet.cloud/api/open-banking/webhooks/absa",
+  "note": "Bank payment initiated. Escrow smart contract will be updated when bank confirms payment via webhook."
+}
