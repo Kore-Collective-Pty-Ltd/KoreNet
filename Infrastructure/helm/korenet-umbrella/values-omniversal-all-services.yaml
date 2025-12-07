@@ -538,10 +538,10 @@ saharaIngress:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
 
 postgresql:
-  enabled: false
+  enabled: true
 
 rabbitmq:
-  enabled: false
+  enabled: true
 
 redis:
-  enabled: false
+  enabled: true
