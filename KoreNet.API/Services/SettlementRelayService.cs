@@ -519,6 +519,137 @@ namespace KoreNet.API.Services
             await ForwardToExternalSettlementAsync(message, absaEndpoint);
         }
 
+        /// <summary>
+        /// Process ABSA OpenBanking webhook for bank payment status updates.
+        /// This is called when ABSA sends payment status callbacks (ACK, credit confirmation, etc.)
+        /// and updates the escrow smart contract accordingly.
+        /// </summary>
+        public async Task<AbsaWebhookResult> ProcessAbsaOpenBankingWebhookAsync(AbsaOpenBankingWebhook webhook)
+        {
+            _logger.LogInformation("Processing ABSA OpenBanking webhook: {EventType} for UETR {Uetr}",
+                webhook.EventType, webhook.Uetr);
+
+            var result = new AbsaWebhookResult
+            {
+                Uetr = webhook.Uetr,
+                ProcessedAt = DateTime.UtcNow
+            };
+
+            try
+            {
+                await _auditTrail.LogAsync("absa_openbanking_webhook_received", new
+                {
+                    webhook.EventType,
+                    webhook.Uetr,
+                    webhook.KoreId,
+                    webhook.Status,
+                    webhook.BankReference,
+                    webhook.Amount,
+                    webhook.Currency,
+                    webhook.Timestamp
+                });
+
+                // Create settlement message for internal processing
+                var settlementMessage = new SettlementMessage
+                {
+                    Type = "ABSA_OPENBANKING_UPDATE",
+                    Region = "ZA",
+                    PaymentId = webhook.KoreId ?? webhook.Uetr,
+                    Amount = webhook.Amount,
+                    Currency = webhook.Currency,
+                    Timestamp = webhook.Timestamp,
+                    Data = new
+                    {
+                        webhook.EventType,
+                        webhook.Uetr,
+                        webhook.KoreId,
+                        webhook.Status,
+                        webhook.BankReference,
+                        webhook.CreditConfirmed,
+                        webhook.ValueDate,
+                        webhook.BeneficiaryAccount,
+                        webhook.BeneficiaryName
+                    }
+                };
+
+                // Relay to internal message bus for other services to consume
+                await RelayMessageAsync(settlementMessage);
+
+                // Publish specific event for escrow smart contract update
+                await _messageBus.PublishAsync("escrow.bank.status.updated", new
+                {
+                    EventType = webhook.EventType,
+                    Uetr = webhook.Uetr,
+                    KoreId = webhook.KoreId,
+                    Status = webhook.Status,
+                    BankReference = webhook.BankReference,
+                    CreditConfirmed = webhook.CreditConfirmed,
+                    Amount = webhook.Amount,
+                    Currency = webhook.Currency,
+                    Timestamp = webhook.Timestamp,
+                    Source = "ABSA_OPENBANKING"
+                });
+
+                result.Success = true;
+                result.Status = webhook.Status;
+                result.Message = $"ABSA webhook processed: {webhook.EventType}";
+
+                _logger.LogInformation("ABSA OpenBanking webhook processed successfully for UETR {Uetr}", webhook.Uetr);
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing ABSA OpenBanking webhook for UETR {Uetr}", webhook.Uetr);
+                
+                result.Success = false;
+                result.ErrorMessage = ex.Message;
+                
+                return result;
+            }
+        }
+
+        /// <summary>
+        /// Validate ABSA OpenBanking webhook signature using LICK authentication.
+        /// </summary>
+        public bool ValidateAbsaWebhookSignature(string payload, string signature, string timestamp)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(signature) || string.IsNullOrEmpty(timestamp))
+                {
+                    _logger.LogWarning("ABSA webhook signature or timestamp missing");
+                    return false;
+                }
+
+                // LICK signature format: HMAC-SHA256(payload + "\n" + timestamp)
+                var message = $"{payload}\n{timestamp}";
+                var absaWebhookSecret = Environment.GetEnvironmentVariable("ABSA_WEBHOOK_SECRET") ?? 
+                    Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? "";
+
+                if (string.IsNullOrEmpty(absaWebhookSecret))
+                {
+                    _logger.LogWarning("ABSA webhook secret not configured");
+                    return false;
+                }
+
+                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(absaWebhookSecret));
+                var computedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
+                var computedSignature = BitConverter.ToString(computedHash).Replace("-", "").ToLowerInvariant();
+
+                var isValid = signature.Equals(computedSignature, StringComparison.OrdinalIgnoreCase);
+
+                _logger.LogInformation("ABSA webhook signature validation: {IsValid}", isValid);
+
+                return isValid;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error validating ABSA webhook signature");
+                return false;
+            }
+        }
+
         private async Task ProcessStandardBankSettlementAsync(SettlementMessage message)
         {
             await _auditTrail.LogAsync("standard_bank_settlement", new

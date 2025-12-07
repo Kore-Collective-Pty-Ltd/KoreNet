@@ -34,5 +34,16 @@ namespace KoreNet.API.Services
         Task RegisterSettlementEndpointAsync(string region, string endpointUrl, string authToken);
         Task ProcessBankTransferSettlementAsync(SettlementMessage message);
         Task ProcessStripeWebhookAsync(Stripe.Event stripeEvent, string payload);
+        
+        /// <summary>
+        /// Process ABSA OpenBanking webhook for bank payment status updates.
+        /// Updates escrow smart contract when bank confirms payment.
+        /// </summary>
+        Task<AbsaWebhookResult> ProcessAbsaOpenBankingWebhookAsync(AbsaOpenBankingWebhook webhook);
+        
+        /// <summary>
+        /// Validate ABSA OpenBanking webhook signature using LICK authentication.
+        /// </summary>
+        bool ValidateAbsaWebhookSignature(string payload, string signature, string timestamp);
     }
 }
