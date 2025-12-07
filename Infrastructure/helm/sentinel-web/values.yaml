@@ -1,9 +1,9 @@
 replicaCount: 3
 
 image:
-  repository: korenetsaacr.azurecr.io/sentinel-web
+  repository: korenetsacr.azurecr.io/sentinel-web
   pullPolicy: IfNotPresent
-  tag: "latest"
+  tag: "7.7.7"
 
 imagePullSecrets:
   - name: acr-secret
@@ -160,10 +160,10 @@ configMap:
       }
 
 persistence:
-  enabled: false
-  storageClass: "default"
+  enabled: true
+  storageClass: "managed-premium"
   accessMode: ReadWriteOnce
-  size: 1Gi
+  size: 5Gi
 
 networkPolicy:
   enabled: true
