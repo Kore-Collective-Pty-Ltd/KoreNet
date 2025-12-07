@@ -1,0 +1,333 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Fabric.Data.Services;
+
+namespace KoreNet.API.Controllers
+{
+    /// <summary>
+    /// KRPT Cleanup Controller - Manages KRPT trigger cleanup and Sentinel operator pruning
+    /// Per 06-krpt-cleanup-procedure.md and 07-sentinel-operator-prune.md
+    /// Accessible only to high-trust roles (SentinelSupervisor, SentinelAdmin, SystemAdministrator, CEO, CTO, ComplianceOfficer)
+    /// </summary>
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize(Roles = "SentinelSupervisor,SentinelAdmin,SystemAdministrator,CEO,CTO,ComplianceOfficer")]
+    public class KRPTCleanupController : ControllerBase
+    {
+        private readonly IKRPTCleanupService _krptCleanupService;
+        private readonly ISentinelOperatorPruneService _sentinelPruneService;
+        private readonly ILogger<KRPTCleanupController> _logger;
+
+        public KRPTCleanupController(
+            IKRPTCleanupService krptCleanupService,
+            ISentinelOperatorPruneService sentinelPruneService,
+            ILogger<KRPTCleanupController> logger)
+        {
+            _krptCleanupService = krptCleanupService;
+            _sentinelPruneService = sentinelPruneService;
+            _logger = logger;
+        }
+
+        /// <summary>
+        /// Preview KRPT cleanup - shows what would be archived without making changes (dry run)
+        /// </summary>
+        [HttpPost("krpt/preview")]
+        [ProducesResponseType(typeof(KRPTCleanupPreviewResult), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        public async Task<IActionResult> PreviewKRPTCleanup(
+            [FromBody] KRPTCleanupApiRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("KRPT cleanup preview requested by {User}", User.Identity?.Name);
+
+            var cleanupRequest = new KRPTCleanupRequest
+            {
+                StaleDays = request.StaleDays,
+                DryRun = true,
+                RequestedBy = User.Identity?.Name ?? "anonymous",
+                RequestedByRole = GetUserRole(),
+                IncludeDecommissionedVaults = request.IncludeDecommissionedVaults,
+                IncludeOrphanedOperators = request.IncludeOrphanedOperators
+            };
+
+            var result = await _krptCleanupService.PreviewCleanupAsync(cleanupRequest, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Execute KRPT cleanup - archives stale triggers, events, and queue items
+        /// Per 06-krpt-cleanup-procedure.md: Mark stale records as IsArchived=1 and move to archive table
+        /// </summary>
+        [HttpPost("krpt/execute")]
+        [ProducesResponseType(typeof(KRPTCleanupResult), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        public async Task<IActionResult> ExecuteKRPTCleanup(
+            [FromBody] KRPTCleanupApiRequest request,
+            CancellationToken ct)
+        {
+            var userName = User.Identity?.Name ?? "anonymous";
+            var userRole = GetUserRole();
+
+            _logger.LogInformation("KRPT cleanup execution requested by {User} ({Role}). DryRun: {DryRun}",
+                userName, userRole, request.DryRun);
+
+            var cleanupRequest = new KRPTCleanupRequest
+            {
+                StaleDays = request.StaleDays,
+                DryRun = request.DryRun,
+                RequestedBy = userName,
+                RequestedByRole = userRole,
+                IncludeDecommissionedVaults = request.IncludeDecommissionedVaults,
+                IncludeOrphanedOperators = request.IncludeOrphanedOperators
+            };
+
+            var result = await _krptCleanupService.ExecuteCleanupAsync(cleanupRequest, ct);
+
+            if (!result.Success)
+            {
+                return BadRequest(result);
+            }
+
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Export KRPT data before archival - creates a full backup of all KRPT records
+        /// Per 06-krpt-cleanup-procedure.md: A full-log export before any archival
+        /// </summary>
+        [HttpPost("krpt/export")]
+        [ProducesResponseType(typeof(KRPTCleanupExportResult), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> ExportKRPTData(
+            [FromBody] KRPTExportApiRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("KRPT export requested by {User}", User.Identity?.Name);
+
+            var cleanupJobId = request.CleanupJobId ?? $"KRPT-EXPORT-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var result = await _krptCleanupService.ExportBeforeArchivalAsync(cleanupJobId, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Get stale KRPT triggers that would be archived
+        /// </summary>
+        [HttpGet("krpt/stale-triggers")]
+        [ProducesResponseType(typeof(List<Fabric.Data.Entities.KRPTTriggerEntity>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetStaleTriggers(
+            [FromQuery] int staleDays = 90,
+            CancellationToken ct = default)
+        {
+            var triggers = await _krptCleanupService.GetStaleTriggers(staleDays, ct);
+            return Ok(triggers);
+        }
+
+        /// <summary>
+        /// Get stale KRPT events that would be archived
+        /// </summary>
+        [HttpGet("krpt/stale-events")]
+        [ProducesResponseType(typeof(List<Fabric.Data.Entities.KRPTEventEntity>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetStaleEvents(
+            [FromQuery] int staleDays = 90,
+            CancellationToken ct = default)
+        {
+            var events = await _krptCleanupService.GetStaleEvents(staleDays, ct);
+            return Ok(events);
+        }
+
+        /// <summary>
+        /// Get stale KRPT queue items that would be archived
+        /// </summary>
+        [HttpGet("krpt/stale-queue")]
+        [ProducesResponseType(typeof(List<Fabric.Data.Entities.KRPTQueueEntity>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetStaleQueueItems(
+            [FromQuery] int staleDays = 90,
+            CancellationToken ct = default)
+        {
+            var queueItems = await _krptCleanupService.GetStaleQueueItems(staleDays, ct);
+            return Ok(queueItems);
+        }
+
+        /// <summary>
+        /// Preview Sentinel operator pruning - shows unauthorized operators without making changes
+        /// Per 07-sentinel-operator-prune.md: List all Sentinel operators and identify unauthorized ones
+        /// </summary>
+        [HttpPost("sentinel/preview")]
+        [ProducesResponseType(typeof(SentinelPrunePreviewResult), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        public async Task<IActionResult> PreviewSentinelPrune(
+            [FromBody] SentinelPruneApiRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Sentinel operator prune preview requested by {User}", User.Identity?.Name);
+
+            var pruneRequest = new SentinelPruneRequest
+            {
+                DryRun = true,
+                RequestedBy = User.Identity?.Name ?? "anonymous",
+                RequestedByRole = GetUserRole(),
+                ReviewKRPTActions = request.ReviewKRPTActions
+            };
+
+            var result = await _sentinelPruneService.PreviewPruneAsync(pruneRequest, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Execute Sentinel operator pruning - disables unauthorized operators and revokes their access
+        /// Per 07-sentinel-operator-prune.md: Disable Sentinel role, revoke API keys/tokens, log to AuditSentinelOperator
+        /// </summary>
+        [HttpPost("sentinel/execute")]
+        [ProducesResponseType(typeof(SentinelPruneResult), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        public async Task<IActionResult> ExecuteSentinelPrune(
+            [FromBody] SentinelPruneApiRequest request,
+            CancellationToken ct)
+        {
+            var userName = User.Identity?.Name ?? "anonymous";
+            var userRole = GetUserRole();
+
+            _logger.LogInformation("Sentinel operator prune execution requested by {User} ({Role}). DryRun: {DryRun}",
+                userName, userRole, request.DryRun);
+
+            var pruneRequest = new SentinelPruneRequest
+            {
+                DryRun = request.DryRun,
+                RequestedBy = userName,
+                RequestedByRole = userRole,
+                ReviewKRPTActions = request.ReviewKRPTActions
+            };
+
+            var result = await _sentinelPruneService.ExecutePruneAsync(pruneRequest, ct);
+
+            if (!result.Success)
+            {
+                return BadRequest(result);
+            }
+
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Get list of unauthorized Sentinel operators
+        /// Per 07-sentinel-operator-prune.md: For each operator NOT on the allowed list
+        /// </summary>
+        [HttpGet("sentinel/unauthorized")]
+        [ProducesResponseType(typeof(List<Fabric.Data.Entities.SentinelOperatorEntity>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetUnauthorizedOperators(CancellationToken ct)
+        {
+            var operators = await _sentinelPruneService.GetUnauthorizedOperatorsAsync(ct);
+            return Ok(operators);
+        }
+
+        /// <summary>
+        /// Get list of canonical allowed Sentinel operators
+        /// Per 07-sentinel-operator-prune.md: Bryan under all official Kore identities + designated high-trust ops
+        /// </summary>
+        [HttpGet("sentinel/canonical-allowed")]
+        [ProducesResponseType(typeof(List<Fabric.Data.Entities.SentinelOperatorEntity>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetCanonicalAllowedOperators(CancellationToken ct)
+        {
+            var operators = await _sentinelPruneService.GetCanonicalAllowedOperatorsAsync(ct);
+            return Ok(operators);
+        }
+
+        /// <summary>
+        /// Authorize a Sentinel operator - adds them to the allowed list
+        /// Per 07-sentinel-operator-prune.md: All new Sentinel operators must be explicitly approved by CEO
+        /// </summary>
+        [HttpPost("sentinel/authorize")]
+        [Authorize(Roles = "CEO")]
+        [ProducesResponseType(typeof(Fabric.Data.Entities.SentinelOperatorEntity), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> AuthorizeOperator(
+            [FromBody] AuthorizeOperatorRequest request,
+            CancellationToken ct)
+        {
+            var authorizedBy = User.Identity?.Name ?? "anonymous";
+
+            _logger.LogInformation("Sentinel operator authorization requested for {OperatorId} by {AuthorizedBy}",
+                request.OperatorId, authorizedBy);
+
+            try
+            {
+                var op = await _sentinelPruneService.AuthorizeOperatorAsync(
+                    request.OperatorId, authorizedBy, request.Notes, ct);
+                return Ok(op);
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound(new { error = $"Operator {request.OperatorId} not found" });
+            }
+        }
+
+        /// <summary>
+        /// Review KRPT actions for a specific operator - checks for anomalies
+        /// Per 07-sentinel-operator-prune.md: Review KRPT actions historically linked to removed operators for anomalies
+        /// </summary>
+        [HttpGet("sentinel/review-krpt/{operatorId}")]
+        [ProducesResponseType(typeof(KRPTAnomalyReviewResult), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> ReviewKRPTActionsForOperator(
+            string operatorId,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("KRPT anomaly review requested for operator {OperatorId}", operatorId);
+
+            var result = await _sentinelPruneService.ReviewKRPTActionsForOperatorAsync(operatorId, ct);
+            return Ok(result);
+        }
+
+        private string GetUserRole()
+        {
+            var roleClaims = User.Claims
+                .Where(c => c.Type == System.Security.Claims.ClaimTypes.Role)
+                .Select(c => c.Value)
+                .ToList();
+
+            if (roleClaims.Contains("CEO")) return "CEO";
+            if (roleClaims.Contains("CTO")) return "CTO";
+            if (roleClaims.Contains("SentinelSupervisor")) return "SentinelSupervisor";
+            if (roleClaims.Contains("SentinelAdmin")) return "SentinelAdmin";
+            if (roleClaims.Contains("SystemAdministrator")) return "SystemAdministrator";
+            if (roleClaims.Contains("ComplianceOfficer")) return "ComplianceOfficer";
+
+            return roleClaims.FirstOrDefault() ?? "Unknown";
+        }
+    }
+
+    #region API Request Models
+
+    public class KRPTCleanupApiRequest
+    {
+        public int StaleDays { get; set; } = 90;
+        public bool DryRun { get; set; } = true;
+        public bool IncludeDecommissionedVaults { get; set; } = true;
+        public bool IncludeOrphanedOperators { get; set; } = true;
+    }
+
+    public class KRPTExportApiRequest
+    {
+        public string? CleanupJobId { get; set; }
+    }
+
+    public class SentinelPruneApiRequest
+    {
+        public bool DryRun { get; set; } = true;
+        public bool ReviewKRPTActions { get; set; } = true;
+    }
+
+    public class AuthorizeOperatorRequest
+    {
+        public string OperatorId { get; set; } = string.Empty;
+        public string Notes { get; set; } = string.Empty;
+    }
+
+    #endregion
+}
