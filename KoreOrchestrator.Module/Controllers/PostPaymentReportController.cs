@@ -159,6 +159,7 @@ public class PostPaymentReportController : ControllerBase
 
     private string GenerateMT103Message(string uetr, string pid)
     {
+        var koreId = $"KORE-TXN-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}-{Guid.NewGuid().ToString("N").Substring(0, 4).ToUpper()}";
         return $@"{{1:F01KORENETVAXXX0000000000}}
 {{2:O1031234{DateTime.UtcNow:yyMMdd}CHASUS33XXXX00000000001234{DateTime.UtcNow:yyMMdd}1234N}}
 {{3:{{108:{uetr}}}}}
@@ -173,13 +174,17 @@ KoreNet Primary Settlement Node
 :59:/701988997
 Hire One Vet
 :70:{pid}
+KoreID: {koreId}
 Escrow settlement - client funds deposit
+INTERNATIONAL
 :71A:OUR
+:72:/ACK/REQUEST ACKNOWLEDGMENT
 -}}";
     }
 
     private string GeneratePACS008Message(string uetr, string pid)
     {
+        var koreId = $"KORE-TXN-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}-{Guid.NewGuid().ToString("N").Substring(0, 4).ToUpper()}";
         return $@"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Document xmlns=""urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"">
   <FIToFICstmrCdtTrf>
@@ -188,14 +193,49 @@ Escrow settlement - client funds deposit
       <CreDtTm>{DateTime.UtcNow:yyyy-MM-ddTHH:mm:ss}</CreDtTm>
       <NbOfTxs>1</NbOfTxs>
       <TtlIntrBkSttlmAmt Ccy=""USD"">2000000000.00</TtlIntrBkSttlmAmt>
+      <IntrBkSttlmDt>{DateTime.UtcNow:yyyy-MM-dd}</IntrBkSttlmDt>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
     </GrpHdr>
     <CdtTrfTxInf>
       <PmtId>
         <InstrId>{pid}</InstrId>
-        <EndToEndId>{uetr}</EndToEndId>
+        <EndToEndId>{koreId}</EndToEndId>
         <UETR>{uetr}</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy=""USD"">2000000000.00</IntrBkSttlmAmt>
+      <ChrgBr>SHAR</ChrgBr>
+      <Dbtr>
+        <Nm>KoreNet INF-01-SOV Vault Custody</Nm>
+        <PstlAdr>
+          <Ctry>ZA</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>KORENET-MASTER-VAULT</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <Cdtr>
+        <Nm>Hire One Vet</Nm>
+        <PstlAdr>
+          <Ctry>US</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>701988997</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>Escrow settlement - client funds deposit</Ustrd>
+        <Ustrd>KOREID:{koreId}</Ustrd>
+      </RmtInf>
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
 </Document>";
@@ -242,7 +282,11 @@ Escrow settlement - client funds deposit
                 Level = level,
                 Description = $"Ledger trace level {level}",
                 Details = $"Detailed trace information for level {level}",
-                Timestamp = DateTime.UtcNow
+                Timestamp = DateTime.UtcNow,
+                BeneficiaryAccountName = "Hire One Vet",
+                BeneficiaryAccountNumber = "701988997",
+                BeneficiaryBank = "Chase Bank",
+                BeneficiaryBIC = "CHASUS33"
             });
         }
         return traces;
@@ -267,7 +311,11 @@ Escrow settlement - client funds deposit
             {
                 Level = level,
                 TraceData = $"Hummingbird trace level {level} - Maximum detail",
-                Timestamp = DateTime.UtcNow
+                Timestamp = DateTime.UtcNow,
+                BeneficiaryAccountName = "Hire One Vet",
+                BeneficiaryAccountNumber = "701988997",
+                BeneficiaryBank = "Chase Bank",
+                BeneficiaryBIC = "CHASUS33"
             });
         }
         return traces;
@@ -282,7 +330,11 @@ Escrow settlement - client funds deposit
             {
                 Level = level,
                 TraceData = $"SniffSniff trace level {level} - Maximum detail",
-                Timestamp = DateTime.UtcNow
+                Timestamp = DateTime.UtcNow,
+                BeneficiaryAccountName = "Hire One Vet",
+                BeneficiaryAccountNumber = "701988997",
+                BeneficiaryBank = "Chase Bank",
+                BeneficiaryBIC = "CHASUS33"
             });
         }
         return traces;
@@ -436,6 +488,10 @@ public class LedgerTrace
     public string Description { get; set; } = string.Empty;
     public string Details { get; set; } = string.Empty;
     public DateTime Timestamp { get; set; }
+    public string BeneficiaryAccountName { get; set; } = string.Empty;
+    public string BeneficiaryAccountNumber { get; set; } = string.Empty;
+    public string BeneficiaryBank { get; set; } = string.Empty;
+    public string BeneficiaryBIC { get; set; } = string.Empty;
 }
 
 public class HummingbirdTrace
@@ -443,6 +499,10 @@ public class HummingbirdTrace
     public int Level { get; set; }
     public string TraceData { get; set; } = string.Empty;
     public DateTime Timestamp { get; set; }
+    public string BeneficiaryAccountName { get; set; } = string.Empty;
+    public string BeneficiaryAccountNumber { get; set; } = string.Empty;
+    public string BeneficiaryBank { get; set; } = string.Empty;
+    public string BeneficiaryBIC { get; set; } = string.Empty;
 }
 
 public class SniffSniffTrace
@@ -450,6 +510,10 @@ public class SniffSniffTrace
     public int Level { get; set; }
     public string TraceData { get; set; } = string.Empty;
     public DateTime Timestamp { get; set; }
+    public string BeneficiaryAccountName { get; set; } = string.Empty;
+    public string BeneficiaryAccountNumber { get; set; } = string.Empty;
+    public string BeneficiaryBank { get; set; } = string.Empty;
+    public string BeneficiaryBIC { get; set; } = string.Empty;
 }
 
 public class ConfirmationsSection
