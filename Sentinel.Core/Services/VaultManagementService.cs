@@ -344,6 +344,7 @@ public class VaultManagementService : IVaultManagementService
         try
         {
             // PRODUCTION: No simulation allowed
+            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_PRODUCTION_MODE");
             if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
             {
                 _logger.LogError("Production approval query requires KORENET_PRODUCTION_MODE=yes. Real approval database integration not yet implemented.");
