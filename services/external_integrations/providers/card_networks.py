@@ -247,43 +247,235 @@ class CardNetworkManager:
             return {"success": False, "error": str(e), "network": network_id}
 
     async def _visa_payment(self, payment_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Process Visa Direct payment"""
+        """Process Visa Direct payment via real API"""
+        import os
 
-        return {
-            "success": True,
-            "transaction_id": f"VISA-{datetime.now().timestamp()}",
-            "network": "visa",
-            "amount": payment_data.get("amount"),
-            "currency": payment_data.get("currency"),
-            "status": "processing",
-            "visa_reference": f"VI{int(datetime.now().timestamp())}",
-        }
+        try:
+            visa_api_key = os.getenv("VISA_API_KEY")
+            visa_api_secret = os.getenv("VISA_API_SECRET")
+            visa_api_base = os.getenv("VISA_API_URL", "https://sandbox.api.visa.com")
+
+            if not visa_api_key or not visa_api_secret:
+                self.logger.warning("Visa API credentials not configured")
+                return {
+                    "success": False,
+                    "error": "Visa API credentials not configured. Set VISA_API_KEY and VISA_API_SECRET.",
+                    "network": "visa",
+                    "requires_config": True,
+                }
+
+            session = self.sessions.get("visa")
+            if not session:
+                await self.initialize_provider("visa")
+                session = self.sessions.get("visa")
+
+            headers = await self._get_visa_headers()
+
+            payload = {
+                "acquirerCountryCode": payment_data.get("acquirer_country", "840"),
+                "acquiringBin": payment_data.get("acquiring_bin", "408999"),
+                "amount": str(payment_data.get("amount", 0)),
+                "businessApplicationId": "PP",
+                "cardAcceptor": {
+                    "address": {
+                        "country": payment_data.get("merchant_country", "USA"),
+                        "county": payment_data.get("merchant_state", "CA"),
+                        "state": payment_data.get("merchant_state", "CA"),
+                        "zipCode": payment_data.get("merchant_zip", "94404")
+                    },
+                    "idCode": payment_data.get("merchant_id", "KORENET001"),
+                    "name": payment_data.get("merchant_name", "KoreNet Payment Gateway"),
+                    "terminalId": payment_data.get("terminal_id", "KORENET01")
+                },
+                "localTransactionDateTime": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"),
+                "recipientPrimaryAccountNumber": payment_data.get("recipient_pan"),
+                "retrievalReferenceNumber": f"KN{int(datetime.now().timestamp())}",
+                "senderAccountNumber": payment_data.get("sender_account"),
+                "senderName": payment_data.get("sender_name", "KoreNet"),
+                "transactionCurrencyCode": payment_data.get("currency_code", "USD"),
+                "transactionIdentifier": int(datetime.now().timestamp()),
+            }
+
+            async with session.post(
+                f"{visa_api_base}/visadirect/fundstransfer/v1/pushfundstransactions",
+                json=payload,
+                headers=headers
+            ) as response:
+                if response.status in [200, 201]:
+                    result = await response.json()
+                    return {
+                        "success": True,
+                        "transaction_id": result.get("transactionIdentifier", f"VISA-{datetime.now().timestamp()}"),
+                        "network": "visa",
+                        "amount": payment_data.get("amount"),
+                        "currency": payment_data.get("currency"),
+                        "status": result.get("actionCode", "00") == "00" and "approved" or "processing",
+                        "visa_reference": result.get("retrievalReferenceNumber"),
+                        "approval_code": result.get("approvalCode"),
+                        "response_code": result.get("responseCode"),
+                    }
+                else:
+                    error_text = await response.text()
+                    return {
+                        "success": False,
+                        "error": f"Visa payment failed: {error_text}",
+                        "network": "visa",
+                    }
+
+        except Exception as e:
+            self.logger.error(f"Visa payment failed: {e}")
+            return {"success": False, "error": str(e), "network": "visa"}
 
     async def _mastercard_payment(self, payment_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Process Mastercard Send payment"""
+        """Process Mastercard Send payment via real API"""
+        import os
 
-        return {
-            "success": True,
-            "transaction_id": f"MC-{datetime.now().timestamp()}",
-            "network": "mastercard",
-            "amount": payment_data.get("amount"),
-            "currency": payment_data.get("currency"),
-            "status": "processing",
-            "mastercard_reference": f"MC{int(datetime.now().timestamp())}",
-        }
+        try:
+            mc_api_key = os.getenv("MASTERCARD_API_KEY")
+            mc_consumer_key = os.getenv("MASTERCARD_CONSUMER_KEY")
+            mc_api_base = os.getenv("MASTERCARD_API_URL", "https://sandbox.api.mastercard.com")
+
+            if not mc_api_key or not mc_consumer_key:
+                self.logger.warning("Mastercard API credentials not configured")
+                return {
+                    "success": False,
+                    "error": "Mastercard API credentials not configured. Set MASTERCARD_API_KEY and MASTERCARD_CONSUMER_KEY.",
+                    "network": "mastercard",
+                    "requires_config": True,
+                }
+
+            session = self.sessions.get("mastercard")
+            if not session:
+                await self.initialize_provider("mastercard")
+                session = self.sessions.get("mastercard")
+
+            headers = await self._get_mastercard_headers()
+
+            payload = {
+                "partnerId": os.getenv("MASTERCARD_PARTNER_ID", "KORENET"),
+                "transferReference": f"KN{int(datetime.now().timestamp())}",
+                "paymentType": "P2P",
+                "amount": str(payment_data.get("amount", 0)),
+                "currency": payment_data.get("currency", "USD"),
+                "sender": {
+                    "firstName": payment_data.get("sender_first_name", "KoreNet"),
+                    "lastName": payment_data.get("sender_last_name", "Gateway"),
+                    "address": {
+                        "line1": payment_data.get("sender_address", "1 KoreNet Way"),
+                        "city": payment_data.get("sender_city", "San Francisco"),
+                        "countrySubdivision": payment_data.get("sender_state", "CA"),
+                        "postalCode": payment_data.get("sender_zip", "94105"),
+                        "country": payment_data.get("sender_country", "USA")
+                    }
+                },
+                "recipient": {
+                    "firstName": payment_data.get("recipient_first_name"),
+                    "lastName": payment_data.get("recipient_last_name"),
+                    "accountUri": f"pan:{payment_data.get('recipient_pan')}"
+                },
+                "transactionLocalDateTime": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+            }
+
+            async with session.post(
+                f"{mc_api_base}/send/v1/partners/{os.getenv('MASTERCARD_PARTNER_ID', 'KORENET')}/transfers/payment",
+                json=payload,
+                headers=headers
+            ) as response:
+                if response.status in [200, 201]:
+                    result = await response.json()
+                    return {
+                        "success": True,
+                        "transaction_id": result.get("transferReference", f"MC-{datetime.now().timestamp()}"),
+                        "network": "mastercard",
+                        "amount": payment_data.get("amount"),
+                        "currency": payment_data.get("currency"),
+                        "status": result.get("status", "processing"),
+                        "mastercard_reference": result.get("id"),
+                        "transfer_id": result.get("transferId"),
+                    }
+                else:
+                    error_text = await response.text()
+                    return {
+                        "success": False,
+                        "error": f"Mastercard payment failed: {error_text}",
+                        "network": "mastercard",
+                    }
+
+        except Exception as e:
+            self.logger.error(f"Mastercard payment failed: {e}")
+            return {"success": False, "error": str(e), "network": "mastercard"}
 
     async def _unionpay_payment(self, payment_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Process UnionPay payment"""
+        """Process UnionPay payment via real API"""
+        import os
 
-        return {
-            "success": True,
-            "transaction_id": f"UP-{datetime.now().timestamp()}",
-            "network": "unionpay",
-            "amount": payment_data.get("amount"),
-            "currency": payment_data.get("currency"),
-            "status": "processing",
-            "unionpay_reference": f"UP{int(datetime.now().timestamp())}",
-        }
+        try:
+            up_merchant_id = os.getenv("UNIONPAY_MERCHANT_ID")
+            up_api_key = os.getenv("UNIONPAY_API_KEY")
+            up_api_base = os.getenv("UNIONPAY_API_URL", "https://gateway.95516.com")
+
+            if not up_merchant_id or not up_api_key:
+                self.logger.warning("UnionPay API credentials not configured")
+                return {
+                    "success": False,
+                    "error": "UnionPay API credentials not configured. Set UNIONPAY_MERCHANT_ID and UNIONPAY_API_KEY.",
+                    "network": "unionpay",
+                    "requires_config": True,
+                }
+
+            session = self.sessions.get("unionpay")
+            if not session:
+                await self.initialize_provider("unionpay")
+                session = self.sessions.get("unionpay")
+
+            headers = await self._get_unionpay_headers()
+
+            order_id = f"KN{int(datetime.now().timestamp())}"
+            payload = {
+                "version": "5.1.0",
+                "encoding": "UTF-8",
+                "signMethod": "01",
+                "txnType": "01",
+                "txnSubType": "01",
+                "bizType": "000201",
+                "channelType": "07",
+                "merId": up_merchant_id,
+                "orderId": order_id,
+                "txnTime": datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S"),
+                "txnAmt": str(int(float(payment_data.get("amount", 0)) * 100)),
+                "currencyCode": payment_data.get("currency_code", "156"),
+                "accNo": payment_data.get("recipient_pan"),
+                "backUrl": os.getenv("UNIONPAY_CALLBACK_URL", "https://api.korenet.cloud/api/v1/callbacks/unionpay"),
+            }
+
+            async with session.post(
+                f"{up_api_base}/gateway/api/backTransReq.do",
+                data=payload,
+                headers=headers
+            ) as response:
+                if response.status == 200:
+                    result_text = await response.text()
+                    return {
+                        "success": True,
+                        "transaction_id": order_id,
+                        "network": "unionpay",
+                        "amount": payment_data.get("amount"),
+                        "currency": payment_data.get("currency"),
+                        "status": "processing",
+                        "unionpay_reference": order_id,
+                        "response": result_text[:200] if result_text else None,
+                    }
+                else:
+                    error_text = await response.text()
+                    return {
+                        "success": False,
+                        "error": f"UnionPay payment failed: {error_text}",
+                        "network": "unionpay",
+                    }
+
+        except Exception as e:
+            self.logger.error(f"UnionPay payment failed: {e}")
+            return {"success": False, "error": str(e), "network": "unionpay"}
 
     async def _prepaid_card_payment(
         self, network_id: str, payment_data: Dict[str, Any]
@@ -389,18 +581,59 @@ class CardNetworkManager:
         )
 
     async def eagleflycard_get_balance(self, card_id: str) -> Dict[str, Any]:
-        """Get EagleFlyCard balance"""
+        """Get EagleFlyCard balance via real API"""
+        import os
 
-        # Mock balance check
-        return {
-            "success": True,
-            "card_id": card_id,
-            "balance": 1500.00,  # Mock balance
-            "currency": "USD",
-            "available_balance": 1500.00,
-            "pending_balance": 0.00,
-            "last_updated": datetime.now(timezone.utc).isoformat(),
-        }
+        try:
+            eaglefly_api_key = os.getenv("EAGLEFLYCARD_API_KEY")
+            eaglefly_api_base = os.getenv("EAGLEFLYCARD_API_URL", "https://api.eagleflycard.com/v1")
+
+            if not eaglefly_api_key:
+                self.logger.warning("EagleFlyCard API credentials not configured")
+                return {
+                    "success": False,
+                    "error": "EagleFlyCard API credentials not configured. Set EAGLEFLYCARD_API_KEY.",
+                    "card_id": card_id,
+                    "requires_config": True,
+                }
+
+            session = self.sessions.get("eagleflycard")
+            if not session:
+                await self.initialize_provider("eagleflycard")
+                session = self.sessions.get("eagleflycard")
+
+            headers = await self._get_eagleflycard_headers()
+
+            async with session.get(
+                f"{eaglefly_api_base}/cards/{card_id}/balance",
+                headers=headers
+            ) as response:
+                if response.status == 200:
+                    data = await response.json()
+                    return {
+                        "success": True,
+                        "card_id": card_id,
+                        "balance": float(data.get("balance", 0)),
+                        "currency": data.get("currency", "USD"),
+                        "available_balance": float(data.get("available_balance", data.get("balance", 0))),
+                        "pending_balance": float(data.get("pending_balance", 0)),
+                        "last_updated": data.get("updated_at", datetime.now(timezone.utc).isoformat()),
+                    }
+                else:
+                    error_text = await response.text()
+                    return {
+                        "success": False,
+                        "error": f"EagleFlyCard balance check failed: {error_text}",
+                        "card_id": card_id,
+                    }
+
+        except Exception as e:
+            self.logger.error(f"EagleFlyCard balance check failed: {e}")
+            return {
+                "success": False,
+                "error": str(e),
+                "card_id": card_id,
+            }
 
     async def _log_card_transaction(
         self, network_id: str, status: str, data: Dict[str, Any]
