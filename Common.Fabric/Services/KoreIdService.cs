@@ -31,6 +31,24 @@ namespace Common.Fabric.Services
         string GenerateRegistrationKoreId();
         string GenerateSyncKoreId();
         string GenerateBroadcastKoreId();
+        
+        bool ValidatePdfSpecificationFormat(string koreId);
+        string GeneratePdfSpecificationKoreId(string idType, string currency);
+        string FormatKoreIdForSwiftReference(string koreId);
+        KoreIdValidationDetails ValidateWithDetails(string koreId);
+    }
+    
+    public class KoreIdValidationDetails
+    {
+        public bool IsValid { get; set; }
+        public bool IsPdfSpecificationFormat { get; set; }
+        public KoreIdType Type { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+        public string DateSegment { get; set; } = string.Empty;
+        public string IdTypeSegment { get; set; } = string.Empty;
+        public string CurrencySegment { get; set; } = string.Empty;
+        public string NetworkSegment { get; set; } = string.Empty;
+        public string SequenceSegment { get; set; } = string.Empty;
     }
     
     public class KoreIdAsyncValidationResult
@@ -312,6 +330,119 @@ namespace Common.Fabric.Services
         public string GenerateBroadcastKoreId()
         {
             return GenerateTypedKoreId("BRD");
+        }
+
+        public bool ValidatePdfSpecificationFormat(string koreId)
+        {
+            if (string.IsNullOrWhiteSpace(koreId))
+                return false;
+            return PdfKoreIdPattern.IsMatch(koreId);
+        }
+
+        public string GeneratePdfSpecificationKoreId(string idType, string currency)
+        {
+            var utcNow = DateTime.UtcNow;
+            var datePrefix = utcNow.ToString("ddMMyy");
+            
+            var idTypeHex = GetIdTypeHex(idType);
+            var s1 = $"{datePrefix}{idTypeHex}";
+
+            var parentIdType = "01";
+            var parentTreasury = "1";
+            var parentNetwork = "40001";
+            var s2 = $"{parentIdType}{parentTreasury}{parentNetwork}";
+            
+            var currencyHex = GetCurrencyHex(currency);
+            var checksum = CalculateXorChecksum(currencyHex);
+            var s3 = $"{currencyHex}{checksum:x}";
+
+            var currentNetwork = Guid.NewGuid().ToString("N").Substring(0, 8);
+            var s4 = currentNetwork.Substring(0, 4);
+            var s5 = currentNetwork.Substring(4, 4);
+
+            var parentSequence = new Random().Next(1, 0xFFFF);
+            var treasury = "0";
+            var currentSequence = new Random().Next(1, 0xFFFF);
+            var nonce = new Random().Next(0, 0xFFF);
+            var s6 = $"{parentSequence:x4}{treasury}{currentSequence:x4}{nonce:x3}";
+
+            return $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
+        }
+
+        public string FormatKoreIdForSwiftReference(string koreId)
+        {
+            if (string.IsNullOrWhiteSpace(koreId))
+                return string.Empty;
+
+            var cleanId = koreId.Replace("/", "").Replace("-", "");
+            if (cleanId.Length > 16)
+                cleanId = cleanId.Substring(0, 16);
+            
+            return $"KOREID{cleanId}";
+        }
+
+        public KoreIdValidationDetails ValidateWithDetails(string koreId)
+        {
+            var details = new KoreIdValidationDetails();
+            
+            if (string.IsNullOrWhiteSpace(koreId))
+            {
+                details.IsValid = false;
+                details.ErrorMessage = "KoreID cannot be null or empty";
+                return details;
+            }
+
+            details.IsPdfSpecificationFormat = PdfKoreIdPattern.IsMatch(koreId);
+            details.IsValid = ValidateKoreId(koreId);
+            details.Type = GetKoreIdType(koreId);
+
+            if (details.IsPdfSpecificationFormat)
+            {
+                var parts = koreId.Split('/');
+                if (parts.Length == 2)
+                {
+                    details.DateSegment = parts[0].Substring(0, 6);
+                    details.IdTypeSegment = parts[0].Substring(6, 2);
+                    
+                    var segments = parts[1].Split('-');
+                    if (segments.Length >= 5)
+                    {
+                        details.CurrencySegment = segments[1].Substring(0, 3);
+                        details.NetworkSegment = $"{segments[2]}{segments[3]}";
+                        details.SequenceSegment = segments[4];
+                    }
+                }
+            }
+
+            if (!details.IsValid)
+            {
+                details.ErrorMessage = "KoreID format validation failed - does not match any known pattern";
+            }
+
+            return details;
+        }
+
+        private static string GetIdTypeHex(string idType)
+        {
+            return idType.ToLower() switch
+            {
+                "vault" or "vlt" => "01",
+                "transaction" or "txn" => "02",
+                "message" or "msg" => "03",
+                "voucher" or "vch" => "04",
+                "krpt" or "krp" => "05",
+                "lick" or "lck" => "06",
+                "entity" or "ent" => "07",
+                "biometric" or "bio" => "08",
+                "sovereign" or "sov" => "09",
+                "satellite" or "sat" => "0a",
+                "asset" or "asr" => "0b",
+                "clearing" or "clr" => "0c",
+                "card" or "crd" => "0d",
+                "pairing" or "par" => "0e",
+                "settlement" or "stl" => "0f",
+                _ => "01"
+            };
         }
     }
 
