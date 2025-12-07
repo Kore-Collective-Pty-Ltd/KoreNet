@@ -35,7 +35,7 @@ worker:
       cpu: 150m
       memory: 192Mi
 migration:
-  enabled: false
+  enabled: true
   image:
     repository: korenetsacr.azurecr.io/korevault-services
     pullPolicy: Always

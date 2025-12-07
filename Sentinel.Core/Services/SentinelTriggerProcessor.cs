@@ -12,6 +12,7 @@ public class SentinelTriggerProcessor
     private readonly KoreAIChecker _koreAI;
     private readonly ISniffSniffDetector _sniffDetector;
     private readonly ScriptRunnerService _scriptRunner;
+    private readonly IKrptBlockRegistrationService _krptBlockService;
     private readonly ILogger<SentinelTriggerProcessor> _logger;
 
     public SentinelTriggerProcessor(
@@ -20,6 +21,7 @@ public class SentinelTriggerProcessor
         KoreAIChecker koreAI,
         ISniffSniffDetector sniffDetector,
         ScriptRunnerService scriptRunner,
+        IKrptBlockRegistrationService krptBlockService,
         ILogger<SentinelTriggerProcessor> logger)
     {
         _httpClient = httpClient;
@@ -27,6 +29,7 @@ public class SentinelTriggerProcessor
         _koreAI = koreAI;
         _sniffDetector = sniffDetector;
         _scriptRunner = scriptRunner;
+        _krptBlockService = krptBlockService;
         _logger = logger;
     }
 
@@ -54,6 +57,11 @@ public class SentinelTriggerProcessor
                 "chat" => await HandleAIChat(trigger.Payload),
                 "chaos_test" => await ExecuteChaosTest(trigger.Payload),
                 "video_generation" => await GenerateVideo(trigger.Payload),
+                "sentinel.activation" => await ProcessSentinelActivation(trigger.Payload),
+                "fabric.opsprofile" => await ProcessFabricOpsProfile(trigger.Payload),
+                "krpt_block_registration" => await ProcessKrptBlockRegistration(trigger.Payload),
+                "fabric_job_execution" => await ProcessFabricJobExecution(trigger.Payload),
+                "fabric_endpoint_access" => await ProcessFabricEndpointAccess(trigger.Payload),
                 _ => ProcessResult.Failed($"Unknown trigger type: {trigger.Type}")
             };
 
@@ -322,6 +330,246 @@ public class SentinelTriggerProcessor
         var result = await response.Content.ReadFromJsonAsync<dynamic>();
         
         return ProcessResult.Success(new { JobId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_JOB_ID"), out var jobId) ? jobId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_JOB_ID"), out var fallbackJobId) ? fallbackJobId : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_JOB_ID"), out var defaultJobId) ? defaultJobId : new Guid("44444444-5555-6666-7777-888888888888"), Status = "Processing" });
+    }
+
+    private async Task<ProcessResult> ProcessSentinelActivation(JsonElement payload)
+    {
+        _logger.LogInformation("Processing Sentinel.Activation KRPT block");
+        
+        try
+        {
+            var anchorId = payload.GetProperty("anchorId").GetString() ?? "";
+            var entity = payload.GetProperty("entity").GetString() ?? "";
+            var issuerAuthority = payload.GetProperty("issuerAuthority").GetString() ?? "";
+            var issuerRole = payload.GetProperty("issuerRole").GetString() ?? "";
+
+            var block = new SentinelActivationBlock
+            {
+                AnchorId = anchorId,
+                Issuer = new KrptIssuer
+                {
+                    Authority = issuerAuthority,
+                    Role = issuerRole
+                },
+                Subject = new KrptSubject
+                {
+                    Entity = entity,
+                    Role = payload.TryGetProperty("subjectRole", out var roleElement) 
+                        ? roleElement.GetString() ?? KrptRoles.Tier2OperationalExecutor 
+                        : KrptRoles.Tier2OperationalExecutor
+                },
+                SentinelDirectives = new SentinelDirectives
+                {
+                    RequiredSignature = issuerAuthority,
+                    RequiredRole = issuerRole,
+                    BlockUnverifiedActions = true,
+                    FinalityEnforce = new FinalityEnforce
+                    {
+                        MayInitiate = false,
+                        MayExecuteIfSovAuthorized = true
+                    },
+                    KrptEvents = new KrptEvents
+                    {
+                        AllowIfSovSigned = true,
+                        RejectRoleEscalation = true,
+                        LogAll = true
+                    }
+                },
+                Propagation = KrptPropagationTargets.SentinelCore.ToList(),
+                Status = "ACTIVE",
+                Timestamp = DateTime.UtcNow
+            };
+
+            var result = await _krptBlockService.RegisterSentinelActivationAsync(block);
+            
+            _logger.LogInformation("Sentinel.Activation registered for entity {Entity} with anchor {AnchorId}", 
+                entity, anchorId);
+            
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error processing Sentinel.Activation");
+            return ProcessResult.Failed($"Sentinel.Activation processing error: {ex.Message}");
+        }
+    }
+
+    private async Task<ProcessResult> ProcessFabricOpsProfile(JsonElement payload)
+    {
+        _logger.LogInformation("Processing Fabric.OpsProfile KRPT block");
+        
+        try
+        {
+            var anchorId = payload.GetProperty("anchorId").GetString() ?? "";
+            var entity = payload.GetProperty("entity").GetString() ?? "";
+            var issuerAuthority = payload.GetProperty("issuerAuthority").GetString() ?? "";
+            var issuerRole = payload.GetProperty("issuerRole").GetString() ?? "";
+
+            var jobs = new Dictionary<string, string>();
+            if (payload.TryGetProperty("jobs", out var jobsElement) && jobsElement.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var job in jobsElement.EnumerateObject())
+                {
+                    jobs[job.Name] = job.Value.GetString() ?? "EXECUTE_WITH_SOV_AUTH";
+                }
+            }
+
+            var endpoints = new Dictionary<string, string>();
+            if (payload.TryGetProperty("endpoints", out var endpointsElement) && endpointsElement.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var endpoint in endpointsElement.EnumerateObject())
+                {
+                    endpoints[endpoint.Name] = endpoint.Value.GetString() ?? "CALL";
+                }
+            }
+
+            var block = new FabricOpsProfileBlock
+            {
+                AnchorId = anchorId,
+                Issuer = new KrptIssuer
+                {
+                    Authority = issuerAuthority,
+                    Role = issuerRole
+                },
+                Subject = new KrptSubject
+                {
+                    Entity = entity,
+                    Role = payload.TryGetProperty("subjectRole", out var roleElement) 
+                        ? roleElement.GetString() ?? KrptRoles.Tier2OperationalExecutor 
+                        : KrptRoles.Tier2OperationalExecutor
+                },
+                FabricPermissions = new FabricPermissions
+                {
+                    Jobs = jobs,
+                    Endpoints = endpoints,
+                    Limits = new FabricLimits
+                    {
+                        MaxParallelJobs = payload.TryGetProperty("maxParallelJobs", out var maxJobsElement) 
+                            ? maxJobsElement.GetInt32() : 3,
+                        RequireDryRunBeforeFirstLive = payload.TryGetProperty("requireDryRun", out var dryRunElement) 
+                            ? dryRunElement.GetBoolean() : true
+                    }
+                },
+                Enforcement = new EnforcementConfig
+                {
+                    CheckDelegationAnchor = payload.TryGetProperty("delegationAnchor", out var delegationElement) 
+                        ? delegationElement.GetString() ?? "" : "",
+                    CheckSentinelActivation = payload.TryGetProperty("sentinelActivation", out var sentinelElement) 
+                        ? sentinelElement.GetString() ?? "" : ""
+                },
+                Propagation = KrptPropagationTargets.FabricOperations.ToList(),
+                Status = "ACTIVE",
+                Timestamp = DateTime.UtcNow
+            };
+
+            var result = await _krptBlockService.RegisterFabricOpsProfileAsync(block);
+            
+            _logger.LogInformation("Fabric.OpsProfile registered for entity {Entity} with anchor {AnchorId}", 
+                entity, anchorId);
+            
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error processing Fabric.OpsProfile");
+            return ProcessResult.Failed($"Fabric.OpsProfile processing error: {ex.Message}");
+        }
+    }
+
+    private async Task<ProcessResult> ProcessKrptBlockRegistration(JsonElement payload)
+    {
+        _logger.LogInformation("Processing KRPT block registration");
+        
+        try
+        {
+            var blockType = payload.GetProperty("blockType").GetString() ?? "";
+            
+            return blockType.ToLowerInvariant() switch
+            {
+                "sentinel.activation" => await ProcessSentinelActivation(payload),
+                "fabric.opsprofile" => await ProcessFabricOpsProfile(payload),
+                _ => ProcessResult.Failed($"Unknown KRPT block type: {blockType}")
+            };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error processing KRPT block registration");
+            return ProcessResult.Failed($"KRPT block registration error: {ex.Message}");
+        }
+    }
+
+    private async Task<ProcessResult> ProcessFabricJobExecution(JsonElement payload)
+    {
+        _logger.LogInformation("Processing Fabric job execution request");
+        
+        try
+        {
+            var entity = payload.GetProperty("entity").GetString() ?? "";
+            var jobName = payload.GetProperty("jobName").GetString() ?? "";
+            var hasSovereignAuth = payload.TryGetProperty("sovereignAuthorization", out var sovAuthElement) 
+                && sovAuthElement.GetBoolean();
+
+            var isAuthorized = await _krptBlockService.ValidateJobExecutionAsync(entity, jobName, hasSovereignAuth);
+            
+            if (!isAuthorized)
+            {
+                _logger.LogWarning("Entity {Entity} not authorized to execute job {JobName}", entity, jobName);
+                return ProcessResult.Rejected($"Entity {entity} not authorized to execute job {jobName}");
+            }
+
+            _logger.LogInformation("Entity {Entity} authorized to execute job {JobName}", entity, jobName);
+            
+            return ProcessResult.Success(new
+            {
+                Entity = entity,
+                JobName = jobName,
+                Status = "Authorized",
+                ExecutionId = Guid.NewGuid(),
+                Timestamp = DateTime.UtcNow
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error processing Fabric job execution");
+            return ProcessResult.Failed($"Fabric job execution error: {ex.Message}");
+        }
+    }
+
+    private async Task<ProcessResult> ProcessFabricEndpointAccess(JsonElement payload)
+    {
+        _logger.LogInformation("Processing Fabric endpoint access request");
+        
+        try
+        {
+            var entity = payload.GetProperty("entity").GetString() ?? "";
+            var endpoint = payload.GetProperty("endpoint").GetString() ?? "";
+            var hasSovereignAuth = payload.TryGetProperty("sovereignAuthorization", out var sovAuthElement) 
+                && sovAuthElement.GetBoolean();
+
+            var isAuthorized = await _krptBlockService.ValidateEndpointAccessAsync(entity, endpoint, hasSovereignAuth);
+            
+            if (!isAuthorized)
+            {
+                _logger.LogWarning("Entity {Entity} not authorized to access endpoint {Endpoint}", entity, endpoint);
+                return ProcessResult.Rejected($"Entity {entity} not authorized to access endpoint {endpoint}");
+            }
+
+            _logger.LogInformation("Entity {Entity} authorized to access endpoint {Endpoint}", entity, endpoint);
+            
+            return ProcessResult.Success(new
+            {
+                Entity = entity,
+                Endpoint = endpoint,
+                Status = "Authorized",
+                AccessId = Guid.NewGuid(),
+                Timestamp = DateTime.UtcNow
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error processing Fabric endpoint access");
+            return ProcessResult.Failed($"Fabric endpoint access error: {ex.Message}");
+        }
     }
 }
 
