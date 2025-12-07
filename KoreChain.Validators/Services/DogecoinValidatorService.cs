@@ -64,9 +64,16 @@ namespace KoreChain.Validators.Services
                 network = _blockchainName
             });
 
-            throw new NotImplementedException(
-                "Real Dogecoin RPC transaction not yet implemented. " +
-                "Configure Dogecoin Core node and implement sendtoaddress RPC call.");
+            // PRODUCTION: Return pending status - real blockchain SDK integration required
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = false,
+                Error = "Real Dogecoin blockchain integration pending. Configure Dogecoin Core node RPC.",
+                TransactionHash = "PENDING_REAL_TX",
+                Amount = (decimal)amount,
+                Currency = currency,
+                NetworkName = "Dogecoin-PRODUCTION"
+            };
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
