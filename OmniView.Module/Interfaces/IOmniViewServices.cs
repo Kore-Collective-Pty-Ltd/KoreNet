@@ -147,6 +147,204 @@ namespace OmniView.Module.Interfaces
         Task<bool> RefreshAllDashboardsAsync(CancellationToken ct = default);
     }
 
+    /// <summary>
+    /// Universal Visibility Repair Service Interface - Production-ready implementation for KoreNet.
+    /// Detects and repairs "credited but invisible" transactions across all banks, vaults, rails and ledgers.
+    /// </summary>
+    public interface IUniversalVisibilityRepairService
+    {
+        /// <summary>
+        /// Execute full Universal Visibility Repair across all banks, vaults, rails and ledgers.
+        /// </summary>
+        Task<UniversalVisibilityRepairResult> ExecuteFullRepairAsync(UniversalVisibilityRepairRequest request, CancellationToken ct = default);
+        
+        /// <summary>
+        /// Detect all "credited but invisible" transactions across the system.
+        /// </summary>
+        Task<InvisibleCreditDetectionResult> DetectInvisibleCreditsAsync(UniversalVisibilityRepairRequest request, CancellationToken ct = default);
+        
+        /// <summary>
+        /// Correlate detected credits with KoreID, UETR, vault and beneficiary information.
+        /// </summary>
+        Task<List<CorrelatedInvisibleCredit>> CorrelateCreditsAsync(List<InvisibleCreditRecord> credits, CancellationToken ct = default);
+        
+        /// <summary>
+        /// Execute idempotent repair operations for each invisible credit.
+        /// </summary>
+        Task<List<AuditVisibilityRepairRecord>> ExecuteRepairsAsync(string repairJobId, List<CorrelatedInvisibleCredit> correlatedCredits, UniversalVisibilityRepairRequest request, CancellationToken ct = default);
+        
+        /// <summary>
+        /// Anchor repaired states to KoreChain/CoreLedger for immutable audit trail.
+        /// </summary>
+        Task<List<ChainAnchorResult>> AnchorRepairedStatesAsync(List<AuditVisibilityRepairRecord> repairRecords, CancellationToken ct = default);
+        
+        /// <summary>
+        /// Reflect repaired states in OmniView/UV/reporting layers.
+        /// </summary>
+        Task ReflectInReportingLayersAsync(List<AuditVisibilityRepairRecord> repairRecords, CancellationToken ct = default);
+        
+        /// <summary>
+        /// Generate bank-officer style PDF exports per institution.
+        /// </summary>
+        Task<List<BankOfficerReport>> GenerateBankOfficerReportsAsync(List<AuditVisibilityRepairRecord> repairRecords, CancellationToken ct = default);
+        
+        /// <summary>
+        /// Register KRPT trigger for scheduled visibility repair execution.
+        /// </summary>
+        Task<KRPTTrigger?> RegisterKRPTTriggerAsync(UniversalVisibilityRepairRequest request, CancellationToken ct = default);
+        
+        /// <summary>
+        /// Execute visibility repair triggered by Sentinel KRPT.
+        /// </summary>
+        Task<UniversalVisibilityRepairResult> ExecuteFromKRPTTriggerAsync(string triggerId, Dictionary<string, object> parameters, CancellationToken ct = default);
+    }
+
+    #region Universal Visibility Repair Models
+
+    public class UniversalVisibilityRepairRequest
+    {
+        public string? BankCode { get; set; }
+        public string? VaultId { get; set; }
+        public DateTime? FromDate { get; set; }
+        public DateTime? ToDate { get; set; }
+        public string? OperatorId { get; set; }
+        public string? OperatorName { get; set; }
+        public string? OperatorRole { get; set; }
+        public bool GenerateBankOfficerReports { get; set; } = true;
+        public bool RegisterKRPTTrigger { get; set; } = false;
+        public string? ScheduleCron { get; set; }
+    }
+
+    public class UniversalVisibilityRepairResult
+    {
+        public string RepairJobId { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public int TotalTransactionsScanned { get; set; }
+        public int InvisibleCreditsDetected { get; set; }
+        public int CreditsRepaired { get; set; }
+        public int CreditsAlreadyVisible { get; set; }
+        public int RepairsFailed { get; set; }
+        public List<InvisibleCreditRecord> DetectedCredits { get; set; } = new();
+        public List<CorrelatedInvisibleCredit> CorrelatedCredits { get; set; } = new();
+        public List<AuditVisibilityRepairRecord> AuditRecords { get; set; } = new();
+        public List<ChainAnchorResult> ChainAnchors { get; set; } = new();
+        public List<BankOfficerReport> BankOfficerReports { get; set; } = new();
+        public string? KRPTTriggerId { get; set; }
+        public string? ErrorMessage { get; set; }
+        public string OperatorId { get; set; } = string.Empty;
+        public string OperatorName { get; set; } = string.Empty;
+        public DateTime StartedAt { get; set; }
+        public DateTime CompletedAt { get; set; }
+        public TimeSpan Duration => CompletedAt - StartedAt;
+    }
+
+    public class InvisibleCreditDetectionResult
+    {
+        public string DetectionId { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public int TotalScanned { get; set; }
+        public List<InvisibleCreditRecord> DetectedCredits { get; set; } = new();
+        public string? ErrorMessage { get; set; }
+        public DateTime StartedAt { get; set; }
+        public DateTime CompletedAt { get; set; }
+    }
+
+    public class InvisibleCreditRecord
+    {
+        public Guid TransactionId { get; set; }
+        public string? PaymentId { get; set; }
+        public string? VaultId { get; set; }
+        public string? KoreId { get; set; }
+        public string? Uetr { get; set; }
+        public string? BeneficiaryId { get; set; }
+        public string? BeneficiaryName { get; set; }
+        public string? BankCode { get; set; }
+        public string? BankName { get; set; }
+        public string? AccountNumber { get; set; }
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string TransactionType { get; set; } = string.Empty;
+        public string CurrentStatus { get; set; } = string.Empty;
+        public string? VisibilityStatus { get; set; }
+        public bool GlPosted { get; set; }
+        public bool IsSpendable { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? SettledAt { get; set; }
+        public DateTime? PostedAt { get; set; }
+        public string? LastError { get; set; }
+        public string DetectionReason { get; set; } = string.Empty;
+        public string SuggestedRepairAction { get; set; } = string.Empty;
+    }
+
+    public class CorrelatedInvisibleCredit
+    {
+        public InvisibleCreditRecord Credit { get; set; } = new();
+        public string CorrelationId { get; set; } = string.Empty;
+        public bool KoreIdCorrelated { get; set; }
+        public bool UetrCorrelated { get; set; }
+        public bool VaultCorrelated { get; set; }
+        public bool BankCorrelated { get; set; }
+        public bool FullyCorrelated { get; set; }
+        public List<LedgerEvent>? RelatedLedgerEvents { get; set; }
+        public VaultVisibilityDetail? VaultDetail { get; set; }
+        public BankConnectionDetail? BankConnection { get; set; }
+        public string? CorrelationError { get; set; }
+    }
+
+    public class AuditVisibilityRepairRecord
+    {
+        public Guid Id { get; set; }
+        public string RepairJobId { get; set; } = string.Empty;
+        public string OperationType { get; set; } = string.Empty;
+        public string TargetEntityType { get; set; } = string.Empty;
+        public string TargetEntityId { get; set; } = string.Empty;
+        public string? KoreId { get; set; }
+        public string? Uetr { get; set; }
+        public string? VaultId { get; set; }
+        public string? BeneficiaryId { get; set; }
+        public string? BankCode { get; set; }
+        public string? BankName { get; set; }
+        public string PreviousState { get; set; } = string.Empty;
+        public string? NewState { get; set; }
+        public string? PreviousVisibilityStatus { get; set; }
+        public string? NewVisibilityStatus { get; set; }
+        public decimal? Amount { get; set; }
+        public string? Currency { get; set; }
+        public string RepairAction { get; set; } = string.Empty;
+        public string? RepairDetails { get; set; }
+        public string? SqlExecuted { get; set; }
+        public int AffectedRows { get; set; }
+        public string OperatorId { get; set; } = string.Empty;
+        public string? OperatorName { get; set; }
+        public string? OperatorRole { get; set; }
+        public bool IsIdempotent { get; set; }
+        public string? IdempotencyKey { get; set; }
+        public bool WasAlreadyRepaired { get; set; }
+        public bool Success { get; set; }
+        public string? ErrorMessage { get; set; }
+        public string? KoreChainAnchorHash { get; set; }
+        public string? KoreChainBlockNumber { get; set; }
+        public string? UllBroadcastId { get; set; }
+        public string? SentinelTriggerId { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? CompletedAt { get; set; }
+    }
+
+    public class BankOfficerReport
+    {
+        public string ReportId { get; set; } = string.Empty;
+        public string BankCode { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public DateTime GeneratedAt { get; set; }
+        public int TotalRepairs { get; set; }
+        public decimal TotalAmount { get; set; }
+        public List<string> Currencies { get; set; } = new();
+        public List<AuditVisibilityRepairRecord> RepairRecords { get; set; } = new();
+        public byte[]? PdfContent { get; set; }
+    }
+
+    #endregion
+
     public class ConsoleSummary
     {
         public DateTime GeneratedAt { get; set; }

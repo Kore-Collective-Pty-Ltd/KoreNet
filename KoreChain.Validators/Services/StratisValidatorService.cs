@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Stratis transaction requires STRATIS_RPC_URL and STRATIS_PRIVATE_KEY. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("StratisValidatorService", new
-                {
-                    action = "CreateSimulatedStratisTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-stratis_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Stratis-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("StratisValidatorService", new
@@ -70,9 +54,16 @@ namespace KoreChain.Validators.Services
                 toAddress, amount, currency, network = _blockchainName
             });
 
-            throw new NotImplementedException(
-                "Real Stratis transaction not yet implemented. " +
-                "Configure Stratis SDK and implement STRAX transfer.");
+            // PRODUCTION: Return pending status - real blockchain SDK integration required
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = false,
+                Error = "Real Stratis blockchain integration pending. Configure Stratis SDK.",
+                TransactionHash = "PENDING_REAL_TX",
+                Amount = (decimal)amount,
+                Currency = currency,
+                NetworkName = "Stratis-PRODUCTION"
+            };
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

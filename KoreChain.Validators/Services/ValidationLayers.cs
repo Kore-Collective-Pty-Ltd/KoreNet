@@ -4,18 +4,21 @@ using System.Linq;
 using KoreChain.Validators.Types;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Security;
+using KoreIdSvc = Common.Fabric.Services.IKoreIdService;
 
 namespace KoreChain.Validators.Services
 {
     public class SyntaxValidationLayer : IValidationLayer
     {
         private readonly ILogger _logger;
+        private readonly KoreIdSvc _koreIdService;
         public string LayerName => "Syntax Validation";
         public int Priority => 1;
 
-        public SyntaxValidationLayer(ILogger logger)
+        public SyntaxValidationLayer(ILogger logger, KoreIdSvc koreIdService)
         {
             _logger = logger;
+            _koreIdService = koreIdService;
         }
 
         public async Task<ValidationResult> ValidateBlockAsync(Block block)
@@ -84,11 +87,8 @@ namespace KoreChain.Validators.Services
 
         private bool IsValidPdfKoreIdFormat(string koreId)
         {
-            if (string.IsNullOrWhiteSpace(koreId))
-                return false;
-
-            var pdfPattern = @"^[0-9]{6}[0-9a-f]{2}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
-            return System.Text.RegularExpressions.Regex.IsMatch(koreId, pdfPattern);
+            // Use shared KoreIdService for consistent PDF specification validation
+            return _koreIdService.ValidatePdfSpecificationFormat(koreId);
         }
     }
 

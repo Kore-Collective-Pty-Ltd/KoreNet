@@ -58,13 +58,13 @@ korenet-api:
     - name: Redis__Port
       value: "6379"
     - name: ULL__Enabled
-      value: "false"
+      value: "true"
     - name: PolicyEngine__Enabled
-      value: "false"
+      value: "true"
     - name: ComplianceCheck__Enabled
-      value: "false"
+      value: "true"
     - name: AuditTrail__Enabled
-      value: "false"
+      value: "true"
   
   secretRefs: []
   
@@ -140,11 +140,11 @@ fabric-data:
     - name: Redis__Port
       value: "6379"
     - name: PolicyEngine__Enabled
-      value: "false"
+      value: "true"
     - name: ComplianceCheck__Enabled
-      value: "false"
+      value: "true"
     - name: AuditTrail__Enabled
-      value: "false"
+      value: "true"
   
   livenessProbe:
     httpGet:

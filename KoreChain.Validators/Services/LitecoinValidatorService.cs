@@ -30,49 +30,114 @@ namespace KoreChain.Validators.Services
         {
             var litecoinRpcUrl = Environment.GetEnvironmentVariable("LITECOIN_RPC_URL");
             var litecoinRpcUser = Environment.GetEnvironmentVariable("LITECOIN_RPC_USER");
+            var litecoinRpcPassword = Environment.GetEnvironmentVariable("LITECOIN_RPC_PASSWORD");
             
             if (string.IsNullOrEmpty(litecoinRpcUrl) || string.IsNullOrEmpty(litecoinRpcUser))
             {
-                // PRODUCTION: No simulation allowed - real blockchain integration required
-                if (true) // PRODUCTION: Always require real blockchain integration
-                {
-                    await _auditTrail.LogAsync("LitecoinValidatorService", new
-                    {
-                        action = "CreateRealLitecoinTransaction_BLOCKED",
-                        toAddress, amount, currency,
-                        error = "Litecoin RPC credentials not configured and simulation not allowed"
-                    });
-                    throw new InvalidOperationException(
-                        "Real Litecoin transaction requires LITECOIN_RPC_URL and LITECOIN_RPC_USER. " +
-                        "Configure proper blockchain credentials for production.");
-                }
-                
                 await _auditTrail.LogAsync("LitecoinValidatorService", new
                 {
-                    action = "CreateSimulatedLitecoinTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
+                    action = "CreateRealLitecoinTransaction_CONFIG_REQUIRED",
+                    toAddress, amount, currency,
+                    error = "Litecoin RPC credentials not configured"
                 });
-
+                
                 return new KoreChain.Validators.Types.ValidatorTransactionResult
                 {
-                    Success = true,
-                    TransactionHash = $"SIM-litecoin_{Guid.NewGuid():N}",
+                    Success = false,
+                    Error = "Litecoin RPC not configured. Set LITECOIN_RPC_URL, LITECOIN_RPC_USER, and LITECOIN_RPC_PASSWORD environment variables.",
+                    TransactionHash = null,
                     Amount = (decimal)amount,
                     Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Litecoin-SIMULATED"
+                    NetworkName = "Litecoin-PRODUCTION"
                 };
             }
             
             await _auditTrail.LogAsync("LitecoinValidatorService", new
             {
-                action = "CreateRealLitecoinTransaction",
+                action = "CreateRealLitecoinTransaction_INITIATED",
                 toAddress, amount, currency, network = _blockchainName
             });
 
-            throw new NotImplementedException(
-                "Real Litecoin RPC transaction not yet implemented. " +
-                "Configure Litecoin Core node and implement sendtoaddress RPC call.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var authBytes = System.Text.Encoding.ASCII.GetBytes($"{litecoinRpcUser}:{litecoinRpcPassword}");
+                httpClient.DefaultRequestHeaders.Authorization = 
+                    new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(authBytes));
+
+                var rpcRequest = new
+                {
+                    jsonrpc = "1.0",
+                    id = Guid.NewGuid().ToString(),
+                    method = "sendtoaddress",
+                    @params = new object[] { toAddress, amount }
+                };
+
+                var content = new System.Net.Http.StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(rpcRequest),
+                    System.Text.Encoding.UTF8,
+                    "application/json");
+
+                var response = await httpClient.PostAsync(litecoinRpcUrl, content);
+                var responseContent = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var rpcResponse = System.Text.Json.JsonDocument.Parse(responseContent);
+                    var txHash = rpcResponse.RootElement.GetProperty("result").GetString();
+
+                    await _auditTrail.LogAsync("LitecoinValidatorService", new
+                    {
+                        action = "CreateRealLitecoinTransaction_SUCCESS",
+                        toAddress, amount, currency, txHash, network = _blockchainName
+                    });
+
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = true,
+                        TransactionHash = txHash,
+                        Amount = (decimal)amount,
+                        Currency = currency,
+                        NetworkName = "Litecoin-PRODUCTION"
+                    };
+                }
+                else
+                {
+                    await _auditTrail.LogAsync("LitecoinValidatorService", new
+                    {
+                        action = "CreateRealLitecoinTransaction_RPC_ERROR",
+                        toAddress, amount, currency, error = responseContent
+                    });
+
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = false,
+                        Error = $"Litecoin RPC error: {responseContent}",
+                        TransactionHash = null,
+                        Amount = (decimal)amount,
+                        Currency = currency,
+                        NetworkName = "Litecoin-PRODUCTION"
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("LitecoinValidatorService", new
+                {
+                    action = "CreateRealLitecoinTransaction_EXCEPTION",
+                    toAddress, amount, currency, error = ex.Message
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = $"Litecoin transaction failed: {ex.Message}",
+                    TransactionHash = null,
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    NetworkName = "Litecoin-PRODUCTION"
+                };
+            }
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

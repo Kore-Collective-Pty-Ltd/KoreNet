@@ -28,6 +28,8 @@ public class SentinelDbContext : DbContext
     public DbSet<RemediationExecution> RemediationExecutions { get; set; }
     public DbSet<EmergencyPaymentRequest> EmergencyPaymentRequests { get; set; }
     public DbSet<ProductionTraceRecord> ProductionTraceRecords { get; set; }
+    public DbSet<SentinelOperator> SentinelOperators { get; set; }
+    public DbSet<AuditSentinelOperator> AuditSentinelOperators { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -137,6 +139,52 @@ public class SentinelDbContext : DbContext
             entity.Property(e => e.Amount).HasPrecision(18, 4);
             entity.Property(e => e.Status).IsRequired().HasMaxLength(50);
             entity.Property(e => e.TracedAt).IsRequired();
+        });
+
+        modelBuilder.Entity<SentinelOperator>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.KoreId).IsRequired().HasMaxLength(34);
+            entity.Property(e => e.OperatorName).IsRequired().HasMaxLength(255);
+            entity.Property(e => e.Email).IsRequired().HasMaxLength(255);
+            entity.Property(e => e.ServicePrincipalId).HasMaxLength(255);
+            entity.Property(e => e.AppRegistrationId).HasMaxLength(255);
+            entity.Property(e => e.ApprovedBy).HasMaxLength(255);
+            entity.Property(e => e.DisabledBy).HasMaxLength(255);
+            entity.Property(e => e.DisabledReason).HasMaxLength(1000);
+            entity.HasIndex(e => e.KoreId).IsUnique();
+            entity.HasIndex(e => e.Email);
+            entity.HasIndex(e => e.Status);
+            entity.HasIndex(e => e.OperatorType);
+            entity.HasIndex(e => e.IsAllowedOperator);
+            entity.HasIndex(e => e.CreatedAt);
+            entity.Ignore(e => e.Roles);
+            entity.Ignore(e => e.AssociatedKoreIdentities);
+        });
+
+        modelBuilder.Entity<AuditSentinelOperator>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.KoreId).IsRequired().HasMaxLength(34);
+            entity.Property(e => e.OperatorName).IsRequired().HasMaxLength(255);
+            entity.Property(e => e.ActionDetails).HasMaxLength(2000);
+            entity.Property(e => e.PerformedBy).IsRequired().HasMaxLength(255);
+            entity.Property(e => e.PerformedByKoreId).HasMaxLength(34);
+            entity.Property(e => e.PreviousStatus).HasMaxLength(50);
+            entity.Property(e => e.NewStatus).HasMaxLength(50);
+            entity.Property(e => e.KrptActionId).HasMaxLength(100);
+            entity.Property(e => e.KrptActionSummary).HasMaxLength(2000);
+            entity.Property(e => e.AnomalyDetails).HasMaxLength(2000);
+            entity.Property(e => e.IpAddress).HasMaxLength(50);
+            entity.Property(e => e.UserAgent).HasMaxLength(500);
+            entity.HasIndex(e => e.OperatorId);
+            entity.HasIndex(e => e.Action);
+            entity.HasIndex(e => e.PerformedAt);
+            entity.HasIndex(e => e.AnomalyDetected);
+            entity.HasIndex(e => new { e.OperatorId, e.PerformedAt });
+            entity.Ignore(e => e.RevokedRoles);
+            entity.Ignore(e => e.RevokedApiKeys);
+            entity.Ignore(e => e.RevokedAccessTokens);
         });
 
         base.OnModelCreating(modelBuilder);

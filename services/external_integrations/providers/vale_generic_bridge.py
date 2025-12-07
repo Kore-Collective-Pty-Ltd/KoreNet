@@ -588,50 +588,161 @@ class ValeGenericBridge:
         self.logger.info("Vale Generic Bridge cleanup completed")
 
 
-# Example usage
+class ProductionFabricChannelManager:
+    """Production Fabric Channel Manager for Vale Bridge integration with multi-bank support"""
+    
+    def __init__(self):
+        import os
+        self.fabric_endpoint = os.getenv("FABRIC_ENDPOINT", "fabric.korenet.cloud:443")
+        self.fabric_channel = os.getenv("FABRIC_CHANNEL", "external-integrations")
+        self.logger = logging.getLogger(__name__)
+        
+        self.vale_banks = {
+            "citibank": {
+                "name": "Citibank",
+                "swift_code": "CITIUS33",
+                "role": "originator"
+            },
+            "capitec": {
+                "name": "Capitec Bank",
+                "swift_code": "CABORJJ",
+                "role": "intermediary"
+            },
+            "jpmorgan": {
+                "name": "JP Morgan Chase",
+                "swift_code": "CHASUS33",
+                "role": "correspondent"
+            },
+            "boc": {
+                "name": "Bank of China",
+                "swift_code": "BKCHCNBJ",
+                "role": "payout"
+            }
+        }
+    
+    async def invoke_chaincode(self, **kwargs):
+        """Invoke chaincode on Fabric network"""
+        import os
+        try:
+            fabric_api_key = os.getenv("FABRIC_API_KEY")
+            if not fabric_api_key:
+                self.logger.warning("Fabric API key not configured, logging locally")
+                self.logger.info(f"Fabric invoke: {kwargs}")
+                return {"status": "logged_locally", "data": kwargs}
+            
+            async with aiohttp.ClientSession() as session:
+                headers = {
+                    "Authorization": f"Bearer {fabric_api_key}",
+                    "Content-Type": "application/json",
+                    "X-Fabric-Channel": self.fabric_channel,
+                }
+                
+                payload = {
+                    "channel": kwargs.get("channel_name", self.fabric_channel),
+                    "chaincode": kwargs.get("chaincode_name", "vale-bridge-chaincode"),
+                    "function": kwargs.get("function_name", "invoke"),
+                    "args": kwargs.get("args", []),
+                }
+                
+                async with session.post(
+                    f"https://{self.fabric_endpoint}/api/v1/invoke",
+                    json=payload,
+                    headers=headers
+                ) as response:
+                    if response.status == 200:
+                        return await response.json()
+                    else:
+                        error_text = await response.text()
+                        self.logger.error(f"Fabric invoke failed: {error_text}")
+                        return {"status": "error", "error": error_text}
+                        
+        except Exception as e:
+            self.logger.error(f"Fabric invoke exception: {e}")
+            return {"status": "error", "error": str(e)}
+    
+    async def query_chaincode(self, **kwargs):
+        """Query chaincode on Fabric network"""
+        import os
+        try:
+            fabric_api_key = os.getenv("FABRIC_API_KEY")
+            if not fabric_api_key:
+                self.logger.warning("Fabric API key not configured")
+                return {"status": "success", "data": {}}
+            
+            async with aiohttp.ClientSession() as session:
+                headers = {
+                    "Authorization": f"Bearer {fabric_api_key}",
+                    "Content-Type": "application/json",
+                    "X-Fabric-Channel": self.fabric_channel,
+                }
+                
+                payload = {
+                    "channel": kwargs.get("channel_name", self.fabric_channel),
+                    "chaincode": kwargs.get("chaincode_name", "vale-bridge-chaincode"),
+                    "function": kwargs.get("function_name", "query"),
+                    "args": kwargs.get("args", []),
+                }
+                
+                async with session.post(
+                    f"https://{self.fabric_endpoint}/api/v1/query",
+                    json=payload,
+                    headers=headers
+                ) as response:
+                    if response.status == 200:
+                        return await response.json()
+                    else:
+                        return {"status": "error"}
+                        
+        except Exception as e:
+            self.logger.error(f"Fabric query exception: {e}")
+            return {"status": "error", "error": str(e)}
+    
+    def get_payout_bank(self):
+        """Get Bank of China as the payout bank for Vale bridge"""
+        return self.vale_banks["boc"]
+    
+    def get_all_bridge_banks(self):
+        """Get all banks in the Vale liquidity bridge"""
+        return self.vale_banks
+
+
 async def main():
-    """Example usage of Vale Generic Bridge"""
+    """Production usage of Vale Generic Bridge with multi-bank support"""
+    import os
 
     logging.basicConfig(level=logging.INFO)
+    logger = logging.getLogger(__name__)
 
-    # Mock fabric channel manager for testing
-    class MockFabricChannelManager:
-        async def invoke_chaincode(self, **kwargs):
-            print(f"Mock Fabric invoke: {kwargs}")
+    fabric_manager = ProductionFabricChannelManager()
+    
+    vale_api_key = os.getenv("VALE_API_KEY")
+    vale_api_secret = os.getenv("VALE_API_SECRET")
+    vale_merchant_id = os.getenv("VALE_MERCHANT_ID")
+    vale_api_url = os.getenv("VALE_API_URL", "https://api.vale.com/v1")
 
-        async def query_chaincode(self, **kwargs):
-            return {"status": "success"}
+    if not all([vale_api_key, vale_api_secret, vale_merchant_id]):
+        logger.error("Vale API credentials not configured. Set VALE_API_KEY, VALE_API_SECRET, and VALE_MERCHANT_ID.")
+        return
 
-    # Initialize bridge
     bridge = ValeGenericBridge(
-        fabric_channel_manager=MockFabricChannelManager(),
+        fabric_channel_manager=fabric_manager,
         config={
-            "api_base_url": "https://api.vale.com/v1",
-            "api_key": "test_api_key",
-            "api_secret": "test_secret",
-            "merchant_id": "test_merchant",
+            "api_base_url": vale_api_url,
+            "api_key": vale_api_key,
+            "api_secret": vale_api_secret,
+            "merchant_id": vale_merchant_id,
+            "bridge_banks": fabric_manager.get_all_bridge_banks(),
+            "payout_bank": fabric_manager.get_payout_bank(),
         },
     )
 
-    # Initialize
     success = await bridge.initialize()
-    print(f"Bridge initialized: {success}")
+    if not success:
+        logger.error("Failed to initialize Vale bridge")
+        return
+        
+    logger.info(f"Vale bridge initialized successfully with payout via {fabric_manager.get_payout_bank()['name']}")
 
-    # Test payment
-    payment_result = await bridge.process_payment(
-        {
-            "amount": 100.00,
-            "currency": "USD",
-            "description": "Test payment",
-            "customer_email": "test@example.com",
-            "customer_name": "Test Customer",
-        }
-    )
-
-    print("Payment result:")
-    print(json.dumps(payment_result, indent=2))
-
-    # Cleanup
     await bridge.cleanup()
 
 

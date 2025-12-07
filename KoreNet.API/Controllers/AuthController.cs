@@ -4,6 +4,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Common.Fabric.Audit;
+using Common.Fabric.Auth;
 using Common.Fabric.Services;
 using KoreNet.API.Models;
 
@@ -318,11 +319,22 @@ namespace KoreNet.API.Controllers
             if (string.IsNullOrEmpty(email))
                 throw new ArgumentNullException(nameof(email), "Email cannot be null or empty");
 
-            var secretKey = _configuration["JWT:SecretKey"];
-            var issuer = _configuration["JWT:Issuer"] ?? "korenet.cloud";
-            var audience = _configuration["JWT:Audience"] ?? "api.korenet.cloud";
+            // Use centralized JWT secret resolution for consistency with CardManagementPortal validation
+            var secret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+                         ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
+                         ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
+                         ?? Environment.GetEnvironmentVariable("JWT_SECRET")
+                         ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
+                         ?? _configuration["JwtValidation:SecretKey"]
+                         ?? _configuration["JWT:SecretKey"]
+                         ?? JwtValidationOptions.DefaultSecretKey;
 
-            var key = Encoding.UTF8.GetBytes(secretKey);
+            var issuer = _configuration["JwtValidation:Issuer"] ?? _configuration["JWT:Issuer"] ?? "korenet.cloud";
+            var audience = _configuration["JwtValidation:Audience"] ?? _configuration["JWT:Audience"] ?? "api.korenet.cloud";
+
+            // Use the same key derivation as JwtValidationOptions for consistency
+            var key = JwtValidationOptions.GetKeyBytes(secret);
+            
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(new[]
