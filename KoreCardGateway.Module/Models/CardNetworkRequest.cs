@@ -12,6 +12,13 @@ public class CardNetworkRequest
     public string MerchantName { get; set; } = string.Empty;
     public TransactionType Type { get; set; }
     public Dictionary<string, string> Metadata { get; set; } = new();
+    
+    // AI risk assessment properties
+    public string? MerchantCategory { get; set; }
+    public string? CardType { get; set; }
+    public bool IsInternational { get; set; }
+    public string? CustomerId { get; set; }
+    public string? DeviceFingerprint { get; set; }
 }
 
 public enum TransactionType

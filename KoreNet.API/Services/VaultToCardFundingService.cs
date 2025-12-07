@@ -252,19 +252,58 @@ namespace KoreNet.API.Services
                 Status = "pending"
             };
 
-            // TODO: Temporarily disabled until CreateStagedTransactionRequest is added to korefabric.proto
-            // This ledger compliance entry creation requires adding the following to Fabric.Data/Protos/korefabric.proto:
-            // rpc CreateStagedTransaction(CreateStagedTransactionRequest) returns (CreateStagedTransactionResponse);
-            // message CreateStagedTransactionRequest {
-            //     string TransactionData = 1;
-            //     int32 Status = 2;
-            // }
-            //
-            // await _fabricClient.CreateStagedTransactionAsync(new Fabric.Data.Protos.CreateStagedTransactionRequest
-            // {
-            //     TransactionData = JsonSerializer.Serialize(ledgerEntry),
-            //     Status = 0
-            // });
+            try
+            {
+                var fabricApiUrl = Environment.GetEnvironmentVariable("FABRIC_API_URL") 
+                    ?? _configuration["FabricService:ApiUrl"]
+                    ?? "https://fabric.korenet.cloud/api/v1";
+                var fabricApiKey = Environment.GetEnvironmentVariable("FABRIC_API_KEY")
+                    ?? _configuration["FabricService:ApiKey"];
+
+                if (!string.IsNullOrEmpty(fabricApiKey))
+                {
+                    using var httpClient = new HttpClient();
+                    httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {fabricApiKey}");
+                    httpClient.DefaultRequestHeaders.Add("X-KoreNet-Service", "VaultToCardFundingService");
+
+                    var stagedTransactionPayload = new
+                    {
+                        transaction_data = JsonSerializer.Serialize(ledgerEntry),
+                        status = 0,
+                        transaction_type = "vault_to_card",
+                        vault_id = request.VaultKoreId,
+                        card_id = request.CardId,
+                        amount = request.Amount,
+                        timestamp = DateTime.UtcNow.ToString("O")
+                    };
+
+                    var content = new StringContent(
+                        JsonSerializer.Serialize(stagedTransactionPayload),
+                        System.Text.Encoding.UTF8,
+                        "application/json");
+
+                    var response = await httpClient.PostAsync(
+                        $"{fabricApiUrl}/staged-transactions",
+                        content);
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        _logger.LogInformation("Staged transaction created via Fabric API for vault {VaultId}", request.VaultKoreId);
+                    }
+                    else
+                    {
+                        _logger.LogWarning("Fabric API staged transaction creation returned {StatusCode}", response.StatusCode);
+                    }
+                }
+                else
+                {
+                    _logger.LogWarning("Fabric API key not configured, staged transaction logged locally only");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to create staged transaction via Fabric API, continuing with local audit");
+            }
 
             await _auditTrail.LogAsync("LedgerComplianceEntryCreated", ledgerEntry);
         }
