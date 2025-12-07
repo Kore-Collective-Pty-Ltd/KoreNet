@@ -6,6 +6,7 @@ using KoreChain.Validators.Types;
 using KoreChain.Validators.Exceptions;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
+using KoreIdSvc = Common.Fabric.Services.IKoreIdService;
 
 namespace KoreChain.Validators.Services
 {
@@ -21,7 +22,8 @@ namespace KoreChain.Validators.Services
             ValidatorConfiguration config, 
             IConsensusMechanism consensusMechanism,
             ILogger<AdvancedValidator> logger,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            KoreIdSvc koreIdService)
         {
             _config = config ?? throw new ValidatorConfigurationException("Configuration cannot be null");
             _consensusMechanism = consensusMechanism ?? throw new ValidatorConfigurationException("Consensus mechanism cannot be null");
@@ -30,7 +32,7 @@ namespace KoreChain.Validators.Services
 
             _validationLayers = new List<IValidationLayer>
             {
-                new SyntaxValidationLayer(_logger),
+                new SyntaxValidationLayer(_logger, koreIdService),
                 new SemanticValidationLayer(_logger),
                 new CryptographicValidationLayer(_logger),
                 new EconomicValidationLayer(_logger),
