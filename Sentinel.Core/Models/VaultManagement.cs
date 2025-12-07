@@ -1111,3 +1111,115 @@ public class KrptApprovalResponse
     public string Reason { get; set; } = string.Empty;
     public DateTime ApprovedAt { get; set; } = DateTime.UtcNow;
 }
+
+public enum SentinelOperatorStatus
+{
+    Active,
+    Disabled,
+    PendingApproval,
+    Revoked
+}
+
+public enum SentinelOperatorType
+{
+    Human,
+    ServicePrincipal,
+    AppRegistration,
+    SystemAccount
+}
+
+public class SentinelOperator
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string KoreId { get; set; } = string.Empty;
+    public string OperatorName { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public SentinelOperatorType OperatorType { get; set; } = SentinelOperatorType.Human;
+    public SentinelOperatorStatus Status { get; set; } = SentinelOperatorStatus.PendingApproval;
+    public List<string> Roles { get; set; } = new();
+    public List<string> AssociatedKoreIdentities { get; set; } = new();
+    public string ServicePrincipalId { get; set; } = string.Empty;
+    public string AppRegistrationId { get; set; } = string.Empty;
+    public bool IsAllowedOperator { get; set; } = false;
+    public bool RequiresCeoApproval { get; set; } = true;
+    public string ApprovedBy { get; set; } = string.Empty;
+    public DateTime? ApprovedAt { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? LastActiveAt { get; set; }
+    public DateTime? DisabledAt { get; set; }
+    public string DisabledBy { get; set; } = string.Empty;
+    public string DisabledReason { get; set; } = string.Empty;
+}
+
+public enum AuditSentinelOperatorAction
+{
+    Created,
+    Approved,
+    Disabled,
+    RoleRevoked,
+    ApiKeyRevoked,
+    AccessTokenRevoked,
+    KrptActionReviewed,
+    Reactivated
+}
+
+public class AuditSentinelOperator
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string KoreId { get; set; } = string.Empty;
+    public Guid OperatorId { get; set; }
+    public string OperatorName { get; set; } = string.Empty;
+    public AuditSentinelOperatorAction Action { get; set; }
+    public string ActionDetails { get; set; } = string.Empty;
+    public string PerformedBy { get; set; } = string.Empty;
+    public string PerformedByKoreId { get; set; } = string.Empty;
+    public DateTime PerformedAt { get; set; } = DateTime.UtcNow;
+    public string PreviousStatus { get; set; } = string.Empty;
+    public string NewStatus { get; set; } = string.Empty;
+    public List<string> RevokedRoles { get; set; } = new();
+    public List<string> RevokedApiKeys { get; set; } = new();
+    public List<string> RevokedAccessTokens { get; set; } = new();
+    public string KrptActionId { get; set; } = string.Empty;
+    public string KrptActionSummary { get; set; } = string.Empty;
+    public bool AnomalyDetected { get; set; } = false;
+    public string AnomalyDetails { get; set; } = string.Empty;
+    public string IpAddress { get; set; } = string.Empty;
+    public string UserAgent { get; set; } = string.Empty;
+}
+
+public class SentinelOperatorPruneRequest
+{
+    public List<string> AllowedOperatorKoreIds { get; set; } = new();
+    public List<string> AllowedOperatorEmails { get; set; } = new();
+    public bool ReviewKrptActions { get; set; } = true;
+    public bool RevokeApiKeys { get; set; } = true;
+    public bool RevokeAccessTokens { get; set; } = true;
+    public string PerformedBy { get; set; } = string.Empty;
+    public string PerformedByKoreId { get; set; } = string.Empty;
+    public string Reason { get; set; } = string.Empty;
+}
+
+public class SentinelOperatorPruneResult
+{
+    public int TotalOperatorsReviewed { get; set; }
+    public int OperatorsDisabled { get; set; }
+    public int ApiKeysRevoked { get; set; }
+    public int AccessTokensRevoked { get; set; }
+    public int KrptActionsReviewed { get; set; }
+    public int AnomaliesDetected { get; set; }
+    public List<AuditSentinelOperator> AuditRecords { get; set; } = new();
+    public List<string> DisabledOperatorIds { get; set; } = new();
+    public List<string> AnomalyReports { get; set; } = new();
+    public DateTime ExecutedAt { get; set; } = DateTime.UtcNow;
+    public string ExecutedBy { get; set; } = string.Empty;
+}
+
+public class SentinelOperatorApprovalRequest
+{
+    public Guid OperatorId { get; set; }
+    public string CeoApproverKoreId { get; set; } = string.Empty;
+    public string CeoApproverName { get; set; } = string.Empty;
+    public string ApprovalReason { get; set; } = string.Empty;
+    public List<string> ApprovedRoles { get; set; } = new();
+    public byte[] CeoSignature { get; set; } = Array.Empty<byte>();
+}
