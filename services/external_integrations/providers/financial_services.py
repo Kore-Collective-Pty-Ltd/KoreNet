@@ -244,21 +244,141 @@ class FinancialServicesManager:
             return {"success": False, "error": str(e), "service": service_id}
 
     async def _wise_transfer(self, transfer_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Process Wise transfer"""
+        """Process Wise transfer via real API"""
+        import os
 
-        # Mock Wise transfer implementation
-        return {
-            "success": True,
-            "transfer_id": f"WISE-{datetime.now().timestamp()}",
-            "service": "wise",
-            "amount": transfer_data.get("source_amount"),
-            "source_currency": transfer_data.get("source_currency"),
-            "target_amount": transfer_data.get("target_amount"),
-            "target_currency": transfer_data.get("target_currency"),
-            "recipient": transfer_data.get("recipient"),
-            "status": "processing",
-            "wise_quote_id": f"WQ{int(datetime.now().timestamp())}",
-        }
+        try:
+            wise_api_token = os.getenv("WISE_API_TOKEN")
+            wise_profile_id = os.getenv("WISE_PROFILE_ID")
+            wise_api_base = os.getenv("WISE_API_URL", "https://api.wise.com/v1")
+
+            if not wise_api_token or not wise_profile_id:
+                self.logger.warning("Wise API credentials not configured, using fallback mode")
+                return {
+                    "success": False,
+                    "error": "Wise API credentials not configured. Set WISE_API_TOKEN and WISE_PROFILE_ID environment variables.",
+                    "service": "wise",
+                    "requires_config": True,
+                }
+
+            session = self.sessions.get("wise")
+            if not session:
+                await self.initialize_provider("wise")
+                session = self.sessions.get("wise")
+
+            headers = await self._get_wise_headers()
+
+            quote_payload = {
+                "sourceCurrency": transfer_data.get("source_currency", "USD"),
+                "targetCurrency": transfer_data.get("target_currency", "EUR"),
+                "sourceAmount": transfer_data.get("source_amount"),
+                "profile": int(wise_profile_id),
+            }
+
+            async with session.post(
+                f"{wise_api_base}/quotes",
+                json=quote_payload,
+                headers=headers
+            ) as quote_response:
+                if quote_response.status != 200:
+                    error_text = await quote_response.text()
+                    return {
+                        "success": False,
+                        "error": f"Wise quote creation failed: {error_text}",
+                        "service": "wise",
+                    }
+                quote_data = await quote_response.json()
+                quote_id = quote_data.get("id")
+
+            recipient_id = transfer_data.get("recipient_id")
+            if not recipient_id:
+                recipient_payload = {
+                    "currency": transfer_data.get("target_currency", "EUR"),
+                    "type": transfer_data.get("recipient_type", "email"),
+                    "profile": int(wise_profile_id),
+                    "accountHolderName": transfer_data.get("recipient_name", ""),
+                    "details": transfer_data.get("recipient_details", {}),
+                }
+
+                async with session.post(
+                    f"{wise_api_base}/accounts",
+                    json=recipient_payload,
+                    headers=headers
+                ) as recipient_response:
+                    if recipient_response.status not in [200, 201]:
+                        error_text = await recipient_response.text()
+                        return {
+                            "success": False,
+                            "error": f"Wise recipient creation failed: {error_text}",
+                            "service": "wise",
+                        }
+                    recipient_data = await recipient_response.json()
+                    recipient_id = recipient_data.get("id")
+
+            transfer_payload = {
+                "targetAccount": recipient_id,
+                "quoteUuid": quote_id,
+                "customerTransactionId": transfer_data.get("reference", f"KORENET-{int(datetime.now().timestamp())}"),
+                "details": {
+                    "reference": transfer_data.get("reference", "KoreNet Transfer"),
+                    "transferPurpose": transfer_data.get("purpose", "verification.transfers.purpose.pay.bills"),
+                    "sourceOfFunds": transfer_data.get("source_of_funds", "verification.source.of.funds.salary"),
+                },
+            }
+
+            async with session.post(
+                f"{wise_api_base}/transfers",
+                json=transfer_payload,
+                headers=headers
+            ) as transfer_response:
+                if transfer_response.status not in [200, 201]:
+                    error_text = await transfer_response.text()
+                    return {
+                        "success": False,
+                        "error": f"Wise transfer creation failed: {error_text}",
+                        "service": "wise",
+                    }
+                transfer_result = await transfer_response.json()
+
+            fund_payload = {"type": "BALANCE"}
+            async with session.post(
+                f"{wise_api_base}/transfers/{transfer_result.get('id')}/payments",
+                json=fund_payload,
+                headers=headers
+            ) as fund_response:
+                fund_result = await fund_response.json() if fund_response.status in [200, 201] else {}
+
+            await self._log_financial_transaction("wise", "completed", {
+                "transfer_id": transfer_result.get("id"),
+                "quote_id": quote_id,
+                "recipient_id": recipient_id,
+                "amount": transfer_data.get("source_amount"),
+                "source_currency": transfer_data.get("source_currency"),
+                "target_currency": transfer_data.get("target_currency"),
+            })
+
+            return {
+                "success": True,
+                "transfer_id": transfer_result.get("id"),
+                "service": "wise",
+                "amount": transfer_data.get("source_amount"),
+                "source_currency": transfer_data.get("source_currency"),
+                "target_amount": quote_data.get("targetAmount"),
+                "target_currency": transfer_data.get("target_currency"),
+                "recipient_id": recipient_id,
+                "quote_id": quote_id,
+                "status": transfer_result.get("status", "processing"),
+                "wise_reference": transfer_result.get("reference"),
+                "estimated_delivery": quote_data.get("deliveryEstimate"),
+            }
+
+        except Exception as e:
+            self.logger.error(f"Wise transfer failed: {e}")
+            return {
+                "success": False,
+                "error": str(e),
+                "service": "wise",
+            }
 
     async def _revolut_transfer(self, transfer_data: Dict[str, Any]) -> Dict[str, Any]:
         """Process Revolut transfer"""
@@ -343,22 +463,74 @@ class FinancialServicesManager:
             "status": "processing",
         }
 
-    # Special Wise methods (high priority)
     async def wise_create_quote(self, quote_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Create Wise transfer quote"""
+        """Create Wise transfer quote via real API"""
+        import os
 
-        return {
-            "success": True,
-            "quote_id": f"WQ{int(datetime.now().timestamp())}",
-            "source_amount": quote_data.get("source_amount"),
-            "source_currency": quote_data.get("source_currency"),
-            "target_currency": quote_data.get("target_currency"),
-            "target_amount": quote_data.get("source_amount", 0) * 0.85,  # Mock rate
-            "rate": 0.85,
-            "fee": quote_data.get("source_amount", 0) * 0.005,  # 0.5% fee
-            "expires_at": (datetime.now(timezone.utc).timestamp() + 1800),  # 30 minutes
-            "service": "wise",
-        }
+        try:
+            wise_api_token = os.getenv("WISE_API_TOKEN")
+            wise_profile_id = os.getenv("WISE_PROFILE_ID")
+            wise_api_base = os.getenv("WISE_API_URL", "https://api.wise.com/v1")
+
+            if not wise_api_token or not wise_profile_id:
+                self.logger.warning("Wise API credentials not configured")
+                return {
+                    "success": False,
+                    "error": "Wise API credentials not configured. Set WISE_API_TOKEN and WISE_PROFILE_ID.",
+                    "service": "wise",
+                    "requires_config": True,
+                }
+
+            session = self.sessions.get("wise")
+            if not session:
+                await self.initialize_provider("wise")
+                session = self.sessions.get("wise")
+
+            headers = await self._get_wise_headers()
+
+            quote_payload = {
+                "sourceCurrency": quote_data.get("source_currency", "USD"),
+                "targetCurrency": quote_data.get("target_currency", "EUR"),
+                "sourceAmount": quote_data.get("source_amount"),
+                "profile": int(wise_profile_id),
+            }
+
+            async with session.post(
+                f"{wise_api_base}/quotes",
+                json=quote_payload,
+                headers=headers
+            ) as response:
+                if response.status != 200:
+                    error_text = await response.text()
+                    return {
+                        "success": False,
+                        "error": f"Wise quote creation failed: {error_text}",
+                        "service": "wise",
+                    }
+
+                result = await response.json()
+
+                return {
+                    "success": True,
+                    "quote_id": result.get("id"),
+                    "source_amount": result.get("sourceAmount"),
+                    "source_currency": result.get("sourceCurrency"),
+                    "target_currency": result.get("targetCurrency"),
+                    "target_amount": result.get("targetAmount"),
+                    "rate": result.get("rate"),
+                    "fee": result.get("fee"),
+                    "expires_at": result.get("expirationTime"),
+                    "delivery_estimate": result.get("deliveryEstimate"),
+                    "service": "wise",
+                }
+
+        except Exception as e:
+            self.logger.error(f"Wise quote creation failed: {e}")
+            return {
+                "success": False,
+                "error": str(e),
+                "service": "wise",
+            }
 
     async def wise_create_recipient(
         self, recipient_data: Dict[str, Any]
