@@ -115,9 +115,74 @@ public sealed class KrptPublisherService : IKrptPublisherService, IAsyncDisposab
         }
         else
         {
-            _logger.LogInformation("Simulated KRPT trigger for job {JobRunId}: {Payload}", job.JobRunId, payloadJson);
-            return true;
+            _logger.LogWarning("Service Bus not configured. Attempting HTTP fallback for KRPT trigger.");
+            return await PublishViaHttpFallbackAsync(job, payloadJson, ct);
         }
+    }
+
+    private async Task<bool> PublishViaHttpFallbackAsync(OmniViewJob job, string payloadJson, CancellationToken ct)
+    {
+        var krptApiUrl = _configuration["KrptService:ApiUrl"]
+            ?? Environment.GetEnvironmentVariable("KRPT_API_URL")
+            ?? "https://api.korenet.cloud/api/v1/krpt/triggers";
+
+        var krptApiKey = _configuration["KrptService:ApiKey"]
+            ?? Environment.GetEnvironmentVariable("KRPT_API_KEY");
+
+        if (string.IsNullOrEmpty(krptApiKey))
+        {
+            _logger.LogError("KRPT API key not configured. Set KRPT_API_KEY environment variable or KrptService:ApiKey configuration.");
+            return false;
+        }
+
+        try
+        {
+            using var httpClient = new HttpClient();
+            httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {krptApiKey}");
+            httpClient.DefaultRequestHeaders.Add("X-KoreNet-Service", "Sentinel.OmniView.Console");
+            httpClient.DefaultRequestHeaders.Add("X-Job-Run-Id", job.JobRunId);
+            httpClient.DefaultRequestHeaders.Add("X-KRPT-Id", job.KrptId);
+
+            var lickSignature = GenerateLickSignature(payloadJson);
+            httpClient.DefaultRequestHeaders.Add("X-LICK-Signature", lickSignature);
+            httpClient.DefaultRequestHeaders.Add("X-LICK-Timestamp", DateTime.UtcNow.ToString("O"));
+
+            var content = new StringContent(payloadJson, Encoding.UTF8, "application/json");
+
+            var response = await httpClient.PostAsync(krptApiUrl, content, ct);
+
+            if (response.IsSuccessStatusCode)
+            {
+                _logger.LogInformation("Published KRPT trigger via HTTP fallback for job {JobRunId}", job.JobRunId);
+                return true;
+            }
+            else
+            {
+                var errorContent = await response.Content.ReadAsStringAsync(ct);
+                _logger.LogError("HTTP fallback failed for job {JobRunId}: {StatusCode} - {Error}", 
+                    job.JobRunId, response.StatusCode, errorContent);
+                return false;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "HTTP fallback exception for job {JobRunId}", job.JobRunId);
+            return false;
+        }
+    }
+
+    private string GenerateLickSignature(string payload)
+    {
+        var lickKey = _configuration["LickService:HmacKey"]
+            ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+            ?? "default-development-key";
+
+        var timestamp = DateTime.UtcNow.ToString("O");
+        var message = $"{payload}\n{timestamp}";
+
+        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(lickKey));
+        var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
+        return Convert.ToHexString(hash).ToLowerInvariant();
     }
 
     public async ValueTask DisposeAsync()
