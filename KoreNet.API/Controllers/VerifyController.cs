@@ -203,7 +203,10 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpPost("blackscreen/upload")]
         [AllowAnonymous]
-        public async Task<IActionResult> ValidateBlackscreenUpload([FromForm] IFormFile file, [FromForm] string? koreId, [FromForm] string? uetr, [FromForm] string? trustProfile)
+        [Consumes("multipart/form-data")]
+        [ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(object), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> ValidateBlackscreenUpload(IFormFile file, [FromForm] string? koreId, [FromForm] string? uetr, [FromForm] string? trustProfile)
         {
             try
             {
