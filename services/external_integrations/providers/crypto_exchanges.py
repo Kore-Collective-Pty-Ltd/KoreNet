@@ -240,22 +240,124 @@ class CryptoExchangeManager:
     async def get_exchange_rates(
         self, exchange_id: str, pairs: List[str]
     ) -> Dict[str, Any]:
-        """Get current exchange rates"""
+        """Get current exchange rates from real exchange APIs"""
+        import os
 
         try:
             if exchange_id not in self.sessions:
                 await self.initialize_provider(exchange_id)
 
+            session = self.sessions.get(exchange_id)
+            exchange = self.exchanges.get(exchange_id)
             rates = {}
 
-            # Exchange-specific rate fetching logic would go here
-            for pair in pairs:
-                rates[pair] = {
-                    "bid": 50000.0,  # Mock data
-                    "ask": 50100.0,
-                    "last": 50050.0,
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                }
+            if exchange_id == "ovex":
+                ovex_api_key = os.getenv("OVEX_API_KEY")
+                for pair in pairs:
+                    try:
+                        async with session.get(
+                            f"{exchange['api_base']}/tickers/{pair.replace('/', '_').lower()}"
+                        ) as response:
+                            if response.status == 200:
+                                data = await response.json()
+                                rates[pair] = {
+                                    "bid": float(data.get("bid", 0)),
+                                    "ask": float(data.get("ask", 0)),
+                                    "last": float(data.get("last", 0)),
+                                    "volume": float(data.get("volume", 0)),
+                                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                                }
+                    except Exception as e:
+                        self.logger.warning(f"Failed to get OVEX rate for {pair}: {e}")
+
+            elif exchange_id == "binance":
+                for pair in pairs:
+                    try:
+                        symbol = pair.replace("-", "").replace("/", "")
+                        async with session.get(
+                            f"{exchange['api_base']}/ticker/bookTicker?symbol={symbol}"
+                        ) as response:
+                            if response.status == 200:
+                                data = await response.json()
+                                rates[pair] = {
+                                    "bid": float(data.get("bidPrice", 0)),
+                                    "ask": float(data.get("askPrice", 0)),
+                                    "last": (float(data.get("bidPrice", 0)) + float(data.get("askPrice", 0))) / 2,
+                                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                                }
+                    except Exception as e:
+                        self.logger.warning(f"Failed to get Binance rate for {pair}: {e}")
+
+            elif exchange_id == "okx":
+                for pair in pairs:
+                    try:
+                        inst_id = pair.replace("/", "-")
+                        async with session.get(
+                            f"{exchange['api_base']}/market/ticker?instId={inst_id}"
+                        ) as response:
+                            if response.status == 200:
+                                data = await response.json()
+                                ticker_data = data.get("data", [{}])[0]
+                                rates[pair] = {
+                                    "bid": float(ticker_data.get("bidPx", 0)),
+                                    "ask": float(ticker_data.get("askPx", 0)),
+                                    "last": float(ticker_data.get("last", 0)),
+                                    "volume": float(ticker_data.get("vol24h", 0)),
+                                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                                }
+                    except Exception as e:
+                        self.logger.warning(f"Failed to get OKX rate for {pair}: {e}")
+
+            elif exchange_id == "coinbase":
+                for pair in pairs:
+                    try:
+                        product_id = pair.replace("/", "-")
+                        async with session.get(
+                            f"{exchange['api_base']}/products/{product_id}/ticker"
+                        ) as response:
+                            if response.status == 200:
+                                data = await response.json()
+                                rates[pair] = {
+                                    "bid": float(data.get("bid", 0)),
+                                    "ask": float(data.get("ask", 0)),
+                                    "last": float(data.get("price", 0)),
+                                    "volume": float(data.get("volume", 0)),
+                                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                                }
+                    except Exception as e:
+                        self.logger.warning(f"Failed to get Coinbase rate for {pair}: {e}")
+
+            elif exchange_id == "kraken":
+                for pair in pairs:
+                    try:
+                        async with session.get(
+                            f"{exchange['api_base']}/public/Ticker?pair={pair}"
+                        ) as response:
+                            if response.status == 200:
+                                data = await response.json()
+                                result = data.get("result", {})
+                                if result:
+                                    ticker_key = list(result.keys())[0]
+                                    ticker_data = result[ticker_key]
+                                    rates[pair] = {
+                                        "bid": float(ticker_data.get("b", [0])[0]),
+                                        "ask": float(ticker_data.get("a", [0])[0]),
+                                        "last": float(ticker_data.get("c", [0])[0]),
+                                        "volume": float(ticker_data.get("v", [0, 0])[1]),
+                                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                                    }
+                    except Exception as e:
+                        self.logger.warning(f"Failed to get Kraken rate for {pair}: {e}")
+
+            else:
+                for pair in pairs:
+                    rates[pair] = {
+                        "bid": 0,
+                        "ask": 0,
+                        "last": 0,
+                        "error": f"Exchange {exchange_id} rate fetching not implemented",
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    }
 
             return {
                 "success": True,
@@ -265,6 +367,7 @@ class CryptoExchangeManager:
             }
 
         except Exception as e:
+            self.logger.error(f"Failed to get exchange rates from {exchange_id}: {e}")
             return {"success": False, "error": str(e), "exchange": exchange_id}
 
     async def _log_crypto_transaction(
