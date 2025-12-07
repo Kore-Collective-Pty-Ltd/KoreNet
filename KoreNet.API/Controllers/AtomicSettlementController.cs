@@ -6,9 +6,11 @@ using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
 {
+    /// <summary>
+    /// Atomic Settlement Controller - Uses LICK signature authentication (x-lick-sig, x-lick-ts headers)
+    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
     public class AtomicSettlementController : ControllerBase
     {
         private readonly IAtomicSettlementService _atomicSettlementService;
