@@ -13,7 +13,8 @@ public class TabColorConverter : IValueConverter
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        throw new NotImplementedException();
+        // One-way converter - ConvertBack not used in tab color bindings
+        return Binding.DoNothing;
     }
 }
 
@@ -26,7 +27,8 @@ public class TabVisibilityConverter : IValueConverter
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        throw new NotImplementedException();
+        // One-way converter - ConvertBack not used in visibility bindings
+        return Binding.DoNothing;
     }
 }
 
@@ -41,7 +43,10 @@ public class BoolToStatusConverter : IValueConverter
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        throw new NotImplementedException();
+        // One-way converter - ConvertBack returns inverse of bool status
+        if (value is string statusValue)
+            return statusValue == "Active";
+        return false;
     }
 }
 
@@ -56,6 +61,9 @@ public class StringArrayConverter : IValueConverter
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        throw new NotImplementedException();
+        // Convert comma-separated string back to array
+        if (value is string stringValue && !string.IsNullOrEmpty(stringValue))
+            return stringValue.Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries);
+        return Array.Empty<string>();
     }
 }
