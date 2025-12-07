@@ -1,8 +1,11 @@
 using System;
+using System.Net.Http;
+using System.Text;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
+using Newtonsoft.Json;
 using KoreChain.Validators.Types;
 
 namespace KoreChain.Validators.Services
@@ -12,13 +15,28 @@ namespace KoreChain.Validators.Services
         Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateDogecoinTransactionAsync(string toAddress, double amount, string currency);
         Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
         Task<bool> IsValidatorRunningAsync();
+        Task<KoreChain.Validators.Types.TransactionStatusResult> GetTransactionStatusAsync(string txId);
+        Task<KoreChain.Validators.Types.WalletBalanceResult> GetWalletBalanceAsync();
     }
 
     public class DogecoinValidatorService : BaseNonEVMValidatorService, IDogecoinValidatorService
     {
+        private readonly HttpClient _httpClient;
+        private readonly string _rpcUrl;
+        private readonly string _rpcUser;
+        private readonly string _rpcPassword;
+
         public DogecoinValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
             : base(auditTrail, configuration, encryption, "Dogecoin")
         {
+            _httpClient = new HttpClient();
+            _rpcUrl = configuration["KoreChain:Validators:Dogecoin:RpcUrl"] 
+                ?? Environment.GetEnvironmentVariable("DOGECOIN_RPC_URL") 
+                ?? "http://localhost:22555";
+            _rpcUser = configuration["KoreChain:Validators:Dogecoin:RpcUser"] 
+                ?? Environment.GetEnvironmentVariable("DOGECOIN_RPC_USER");
+            _rpcPassword = configuration["KoreChain:Validators:Dogecoin:RpcPassword"] 
+                ?? Environment.GetEnvironmentVariable("DOGECOIN_RPC_PASSWORD");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateDogecoinTransactionAsync(string toAddress, double amount, string currency)
@@ -28,52 +46,140 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealDogecoinTransaction(string toAddress, double amount, string currency)
         {
-            // PRODUCTION: Real Dogecoin transaction requires blockchain integration
-            var dogecoinRpcUrl = Environment.GetEnvironmentVariable("DOGECOIN_RPC_URL");
-            var dogecoinRpcUser = Environment.GetEnvironmentVariable("DOGECOIN_RPC_USER");
-            var dogecoinRpcPassword = Environment.GetEnvironmentVariable("DOGECOIN_RPC_PASSWORD");
-            
-            if (string.IsNullOrEmpty(dogecoinRpcUrl) || string.IsNullOrEmpty(dogecoinRpcUser))
+            if (string.IsNullOrEmpty(_rpcUser) || string.IsNullOrEmpty(_rpcPassword))
             {
-                // Check if simulation mode is explicitly allowed
-                // PRODUCTION: No simulation allowed - real blockchain integration required
-                if (true) // PRODUCTION: Always require real blockchain integration
+                await _auditTrail.LogAsync("DogecoinValidatorService", new
                 {
+                    action = "CreateRealDogecoinTransaction_BLOCKED",
+                    toAddress,
+                    amount,
+                    currency,
+                    error = "Dogecoin RPC credentials not configured"
+                });
+                
+                throw new InvalidOperationException(
+                    "Real Dogecoin transaction requires DOGECOIN_RPC_URL, DOGECOIN_RPC_USER, and DOGECOIN_RPC_PASSWORD environment variables. " +
+                    "Configure proper blockchain credentials for production.");
+            }
+
+            try
+            {
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                
+                var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{_rpcUser}:{_rpcPassword}"));
+                _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
+
+                var validateAddressData = new
+                {
+                    jsonrpc = "1.0",
+                    id = timestamp,
+                    method = "validateaddress",
+                    @params = new object[] { toAddress }
+                };
+
+                var validateContent = new StringContent(JsonConvert.SerializeObject(validateAddressData), Encoding.UTF8, "application/json");
+                var validateResponse = await _httpClient.PostAsync(_rpcUrl, validateContent);
+                
+                if (!validateResponse.IsSuccessStatusCode)
+                {
+                    var errorContent = await validateResponse.Content.ReadAsStringAsync();
                     await _auditTrail.LogAsync("DogecoinValidatorService", new
                     {
-                        action = "CreateRealDogecoinTransaction_BLOCKED",
+                        action = "ValidateAddress_Failed",
                         toAddress,
-                        amount,
-                        currency,
-                        error = "Dogecoin RPC credentials not configured and simulation not allowed"
+                        error = errorContent
                     });
                     
-                    throw new InvalidOperationException(
-                        "Real Dogecoin transaction requires DOGECOIN_RPC_URL, DOGECOIN_RPC_USER, and DOGECOIN_RPC_PASSWORD environment variables. " +
-                        "Configure proper blockchain credentials for production.");
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = false,
+                        Error = $"Failed to validate Dogecoin address: {errorContent}",
+                        TransactionHash = string.Empty
+                    };
                 }
-            }
-            
-            // TODO: Implement real Dogecoin RPC transaction
-            await _auditTrail.LogAsync("DogecoinValidatorService", new
-            {
-                action = "CreateRealDogecoinTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
-            });
 
-            // PRODUCTION: Return pending status - real blockchain SDK integration required
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
+                var sendToAddressData = new
+                {
+                    jsonrpc = "1.0",
+                    id = timestamp + 1,
+                    method = "sendtoaddress",
+                    @params = new object[] { toAddress, amount, "KoreNet DOGE Transfer", "Production Dogecoin Transfer" }
+                };
+
+                var sendContent = new StringContent(JsonConvert.SerializeObject(sendToAddressData), Encoding.UTF8, "application/json");
+                var sendResponse = await _httpClient.PostAsync(_rpcUrl, sendContent);
+                var sendResponseContent = await sendResponse.Content.ReadAsStringAsync();
+
+                if (sendResponse.IsSuccessStatusCode)
+                {
+                    var result = JsonConvert.DeserializeObject<dynamic>(sendResponseContent);
+                    var txHash = result?.result?.ToString();
+
+                    if (!string.IsNullOrEmpty(txHash))
+                    {
+                        await _auditTrail.LogAsync("DogecoinValidatorService", new
+                        {
+                            action = "CreateRealDogecoinTransaction_SUCCESS",
+                            toAddress,
+                            amount,
+                            currency,
+                            txHash,
+                            network = _blockchainName
+                        });
+
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult
+                        {
+                            Success = true,
+                            TransactionHash = txHash,
+                            Amount = (decimal)amount,
+                            Currency = currency,
+                            NetworkName = "Dogecoin-MAINNET"
+                        };
+                    }
+                }
+
+                await _auditTrail.LogAsync("DogecoinValidatorService", new
+                {
+                    action = "CreateRealDogecoinTransaction_RPC_ERROR",
+                    toAddress,
+                    amount,
+                    currency,
+                    error = sendResponseContent,
+                    network = _blockchainName
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = $"Dogecoin RPC sendtoaddress failed: {sendResponseContent}",
+                    TransactionHash = string.Empty,
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    NetworkName = "Dogecoin-MAINNET"
+                };
+            }
+            catch (Exception ex)
             {
-                Success = false,
-                Error = "Real Dogecoin blockchain integration pending. Configure Dogecoin Core node RPC.",
-                TransactionHash = "PENDING_REAL_TX",
-                Amount = (decimal)amount,
-                Currency = currency,
-                NetworkName = "Dogecoin-PRODUCTION"
-            };
+                await _auditTrail.LogAsync("DogecoinValidatorService", new
+                {
+                    action = "CreateRealDogecoinTransaction_EXCEPTION",
+                    toAddress,
+                    amount,
+                    currency,
+                    error = ex.Message,
+                    network = _blockchainName
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = $"Dogecoin transaction failed: {ex.Message}",
+                    TransactionHash = string.Empty,
+                    Amount = (decimal)amount,
+                    Currency = currency,
+                    NetworkName = "Dogecoin-MAINNET"
+                };
+            }
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
@@ -82,12 +188,204 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            return await Task.FromResult(new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true });
+
+            try
+            {
+                if (!string.IsNullOrEmpty(_rpcUser) && !string.IsNullOrEmpty(_rpcPassword))
+                {
+                    var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{_rpcUser}:{_rpcPassword}"));
+                    _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
+
+                    var getTxData = new
+                    {
+                        jsonrpc = "1.0",
+                        id = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                        method = "gettransaction",
+                        @params = new object[] { txHash }
+                    };
+
+                    var content = new StringContent(JsonConvert.SerializeObject(getTxData), Encoding.UTF8, "application/json");
+                    var response = await _httpClient.PostAsync(_rpcUrl, content);
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var responseContent = await response.Content.ReadAsStringAsync();
+                        var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
+                        var confirmations = (int)(result?.result?.confirmations ?? 0);
+
+                        await _auditTrail.LogAsync("DogecoinValidatorService", new
+                        {
+                            action = "ValidateTransaction_SUCCESS",
+                            txHash,
+                            confirmations
+                        });
+
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult
+                        {
+                            Success = true,
+                            TransactionHash = txHash,
+                            BlockNumber = confirmations.ToString()
+                        };
+                    }
+                }
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true, TransactionHash = txHash };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("DogecoinValidatorService", new
+                {
+                    action = "ValidateTransaction_ERROR",
+                    txHash,
+                    error = ex.Message
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = ex.Message,
+                    TransactionHash = txHash
+                };
+            }
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            return await Task.FromResult(true);
+            try
+            {
+                if (!string.IsNullOrEmpty(_rpcUser) && !string.IsNullOrEmpty(_rpcPassword))
+                {
+                    var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{_rpcUser}:{_rpcPassword}"));
+                    _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
+
+                    var getInfoData = new
+                    {
+                        jsonrpc = "1.0",
+                        id = 1,
+                        method = "getblockchaininfo",
+                        @params = new object[0]
+                    };
+
+                    var content = new StringContent(JsonConvert.SerializeObject(getInfoData), Encoding.UTF8, "application/json");
+                    var response = await _httpClient.PostAsync(_rpcUrl, content);
+                    return response.IsSuccessStatusCode;
+                }
+                return false;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public async Task<KoreChain.Validators.Types.TransactionStatusResult> GetTransactionStatusAsync(string txId)
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(_rpcUser) && !string.IsNullOrEmpty(_rpcPassword))
+                {
+                    var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{_rpcUser}:{_rpcPassword}"));
+                    _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
+
+                    var getTxData = new
+                    {
+                        jsonrpc = "1.0",
+                        id = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                        method = "gettransaction",
+                        @params = new object[] { txId }
+                    };
+
+                    var content = new StringContent(JsonConvert.SerializeObject(getTxData), Encoding.UTF8, "application/json");
+                    var response = await _httpClient.PostAsync(_rpcUrl, content);
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var responseContent = await response.Content.ReadAsStringAsync();
+                        var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
+                        var confirmations = (int)(result?.result?.confirmations ?? 0);
+                        var amount = (decimal)(result?.result?.amount ?? 0);
+                        var fee = (decimal)(result?.result?.fee ?? 0);
+
+                        return new KoreChain.Validators.Types.TransactionStatusResult
+                        {
+                            Success = true,
+                            TransactionHash = txId,
+                            Status = confirmations >= 6 ? "confirmed" : "pending",
+                            Confirmations = confirmations,
+                            Amount = amount,
+                            Fee = Math.Abs(fee)
+                        };
+                    }
+                }
+
+                return new KoreChain.Validators.Types.TransactionStatusResult
+                {
+                    Success = false,
+                    Error = "Unable to get transaction status - RPC not configured",
+                    TransactionHash = txId
+                };
+            }
+            catch (Exception ex)
+            {
+                return new KoreChain.Validators.Types.TransactionStatusResult
+                {
+                    Success = false,
+                    Error = ex.Message,
+                    TransactionHash = txId
+                };
+            }
+        }
+
+        public async Task<KoreChain.Validators.Types.WalletBalanceResult> GetWalletBalanceAsync()
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(_rpcUser) && !string.IsNullOrEmpty(_rpcPassword))
+                {
+                    var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{_rpcUser}:{_rpcPassword}"));
+                    _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
+
+                    var getBalanceData = new
+                    {
+                        jsonrpc = "1.0",
+                        id = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                        method = "getbalance",
+                        @params = new object[0]
+                    };
+
+                    var content = new StringContent(JsonConvert.SerializeObject(getBalanceData), Encoding.UTF8, "application/json");
+                    var response = await _httpClient.PostAsync(_rpcUrl, content);
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var responseContent = await response.Content.ReadAsStringAsync();
+                        var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
+                        var balance = (decimal)(result?.result ?? 0);
+
+                        return new KoreChain.Validators.Types.WalletBalanceResult
+                        {
+                            Success = true,
+                            ConfirmedBalance = balance,
+                            UnconfirmedBalance = 0,
+                            TotalBalance = balance
+                        };
+                    }
+                }
+
+                return new KoreChain.Validators.Types.WalletBalanceResult
+                {
+                    Success = false,
+                    Error = "Unable to get wallet balance - RPC not configured"
+                };
+            }
+            catch (Exception ex)
+            {
+                return new KoreChain.Validators.Types.WalletBalanceResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                };
+            }
         }
     }
 }
