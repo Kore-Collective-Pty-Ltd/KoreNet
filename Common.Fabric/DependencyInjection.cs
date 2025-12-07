@@ -54,6 +54,11 @@ namespace Common.Fabric
             services.AddScoped<IGlobalPaymentEscrowOrchestrator, GlobalPaymentEscrowOrchestrator>();
             services.AddScoped<IComprehensiveSettlementOrchestrator, ComprehensiveSettlementOrchestrator>();
             services.AddScoped<IKIPReportPackPDFService, KIPReportPackPDFService>();
+            
+            // Sovereign Production Services - SWIFT, Four-Signatory, Comprehensive Traces
+            services.AddScoped<ISwiftMessageGenerationService, SwiftMessageGenerationService>();
+            services.AddScoped<IFourSignatoryNotarizationService, FourSignatoryNotarizationService>();
+            services.AddScoped<IComprehensiveTraceGenerationService, ComprehensiveTraceGenerationService>();
 
             services.AddScoped<IIso20022MessageMapper, Iso20022MessageMapper>();
             services.AddScoped<IUtxoAccountReconciliationService, UtxoAccountReconciliationService>();
