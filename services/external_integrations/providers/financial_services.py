@@ -849,19 +849,61 @@ class FinancialServicesManager:
                 "service": "revolut",
             }
 
-    # Special Payoneer methods
     async def payoneer_get_program_details(self) -> Dict[str, Any]:
-        """Get Payoneer program details"""
+        """Get Payoneer program details via real API"""
+        import os
 
-        return {
-            "success": True,
-            "program_id": "korenet-program",
-            "name": "KoreNet Financial Services",
-            "status": "active",
-            "available_balance": 100000.00,
-            "currency": "USD",
-            "service": "payoneer",
-        }
+        try:
+            payoneer_partner_id = os.getenv("PAYONEER_PARTNER_ID")
+            payoneer_api_username = os.getenv("PAYONEER_API_USERNAME")
+            payoneer_api_base = os.getenv("PAYONEER_API_URL", "https://api.payoneer.com/v4/programs")
+
+            if not payoneer_partner_id or not payoneer_api_username:
+                self.logger.warning("Payoneer API credentials not configured")
+                return {
+                    "success": False,
+                    "error": "Payoneer API credentials not configured. Set PAYONEER_PARTNER_ID, PAYONEER_API_USERNAME.",
+                    "service": "payoneer",
+                    "requires_config": True,
+                }
+
+            session = self.sessions.get("payoneer")
+            if not session:
+                await self.initialize_provider("payoneer")
+                session = self.sessions.get("payoneer")
+
+            headers = await self._get_payoneer_headers()
+
+            async with session.get(
+                f"{payoneer_api_base}/{payoneer_partner_id}",
+                headers=headers
+            ) as response:
+                if response.status != 200:
+                    error_text = await response.text()
+                    return {
+                        "success": False,
+                        "error": f"Payoneer program details fetch failed: {error_text}",
+                        "service": "payoneer",
+                    }
+
+                program_data = await response.json()
+                return {
+                    "success": True,
+                    "program_id": program_data.get("program_id"),
+                    "name": program_data.get("name"),
+                    "status": program_data.get("status"),
+                    "available_balance": program_data.get("available_balance"),
+                    "currency": program_data.get("currency"),
+                    "service": "payoneer",
+                }
+
+        except Exception as e:
+            self.logger.error(f"Payoneer get program details failed: {e}")
+            return {
+                "success": False,
+                "error": str(e),
+                "service": "payoneer",
+            }
 
     async def _log_financial_transaction(
         self, service_id: str, status: str, data: Dict[str, Any]
