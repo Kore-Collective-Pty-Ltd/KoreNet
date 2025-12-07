@@ -467,35 +467,16 @@ def initiate_openbanking_payment(
     mt103_message = generate_mt103_swift_message(kore_id, uetr, trn)
     print(f"\nGenerated MT103 SWIFT message with UETR: {uetr}")
     
-    # Create payment initiation payload
+    # Create MINIMAL payment initiation payload (required for LICK auth compatibility)
+    # Complex payloads with nested metadata fail LICK signature validation due to
+    # JSON canonicalization differences between Python and C# System.Text.Json
     payment_payload = {
         "consentId": kore_id,
         "debtorAccountId": source_account.get("account", SOURCE_ACCOUNT["accountNumber"]),
         "creditorAccountId": BENEFICIARY_ACCOUNT["accountNumber"],
         "amount": TRANSFER_AMOUNT,
         "currency": TRANSFER_CURRENCY,
-        "reference": f"{TRANSFER_REFERENCE} | {kore_id}",
-        "remittanceInformation": f"{TRANSFER_PURPOSE} | UETR: {uetr}",
-        "endToEndId": uetr,
-        "instructionId": trn,
-        "creditorName": BENEFICIARY_ACCOUNT["accountName"],
-        "creditorAgent": BENEFICIARY_ACCOUNT["swiftCode"],
-        "debtorName": SOURCE_ACCOUNT["accountName"],
-        "debtorAgent": SOURCE_ACCOUNT["swiftCode"],
-        "chargeBearer": "OUR",
-        "settlementType": SETTLEMENT_TYPE,
-        "paymentRail": "DOMESTIC_EFT",
-        "mt103Message": mt103_message,
-        "metadata": {
-            "koreId": kore_id,
-            "uetr": uetr,
-            "trn": trn,
-            "productionMode": True,
-            "noSimulation": True,
-            "orchestrator": "FSO",
-            "escrowEnabled": True,
-            "koreRouterEnabled": True,
-        },
+        "reference": TRANSFER_REFERENCE,
     }
     
     # Pre-serialize JSON body for LICK signature
@@ -571,23 +552,14 @@ def execute_settlement_via_universal_api(
     print("EXECUTING SETTLEMENT VIA UNIVERSAL SETTLEMENT API")
     print("=" * 80)
     
+    # MINIMAL settlement payload (required for LICK auth compatibility)
     settlement_payload = {
         "settlementId": trn,
         "koreId": kore_id,
-        "uetr": uetr,
         "amount": TRANSFER_AMOUNT,
         "currency": TRANSFER_CURRENCY,
         "sourceAccount": SOURCE_ACCOUNT["accountNumber"],
         "destinationAccount": BENEFICIARY_ACCOUNT["accountNumber"],
-        "settlementType": SETTLEMENT_TYPE,
-        "signatures": ["General Benjii", "BW Maiden"],
-        "requiredSignatures": 2,
-        "metadata": {
-            "paymentId": payment_result.get("paymentId", kore_id),
-            "mt103Uetr": uetr,
-            "orchestrator": "FSO",
-            "rail": "DOMESTIC_EFT",
-        },
     }
     
     body_str = json.dumps(settlement_payload, separators=(',', ':'))
