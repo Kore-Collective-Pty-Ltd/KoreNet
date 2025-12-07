@@ -148,47 +148,83 @@ catch (Exception ex)
 }
 
 string connectionString;
-try
+bool usePostgres = false;
+
+// Check for PostgreSQL connection string from environment variable first
+var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__SentinelDb") 
+    ?? Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
+
+if (!string.IsNullOrEmpty(envConnectionString))
 {
-    Console.WriteLine("Attempting to retrieve KoreData-ConnString from Azure Key Vault...");
-    
-    var testResponse = await secretClient.GetSecretAsync("KoreData-ConnString");
-    connectionString = testResponse.Value.Value;
-    
-    Console.WriteLine("✅ Successfully retrieved connection string from Azure Key Vault");
-    Console.WriteLine($"Connection string length: {connectionString.Length} characters");
+    connectionString = envConnectionString;
+    usePostgres = connectionString.Contains("Host=") || connectionString.Contains("Npgsql");
+    Console.WriteLine($"✅ Using connection string from environment variable (PostgreSQL: {usePostgres})");
 }
-catch (Azure.RequestFailedException ex) when (ex.Status == 404)
+else
 {
-    Console.WriteLine($"❌ Secret 'KoreData-ConnString' not found in Key Vault: {ex.Message}");
-    Console.WriteLine("Falling back to configuration connection string...");
-    connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
-        throw new InvalidOperationException("No connection string available from Key Vault or configuration");
-}
-catch (Azure.Identity.AuthenticationFailedException ex)
-{
-    Console.WriteLine($"❌ Authentication failed for Key Vault: {ex.Message}");
-    Console.WriteLine("Falling back to configuration connection string...");
-    connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
-        throw new InvalidOperationException("No connection string available from Key Vault or configuration");
-}
-catch (Exception ex)
-{
-    Console.WriteLine($"❌ Unexpected error retrieving connection string from Key Vault: {ex.Message}");
-    Console.WriteLine("Falling back to configuration connection string...");
-    connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
-        throw new InvalidOperationException("No connection string available from Key Vault or configuration");
+    try
+    {
+        Console.WriteLine("Attempting to retrieve KoreData-ConnString from Azure Key Vault...");
+        
+        var testResponse = await secretClient.GetSecretAsync("KoreData-ConnString");
+        connectionString = testResponse.Value.Value;
+        usePostgres = connectionString.Contains("Host=") || connectionString.Contains("Npgsql");
+        
+        Console.WriteLine("✅ Successfully retrieved connection string from Azure Key Vault");
+        Console.WriteLine($"Connection string length: {connectionString.Length} characters (PostgreSQL: {usePostgres})");
+    }
+    catch (Azure.RequestFailedException ex) when (ex.Status == 404)
+    {
+        Console.WriteLine($"❌ Secret 'KoreData-ConnString' not found in Key Vault: {ex.Message}");
+        Console.WriteLine("Falling back to configuration connection string...");
+        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
+            throw new InvalidOperationException("No connection string available from Key Vault or configuration");
+        usePostgres = connectionString.Contains("Host=") || connectionString.Contains("Npgsql");
+    }
+    catch (Azure.Identity.AuthenticationFailedException ex)
+    {
+        Console.WriteLine($"❌ Authentication failed for Key Vault: {ex.Message}");
+        Console.WriteLine("Falling back to configuration connection string...");
+        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
+            throw new InvalidOperationException("No connection string available from Key Vault or configuration");
+        usePostgres = connectionString.Contains("Host=") || connectionString.Contains("Npgsql");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"❌ Unexpected error retrieving connection string from Key Vault: {ex.Message}");
+        Console.WriteLine("Falling back to configuration connection string...");
+        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
+            throw new InvalidOperationException("No connection string available from Key Vault or configuration");
+        usePostgres = connectionString.Contains("Host=") || connectionString.Contains("Npgsql");
+    }
 }
 
-builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseSqlServer(connectionString, 
-        sqlOptions => {
-            sqlOptions.EnableRetryOnFailure(
-                maxRetryCount: 5,
-                maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorNumbersToAdd: null);
-            sqlOptions.MigrationsAssembly("SentinelWebApi");
-        }));
+if (usePostgres)
+{
+    Console.WriteLine("🐘 Configuring PostgreSQL database provider...");
+    builder.Services.AddDbContext<SentinelDbContext>(options =>
+        options.UseNpgsql(connectionString, 
+            npgsqlOptions => {
+                npgsqlOptions.EnableRetryOnFailure(
+                    maxRetryCount: 5,
+                    maxRetryDelay: TimeSpan.FromSeconds(30),
+                    errorCodesToAdd: null);
+                npgsqlOptions.MigrationsAssembly("SentinelWebApi");
+            }));
+}
+else
+{
+    Console.WriteLine("🗄️ Configuring SQL Server database provider...");
+    builder.Services.AddDbContext<SentinelDbContext>(options =>
+        options.UseSqlServer(connectionString, 
+            sqlOptions => {
+                sqlOptions.EnableRetryOnFailure(
+                    maxRetryCount: 5,
+                    maxRetryDelay: TimeSpan.FromSeconds(30),
+                    errorNumbersToAdd: null);
+                sqlOptions.MigrationsAssembly("SentinelWebApi");
+            }));
+}
 
 builder.Services.AddScoped<IVideoGenerationService, VideoGenerationService>();
 builder.Services.AddScoped<IPersonaAlertService, PersonaAlertService>();
