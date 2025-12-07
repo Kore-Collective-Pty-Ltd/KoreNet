@@ -312,8 +312,8 @@ namespace KoreChain.Validators.Services
                             TransactionHash = txId,
                             Status = confirmations >= 6 ? "confirmed" : "pending",
                             Confirmations = confirmations,
-                            Amount = amount,
-                            Fee = Math.Abs(fee)
+                            Amount = (double)amount,
+                            Fee = (double)Math.Abs(fee)
                         };
                     }
                 }
@@ -365,9 +365,9 @@ namespace KoreChain.Validators.Services
                         return new KoreChain.Validators.Types.WalletBalanceResult
                         {
                             Success = true,
-                            ConfirmedBalance = balance,
+                            ConfirmedBalance = (double)balance,
                             UnconfirmedBalance = 0,
-                            TotalBalance = balance
+                            TotalBalance = (double)balance
                         };
                     }
                 }
