@@ -70,7 +70,7 @@ readinessProbe:
   initialDelaySeconds: 20
   periodSeconds: 10
 autoscaling:
-  enabled: false
+  enabled: true
   minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80

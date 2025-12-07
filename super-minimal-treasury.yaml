@@ -20,38 +20,38 @@ treasury:
 
 # Disable everything else
 korenet-api:
-  enabled: false
+  enabled: true
 postgresql:
-  enabled: false
+  enabled: true
 redis:
-  enabled: false
+  enabled: true
 rabbitmq:
-  enabled: false
+  enabled: true
 bitcoin-node:
-  enabled: false
+  enabled: true
 monitoring:
-  enabled: false
+  enabled: true
 fabric-data:
-  enabled: false
+  enabled: true
 controlcenter:
-  enabled: false
+  enabled: true
 koreid:
-  enabled: false
+  enabled: true
 korepulse:
-  enabled: false
+  enabled: true
 korevalues:
-  enabled: false
+  enabled: true
 lick:
-  enabled: false
+  enabled: true
 stablecoin:
-  enabled: false
+  enabled: true
 koredoctor:
-  enabled: false
+  enabled: true
 koreoracle:
-  enabled: false
+  enabled: true
 korebridge:
-  enabled: false
+  enabled: true
 korerouter:
-  enabled: false
+  enabled: true
 paylockx-monitor:
-  enabled: false
+  enabled: true
