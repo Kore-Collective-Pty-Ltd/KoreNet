@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
 using System.ComponentModel.DataAnnotations;
+using System.IO;
 
 namespace KoreNet.API.Controllers
 {
@@ -422,6 +423,69 @@ namespace KoreNet.API.Controllers
             };
 
             return allAccounts.TryGetValue(bankSwift?.ToUpperInvariant() ?? "", out var accounts) ? accounts : Array.Empty<object>();
+        }
+
+        /// <summary>
+        /// ABSA OpenBanking webhook endpoint for bank payment status updates.
+        /// Receives callbacks from ABSA when payment status changes (ACK, credit confirmation, etc.)
+        /// and updates the escrow smart contract accordingly.
+        /// </summary>
+        [HttpPost("webhooks/absa")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ReceiveAbsaWebhook([FromBody] AbsaOpenBankingWebhook webhook)
+        {
+            try
+            {
+                // Validate LICK signature from headers
+                var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
+                var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
+
+                if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
+                {
+                    _logger.LogWarning("ABSA webhook missing LICK authentication headers");
+                    return Unauthorized(new { error = "lick_auth_required", message = "LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
+                }
+
+                // Get raw body for signature validation
+                Request.Body.Position = 0;
+                using var reader = new StreamReader(Request.Body);
+                var rawBody = await reader.ReadToEndAsync();
+
+                // Validate signature using SettlementRelayService
+                var isValid = _settlementRelay.ValidateAbsaWebhookSignature(rawBody, lickSig, lickTs);
+                if (!isValid)
+                {
+                    _logger.LogWarning("ABSA webhook signature validation failed for UETR {Uetr}", webhook.Uetr);
+                    return Unauthorized(new { error = "invalid_signature", message = "Webhook signature validation failed" });
+                }
+
+                _logger.LogInformation("ABSA OpenBanking webhook received: {EventType} for UETR {Uetr}",
+                    webhook.EventType, webhook.Uetr);
+
+                // Process the webhook - this will update the escrow smart contract
+                var result = await _settlementRelay.ProcessAbsaOpenBankingWebhookAsync(webhook);
+
+                if (!result.Success)
+                {
+                    _logger.LogError("Failed to process ABSA webhook for UETR {Uetr}: {Error}",
+                        webhook.Uetr, result.ErrorMessage);
+                    return StatusCode(500, new { error = "processing_failed", message = result.ErrorMessage });
+                }
+
+                return Ok(new
+                {
+                    status = "processed",
+                    uetr = result.Uetr,
+                    payment_status = result.Status,
+                    processed_at = result.ProcessedAt,
+                    message = result.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing ABSA OpenBanking webhook");
+                return StatusCode(500, new { error = "internal_error", message = "Unable to process webhook" });
+            }
         }
     }
 
