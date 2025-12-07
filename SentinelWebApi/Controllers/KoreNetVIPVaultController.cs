@@ -1082,7 +1082,7 @@ public class KoreNetVIPVaultController : ControllerBase
             
             var authResult = await _sovereignAuth.AuthorizeSovereignTransferAsync(
                 userId,
-                request.VaultId,
+                request.VaultId.ToString(),
                 request.Amount,
                 request.TargetAccount,
                 "SOVEREIGN_BARCLAYS_TRANSFER");
@@ -1103,7 +1103,7 @@ public class KoreNetVIPVaultController : ControllerBase
             await _sovereignAuth.RecordSovereignTransferAsync(
                 transferId,
                 userId,
-                request.VaultId,
+                request.VaultId.ToString(),
                 request.Amount,
                 request.TargetAccount,
                 authResult.AuthorizationMethod);
