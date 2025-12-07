@@ -63,6 +63,7 @@ public static class DependencyInjectionExtensions
         services.AddScoped<IKCSASasginService, KCSASasginService>();
         services.AddScoped<IApiKeyManagementService, ApiKeyManagementService>();
         services.AddScoped<IIdentityManagementService, IdentityManagementService>();
+        services.AddScoped<ISentinelOperatorPruningService, SentinelOperatorPruningService>();
         services.AddScoped<IBankOfAmericaService, BankOfAmericaService>();
         services.AddScoped<ICapitecService, CapitecService>();
         services.AddScoped<IPaymentRoutingService, PaymentRoutingService>();
