@@ -57,6 +57,10 @@ namespace Fabric.Data.Data
 
         public DbSet<AuditVisibilityRepairEntity> AuditVisibilityRepairs { get; set; }
 
+        public DbSet<KoreIdAnchorEntity> KoreIdAnchors { get; set; }
+        public DbSet<BeneficiaryEntity> Beneficiaries { get; set; }
+        public DbSet<AuditLedgerReAnchorEntity> AuditLedgerReAnchors { get; set; }
+
         protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
@@ -414,6 +418,140 @@ namespace Fabric.Data.Data
                 .HasIndex(a => new { a.OperationType, a.CreatedAt });
 
             model.Entity<AuditVisibilityRepairEntity>()
+                .Property(a => a.Amount)
+                .HasPrecision(18, 2);
+
+            // KoreIdAnchor configuration
+            model.Entity<KoreIdAnchorEntity>()
+                .HasKey(k => k.Id);
+
+            model.Entity<KoreIdAnchorEntity>()
+                .HasIndex(k => k.KoreId);
+
+            model.Entity<KoreIdAnchorEntity>()
+                .HasIndex(k => k.VaultId);
+
+            model.Entity<KoreIdAnchorEntity>()
+                .HasIndex(k => k.LedgerAccountId);
+
+            model.Entity<KoreIdAnchorEntity>()
+                .HasIndex(k => k.BeneficiaryId);
+
+            model.Entity<KoreIdAnchorEntity>()
+                .HasIndex(k => k.Uetr);
+
+            model.Entity<KoreIdAnchorEntity>()
+                .HasIndex(k => k.Mt103Reference);
+
+            model.Entity<KoreIdAnchorEntity>()
+                .HasIndex(k => k.Iso20022MsgId);
+
+            model.Entity<KoreIdAnchorEntity>()
+                .HasIndex(k => k.PaymentId);
+
+            model.Entity<KoreIdAnchorEntity>()
+                .HasIndex(k => k.AnchorStatus);
+
+            model.Entity<KoreIdAnchorEntity>()
+                .HasIndex(k => k.CreatedAt);
+
+            model.Entity<KoreIdAnchorEntity>()
+                .HasIndex(k => new { k.KoreId, k.VaultId });
+
+            model.Entity<KoreIdAnchorEntity>()
+                .HasIndex(k => new { k.Uetr, k.KoreId });
+
+            model.Entity<KoreIdAnchorEntity>()
+                .Property(k => k.Amount)
+                .HasPrecision(18, 2);
+
+            // Beneficiary configuration
+            model.Entity<BeneficiaryEntity>()
+                .HasKey(b => b.Id);
+
+            model.Entity<BeneficiaryEntity>()
+                .HasIndex(b => b.BeneficiaryId)
+                .IsUnique();
+
+            model.Entity<BeneficiaryEntity>()
+                .HasIndex(b => b.BeneficiaryName);
+
+            model.Entity<BeneficiaryEntity>()
+                .HasIndex(b => b.AccountNumber);
+
+            model.Entity<BeneficiaryEntity>()
+                .HasIndex(b => b.Iban);
+
+            model.Entity<BeneficiaryEntity>()
+                .HasIndex(b => b.SwiftCode);
+
+            model.Entity<BeneficiaryEntity>()
+                .HasIndex(b => b.KoreId);
+
+            model.Entity<BeneficiaryEntity>()
+                .HasIndex(b => b.VaultId);
+
+            model.Entity<BeneficiaryEntity>()
+                .HasIndex(b => b.KycStatus);
+
+            model.Entity<BeneficiaryEntity>()
+                .HasIndex(b => b.AmlStatus);
+
+            model.Entity<BeneficiaryEntity>()
+                .HasIndex(b => b.IsActive);
+
+            model.Entity<BeneficiaryEntity>()
+                .HasIndex(b => b.CreatedAt);
+
+            model.Entity<BeneficiaryEntity>()
+                .HasIndex(b => b.CountryCode);
+
+            // AuditLedgerReAnchor configuration
+            model.Entity<AuditLedgerReAnchorEntity>()
+                .HasKey(a => a.Id);
+
+            model.Entity<AuditLedgerReAnchorEntity>()
+                .HasIndex(a => a.ReanchorJobId);
+
+            model.Entity<AuditLedgerReAnchorEntity>()
+                .HasIndex(a => a.SourceTable);
+
+            model.Entity<AuditLedgerReAnchorEntity>()
+                .HasIndex(a => a.SourceRecordId);
+
+            model.Entity<AuditLedgerReAnchorEntity>()
+                .HasIndex(a => a.KoreId);
+
+            model.Entity<AuditLedgerReAnchorEntity>()
+                .HasIndex(a => a.VaultId);
+
+            model.Entity<AuditLedgerReAnchorEntity>()
+                .HasIndex(a => a.BeneficiaryId);
+
+            model.Entity<AuditLedgerReAnchorEntity>()
+                .HasIndex(a => a.Uetr);
+
+            model.Entity<AuditLedgerReAnchorEntity>()
+                .HasIndex(a => a.AnomalyType);
+
+            model.Entity<AuditLedgerReAnchorEntity>()
+                .HasIndex(a => a.Success);
+
+            model.Entity<AuditLedgerReAnchorEntity>()
+                .HasIndex(a => a.CreatedAt);
+
+            model.Entity<AuditLedgerReAnchorEntity>()
+                .HasIndex(a => a.IdempotencyKey)
+                .IsUnique()
+                .HasFilter("[idempotency_key] IS NOT NULL");
+
+            model.Entity<AuditLedgerReAnchorEntity>()
+                .HasIndex(a => new { a.SourceTable, a.SourceRecordId });
+
+            model.Entity<AuditLedgerReAnchorEntity>()
+                .HasIndex(a => new { a.OperationType, a.CreatedAt });
+
+            model.Entity<AuditLedgerReAnchorEntity>()
                 .Property(a => a.Amount)
                 .HasPrecision(18, 2);
         }
