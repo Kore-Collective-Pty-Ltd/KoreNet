@@ -8,9 +8,11 @@ using Common.Fabric.Audit;
 
 namespace KoreNet.API.Controllers
 {
+    /// <summary>
+    /// LICK Universal Orchestrator Controller - Uses LICK signature authentication (x-lick-sig, x-lick-ts headers)
+    /// </summary>
     [ApiController]
     [Route("api/lick/universal")]
-    [Authorize]
     public class LickUniversalOrchestratorController : ControllerBase
     {
         private readonly ILickUniversalOrchestrator _orchestrator;
