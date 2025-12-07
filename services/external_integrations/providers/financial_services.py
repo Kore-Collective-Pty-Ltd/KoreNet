@@ -730,17 +730,83 @@ class FinancialServicesManager:
     async def wise_create_recipient(
         self, recipient_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Create Wise recipient"""
+        """Create Wise recipient via real API"""
+        import os
 
-        return {
-            "success": True,
-            "recipient_id": f"WR{int(datetime.now().timestamp())}",
-            "name": recipient_data.get("name"),
-            "email": recipient_data.get("email"),
-            "currency": recipient_data.get("currency"),
-            "type": recipient_data.get("type", "email"),
-            "service": "wise",
-        }
+        try:
+            wise_api_token = os.getenv("WISE_API_TOKEN")
+            wise_profile_id = os.getenv("WISE_PROFILE_ID")
+            wise_api_base = os.getenv("WISE_API_URL", "https://api.wise.com/v1")
+
+            if not wise_api_token or not wise_profile_id:
+                self.logger.warning("Wise API credentials not configured")
+                return {
+                    "success": False,
+                    "error": "Wise API credentials not configured. Set WISE_API_TOKEN and WISE_PROFILE_ID.",
+                    "service": "wise",
+                    "requires_config": True,
+                }
+
+            session = self.sessions.get("wise")
+            if not session:
+                await self.initialize_provider("wise")
+                session = self.sessions.get("wise")
+
+            headers = await self._get_wise_headers()
+
+            recipient_payload = {
+                "currency": recipient_data.get("currency", "EUR"),
+                "type": recipient_data.get("type", "email"),
+                "profile": int(wise_profile_id),
+                "accountHolderName": recipient_data.get("name", ""),
+                "details": recipient_data.get("details", {}),
+            }
+
+            if recipient_data.get("email"):
+                recipient_payload["details"]["email"] = recipient_data.get("email")
+
+            if recipient_data.get("iban"):
+                recipient_payload["details"]["iban"] = recipient_data.get("iban")
+                recipient_payload["type"] = "iban"
+
+            if recipient_data.get("account_number"):
+                recipient_payload["details"]["accountNumber"] = recipient_data.get("account_number")
+
+            if recipient_data.get("sort_code"):
+                recipient_payload["details"]["sortCode"] = recipient_data.get("sort_code")
+
+            async with session.post(
+                f"{wise_api_base}/accounts",
+                json=recipient_payload,
+                headers=headers
+            ) as response:
+                if response.status not in [200, 201]:
+                    error_text = await response.text()
+                    return {
+                        "success": False,
+                        "error": f"Wise recipient creation failed: {error_text}",
+                        "service": "wise",
+                    }
+
+                result = await response.json()
+
+                return {
+                    "success": True,
+                    "recipient_id": result.get("id"),
+                    "name": result.get("accountHolderName"),
+                    "currency": result.get("currency"),
+                    "type": result.get("type"),
+                    "details": result.get("details"),
+                    "service": "wise",
+                }
+
+        except Exception as e:
+            self.logger.error(f"Wise recipient creation failed: {e}")
+            return {
+                "success": False,
+                "error": str(e),
+                "service": "wise",
+            }
 
     async def revolut_get_accounts(self) -> Dict[str, Any]:
         """Get Revolut business accounts via real API"""
