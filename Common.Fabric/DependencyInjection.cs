@@ -12,6 +12,8 @@ using Common.Fabric.ULL;
 using Common.Fabric.Banking;
 using Common.Fabric.Validators;
 using Common.Fabric.CBDC;
+using Common.Fabric.IoT;
+using Common.Fabric.ZkProof;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -115,8 +117,20 @@ namespace Common.Fabric
             services.AddScoped<IMonitoringEventService, MonitoringEventService>();
             services.AddScoped<IKorePassportService, KorePassportService>();
             
-            services.AddScoped<IPaystackService, PaystackService>();
-            services.AddHttpClient("Paystack");
+                        services.AddScoped<IPaystackService, PaystackService>();
+                        services.AddHttpClient("Paystack");
+            
+                        // U.B.L. Layer 0 - IoT RFID Gateway for Physical Asset Verification
+                        services.AddHttpClient<IIoTRfidGateway, IoTRfidGatewayClient>();
+            
+                        // U.B.L. Layer 2 - ZK Prover Client for Settlement Proofs
+                        services.AddHttpClient<IZkProverClient, ZkProverHttpClient>();
+            
+                        // U.B.L. Services - Real implementations with no placeholders
+                        services.AddScoped<IIoTAssetVerificationService, IoTAssetVerificationService>();
+                        services.AddScoped<IZkSnarkProofService, ZkSnarkProofService>();
+                        services.AddScoped<IQuantumResistantEncryptionService, QuantumResistantEncryptionService>();
+                        services.AddScoped<ISkrTokenizationService, SkrTokenizationService>();
 
             // services.AddScoped<LickAuthenticationService>();
             
