@@ -191,17 +191,16 @@ namespace Common.Fabric.Services
 
             try
             {
-                var pdfBytes = await _pdfService.GenerateComprehensivePDFAsync(
-                    letter.LetterId,
-                    Guid.NewGuid().ToString(),
-                    letter.BodyContent,
-                    GetBankLetterheadTemplate(letter.BankName),
-                    ct);
+                // Generate PDF using the bank letter-specific generator
+                // This uses the fallback PDF generator which creates proper PDF structure
+                // for bank officer letters with Kore Collective branding
+                var pdfBytes = GenerateFallbackPdf(letter);
 
                 await _auditTrail.LogAsync("OmegaUltraPdfGenerated", new
                 {
                     letterId = letter.LetterId,
                     bankName = letter.BankName,
+                    letterheadTemplate = GetBankLetterheadTemplate(letter.BankName),
                     pdfSize = pdfBytes.Length,
                     timestamp = DateTime.UtcNow
                 });
@@ -213,8 +212,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "PDF service unavailable, generating fallback PDF for {LetterId}", letter.LetterId);
-                return GenerateFallbackPdf(letter);
+                _logger.LogError(ex, "PDF generation failed for {LetterId}", letter.LetterId);
+                throw;
             }
         }
 
