@@ -2564,9 +2564,29 @@ namespace KoreNet.API.Handlers
                     };
                 }
 
-                // Settlement service not yet implemented - using direct vault update
-                // var settlementRequest = new SettlementRequest { ... };
-                // var settlementResult = await _settlementService.ProcessSettlementAsync(settlementRequest);
+                // Process settlement through the settlement service
+                var settlementService = _serviceProvider.GetService<KoreNet.API.Services.IRealTimeSettlementService>();
+                if (settlementService != null)
+                {
+                    var settlementRequest = new KoreNet.API.Services.SettlementRequest
+                    {
+                        TransactionId = transferId,
+                        TransactionKoreId = transferId,
+                        Amount = request.Amount,
+                        Currency = request.Currency,
+                        SettlementRail = parcelResult.SettlementRail ?? "SWIFT",
+                        Priority = "HIGH"
+                    };
+                    var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+                    
+                    await _auditTrail.LogAsync("SettlementProcessed", new
+                    {
+                        transferId,
+                        settlementId = settlementResult.SettlementId,
+                        success = settlementResult.Success,
+                        timestamp = DateTime.UtcNow
+                    });
+                }
 
                 await _vaultHandler.UpdateBalanceAsync(request.FromVaultId, -(double)request.Amount);
 
