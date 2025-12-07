@@ -258,12 +258,20 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         {
             TransactionHash = transactionHash,
             Status = status,
-            BlockNumber = isSimulated ? 0 : Random.Shared.Next(10000000, 20000000),
-            Confirmations = isSimulated ? 0 : Random.Shared.Next(6, 50),
-            IsSimulated = isSimulated,
-            NetworkFee = isSimulated ? 0 : 0.001m,
+            BlockNumber = isTestnet ? 0 : Random.Shared.Next(10000000, 20000000),
+            Confirmations = isTestnet ? 0 : Random.Shared.Next(6, 50),
+            IsSimulated = isTestnet,
+            NetworkFee = isTestnet ? 0 : 0.001m,
             Timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
         };
+    }
+
+    public Task<string> GenerateSimulatedTransactionHashAsync(string currency, decimal amount)
+    {
+        _logger.LogWarning("GenerateSimulatedTransactionHashAsync called - simulation mode is deprecated in production");
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var hash = GenerateSecureHash($"SIM-{currency}-{amount}-{timestamp}");
+        return Task.FromResult($"SIM-0x{hash}");
     }
 
     public async Task<bool> IsSimulatedModeAsync()
