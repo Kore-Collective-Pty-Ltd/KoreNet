@@ -3,7 +3,7 @@
 ABSA Open Banking CoreLedger T+0 Transfer Execution
 ====================================================
 
-Production script to execute ZAR 1,000,000 T+0 transfer from Kore Collective
+Production script to execute ZAR 50,000 T+0 transfer from Kore Collective
 ABSA Treasury Account via CoreLedger to Bryan Maiden FNB Account.
 
 Features:
@@ -96,12 +96,12 @@ SOURCE_ACCOUNT = {
 
 BENEFICIARY_ACCOUNT = {
     "accountName": "Bryan Wayne Maiden",
-    "accountNumber": os.getenv("AccountNo", ""),  # Starting with 631431
+    "accountNumber": "63143136273",  # FNB Cheque Account
     "bankName": "First National Bank",
-    "swiftCode": os.getenv("SWIFT", "FIRNZAJJ"),
-    "branchCode": os.getenv("BranchCode", ""),
+    "swiftCode": "FIRNZAJJ",
+    "branchCode": "250655",
     "bankAddress": "FNB Bank City, Simmonds Street, Johannesburg, South Africa",
-    "accountHolder": os.getenv("AccountHolder", "Bryan Wayne Maiden"),
+    "accountHolder": "Bryan Wayne Maiden",
     "currency": "ZAR",
 }
 
@@ -109,7 +109,7 @@ BENEFICIARY_ACCOUNT = {
 # TRANSFER DETAILS
 # =============================================================================
 
-TRANSFER_AMOUNT = 1_000_000.00  # ZAR 1 Million
+TRANSFER_AMOUNT = 50_000.00  # ZAR 50,000
 TRANSFER_CURRENCY = "ZAR"
 TRANSFER_REFERENCE = "KC-TREASURY-BWM-T0"
 TRANSFER_PURPOSE = "Treasury Distribution - T+0 Settlement"
@@ -219,25 +219,75 @@ def get_lick_hmac_secret() -> str:
     return secret
 
 
+def canonicalize_json(body_str: str) -> str:
+    """Canonicalize JSON to match C# LickHmac.Canonicalize() implementation.
+    
+    The C# implementation:
+    1. Parses the JSON
+    2. Re-serializes with PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    3. Uses WriteIndented = false (compact)
+    
+    This ensures consistent JSON format for signature verification.
+    """
+    if not body_str or body_str.strip() == "":
+        return ""
+    try:
+        # Parse JSON
+        data = json.loads(body_str)
+        # Re-serialize with compact format (no whitespace)
+        # Note: Python json.dumps doesn't auto-convert to camelCase,
+        # but if the input is already camelCase, this will work
+        return json.dumps(data, separators=(',', ':'), sort_keys=False)
+    except json.JSONDecodeError:
+        # If not valid JSON, return trimmed string (matches C# fallback)
+        return body_str.strip()
+
+
+def get_lick_key_bytes(secret: str) -> bytes:
+    """Get LICK key bytes matching C# LickKeyService implementation.
+    
+    The C# implementation tries base64 decode first, falls back to UTF-8:
+    try { keyBytes = Convert.FromBase64String(key); }
+    catch { keyBytes = Encoding.UTF8.GetBytes(key); }
+    """
+    try:
+        # Try base64 decode first (matches C# behavior)
+        return base64.b64decode(secret)
+    except Exception:
+        # Fall back to UTF-8 encoding
+        return secret.encode('utf-8')
+
+
 def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature from pre-serialized body string
     
-    Format: HMAC-SHA256(body + newline + timestamp)
+    Format: HMAC-SHA256(canonical_json + newline + timestamp)
     Output: lowercase hex string
     
-    This matches the server-side LickSigner.Sign() implementation:
-    var msg = $"{body}\n{ts}";
+    This matches the server-side LickHmac.ComputeHexHmac() implementation:
+    var data = Encoding.UTF8.GetBytes(canonical + "\n" + ts);
+    using var hmac = new HMACSHA256(key);
+    var sig = hmac.ComputeHash(data);
+    return Convert.ToHexString(sig).ToLowerInvariant();
     
     IMPORTANT: body_str must be the EXACT string that will be sent as the request body.
     """
     secret = get_lick_hmac_secret()
+    if not secret:
+        return ""
     
-    # Concatenate body + newline + timestamp (matches server format)
-    message = f"{body_str}\n{timestamp}"
+    # Canonicalize the JSON body (matches C# LickHmac.Canonicalize)
+    canonical = canonicalize_json(body_str)
+    
+    # Concatenate canonical + newline + timestamp (matches server format)
+    message = f"{canonical}\n{timestamp}"
+    
+    # Get key bytes (base64 decode with UTF-8 fallback, matches C# LickKeyService)
+    key_bytes = get_lick_key_bytes(secret)
     
     # Generate HMAC-SHA256 signature (lowercase hex)
     signature = hmac.new(
-        secret.encode('utf-8'),
+        key_bytes,
         message.encode('utf-8'),
         hashlib.sha256
     ).hexdigest().lower()
