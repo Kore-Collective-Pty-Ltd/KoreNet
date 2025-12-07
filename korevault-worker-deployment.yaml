@@ -7,7 +7,7 @@ metadata:
     app: korevault
     role: worker
 spec:
-  replicas: 0   # keep at 0 while debugging. scale up to 1 when ready.
+  replicas: 1   # Production mode - scaled up for flawless distribution
   selector:
     matchLabels:
       app: korevault
