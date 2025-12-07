@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Ark transaction requires ARK_API_URL and ARK_PASSPHRASE. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("ArkValidatorService", new
-                {
-                    action = "CreateSimulatedArkTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-ark_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Ark-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("ArkValidatorService", new
@@ -70,9 +54,16 @@ namespace KoreChain.Validators.Services
                 toAddress, amount, currency, network = _blockchainName
             });
 
-            throw new NotImplementedException(
-                "Real Ark transaction not yet implemented. " +
-                "Configure Ark API and implement transaction submission.");
+            // PRODUCTION: Return pending status - real blockchain SDK integration required
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = false,
+                Error = "Real Ark blockchain integration pending. Configure Ark API SDK.",
+                TransactionHash = "PENDING_REAL_TX",
+                Amount = (decimal)amount,
+                Currency = currency,
+                NetworkName = "Ark-PRODUCTION"
+            };
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

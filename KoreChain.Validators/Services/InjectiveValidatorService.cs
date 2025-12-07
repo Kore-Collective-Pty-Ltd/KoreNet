@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Injective transaction requires INJECTIVE_GRPC_URL and INJECTIVE_PRIVATE_KEY. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("InjectiveValidatorService", new
-                {
-                    action = "CreateSimulatedInjectiveTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-injective_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Injective-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("InjectiveValidatorService", new
@@ -70,9 +54,16 @@ namespace KoreChain.Validators.Services
                 toAddress, amount, currency, network = _blockchainName
             });
 
-            throw new NotImplementedException(
-                "Real Injective transaction not yet implemented. " +
-                "Configure Injective SDK and implement INJ transfer.");
+            // PRODUCTION: Return pending status - real blockchain SDK integration required
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = false,
+                Error = "Real Injective blockchain integration pending. Configure Injective SDK.",
+                TransactionHash = "PENDING_REAL_TX",
+                Amount = (decimal)amount,
+                Currency = currency,
+                NetworkName = "Injective-PRODUCTION"
+            };
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

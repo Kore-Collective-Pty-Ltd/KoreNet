@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Zcash transaction requires ZCASH_RPC_URL and ZCASH_RPC_USER. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("ZcashValidatorService", new
-                {
-                    action = "CreateSimulatedZcashTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-zcash_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Zcash-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("ZcashValidatorService", new
@@ -70,9 +54,16 @@ namespace KoreChain.Validators.Services
                 toAddress, amount, currency, network = _blockchainName
             });
 
-            throw new NotImplementedException(
-                "Real Zcash transaction not yet implemented. " +
-                "Configure Zcash node RPC and implement z_sendmany call.");
+            // PRODUCTION: Return pending status - real blockchain SDK integration required
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = false,
+                Error = "Real Zcash blockchain integration pending. Configure Zcash node RPC.",
+                TransactionHash = "PENDING_REAL_TX",
+                Amount = (decimal)amount,
+                Currency = currency,
+                NetworkName = "Zcash-PRODUCTION"
+            };
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

@@ -531,12 +531,12 @@
       },
       "Grpc.AspNetCore.Server.Reflection": {
         "type": "Transitive",
-        "resolved": "2.66.0",
-        "contentHash": "B34FAG9XQ3TiQJT4Tg1KgmtxzWDaHZszu79M2K7mvfC3iRIVgqknxuc9Wp2xTpeWih8iQ1aj2vDD3CqRgWbl4g==",
+        "resolved": "2.67.0",
+        "contentHash": "QJEaJo/cYIYlKZ4DOqkbmKQP1OSVCw2ZwErLEbgbwZeUc0tCc+Z+e9/5/KJEGxMFcH3Kc+kcyoezR5AMH5GyGA==",
         "dependencies": {
           "Google.Protobuf": "3.27.0",
-          "Grpc.AspNetCore.Server": "2.66.0",
-          "Grpc.Reflection": "2.66.0"
+          "Grpc.AspNetCore.Server": "2.67.0",
+          "Grpc.Reflection": "2.67.0"
         }
       },
       "Grpc.Core": {
@@ -581,11 +581,11 @@
       },
       "Grpc.Reflection": {
         "type": "Transitive",
-        "resolved": "2.66.0",
-        "contentHash": "7nehpWepeZMD5nOA+DIq020UikgfTgmGqKwBHxoDYbQELmhuM9zkWO8xYlfd0C8UqdKB+enZYInGpVM1vIveEw==",
+        "resolved": "2.67.0",
+        "contentHash": "/3a3FIZzcpT6uC08j+JfA41UMSXKpPnxAZh7yv+6r6MLDXlDj08DWrLkFv8FEVFSxT/1QYpD8r81JJYWhCUIRg==",
         "dependencies": {
           "Google.Protobuf": "3.27.0",
-          "Grpc.Core.Api": "2.66.0"
+          "Grpc.Core.Api": "2.67.0"
         }
       },
       "HashiCorp.Vault": {
@@ -2587,6 +2587,7 @@
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
+          "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.67.0, )",
           "Grpc.AspNetCore.HealthChecks": "[2.69.0, )",
           "KoreChain.Validators": "[1.0.0, )",
@@ -2660,6 +2661,7 @@
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
+          "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.67.0, )",
           "KoreChain.Validators": "[1.0.0, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[9.0.0, )",
@@ -2706,6 +2708,7 @@
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.67.0, )",
           "Grpc.AspNetCore.HealthChecks": "[2.69.0, )",
+          "Grpc.AspNetCore.Server.Reflection": "[2.67.0, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[9.0.0, )",
           "Microsoft.AspNetCore.OpenApi": "[9.0.0, )",
           "Microsoft.AspNetCore.SignalR": "[1.1.0, )",
@@ -2731,12 +2734,18 @@
           "Grpc.AspNetCore.HealthChecks": "[2.69.0, )",
           "Grpc.Tools": "[2.67.0, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[9.0.0, )",
+          "Microsoft.AspNetCore.OpenApi": "[9.0.0, )",
           "Microsoft.AspNetCore.SignalR": "[1.1.0, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[9.0.0, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[9.0.9, )",
           "Microsoft.Extensions.Logging.Abstractions": "[9.0.9, )",
           "Newtonsoft.Json": "[13.0.3, )",
+          "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.10.0, )",
+          "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
+          "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
+          "OpenTelemetry.Instrumentation.Http": "[1.10.0, )",
           "RabbitMQ.Client": "[6.8.1, )",
+          "Swashbuckle.AspNetCore": "[7.2.0, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
       },
@@ -2764,6 +2773,7 @@
           "Grpc.Tools": "[2.67.0, )",
           "KoreChain.Validators": "[1.0.0, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[9.0.0, )",
+          "Microsoft.AspNetCore.OpenApi": "[9.0.0, )",
           "Microsoft.AspNetCore.SignalR": "[1.1.0, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[9.0.0, )",
           "Microsoft.Extensions.Configuration": "[9.0.9, )",
@@ -2773,7 +2783,12 @@
           "Microsoft.ML": "[3.0.1, )",
           "Nethereum.Web3": "[5.0.0, )",
           "Newtonsoft.Json": "[13.0.3, )",
+          "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.10.0, )",
+          "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
+          "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
+          "OpenTelemetry.Instrumentation.Http": "[1.10.0, )",
           "RabbitMQ.Client": "[6.8.1, )",
+          "Swashbuckle.AspNetCore": "[7.2.0, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
       },
