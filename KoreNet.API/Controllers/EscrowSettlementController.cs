@@ -8,9 +8,11 @@ using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
 {
+    /// <summary>
+    /// Escrow Settlement Controller - Uses LICK signature authentication (x-lick-sig, x-lick-ts headers)
+    /// </summary>
     [ApiController]
     [Route("api/escrow")]
-    [Authorize]
     public class EscrowSettlementController : ControllerBase
     {
         private readonly ILogger<EscrowSettlementController> _logger;
