@@ -281,10 +281,208 @@ This is an automated message. Please do not reply to this email.
             _logger.LogInformation("Subject: {Subject}", subject);
             _logger.LogDebug("Body: {Body}", body);
 
-            await Task.Delay(100, ct);
+            var sendGridApiKey = _configuration["SendGrid:ApiKey"] ?? Environment.GetEnvironmentVariable("SENDGRID_API_KEY");
+            var awsSesRegion = _configuration["AWS:SES:Region"] ?? Environment.GetEnvironmentVariable("AWS_SES_REGION");
+            var azureCommEndpoint = _configuration["Azure:CommunicationServices:Endpoint"] ?? Environment.GetEnvironmentVariable("AZURE_COMM_ENDPOINT");
 
-            // TODO: Implement actual email sending with SendGrid/AWS SES/Azure Communication Services
-            _logger.LogWarning("EMAIL DELIVERY: Email sending not yet implemented. Email content logged for manual delivery.");
+            if (!string.IsNullOrEmpty(sendGridApiKey))
+            {
+                await SendViaSendGridAsync(to, subject, body, sendGridApiKey, ct);
+            }
+            else if (!string.IsNullOrEmpty(awsSesRegion))
+            {
+                await SendViaAwsSesAsync(to, subject, body, awsSesRegion, ct);
+            }
+            else if (!string.IsNullOrEmpty(azureCommEndpoint))
+            {
+                await SendViaAzureCommunicationServicesAsync(to, subject, body, azureCommEndpoint, ct);
+            }
+            else
+            {
+                _logger.LogWarning("EMAIL DELIVERY: No email provider configured. Configure SENDGRID_API_KEY, AWS_SES_REGION, or AZURE_COMM_ENDPOINT.");
+                await _auditTrail.LogAsync("EMAIL_NOT_SENT_NO_PROVIDER", new
+                {
+                    recipient = to,
+                    subject,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+        }
+
+        private async Task SendViaSendGridAsync(string to, string subject, string body, string apiKey, CancellationToken ct)
+        {
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);
+
+                var fromEmail = _configuration["SendGrid:FromEmail"] ?? "noreply@korenet.cloud";
+                var fromName = _configuration["SendGrid:FromName"] ?? "KoreNet";
+
+                var emailData = new
+                {
+                    personalizations = new[]
+                    {
+                        new { to = new[] { new { email = to } } }
+                    },
+                    from = new { email = fromEmail, name = fromName },
+                    subject = subject,
+                    content = new[]
+                    {
+                        new { type = "text/plain", value = body }
+                    }
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(emailData);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+
+                var response = await httpClient.PostAsync("https://api.sendgrid.com/v3/mail/send", content, ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    _logger.LogInformation("Email sent successfully via SendGrid to {To}", to);
+                    await _auditTrail.LogAsync("EMAIL_SENT_SENDGRID", new
+                    {
+                        recipient = to,
+                        subject,
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+                else
+                {
+                    var errorContent = await response.Content.ReadAsStringAsync(ct);
+                    _logger.LogError("SendGrid email failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                    await _auditTrail.LogAsync("EMAIL_FAILED_SENDGRID", new
+                    {
+                        recipient = to,
+                        subject,
+                        error = errorContent,
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to send email via SendGrid to {To}", to);
+                await _auditTrail.LogAsync("EMAIL_EXCEPTION_SENDGRID", new
+                {
+                    recipient = to,
+                    subject,
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+        }
+
+        private async Task SendViaAwsSesAsync(string to, string subject, string body, string region, CancellationToken ct)
+        {
+            try
+            {
+                var accessKey = _configuration["AWS:AccessKeyId"] ?? Environment.GetEnvironmentVariable("AWS_ACCESS_KEY_ID");
+                var secretKey = _configuration["AWS:SecretAccessKey"] ?? Environment.GetEnvironmentVariable("AWS_SECRET_ACCESS_KEY");
+                var fromEmail = _configuration["AWS:SES:FromEmail"] ?? "noreply@korenet.cloud";
+
+                if (string.IsNullOrEmpty(accessKey) || string.IsNullOrEmpty(secretKey))
+                {
+                    _logger.LogWarning("AWS SES credentials not configured");
+                    return;
+                }
+
+                using var httpClient = new System.Net.Http.HttpClient();
+                var endpoint = $"https://email.{region}.amazonaws.com/";
+                
+                var parameters = new Dictionary<string, string>
+                {
+                    { "Action", "SendEmail" },
+                    { "Source", fromEmail },
+                    { "Destination.ToAddresses.member.1", to },
+                    { "Message.Subject.Data", subject },
+                    { "Message.Body.Text.Data", body },
+                    { "Version", "2010-12-01" }
+                };
+
+                var content = new System.Net.Http.FormUrlEncodedContent(parameters);
+                var response = await httpClient.PostAsync(endpoint, content, ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    _logger.LogInformation("Email sent successfully via AWS SES to {To}", to);
+                    await _auditTrail.LogAsync("EMAIL_SENT_AWS_SES", new
+                    {
+                        recipient = to,
+                        subject,
+                        region,
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+                else
+                {
+                    var errorContent = await response.Content.ReadAsStringAsync(ct);
+                    _logger.LogError("AWS SES email failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to send email via AWS SES to {To}", to);
+            }
+        }
+
+        private async Task SendViaAzureCommunicationServicesAsync(string to, string subject, string body, string endpoint, CancellationToken ct)
+        {
+            try
+            {
+                var connectionString = _configuration["Azure:CommunicationServices:ConnectionString"] 
+                    ?? Environment.GetEnvironmentVariable("AZURE_COMM_CONNECTION_STRING");
+                var fromEmail = _configuration["Azure:CommunicationServices:FromEmail"] ?? "DoNotReply@korenet.cloud";
+
+                if (string.IsNullOrEmpty(connectionString))
+                {
+                    _logger.LogWarning("Azure Communication Services connection string not configured");
+                    return;
+                }
+
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.BaseAddress = new Uri(endpoint);
+
+                var emailData = new
+                {
+                    senderAddress = fromEmail,
+                    recipients = new
+                    {
+                        to = new[] { new { address = to } }
+                    },
+                    content = new
+                    {
+                        subject = subject,
+                        plainText = body
+                    }
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(emailData);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+
+                var response = await httpClient.PostAsync("/emails:send?api-version=2023-03-31", content, ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    _logger.LogInformation("Email sent successfully via Azure Communication Services to {To}", to);
+                    await _auditTrail.LogAsync("EMAIL_SENT_AZURE_COMM", new
+                    {
+                        recipient = to,
+                        subject,
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+                else
+                {
+                    var errorContent = await response.Content.ReadAsStringAsync(ct);
+                    _logger.LogError("Azure Communication Services email failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to send email via Azure Communication Services to {To}", to);
+            }
         }
     }
 }
