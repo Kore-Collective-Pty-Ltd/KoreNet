@@ -31,6 +31,10 @@ namespace OmniView.Module
             services.AddScoped<IOmniViewRepairJobService, OmniViewRepairJobService>();
             services.AddScoped<IOmniViewReportGeneratorService, OmniViewReportGeneratorService>();
             services.AddScoped<IOmniViewSentinelConsoleService, OmniViewSentinelConsoleService>();
+            
+            // Universal Visibility Repair Service - Production-ready implementation
+            // Detects and repairs "credited but invisible" transactions across all banks, vaults, rails and ledgers
+            services.AddScoped<IUniversalVisibilityRepairService, UniversalVisibilityRepairService>();
 
             return services;
         }

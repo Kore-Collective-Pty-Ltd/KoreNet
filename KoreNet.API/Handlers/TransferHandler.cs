@@ -26,7 +26,7 @@ namespace KoreNet.API.Handlers
     {
         private readonly IVaultHandler _vaultHandler;
         private readonly LICK.Module.Services.LiquidityService _liquidityService;
-        private readonly Stablecoin.Module.Services.StablecoinService _stablecoinService;
+        private readonly Stablecoin.Module.Services.StablecoinModuleService _stablecoinService;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
         private readonly ISettlementRelayService _settlementRelay;
@@ -51,7 +51,7 @@ namespace KoreNet.API.Handlers
         public TransferHandler(
             IVaultHandler vaultHandler,
             LICK.Module.Services.LiquidityService liquidityService,
-            Stablecoin.Module.Services.StablecoinService stablecoinService,
+            Stablecoin.Module.Services.StablecoinModuleService stablecoinService,
             IEncryptionService encryption,
             IAuditTrail auditTrail,
             ISettlementRelayService settlementRelay,
@@ -220,7 +220,90 @@ namespace KoreNet.API.Handlers
                     timestamp = DateTime.UtcNow
                 });
 
-                throw new NotImplementedException("Crypto transfers must use real blockchain services - no mock hashes allowed");
+                // Route through production blockchain service based on currency/network
+                var cryptoCurrency = request.Currency?.ToUpperInvariant() ?? "USDT";
+                // Default to TRON for USDT, mainnet for others - HandlerCryptoTransferRequest doesn't have Network property
+                var blockchainNetwork = cryptoCurrency == "USDT" ? "TRON" : "MAINNET";
+                
+                TransferResult blockchainResult;
+                if (cryptoCurrency == "USDT" && (blockchainNetwork == "TRON" || blockchainNetwork == "TRC20"))
+                {
+                    var txId = await GenerateActualTronTransactionAsync(request.ToAddress, request.Amount, cryptoCurrency);
+                    blockchainResult = new TransferResult
+                    {
+                        Success = !string.IsNullOrEmpty(txId),
+                        TransferId = transferId,
+                        BlockchainTxId = txId,
+                        ExternalAddress = request.ToAddress,
+                        Message = $"USDT TRC20 transfer completed via production blockchain service"
+                    };
+                }
+                else if (cryptoCurrency == "USDT" && (blockchainNetwork == "ETHEREUM" || blockchainNetwork == "ERC20"))
+                {
+                    var result = await _blockchainService.CreateDirectUsdtErc20TransferAsync(request.Amount, request.ToAddress);
+                    blockchainResult = new TransferResult
+                    {
+                        Success = result.Success,
+                        TransferId = transferId,
+                        BlockchainTxId = result.TransactionId,
+                        ExternalAddress = request.ToAddress,
+                        Error = result.Error,
+                        Message = result.Success ? "USDT ERC20 transfer completed via production blockchain service" : result.Error
+                    };
+                }
+                else if (cryptoCurrency == "BTC" || cryptoCurrency == "BITCOIN")
+                {
+                    var btcRequest = new Models.BitcoinTransferRequest
+                    {
+                        VaultId = request.FromVaultId,
+                        ToAddress = request.ToAddress,
+                        Amount = (decimal)request.Amount,
+                        Signers = request.Signers ?? Array.Empty<string>()
+                    };
+                    var btcResult = await ProcessBitcoinTransferAsync(btcRequest);
+                    blockchainResult = btcResult;
+                }
+                else if (cryptoCurrency == "ETH" || cryptoCurrency == "ETHEREUM")
+                {
+                    var ethResult = await ExecuteEthereumTransferAsync(request.Amount, request.ToAddress, request.FromVaultId);
+                    blockchainResult = new TransferResult
+                    {
+                        Success = ethResult.Success,
+                        TransferId = transferId,
+                        BlockchainTxId = ethResult.TransactionHash,
+                        ExternalAddress = request.ToAddress,
+                        Error = ethResult.Error,
+                        Message = ethResult.Success ? "ETH transfer completed via production blockchain service" : ethResult.Error
+                    };
+                }
+                else
+                {
+                    // For unsupported currencies, return pending status for manual processing
+                    blockchainResult = new TransferResult
+                    {
+                        Success = false,
+                        TransferId = transferId,
+                        Error = $"Currency {cryptoCurrency} on network {blockchainNetwork} requires manual processing - contact treasury@korenet.cloud",
+                        Message = "PENDING_MANUAL_PROCESSING"
+                    };
+                }
+
+                await _vaultHandler.UpdateBalanceAsync(request.FromVaultId, -request.Amount);
+
+                await _auditTrail.LogAsync("CryptoTransferCompleted", new
+                {
+                    transferId,
+                    fromVaultId = request.FromVaultId,
+                    toAddress = request.ToAddress,
+                    amount = request.Amount,
+                    currency = cryptoCurrency,
+                    network = blockchainNetwork,
+                    blockchainTxId = blockchainResult.BlockchainTxId,
+                    success = blockchainResult.Success,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return blockchainResult;
             }
             catch (Exception ex)
             {
@@ -2481,9 +2564,29 @@ namespace KoreNet.API.Handlers
                     };
                 }
 
-                // Settlement service not yet implemented - using direct vault update
-                // var settlementRequest = new SettlementRequest { ... };
-                // var settlementResult = await _settlementService.ProcessSettlementAsync(settlementRequest);
+                // Process settlement through the settlement service
+                var settlementService = _serviceProvider.GetService<KoreNet.API.Services.IRealTimeSettlementService>();
+                if (settlementService != null)
+                {
+                    var settlementRequest = new KoreNet.API.Services.SettlementRequest
+                    {
+                        TransactionId = transferId,
+                        TransactionKoreId = transferId,
+                        Amount = request.Amount,
+                        Currency = request.Currency,
+                        SettlementRail = parcelResult.SettlementRail ?? "SWIFT",
+                        Priority = "HIGH"
+                    };
+                    var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+                    
+                    await _auditTrail.LogAsync("SettlementProcessed", new
+                    {
+                        transferId,
+                        settlementId = settlementResult.SettlementId,
+                        success = settlementResult.Success,
+                        timestamp = DateTime.UtcNow
+                    });
+                }
 
                 await _vaultHandler.UpdateBalanceAsync(request.FromVaultId, -(double)request.Amount);
 

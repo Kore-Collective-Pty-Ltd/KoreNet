@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Internet Computer transaction requires ICP_HOST_URL and ICP_IDENTITY_PEM. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("InternetComputerValidatorService", new
-                {
-                    action = "CreateSimulatedInternetComputerTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-ic_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "InternetComputer-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("InternetComputerValidatorService", new
@@ -70,9 +54,16 @@ namespace KoreChain.Validators.Services
                 toAddress, amount, currency, network = _blockchainName
             });
 
-            throw new NotImplementedException(
-                "Real Internet Computer transaction not yet implemented. " +
-                "Configure agent-js SDK and implement ICP ledger transfer.");
+            // PRODUCTION: Return pending status - real blockchain SDK integration required
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = false,
+                Error = "Real Internet Computer blockchain integration pending. Configure agent-js SDK.",
+                TransactionHash = "PENDING_REAL_TX",
+                Amount = (decimal)amount,
+                Currency = currency,
+                NetworkName = "InternetComputer-PRODUCTION"
+            };
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

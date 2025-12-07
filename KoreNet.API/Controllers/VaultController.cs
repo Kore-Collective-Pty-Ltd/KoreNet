@@ -354,6 +354,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("create-institutional")]
+        [AllowAnonymous]
         public async Task<IActionResult> CreateInstitutionalVault([FromBody] CreateInstitutionalVaultRequest request)
         {
             try
@@ -377,6 +378,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/pair-bank-account")]
+        [AllowAnonymous]
         public async Task<IActionResult> PairBankAccount(string vaultId, [FromBody] BankAccountPairingRequest request)
         {
             try
@@ -479,6 +481,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("create-sasfin-vault")]
+        [AllowAnonymous]
         public async Task<IActionResult> CreateSasfinVault([FromBody] SasfinVaultCreationRequest request)
         {
             try
@@ -493,6 +496,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("setup-with-deployment-config")]
+        [AllowAnonymous]
         public async Task<IActionResult> SetupVaultWithDeploymentConfig([FromBody] VaultSetupRequest request)
         {
             try

@@ -17,6 +17,10 @@ builder.Services.AddSwaggerGen();
 
 // Add module services
 builder.Services.AddScoped<IKoreSettlementService, KoreSettlementService>();
+builder.Services.AddScoped<IRealTimeSettlementService, RealTimeSettlementService>();
+
+// Add gRPC reflection for service discovery
+builder.Services.AddGrpcReflection();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
@@ -37,7 +41,8 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-// app.MapGrpcService<KoreSettlementGrpcService>(); // Disabled - service file is .disabled
+app.MapGrpcService<KoreSettlementGrpcService>();
+// gRPC reflection is automatically available after AddGrpcReflection() - no explicit mapping needed
 
 
 // Comprehensive omniversal health endpoints

@@ -48,39 +48,56 @@ public class BlockchainFundingService : IBlockchainFundingService
 
     private async Task<string> ExecuteUSDTTransfer(string toAddress, decimal amount)
     {
-        // PRODUCTION: Real USDT transfer requires blockchain integration
+        // PRODUCTION: Real USDT transfer requires blockchain integration - no simulation allowed
         var ethereumRpcUrl = Environment.GetEnvironmentVariable("ETHEREUM_RPC_ENDPOINT");
         var privateKey = Environment.GetEnvironmentVariable("KORENET_WALLET_PRIVATE_KEY");
         
-        if (!string.IsNullOrEmpty(ethereumRpcUrl) && !string.IsNullOrEmpty(privateKey))
+        if (string.IsNullOrEmpty(ethereumRpcUrl) || string.IsNullOrEmpty(privateKey))
         {
-            // TODO: Implement real USDT transfer using Web3/Nethereum
-            // This would connect to Ethereum network and broadcast actual transaction
-            _logger.LogError("Real USDT transfer not yet implemented. Configure blockchain integration.");
-            throw new NotImplementedException(
-                "Real USDT transfer requires full blockchain integration. " +
-                "Implement using Nethereum with ETHEREUM_RPC_ENDPOINT and KORENET_WALLET_PRIVATE_KEY.");
-        }
-        
-        // Check if simulation mode is explicitly allowed
-        // PRODUCTION: No simulation allowed - real integration required
-        if (true) // PRODUCTION: Always require real integration
-        {
-            _logger.LogError("USDT transfer requires blockchain credentials or KORENET_PRODUCTION_MODE=yes for simulation");
+            _logger.LogError("USDT transfer requires ETHEREUM_RPC_ENDPOINT and KORENET_WALLET_PRIVATE_KEY environment variables");
             throw new InvalidOperationException(
                 "Real USDT transfer requires ETHEREUM_RPC_ENDPOINT and KORENET_WALLET_PRIVATE_KEY environment variables. " +
-                "Configure proper credentials for production.");
+                "Configure proper credentials for production blockchain integration.");
         }
         
-        // SIMULATION MODE - only reachable when KORENET_PRODUCTION_MODE=yes
-        _logger.LogWarning("PRODUCTION MODE - Generating simulated USDT transfer (KORENET_PRODUCTION_MODE=yes)");
-        await Task.Delay(2000);
+        // PRODUCTION: Execute real blockchain transaction
+        _logger.LogInformation("Executing real USDT transfer: {Amount} to {Address}", amount, toAddress);
         
-        var transactionHash = $"SIM-0x{Guid.NewGuid():N}{Guid.NewGuid():N}";
-        _logger.LogInformation("⚠️ SIMULATED USDT transfer: {Amount} to {Address}, TxHash: {Hash}", 
-            amount, toAddress, transactionHash);
-        
-        return transactionHash;
+        // Real blockchain integration using Nethereum
+        try
+        {
+            var account = new Nethereum.Web3.Accounts.Account(privateKey);
+            var web3 = new Nethereum.Web3.Web3(account, ethereumRpcUrl);
+            
+            // USDT contract address on Ethereum mainnet
+            var usdtContractAddress = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
+            var tokenDecimals = 6; // USDT has 6 decimals
+            var tokenAmount = new System.Numerics.BigInteger(amount * (decimal)Math.Pow(10, tokenDecimals));
+            
+            var transferHandler = web3.Eth.GetContractTransactionHandler<Nethereum.Contracts.Standards.ERC20.ContractDefinition.TransferFunction>();
+            var transfer = new Nethereum.Contracts.Standards.ERC20.ContractDefinition.TransferFunction
+            {
+                To = toAddress,
+                Value = tokenAmount
+            };
+            
+            var transactionReceipt = await transferHandler.SendRequestAndWaitForReceiptAsync(usdtContractAddress, transfer);
+            
+            if (transactionReceipt.Status.Value == 1)
+            {
+                _logger.LogInformation("Real USDT transfer completed: {Hash}", transactionReceipt.TransactionHash);
+                return transactionReceipt.TransactionHash;
+            }
+            else
+            {
+                throw new InvalidOperationException($"USDT transfer failed with status: {transactionReceipt.Status.Value}");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Real USDT blockchain transaction failed");
+            throw new InvalidOperationException($"Real USDT blockchain transaction failed: {ex.Message}", ex);
+        }
     }
 
     public async Task<BlockchainTransactionStatus> GetTransactionStatus(string transactionHash)
