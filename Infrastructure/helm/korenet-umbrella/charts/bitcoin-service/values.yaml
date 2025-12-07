@@ -530,7 +530,7 @@ enterpriseFeatures:
     crossLevelSecurity: true
     crossLevelCompliance: true
 postgresql:
-  enabled: false
+  enabled: true
   auth:
     username: bryanadmin
     password: S!exy123!@#
