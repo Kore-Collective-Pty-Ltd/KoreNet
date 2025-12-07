@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using KoreChain.Validators.Types;
 using KoreChain.Validators.Services;
 using Microsoft.Extensions.Logging;
+using KoreIdSvc = Common.Fabric.Services.IKoreIdService;
 
 namespace KoreChain.Validators.Services
 {
@@ -23,7 +24,9 @@ namespace KoreChain.Validators.Services
             services.AddSingleton<IConsensusMechanism, KoreConsensusMechanism>();
 
             services.AddSingleton<IValidationLayer>(provider =>
-                new SyntaxValidationLayer(provider.GetRequiredService<ILogger<SyntaxValidationLayer>>()));
+                new SyntaxValidationLayer(
+                    provider.GetRequiredService<ILogger<SyntaxValidationLayer>>(),
+                    provider.GetRequiredService<KoreIdSvc>()));
             services.AddSingleton<IValidationLayer>(provider =>
                 new SemanticValidationLayer(provider.GetRequiredService<ILogger<SemanticValidationLayer>>()));
             services.AddSingleton<IValidationLayer>(provider =>
