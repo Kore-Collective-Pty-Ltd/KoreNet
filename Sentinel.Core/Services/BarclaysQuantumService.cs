@@ -116,6 +116,7 @@ public class BarclaysQuantumService : IBarclaysQuantumService
             if (_quantumApiKey == "quantum_test_key_barclays_mt103_tracing_enabled")
             {
                 // PRODUCTION: No simulation allowed
+                var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_PRODUCTION_MODE");
                 if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
                 {
                     _logger.LogError("Test API key detected but KORENET_PRODUCTION_MODE not set");
