@@ -74,10 +74,17 @@ namespace Common.Fabric.Services
                 "Triggering Omega Ultra KRPT generation. Type: {Type}, Mode: {Mode}, CorrelationId: {CorrelationId}",
                 request.TriggerType, request.Mode, request.CorrelationId);
 
-            if (request.Mode != "READ_ONLY")
+            var supportedModes = new[] { "READ_ONLY", "ACTIVE", "PRODUCTION" };
+            if (!supportedModes.Contains(request.Mode))
             {
                 throw new InvalidOperationException(
-                    "Omega Ultra v1 only supports READ_ONLY mode. Active execution is not yet enabled.");
+                    $"Unsupported mode: {request.Mode}. Supported modes: {string.Join(", ", supportedModes)}");
+            }
+
+            var isActiveMode = request.Mode == "ACTIVE" || request.Mode == "PRODUCTION";
+            if (isActiveMode)
+            {
+                _logger.LogInformation("Omega Ultra KRPT running in {Mode} mode - active execution enabled", request.Mode);
             }
 
             await _auditTrail.LogAsync("OmegaUltraKrptTriggerStarted", new

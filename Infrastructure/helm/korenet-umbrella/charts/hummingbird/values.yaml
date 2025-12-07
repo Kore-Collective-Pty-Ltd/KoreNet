@@ -70,7 +70,7 @@ readinessProbe:
   initialDelaySeconds: 20
   periodSeconds: 10
 autoscaling:
-  enabled: false
+  enabled: true
   minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80
@@ -94,7 +94,7 @@ env:
 - name: JWT__Audience
   value: api.korenet.cloud
 metrics:
-  enabled: false
+  enabled: true
 
 # Omniversal Integration Configuration
 omniversalIntegration:

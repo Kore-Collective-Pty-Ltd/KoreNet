@@ -1,8 +1,9 @@
 using Grpc.Core;
+using Escrow.Module.Protos;
 
 namespace Escrow.Module.Services;
 
-public class EscrowGrpcService : Escrow.Module.EscrowService.EscrowServiceBase
+public class EscrowGrpcService : Protos.EscrowService.EscrowServiceBase
 {
     private readonly IEscrowService _service;
 
@@ -19,6 +20,131 @@ public class EscrowGrpcService : Escrow.Module.EscrowService.EscrowServiceBase
             IsHealthy = health.IsHealthy,
             Version = health.Version,
             Timestamp = health.Timestamp.ToString("O")
+        };
+    }
+
+    public override async Task<Protos.CreateEscrowResponse> CreateEscrow(Protos.CreateEscrowRequest request, ServerCallContext context)
+    {
+        var result = await _service.CreateEscrowAsync(new Services.CreateEscrowRequest(
+            request.EscrowType, request.DepositorId, request.BeneficiaryId, (decimal)request.Amount, request.Currency,
+            request.RequiredSignatures, request.AuthorizedSigners.ToList(), request.Purpose, 
+            !string.IsNullOrEmpty(request.ExpiryDate) ? DateTime.Parse(request.ExpiryDate) : null));
+        return new Protos.CreateEscrowResponse
+        {
+            Success = result.Success,
+            EscrowId = result.EscrowId,
+            ContractAddress = result.EscrowAddress,
+            TransactionHash = result.TransactionHash ?? string.Empty,
+            AnchorHash = result.AnchorHash ?? string.Empty,
+            CreatedAt = result.CreatedAt.ToString("O"),
+            ErrorMessage = result.ErrorMessage ?? string.Empty
+        };
+    }
+
+    public override async Task<Protos.FundEscrowResponse> FundEscrow(Protos.FundEscrowRequest request, ServerCallContext context)
+    {
+        var result = await _service.FundEscrowAsync(new Services.FundEscrowRequest(
+            request.EscrowId, (decimal)request.Amount, request.FunderId));
+        return new Protos.FundEscrowResponse
+        {
+            Success = result.Success,
+            EscrowId = result.EscrowId,
+            TransactionHash = result.TransactionHash ?? string.Empty,
+            FundedAmount = (double)result.FundedAmount,
+            TotalFunded = (double)result.TotalFunded,
+            FundedAt = result.FundedAt.ToString("O"),
+            NewState = result.Status,
+            ErrorMessage = result.ErrorMessage ?? string.Empty
+        };
+    }
+
+    public override async Task<Protos.ReleaseEscrowResponse> ReleaseEscrow(Protos.ReleaseEscrowRequest request, ServerCallContext context)
+    {
+        var result = await _service.ReleaseEscrowAsync(new Services.ReleaseEscrowRequest(request.EscrowId, request.ReleaserId));
+        return new Protos.ReleaseEscrowResponse
+        {
+            Success = result.Success,
+            EscrowId = result.EscrowId,
+            TransactionHash = result.TransactionHash ?? string.Empty,
+            SettlementId = result.SettlementId ?? string.Empty,
+            ReleasedAmount = (double)result.ReleasedAmount,
+            ReleasedAt = result.ReleasedAt.ToString("O"),
+            NewState = result.Status,
+            ErrorMessage = result.ErrorMessage ?? string.Empty
+        };
+    }
+
+    public override async Task<Protos.GetEscrowResponse> GetEscrow(Protos.GetEscrowRequest request, ServerCallContext context)
+    {
+        var result = await _service.GetEscrowAsync(request.EscrowId);
+        var response = new Protos.GetEscrowResponse
+        {
+            Success = result.Success,
+            EscrowId = result.EscrowId,
+            DepositorId = result.PayerId,
+            BeneficiaryId = result.PayeeId,
+            AgentId = string.Empty,
+            Amount = (double)result.Amount,
+            FundedAmount = (double)result.FundedAmount,
+            Currency = result.Currency,
+            EscrowType = result.EscrowType,
+            Purpose = result.Description ?? string.Empty,
+            State = result.Status,
+            ContractAddress = result.EscrowAddress,
+            Chain = string.Empty,
+            ExpiryDate = string.Empty,
+            CreatedAt = result.CreatedAt.ToString("O"),
+            UpdatedAt = result.CreatedAt.ToString("O"),
+            SignaturesCollected = result.CurrentSignatures,
+            SignaturesRequired = result.RequiredSignatures,
+            ErrorMessage = result.ErrorMessage ?? string.Empty
+        };
+        return response;
+    }
+
+    public override async Task<Protos.AddSignatureResponse> AddSignature(Protos.AddSignatureRequest request, ServerCallContext context)
+    {
+        var result = await _service.AddSignatureAsync(new Services.AddSignatureRequest(
+            request.EscrowId, request.SignerId, request.Signature, request.Action));
+        return new Protos.AddSignatureResponse
+        {
+            Success = result.Success,
+            EscrowId = request.EscrowId,
+            SignaturesCollected = result.CurrentSignatures,
+            SignaturesRequired = result.RequiredSignatures,
+            ThresholdMet = result.CurrentSignatures >= result.RequiredSignatures,
+            SignedAt = result.SignedAt.ToString("O"),
+            ErrorMessage = result.ErrorMessage ?? string.Empty
+        };
+    }
+
+    public override async Task<Protos.AnchorEscrowResponse> AnchorEscrow(Protos.AnchorEscrowRequest request, ServerCallContext context)
+    {
+        var result = await _service.AnchorEscrowAsync(new Services.AnchorEscrowRequest(request.EscrowId, request.Chain));
+        return new Protos.AnchorEscrowResponse
+        {
+            Success = result.Success,
+            EscrowId = result.EscrowId,
+            AnchorId = result.AnchorId ?? string.Empty,
+            TransactionHash = result.TransactionHash,
+            BlockNumber = result.BlockNumber,
+            AnchoredAt = result.AnchoredAt.ToString("O"),
+            ErrorMessage = result.ErrorMessage ?? string.Empty
+        };
+    }
+
+    public override async Task<Protos.VerifyAnchorResponse> VerifyAnchor(Protos.VerifyAnchorRequest request, ServerCallContext context)
+    {
+        var result = await _service.VerifyAnchorAsync(request.EscrowId);
+        return new Protos.VerifyAnchorResponse
+        {
+            Success = result.Success,
+            IsValid = result.IsValid,
+            EscrowId = result.EscrowId,
+            AnchorId = result.AnchorId ?? string.Empty,
+            TransactionHash = result.TransactionHash,
+            VerifiedAt = result.VerifiedAt.ToString("O"),
+            ErrorMessage = result.ErrorMessage ?? string.Empty
         };
     }
 }

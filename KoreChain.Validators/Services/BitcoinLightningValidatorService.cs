@@ -91,15 +91,83 @@ namespace KoreChain.Validators.Services
 
         protected override async Task<string> ExecuteBitcoinTransaction(string toAddress, double amount)
         {
-            await _auditTrail.LogAsync($"{_networkName}TransactionFailed", new
-            {
-                toAddress,
-                amount,
-                error = "No real Bitcoin node connection available",
-                note = "Failing instead of generating mock hash"
-            });
+            // For Lightning, we use the LND REST API for on-chain transactions
+            var lndRestUrl = Environment.GetEnvironmentVariable("LND_REST_URL") ?? "https://localhost:8080";
+            var lndMacaroon = Environment.GetEnvironmentVariable("LND_MACAROON");
 
-            throw new InvalidOperationException($"Bitcoin transaction failed: No real {_networkName} node connection available");
+            if (string.IsNullOrEmpty(lndMacaroon))
+            {
+                await _auditTrail.LogAsync($"{_networkName}TransactionFailed", new
+                {
+                    toAddress,
+                    amount,
+                    error = "LND credentials not configured",
+                    note = "Set LND_REST_URL and LND_MACAROON environment variables"
+                });
+
+                throw new InvalidOperationException(
+                    $"Bitcoin Lightning transaction failed: LND credentials not configured. " +
+                    "Set LND_REST_URL and LND_MACAROON environment variables.");
+            }
+
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.DefaultRequestHeaders.Add("Grpc-Metadata-macaroon", lndMacaroon);
+
+                // LND REST API sendcoins endpoint for on-chain transactions
+                var sendRequest = new
+                {
+                    addr = toAddress,
+                    amount = (long)(amount * 100000000), // Convert BTC to satoshis
+                    target_conf = 6,
+                    spend_unconfirmed = false
+                };
+
+                var content = new System.Net.Http.StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(sendRequest),
+                    System.Text.Encoding.UTF8,
+                    "application/json");
+
+                var response = await httpClient.PostAsync($"{lndRestUrl}/v1/transactions", content);
+                var responseContent = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = System.Text.Json.JsonDocument.Parse(responseContent);
+                    var txHash = result.RootElement.GetProperty("txid").GetString();
+
+                    await _auditTrail.LogAsync($"{_networkName}TransactionSuccess", new
+                    {
+                        toAddress,
+                        amount,
+                        txHash,
+                        network = _networkName
+                    });
+
+                    return txHash ?? throw new InvalidOperationException("Transaction hash was null");
+                }
+
+                await _auditTrail.LogAsync($"{_networkName}TransactionFailed", new
+                {
+                    toAddress,
+                    amount,
+                    error = responseContent
+                });
+
+                throw new InvalidOperationException($"LND transaction error: {responseContent}");
+            }
+            catch (Exception ex) when (!(ex is InvalidOperationException))
+            {
+                await _auditTrail.LogAsync($"{_networkName}TransactionException", new
+                {
+                    toAddress,
+                    amount,
+                    error = ex.Message
+                });
+
+                throw new InvalidOperationException($"Bitcoin Lightning transaction failed: {ex.Message}", ex);
+            }
         }
 
         public async Task<KoreChain.Validators.Types.LightningChannelResult> OpenChannelAsync(string nodeId, long capacitySats)

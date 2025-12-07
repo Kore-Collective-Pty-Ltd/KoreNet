@@ -144,6 +144,11 @@ builder.Services.AddScoped<Common.Fabric.Services.IValidationPipelineService, Co
 builder.Services.AddScoped<Common.Fabric.Services.IMonitoringEventService, Common.Fabric.Services.MonitoringEventService>();
 builder.Services.AddScoped<Common.Fabric.Services.IKorePassportService, Common.Fabric.Services.KorePassportService>();
 
+// Sovereign Production Services - SWIFT, Four-Signatory, Comprehensive Traces
+builder.Services.AddScoped<Common.Fabric.Services.ISwiftMessageGenerationService, Common.Fabric.Services.SwiftMessageGenerationService>();
+builder.Services.AddScoped<Common.Fabric.Services.IFourSignatoryNotarizationService, Common.Fabric.Services.FourSignatoryNotarizationService>();
+builder.Services.AddScoped<Common.Fabric.Services.IComprehensiveTraceGenerationService, Common.Fabric.Services.ComprehensiveTraceGenerationService>();
+
 // Blackscreen Validation Service - for verify.korenet.cloud
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBlackscreenValidationService, KoreNet.API.Services.BlackscreenValidationService>();
@@ -543,7 +548,7 @@ builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.LedgerWatcherA
 builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.CreditSettlementAdapter>();
 builder.Services.AddScoped<KoreNet.API.Controllers.AutoApprovalController>();
 builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
-builder.Services.AddScoped<Stablecoin.Module.Services.StablecoinService>();
+builder.Services.AddScoped<Stablecoin.Module.Services.IStablecoinService, Stablecoin.Module.Services.StablecoinModuleService>();
 builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
 builder.Services.AddScoped<Common.Fabric.Audit.IAuditTrail, Common.Fabric.Audit.AuditTrail>();
 // builder.Services.AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNet.API.Services.ComplianceDigestService>(); // Service not implemented
@@ -563,6 +568,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IStripeWebhookService, KoreNet.A
 builder.Services.AddScoped<KoreNet.API.Services.IWiseWebhookService, KoreNet.API.Services.WiseWebhookService>();
 builder.Services.AddScoped<KoreNet.API.Services.Routing.IWiseRoutingService, KoreNet.API.Services.Routing.WiseRoutingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessService>();
+builder.Services.AddScoped<KoreNet.API.Services.ICurrencyCloudService, KoreNet.API.Services.CurrencyCloudService>();
 builder.Services.AddScoped<IWiseTransferService, WiseTransferAdapter>();
 builder.Services.AddScoped<Common.Fabric.Payments.IPaymentGateway, Common.Fabric.Payments.Adapters.Stripe.StripePaymentGateway>();
 builder.Services.AddScoped<Common.Fabric.Payments.Adapters.Wise.IWisePaymentsPort, KoreNet.API.Services.Payments.WisePaymentsAdapter>();
@@ -599,6 +605,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IQuantumIntegrationService, Kore
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.CurrencyCloudService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();
@@ -736,7 +743,7 @@ builder.Services.AddSingleton<KoreNet.API.Services.IMigrationMetricsService, Kor
 // builder.Services.AddScoped<KoreNet.API.Services.IQuantumPostmanService, KoreNet.API.Services.QuantumPostmanService>(); // Service not implemented
 // builder.Services.AddScoped<KoreNet.API.Services.IEntryToEntryService, KoreNet.API.Services.EntryToEntryService>(); // Service not implemented
 builder.Services.AddScoped<KoreNet.API.Services.IQuantumDNSService, KoreNet.API.Services.QuantumDNSService>();
-// builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>(); // Service not implemented
+builder.Services.AddScoped<KoreNet.API.Services.IRealTimeSettlementService, KoreNet.API.Services.RealTimeSettlementService>();
 
 builder.Services.AddScoped<IBitcoinValidatorService, RealBitcoinCoreValidatorService>();
 builder.Services.AddHttpClient();
@@ -848,7 +855,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IInvestecNostroService, KoreNet.
 // builder.Services.AddScoped<KoreNet.API.Services.IQuantumPostmanService, KoreNet.API.Services.QuantumPostmanService>(); // Service not implemented (duplicate)
 // builder.Services.AddScoped<KoreNet.API.Services.IEntryToEntryService, KoreNet.API.Services.EntryToEntryService>(); // Service not implemented (duplicate)
 builder.Services.AddScoped<KoreNet.API.Services.IQuantumDNSService, KoreNet.API.Services.QuantumDNSService>();
-// builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>(); // Service not implemented (duplicate)
+// RealTimeSettlementService already registered above
 
 builder.Services.AddScoped<IBitcoinValidatorService, RealBitcoinCoreValidatorService>();
 builder.Services.AddHttpClient();
@@ -862,7 +869,7 @@ builder.Services.AddScoped<Common.Fabric.Services.IEscrowEngineService, Common.F
 builder.Services.AddHttpClient<Common.Fabric.Services.ReportingService>();
 builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
 
-// builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>(); // Service not implemented (duplicate)
+// RealTimeSettlementService already registered above
 
 // Transaction Processor Services
 builder.Services.AddScoped<KoreNet.API.Services.ITransactionProcessorService, KoreNet.API.Services.TransactionProcessorService>();
