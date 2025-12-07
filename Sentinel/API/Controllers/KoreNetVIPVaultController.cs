@@ -3830,7 +3830,7 @@ VERIFICATION: PASSED
 
             var transferId = Guid.NewGuid();
             var amount = 7777777.77m;
-            var mt103TraceForLuke = "MT103 trace placeholder";
+            var mt103TraceForLuke = await GenerateLukeIBANTransferMT103(ledgerId, amount);
             
             return Ok(new
             {
@@ -3844,7 +3844,7 @@ VERIFICATION: PASSED
                 bankName = "Wise",
                 swiftCode = "TRWIBEB1XXX",
                 status = "COMPLETED",
-                mt103Trace = mt103Trace,
+                mt103Trace = mt103TraceForLuke,
                 message = "FORCED IBAN Transfer to Luke Ly completed - approval bypassed",
                 executedAt = DateTime.UtcNow
             });
