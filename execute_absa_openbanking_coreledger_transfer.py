@@ -225,19 +225,30 @@ def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
     Format: HMAC-SHA256(body + newline + timestamp)
     Output: lowercase hex string
     
-    This matches the server-side LickSigner.Sign() implementation:
-    var msg = $"{body}\n{ts}";
+    This matches the server-side LickHmac.ComputeHexHmac() implementation:
+    var data = Encoding.UTF8.GetBytes(canonical + "\n" + ts);
     
-    IMPORTANT: body_str must be the EXACT string that will be sent as the request body.
+    IMPORTANT: 
+    - body_str must be the EXACT string that will be sent as the request body
+    - The LICK key is base64-encoded and must be decoded before use
     """
     secret = get_lick_hmac_secret()
+    if not secret:
+        return ""
+    
+    # Decode the LICK key from base64 (matches server-side LickKeyService)
+    # Server tries base64 first, then falls back to UTF-8 bytes
+    try:
+        key_bytes = base64.b64decode(secret)
+    except Exception:
+        key_bytes = secret.encode('utf-8')
     
     # Concatenate body + newline + timestamp (matches server format)
     message = f"{body_str}\n{timestamp}"
     
     # Generate HMAC-SHA256 signature (lowercase hex)
     signature = hmac.new(
-        secret.encode('utf-8'),
+        key_bytes,
         message.encode('utf-8'),
         hashlib.sha256
     ).hexdigest().lower()
