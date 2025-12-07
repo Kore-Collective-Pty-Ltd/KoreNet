@@ -1249,10 +1249,11 @@ def sync_with_universal_visibility(
     body_str = json.dumps(uv_payload, separators=(',', ':'))
     headers = get_lick_auth_headers_from_str(body_str)
     
+    # Use actual deployed OmniView endpoints from OmniviewController
+    # OmniviewController has [Route("api/[controller]")] so endpoints are at /api/omniview/...
     endpoints = [
-        f"{UV_API_URL}/sync",
-        f"{API_BASE_URL}/api/v1/universal-visibility/sync",
-        f"{API_BASE_URL}/api/v1/omnivision/track",
+        f"{API_BASE_URL}/api/omniview/report",  # POST - actual deployed endpoint
+        f"{API_BASE_URL}/api/omniview/trace/{trn}",  # GET - trace by transaction ID
     ]
     
     for endpoint in endpoints:
@@ -1332,10 +1333,11 @@ def sync_with_omnivision(
     print(f"  Using OmniView LICK: {headers.get('x-lick-level-name', 'Unknown')}")
     print(f"  Universal LICK Token: {headers.get('x-universal-lick', 'N/A')[:50]}..." if headers.get('x-universal-lick') else "  Universal LICK Token: N/A")
     
+    # Use actual deployed OmniView endpoints from OmniviewController
+    # OmniviewController has [Route("api/[controller]")] so endpoints are at /api/omniview/...
     endpoints = [
-        f"{API_BASE_URL}/api/v1/omnivision/track",
-        f"{API_BASE_URL}/api/omnivision/sync",
-        f"{API_BASE_URL}/api/v1/visibility/omnivision",
+        f"{API_BASE_URL}/api/omniview/report",  # POST - main OmniView report endpoint
+        f"{API_BASE_URL}/api/omniview/trace/{trn}",  # GET - trace by transaction ID
     ]
     
     for endpoint in endpoints:
