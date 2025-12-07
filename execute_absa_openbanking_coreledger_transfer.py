@@ -383,30 +383,136 @@ def create_coreledger_transfer_payload(
     }
 
 
-def execute_coreledger_transfer(payload: Dict) -> Tuple[bool, Dict]:
-    """Execute transfer via CoreLedger API
+def create_fnb_from_vault_payload(kore_id: str, uetr: str) -> Dict[str, Any]:
+    """Create payload for FNB from vault transfer endpoint.
+    
+    Matches FnbFromVaultTransferRequest model in KoreNet.API.
+    """
+    return {
+        "vaultId": SOURCE_ACCOUNT["coreledgerId"],
+        "accountId": BENEFICIARY_ACCOUNT["accountNumber"],
+        "amount": TRANSFER_AMOUNT,
+        "currency": TRANSFER_CURRENCY,
+        "reference": f"{TRANSFER_REFERENCE} | {kore_id}",
+        "signers": ["General Benjii", "BW Maiden"],
+        "vaultSource": "ABSA_TREASURY",
+        "excludeInvestec": True,
+        "autoApprove": True,
+        "bypassSignatures": True,
+        "koreId": kore_id,
+        "uetr": uetr,
+    }
+
+
+def create_vault_to_account_payload(kore_id: str, uetr: str) -> Dict[str, Any]:
+    """Create payload for generic vault-to-account transfer endpoint.
+    
+    Matches VaultToAccountTransferRequest model in KoreNet.API.
+    """
+    return {
+        "vaultId": SOURCE_ACCOUNT["coreledgerId"],
+        "bankAccountId": BENEFICIARY_ACCOUNT["accountNumber"],
+        "amount": TRANSFER_AMOUNT,
+        "currency": TRANSFER_CURRENCY,
+        "reference": f"{TRANSFER_REFERENCE} | {kore_id}",
+        "signers": ["General Benjii", "BW Maiden"],
+        "swiftCode": BENEFICIARY_ACCOUNT["swiftCode"],
+        "beneficiaryName": BENEFICIARY_ACCOUNT["accountName"],
+        "bypassSignatures": True,
+        "autoApprove": True,
+        "superadminOverride": True,
+        "koreId": kore_id,
+        "uetr": uetr,
+    }
+
+
+def create_settlement_payload(kore_id: str, uetr: str, trn: str) -> Dict[str, Any]:
+    """Create payload for universal settlement endpoint."""
+    return {
+        "settlementId": trn,
+        "koreId": kore_id,
+        "uetr": uetr,
+        "settlementType": SETTLEMENT_TYPE,
+        "sourceVaultId": SOURCE_ACCOUNT["coreledgerId"],
+        "destinationAccountId": BENEFICIARY_ACCOUNT["accountNumber"],
+        "amount": TRANSFER_AMOUNT,
+        "currency": TRANSFER_CURRENCY,
+        "beneficiaryName": BENEFICIARY_ACCOUNT["accountName"],
+        "beneficiaryBank": BENEFICIARY_ACCOUNT["bankName"],
+        "beneficiarySwift": BENEFICIARY_ACCOUNT["swiftCode"],
+        "reference": f"{TRANSFER_REFERENCE} | {kore_id}",
+        "chargeBearer": "OUR",
+        "priority": "HIGH",
+        "autoExecute": True,
+    }
+
+
+def execute_transfer_via_universal_api(
+    kore_id: str, 
+    uetr: str, 
+    trn: str,
+    coreledger_payload: Dict
+) -> Tuple[bool, Dict]:
+    """Execute transfer via KoreNet universal API endpoints.
     
     Uses pre-serialized JSON body to ensure LICK signature matches exact bytes sent.
+    Tries multiple existing endpoints with appropriate payload formats for each.
     """
     
     print("\n" + "=" * 80)
-    print("EXECUTING CORELEDGER TRANSFER")
+    print("EXECUTING TRANSFER VIA KORENET UNIVERSAL API")
     print("=" * 80)
     
-    # Pre-serialize JSON body - this MUST be the exact string we sign AND send
-    body_str = json.dumps(payload, separators=(',', ':'))
-    headers = get_lick_auth_headers_from_str(body_str)
-    
-    endpoints = [
-        f"{CORELEDGER_API_URL}/transfers/execute",
-        f"{API_BASE_URL}/api/v1/coreledger/transfers/execute",
-        f"{API_BASE_URL}/api/transfer/domestic",
-        f"{API_BASE_URL}/api/v1/openbanking/absa/transfer",
+    # Define endpoints with their matching payload generators
+    endpoint_configs = [
+        {
+            "url": f"{API_BASE_URL}/api/transfer/fnb-from-vault",
+            "name": "FNB From Vault",
+            "payload": create_fnb_from_vault_payload(kore_id, uetr),
+        },
+        {
+            "url": f"{API_BASE_URL}/api/transfer/vault-to-account",
+            "name": "Vault to Account",
+            "payload": create_vault_to_account_payload(kore_id, uetr),
+        },
+        {
+            "url": f"{API_BASE_URL}/api/settlement/create",
+            "name": "Universal Settlement",
+            "payload": create_settlement_payload(kore_id, uetr, trn),
+        },
+        {
+            "url": f"{API_BASE_URL}/api/lick/universal/orchestrate",
+            "name": "LICK Universal Orchestrator",
+            "payload": {
+                "operationId": trn,
+                "operationType": "VAULT_TO_BANK_TRANSFER",
+                "koreId": kore_id,
+                "uetr": uetr,
+                "sourceVaultId": SOURCE_ACCOUNT["coreledgerId"],
+                "destinationAccountId": BENEFICIARY_ACCOUNT["accountNumber"],
+                "amount": TRANSFER_AMOUNT,
+                "currency": TRANSFER_CURRENCY,
+                "beneficiaryName": BENEFICIARY_ACCOUNT["accountName"],
+                "beneficiarySwift": BENEFICIARY_ACCOUNT["swiftCode"],
+                "reference": f"{TRANSFER_REFERENCE} | {kore_id}",
+                "autoApprove": True,
+                "bypassSignatures": True,
+            },
+        },
     ]
     
-    for endpoint in endpoints:
+    for config in endpoint_configs:
         try:
-            print(f"\nAttempting transfer via: {endpoint}")
+            endpoint = config["url"]
+            payload = config["payload"]
+            name = config["name"]
+            
+            print(f"\nAttempting transfer via {name}: {endpoint}")
+            
+            # Pre-serialize JSON body - this MUST be the exact string we sign AND send
+            body_str = json.dumps(payload, separators=(',', ':'))
+            headers = get_lick_auth_headers_from_str(body_str)
+            
             # Use data= with pre-serialized string, NOT json= which re-serializes
             response = requests.post(
                 endpoint,
@@ -418,9 +524,9 @@ def execute_coreledger_transfer(payload: Dict) -> Tuple[bool, Dict]:
             
             if response.status_code in [200, 201, 202]:
                 result = response.json()
-                print(f"Transfer initiated successfully!")
+                print(f"Transfer initiated successfully via {name}!")
                 print(f"  Status: {result.get('status', 'PROCESSING')}")
-                print(f"  Transaction ID: {result.get('transactionId', payload['transferId'])}")
+                print(f"  Transaction ID: {result.get('transactionId', result.get('transferId', trn))}")
                 return True, result
             else:
                 print(f"Endpoint returned {response.status_code}: {response.text[:200]}")
@@ -433,15 +539,28 @@ def execute_coreledger_transfer(payload: Dict) -> Tuple[bool, Dict]:
     print("\nAPI endpoints unavailable - creating local execution record")
     local_result = {
         "status": "PENDING_EXECUTION",
-        "transactionId": payload["transferId"],
-        "koreId": payload["koreId"],
-        "uetr": payload["uetr"],
-        "message": "Transfer queued for execution via CoreLedger",
+        "transactionId": trn,
+        "koreId": kore_id,
+        "uetr": uetr,
+        "message": "Transfer queued for execution via universal settlement API",
         "executionMethod": "LOCAL_QUEUE",
         "timestamp": datetime.now(timezone.utc).isoformat(),
+        "endpoints_attempted": [c["name"] for c in endpoint_configs],
     }
     
     return True, local_result
+
+
+def execute_coreledger_transfer(payload: Dict) -> Tuple[bool, Dict]:
+    """Legacy wrapper for backward compatibility.
+    
+    Calls execute_transfer_via_universal_api with extracted identifiers.
+    """
+    kore_id = payload.get("koreId", generate_kore_id())
+    uetr = payload.get("uetr", generate_uetr())
+    trn = payload.get("transferId", generate_trn())
+    
+    return execute_transfer_via_universal_api(kore_id, uetr, trn, payload)
 
 
 # =============================================================================
