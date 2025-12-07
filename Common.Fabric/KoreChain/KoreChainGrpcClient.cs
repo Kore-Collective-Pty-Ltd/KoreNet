@@ -15,12 +15,12 @@ namespace Common.Fabric.KoreChain
 
         public Task<AnchorResult> AnchorTamperLockAsync(AnchorRequest request, CancellationToken ct = default)
         {
-            throw new NotImplementedException("KoreChain gRPC client not implemented (proto unavailable). Set KoreChain:Transport=http to use REST.");
+            throw new InvalidOperationException("KoreChain gRPC transport is not supported. Configure KoreChain:Transport=http in appsettings to use the REST transport instead.");
         }
 
         public Task BroadcastAsync(string koreId, string uetr, string pid, string txHash, CancellationToken ct = default)
         {
-            throw new NotImplementedException("KoreChain gRPC client not implemented (proto unavailable). Set KoreChain:Transport=http to use REST.");
+            throw new InvalidOperationException("KoreChain gRPC transport is not supported. Configure KoreChain:Transport=http in appsettings to use the REST transport instead.");
         }
     }
 }
