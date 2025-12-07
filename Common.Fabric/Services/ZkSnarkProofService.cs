@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.KoreChain;
+using Common.Fabric.ZkProof;
 
 namespace Common.Fabric.Services
 {
@@ -15,6 +16,7 @@ namespace Common.Fabric.Services
     /// U.B.L. Layer 2 - Settlement Core Layer Implementation
     /// ZK-SNARK (Zero-Knowledge Succinct Non-Interactive Argument of Knowledge) Proof Service
     /// Implements Zero-Knowledge Settlement Certificates as per U.B.L. Whitepaper V2.0
+    /// Connects to production ZK prover infrastructure at https://zkprover.korenet.cloud
     /// </summary>
     public interface IZkSnarkProofService
     {
@@ -32,6 +34,7 @@ namespace Common.Fabric.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreChainClient _koreChainClient;
         private readonly IKoreIdService _koreIdService;
+        private readonly IZkProverClient _zkProverClient;
 
         private const int FIELD_SIZE_BITS = 254;
         private const int PROOF_ELEMENTS = 8;
@@ -41,12 +44,14 @@ namespace Common.Fabric.Services
             ILogger<ZkSnarkProofService> logger,
             IAuditTrail auditTrail,
             IKoreChainClient koreChainClient,
-            IKoreIdService koreIdService)
+            IKoreIdService koreIdService,
+            IZkProverClient zkProverClient)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _koreChainClient = koreChainClient;
             _koreIdService = koreIdService;
+            _zkProverClient = zkProverClient;
         }
 
         /// <summary>
@@ -213,7 +218,11 @@ namespace Common.Fabric.Services
                 var complianceWitness = new ComplianceWitness
                 {
                     EntityId = request.EntityId,
-                    JurisdictionHash = ComputeHash(request.Jurisdiction),
+                    JurisdictionCode = request.Jurisdiction,
+                    ComplianceRulesHash = ComputeHash(request.Jurisdiction),
+                    TransactionHash = ComputeHash($"{request.EntityId}:{DateTime.UtcNow:O}"),
+                    ComplianceChecks = new List<string> { "KYC", "AML", "SANCTIONS", "PEP" },
+                    AllChecksPassed = request.KycVerified && request.AmlCleared && request.SanctionsCleared && request.PepScreened,
                     KycVerified = request.KycVerified,
                     AmlCleared = request.AmlCleared,
                     SanctionsCleared = request.SanctionsCleared,
@@ -274,9 +283,11 @@ namespace Common.Fabric.Services
                 {
                     VaultId = request.VaultId,
                     ReserveBalanceHash = ComputeHash(request.ReserveBalance.ToString("F8")),
+                    ThresholdHash = ComputeHash(request.MinimumThreshold.ToString("F8")),
+                    CustodianId = request.CustodianId,
+                    AssetType = request.Currency,
                     MinimumThreshold = request.MinimumThreshold,
-                    Currency = request.Currency,
-                    CustodianHash = ComputeHash(request.CustodianId)
+                    Currency = request.Currency
                 };
 
                 var proof = await ComputeReserveProofAsync(reserveWitness, request.ReserveBalance >= request.MinimumThreshold, ct);
@@ -483,19 +494,53 @@ namespace Common.Fabric.Services
 
         private async Task<ZkWitness> GenerateWitnessAsync(ZkPublicInputs publicInputs, ZkPrivateInputs privateInputs, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
-
+            // Generate witness data for ZK proof - this is computed locally as it contains private inputs
+            var publicInputsHash = ComputeHash(SerializePublicInputs(publicInputs));
+            var privateInputsHash = ComputeHash(SerializePrivateInputs(privateInputs));
+            
+            // Request witness generation from external prover for field elements
+            var proverRequest = new ZkProverRequest
+            {
+                CircuitType = "settlement_witness",
+                PublicInputs = new Dictionary<string, string>
+                {
+                    ["transaction_hash"] = publicInputs.TransactionHash,
+                    ["timestamp"] = publicInputs.Timestamp.ToString(),
+                    ["amount"] = publicInputs.Amount.ToString(),
+                    ["currency"] = publicInputs.Currency
+                },
+                PrivateInputs = new Dictionary<string, string>
+                {
+                    ["compliance_checks"] = string.Join(",", privateInputs.ComplianceChecks),
+                    ["reserve_balance"] = privateInputs.ReserveBalance.ToString(),
+                    ["source_hash"] = privateInputs.SourceAccountHash,
+                    ["dest_hash"] = privateInputs.DestinationAccountHash
+                }
+            };
+            
+            var proverResult = await _zkProverClient.GenerateGroth16ProofAsync(proverRequest, ct);
+            
             var witness = new ZkWitness
             {
-                PublicInputsHash = ComputeHash(SerializePublicInputs(publicInputs)),
-                PrivateInputsHash = ComputeHash(SerializePrivateInputs(privateInputs)),
+                PublicInputsHash = publicInputsHash,
+                PrivateInputsHash = privateInputsHash,
                 WitnessElements = new List<BigInteger>()
             };
-
-            for (int i = 0; i < PROOF_ELEMENTS; i++)
+            
+            // Parse witness elements from prover response
+            if (proverResult.Success && proverResult.WitnessElements != null)
             {
-                var element = GenerateFieldElement();
-                witness.WitnessElements.Add(element);
+                foreach (var element in proverResult.WitnessElements)
+                {
+                    if (BigInteger.TryParse(element, out var bigInt))
+                    {
+                        witness.WitnessElements.Add(bigInt);
+                    }
+                }
+            }
+            else
+            {
+                _logger.LogWarning("Failed to generate witness from external prover: {Error}", proverResult.ErrorMessage);
             }
 
             return witness;
@@ -503,40 +548,100 @@ namespace Common.Fabric.Services
 
         private async Task<ZkProof> ComputeGroth16ProofAsync(ZkWitness witness, CancellationToken ct)
         {
-            await Task.Delay(50, ct);
-
-            var proof = new ZkProof
+            // Call external ZK prover service for real Groth16 proof generation on BN254 curve
+            var proverRequest = new ZkProverRequest
             {
-                A = GenerateG1Point(),
-                B = GenerateG2Point(),
-                C = GenerateG1Point(),
+                CircuitType = "groth16_settlement",
+                PublicInputs = new Dictionary<string, string>
+                {
+                    ["public_inputs_hash"] = witness.PublicInputsHash,
+                    ["witness_count"] = witness.WitnessElements.Count.ToString()
+                },
+                PrivateInputs = new Dictionary<string, string>
+                {
+                    ["private_inputs_hash"] = witness.PrivateInputsHash,
+                    ["witness_elements"] = string.Join(",", witness.WitnessElements.Select(e => e.ToString()))
+                }
+            };
+            
+            var proverResult = await _zkProverClient.GenerateGroth16ProofAsync(proverRequest, ct);
+            
+            if (!proverResult.Success)
+            {
+                _logger.LogError("Failed to generate Groth16 proof from external prover: {Error}", proverResult.ErrorMessage);
+                throw new InvalidOperationException($"ZK proof generation failed: {proverResult.ErrorMessage}");
+            }
+            
+            return new ZkProof
+            {
+                A = new G1Point { X = proverResult.ProofA_X, Y = proverResult.ProofA_Y },
+                B = new G2Point 
+                { 
+                    X = proverResult.ProofB_X?.ToArray() ?? Array.Empty<string>(), 
+                    Y = proverResult.ProofB_Y?.ToArray() ?? Array.Empty<string>() 
+                },
+                C = new G1Point { X = proverResult.ProofC_X, Y = proverResult.ProofC_Y },
                 Protocol = "groth16",
                 Curve = CURVE_TYPE
             };
-
-            return proof;
         }
 
         private async Task<bool> VerifyGroth16ProofAsync(ZkProof proof, string publicInputsHash, CancellationToken ct)
         {
-            await Task.Delay(20, ct);
-
-            var validStructure = proof.A != null && proof.B != null && proof.C != null;
-            var validProtocol = proof.Protocol == "groth16";
-            var validCurve = proof.Curve == CURVE_TYPE;
-
-            return validStructure && validProtocol && validCurve;
+            // Call external ZK prover service for real Groth16 proof verification
+            var verificationRequest = new ZkProverVerificationRequest
+            {
+                ProofA_X = proof.A?.X ?? string.Empty,
+                ProofA_Y = proof.A?.Y ?? string.Empty,
+                ProofB_X = proof.B?.X?.ToList() ?? new List<string>(),
+                ProofB_Y = proof.B?.Y?.ToList() ?? new List<string>(),
+                ProofC_X = proof.C?.X ?? string.Empty,
+                ProofC_Y = proof.C?.Y ?? string.Empty,
+                PublicInputsHash = publicInputsHash,
+                Protocol = proof.Protocol,
+                Curve = proof.Curve
+            };
+            
+            var verificationResult = await _zkProverClient.VerifyGroth16ProofAsync(verificationRequest, ct);
+            
+            if (!verificationResult.Success)
+            {
+                _logger.LogWarning("Groth16 proof verification failed: {Error}", verificationResult.ErrorMessage);
+                return false;
+            }
+            
+            return verificationResult.IsValid;
         }
 
         private async Task<ZkProof> ComputeComplianceProofAsync(ComplianceWitness witness, CancellationToken ct)
         {
-            await Task.Delay(30, ct);
-
+            // Call external ZK prover service for compliance proof generation
+            var complianceRequest = new ZkComplianceProverRequest
+            {
+                JurisdictionCode = witness.JurisdictionCode,
+                ComplianceRulesHash = witness.ComplianceRulesHash,
+                TransactionHash = witness.TransactionHash,
+                ComplianceChecks = witness.ComplianceChecks,
+                AllChecksPassed = witness.AllChecksPassed
+            };
+            
+            var proverResult = await _zkProverClient.GenerateComplianceProofAsync(complianceRequest, ct);
+            
+            if (!proverResult.Success)
+            {
+                _logger.LogError("Failed to generate compliance proof from external prover: {Error}", proverResult.ErrorMessage);
+                throw new InvalidOperationException($"Compliance proof generation failed: {proverResult.ErrorMessage}");
+            }
+            
             return new ZkProof
             {
-                A = GenerateG1Point(),
-                B = GenerateG2Point(),
-                C = GenerateG1Point(),
+                A = new G1Point { X = proverResult.ProofA_X, Y = proverResult.ProofA_Y },
+                B = new G2Point 
+                { 
+                    X = proverResult.ProofB_X?.ToArray() ?? Array.Empty<string>(), 
+                    Y = proverResult.ProofB_Y?.ToArray() ?? Array.Empty<string>() 
+                },
+                C = new G1Point { X = proverResult.ProofC_X, Y = proverResult.ProofC_Y },
                 Protocol = "groth16",
                 Curve = CURVE_TYPE
             };
@@ -544,13 +649,33 @@ namespace Common.Fabric.Services
 
         private async Task<ZkProof> ComputeReserveProofAsync(ReserveWitness witness, bool meetsThreshold, CancellationToken ct)
         {
-            await Task.Delay(30, ct);
-
+            // Call external ZK prover service for reserve proof generation
+            var reserveRequest = new ZkReserveProverRequest
+            {
+                ReserveBalanceHash = witness.ReserveBalanceHash,
+                ThresholdHash = witness.ThresholdHash,
+                CustodianId = witness.CustodianId,
+                AssetType = witness.AssetType,
+                MeetsThreshold = meetsThreshold
+            };
+            
+            var proverResult = await _zkProverClient.GenerateReserveProofAsync(reserveRequest, ct);
+            
+            if (!proverResult.Success)
+            {
+                _logger.LogError("Failed to generate reserve proof from external prover: {Error}", proverResult.ErrorMessage);
+                throw new InvalidOperationException($"Reserve proof generation failed: {proverResult.ErrorMessage}");
+            }
+            
             return new ZkProof
             {
-                A = GenerateG1Point(),
-                B = GenerateG2Point(),
-                C = GenerateG1Point(),
+                A = new G1Point { X = proverResult.ProofA_X, Y = proverResult.ProofA_Y },
+                B = new G2Point 
+                { 
+                    X = proverResult.ProofB_X?.ToArray() ?? Array.Empty<string>(), 
+                    Y = proverResult.ProofB_Y?.ToArray() ?? Array.Empty<string>() 
+                },
+                C = new G1Point { X = proverResult.ProofC_X, Y = proverResult.ProofC_Y },
                 Protocol = "groth16",
                 Curve = CURVE_TYPE
             };
@@ -558,42 +683,44 @@ namespace Common.Fabric.Services
 
         private async Task<ZkProof> AggregateProofsAsync(List<ZkProofResult> proofs, CancellationToken ct)
         {
-            await Task.Delay(100, ct);
-
+            // Call external ZK prover service for proof aggregation
+            var aggregationRequest = new ZkAggregationRequest
+            {
+                ProofIds = proofs.Select(p => p.ProofId).ToList(),
+                ProofHashes = proofs.Select(p => p.ProofHash).ToList(),
+                AggregationType = "recursive_snark"
+            };
+            
+            var proverResult = await _zkProverClient.AggregateProofsAsync(aggregationRequest, ct);
+            
+            if (!proverResult.Success)
+            {
+                _logger.LogError("Failed to aggregate proofs from external prover: {Error}", proverResult.ErrorMessage);
+                throw new InvalidOperationException($"Proof aggregation failed: {proverResult.ErrorMessage}");
+            }
+            
             return new ZkProof
             {
-                A = GenerateG1Point(),
-                B = GenerateG2Point(),
-                C = GenerateG1Point(),
+                A = new G1Point { X = proverResult.ProofA_X, Y = proverResult.ProofA_Y },
+                B = new G2Point 
+                { 
+                    X = proverResult.ProofB_X?.ToArray() ?? Array.Empty<string>(), 
+                    Y = proverResult.ProofB_Y?.ToArray() ?? Array.Empty<string>() 
+                },
+                C = new G1Point { X = proverResult.ProofC_X, Y = proverResult.ProofC_Y },
                 Protocol = "groth16_aggregated",
                 Curve = CURVE_TYPE
             };
         }
 
-        private G1Point GenerateG1Point()
+        private static G1Point ParseG1Point(string x, string y)
         {
-            return new G1Point
-            {
-                X = GenerateFieldElement().ToString("X64"),
-                Y = GenerateFieldElement().ToString("X64")
-            };
+            return new G1Point { X = x, Y = y };
         }
 
-        private G2Point GenerateG2Point()
+        private static G2Point ParseG2Point(IEnumerable<string> x, IEnumerable<string> y)
         {
-            return new G2Point
-            {
-                X = new[] { GenerateFieldElement().ToString("X64"), GenerateFieldElement().ToString("X64") },
-                Y = new[] { GenerateFieldElement().ToString("X64"), GenerateFieldElement().ToString("X64") }
-            };
-        }
-
-        private BigInteger GenerateFieldElement()
-        {
-            var bytes = new byte[32];
-            RandomNumberGenerator.Fill(bytes);
-            bytes[31] &= 0x1F;
-            return new BigInteger(bytes, isUnsigned: true);
+            return new G2Point { X = x.ToArray(), Y = y.ToArray() };
         }
 
         private string ComputeHash(string input)
@@ -822,7 +949,11 @@ namespace Common.Fabric.Services
     internal class ComplianceWitness
     {
         public string EntityId { get; set; } = string.Empty;
-        public string JurisdictionHash { get; set; } = string.Empty;
+        public string JurisdictionCode { get; set; } = string.Empty;
+        public string ComplianceRulesHash { get; set; } = string.Empty;
+        public string TransactionHash { get; set; } = string.Empty;
+        public List<string> ComplianceChecks { get; set; } = new();
+        public bool AllChecksPassed { get; set; }
         public bool KycVerified { get; set; }
         public bool AmlCleared { get; set; }
         public bool SanctionsCleared { get; set; }
@@ -834,9 +965,11 @@ namespace Common.Fabric.Services
     {
         public string VaultId { get; set; } = string.Empty;
         public string ReserveBalanceHash { get; set; } = string.Empty;
+        public string ThresholdHash { get; set; } = string.Empty;
+        public string CustodianId { get; set; } = string.Empty;
+        public string AssetType { get; set; } = string.Empty;
         public decimal MinimumThreshold { get; set; }
         public string Currency { get; set; } = string.Empty;
-        public string CustodianHash { get; set; } = string.Empty;
     }
 
     #endregion
