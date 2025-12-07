@@ -546,29 +546,41 @@ def execute_settlement_via_universal_api(
 ) -> Tuple[bool, Dict]:
     """Execute settlement via Universal Settlement API.
     
-    Calls UniversalSettlementService.InitiateSettlementAsync for T+0 settlement.
+    Uses the existing /api/settlement/create endpoint that's deployed in AKS.
+    Falls back to other endpoints if available.
     """
     print("\n" + "=" * 80)
-    print("EXECUTING SETTLEMENT VIA UNIVERSAL SETTLEMENT API")
+    print("EXECUTING SETTLEMENT VIA SETTLEMENT API")
     print("=" * 80)
     
-    # MINIMAL settlement payload (required for LICK auth compatibility)
+    # Settlement payload matching CreateSettlementRequest in SettlementController
+    # This uses the EXISTING deployed endpoint /api/settlement/create
     settlement_payload = {
-        "settlementId": trn,
-        "koreId": kore_id,
+        "paymentId": payment_result.get("payment_id", str(uuid.uuid4())),
         "amount": TRANSFER_AMOUNT,
         "currency": TRANSFER_CURRENCY,
-        "sourceAccount": SOURCE_ACCOUNT["accountNumber"],
-        "destinationAccount": BENEFICIARY_ACCOUNT["accountNumber"],
+        "customerId": "KC-BWM-001",
+        "customerName": BENEFICIARY_ACCOUNT["accountName"],
+        "bankName": BENEFICIARY_ACCOUNT["bankName"],
+        "bankSwift": BENEFICIARY_ACCOUNT["swiftCode"],
+        "vaultId": f"VAULT-{kore_id.split('/')[0]}",
+        "settlementReference": trn,
+        "uetr": uetr,
+        "accountNumber": BENEFICIARY_ACCOUNT["accountNumber"],
+        "branchCode": BENEFICIARY_ACCOUNT["branchCode"],
+        "glAccount": "GL-TREASURY-ZAR-001",
+        "description": f"T+0 Settlement - {TRANSFER_REFERENCE} - KoreID: {kore_id}",
     }
     
     body_str = json.dumps(settlement_payload, separators=(',', ':'))
     headers = get_lick_auth_headers_from_str(body_str)
     
+    # Try existing deployed endpoint FIRST, then fallback to new endpoints
     endpoints = [
-        f"{API_BASE_URL}/api/settlement/initiate",
-        f"{API_BASE_URL}/api/v1/settlement/create",
-        f"{API_BASE_URL}/api/universal-settlement/initiate",
+        f"{API_BASE_URL}/api/settlement/create",  # EXISTING deployed endpoint
+        f"{API_BASE_URL}/api/escrow/settlement/initiate",  # Also deployed
+        f"{API_BASE_URL}/api/settlement/initiate",  # New endpoint (may not be deployed)
+        f"{API_BASE_URL}/api/universal-settlement/initiate",  # New endpoint (may not be deployed)
     ]
     
     for endpoint in endpoints:
