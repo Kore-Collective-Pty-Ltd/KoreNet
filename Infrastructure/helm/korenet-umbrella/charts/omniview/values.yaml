@@ -146,7 +146,7 @@ envFrom: []
 # kubectl create secret generic krpt-servicebus-secret \
 #   --from-literal=connection-string="Endpoint=sb://korenet.servicebus.windows.net/;SharedAccessKeyName=...;SharedAccessKey=..."
 krptServiceBus:
-  enabled: false
+  enabled: true
   secretName: "krpt-servicebus-secret"
   entityName: "krpt-omniview-visibility"
   mode: "queue"
