@@ -743,7 +743,7 @@ builder.Services.AddSingleton<KoreNet.API.Services.IMigrationMetricsService, Kor
 // builder.Services.AddScoped<KoreNet.API.Services.IQuantumPostmanService, KoreNet.API.Services.QuantumPostmanService>(); // Service not implemented
 // builder.Services.AddScoped<KoreNet.API.Services.IEntryToEntryService, KoreNet.API.Services.EntryToEntryService>(); // Service not implemented
 builder.Services.AddScoped<KoreNet.API.Services.IQuantumDNSService, KoreNet.API.Services.QuantumDNSService>();
-// builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>(); // Service not implemented
+builder.Services.AddScoped<KoreNet.API.Services.IRealTimeSettlementService, KoreNet.API.Services.RealTimeSettlementService>();
 
 builder.Services.AddScoped<IBitcoinValidatorService, RealBitcoinCoreValidatorService>();
 builder.Services.AddHttpClient();
@@ -855,7 +855,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IInvestecNostroService, KoreNet.
 // builder.Services.AddScoped<KoreNet.API.Services.IQuantumPostmanService, KoreNet.API.Services.QuantumPostmanService>(); // Service not implemented (duplicate)
 // builder.Services.AddScoped<KoreNet.API.Services.IEntryToEntryService, KoreNet.API.Services.EntryToEntryService>(); // Service not implemented (duplicate)
 builder.Services.AddScoped<KoreNet.API.Services.IQuantumDNSService, KoreNet.API.Services.QuantumDNSService>();
-// builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>(); // Service not implemented (duplicate)
+// RealTimeSettlementService already registered above
 
 builder.Services.AddScoped<IBitcoinValidatorService, RealBitcoinCoreValidatorService>();
 builder.Services.AddHttpClient();
@@ -869,7 +869,7 @@ builder.Services.AddScoped<Common.Fabric.Services.IEscrowEngineService, Common.F
 builder.Services.AddHttpClient<Common.Fabric.Services.ReportingService>();
 builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
 
-// builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>(); // Service not implemented (duplicate)
+// RealTimeSettlementService already registered above
 
 // Transaction Processor Services
 builder.Services.AddScoped<KoreNet.API.Services.ITransactionProcessorService, KoreNet.API.Services.TransactionProcessorService>();
