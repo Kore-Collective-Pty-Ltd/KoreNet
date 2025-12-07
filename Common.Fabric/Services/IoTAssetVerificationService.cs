@@ -680,7 +680,15 @@ namespace Common.Fabric.Services
             // Anchor attestation to KoreChain for immutability
             try
             {
-                await _koreChainClient.AnchorTamperLockAsync(attestationHash, "CENTRAL_BANK_ATTESTATION", ct);
+                var uetr = Guid.NewGuid().ToString();
+                var pid = $"PID-ATT-{timestamp:yyyyMMddHHmmss}-{attestationHash[..8]}";
+                var koreId = $"KATT-{request.CentralBankBic}-{timestamp:yyyyMMddHHmmss}";
+                var artifacts = new List<(string Type, string Uri, string Hash)>
+                {
+                    ("central_bank_attestation", $"attestation://{request.CentralBankBic}", attestationHash)
+                };
+                var anchorRequest = new AnchorRequest(uetr, pid, koreId, artifacts);
+                await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
                 _logger.LogInformation("Digital attestation {AttestationId} anchored to KoreChain", attestationId);
             }
             catch (Exception ex)
