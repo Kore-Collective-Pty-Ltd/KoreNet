@@ -34,13 +34,13 @@ from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 
-# Transfer details from execution
+# Transfer details from execution (latest release workflow)
 TRANSFER_DATA = {
-    "payment_id": "6c7cc999-d9ef-4b99-818e-4bc1e224df3a",
+    "payment_id": "42356390-e19d-4b3e-b1aa-6e17d4681808",
     "status": "routed_to_quantum",
-    "kore_id": "07122501/359DA2DC-831F-45F0-A3F1-7872",
-    "uetr": "a22e5b1a-744c-4b70-b95d-4c18afbdf740",
-    "trn": "ABSA-OB-20251207-8870",
+    "kore_id": "07122501/51C5888E-0CD6-4988-BC1C-746E",
+    "uetr": "23d29492-54b3-4cea-9a52-4b8f0a2ea7b3",
+    "trn": "ABSA-OB-20251207-E913",
     "amount": 1000000.00,
     "currency": "ZAR",
     "source": {
