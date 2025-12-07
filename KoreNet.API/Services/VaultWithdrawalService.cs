@@ -218,9 +218,40 @@ namespace KoreNet.API.Services
                 {
                     txHash = await ExecuteBitcoinTransferAsync(vaultId, amount, destinationAddress, priority, memo, transactionId);
                 }
+                else if (cryptocurrency.ToUpper() == "ETH" || cryptocurrency.ToUpper() == "ETHEREUM")
+                {
+                    txHash = await ExecuteEthereumWithdrawalAsync(vaultId, amount, destinationAddress, priority, transactionId);
+                }
+                else if (cryptocurrency.ToUpper() == "USDT")
+                {
+                    txHash = await ExecuteUsdtWithdrawalAsync(vaultId, amount, destinationAddress, network, priority, transactionId);
+                }
+                else if (cryptocurrency.ToUpper() == "USDC")
+                {
+                    txHash = await ExecuteUsdcWithdrawalAsync(vaultId, amount, destinationAddress, network, priority, transactionId);
+                }
                 else
                 {
-                    throw new NotImplementedException($"Cryptocurrency {cryptocurrency} not yet supported for production withdrawals");
+                    // For unsupported cryptocurrencies, return pending status for manual treasury processing
+                    await _auditTrail.LogAsync("CryptoWithdrawal_ManualProcessingRequired", new
+                    {
+                        transactionId,
+                        vaultId = LogSanitizer.MaskVaultId(vaultId),
+                        cryptocurrency,
+                        amount,
+                        destinationAddress = LogSanitizer.MaskAddress(destinationAddress),
+                        network,
+                        reason = $"Cryptocurrency {cryptocurrency} requires manual treasury processing"
+                    });
+                    
+                    return new CryptoWithdrawalResult
+                    {
+                        Success = false,
+                        TransactionId = transactionId,
+                        Status = "pending_manual_processing",
+                        ErrorMessage = $"Cryptocurrency {cryptocurrency} requires manual treasury processing - contact treasury@korenet.cloud",
+                        ErrorDetails = "PENDING_MANUAL_PROCESSING"
+                    };
                 }
 
                 if (string.IsNullOrEmpty(txHash))
@@ -375,6 +406,258 @@ namespace KoreNet.API.Services
             public string? TxHash { get; set; }
             public string? Status { get; set; }
             public string? ErrorMessage { get; set; }
+        }
+
+        private async Task<string> ExecuteEthereumWithdrawalAsync(
+            string vaultId,
+            decimal amount,
+            string destinationAddress,
+            string priority,
+            string transactionId)
+        {
+            using var httpClient = new System.Net.Http.HttpClient();
+            httpClient.Timeout = TimeSpan.FromMinutes(2);
+
+            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL") ?? "http://korenet-microsoftfabric-integration.korenet.svc:50051";
+
+            try
+            {
+                var ethRequest = new
+                {
+                    vaultId = vaultId,
+                    cryptocurrency = "ETH",
+                    amount = amount,
+                    destinationAddress = destinationAddress,
+                    network = "mainnet",
+                    priority = priority ?? "medium",
+                    idempotencyKey = transactionId,
+                    useProductionMode = true
+                };
+
+                var jsonContent = new System.Net.Http.StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(ethRequest),
+                    System.Text.Encoding.UTF8,
+                    "application/json");
+
+                var response = await httpClient.PostAsync($"{fabricServiceUrl}/api/ethereum/send", jsonContent);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseBody = await response.Content.ReadAsStringAsync();
+                    var result = System.Text.Json.JsonSerializer.Deserialize<BitcoinTransferResponse>(responseBody);
+                    
+                    await _auditTrail.LogAsync("EthereumWithdrawal_Broadcast", new
+                    {
+                        transactionId,
+                        vaultId = LogSanitizer.MaskVaultId(vaultId),
+                        amount,
+                        destinationAddress = LogSanitizer.MaskAddress(destinationAddress),
+                        txHash = result?.TxHash ?? "[UNKNOWN]",
+                        status = result?.Status ?? "unknown"
+                    });
+
+                    return result?.TxHash ?? string.Empty;
+                }
+                else
+                {
+                    var errorBody = await response.Content.ReadAsStringAsync();
+                    await _auditTrail.LogAsync("EthereumWithdrawal_Failed", new
+                    {
+                        transactionId,
+                        statusCode = (int)response.StatusCode,
+                        error = LogSanitizer.SanitizeForLog(errorBody)
+                    });
+                    
+                    return string.Empty;
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("EthereumWithdrawal_Exception", new
+                {
+                    transactionId,
+                    error = LogSanitizer.SanitizeForLog(ex.Message)
+                });
+                
+                throw new Exception($"Ethereum blockchain withdrawal failed: {ex.Message}", ex);
+            }
+        }
+
+        private async Task<string> ExecuteUsdtWithdrawalAsync(
+            string vaultId,
+            decimal amount,
+            string destinationAddress,
+            string network,
+            string priority,
+            string transactionId)
+        {
+            using var httpClient = new System.Net.Http.HttpClient();
+            httpClient.Timeout = TimeSpan.FromMinutes(2);
+
+            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL") ?? "http://korenet-microsoftfabric-integration.korenet.svc:50051";
+
+            // Determine network type for USDT (TRC20, ERC20, BEP20)
+            var networkType = network?.ToUpperInvariant() switch
+            {
+                "TRON" or "TRC20" => "tron",
+                "ETHEREUM" or "ERC20" => "ethereum",
+                "BSC" or "BEP20" => "bsc",
+                _ => "tron" // Default to TRC20 for USDT
+            };
+
+            try
+            {
+                var usdtRequest = new
+                {
+                    vaultId = vaultId,
+                    cryptocurrency = "USDT",
+                    amount = amount,
+                    destinationAddress = destinationAddress,
+                    network = networkType,
+                    priority = priority ?? "medium",
+                    idempotencyKey = transactionId,
+                    useProductionMode = true
+                };
+
+                var jsonContent = new System.Net.Http.StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(usdtRequest),
+                    System.Text.Encoding.UTF8,
+                    "application/json");
+
+                var response = await httpClient.PostAsync($"{fabricServiceUrl}/api/stablecoin/usdt/send", jsonContent);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseBody = await response.Content.ReadAsStringAsync();
+                    var result = System.Text.Json.JsonSerializer.Deserialize<BitcoinTransferResponse>(responseBody);
+                    
+                    await _auditTrail.LogAsync("UsdtWithdrawal_Broadcast", new
+                    {
+                        transactionId,
+                        vaultId = LogSanitizer.MaskVaultId(vaultId),
+                        amount,
+                        destinationAddress = LogSanitizer.MaskAddress(destinationAddress),
+                        network = networkType,
+                        txHash = result?.TxHash ?? "[UNKNOWN]",
+                        status = result?.Status ?? "unknown"
+                    });
+
+                    return result?.TxHash ?? string.Empty;
+                }
+                else
+                {
+                    var errorBody = await response.Content.ReadAsStringAsync();
+                    await _auditTrail.LogAsync("UsdtWithdrawal_Failed", new
+                    {
+                        transactionId,
+                        network = networkType,
+                        statusCode = (int)response.StatusCode,
+                        error = LogSanitizer.SanitizeForLog(errorBody)
+                    });
+                    
+                    return string.Empty;
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("UsdtWithdrawal_Exception", new
+                {
+                    transactionId,
+                    network = networkType,
+                    error = LogSanitizer.SanitizeForLog(ex.Message)
+                });
+                
+                throw new Exception($"USDT {networkType} withdrawal failed: {ex.Message}", ex);
+            }
+        }
+
+        private async Task<string> ExecuteUsdcWithdrawalAsync(
+            string vaultId,
+            decimal amount,
+            string destinationAddress,
+            string network,
+            string priority,
+            string transactionId)
+        {
+            using var httpClient = new System.Net.Http.HttpClient();
+            httpClient.Timeout = TimeSpan.FromMinutes(2);
+
+            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL") ?? "http://korenet-microsoftfabric-integration.korenet.svc:50051";
+
+            // Determine network type for USDC (ERC20, Polygon, Solana, etc.)
+            var networkType = network?.ToUpperInvariant() switch
+            {
+                "ETHEREUM" or "ERC20" => "ethereum",
+                "POLYGON" or "MATIC" => "polygon",
+                "SOLANA" or "SOL" => "solana",
+                "BSC" or "BEP20" => "bsc",
+                _ => "ethereum" // Default to ERC20 for USDC
+            };
+
+            try
+            {
+                var usdcRequest = new
+                {
+                    vaultId = vaultId,
+                    cryptocurrency = "USDC",
+                    amount = amount,
+                    destinationAddress = destinationAddress,
+                    network = networkType,
+                    priority = priority ?? "medium",
+                    idempotencyKey = transactionId,
+                    useProductionMode = true
+                };
+
+                var jsonContent = new System.Net.Http.StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(usdcRequest),
+                    System.Text.Encoding.UTF8,
+                    "application/json");
+
+                var response = await httpClient.PostAsync($"{fabricServiceUrl}/api/stablecoin/usdc/send", jsonContent);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseBody = await response.Content.ReadAsStringAsync();
+                    var result = System.Text.Json.JsonSerializer.Deserialize<BitcoinTransferResponse>(responseBody);
+                    
+                    await _auditTrail.LogAsync("UsdcWithdrawal_Broadcast", new
+                    {
+                        transactionId,
+                        vaultId = LogSanitizer.MaskVaultId(vaultId),
+                        amount,
+                        destinationAddress = LogSanitizer.MaskAddress(destinationAddress),
+                        network = networkType,
+                        txHash = result?.TxHash ?? "[UNKNOWN]",
+                        status = result?.Status ?? "unknown"
+                    });
+
+                    return result?.TxHash ?? string.Empty;
+                }
+                else
+                {
+                    var errorBody = await response.Content.ReadAsStringAsync();
+                    await _auditTrail.LogAsync("UsdcWithdrawal_Failed", new
+                    {
+                        transactionId,
+                        network = networkType,
+                        statusCode = (int)response.StatusCode,
+                        error = LogSanitizer.SanitizeForLog(errorBody)
+                    });
+                    
+                    return string.Empty;
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("UsdcWithdrawal_Exception", new
+                {
+                    transactionId,
+                    network = networkType,
+                    error = LogSanitizer.SanitizeForLog(ex.Message)
+                });
+                
+                throw new Exception($"USDC {networkType} withdrawal failed: {ex.Message}", ex);
+            }
         }
 
         public async Task<WithdrawalStatus> GetWithdrawalStatusAsync(string txId)
