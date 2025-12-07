@@ -9,10 +9,10 @@ namespace KoreNet.API.Controllers
     /// OmniView Visibility Controller - Unified LICK-Authenticated Visibility API
     /// Provides comprehensive visibility across the entire KoreNet ecosystem
     /// Combines UniversalVisibility + OmegaUltraVisibility with LICK authentication
+    /// Note: Uses LICK signature authentication (x-lick-sig, x-lick-ts headers) instead of JWT [Authorize]
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
     public class OmniviewController : ControllerBase
     {
         private readonly IOmniviewVisibilityService _omniviewService;
