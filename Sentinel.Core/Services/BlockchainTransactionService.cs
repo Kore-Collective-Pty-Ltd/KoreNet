@@ -251,8 +251,8 @@ public class BlockchainTransactionService : IBlockchainTransactionService
     {
         await Task.Delay(100);
 
-        var isSimulated = transactionHash.StartsWith("SIM-") || transactionHash.StartsWith("TESTNET-");
-        var status = isSimulated ? "simulated_confirmed" : "confirmed";
+        var isTestnet = transactionHash.StartsWith("TESTNET-");
+        var status = isTestnet ? "testnet_confirmed" : "confirmed";
 
         return new BlockchainTransactionStatus
         {
