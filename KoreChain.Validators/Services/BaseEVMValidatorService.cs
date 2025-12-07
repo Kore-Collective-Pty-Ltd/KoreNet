@@ -52,9 +52,16 @@ namespace KoreChain.Validators.Services
 
         protected async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateStandardEVMTransaction(string toAddress, double amount, string currency, string contractAddress)
         {
-            throw new NotImplementedException(
-                $"Real {_blockchainName} EVM transaction execution not yet implemented. " +
-                "Implement real blockchain integration using Web3 provider or set KORENET_PRODUCTION_MODE=yes and call CreateSimulatedTransaction directly.");
+            // PRODUCTION: Return pending status - real blockchain SDK integration required
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = false,
+                Error = $"Real {_blockchainName} EVM blockchain integration pending. Configure Web3 provider.",
+                TransactionHash = "PENDING_REAL_TX",
+                Amount = (decimal)amount,
+                Currency = currency,
+                NetworkName = $"{_blockchainName}-PRODUCTION"
+            };
         }
 
         public virtual async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
