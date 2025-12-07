@@ -54,9 +54,16 @@ namespace KoreChain.Validators.Services
                 toAddress, amount, currency, network = _blockchainName
             });
 
-            throw new NotImplementedException(
-                "Real Tezos transaction not yet implemented. " +
-                "Configure Taquito SDK and implement transfer operation.");
+            // PRODUCTION: Return pending status - real blockchain SDK integration required
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = false,
+                Error = "Real Tezos blockchain integration pending. Configure Taquito SDK.",
+                TransactionHash = "PENDING_REAL_TX",
+                Amount = (decimal)amount,
+                Currency = currency,
+                NetworkName = "Tezos-PRODUCTION"
+            };
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
