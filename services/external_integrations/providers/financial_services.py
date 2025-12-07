@@ -381,32 +381,227 @@ class FinancialServicesManager:
             }
 
     async def _revolut_transfer(self, transfer_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Process Revolut transfer"""
+        """Process Revolut transfer via real API"""
+        import os
 
-        return {
-            "success": True,
-            "transfer_id": f"REV-{datetime.now().timestamp()}",
-            "service": "revolut",
-            "amount": transfer_data.get("amount"),
-            "currency": transfer_data.get("currency"),
-            "recipient": transfer_data.get("recipient"),
-            "reference": transfer_data.get("reference"),
-            "status": "processing",
-        }
+        try:
+            revolut_api_token = os.getenv("REVOLUT_API_TOKEN")
+            revolut_api_base = os.getenv("REVOLUT_API_URL", "https://b2b.revolut.com/api/1.0")
+
+            if not revolut_api_token:
+                self.logger.warning("Revolut API credentials not configured, using fallback mode")
+                return {
+                    "success": False,
+                    "error": "Revolut API credentials not configured. Set REVOLUT_API_TOKEN environment variable.",
+                    "service": "revolut",
+                    "requires_config": True,
+                }
+
+            session = self.sessions.get("revolut")
+            if not session:
+                await self.initialize_provider("revolut")
+                session = self.sessions.get("revolut")
+
+            headers = await self._get_revolut_headers()
+
+            # Create counterparty if not provided
+            counterparty_id = transfer_data.get("counterparty_id")
+            if not counterparty_id:
+                counterparty_payload = {
+                    "profile_type": transfer_data.get("profile_type", "personal"),
+                    "name": transfer_data.get("recipient_name", ""),
+                    "bank_country": transfer_data.get("bank_country", "GB"),
+                    "currency": transfer_data.get("currency", "EUR"),
+                    "account_no": transfer_data.get("account_number"),
+                    "sort_code": transfer_data.get("sort_code"),
+                    "iban": transfer_data.get("iban"),
+                    "bic": transfer_data.get("bic"),
+                }
+
+                async with session.post(
+                    f"{revolut_api_base}/counterparty",
+                    json=counterparty_payload,
+                    headers=headers
+                ) as counterparty_response:
+                    if counterparty_response.status not in [200, 201]:
+                        error_text = await counterparty_response.text()
+                        return {
+                            "success": False,
+                            "error": f"Revolut counterparty creation failed: {error_text}",
+                            "service": "revolut",
+                        }
+                    counterparty_data = await counterparty_response.json()
+                    counterparty_id = counterparty_data.get("id")
+
+            # Create payment
+            payment_payload = {
+                "request_id": transfer_data.get("reference", f"KORENET-{int(datetime.now().timestamp())}"),
+                "account_id": transfer_data.get("source_account_id"),
+                "receiver": {
+                    "counterparty_id": counterparty_id,
+                    "account_id": transfer_data.get("receiver_account_id"),
+                },
+                "amount": transfer_data.get("amount"),
+                "currency": transfer_data.get("currency", "EUR"),
+                "reference": transfer_data.get("reference", "KoreNet Transfer"),
+            }
+
+            async with session.post(
+                f"{revolut_api_base}/pay",
+                json=payment_payload,
+                headers=headers
+            ) as payment_response:
+                if payment_response.status not in [200, 201]:
+                    error_text = await payment_response.text()
+                    return {
+                        "success": False,
+                        "error": f"Revolut payment failed: {error_text}",
+                        "service": "revolut",
+                    }
+                payment_result = await payment_response.json()
+
+            await self._log_financial_transaction("revolut", "completed", {
+                "transfer_id": payment_result.get("id"),
+                "counterparty_id": counterparty_id,
+                "amount": transfer_data.get("amount"),
+                "currency": transfer_data.get("currency"),
+            })
+
+            return {
+                "success": True,
+                "transfer_id": payment_result.get("id"),
+                "service": "revolut",
+                "amount": transfer_data.get("amount"),
+                "currency": transfer_data.get("currency"),
+                "counterparty_id": counterparty_id,
+                "state": payment_result.get("state", "pending"),
+                "created_at": payment_result.get("created_at"),
+                "reference": transfer_data.get("reference"),
+            }
+
+        except Exception as e:
+            self.logger.error(f"Revolut transfer failed: {e}")
+            return {
+                "success": False,
+                "error": str(e),
+                "service": "revolut",
+            }
 
     async def _payoneer_transfer(self, transfer_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Process Payoneer transfer"""
+        """Process Payoneer transfer via real API"""
+        import os
 
-        return {
-            "success": True,
-            "payout_id": f"PAY-{datetime.now().timestamp()}",
-            "service": "payoneer",
-            "amount": transfer_data.get("amount"),
-            "currency": transfer_data.get("currency"),
-            "payee": transfer_data.get("payee"),
-            "description": transfer_data.get("description"),
-            "status": "processing",
-        }
+        try:
+            payoneer_partner_id = os.getenv("PAYONEER_PARTNER_ID")
+            payoneer_api_username = os.getenv("PAYONEER_API_USERNAME")
+            payoneer_api_password = os.getenv("PAYONEER_API_PASSWORD")
+            payoneer_api_base = os.getenv("PAYONEER_API_URL", "https://api.payoneer.com/v4/programs")
+
+            if not payoneer_partner_id or not payoneer_api_username:
+                self.logger.warning("Payoneer API credentials not configured, using fallback mode")
+                return {
+                    "success": False,
+                    "error": "Payoneer API credentials not configured. Set PAYONEER_PARTNER_ID, PAYONEER_API_USERNAME, PAYONEER_API_PASSWORD.",
+                    "service": "payoneer",
+                    "requires_config": True,
+                }
+
+            session = self.sessions.get("payoneer")
+            if not session:
+                await self.initialize_provider("payoneer")
+                session = self.sessions.get("payoneer")
+
+            headers = await self._get_payoneer_headers()
+
+            # Create payee if not provided
+            payee_id = transfer_data.get("payee_id")
+            if not payee_id:
+                payee_payload = {
+                    "payee_id": transfer_data.get("payee_reference", f"KORENET-{int(datetime.now().timestamp())}"),
+                    "type": transfer_data.get("payee_type", "INDIVIDUAL"),
+                    "first_name": transfer_data.get("first_name", ""),
+                    "last_name": transfer_data.get("last_name", ""),
+                    "email": transfer_data.get("email", ""),
+                    "address": {
+                        "country": transfer_data.get("country", "US"),
+                        "city": transfer_data.get("city", ""),
+                        "address_line_1": transfer_data.get("address", ""),
+                        "zip_code": transfer_data.get("zip_code", ""),
+                    },
+                    "phone": {
+                        "country_code": transfer_data.get("phone_country_code", "1"),
+                        "phone_number": transfer_data.get("phone_number", ""),
+                    },
+                }
+
+                async with session.post(
+                    f"{payoneer_api_base}/{payoneer_partner_id}/payees",
+                    json=payee_payload,
+                    headers=headers
+                ) as payee_response:
+                    if payee_response.status not in [200, 201]:
+                        error_text = await payee_response.text()
+                        return {
+                            "success": False,
+                            "error": f"Payoneer payee creation failed: {error_text}",
+                            "service": "payoneer",
+                        }
+                    payee_data = await payee_response.json()
+                    payee_id = payee_data.get("payee_id")
+
+            # Create payout
+            payout_payload = {
+                "payee_id": payee_id,
+                "amount": transfer_data.get("amount"),
+                "currency": transfer_data.get("currency", "USD"),
+                "description": transfer_data.get("description", "KoreNet Payout"),
+                "client_reference_id": transfer_data.get("reference", f"KORENET-PAYOUT-{int(datetime.now().timestamp())}"),
+                "payout_method": transfer_data.get("payout_method", {
+                    "type": "BANK",
+                    "currency": transfer_data.get("currency", "USD"),
+                }),
+            }
+
+            async with session.post(
+                f"{payoneer_api_base}/{payoneer_partner_id}/payouts",
+                json=payout_payload,
+                headers=headers
+            ) as payout_response:
+                if payout_response.status not in [200, 201]:
+                    error_text = await payout_response.text()
+                    return {
+                        "success": False,
+                        "error": f"Payoneer payout failed: {error_text}",
+                        "service": "payoneer",
+                    }
+                payout_result = await payout_response.json()
+
+            await self._log_financial_transaction("payoneer", "completed", {
+                "payout_id": payout_result.get("payout_id"),
+                "payee_id": payee_id,
+                "amount": transfer_data.get("amount"),
+                "currency": transfer_data.get("currency"),
+            })
+
+            return {
+                "success": True,
+                "payout_id": payout_result.get("payout_id"),
+                "service": "payoneer",
+                "amount": transfer_data.get("amount"),
+                "currency": transfer_data.get("currency"),
+                "payee_id": payee_id,
+                "status": payout_result.get("status", "pending"),
+                "created_at": payout_result.get("created_at"),
+                "reference": transfer_data.get("reference"),
+            }
+
+        except Exception as e:
+            self.logger.error(f"Payoneer transfer failed: {e}")
+            return {
+                "success": False,
+                "error": str(e),
+                "service": "payoneer",
+            }
 
     async def _process_payment(
         self, service_id: str, payment_data: Dict[str, Any]
@@ -547,44 +742,112 @@ class FinancialServicesManager:
             "service": "wise",
         }
 
-    # Special Revolut methods
     async def revolut_get_accounts(self) -> Dict[str, Any]:
-        """Get Revolut business accounts"""
+        """Get Revolut business accounts via real API"""
+        import os
 
-        return {
-            "success": True,
-            "accounts": [
-                {
-                    "id": "rev-account-1",
-                    "name": "KoreNet Main Account",
-                    "currency": "USD",
-                    "balance": 50000.00,
-                    "state": "active",
-                },
-                {
-                    "id": "rev-account-2",
-                    "name": "KoreNet EUR Account",
-                    "currency": "EUR",
-                    "balance": 25000.00,
-                    "state": "active",
-                },
-            ],
-            "service": "revolut",
-        }
+        try:
+            revolut_api_token = os.getenv("REVOLUT_API_TOKEN")
+            revolut_api_base = os.getenv("REVOLUT_API_URL", "https://b2b.revolut.com/api/1.0")
+
+            if not revolut_api_token:
+                self.logger.warning("Revolut API credentials not configured")
+                return {
+                    "success": False,
+                    "error": "Revolut API credentials not configured. Set REVOLUT_API_TOKEN.",
+                    "service": "revolut",
+                    "requires_config": True,
+                }
+
+            session = self.sessions.get("revolut")
+            if not session:
+                await self.initialize_provider("revolut")
+                session = self.sessions.get("revolut")
+
+            headers = await self._get_revolut_headers()
+
+            async with session.get(
+                f"{revolut_api_base}/accounts",
+                headers=headers
+            ) as response:
+                if response.status != 200:
+                    error_text = await response.text()
+                    return {
+                        "success": False,
+                        "error": f"Revolut accounts fetch failed: {error_text}",
+                        "service": "revolut",
+                    }
+
+                accounts = await response.json()
+                return {
+                    "success": True,
+                    "accounts": accounts,
+                    "service": "revolut",
+                }
+
+        except Exception as e:
+            self.logger.error(f"Revolut get accounts failed: {e}")
+            return {
+                "success": False,
+                "error": str(e),
+                "service": "revolut",
+            }
 
     async def revolut_get_exchange_rate(
         self, from_currency: str, to_currency: str
     ) -> Dict[str, Any]:
-        """Get Revolut exchange rate"""
+        """Get Revolut exchange rate via real API"""
+        import os
 
-        return {
-            "success": True,
-            "from_currency": from_currency,
-            "to_currency": to_currency,
-            "rate": 1.08,  # Mock EUR/USD rate
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "service": "revolut",
-        }
+        try:
+            revolut_api_token = os.getenv("REVOLUT_API_TOKEN")
+            revolut_api_base = os.getenv("REVOLUT_API_URL", "https://b2b.revolut.com/api/1.0")
+
+            if not revolut_api_token:
+                self.logger.warning("Revolut API credentials not configured")
+                return {
+                    "success": False,
+                    "error": "Revolut API credentials not configured. Set REVOLUT_API_TOKEN.",
+                    "service": "revolut",
+                    "requires_config": True,
+                }
+
+            session = self.sessions.get("revolut")
+            if not session:
+                await self.initialize_provider("revolut")
+                session = self.sessions.get("revolut")
+
+            headers = await self._get_revolut_headers()
+
+            async with session.get(
+                f"{revolut_api_base}/rate?from={from_currency}&to={to_currency}",
+                headers=headers
+            ) as response:
+                if response.status != 200:
+                    error_text = await response.text()
+                    return {
+                        "success": False,
+                        "error": f"Revolut rate fetch failed: {error_text}",
+                        "service": "revolut",
+                    }
+
+                rate_data = await response.json()
+                return {
+                    "success": True,
+                    "from_currency": from_currency,
+                    "to_currency": to_currency,
+                    "rate": rate_data.get("rate"),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "service": "revolut",
+                }
+
+        except Exception as e:
+            self.logger.error(f"Revolut get exchange rate failed: {e}")
+            return {
+                "success": False,
+                "error": str(e),
+                "service": "revolut",
+            }
 
     # Special Payoneer methods
     async def payoneer_get_program_details(self) -> Dict[str, Any]:
