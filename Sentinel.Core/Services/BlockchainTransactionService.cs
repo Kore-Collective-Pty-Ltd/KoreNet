@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
 using System.Security.Cryptography;
 using System.Text;
+using System.Net.Http.Json;
 using Nethereum.Web3;
 using Nethereum.Web3.Accounts;
 using Nethereum.Contracts.Standards.ERC20.ContractDefinition;
