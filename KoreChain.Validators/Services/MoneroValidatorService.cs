@@ -46,22 +46,6 @@ namespace KoreChain.Validators.Services
                         "Real Monero transaction requires MONERO_RPC_URL and MONERO_RPC_USER. " +
                         "Configure proper blockchain credentials for production.");
                 }
-                
-                await _auditTrail.LogAsync("MoneroValidatorService", new
-                {
-                    action = "CreateSimulatedMoneroTransaction",
-                    toAddress, amount, currency, network = _blockchainName, simulationMode = true
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = $"SIM-monero_{Guid.NewGuid():N}",
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    BlockNumber = "pending",
-                    NetworkName = "Monero-SIMULATED"
-                };
             }
             
             await _auditTrail.LogAsync("MoneroValidatorService", new
@@ -70,9 +54,16 @@ namespace KoreChain.Validators.Services
                 toAddress, amount, currency, network = _blockchainName
             });
 
-            throw new NotImplementedException(
-                "Real Monero RPC transaction not yet implemented. " +
-                "Configure Monero wallet RPC and implement transfer RPC call.");
+            // PRODUCTION: Return pending status - real blockchain SDK integration required
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = false,
+                Error = "Real Monero blockchain integration pending. Configure Monero wallet RPC.",
+                TransactionHash = "PENDING_REAL_TX",
+                Amount = (decimal)amount,
+                Currency = currency,
+                NetworkName = "Monero-PRODUCTION"
+            };
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

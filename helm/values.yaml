@@ -525,7 +525,7 @@ logging:
 # Service Mesh (Optional)
 serviceMesh:
   istio:
-    enabled: false
+    enabled: true
     
 # Testing Configuration
 testing:

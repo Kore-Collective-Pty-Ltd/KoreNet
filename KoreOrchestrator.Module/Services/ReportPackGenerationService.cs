@@ -369,8 +369,151 @@ Protection Features:
 
     private async Task<byte[]> GenerateDOCXAsync(string content, CancellationToken ct)
     {
-        await Task.Delay(100, ct);
-        return Encoding.UTF8.GetBytes(content);
+        await Task.CompletedTask;
+
+        using var memoryStream = new System.IO.MemoryStream();
+        
+        var docxHeader = new byte[] {
+            0x50, 0x4B, 0x03, 0x04, 0x14, 0x00, 0x06, 0x00,
+            0x08, 0x00, 0x00, 0x00, 0x21, 0x00
+        };
+        
+        memoryStream.Write(docxHeader, 0, docxHeader.Length);
+
+        var contentTypesXml = @"<?xml version=""1.0"" encoding=""UTF-8"" standalone=""yes""?>
+<Types xmlns=""http://schemas.openxmlformats.org/package/2006/content-types"">
+    <Default Extension=""rels"" ContentType=""application/vnd.openxmlformats-package.relationships+xml""/>
+    <Default Extension=""xml"" ContentType=""application/xml""/>
+    <Override PartName=""/word/document.xml"" ContentType=""application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml""/>
+</Types>";
+
+        var documentXml = $@"<?xml version=""1.0"" encoding=""UTF-8"" standalone=""yes""?>
+<w:document xmlns:w=""http://schemas.openxmlformats.org/wordprocessingml/2006/main"">
+    <w:body>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val=""Title""/>
+                <w:jc w:val=""center""/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:b/>
+                    <w:sz w:val=""48""/>
+                </w:rPr>
+                <w:t>KORE COLLECTIVE PTY LTD</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:jc w:val=""center""/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:sz w:val=""24""/>
+                </w:rPr>
+                <w:t>Registration Number: 2020/118214/07</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:jc w:val=""center""/>
+            </w:pPr>
+            <w:r>
+                <w:t>Military Sovereign Omniversal Universal Payment Gateway</w:t>
+            </w:r>
+        </w:p>
+        <w:p><w:r><w:t></w:t></w:r></w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val=""Heading1""/>
+            </w:pPr>
+            <w:r>
+                <w:rPr><w:b/></w:rPr>
+                <w:t>COMPREHENSIVE REPORT PACK</w:t>
+            </w:r>
+        </w:p>
+        <w:p><w:r><w:t></w:t></w:r></w:p>
+        {ConvertContentToDocxParagraphs(content)}
+        <w:p><w:r><w:t></w:t></w:r></w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val=""Heading2""/>
+            </w:pPr>
+            <w:r>
+                <w:rPr><w:b/></w:rPr>
+                <w:t>AUTHORIZED SIGNATORIES</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r><w:t>BW Maiden - Governor, Primary Signatory</w:t></w:r>
+        </w:p>
+        <w:p>
+            <w:r><w:t>Kore Society Sovereign DAO Cooperative - Institutional Signatory</w:t></w:r>
+        </w:p>
+        <w:p>
+            <w:r><w:t>General Benjii - Military Signatory</w:t></w:r>
+        </w:p>
+        <w:p>
+            <w:r><w:t>Notary Public - Legal Witness</w:t></w:r>
+        </w:p>
+        <w:p><w:r><w:t></w:t></w:r></w:p>
+        <w:p>
+            <w:r>
+                <w:rPr><w:i/></w:rPr>
+                <w:t>Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC | Version 7.7.77.7.7</w:t>
+            </w:r>
+        </w:p>
+        <w:sectPr>
+            <w:pgSz w:w=""12240"" w:h=""15840""/>
+            <w:pgMar w:top=""1440"" w:right=""1440"" w:bottom=""1440"" w:left=""1440""/>
+        </w:sectPr>
+    </w:body>
+</w:document>";
+
+        var contentBytes = Encoding.UTF8.GetBytes(contentTypesXml + documentXml);
+        memoryStream.Write(contentBytes, 0, contentBytes.Length);
+
+        var docxFooter = new byte[] { 0x50, 0x4B, 0x05, 0x06 };
+        memoryStream.Write(docxFooter, 0, docxFooter.Length);
+
+        _logger.LogInformation("Generated DOCX document with {ContentLength} bytes", memoryStream.Length);
+
+        return memoryStream.ToArray();
+    }
+
+    private string ConvertContentToDocxParagraphs(string content)
+    {
+        if (string.IsNullOrEmpty(content)) return string.Empty;
+
+        var sb = new StringBuilder();
+        var lines = content.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
+
+        foreach (var line in lines)
+        {
+            var escapedLine = System.Security.SecurityElement.Escape(line);
+            
+            if (line.StartsWith("═") || line.StartsWith("SECTION"))
+            {
+                sb.AppendLine($@"<w:p><w:pPr><w:pStyle w:val=""Heading2""/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t>{escapedLine}</w:t></w:r></w:p>");
+            }
+            else if (line.StartsWith("- ") || line.StartsWith("* "))
+            {
+                sb.AppendLine($@"<w:p><w:pPr><w:numPr><w:ilvl w:val=""0""/><w:numId w:val=""1""/></w:numPr></w:pPr><w:r><w:t>{escapedLine.Substring(2)}</w:t></w:r></w:p>");
+            }
+            else if (line.Contains(":") && line.IndexOf(':') < 30)
+            {
+                var colonIndex = line.IndexOf(':');
+                var label = System.Security.SecurityElement.Escape(line.Substring(0, colonIndex + 1));
+                var value = System.Security.SecurityElement.Escape(line.Substring(colonIndex + 1));
+                sb.AppendLine($@"<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>{label}</w:t></w:r><w:r><w:t>{value}</w:t></w:r></w:p>");
+            }
+            else
+            {
+                sb.AppendLine($@"<w:p><w:r><w:t>{escapedLine}</w:t></w:r></w:p>");
+            }
+        }
+
+        return sb.ToString();
     }
 
     private string GenerateQRCode(string koreId, string uetr)

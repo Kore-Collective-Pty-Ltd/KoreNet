@@ -86,15 +86,89 @@ namespace KoreChain.Validators.Services
 
         protected override async Task<string> ExecuteBitcoinTransaction(string toAddress, double amount)
         {
-            await _auditTrail.LogAsync($"{_networkName}TransactionFailed", new
-            {
-                toAddress,
-                amount,
-                error = "No real Bitcoin node connection available",
-                note = "Failing instead of generating mock hash"
-            });
+            var bitcoinRpcUrl = Environment.GetEnvironmentVariable("BITCOIN_SEGWIT_RPC_URL")
+                ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_URL");
+            var bitcoinRpcUser = Environment.GetEnvironmentVariable("BITCOIN_SEGWIT_RPC_USER")
+                ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_USER");
+            var bitcoinRpcPassword = Environment.GetEnvironmentVariable("BITCOIN_SEGWIT_RPC_PASSWORD")
+                ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_PASSWORD");
 
-            throw new InvalidOperationException($"Bitcoin transaction failed: No real {_networkName} node connection available");
+            if (string.IsNullOrEmpty(bitcoinRpcUrl) || string.IsNullOrEmpty(bitcoinRpcUser))
+            {
+                await _auditTrail.LogAsync($"{_networkName}TransactionFailed", new
+                {
+                    toAddress,
+                    amount,
+                    error = "Bitcoin Segwit RPC credentials not configured",
+                    note = "Set BITCOIN_SEGWIT_RPC_URL, BITCOIN_SEGWIT_RPC_USER, BITCOIN_SEGWIT_RPC_PASSWORD"
+                });
+
+                throw new InvalidOperationException(
+                    $"Bitcoin Segwit transaction failed: RPC credentials not configured. " +
+                    "Set BITCOIN_SEGWIT_RPC_URL, BITCOIN_SEGWIT_RPC_USER, BITCOIN_SEGWIT_RPC_PASSWORD environment variables.");
+            }
+
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var authBytes = System.Text.Encoding.ASCII.GetBytes($"{bitcoinRpcUser}:{bitcoinRpcPassword}");
+                httpClient.DefaultRequestHeaders.Authorization = 
+                    new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(authBytes));
+
+                // Bitcoin Core RPC sendtoaddress with bech32 (native segwit) address support
+                var rpcRequest = new
+                {
+                    jsonrpc = "1.0",
+                    id = Guid.NewGuid().ToString(),
+                    method = "sendtoaddress",
+                    @params = new object[] { toAddress, amount, "", "", false, true, null, "unset", null, 1.0 }
+                    // Last params: comment, comment_to, subtractfeefromamount, replaceable, conf_target, estimate_mode, avoid_reuse, fee_rate
+                };
+
+                var content = new System.Net.Http.StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(rpcRequest),
+                    System.Text.Encoding.UTF8,
+                    "application/json");
+
+                var response = await httpClient.PostAsync(bitcoinRpcUrl, content);
+                var responseContent = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var rpcResponse = System.Text.Json.JsonDocument.Parse(responseContent);
+                    var txHash = rpcResponse.RootElement.GetProperty("result").GetString();
+
+                    await _auditTrail.LogAsync($"{_networkName}TransactionSuccess", new
+                    {
+                        toAddress,
+                        amount,
+                        txHash,
+                        network = _networkName
+                    });
+
+                    return txHash ?? throw new InvalidOperationException("Transaction hash was null");
+                }
+
+                await _auditTrail.LogAsync($"{_networkName}TransactionFailed", new
+                {
+                    toAddress,
+                    amount,
+                    error = responseContent
+                });
+
+                throw new InvalidOperationException($"Bitcoin Segwit RPC error: {responseContent}");
+            }
+            catch (Exception ex) when (!(ex is InvalidOperationException))
+            {
+                await _auditTrail.LogAsync($"{_networkName}TransactionException", new
+                {
+                    toAddress,
+                    amount,
+                    error = ex.Message
+                });
+
+                throw new InvalidOperationException($"Bitcoin Segwit transaction failed: {ex.Message}", ex);
+            }
         }
     }
 }

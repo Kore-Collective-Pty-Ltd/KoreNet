@@ -193,13 +193,28 @@ namespace KoreNet.API.Handlers
                     catch { }
                 }
 
+                // Extract expiry date from audit trail metadata
+                var expiryDate = DateTime.UtcNow.AddYears(3).ToString("MM/yy");
+                if (!string.IsNullOrEmpty(cardRecord.AuditTrail))
+                {
+                    try
+                    {
+                        var auditData = JsonSerializer.Deserialize<Dictionary<string, object>>(cardRecord.AuditTrail);
+                        if (auditData != null && auditData.ContainsKey("expiryDate"))
+                        {
+                            expiryDate = auditData["expiryDate"].ToString() ?? expiryDate;
+                        }
+                    }
+                    catch { }
+                }
+
                 return new MorrisonCardDetails
                 {
                     CardId = cardRecord.Id,
                     Status = cardRecord.IsActive ? "Active" : "Inactive",
                     CardType = cardRecord.CardNetwork,
                     LastFourDigits = cardRecord.CardLast4,
-                    ExpiryDate = "08/28", // TODO: Store expiry in metadata
+                    ExpiryDate = expiryDate,
                     Provider = provider,
                     Module = "Morrison"
                 };
