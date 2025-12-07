@@ -129,20 +129,97 @@ public class AiEnhancedCardGateway : IAiEnhancedCardGateway
     {
         try
         {
-            await Task.Delay(50, cancellationToken); // Simulated API call
-            
-            var score = 0.0;
-            
-            if (request.Amount > 100000) score += 0.3;
-            if (request.Amount > 1000000) score += 0.4;
-            
-            return Math.Min(1.0, score);
+            var nvidiaApiKey = Environment.GetEnvironmentVariable("NVIDIA_AI_FOUNDRY_API_KEY");
+            var nvidiaEndpoint = Environment.GetEnvironmentVariable("NVIDIA_AI_FOUNDRY_ENDPOINT") 
+                ?? "https://api.nvcf.nvidia.com/v2/nvcf/pexec/functions";
+
+            if (string.IsNullOrEmpty(nvidiaApiKey))
+            {
+                _logger.LogWarning("NVIDIA AI Foundry API key not configured, using local risk assessment");
+                return CalculateLocalRiskScore(request);
+            }
+
+            var riskAssessmentPayload = new
+            {
+                model = "nvidia/fraud-detection-v1",
+                input = new
+                {
+                    transaction_amount = request.Amount,
+                    currency = request.Currency,
+                    merchant_category = request.MerchantCategory ?? "general",
+                    card_type = request.CardType ?? "credit",
+                    transaction_time = DateTime.UtcNow.ToString("O"),
+                    is_international = request.IsInternational,
+                    customer_id = request.CustomerId ?? "anonymous",
+                    device_fingerprint = request.DeviceFingerprint ?? "unknown"
+                }
+            };
+
+            var content = new StringContent(
+                System.Text.Json.JsonSerializer.Serialize(riskAssessmentPayload),
+                System.Text.Encoding.UTF8,
+                "application/json");
+
+            _nvidiaAiClient.DefaultRequestHeaders.Clear();
+            _nvidiaAiClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {nvidiaApiKey}");
+            _nvidiaAiClient.DefaultRequestHeaders.Add("X-KoreNet-Service", "KoreCardGateway");
+
+            var response = await _nvidiaAiClient.PostAsync(
+                $"{nvidiaEndpoint}/fraud-detection",
+                content,
+                cancellationToken);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
+                var result = System.Text.Json.JsonSerializer.Deserialize<NvidiaAiResponse>(responseContent);
+                
+                if (result?.RiskScore != null)
+                {
+                    _logger.LogInformation("NVIDIA AI Foundry risk assessment: {Score} for amount {Amount}", 
+                        result.RiskScore, request.Amount);
+                    return result.RiskScore.Value;
+                }
+            }
+            else
+            {
+                _logger.LogWarning("NVIDIA AI Foundry returned {StatusCode}, falling back to local assessment", 
+                    response.StatusCode);
+            }
+
+            return CalculateLocalRiskScore(request);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error calling NVIDIA AI Foundry");
-            return 0.5; // Default moderate risk
+            _logger.LogError(ex, "Error calling NVIDIA AI Foundry, using local risk assessment");
+            return CalculateLocalRiskScore(request);
         }
+    }
+
+    private double CalculateLocalRiskScore(CardNetworkRequest request)
+    {
+        var score = 0.0;
+
+        if (request.Amount > 100000) score += 0.3;
+        if (request.Amount > 1000000) score += 0.4;
+        if (request.Amount > 10000000) score += 0.2;
+
+        if (request.IsInternational) score += 0.1;
+
+        var hour = DateTime.UtcNow.Hour;
+        if (hour < 6 || hour > 22) score += 0.1;
+
+        if (string.IsNullOrEmpty(request.DeviceFingerprint)) score += 0.05;
+
+        return Math.Min(1.0, score);
+    }
+
+    private class NvidiaAiResponse
+    {
+        public double? RiskScore { get; set; }
+        public string? RiskLevel { get; set; }
+        public List<string>? RiskFactors { get; set; }
+        public string? ModelVersion { get; set; }
     }
 
     private double CalculateNetworkScore(NetworkPerformanceMetrics metrics, RoutingFeatures features)

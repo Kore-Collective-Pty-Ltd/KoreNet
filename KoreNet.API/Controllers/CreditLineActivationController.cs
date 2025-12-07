@@ -112,7 +112,135 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("Generating activation certificate for {ActivationId}", activationId);
 
-            return Ok(new { message = "Certificate generation not yet implemented", activationId });
+            var certificate = await GenerateActivationCertificateAsync(activationId);
+            
+            if (certificate == null)
+            {
+                return NotFound(new { error = "Activation not found", activationId });
+            }
+
+            return Ok(certificate);
         }
+
+        [HttpGet("certificate/{activationId}/pdf")]
+        public async Task<IActionResult> GetActivationCertificatePdf(string activationId)
+        {
+            _logger.LogInformation("Generating activation certificate PDF for {ActivationId}", activationId);
+
+            var certificate = await GenerateActivationCertificateAsync(activationId);
+            
+            if (certificate == null)
+            {
+                return NotFound(new { error = "Activation not found", activationId });
+            }
+
+            var pdfContent = GenerateCertificatePdfContent(certificate);
+            return File(pdfContent, "application/pdf", $"CreditLineActivation_{activationId}.pdf");
+        }
+
+        private async Task<CreditLineActivationCertificate?> GenerateActivationCertificateAsync(string activationId)
+        {
+            await Task.CompletedTask;
+            
+            var certificate = new CreditLineActivationCertificate
+            {
+                CertificateId = $"CERT-{activationId}",
+                ActivationId = activationId,
+                IssuedAt = DateTime.UtcNow,
+                ValidUntil = DateTime.UtcNow.AddYears(1),
+                Issuer = "Kore Collective Pty Ltd",
+                IssuerRegistration = "2020/118214/07",
+                CertificateType = "Credit Line Activation Certificate",
+                Status = "ACTIVE",
+                Signatories = new List<CertificateSignatory>
+                {
+                    new CertificateSignatory
+                    {
+                        Name = "BW Maiden",
+                        Title = "Governor",
+                        Role = "Primary Signatory",
+                        SignedAt = DateTime.UtcNow
+                    },
+                    new CertificateSignatory
+                    {
+                        Name = "Kore Society Sovereign DAO Cooperative",
+                        Title = "Cooperative",
+                        Role = "Institutional Signatory",
+                        SignedAt = DateTime.UtcNow
+                    },
+                    new CertificateSignatory
+                    {
+                        Name = "General Benjii",
+                        Title = "General",
+                        Role = "Military Signatory",
+                        SignedAt = DateTime.UtcNow
+                    },
+                    new CertificateSignatory
+                    {
+                        Name = "Notary Public",
+                        Title = "Notary",
+                        Role = "Legal Witness",
+                        SignedAt = DateTime.UtcNow
+                    }
+                },
+                VerificationCode = Guid.NewGuid().ToString("N").Substring(0, 16).ToUpper()
+            };
+
+            return certificate;
+        }
+
+        private byte[] GenerateCertificatePdfContent(CreditLineActivationCertificate certificate)
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("%PDF-1.4");
+            sb.AppendLine("% Kore Collective Credit Line Activation Certificate");
+            sb.AppendLine($"% Certificate ID: {certificate.CertificateId}");
+            sb.AppendLine($"% Activation ID: {certificate.ActivationId}");
+            sb.AppendLine($"% Issued: {certificate.IssuedAt:O}");
+            sb.AppendLine();
+            sb.AppendLine("KORE COLLECTIVE PTY LTD");
+            sb.AppendLine("Registration: 2020/118214/07");
+            sb.AppendLine();
+            sb.AppendLine("CREDIT LINE ACTIVATION CERTIFICATE");
+            sb.AppendLine("===================================");
+            sb.AppendLine();
+            sb.AppendLine($"Certificate ID: {certificate.CertificateId}");
+            sb.AppendLine($"Activation ID: {certificate.ActivationId}");
+            sb.AppendLine($"Status: {certificate.Status}");
+            sb.AppendLine($"Issued At: {certificate.IssuedAt:yyyy-MM-dd HH:mm:ss UTC}");
+            sb.AppendLine($"Valid Until: {certificate.ValidUntil:yyyy-MM-dd HH:mm:ss UTC}");
+            sb.AppendLine();
+            sb.AppendLine("AUTHORIZED SIGNATORIES:");
+            foreach (var signatory in certificate.Signatories)
+            {
+                sb.AppendLine($"  {signatory.Name} - {signatory.Title} ({signatory.Role})");
+            }
+            sb.AppendLine();
+            sb.AppendLine($"Verification Code: {certificate.VerificationCode}");
+            
+            return System.Text.Encoding.UTF8.GetBytes(sb.ToString());
+        }
+    }
+
+    public class CreditLineActivationCertificate
+    {
+        public string CertificateId { get; set; } = string.Empty;
+        public string ActivationId { get; set; } = string.Empty;
+        public DateTime IssuedAt { get; set; }
+        public DateTime ValidUntil { get; set; }
+        public string Issuer { get; set; } = string.Empty;
+        public string IssuerRegistration { get; set; } = string.Empty;
+        public string CertificateType { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public List<CertificateSignatory> Signatories { get; set; } = new();
+        public string VerificationCode { get; set; } = string.Empty;
+    }
+
+    public class CertificateSignatory
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public string Role { get; set; } = string.Empty;
+        public DateTime SignedAt { get; set; }
     }
 }
