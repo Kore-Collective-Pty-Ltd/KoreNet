@@ -144,6 +144,11 @@ builder.Services.AddScoped<Common.Fabric.Services.IValidationPipelineService, Co
 builder.Services.AddScoped<Common.Fabric.Services.IMonitoringEventService, Common.Fabric.Services.MonitoringEventService>();
 builder.Services.AddScoped<Common.Fabric.Services.IKorePassportService, Common.Fabric.Services.KorePassportService>();
 
+// Sovereign Production Services - SWIFT, Four-Signatory, Comprehensive Traces
+builder.Services.AddScoped<Common.Fabric.Services.ISwiftMessageGenerationService, Common.Fabric.Services.SwiftMessageGenerationService>();
+builder.Services.AddScoped<Common.Fabric.Services.IFourSignatoryNotarizationService, Common.Fabric.Services.FourSignatoryNotarizationService>();
+builder.Services.AddScoped<Common.Fabric.Services.IComprehensiveTraceGenerationService, Common.Fabric.Services.ComprehensiveTraceGenerationService>();
+
 // Blackscreen Validation Service - for verify.korenet.cloud
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBlackscreenValidationService, KoreNet.API.Services.BlackscreenValidationService>();
