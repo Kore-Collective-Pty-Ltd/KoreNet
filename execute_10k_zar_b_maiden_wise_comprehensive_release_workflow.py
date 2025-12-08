@@ -927,7 +927,12 @@ END OF COMPREHENSIVE RELEASE PACKAGE
         if jwt_token:
             logger.info("✅ Authentication configured for production mode")
         else:
-            logger.warning("⚠️ No JWT_BEARER token found, using simulation mode")
+            logger.error("❌ No JWT_BEARER token found - production mode requires authentication")
+            raise RuntimeError(
+                "Production mode requires JWT_BEARER token. "
+                "Configure JWT_BEARER environment variable with valid production credentials. "
+                "Simulation mode is not allowed in production deployments."
+            )
 
         results = {
             "workflow_id": self.workflow_id,

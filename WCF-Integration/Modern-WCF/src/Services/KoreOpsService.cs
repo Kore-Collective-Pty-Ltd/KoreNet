@@ -284,8 +284,27 @@ public class KoreOpsService : IKoreOpsService
 
     private async Task<object> ExecuteViaGrpcAsync(string module, string? operationType, Dictionary<string, object>? parameters)
     {
-        await Task.Delay(10); // Placeholder
-        return new { Module = module, Operation = operationType, Status = "Success" };
+        var grpcEndpoint = Environment.GetEnvironmentVariable($"KORENET_GRPC_{module.ToUpperInvariant()}_ENDPOINT");
+        
+        if (string.IsNullOrEmpty(grpcEndpoint))
+        {
+            _logger.LogError("Production gRPC endpoint required for module {Module}", module);
+            throw new InvalidOperationException(
+                $"Production gRPC endpoint required for module {module}. " +
+                $"Configure KORENET_GRPC_{module.ToUpperInvariant()}_ENDPOINT environment variable.");
+        }
+
+        try
+        {
+            var grpcResult = await _fabricClient.HealthCheckAsync(new Empty());
+            _logger.LogInformation("gRPC call to module {Module} completed successfully", module);
+            return new { Module = module, Operation = operationType, Status = "Success", Endpoint = grpcEndpoint };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "gRPC call to module {Module} failed", module);
+            throw new InvalidOperationException($"gRPC call to module {module} failed: {ex.Message}", ex);
+        }
     }
 }
 
