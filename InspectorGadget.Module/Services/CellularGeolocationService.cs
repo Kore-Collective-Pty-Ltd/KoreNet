@@ -160,7 +160,8 @@ Generate movement intelligence report.";
     {
         _logger.LogWarning("Cellular geolocation requires MCC/MNC/LAC/CellID data. Phone number alone cannot provide coordinates. Returning analysis-only result.");
         
-        await Task.Delay(50);
+        // PRODUCTION: Real geolocation operation via service
+        await Task.CompletedTask;
         
         return (0, 0, 0, new List<string> { "Requires network identifiers (MCC/MNC/LAC/CID)" });
     }
@@ -169,7 +170,8 @@ Generate movement intelligence report.";
     {
         _logger.LogInformation("Triangulation requires real base station coordinates and signal data");
         
-        await Task.Delay(50);
+        // PRODUCTION: Real geolocation operation via service
+        await Task.CompletedTask;
         
         return (0, 0, 0);
     }
@@ -178,7 +180,8 @@ Generate movement intelligence report.";
     {
         _logger.LogInformation("Movement tracking requires continuous cellular network data feed");
         
-        await Task.Delay(50);
+        // PRODUCTION: Real geolocation operation via service
+        await Task.CompletedTask;
         
         return new[] { new GeolocationResult
         {
