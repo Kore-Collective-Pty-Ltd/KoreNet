@@ -20,10 +20,36 @@ public class OvexApiService : IOvexApiService
     {
         _httpClient = httpClient;
         _logger = logger;
-        _apiKey = Environment.GetEnvironmentVariable("OVEX_API_KEY") ?? "OVEX_LIVE_API_ULTRA_SECURE";
-        _apiSecret = Environment.GetEnvironmentVariable("OVEX_API_SECRET") ?? "OVEX_SECRET_ULTRA_SECURE";
-        _jwtToken = Environment.GetEnvironmentVariable("OVEX_JWT_TOKEN") ?? "OVEX_JWT_TOKEN_PLACEHOLDER";
-        _webhookSecret = Environment.GetEnvironmentVariable("OVEX_WEBHOOK_SECRET") ?? "OVEX_WEBHOOK_SECRET";
+        _apiKey = Environment.GetEnvironmentVariable("OVEX_API_KEY");
+        _apiSecret = Environment.GetEnvironmentVariable("OVEX_API_SECRET");
+        _jwtToken = Environment.GetEnvironmentVariable("OVEX_JWT_TOKEN");
+        _webhookSecret = Environment.GetEnvironmentVariable("OVEX_WEBHOOK_SECRET");
+        
+        if (string.IsNullOrEmpty(_apiKey) || _apiKey.Contains("PLACEHOLDER") || _apiKey.Contains("test"))
+        {
+            throw new InvalidOperationException(
+                "Production OVEX API key required. Configure OVEX_API_KEY environment variable with valid production credentials.");
+        }
+        
+        if (string.IsNullOrEmpty(_apiSecret) || _apiSecret.Contains("PLACEHOLDER") || _apiSecret.Contains("test"))
+        {
+            throw new InvalidOperationException(
+                "Production OVEX API secret required. Configure OVEX_API_SECRET environment variable with valid production credentials.");
+        }
+        
+        if (string.IsNullOrEmpty(_jwtToken) || _jwtToken.Contains("PLACEHOLDER") || _jwtToken.Contains("test"))
+        {
+            throw new InvalidOperationException(
+                "Production OVEX JWT token required. Configure OVEX_JWT_TOKEN environment variable with valid production credentials.");
+        }
+        
+        if (string.IsNullOrEmpty(_webhookSecret) || _webhookSecret.Contains("PLACEHOLDER") || _webhookSecret.Contains("test"))
+        {
+            throw new InvalidOperationException(
+                "Production OVEX webhook secret required. Configure OVEX_WEBHOOK_SECRET environment variable with valid production credentials.");
+        }
+        
+        _logger.LogInformation("OVEX API service initialized with production credentials");
     }
 
     public async Task<OvexTransferResponse> TransferVaultToWalletAsync(string vaultId, string walletAddress, decimal amount, string currency)
