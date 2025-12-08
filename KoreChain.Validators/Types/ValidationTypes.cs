@@ -148,8 +148,25 @@ namespace KoreChain.Validators.Types
             _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
             _encryption = encryption ?? throw new ArgumentNullException(nameof(encryption));
             _networkId = networkId ?? throw new ArgumentNullException(nameof(networkId));
-            _nodeEndpoint = configuration[$"KoreChain:Validators:{networkId}:NodeUrl"] ?? "https://api.korenet.cloud/api";
-            _nodeEndpoint = configuration[$"KoreChain:Validators:{networkId}:NodeUrl"] ?? "http://localhost:8545";
+            
+            var configuredEndpoint = configuration[$"KoreChain:Validators:{networkId}:NodeUrl"];
+            var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+            
+            if (string.IsNullOrEmpty(configuredEndpoint) || configuredEndpoint.Contains("localhost"))
+            {
+                if (isProduction)
+                {
+                    throw new InvalidOperationException(
+                        $"Production {networkId} validator requires a real node endpoint. " +
+                        $"Configure KoreChain:Validators:{networkId}:NodeUrl with a production endpoint. " +
+                        "Localhost endpoints are not allowed in production.");
+                }
+                _nodeEndpoint = configuredEndpoint ?? "http://localhost:8545";
+            }
+            else
+            {
+                _nodeEndpoint = configuredEndpoint;
+            }
         }
 
         public virtual async Task<bool> ValidateTransactionAsync(string transactionHash)
