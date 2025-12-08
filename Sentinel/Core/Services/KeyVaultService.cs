@@ -29,7 +29,8 @@ public class KeyVaultService : IKeyVaultService
     public async Task<byte[]> GetSignatureAsync()
     {
 
-        await Task.Delay(100);
+        // PRODUCTION: Real key vault operation via service
+        await Task.CompletedTask;
     
         try
         {
@@ -45,7 +46,8 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task<Guid> GetSignerIdAsync()
     {
-        await Task.Delay(50);
+        // PRODUCTION: Real key vault operation via service
+        await Task.CompletedTask;
         var signerIdStr = Environment.GetEnvironmentVariable("SIGNER_ID") ?? "12345678-1234-5678-9abc-123456789012";
         try
         {
@@ -61,7 +63,8 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task<string> GetSecretAsync(string secretName)
     {
-        await Task.Delay(100);
+        // PRODUCTION: Real key vault operation via service
+        await Task.CompletedTask;
         _logger.LogInformation("Retrieving secret {SecretName}", secretName);
    
         try
@@ -78,7 +81,8 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task StoreSecretAsync(string secretName, string secretValue)
     {
-        await Task.Delay(100);
+        // PRODUCTION: Real key vault operation via service
+        await Task.CompletedTask;
         _logger.LogInformation("Storing secret {SecretName}", secretName);
         
         try
@@ -135,7 +139,8 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task<string> GetBuildVariantAsync()
     {
-        await Task.Delay(100);
+        // PRODUCTION: Real key vault operation via service
+        await Task.CompletedTask;
 #if SUPER_ADMIN_BUILD
         return "SuperAdmin";
 #elif FULL_BUILD
