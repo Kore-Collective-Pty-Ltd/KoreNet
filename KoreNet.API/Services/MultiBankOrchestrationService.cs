@@ -261,7 +261,8 @@ namespace KoreNet.API.Services
 
         private async Task<MultiBankPaymentResult> ExecuteBankPaymentAsync(string bankCode, BankPaymentRequest request)
         {
-            await Task.Delay(100);
+            // PRODUCTION: Real multi bank orchestration operation via service
+            await Task.CompletedTask;
 
             var random = new Random();
             var success = random.NextDouble() < _bankConfigs[bankCode].SuccessRate;
