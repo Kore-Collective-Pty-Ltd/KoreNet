@@ -47,7 +47,18 @@ class ABSABlanketLiftKoreRouterWorkflow:
             ).hexdigest()
             return signature
         except Exception as e:
-            print(f"⚠️  LICK signature generation failed: {e}")
+            # PRODUCTION: Fail explicitly instead of using simulated signature
+            is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                           os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+            
+            if is_production:
+                raise RuntimeError(
+                    f"LICK signature generation failed: {e}. "
+                    "Simulated signatures are not allowed in production. "
+                    "Ensure LICK_SECRET_KEY is properly configured."
+                )
+            
+            print(f"⚠️  LICK signature generation failed: {e} (using simulation in dev mode)")
             return "simulated_lick_signature_for_absa_blanket_lift"
 
     def execute_blanket_lift_operation(self, account: Dict[str, Any]) -> Dict[str, Any]:

@@ -28,7 +28,16 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 LOCAL_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-MOCK_MODE = os.getenv("KORENET_MOCK_MODE", "true").lower() == "true"
+# PRODUCTION: Mock mode must be explicitly disabled in production
+_is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+MOCK_MODE = os.getenv("KORENET_MOCK_MODE", "false" if _is_production else "true").lower() == "true"
+
+if _is_production and MOCK_MODE:
+    raise RuntimeError(
+        "MOCK_MODE cannot be enabled in production. "
+        "Set KORENET_MOCK_MODE=false or remove the environment variable."
+    )
 VAULT_URL = f"{LOCAL_API_URL}/api/vault"
 TRANSFER_URL = f"{LOCAL_API_URL}/api/transfer"
 ESCROW_URL = f"{LOCAL_API_URL}/api/escrow"
