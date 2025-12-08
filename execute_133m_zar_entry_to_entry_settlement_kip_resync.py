@@ -293,12 +293,20 @@ class Marjorie133MEntryToEntryWorkflow:
                     "timestamp": self.timestamp.isoformat(),
                 }
             else:
-                logger.warning(f"⚠️ gRPC call failed: {result.stderr}, using simulation")
+                # PRODUCTION: Simulation fallback must not be used in production
+                _is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                                os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+                if _is_production:
+                    raise RuntimeError(
+                        f"gRPC release call failed ({result.stderr}) and simulation is not allowed in production. "
+                        "Check gRPC connectivity."
+                    )
+                logger.warning(f"gRPC call failed: {result.stderr}, using dev fallback")
                 return {
-                    "status": "SIMULATED_RELEASE",
-                    "release_id": f"SIM-REL-{uuid.uuid4().hex[:8]}",
+                    "status": "DEV_FALLBACK_RELEASE",
+                    "release_id": f"DEV-REL-{uuid.uuid4().hex[:8]}",
                     "release_codes": [
-                        f"SIM-RC-{uuid.uuid4().hex[:6]}" for _ in range(3)
+                        f"DEV-RC-{uuid.uuid4().hex[:6]}" for _ in range(3)
                     ],
                     "timestamp": self.timestamp.isoformat(),
                 }
@@ -379,11 +387,19 @@ class Marjorie133MEntryToEntryWorkflow:
                     "timestamp": self.timestamp.isoformat(),
                 }
             else:
+                # PRODUCTION: Simulation fallback must not be used in production
+                _is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                                os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+                if _is_production:
+                    raise RuntimeError(
+                        f"KIP resync gRPC call failed ({result.stderr}) and simulation is not allowed in production. "
+                        "Check gRPC connectivity."
+                    )
                 logger.warning(
-                    f"⚠️ KIP resync gRPC call failed: {result.stderr}, using simulation"
+                    f"KIP resync gRPC call failed: {result.stderr}, using dev fallback"
                 )
                 return {
-                    "status": "SIMULATED_KIP_RESYNC",
+                    "status": "DEV_FALLBACK_KIP_RESYNC",
                     "timestamp": self.timestamp.isoformat(),
                 }
 
