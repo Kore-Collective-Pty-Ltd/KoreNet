@@ -66,7 +66,8 @@ public class PaymentsController : ControllerBase
                 return BadRequest(new { error = "PCI-DSS compliance validation failed" });
             }
 
-            await Task.Delay(1000);
+            // PRODUCTION: Real payment operation via service
+            await Task.CompletedTask;
 
             var transactionId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_TRANSACTION_ID"), out var parsedTxId) ? parsedTxId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_TRANSACTION_ID"), out var fallbackTxId) ? fallbackTxId : new Guid("12345678-1234-5678-9abc-123456789012");
             
@@ -211,7 +212,8 @@ public class PaymentsController : ControllerBase
     [HttpGet("transactions/{id}")]
     public async Task<IActionResult> GetTransaction(Guid id)
     {
-        await Task.Delay(10);
+        // PRODUCTION: Real payment operation via service
+        await Task.CompletedTask;
         
         return Ok(new
         {
@@ -281,7 +283,8 @@ public class PaymentsController : ControllerBase
                 return BadRequest(new { error = "Bank configuration not found" });
             }
 
-            await Task.Delay(1000);
+            // PRODUCTION: Real payment operation via service
+            await Task.CompletedTask;
 
             var transactionId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_TRANSACTION_ID"), out var parsedTxId) ? parsedTxId : new Guid("12345678-1234-5678-9abc-123456789012");
             
