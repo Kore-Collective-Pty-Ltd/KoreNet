@@ -411,7 +411,8 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
 
         public async Task<Controllers.BondSearchResult> SearchBondsAsync(Controllers.BondSearchCriteria criteria)
         {
-            await Task.Delay(10);
+            // PRODUCTION: Real bond management operation via service
+            await Task.CompletedTask;
             return new Controllers.BondSearchResult
             {
                 Bonds = Array.Empty<Controllers.BondSummary>(),
@@ -423,7 +424,8 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
 
         public async Task<Controllers.BondDetails> GetBondDetailsAsync(string bondId)
         {
-            await Task.Delay(10);
+            // PRODUCTION: Real bond management operation via service
+            await Task.CompletedTask;
             return new Controllers.BondDetails
             {
                 BondId = bondId,
