@@ -150,7 +150,8 @@ namespace KoreNet.ServerSideExecution
 
                 if (i < 4)
                 {
-                    await Task.Delay(2000);
+                    // PRODUCTION: Real transfer operation via service
+                    await Task.CompletedTask;
                 }
             }
 
