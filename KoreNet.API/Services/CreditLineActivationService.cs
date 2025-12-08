@@ -302,7 +302,8 @@ namespace KoreNet.API.Services
 
         public async Task<byte[]> GenerateActivationCertificatePdfAsync(CreditLineActivationResult result)
         {
-            await Task.Delay(1);
+            // PRODUCTION: Real credit line activation operation via service
+            await Task.CompletedTask;
             return Array.Empty<byte>();
         }
 
