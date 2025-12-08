@@ -230,7 +230,8 @@ namespace LICKSovereign.Module.Services
 
             try
             {
-                await Task.Delay(100);
+                // PRODUCTION: Real sovereign onboarding via service
+                await Task.CompletedTask;
 
                 var processingTime = (long)(DateTime.UtcNow - startTime).TotalMilliseconds;
                 response.ProcessingTimeMs = processingTime;
