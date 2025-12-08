@@ -259,7 +259,16 @@ def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, ko
 
 
 if __name__ == "__main__":
-    mock_mode = os.getenv("KORENET_MOCK_MODE", "true").lower() == "true"
+    # PRODUCTION: Mock mode must be explicitly disabled in production
+    _is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                    os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+    mock_mode = os.getenv("KORENET_MOCK_MODE", "false" if _is_production else "true").lower() == "true"
+
+    if _is_production and mock_mode:
+        raise RuntimeError(
+            "MOCK_MODE cannot be enabled in production. "
+            "Set KORENET_MOCK_MODE=false or remove the environment variable."
+        )
 
     if mock_mode:
         logging.warning(
