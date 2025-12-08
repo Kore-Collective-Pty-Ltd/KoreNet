@@ -58,6 +58,7 @@ def get_bank_color(bank_name):
         "JP Morgan": "#0070BA",
         "Investec": "#C8102E",
         "HSBC": "#DB0011",
+        "Truist": "#522E91",
     }
     for key, color in colors_map.items():
         if key in bank_name:
@@ -76,6 +77,7 @@ def normalize_bank_data(bank_account):
         "currency": bank_account.get("currency", ""),
         "limit": bank_account.get("limit", 0),
         "credit_line": bank_account.get("credit_line", 0),
+        "account_balance": bank_account.get("account_balance", 0),
         "bank_color": get_bank_color(bank_account.get("bank", "")),
     }
     
@@ -95,6 +97,10 @@ def normalize_bank_data(bank_account):
         bank_data["rm_email"] = rm.get("email", "")
         bank_data["rm_phone"] = rm.get("phone", "")
         bank_data["rm_mobile"] = rm.get("mobile", "")
+        bank_data["rm_fax"] = rm.get("fax", "")
+        bank_data["rm_client_care"] = rm.get("client_care", "")
+        bank_data["rm_nmlsr"] = rm.get("nmlsr", "")
+        bank_data["rm_branch_location"] = rm.get("branch_location", "")
     
     officer = bank_account.get("bank_officer", {})
     if isinstance(officer, dict):
@@ -352,10 +358,18 @@ def generate_account_confirmation_letter(bank_key, bank_data):
     if "sort_code" in bank_data:
         account_details.append(["Sort Code", bank_data["sort_code"]])
     
+    currency_prefix = bank_data['currency'].split()[0] if 'Multi' not in bank_data['currency'] else 'USD'
+    
     account_details.extend([
         ["Currency", bank_data["currency"]],
-        ["Account Limit", f"{bank_data['currency'].split()[0] if 'Multi' not in bank_data['currency'] else 'USD'} {bank_data['limit']:,.2f}"],
-        ["Credit Line", f"{bank_data['currency'].split()[0] if 'Multi' not in bank_data['currency'] else 'USD'} {bank_data['credit_line']:,.2f}"],
+    ])
+    
+    if bank_data.get("account_balance", 0) > 0:
+        account_details.append(["Account Balance", f"{currency_prefix} {bank_data['account_balance']:,.2f}"])
+    
+    account_details.extend([
+        ["Account Limit", f"{currency_prefix} {bank_data['limit']:,.2f}"],
+        ["Credit Line", f"{currency_prefix} {bank_data['credit_line']:,.2f}"],
         ["Branch", bank_data["branch"]],
         ["Status", "ACTIVE"],
         ["Opening Date", datetime.now().strftime("%B %d, %Y")],
@@ -395,6 +409,14 @@ def generate_account_confirmation_letter(bank_key, bank_data):
     
     if bank_data.get('rm_mobile'):
         rm_text += f"<br/><b>Mobile:</b> {bank_data.get('rm_mobile', 'N/A')}"
+    if bank_data.get('rm_fax'):
+        rm_text += f"<br/><b>Fax:</b> {bank_data.get('rm_fax')}"
+    if bank_data.get('rm_client_care'):
+        rm_text += f"<br/><b>Client Care:</b> {bank_data.get('rm_client_care')}"
+    if bank_data.get('rm_nmlsr'):
+        rm_text += f"<br/><b>NMLSR#:</b> {bank_data.get('rm_nmlsr')}"
+    if bank_data.get('rm_branch_location'):
+        rm_text += f"<br/><b>Branch Location:</b> {bank_data.get('rm_branch_location')}"
     
     rm_para = Paragraph(rm_text, contact_style)
     story.append(KeepTogether([rm_para]))
