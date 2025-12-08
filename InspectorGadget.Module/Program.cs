@@ -27,10 +27,23 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowGadgetFrontend", policy =>
     {
-        policy.WithOrigins("https://gadget.korenet.cloud", "http://localhost:5173")
-              .AllowAnyMethod()
-              .AllowAnyHeader()
-              .AllowCredentials();
+        var isProduction = builder.Environment.IsProduction();
+        if (isProduction)
+        {
+            // PRODUCTION: Only allow production origins, no localhost
+            policy.WithOrigins("https://gadget.korenet.cloud")
+                  .AllowAnyMethod()
+                  .AllowAnyHeader()
+                  .AllowCredentials();
+        }
+        else
+        {
+            // Non-production: Allow localhost for development
+            policy.WithOrigins("https://gadget.korenet.cloud", "http://localhost:5173")
+                  .AllowAnyMethod()
+                  .AllowAnyHeader()
+                  .AllowCredentials();
+        }
     });
 });
 

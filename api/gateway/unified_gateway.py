@@ -194,10 +194,22 @@ async def check_service_health(
     start_time = time.time()
 
     try:
-        # Simulate health check
+        # PRODUCTION: Mock health checks are not allowed in production
+        import os
+        is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                       os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        
+        if is_production:
+            raise RuntimeError(
+                f"Mock health check for {service_name} is not allowed in production. "
+                "Configure real service health endpoints. "
+                "Set ENVIRONMENT=development to enable mock health checks for testing."
+            )
+        
+        # Development/test health check - NOT FOR PRODUCTION USE
         await asyncio.sleep(0.01)  # Simulate network call
 
-        # Mock response based on service
+        # Development/test version data - NOT FOR PRODUCTION USE
         status = "healthy"
         version = {
             "korenet": "v2024.1",
@@ -437,9 +449,22 @@ async def simulate_service_search(
     service: str, query: str, filters: Optional[Dict]
 ) -> List[SearchResult]:
     """Simulate search within a specific service"""
+    # PRODUCTION: Mock search results are not allowed in production
+    import os
+    is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                   os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+    
+    if is_production:
+        raise RuntimeError(
+            f"Mock search results for {service} are not allowed in production. "
+            "Configure real service search endpoints. "
+            "Set ENVIRONMENT=development to enable mock search for testing."
+        )
+    
+    # Development/test search - NOT FOR PRODUCTION USE
     await asyncio.sleep(0.01)  # Simulate network call
 
-    # Mock search results based on service
+    # Development/test search results - NOT FOR PRODUCTION USE
     mock_results = {
         "korenet": [
             SearchResult(
@@ -525,7 +550,18 @@ async def get_analytics_dashboard(auth: Dict = Depends(verify_unified_auth)):
             status_code=403, detail="Insufficient permissions for analytics"
         )
 
-    # Mock analytics data
+    # PRODUCTION: Mock analytics data is not allowed in production
+    import os
+    is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                   os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+    
+    if is_production:
+        raise HTTPException(
+            status_code=503,
+            detail="Mock analytics data is not allowed in production. Configure real analytics service."
+        )
+
+    # Development/test analytics data - NOT FOR PRODUCTION USE
     import random
 
     dashboard_data = {

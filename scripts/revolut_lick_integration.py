@@ -512,7 +512,18 @@ class RevolutLickOperations:
         sovereign_sig = self.authenticator.generate_sovereign_signature(payload_json)
         envelope = self.authenticator.create_lick_envelope(payload, "FxExchange")
         
-        # Mock exchange rate
+        # PRODUCTION: Mock exchange rates are not allowed in production
+        is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                       os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        
+        if is_production:
+            raise RuntimeError(
+                "Mock exchange rates are not allowed in production. "
+                "Configure real Revolut API integration for FX exchange operations. "
+                "Set ENVIRONMENT=development to enable mock rates for testing."
+            )
+        
+        # Development/test exchange rates - NOT FOR PRODUCTION USE
         rates = {
             ("EUR", "USD"): 1.08,
             ("USD", "EUR"): 0.93,
@@ -572,7 +583,18 @@ class RevolutLickOperations:
         universal_sig = self.authenticator.generate_universal_signature(payload_json)
         sovereign_sig = self.authenticator.generate_sovereign_signature(payload_json)
         
-        # Mock accounts
+        # PRODUCTION: Mock accounts are not allowed in production
+        is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                       os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        
+        if is_production:
+            raise RuntimeError(
+                "Mock accounts are not allowed in production. "
+                "Configure real Revolut API integration for account queries. "
+                "Set ENVIRONMENT=development to enable mock accounts for testing."
+            )
+        
+        # Development/test accounts - NOT FOR PRODUCTION USE
         accounts = [
             {"id": "rev-korenet-usd", "name": "KoreNet USD Account", "currency": "USD", "balance": 50000000.00, "state": "active"},
             {"id": "rev-korenet-eur", "name": "KoreNet EUR Account", "currency": "EUR", "balance": 25000000.00, "state": "active"},
