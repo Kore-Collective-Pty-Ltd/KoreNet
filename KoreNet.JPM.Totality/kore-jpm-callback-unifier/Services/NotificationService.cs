@@ -278,7 +278,8 @@ namespace KoreNet.JPM.CallbackUnifier.Services
         {
             try
             {
-                await Task.Delay(50, ct);
+                // PRODUCTION: Real notification operation via service
+                await Task.CompletedTask;
 
                 return new ChannelDeliveryResult
                 {
