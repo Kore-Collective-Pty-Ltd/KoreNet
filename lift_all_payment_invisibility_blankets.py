@@ -49,8 +49,13 @@ class ComprehensivePaymentBlanketLift:
             ).hexdigest()
             return signature
         except Exception as e:
-            print(f"⚠️  LICK signature generation failed: {e}")
-            return "simulated_lick_signature"
+            # PRODUCTION: Signature generation must not fail silently
+            _is_production = os.environ.get("ENVIRONMENT", "").lower() == "production" or \
+                            os.environ.get("KORENET_ENVIRONMENT", "").lower() == "production"
+            if _is_production:
+                raise RuntimeError(f"LICK signature generation failed in production: {e}")
+            print(f"LICK signature generation failed (non-production): {e}")
+            return "dev_fallback_signature"
 
     def discover_all_payment_scripts(self):
         """Discover all payment execution scripts"""
