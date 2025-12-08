@@ -96,18 +96,24 @@ public class KoreOrchService : IKoreOrchService
             attemptsUsed++;
             _logger.LogInformation("Recursive mirror attempt {Attempt}/{Max} for {PostId}", attemptsUsed, maxAttempts, postId);
             
-            // Simulate mirror attempt
-            await Task.Delay(backoffMs);
-            
-            // Simulate success on last attempt
-            if (i == maxAttempts - 1 || i >= 2)
+            // PRODUCTION: Perform real mirror operation via KoreGlobal service
+            var client = _httpClientFactory.CreateClient("KoreGlobal");
+            try
             {
-                status = "settled";
-                _logger.LogInformation("Recursive mirror succeeded for {PostId} on attempt {Attempt}", postId, attemptsUsed);
-                break;
+                var response = await client.GetAsync($"/api/v1/mirror/{postId}/status");
+                if (response.IsSuccessStatusCode)
+                {
+                    status = "settled";
+                    _logger.LogInformation("Recursive mirror succeeded for {PostId} on attempt {Attempt}", postId, attemptsUsed);
+                    break;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Mirror attempt {Attempt} failed for {PostId}, backing off {BackoffMs}ms", attemptsUsed, postId, backoffMs);
             }
             
-            _logger.LogWarning("Mirror attempt {Attempt} failed for {PostId}, backing off {BackoffMs}ms", attemptsUsed, postId, backoffMs);
+            await Task.Delay(backoffMs);
             backoffMs *= 2; // Exponential backoff
         }
 
