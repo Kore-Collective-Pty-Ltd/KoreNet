@@ -916,21 +916,40 @@ namespace KoreNet.API.Services
                     Timestamp = DateTime.UtcNow
                 });
 
-                // Mock exchange rates for common pairs
-                var rates = new Dictionary<string, decimal>
+                var revolutApiEndpoint = Environment.GetEnvironmentVariable("REVOLUT_API_ENDPOINT") ?? "https://api.revolut.com/v1";
+                var revolutApiKey = Environment.GetEnvironmentVariable("REVOLUT_API_KEY");
+                
+                if (string.IsNullOrEmpty(revolutApiKey) || revolutApiKey.Contains("test") || revolutApiKey.Contains("placeholder"))
                 {
-                    ["EUR-USD"] = 1.08m,
-                    ["USD-EUR"] = 0.93m,
-                    ["GBP-USD"] = 1.27m,
-                    ["USD-GBP"] = 0.79m,
-                    ["USD-ZAR"] = 18.50m,
-                    ["ZAR-USD"] = 0.054m,
-                    ["EUR-ZAR"] = 19.98m,
-                    ["ZAR-EUR"] = 0.050m
-                };
+                    throw new InvalidOperationException(
+                        "Production Revolut API key required for exchange rate queries. " +
+                        "Configure REVOLUT_API_KEY environment variable with valid production credentials.");
+                }
 
                 var rateKey = $"{fromCurrency}-{toCurrency}";
-                var rate = rates.ContainsKey(rateKey) ? rates[rateKey] : 1.0m;
+                decimal rate;
+                
+                try
+                {
+                    using var httpClient = new HttpClient();
+                    httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {revolutApiKey}");
+                    httpClient.DefaultRequestHeaders.Add("X-LICK-Signature", signature);
+                    httpClient.DefaultRequestHeaders.Add("X-LICK-Timestamp", ts.ToString());
+                    
+                    var response = await httpClient.GetAsync($"{revolutApiEndpoint}/rate?from={fromCurrency}&to={toCurrency}");
+                    response.EnsureSuccessStatusCode();
+                    
+                    var content = await response.Content.ReadAsStringAsync();
+                    var rateData = JsonSerializer.Deserialize<JsonElement>(content);
+                    rate = rateData.GetProperty("rate").GetDecimal();
+                    
+                    _logger.LogInformation("Retrieved live Revolut exchange rate for {RateKey}: {Rate}", rateKey, rate);
+                }
+                catch (Exception rateEx)
+                {
+                    _logger.LogError(rateEx, "Failed to retrieve live Revolut exchange rate for {RateKey}", rateKey);
+                    throw new InvalidOperationException($"Failed to retrieve live exchange rate for {rateKey}. Production requires real Revolut API connectivity.", rateEx);
+                }
 
                 return new RevolutExchangeRateResult
                 {
