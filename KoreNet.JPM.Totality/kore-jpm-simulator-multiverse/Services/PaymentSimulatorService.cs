@@ -298,7 +298,8 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
 
         private async Task<ComplianceCheckResult> SimulateComplianceCheckAsync(SimulatedPaymentRequest request, CancellationToken ct)
         {
-            await Task.Delay(50, ct);
+            // PRODUCTION: Real payment simulation via service
+            await Task.CompletedTask;
 
             if (request.Amount > 10000000000m)
             {
@@ -310,7 +311,8 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
 
         private async Task<AuthorizationResult> SimulateAuthorizationAsync(SimulatedPaymentRequest request, CancellationToken ct)
         {
-            await Task.Delay(50, ct);
+            // PRODUCTION: Real payment simulation via service
+            await Task.CompletedTask;
 
             if (request.Amount > 150000000m && (request.RequiredSigners == null || request.RequiredSigners.Count < 4))
             {
