@@ -40,8 +40,28 @@ logger = logging.getLogger(__name__)
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 PACS_WEBHOOK_ENDPOINT = f"{API_BASE_URL}/api/pacs/webhook"
 SWIFT_ENDPOINT = f"{API_BASE_URL}/api/swift/mt103"
-HMAC_SECRET = os.getenv("KORENET_HMAC_SECRET", "super-secret-hmac-key").encode("utf-8")
-JWT_SECRET = os.getenv("JWT_SECRET", "korenet-production-secret-key-2025")
+
+# Security: Secrets must be provided via environment variables
+# These are retrieved from Azure Key Vault (koreconfigsa) in production
+HMAC_SECRET_RAW = os.getenv("KORENET_LICK_HMAC_KEY") or os.getenv("KORENET_HMAC_SECRET")
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET")
+
+def validate_secrets():
+    """Validate that required secrets are available. Fail fast if missing."""
+    missing = []
+    if not HMAC_SECRET_RAW:
+        missing.append("KORENET_LICK_HMAC_KEY or KORENET_HMAC_SECRET")
+    if not JWT_SECRET:
+        missing.append("KORENET_JWT_SECRET or JWT_SECRET")
+    if missing:
+        raise RuntimeError(
+            f"Missing required environment variables: {', '.join(missing)}. "
+            "These secrets must be provided via environment variables. "
+            "In production, retrieve them from Azure Key Vault (koreconfigsa)."
+        )
+
+# Encode HMAC secret for use in authentication
+HMAC_SECRET = HMAC_SECRET_RAW.encode("utf-8") if HMAC_SECRET_RAW else b""
 
 # Transfer Details
 TRANSFER_AMOUNT = 495000.00  # 495,000 USD
@@ -1465,6 +1485,9 @@ class JPMorganJNSTransferOrchestrator:
 
 def main():
     """Main entry point"""
+    # Validate required secrets are available - fail fast if missing
+    validate_secrets()
+    
     logger.info("=" * 80)
     logger.info("495K USD JP MORGAN CHASE PAIN.001 MX TRANSFER")
     logger.info("Via ISO 20022 MX Starting with pain.001.001.09")
