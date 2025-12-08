@@ -7,8 +7,10 @@ public class GlobalPassportRequest
     public string CorrelationId { get; set; } = string.Empty;
     public string KoreId { get; set; } = string.Empty;
     public string IdentityType { get; set; } = string.Empty;
+    public string PassportType { get; set; } = string.Empty;
     public string Jurisdiction { get; set; } = string.Empty;
     public Dictionary<string, string> IdentityData { get; set; } = new();
+    public Dictionary<string, object> Parameters { get; set; } = new();
 }
 
 public class GlobalPassportResponse
@@ -26,7 +28,9 @@ public class SymbolicRequest
     public string CorrelationId { get; set; } = string.Empty;
     public string KoreId { get; set; } = string.Empty;
     public string SymbolicType { get; set; } = string.Empty;
+    public string TransactionType { get; set; } = string.Empty;
     public Dictionary<string, object> SymbolicData { get; set; } = new();
+    public Dictionary<string, object> Parameters { get; set; } = new();
 }
 
 public class SymbolicResponse
@@ -236,7 +240,9 @@ public class KoreNationRequest
     public string CorrelationId { get; set; } = string.Empty;
     public string KoreId { get; set; } = string.Empty;
     public string CitizenType { get; set; } = string.Empty;
+    public string RegistrationType { get; set; } = string.Empty;
     public Dictionary<string, string> CitizenData { get; set; } = new();
+    public Dictionary<string, object> Parameters { get; set; } = new();
 }
 
 public class KoreNationResponse
@@ -269,13 +275,19 @@ public class TreasuryRequest
     public decimal Amount { get; set; }
     public string Currency { get; set; } = string.Empty;
     public string OperationType { get; set; } = string.Empty;
+    public string Purpose { get; set; } = string.Empty;
+    public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
 }
 
 public class TreasuryResponse
 {
     public string TransactionId { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string? Message { get; set; }
     public decimal Balance { get; set; }
+    public decimal AvailableBalance { get; set; }
+    public decimal ReservedBalance { get; set; }
 }
 
 public class GovernanceRequest
@@ -299,13 +311,18 @@ public class ComplianceRequest
     public string CorrelationId { get; set; } = string.Empty;
     public string KoreId { get; set; } = string.Empty;
     public string ComplianceType { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public string Currency { get; set; } = string.Empty;
     public Dictionary<string, object> ComplianceData { get; set; } = new();
+    public Dictionary<string, object> Parameters { get; set; } = new();
 }
 
 public class ComplianceResponse
 {
     public string ComplianceId { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string? Message { get; set; }
     public bool IsCompliant { get; set; }
     public List<string> Violations { get; set; } = new();
 }
@@ -328,6 +345,7 @@ public class KoreNowResponse
 public class KorePulseRequest
 {
     public string CorrelationId { get; set; } = string.Empty;
+    public string KoreId { get; set; } = string.Empty;
     public string ServiceName { get; set; } = string.Empty;
     public string MetricType { get; set; } = string.Empty;
 }
@@ -336,6 +354,7 @@ public class KorePulseResponse
 {
     public string ServiceName { get; set; } = string.Empty;
     public string HealthStatus { get; set; } = string.Empty;
+    public bool Success { get; set; }
     public Dictionary<string, double> Metrics { get; set; } = new();
 }
 
@@ -344,13 +363,16 @@ public class KoreGuardRequest
     public string CorrelationId { get; set; } = string.Empty;
     public string KoreId { get; set; } = string.Empty;
     public string SecurityCheckType { get; set; } = string.Empty;
+    public string SecurityLevel { get; set; } = string.Empty;
     public Dictionary<string, object> SecurityData { get; set; } = new();
+    public Dictionary<string, object> Parameters { get; set; } = new();
 }
 
 public class KoreGuardResponse
 {
     public string SecurityId { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
+    public bool Success { get; set; }
     public bool IsSecure { get; set; }
     public List<string> Threats { get; set; } = new();
 }
@@ -401,13 +423,16 @@ public class ApiKoreMeshResponse
 public class GlobalMeshRequest
 {
     public string CorrelationId { get; set; } = string.Empty;
+    public string KoreId { get; set; } = string.Empty;
     public string SyncType { get; set; } = string.Empty;
     public Dictionary<string, object> SyncData { get; set; } = new();
+    public Dictionary<string, object> Parameters { get; set; } = new();
 }
 
 public class GlobalMeshResponse
 {
     public string SyncId { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
+    public bool Success { get; set; }
     public Dictionary<string, object> SyncResults { get; set; } = new();
 }
