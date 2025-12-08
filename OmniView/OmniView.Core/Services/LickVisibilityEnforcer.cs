@@ -518,9 +518,17 @@ namespace OmniView.Core.Services
 
                 if (!_config.KrptTrigger.Enabled || string.IsNullOrEmpty(_config.KrptTrigger.Endpoint))
                 {
+                    var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+                    if (isProduction)
+                    {
+                        _logger.LogError("KRPT trigger is disabled in production - this is not allowed");
+                        throw new InvalidOperationException(
+                            "KRPT trigger must be enabled in production. " +
+                            "Configure KrptTrigger.Enabled=true and KrptTrigger.Endpoint in production settings.");
+                    }
                     result.Success = true;
                     result.TriggerId = Guid.NewGuid().ToString();
-                    _logger.LogWarning("KRPT trigger is disabled, using mock trigger");
+                    _logger.LogWarning("KRPT trigger is disabled, using mock trigger (non-production only)");
                     return result;
                 }
 
@@ -586,9 +594,17 @@ namespace OmniView.Core.Services
 
                 if (!_config.UvEngine.Enabled || string.IsNullOrEmpty(_config.UvEngine.Endpoint))
                 {
+                    var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+                    if (isProduction)
+                    {
+                        _logger.LogError("UV Engine is disabled in production - this is not allowed");
+                        throw new InvalidOperationException(
+                            "UV Engine must be enabled in production. " +
+                            "Configure UvEngine.Enabled=true and UvEngine.Endpoint in production settings.");
+                    }
                     result.Success = true;
                     result.EventId = Guid.NewGuid().ToString();
-                    _logger.LogWarning("UV Engine is disabled, using mock event");
+                    _logger.LogWarning("UV Engine is disabled, using mock event (non-production only)");
                     return result;
                 }
 
@@ -699,8 +715,63 @@ namespace OmniView.Core.Services
             string anchorHash,
             CancellationToken ct)
         {
-            var rid = $"ULL-{Guid.NewGuid():N}";
-            return (true, rid);
+            var ullEndpoint = _config.UllAnchor?.Endpoint ?? Environment.GetEnvironmentVariable("ULL_ANCHOR_ENDPOINT");
+            var ullApiKey = _config.UllAnchor?.ApiKey ?? Environment.GetEnvironmentVariable("ULL_ANCHOR_API_KEY");
+            
+            if (string.IsNullOrEmpty(ullEndpoint) || string.IsNullOrEmpty(ullApiKey))
+            {
+                var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+                if (isProduction)
+                {
+                    _logger.LogError("ULL anchor endpoint not configured in production");
+                    throw new InvalidOperationException(
+                        "ULL anchor endpoint must be configured in production. " +
+                        "Configure ULL_ANCHOR_ENDPOINT and ULL_ANCHOR_API_KEY environment variables.");
+                }
+                var rid = $"ULL-MOCK-{Guid.NewGuid():N}";
+                _logger.LogWarning("ULL anchor not configured, using mock RID (non-production only)");
+                return (true, rid);
+            }
+
+            try
+            {
+                var payload = new
+                {
+                    transactionId = transaction.TransactionId,
+                    uetr = transaction.Uetr,
+                    anchorHash,
+                    amount = transaction.Amount,
+                    currency = transaction.Currency,
+                    timestamp = DateTime.UtcNow.ToString("O")
+                };
+
+                var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{ullEndpoint}/anchor");
+                httpRequest.Headers.Add("X-API-Key", ullApiKey);
+                httpRequest.Content = new StringContent(
+                    JsonSerializer.Serialize(payload),
+                    Encoding.UTF8,
+                    "application/json");
+
+                var response = await _httpClient.SendAsync(httpRequest, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync(ct);
+                    var anchorResponse = JsonSerializer.Deserialize<JsonElement>(content);
+                    var rid = anchorResponse.GetProperty("rid").GetString() ?? $"ULL-{Guid.NewGuid():N}";
+                    return (true, rid);
+                }
+                else
+                {
+                    _logger.LogError("ULL anchor failed: {StatusCode}", response.StatusCode);
+                    return (false, null);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to anchor to ULL");
+                return (false, null);
+            }
         }
 
         private async Task<(bool Success, string? TxHash, string? Network)> AnchorToBlockchainAsync(
@@ -708,8 +779,66 @@ namespace OmniView.Core.Services
             string anchorHash,
             CancellationToken ct)
         {
-            var txHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 66);
-            return (true, txHash, "Ethereum");
+            var blockchainEndpoint = _config.BlockchainAnchor?.Endpoint ?? Environment.GetEnvironmentVariable("BLOCKCHAIN_ANCHOR_ENDPOINT");
+            var blockchainApiKey = _config.BlockchainAnchor?.ApiKey ?? Environment.GetEnvironmentVariable("BLOCKCHAIN_ANCHOR_API_KEY");
+            var blockchainNetwork = _config.BlockchainAnchor?.Network ?? Environment.GetEnvironmentVariable("BLOCKCHAIN_ANCHOR_NETWORK") ?? "Ethereum";
+            
+            if (string.IsNullOrEmpty(blockchainEndpoint) || string.IsNullOrEmpty(blockchainApiKey))
+            {
+                var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+                if (isProduction)
+                {
+                    _logger.LogError("Blockchain anchor endpoint not configured in production");
+                    throw new InvalidOperationException(
+                        "Blockchain anchor endpoint must be configured in production. " +
+                        "Configure BLOCKCHAIN_ANCHOR_ENDPOINT and BLOCKCHAIN_ANCHOR_API_KEY environment variables.");
+                }
+                var mockTxHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 66);
+                _logger.LogWarning("Blockchain anchor not configured, using mock hash (non-production only)");
+                return (true, mockTxHash, blockchainNetwork);
+            }
+
+            try
+            {
+                var payload = new
+                {
+                    transactionId = transaction.TransactionId,
+                    uetr = transaction.Uetr,
+                    anchorHash,
+                    network = blockchainNetwork,
+                    timestamp = DateTime.UtcNow.ToString("O")
+                };
+
+                var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{blockchainEndpoint}/anchor");
+                httpRequest.Headers.Add("X-API-Key", blockchainApiKey);
+                httpRequest.Content = new StringContent(
+                    JsonSerializer.Serialize(payload),
+                    Encoding.UTF8,
+                    "application/json");
+
+                var response = await _httpClient.SendAsync(httpRequest, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync(ct);
+                    var anchorResponse = JsonSerializer.Deserialize<JsonElement>(content);
+                    var txHash = anchorResponse.GetProperty("txHash").GetString();
+                    var network = anchorResponse.TryGetProperty("network", out var networkProp) 
+                        ? networkProp.GetString() ?? blockchainNetwork 
+                        : blockchainNetwork;
+                    return (true, txHash, network);
+                }
+                else
+                {
+                    _logger.LogError("Blockchain anchor failed: {StatusCode}", response.StatusCode);
+                    return (false, null, null);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to anchor to blockchain");
+                return (false, null, null);
+            }
         }
 
         private class LickSignResponse
