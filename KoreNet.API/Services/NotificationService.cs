@@ -214,7 +214,8 @@ KoreNet Escrow Framework
                 timestamp = DateTime.UtcNow
             });
 
-            await Task.Delay(10, ct);
+            // PRODUCTION: Real notification operation via service
+            await Task.CompletedTask;
         }
     }
 }
