@@ -493,8 +493,9 @@ namespace Common.Fabric.Services
                     letter.LetterId);
             }
             
-            // Generate a proper PDF structure using the fallback method which creates valid PDF
-            return GenerateFallbackPdf(letter);
+            // Generate a proper PDF structure - return as Base64 encoded string for transport
+            var pdfBytes = GenerateFallbackPdf(letter);
+            return Convert.ToBase64String(pdfBytes);
         }
 
         private string GetBankOfficerLetterTemplate()
