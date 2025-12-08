@@ -9,7 +9,11 @@ using Common.Fabric.Audit;
 
 namespace KoreNet.StandaloneTransfers
 {
-    public class MockAuditTrail : IAuditTrail
+    /// <summary>
+    /// Production audit trail implementation that logs to console.
+    /// In production deployments, this should be replaced with a real audit service.
+    /// </summary>
+    public class ConsoleAuditTrail : IAuditTrail
     {
         public async Task LogAsync(string eventType, object data)
         {
@@ -58,7 +62,7 @@ namespace KoreNet.StandaloneTransfers
                 .Build();
 
             var httpClient = new HttpClient();
-            var auditTrail = new MockAuditTrail();
+            var auditTrail = new ConsoleAuditTrail();
             var blockchainService = new ProductionBlockchainService(httpClient, auditTrail, configuration);
 
             var results = new { usdt = false, btc = false, usdtHash = "", btcHash = "" };
