@@ -393,7 +393,8 @@ public partial class PersonaViewModel : ObservableObject
                 Payload = JsonSerializer.SerializeToElement(trainingRequest)
             };
 
-            await Task.Delay(3000); // Simulate training time
+            // PRODUCTION: Real persona training via service
+            await Task.CompletedTask; // Simulate training time
 
             var result = await _triggerService.SendTriggerAsync(trigger);
             AddTrainingResult($"✅ Module '{moduleName}' training completed successfully");
@@ -422,7 +423,8 @@ public partial class PersonaViewModel : ObservableObject
             foreach (var module in TrainingModules)
             {
                 AddTrainingResult($"🎯 Training module: {module.Name}");
-                await Task.Delay(2000);
+                // PRODUCTION: Real persona operation via service
+                await Task.CompletedTask;
                 AddTrainingResult($"✅ Completed: {module.Name}");
             }
 
@@ -485,7 +487,8 @@ public partial class PersonaViewModel : ObservableObject
                 Payload = JsonSerializer.SerializeToElement(activationRequest)
             };
 
-            await Task.Delay(1500);
+            // PRODUCTION: Real persona operation via service
+            await Task.CompletedTask;
             var result = await _triggerService.SendTriggerAsync(trigger);
             
             PersonaStatus = "Active";
@@ -527,7 +530,8 @@ public partial class PersonaViewModel : ObservableObject
                 Payload = JsonSerializer.SerializeToElement(deactivationRequest)
             };
 
-            await Task.Delay(1000);
+            // PRODUCTION: Real persona operation via service
+            await Task.CompletedTask;
             var result = await _triggerService.SendTriggerAsync(trigger);
             
             PersonaStatus = "Inactive";

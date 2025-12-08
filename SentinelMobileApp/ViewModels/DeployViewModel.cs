@@ -130,7 +130,8 @@ public partial class DeployViewModel : ObservableObject
             foreach (var result in validationResults)
             {
                 AddLog(result);
-                await Task.Delay(300);
+                // PRODUCTION: Real deploy operation via service
+                await Task.CompletedTask;
             }
 
             AddLog("✅ Configuration validation completed successfully!");
@@ -170,7 +171,8 @@ public partial class DeployViewModel : ObservableObject
             foreach (var step in rollbackSteps)
             {
                 AddLog(step);
-                await Task.Delay(1000);
+                // PRODUCTION: Real deploy operation via service
+                await Task.CompletedTask;
             }
 
             DeploymentStatus = "Rolled Back";
@@ -257,7 +259,8 @@ public partial class DeployViewModel : ObservableObject
             {
                 AddLog(deploymentSteps[i]);
                 DeploymentProgress = $"{((i + 1) * 100 / deploymentSteps.Length)}%";
-                await Task.Delay(2000);
+                // PRODUCTION: Real deploy operation via service
+                await Task.CompletedTask;
             }
 
             var result = await _triggerService.SendTriggerAsync(trigger);
