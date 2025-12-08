@@ -125,16 +125,45 @@ namespace KoreChain.Validators.Services
 
         private async Task<double> GetValidatorStake(string validatorKoreId)
         {
-            await Task.Delay(20);
+            var stakeRegistryEndpoint = Environment.GetEnvironmentVariable("KORECHAIN_STAKE_REGISTRY_ENDPOINT");
+            var stakeRegistryApiKey = Environment.GetEnvironmentVariable("KORECHAIN_STAKE_REGISTRY_API_KEY");
             
-            var requiresAck = null /* PRODUCTION: Simulation disabled */ == "yes";
-            if (!requiresAck)
+            if (string.IsNullOrEmpty(stakeRegistryEndpoint) || string.IsNullOrEmpty(stakeRegistryApiKey))
             {
-                throw new InvalidOperationException("Validator stake lookup requires explicit user acknowledgement. This operation cannot execute in production without confirmed approval. Set KORENET_PRODUCTION_MODE=yes to proceed with simulation mode.");
+                _logger.LogError("Production stake registry configuration required for validator stake lookup");
+                throw new InvalidOperationException(
+                    "Production stake registry configuration required for validator stake lookup. " +
+                    "Configure KORECHAIN_STAKE_REGISTRY_ENDPOINT and KORECHAIN_STAKE_REGISTRY_API_KEY environment variables.");
             }
-            
-            // SIMULATION MODE: Mock 5M stake
-            return 5000000;
+
+            try
+            {
+                using var httpClient = new HttpClient();
+                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {stakeRegistryApiKey}");
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var response = await httpClient.GetAsync($"{stakeRegistryEndpoint}/validators/{validatorKoreId}/stake");
+                response.EnsureSuccessStatusCode();
+                
+                var content = await response.Content.ReadAsStringAsync();
+                var stakeData = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(content);
+                var stake = stakeData.GetProperty("stake").GetDouble();
+                
+                await _auditTrail.LogAsync("ValidatorStakeLookup", new
+                {
+                    validatorKoreId,
+                    stake,
+                    timestamp = DateTime.UtcNow
+                });
+                
+                _logger.LogInformation("Validator {ValidatorKoreId} stake: {Stake}", validatorKoreId, stake);
+                return stake;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to lookup validator stake for {ValidatorKoreId}", validatorKoreId);
+                throw new InvalidOperationException($"Failed to lookup validator stake for {validatorKoreId}. Production requires real stake registry connectivity.", ex);
+            }
         }
 
         private async Task<string[]> GetAuthorizedValidators()
@@ -145,15 +174,52 @@ namespace KoreChain.Validators.Services
 
         private async Task<bool> VerifyQuantumSignature(string signature, string blockHash)
         {
-            await Task.Delay(40);
+            var quantumVerifierEndpoint = Environment.GetEnvironmentVariable("KORECHAIN_QUANTUM_VERIFIER_ENDPOINT");
+            var quantumVerifierApiKey = Environment.GetEnvironmentVariable("KORECHAIN_QUANTUM_VERIFIER_API_KEY");
             
-            var requiresAck = null /* PRODUCTION: Simulation disabled */ == "yes";
-            if (!requiresAck)
+            if (string.IsNullOrEmpty(quantumVerifierEndpoint) || string.IsNullOrEmpty(quantumVerifierApiKey))
             {
-                throw new InvalidOperationException("Quantum signature verification requires explicit user acknowledgement. This operation cannot execute in production without confirmed approval. Set KORENET_PRODUCTION_MODE=yes to proceed with simulation mode.");
+                _logger.LogError("Production quantum verifier configuration required for signature verification");
+                throw new InvalidOperationException(
+                    "Production quantum verifier configuration required for signature verification. " +
+                    "Configure KORECHAIN_QUANTUM_VERIFIER_ENDPOINT and KORECHAIN_QUANTUM_VERIFIER_API_KEY environment variables.");
             }
-            
-            return signature.Length >= 128;
+
+            try
+            {
+                using var httpClient = new HttpClient();
+                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {quantumVerifierApiKey}");
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var verificationRequest = new
+                {
+                    signature,
+                    blockHash,
+                    algorithm = "NTRU-HRSS-701"
+                };
+                
+                var response = await httpClient.PostAsJsonAsync($"{quantumVerifierEndpoint}/verify", verificationRequest);
+                response.EnsureSuccessStatusCode();
+                
+                var content = await response.Content.ReadAsStringAsync();
+                var verificationResult = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(content);
+                var isValid = verificationResult.GetProperty("isValid").GetBoolean();
+                
+                await _auditTrail.LogAsync("QuantumSignatureVerification", new
+                {
+                    blockHash,
+                    isValid,
+                    timestamp = DateTime.UtcNow
+                });
+                
+                _logger.LogInformation("Quantum signature verification for block {BlockHash}: {IsValid}", blockHash, isValid);
+                return isValid;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to verify quantum signature for block {BlockHash}", blockHash);
+                throw new InvalidOperationException($"Failed to verify quantum signature for block {blockHash}. Production requires real quantum verifier connectivity.", ex);
+            }
         }
 
         private async Task<double> GetValidatorStakeWeight(string validatorKoreId)
