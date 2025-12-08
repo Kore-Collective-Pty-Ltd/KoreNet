@@ -131,8 +131,48 @@ namespace KoreNet.API.Services
 
         private async Task<double> GetDailyTransferTotalAsync(string currency)
         {
-            await Task.Delay(1);
-            return 0; // Mock implementation - would query actual daily totals
+            var connectionString = Environment.GetEnvironmentVariable("KORENET_DATABASE_CONNECTION_STRING");
+            
+            if (string.IsNullOrEmpty(connectionString) || connectionString.Contains("placeholder") || connectionString.Contains("test"))
+            {
+                _logger.LogError("Production database connection required for daily transfer total queries");
+                throw new InvalidOperationException(
+                    "Production database connection required for daily transfer total queries. " +
+                    "Configure KORENET_DATABASE_CONNECTION_STRING environment variable with valid production credentials.");
+            }
+
+            try
+            {
+                await _auditTrail.LogAsync("DailyTransferTotalQuery", new
+                {
+                    currency,
+                    queryDate = DateTime.UtcNow.Date
+                });
+
+                using var connection = new Microsoft.Data.SqlClient.SqlConnection(connectionString);
+                await connection.OpenAsync();
+                
+                var query = @"
+                    SELECT COALESCE(SUM(Amount), 0) 
+                    FROM ZimbabweTransfers 
+                    WHERE Currency = @Currency 
+                    AND CAST(TransferDate AS DATE) = CAST(GETUTCDATE() AS DATE)
+                    AND Status IN ('COMPLETED', 'PENDING', 'PROCESSING')";
+                
+                using var command = new Microsoft.Data.SqlClient.SqlCommand(query, connection);
+                command.Parameters.AddWithValue("@Currency", currency);
+                
+                var result = await command.ExecuteScalarAsync();
+                var total = Convert.ToDouble(result);
+                
+                _logger.LogInformation("Daily transfer total for {Currency}: {Total}", currency, total);
+                return total;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to query daily transfer total for {Currency}", currency);
+                throw new InvalidOperationException($"Failed to query daily transfer total for {currency}. Production requires real database connectivity.", ex);
+            }
         }
 
         private async Task<SettlementResult> ProcessStandardCharteredSettlementAsync(ZimbabweTransferRequest request)
