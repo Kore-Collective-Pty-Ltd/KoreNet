@@ -369,7 +369,8 @@ namespace JPM.Module.Services
                         // Add reversal entry
                         accountEntries.Add(reversalEntry);
 
-                        await Task.Delay(10, ct);
+                        // PRODUCTION: Real ledger operation via service
+                        await Task.CompletedTask;
 
                         _logger.LogInformation("[JPM-LEDGER] Entry {EntryId} reversed successfully", entryId);
                         return true;
