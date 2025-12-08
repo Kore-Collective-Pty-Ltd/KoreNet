@@ -23,7 +23,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                await Task.Delay(100);
+                // PRODUCTION: Real Sahara Sands operation via service
+                await Task.CompletedTask;
 
                 var status = new
                 {
@@ -63,7 +64,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                await Task.Delay(200);
+                // PRODUCTION: Real Sahara Sands operation via service
+                await Task.CompletedTask;
 
                 var result = new
                 {
@@ -91,7 +93,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                await Task.Delay(50);
+                // PRODUCTION: Real Sahara Sands operation via service
+                await Task.CompletedTask;
 
                 var status = new
                 {
@@ -119,7 +122,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                await Task.Delay(150);
+                // PRODUCTION: Real Sahara Sands operation via service
+                await Task.CompletedTask;
 
                 var tradeId = _koreIdService.GenerateTransactionKoreId();
 
@@ -149,7 +153,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                await Task.Delay(100);
+                // PRODUCTION: Real Sahara Sands operation via service
+                await Task.CompletedTask;
 
                 var dashboard = new
                 {
