@@ -88,6 +88,50 @@
       "vault_id": "VAULT-JPMORGAN-1C19077D6B78",
       "pairing_id": "PAIR-JPMORGAN-0D8F07FFB766",
       "status": "ACTIVE"
+    },
+    {
+      "bank": "Truist Bank",
+      "account_number": "1000410782134",
+      "swift_code": "BRBTUS33",
+      "routing_number": "061000104",
+      "account_type": "Corporate Treasury Account",
+      "currency": "USD",
+      "limit": 3000000000000.0,
+      "credit_line": 1000000000000.0,
+      "account_balance": 3000000000000.0,
+      "branch": "1000 NW Loop 410, San Antonio, TX 78213",
+      "relationship_manager": {
+        "name": "Andrew Pandolfi",
+        "title": "Relationship Banker",
+        "branch_location": "Blanco & 410",
+        "email": "andrew.pandolfi@truist.com",
+        "phone": "+1 210-762-3120",
+        "fax": "+1 210-525-8570",
+        "client_care": "+1 844-487-8478",
+        "nmlsr": "2540353"
+      },
+      "bank_officer": {
+        "name": "Andrew Pandolfi",
+        "title": "Relationship Banker",
+        "email": "andrew.pandolfi@truist.com",
+        "phone": "+1 210-762-3120",
+        "authorization_level": "Treasury Operations"
+      },
+      "services": [
+        "Corporate Treasury Management",
+        "International wire transfers and SWIFT payments",
+        "Multi-currency operations and foreign exchange",
+        "Commercial lending and credit facilities",
+        "Cash management services",
+        "Trade finance and documentary credits",
+        "Dedicated relationship management",
+        "24/7 online banking access",
+        "Priority customer support"
+      ],
+      "opening_date": "2025-12-08",
+      "vault_id": "VAULT-TRUIST-TREASURY-KC001",
+      "pairing_id": "PAIR-TRUIST-KC-20251208",
+      "status": "ACTIVE"
     }
   ],
   "virtual_cards": [
