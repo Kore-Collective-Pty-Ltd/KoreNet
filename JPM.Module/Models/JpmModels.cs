@@ -298,10 +298,12 @@ namespace JPM.Module.Models
     {
         public string SandboxId { get; set; } = $"JPM-SANDBOX-{Guid.NewGuid():N}";
         public string Environment { get; set; } = "SANDBOX";
-        public bool EnableLedgerSimulation { get; set; } = true;
+        // PRODUCTION: Simulation flags default to false - must be explicitly enabled for sandbox environments only
+        public bool EnableLedgerSimulation { get; set; } = false;
         public bool EnableNostroVostroMirror { get; set; } = true;
         public bool EnableStuckLedgerDiagnostics { get; set; } = true;
-        public bool EnableCallbackSimulation { get; set; } = true;
+        // PRODUCTION: Callback simulation defaults to false - must be explicitly enabled for sandbox environments only
+        public bool EnableCallbackSimulation { get; set; } = false;
         public bool EnableTraceLogging { get; set; } = true;
         public int SimulatedLatencyMs { get; set; } = 100;
         public decimal SimulatedFailureRate { get; set; } = 0.0m; // 0% failure in production

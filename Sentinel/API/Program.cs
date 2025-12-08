@@ -29,10 +29,25 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowBlazorWasm", policy =>
     {
-        policy.WithOrigins("http://localhost:5002", "https://localhost:5003")
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials();
+        var isProduction = builder.Environment.IsProduction();
+        if (isProduction)
+        {
+            // PRODUCTION: Only allow configured origins, no localhost
+            policy.WithOrigins(
+                Environment.GetEnvironmentVariable("BLAZOR_CORS_ORIGIN_1") ?? "https://sentinel.korenet.cloud",
+                Environment.GetEnvironmentVariable("BLAZOR_CORS_ORIGIN_2") ?? "https://admin.korenet.cloud")
+                  .AllowAnyHeader()
+                  .AllowAnyMethod()
+                  .AllowCredentials();
+        }
+        else
+        {
+            // Non-production: Allow localhost for development
+            policy.WithOrigins("http://localhost:5002", "https://localhost:5003")
+                  .AllowAnyHeader()
+                  .AllowAnyMethod()
+                  .AllowCredentials();
+        }
     });
 });
 
@@ -186,14 +201,29 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("SentinelPWA", policy =>
     {
-        policy.WithOrigins(
+        var isProduction = builder.Environment.IsProduction();
+        var origins = new List<string>
+        {
             Environment.GetEnvironmentVariable("CORS_ORIGIN_1") ?? "https://sentinelpwa.com", 
             Environment.GetEnvironmentVariable("CORS_ORIGIN_2") ?? "https://www.sentinelpwa.com", 
             Environment.GetEnvironmentVariable("CORS_ORIGIN_3") ?? "https://api.korenet.cloud", 
-            Environment.GetEnvironmentVariable("CORS_ORIGIN_4") ?? "https://localhost:5001", 
-            Environment.GetEnvironmentVariable("CORS_ORIGIN_5") ?? "https://sentinel-trigger-processor-app-jp77sk64.devinapps.com",
-            "http://localhost:5002", // Add Blazor WebAssembly dev server
-            "https://localhost:5003") // Add Blazor WebAssembly HTTPS dev server
+            Environment.GetEnvironmentVariable("CORS_ORIGIN_5") ?? "https://sentinel-trigger-processor-app-jp77sk64.devinapps.com"
+        };
+        
+        if (!isProduction)
+        {
+            // Non-production: Allow localhost for development
+            origins.Add(Environment.GetEnvironmentVariable("CORS_ORIGIN_4") ?? "https://localhost:5001");
+            origins.Add("http://localhost:5002");
+            origins.Add("https://localhost:5003");
+        }
+        else
+        {
+            // PRODUCTION: Add production-only origins, no localhost
+            origins.Add(Environment.GetEnvironmentVariable("CORS_ORIGIN_4") ?? "https://sentinel.korenet.cloud");
+        }
+        
+        policy.WithOrigins(origins.ToArray())
               .AllowAnyMethod()
               .AllowAnyHeader()
               .AllowCredentials();
