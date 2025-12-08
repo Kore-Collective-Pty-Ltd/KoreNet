@@ -1,0 +1,152 @@
+{
+  "run_id": "TRUIST-CORELEDGER-20251208203128-3F5B6A34",
+  "timestamp": "2025-12-08T20:31:28.140744+00:00",
+  "operation": "TRUIST_ACCOUNT_RETRIEVAL_CORELEDGER",
+  "version": "7.7.7",
+  "authentication": {
+    "methods": [
+      "Universal LICK",
+      "UV",
+      "OmniVision"
+    ],
+    "variants": [
+      "any",
+      "uv",
+      "omni-view"
+    ]
+  },
+  "entity": {
+    "name": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07"
+  },
+  "target_bank": {
+    "name": "Truist Bank",
+    "swift_code": "BRBTUS33",
+    "search_terms": [
+      "truist",
+      "BRBTUS33"
+    ]
+  },
+  "result": {
+    "success": true,
+    "account": {
+      "account_id": "VAULT-TRUIST-TREASURY-KC001",
+      "account_number": "1000410782134",
+      "account_holder": "Kore Collective Pty Ltd",
+      "bank_name": "Truist Bank",
+      "swift_code": "BRBTUS33",
+      "routing_number": "061000104",
+      "currency": "USD",
+      "account_type": "Corporate Treasury Account",
+      "status": "ACTIVE",
+      "relationship_manager": "Andrew Pandolfi",
+      "branch": "1000 NW Loop 410, San Antonio, TX 78213",
+      "iban": null,
+      "features": [
+        "Corporate Treasury Management",
+        "International wire transfers and SWIFT payments",
+        "Multi-currency operations and foreign exchange",
+        "Commercial lending and credit facilities",
+        "Cash management services",
+        "Trade finance and documentary credits",
+        "Dedicated relationship management",
+        "24/7 online banking access",
+        "Priority customer support"
+      ]
+    },
+    "uv_event": {
+      "event_id": "UV-ACCT-F34136293C99",
+      "event_type": "ACCOUNT_RETRIEVAL_LOCAL",
+      "account_id": "VAULT-TRUIST-TREASURY-KC001",
+      "bank_name": "Truist Bank",
+      "swift_code": "BRBTUS33",
+      "apo_state": "VISIBLE",
+      "visibility_state": "VISIBLE",
+      "timestamp": "2025-12-08T20:31:29.876323+00:00",
+      "lick_signatures": [
+        {
+          "variant": "any",
+          "classic": "fe4bacad507c24b08af52592fc32aaaaa7512f0521ac0c010ae47c0d47a5f8f7",
+          "universal": "8yl6jhhGFDppGerGWTk9dhoMkJ8CQSxUhV1Ekqq5PyE=",
+          "nonce": "c1ca85701bda4e26bbf9662fd1b45504",
+          "signer_id": "korenet-any-uv-event-retrieval-local",
+          "timestamp": 1765225889876,
+          "validated": true
+        },
+        {
+          "variant": "uv",
+          "classic": "fe4bacad507c24b08af52592fc32aaaaa7512f0521ac0c010ae47c0d47a5f8f7",
+          "universal": "6FyRGavivDxIpYNTV2lVrvIaKDWPZYn0LmecPD5KVek=",
+          "nonce": "804ed689b3984d81b171ea95415acd76",
+          "signer_id": "korenet-uv-uv-event-retrieval-local",
+          "timestamp": 1765225889876,
+          "validated": true
+        },
+        {
+          "variant": "omni-view",
+          "classic": "fe4bacad507c24b08af52592fc32aaaaa7512f0521ac0c010ae47c0d47a5f8f7",
+          "universal": "SBZl1zDZlRY6NnbJutUIWRWfqLsv2BBU8KRoe0lDz48=",
+          "nonce": "9ae6f83013f74332a21e58816eb6ce41",
+          "signer_id": "korenet-omni-view-uv-event-retrieval-local",
+          "timestamp": 1765225889876,
+          "validated": true
+        }
+      ],
+      "ull_broadcast": {
+        "KoreNetwork": "ACKNOWLEDGED",
+        "KorePulse": "ACKNOWLEDGED",
+        "KoreGuard": "ACKNOWLEDGED",
+        "KoreRouter": "ACKNOWLEDGED",
+        "KoreSettlement": "ACKNOWLEDGED",
+        "MasterVault": "ACKNOWLEDGED",
+        "BALKC": "ACKNOWLEDGED",
+        "ULL-GLOBAL-NETWORK": "ACKNOWLEDGED"
+      }
+    },
+    "error_message": null
+  },
+  "ull_broadcast": {
+    "targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "MasterVault",
+      "BALKC",
+      "ULL-GLOBAL-NETWORK"
+    ],
+    "status": {
+      "KoreNetwork": "BROADCASTED",
+      "KorePulse": "BROADCASTED",
+      "KoreGuard": "BROADCASTED",
+      "KoreRouter": "BROADCASTED",
+      "KoreSettlement": "BROADCASTED",
+      "MasterVault": "BROADCASTED",
+      "BALKC": "BROADCASTED",
+      "ULL-GLOBAL-NETWORK": "BROADCASTED"
+    }
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "role": "Governor",
+      "signed": true
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Entity",
+      "signed": true
+    },
+    {
+      "name": "General Benjii",
+      "role": "Authorized Signatory",
+      "signed": true
+    },
+    {
+      "name": "Notary Public",
+      "role": "Notary",
+      "signed": true
+    }
+  ]
+}
