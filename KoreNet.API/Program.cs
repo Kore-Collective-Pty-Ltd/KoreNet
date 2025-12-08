@@ -283,10 +283,23 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("CardPortalPolicy", policy =>
     {
-        policy.WithOrigins("https://cards.korenet.cloud", "http://localhost:3000")
-              .AllowAnyMethod()
-              .AllowAnyHeader()
-              .AllowCredentials();
+        var isProduction = builder.Environment.IsProduction();
+        if (isProduction)
+        {
+            // PRODUCTION: Only allow production origins, no localhost
+            policy.WithOrigins("https://cards.korenet.cloud")
+                  .AllowAnyMethod()
+                  .AllowAnyHeader()
+                  .AllowCredentials();
+        }
+        else
+        {
+            // Non-production: Allow localhost for development
+            policy.WithOrigins("https://cards.korenet.cloud", "http://localhost:3000")
+                  .AllowAnyMethod()
+                  .AllowAnyHeader()
+                  .AllowCredentials();
+        }
     });
 });
 
