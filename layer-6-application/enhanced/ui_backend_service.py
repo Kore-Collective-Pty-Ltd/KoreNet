@@ -228,7 +228,19 @@ class Query(graphene.ObjectType):
     )
 
     def resolve_settlements(self, info, limit):
-        # Mock data for demonstration
+        # PRODUCTION: Mock data is not allowed in production
+        import os
+        is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                       os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        
+        if is_production:
+            raise RuntimeError(
+                "Mock settlement data is not allowed in production. "
+                "Configure real database connection for settlement queries. "
+                "Set ENVIRONMENT=development to enable mock data for testing."
+            )
+        
+        # Development/test data - NOT FOR PRODUCTION USE
         return [
             SettlementType(
                 settlement_id=f"SET{i:06d}",
@@ -639,7 +651,18 @@ class UIBackendService:
             if not self._has_permission(session, "settlement:read"):
                 raise HTTPException(status_code=403, detail="Insufficient permissions")
 
-            # Mock data for demonstration
+            # PRODUCTION: Mock data is not allowed in production
+            import os
+            is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                           os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+            
+            if is_production:
+                raise HTTPException(
+                    status_code=503,
+                    detail="Mock settlement data is not allowed in production. Configure real database connection."
+                )
+            
+            # Development/test data - NOT FOR PRODUCTION USE
             settlements = []
             for i in range(limit):
                 settlement = {
@@ -691,7 +714,18 @@ class UIBackendService:
                     settlement_data = json.loads(cached_data)
 
             if not settlement_data:
-                # Mock data if not found in cache
+                # PRODUCTION: Mock data is not allowed in production
+                import os
+                is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                               os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+                
+                if is_production:
+                    raise HTTPException(
+                        status_code=404,
+                        detail=f"Settlement {settlement_id} not found. Mock data is disabled in production."
+                    )
+                
+                # Development/test data - NOT FOR PRODUCTION USE
                 settlement_data = {
                     "settlement_id": settlement_id,
                     "amount": 50000.0,
@@ -784,7 +818,18 @@ class UIBackendService:
             if not self._has_permission(session, "dashboard:read"):
                 raise HTTPException(status_code=403, detail="Insufficient permissions")
 
-            # Generate mock dashboard data
+            # PRODUCTION: Mock dashboard data is not allowed in production
+            import os
+            is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                           os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+            
+            if is_production:
+                raise HTTPException(
+                    status_code=503,
+                    detail="Mock dashboard data is not allowed in production. Configure real data aggregation service."
+                )
+            
+            # Development/test dashboard data - NOT FOR PRODUCTION USE
             dashboard_data = DashboardData(
                 total_settlements_today=1247,
                 total_volume_today=45678901.23,
