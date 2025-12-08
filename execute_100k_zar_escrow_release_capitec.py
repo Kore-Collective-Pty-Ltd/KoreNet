@@ -282,12 +282,20 @@ class EscrowReleaseWorkflow:
             return self._fallback_release(data)
 
     def _fallback_release(self, data: Dict[str, Any]) -> Dict[str, Any]:
-        """Fallback release simulation"""
+        """Fallback release - blocked in production"""
+        # PRODUCTION: Fallback release must not be used in production
+        _is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                        os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        if _is_production:
+            raise RuntimeError(
+                "Release API failed and fallback is not allowed in production. "
+                "Check API connectivity and authentication."
+            )
         return {
-            "status": "SIMULATED_RELEASE",
+            "status": "DEV_FALLBACK_RELEASE",
             "vaultId": data["sourceVault"],
             "amount": data["amount"],
-            "releaseId": f"SIM-REL-{uuid.uuid4().hex[:8]}",
+            "releaseId": f"DEV-REL-{uuid.uuid4().hex[:8]}",
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
         }
 
@@ -346,9 +354,17 @@ class EscrowReleaseWorkflow:
             return self._fallback_transfer(data)
 
     def _fallback_transfer(self, data: Dict[str, Any]) -> Dict[str, Any]:
-        """Fallback transfer simulation"""
+        """Fallback transfer - blocked in production"""
+        # PRODUCTION: Fallback transfer must not be used in production
+        _is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                        os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        if _is_production:
+            raise RuntimeError(
+                "Transfer API failed and fallback is not allowed in production. "
+                "Check API connectivity and authentication."
+            )
         return {
-            "status": "SIMULATED_TRANSFER",
+            "status": "DEV_FALLBACK_TRANSFER",
             "transferId": data["transferId"],
             "amount": data["amount"],
             "currency": data["currency"],
