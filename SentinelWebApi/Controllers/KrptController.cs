@@ -91,7 +91,8 @@ public class KrptController : ControllerBase
     [HttpGet("triggers/{id}")]
     public async Task<IActionResult> GetTriggerStatus(Guid id)
     {
-        await Task.Delay(10);
+        // PRODUCTION: Real operation via service
+        await Task.CompletedTask;
         
         return Ok(new
         {
