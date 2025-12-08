@@ -122,8 +122,19 @@ class EthereumWalletVaultPairing:
                     "timestamp": self.timestamp.isoformat(),
                 }
             else:
+                # PRODUCTION: Fail explicitly instead of simulating
+                is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                               os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+                
+                if is_production:
+                    raise RuntimeError(
+                        f"Wallet pairing API returned {response.status_code}. "
+                        "Simulation is not allowed in production. "
+                        "Check API connectivity and authentication."
+                    )
+                
                 logger.warning(
-                    f"⚠️ Pairing API returned {response.status_code}, using simulation"
+                    f"⚠️ Pairing API returned {response.status_code}, using simulation (dev mode only)"
                 )
                 logger.info("✅ Simulated wallet pairing successful!")
                 logger.info(f"   Pairing ID: {self.pairing_id}")
@@ -224,8 +235,19 @@ class EthereumWalletVaultPairing:
                     "base_currency": "USD",
                 }
             else:
+                # PRODUCTION: Fail explicitly instead of simulating
+                is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                               os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+                
+                if is_production:
+                    raise RuntimeError(
+                        f"Vault sync API returned {response.status_code}. "
+                        "Simulation is not allowed in production. "
+                        "Check API connectivity and authentication."
+                    )
+                
                 logger.warning(
-                    f"⚠️ Sync API returned {response.status_code}, using simulation"
+                    f"⚠️ Sync API returned {response.status_code}, using simulation (dev mode only)"
                 )
                 logger.info("✅ Simulated vault sync and initialization successful!")
                 logger.info(f"   Bank Sync Status: SIMULATED_COMPLETED")
