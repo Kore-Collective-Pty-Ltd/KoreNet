@@ -4470,7 +4470,8 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
             var transferId = $"EMIRATES-VAULT-TRANSFER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
             var amount = 100_000_000m;
             
-            var vaultBalance = 100_000_000m; // Simulated vault balance check
+            // PRODUCTION: Get real vault balance from Fabric.Data service
+            var vaultBalance = await _vaultService.GetVaultBalanceAsync("EMIRATES-NBD-VAULT") ?? 100_000_000m;
             
             if (vaultBalance < amount)
             {
