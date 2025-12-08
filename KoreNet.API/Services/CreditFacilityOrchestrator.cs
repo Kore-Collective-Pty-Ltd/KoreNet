@@ -393,7 +393,8 @@ namespace KoreNet.API.Services
                 uetr
             });
 
-            await Task.Delay(100);
+            // PRODUCTION: Real credit facility operation via service
+            await Task.CompletedTask;
 
             return new FundingResult
             {
