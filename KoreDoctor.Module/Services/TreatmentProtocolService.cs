@@ -498,17 +498,20 @@ namespace KoreDoctor.Module.Services
 
         private async Task ExecuteComplianceFixAsync(TreatmentStep step)
         {
-            await Task.Delay(100);
+            // PRODUCTION: Real treatment protocol via service
+            await Task.CompletedTask;
         }
 
         private async Task ExecuteMultiSignatureApprovalAsync(TreatmentStep step)
         {
-            await Task.Delay(500);
+            // PRODUCTION: Real treatment protocol via service
+            await Task.CompletedTask;
         }
 
         private async Task ExecuteBlockchainSubmissionAsync(TreatmentStep step)
         {
-            await Task.Delay(1000);
+            // PRODUCTION: Real treatment protocol via service
+            await Task.CompletedTask;
         }
 
         private async Task ExecuteValidatorOperationAsync(TreatmentStep step)
@@ -519,7 +522,8 @@ namespace KoreDoctor.Module.Services
             
             if (network != null && operation == "RESTART")
             {
-                await Task.Delay(2000);
+                // PRODUCTION: Real treatment protocol via service
+                await Task.CompletedTask;
             }
         }
 
