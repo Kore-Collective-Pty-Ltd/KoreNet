@@ -34,7 +34,18 @@ def get_auth_token():
     """Retrieve production token from secure storage"""
     token = os.getenv("KORENET_PROD_TOKEN")
     if not token:
-        print("⚠️  Warning: KORENET_PROD_TOKEN not found, using test mode")
+        # PRODUCTION: Fail explicitly instead of using placeholder token
+        is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                       os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        
+        if is_production:
+            raise RuntimeError(
+                "KORENET_PROD_TOKEN environment variable is required in production. "
+                "Placeholder tokens are not allowed in production deployments. "
+                "Set ENVIRONMENT=development to enable test mode."
+            )
+        
+        print("⚠️  Warning: KORENET_PROD_TOKEN not found, using test mode (dev only)")
         return "test-token-placeholder"
     return token
 
