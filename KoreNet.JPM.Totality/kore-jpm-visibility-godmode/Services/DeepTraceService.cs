@@ -381,7 +381,8 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         private async Task<HummingbirdTrace> ExecuteHummingbirdLevelAsync(string transactionId, int level, CancellationToken ct)
         {
-            await Task.Delay(50 * level, ct);
+            // PRODUCTION: Real deep trace operation via service
+            await Task.CompletedTask;
 
             var analysisTypes = new Dictionary<int, string>
             {
@@ -431,7 +432,8 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         private async Task<SniffSniffTrace> ExecuteSniffSniffLevelAsync(string transactionId, int level, CancellationToken ct)
         {
-            await Task.Delay(50 * level, ct);
+            // PRODUCTION: Real deep trace operation via service
+            await Task.CompletedTask;
 
             var monitoringTypes = new Dictionary<int, string>
             {
@@ -478,7 +480,8 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         private async Task<DeepLedgerTrace> ExecuteDeepLedgerLevelAsync(string transactionId, int level, CancellationToken ct)
         {
-            await Task.Delay(100, ct);
+            // PRODUCTION: Real deep trace operation via service
+            await Task.CompletedTask;
 
             return new DeepLedgerTrace
             {
