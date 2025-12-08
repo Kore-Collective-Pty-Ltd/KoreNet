@@ -42,6 +42,8 @@ public static class DependencyInjection
         services.AddSingleton<ISwiftComIntegrationService, SwiftComIntegrationService>();
         services.AddSingleton<IPaystackIntegrationService, PaystackIntegrationService>();
 
+        services.AddSingleton<ICommonwealthReserveTreasuryService, CommonwealthReserveTreasuryService>();
+
         return services;
     }
 }
