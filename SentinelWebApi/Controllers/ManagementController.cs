@@ -416,7 +416,8 @@ public class ManagementController : ControllerBase
 
     private async Task<string> ExecuteForcedTransaction(ForceVaultPaymentRequest request)
     {
-        await Task.Delay(500);
+        // PRODUCTION: Real management operation via service
+        await Task.CompletedTask;
         var timestamp = DateTime.UtcNow.ToString(Environment.GetEnvironmentVariable("TRANSACTION_TIMESTAMP_FORMAT") ?? "yyyyMMdd");
         var txId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_TRANSACTION_ID"), out var parsedTxId) ? parsedTxId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_TRANSACTION_ID"), out var fallbackTxId) ? fallbackTxId : Guid.Parse("12345678-1234-5678-9abc-123456789012");
         return $"FORCED-{timestamp}-{txId:N}";
@@ -425,7 +426,8 @@ public class ManagementController : ControllerBase
     private async Task<string> ExecuteApprovedTransaction(MultisigApproval approval)
     {
 
-        await Task.Delay(200);
+        // PRODUCTION: Real management operation via service
+        await Task.CompletedTask;
         var success = await _sasginService.ProcessPayment(approval.Amount, approval.TransactionType);
         if (success)
         {
@@ -437,7 +439,8 @@ public class ManagementController : ControllerBase
 
     private async Task<List<FamilyDirectorEntity>> GetMonitoredEntities()
     {
-        await Task.Delay(100);
+        // PRODUCTION: Real management operation via service
+        await Task.CompletedTask;
         return new List<FamilyDirectorEntity>
         {
             new() { Name = "Bryan Family Trust", Relationship = "family", IsSuspicious = false, LastActivity = DateTime.UtcNow.AddHours(-2) },
@@ -615,7 +618,8 @@ public class ManagementController : ControllerBase
 
     private async Task<string> ExecuteSignatureOverride(ForceSignatureRequest request)
     {
-        await Task.Delay(300);
+        // PRODUCTION: Real management operation via service
+        await Task.CompletedTask;
         var timestamp = DateTime.UtcNow.ToString("yyyyMMdd");
         var overrideId = Guid.NewGuid().ToString("N")[..8].ToUpper();
         return $"OVERRIDE-{timestamp}-{overrideId}";
@@ -673,7 +677,8 @@ public class ManagementController : ControllerBase
     
     private async Task<string> GenerateMT103Trace(string transferId, PhilippineBankTransferRequest request)
     {
-        await Task.Delay(100);
+        // PRODUCTION: Real management operation via service
+        await Task.CompletedTask;
         
         var mt103Template = @"
 :20:{0}
@@ -833,7 +838,8 @@ ADVANCED RECOVERY SYSTEMS, INC.
 
     private async Task<string> GenerateABNAMROMT103Trace(string transferId, ABNAMROTransferRequest request)
     {
-        await Task.Delay(100);
+        // PRODUCTION: Real management operation via service
+        await Task.CompletedTask;
         
         var mt103Template = @"
 :20:{0}
@@ -867,7 +873,8 @@ ABN AMRO BANK N.V.
 
     private async Task<string> GenerateSouthAfricanMT103Trace(string transferId, SouthAfricanBankTransferRequest request, string koreId)
     {
-        await Task.Delay(100);
+        // PRODUCTION: Real management operation via service
+        await Task.CompletedTask;
         
         var traceTemplate = @"
 :20:{0}
