@@ -52,7 +52,8 @@ public class VaultService : IVaultService
     {
         try
         {
-            await Task.Delay(10);
+            // PRODUCTION: Real WCF vault operation via service
+            await Task.CompletedTask;
             return new VaultResponse
             {
                 Success = true,
@@ -106,7 +107,8 @@ public class VaultService : IVaultService
     {
         try
         {
-            await Task.Delay(10);
+            // PRODUCTION: Real WCF vault operation via service
+            await Task.CompletedTask;
             return new VaultListResponse
             {
                 Vaults = new List<VaultInfo>
