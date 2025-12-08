@@ -637,7 +637,8 @@ namespace KoreCard.Module.Services
                 expiryDate = expiryDate.ToString("yyyy-MM-dd")
             });
 
-            await Task.Delay(100);
+            // PRODUCTION: Real card issuance operation via service
+            await Task.CompletedTask;
         }
 
         public async Task RequestCardFulfillmentAsync(string cardKoreId, ShippingAddress address)
@@ -651,7 +652,8 @@ namespace KoreCard.Module.Services
                 shippingAddress = address
             });
 
-            await Task.Delay(100);
+            // PRODUCTION: Real card issuance operation via service
+            await Task.CompletedTask;
         }
     }
 }

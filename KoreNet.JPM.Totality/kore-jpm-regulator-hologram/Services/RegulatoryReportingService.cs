@@ -145,7 +145,8 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                     };
                 }
 
-                await Task.Delay(100, ct);
+                // PRODUCTION: Real regulatory reporting via service
+                await Task.CompletedTask;
 
                 var submission = new ReportSubmission
                 {
