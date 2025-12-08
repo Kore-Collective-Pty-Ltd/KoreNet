@@ -131,14 +131,16 @@ namespace KoreNet.API.Services
 
         private async Task<double> GetDailyTransferTotalAsync(string currency)
         {
-            var connectionString = Environment.GetEnvironmentVariable("KORENET_DATABASE_CONNECTION_STRING");
+            var fabricDataEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                ?? "https://fabric-data.korenet.cloud/api/v1";
+            var fabricDataApiKey = Environment.GetEnvironmentVariable("FABRIC_DATA_API_KEY");
             
-            if (string.IsNullOrEmpty(connectionString) || connectionString.Contains("placeholder") || connectionString.Contains("test"))
+            if (string.IsNullOrEmpty(fabricDataApiKey) || fabricDataApiKey.Contains("placeholder") || fabricDataApiKey.Contains("test"))
             {
-                _logger.LogError("Production database connection required for daily transfer total queries");
+                _logger.LogError("Production Fabric Data API key required for daily transfer total queries");
                 throw new InvalidOperationException(
-                    "Production database connection required for daily transfer total queries. " +
-                    "Configure KORENET_DATABASE_CONNECTION_STRING environment variable with valid production credentials.");
+                    "Production Fabric Data API key required for daily transfer total queries. " +
+                    "Configure FABRIC_DATA_API_KEY environment variable with valid production credentials.");
             }
 
             try
@@ -149,21 +151,18 @@ namespace KoreNet.API.Services
                     queryDate = DateTime.UtcNow.Date
                 });
 
-                using var connection = new Microsoft.Data.SqlClient.SqlConnection(connectionString);
-                await connection.OpenAsync();
+                using var httpClient = new HttpClient();
+                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {fabricDataApiKey}");
+                httpClient.DefaultRequestHeaders.Add("X-KoreNet-Service", "ZimbabweNostroService");
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
                 
-                var query = @"
-                    SELECT COALESCE(SUM(Amount), 0) 
-                    FROM ZimbabweTransfers 
-                    WHERE Currency = @Currency 
-                    AND CAST(TransferDate AS DATE) = CAST(GETUTCDATE() AS DATE)
-                    AND Status IN ('COMPLETED', 'PENDING', 'PROCESSING')";
+                var response = await httpClient.GetAsync(
+                    $"{fabricDataEndpoint}/zimbabwe/transfers/daily-total?currency={currency}&date={DateTime.UtcNow:yyyy-MM-dd}");
+                response.EnsureSuccessStatusCode();
                 
-                using var command = new Microsoft.Data.SqlClient.SqlCommand(query, connection);
-                command.Parameters.AddWithValue("@Currency", currency);
-                
-                var result = await command.ExecuteScalarAsync();
-                var total = Convert.ToDouble(result);
+                var content = await response.Content.ReadAsStringAsync();
+                var data = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(content);
+                var total = data.GetProperty("total").GetDouble();
                 
                 _logger.LogInformation("Daily transfer total for {Currency}: {Total}", currency, total);
                 return total;
@@ -171,7 +170,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to query daily transfer total for {Currency}", currency);
-                throw new InvalidOperationException($"Failed to query daily transfer total for {currency}. Production requires real database connectivity.", ex);
+                throw new InvalidOperationException($"Failed to query daily transfer total for {currency}. Production requires real Fabric Data API connectivity.", ex);
             }
         }
 
