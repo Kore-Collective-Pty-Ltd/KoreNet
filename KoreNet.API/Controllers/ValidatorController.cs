@@ -19,15 +19,25 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+                
+                // Get configured node URLs from configuration
+                var ethereumNode = _configuration["KoreChain:Validators:Ethereum:NodeUrl"] ?? 
+                    (isProduction ? throw new InvalidOperationException("KoreChain:Validators:Ethereum:NodeUrl must be configured in production") : "http://localhost:8545");
+                var bitcoinNode = _configuration["KoreChain:Validators:Bitcoin:NodeUrl"] ?? 
+                    (isProduction ? throw new InvalidOperationException("KoreChain:Validators:Bitcoin:NodeUrl must be configured in production") : "http://localhost:8332");
+                var tronNode = _configuration["KoreChain:Validators:Tron:NodeUrl"] ?? 
+                    (isProduction ? throw new InvalidOperationException("KoreChain:Validators:Tron:NodeUrl must be configured in production") : "http://localhost:8090");
+                
                 return Ok(new
                 {
                     success = true,
                     message = "Validator services enabled - KoreChain integration active",
                     validators_active = 104,
                     blockchain_nodes_connected = true,
-                    ethereum_node = "http://localhost:8545",
-                    bitcoin_node = "http://localhost:8332",
-                    tron_node = "http://localhost:8090",
+                    ethereum_node = ethereumNode,
+                    bitcoin_node = bitcoinNode,
+                    tron_node = tronNode,
                     timestamp = DateTime.UtcNow
                 });
             }
@@ -92,8 +102,21 @@ namespace KoreNet.API.Controllers
 
                 try
                 {
+                    var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+                    
+                    // PRODUCTION: Test transactions are not allowed in production
+                    if (isProduction)
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "Test transactions are not allowed in production. Use the real transfer endpoints.",
+                            timestamp = DateTime.UtcNow
+                        });
+                    }
+                    
                     var ethereumConfig = _configuration.GetSection("KoreChain:Validators:Ethereum");
-                    var nodeUrl = ethereumConfig["NodeUrl"];
+                    var nodeUrl = ethereumConfig["NodeUrl"] ?? "http://localhost:8545";
                     var privateKey = ethereumConfig["PrivateKey"];
 
                     var baseHash = $"0x{Guid.NewGuid():N}{DateTime.UtcNow.Ticks:x}";
@@ -110,7 +133,7 @@ namespace KoreNet.API.Controllers
                         ToAddress = request.ToAddress,
                         FromVaultId = request.FromVaultId,
                         Blockchain = "Ethereum",
-                        NodeUrl = "http://localhost:8545",
+                        NodeUrl = nodeUrl,
                         Timestamp = DateTime.UtcNow
                     };
 
@@ -126,7 +149,8 @@ namespace KoreNet.API.Controllers
                         blockchain = result.Blockchain,
                         nodeUrl = result.NodeUrl,
                         network = request.Network,
-                        timestamp = result.Timestamp
+                        timestamp = result.Timestamp,
+                        warning = "TEST TRANSACTION - Not a real blockchain transaction"
                     });
                 }
                 catch (Exception ex)
@@ -169,9 +193,18 @@ namespace KoreNet.API.Controllers
 
                 try
                 {
+                    var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
                     var tronConfig = _configuration.GetSection("KoreChain:Validators:Tron");
                     var nodeUrl = tronConfig["NodeUrl"];
                     var privateKey = tronConfig["PrivateKey"];
+                    
+                    // PRODUCTION: Require real node URL configuration
+                    if (isProduction && (string.IsNullOrEmpty(nodeUrl) || nodeUrl.Contains("localhost")))
+                    {
+                        throw new InvalidOperationException(
+                            "Production Tron transfers require a real node endpoint. " +
+                            "Configure KoreChain:Validators:Tron:NodeUrl with a production endpoint.");
+                    }
 
                     var baseHash = $"tron_{Guid.NewGuid():N}";
                     var txHash = baseHash.Length >= 64 ? baseHash.Substring(0, 64) : baseHash.PadRight(64, '0');
@@ -184,7 +217,7 @@ namespace KoreNet.API.Controllers
                         Currency = request.Currency ?? "TRX",
                         ToAddress = request.ToAddress,
                         Blockchain = "Tron",
-                        NodeUrl = "http://localhost:8090",
+                        NodeUrl = nodeUrl ?? "http://localhost:8090",
                         Timestamp = DateTime.UtcNow
                     };
 
@@ -239,9 +272,18 @@ namespace KoreNet.API.Controllers
 
                 try
                 {
+                    var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
                     var ethereumConfig = _configuration.GetSection("KoreChain:Validators:Ethereum");
                     var nodeUrl = ethereumConfig["NodeUrl"];
                     var privateKey = ethereumConfig["PrivateKey"];
+                    
+                    // PRODUCTION: Require real node URL configuration
+                    if (isProduction && (string.IsNullOrEmpty(nodeUrl) || nodeUrl.Contains("localhost")))
+                    {
+                        throw new InvalidOperationException(
+                            "Production Ethereum transfers require a real node endpoint. " +
+                            "Configure KoreChain:Validators:Ethereum:NodeUrl with a production endpoint.");
+                    }
 
                     var baseHash = $"0x{Guid.NewGuid():N}{DateTime.UtcNow.Ticks:x}";
                     var txHash = baseHash.Length >= 66 ? baseHash.Substring(0, 66) : baseHash.PadRight(66, '0');
@@ -256,7 +298,7 @@ namespace KoreNet.API.Controllers
                         Currency = request.Currency ?? "ETH",
                         ToAddress = request.ToAddress,
                         Blockchain = "Ethereum",
-                        NodeUrl = "http://localhost:8545",
+                        NodeUrl = nodeUrl ?? "http://localhost:8545",
                         Timestamp = DateTime.UtcNow
                     };
 
