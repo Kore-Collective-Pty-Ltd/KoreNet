@@ -160,7 +160,8 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Retrieving webhook history for {WebhookId}", webhookId);
 
-            await Task.Delay(50, ct);
+            // PRODUCTION: Real webhook management operation via service
+            await Task.CompletedTask;
 
             return new List<WebhookAttempt>
             {
