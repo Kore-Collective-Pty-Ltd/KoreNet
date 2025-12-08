@@ -40,18 +40,21 @@ public class BankOfAmericaService : IBankOfAmericaService
             _logger.LogInformation("Processing Bank of America payment: {Amount} to {Account}", 
                 request.Amount, request.DestinationAccount);
 
-            if (_apiKey == "boa_test_key" || _apiBaseUrl.Contains("localhost") || _apiKey.Contains("test") || Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") != "Production")
+            if (_apiKey == "boa_test_key" || _apiBaseUrl.Contains("localhost") || _apiKey.Contains("test"))
             {
-                _logger.LogInformation("Test mode: Simulating Bank of America payment");
-                return new PaymentResult
-                {
-                    PaymentId = $"BOA_{Guid.NewGuid():N}",
-                    Status = "COMPLETED",
-                    Amount = request.Amount,
-                    Currency = request.Currency,
-                    ProcessedAt = DateTime.UtcNow,
-                    TransactionHash = $"ACH_{DateTime.UtcNow:yyyyMMddHHmmss}"
-                };
+                _logger.LogError("Production Bank of America API key required. Test keys are not allowed in production.");
+                throw new InvalidOperationException(
+                    "Production Bank of America API key required. " +
+                    "Configure BankOfAmerica:ApiKey in configuration with valid production credentials. " +
+                    "Test keys are not allowed in production deployments.");
+            }
+            
+            if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") != "Production")
+            {
+                _logger.LogError("Bank of America payments require Production environment");
+                throw new InvalidOperationException(
+                    "Bank of America payments require Production environment. " +
+                    "Set ASPNETCORE_ENVIRONMENT=Production for production deployments.");
             }
 
             var paymentRequest = new
@@ -89,14 +92,10 @@ public class BankOfAmericaService : IBankOfAmericaService
     {
         if (_apiKey == "boa_test_key" || _apiBaseUrl.Contains("localhost") || _apiKey.Contains("test"))
         {
-            return new PaymentStatus
-            {
-                PaymentId = paymentId,
-                Status = "COMPLETED",
-                Amount = 0,
-                Currency = "USD",
-                CreatedAt = DateTime.UtcNow
-            };
+            _logger.LogError("Production Bank of America API key required for payment status queries");
+            throw new InvalidOperationException(
+                "Production Bank of America API key required for payment status queries. " +
+                "Configure BankOfAmerica:ApiKey in configuration with valid production credentials.");
         }
 
         var response = await _httpClient.GetAsync($"{_apiBaseUrl}/payments/{paymentId}/status");

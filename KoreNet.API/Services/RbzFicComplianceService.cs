@@ -113,14 +113,92 @@ namespace KoreNet.API.Services
 
         public async Task<bool> IsRbzConnectedAsync()
         {
-            await Task.Delay(1);
-            return true; // Mock implementation
+            var rbzApiEndpoint = Environment.GetEnvironmentVariable("RBZ_API_ENDPOINT") ?? "https://api.rbz.co.zw/v1";
+            var rbzApiKey = Environment.GetEnvironmentVariable("RBZ_API_KEY");
+            
+            if (string.IsNullOrEmpty(rbzApiKey) || rbzApiKey.Contains("test") || rbzApiKey.Contains("placeholder"))
+            {
+                _logger.LogError("Production RBZ API key required for connectivity check");
+                throw new InvalidOperationException(
+                    "Production RBZ API key required for connectivity check. " +
+                    "Configure RBZ_API_KEY environment variable with valid production credentials.");
+            }
+
+            try
+            {
+                using var httpClient = new HttpClient();
+                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {rbzApiKey}");
+                httpClient.Timeout = TimeSpan.FromSeconds(10);
+                
+                var response = await httpClient.GetAsync($"{rbzApiEndpoint}/health");
+                var isConnected = response.IsSuccessStatusCode;
+                
+                await _auditTrail.LogAsync("RbzConnectivityCheck", new
+                {
+                    endpoint = rbzApiEndpoint,
+                    isConnected,
+                    statusCode = (int)response.StatusCode,
+                    timestamp = DateTime.UtcNow
+                });
+                
+                _logger.LogInformation("RBZ connectivity check: {IsConnected}", isConnected);
+                return isConnected;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "RBZ connectivity check failed");
+                await _auditTrail.LogAsync("RbzConnectivityCheckFailed", new
+                {
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+                return false;
+            }
         }
 
         public async Task<bool> IsFicConnectedAsync()
         {
-            await Task.Delay(1);
-            return true; // Mock implementation
+            var ficApiEndpoint = Environment.GetEnvironmentVariable("FIC_API_ENDPOINT") ?? "https://api.fic.gov.za/v1";
+            var ficApiKey = Environment.GetEnvironmentVariable("FIC_API_KEY");
+            
+            if (string.IsNullOrEmpty(ficApiKey) || ficApiKey.Contains("test") || ficApiKey.Contains("placeholder"))
+            {
+                _logger.LogError("Production FIC API key required for connectivity check");
+                throw new InvalidOperationException(
+                    "Production FIC API key required for connectivity check. " +
+                    "Configure FIC_API_KEY environment variable with valid production credentials.");
+            }
+
+            try
+            {
+                using var httpClient = new HttpClient();
+                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {ficApiKey}");
+                httpClient.Timeout = TimeSpan.FromSeconds(10);
+                
+                var response = await httpClient.GetAsync($"{ficApiEndpoint}/health");
+                var isConnected = response.IsSuccessStatusCode;
+                
+                await _auditTrail.LogAsync("FicConnectivityCheck", new
+                {
+                    endpoint = ficApiEndpoint,
+                    isConnected,
+                    statusCode = (int)response.StatusCode,
+                    timestamp = DateTime.UtcNow
+                });
+                
+                _logger.LogInformation("FIC connectivity check: {IsConnected}", isConnected);
+                return isConnected;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "FIC connectivity check failed");
+                await _auditTrail.LogAsync("FicConnectivityCheckFailed", new
+                {
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+                return false;
+            }
         }
 
         private async Task<(bool IsValid, string AuthCode, string Reason)> ValidateWithRbzAsync(ForcedCreditRequest request)
