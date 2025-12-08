@@ -22,8 +22,21 @@ namespace KoreChain.Validators.Services
             _configuration = configuration;
             _encryption = encryption;
             _networkName = networkName;
-            _nodeUrl = nodeUrl;
             _privateKey = privateKey;
+            
+            var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+            
+            if (string.IsNullOrEmpty(nodeUrl) || nodeUrl.Contains("localhost"))
+            {
+                if (isProduction)
+                {
+                    throw new InvalidOperationException(
+                        $"Production {networkName} validator requires a real node endpoint. " +
+                        $"Configure KoreChain:Validators:{networkName}:NodeUrl with a production endpoint. " +
+                        "Localhost endpoints are not allowed in production.");
+                }
+            }
+            _nodeUrl = nodeUrl;
         }
 
         public virtual async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBaseTransactionAsync(string toAddress, double amount, string currency)
