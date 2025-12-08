@@ -48,16 +48,21 @@ public class SmartContractBridgeService : ISmartContractBridgeService
                 throw new InvalidOperationException("Unsupported blockchain network");
             }
 
-            if (_alchemyApiKey == "alchemy_test_key" || _infuraApiKey == "infura_test_key" || 
-                Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") != "Production")
+            if (_alchemyApiKey == "alchemy_test_key" || _infuraApiKey == "infura_test_key")
             {
-                _logger.LogInformation("Test mode: Simulating bridge deployment");
-                var testAddress = $"0x{Guid.NewGuid().ToString("N")}12345678";
-                
-                await Task.Delay(2000);
-                
-                _logger.LogInformation("Test bridge deployed at {Address}", testAddress);
-                return testAddress;
+                _logger.LogError("Production blockchain API keys required. Test keys are not allowed in production.");
+                throw new InvalidOperationException(
+                    "Production blockchain API keys required. " +
+                    "Configure Alchemy:ApiKey and Infura:ApiKey in configuration with valid production credentials. " +
+                    "Test keys are not allowed in production deployments.");
+            }
+            
+            if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") != "Production")
+            {
+                _logger.LogError("Smart contract bridge deployment requires Production environment");
+                throw new InvalidOperationException(
+                    "Smart contract bridge deployment requires Production environment. " +
+                    "Set ASPNETCORE_ENVIRONMENT=Production for production deployments.");
             }
 
             var contractAddress = await DeployProductionContract(request);

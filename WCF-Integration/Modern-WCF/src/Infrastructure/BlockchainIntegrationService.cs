@@ -148,30 +148,153 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
     
     private async Task<BlockchainResponse> ExecuteEthereumTransferAsync(BlockchainRequest request)
     {
-        _logger.LogInformation("Executing Ethereum transfer");
-        await Task.Delay(100); // Placeholder
+        _logger.LogInformation("Executing Ethereum transfer: {Amount} ETH to {To}",
+            request.Amount, request.ToAddress);
         
-        return new BlockchainResponse
+        var rpcUrl = _configuration["Ethereum:RpcUrl"];
+        var privateKey = _configuration["Ethereum:PrivateKey"];
+        
+        if (string.IsNullOrEmpty(rpcUrl) || rpcUrl.Contains("placeholder") || rpcUrl.Contains("test"))
         {
-            Success = true,
-            TransactionHash = $"0x{Guid.NewGuid():N}",
-            Status = "Pending",
-            Details = new Dictionary<string, string> { ["chain"] = "ETH" }
-        };
+            _logger.LogError("Production Ethereum RPC URL required for transfers");
+            throw new InvalidOperationException(
+                "Production Ethereum RPC URL required for transfers. " +
+                "Configure Ethereum:RpcUrl in configuration with valid production endpoint.");
+        }
+        
+        if (string.IsNullOrEmpty(privateKey) || privateKey.Contains("test"))
+        {
+            _logger.LogError("Production Ethereum private key required for transfers");
+            throw new InvalidOperationException(
+                "Production Ethereum private key required for transfers. " +
+                "Configure Ethereum:PrivateKey in configuration with valid production credentials.");
+        }
+
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            var rpcRequest = new
+            {
+                jsonrpc = "2.0",
+                id = 1,
+                method = "eth_sendTransaction",
+                @params = new object[]
+                {
+                    new
+                    {
+                        from = request.FromAddress,
+                        to = request.ToAddress,
+                        value = $"0x{((long)(request.Amount * 1e18)):X}"
+                    }
+                }
+            };
+            
+            var response = await client.PostAsJsonAsync(rpcUrl, rpcRequest);
+            var result = await response.Content.ReadAsStringAsync();
+            
+            if (response.IsSuccessStatusCode)
+            {
+                return new BlockchainResponse
+                {
+                    Success = true,
+                    TransactionHash = result,
+                    Status = "Pending",
+                    Details = new Dictionary<string, string>
+                    {
+                        ["chain"] = "ETH",
+                        ["amount"] = request.Amount.ToString()
+                    }
+                };
+            }
+            else
+            {
+                return new BlockchainResponse
+                {
+                    Success = false,
+                    Status = $"RPC Error: {result}"
+                };
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error in Ethereum transfer");
+            return new BlockchainResponse
+            {
+                Success = false,
+                Status = $"Error: {ex.Message}"
+            };
+        }
     }
     
     private async Task<BlockchainResponse> ExecuteTRC20TransferAsync(BlockchainRequest request)
     {
-        _logger.LogInformation("Executing TRC20 transfer");
-        await Task.Delay(100); // Placeholder
+        _logger.LogInformation("Executing TRC20 transfer: {Amount} to {To}",
+            request.Amount, request.ToAddress);
         
-        return new BlockchainResponse
+        var tronApiUrl = _configuration["Tron:ApiUrl"];
+        var tronPrivateKey = _configuration["Tron:PrivateKey"];
+        
+        if (string.IsNullOrEmpty(tronApiUrl) || tronApiUrl.Contains("placeholder") || tronApiUrl.Contains("test"))
         {
-            Success = true,
-            TransactionHash = $"TRC{Guid.NewGuid():N}",
-            Status = "Pending",
-            Details = new Dictionary<string, string> { ["chain"] = "TRC20" }
-        };
+            _logger.LogError("Production Tron API URL required for TRC20 transfers");
+            throw new InvalidOperationException(
+                "Production Tron API URL required for TRC20 transfers. " +
+                "Configure Tron:ApiUrl in configuration with valid production endpoint.");
+        }
+        
+        if (string.IsNullOrEmpty(tronPrivateKey) || tronPrivateKey.Contains("test"))
+        {
+            _logger.LogError("Production Tron private key required for TRC20 transfers");
+            throw new InvalidOperationException(
+                "Production Tron private key required for TRC20 transfers. " +
+                "Configure Tron:PrivateKey in configuration with valid production credentials.");
+        }
+
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            var transferRequest = new
+            {
+                owner_address = request.FromAddress,
+                to_address = request.ToAddress,
+                amount = (long)(request.Amount * 1e6)
+            };
+            
+            var response = await client.PostAsJsonAsync($"{tronApiUrl}/wallet/createtransaction", transferRequest);
+            var result = await response.Content.ReadAsStringAsync();
+            
+            if (response.IsSuccessStatusCode)
+            {
+                return new BlockchainResponse
+                {
+                    Success = true,
+                    TransactionHash = result,
+                    Status = "Pending",
+                    Details = new Dictionary<string, string>
+                    {
+                        ["chain"] = "TRC20",
+                        ["amount"] = request.Amount.ToString()
+                    }
+                };
+            }
+            else
+            {
+                return new BlockchainResponse
+                {
+                    Success = false,
+                    Status = $"Tron API Error: {result}"
+                };
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error in TRC20 transfer");
+            return new BlockchainResponse
+            {
+                Success = false,
+                Status = $"Error: {ex.Message}"
+            };
+        }
     }
     
     public async Task<BlockchainResponse> QueryBalanceAsync(string chain, string address)
