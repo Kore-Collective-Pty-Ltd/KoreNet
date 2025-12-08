@@ -214,6 +214,11 @@ class MLApiClient {
   }
 
   private getMockMLPredictions(): MLPredictions {
+    // PRODUCTION: Mock data fallback - only used when fallbackToMockData is true (disabled in production)
+    // This method should never be called in production as fallbackToMockData defaults to false
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('Mock ML predictions are not allowed in production. Configure a real ML endpoint.');
+    }
     return {
       liquidityForecast: {
         next24h: 'Stable',
@@ -234,6 +239,11 @@ class MLApiClient {
   }
 
   private getMockAITriage(): AITriage {
+    // PRODUCTION: Mock data fallback - only used when fallbackToMockData is true (disabled in production)
+    // This method should never be called in production as fallbackToMockData defaults to false
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('Mock AI triage data is not allowed in production. Configure a real AI triage endpoint.');
+    }
     return {
       incidentPrediction: {
         next1h: 'No incidents predicted',
