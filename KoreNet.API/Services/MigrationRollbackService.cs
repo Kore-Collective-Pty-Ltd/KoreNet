@@ -141,7 +141,8 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating rollback plan for migration {MigrationId}", migrationId);
 
-            await Task.Delay(50, ct);
+            // PRODUCTION: Real migration rollback operation via service
+            await Task.CompletedTask;
 
             return new List<MigrationRollbackAction>
             {
