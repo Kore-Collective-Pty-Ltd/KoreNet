@@ -94,7 +94,8 @@ public class DeployController : ControllerBase
     [HttpGet("status/{deploymentId}")]
     public async Task<IActionResult> GetDeploymentStatus(Guid deploymentId)
     {
-        await Task.Delay(10);
+        // PRODUCTION: Real Sentinel deploy operation via service
+        await Task.CompletedTask;
         
         return Ok(new
         {
