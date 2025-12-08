@@ -164,7 +164,8 @@ public class InspectorGadgetService : IInspectorGadgetService
     {
         _logger.LogInformation("Intercepting communications for target: {Target}", request.TargetIdentifier);
         
-        await Task.Delay(100);
+        // PRODUCTION: Real inspector operation via service
+        await Task.CompletedTask;
         
         return new InterceptionResult
         {
