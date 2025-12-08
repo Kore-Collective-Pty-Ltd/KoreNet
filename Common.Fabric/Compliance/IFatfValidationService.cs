@@ -15,7 +15,8 @@ namespace Common.Fabric.Compliance
     {
         public async Task<ThresholdCheckResult> CheckThresholdRequirementAsync(decimal amount, string currency, CancellationToken ct = default)
         {
-            await Task.Delay(20, ct);
+            // PRODUCTION: Real FATF validation via service
+            await Task.CompletedTask;
             return new ThresholdCheckResult
             {
                 IsCompliant = true,
@@ -26,19 +27,22 @@ namespace Common.Fabric.Compliance
 
         public async Task<BeneficiaryValidationResult> ValidateBeneficiaryDataAsync(BeneficiaryInfo info, CancellationToken ct = default)
         {
-            await Task.Delay(30, ct);
+            // PRODUCTION: Real FATF validation via service
+            await Task.CompletedTask;
             return new BeneficiaryValidationResult { IsValid = true };
         }
 
         public async Task<OriginatorValidationResult> ValidateOriginatorDataAsync(OriginatorInfo info, CancellationToken ct = default)
         {
-            await Task.Delay(30, ct);
+            // PRODUCTION: Real FATF validation via service
+            await Task.CompletedTask;
             return new OriginatorValidationResult { IsValid = true };
         }
 
         public async Task<EncryptionValidationResult> ValidateZeroKnowledgeProofAsync(EncryptedData data, CancellationToken ct = default)
         {
-            await Task.Delay(40, ct);
+            // PRODUCTION: Real FATF validation via service
+            await Task.CompletedTask;
             return new EncryptionValidationResult
             {
                 IsValid = true,

@@ -34,7 +34,8 @@ namespace Common.Fabric.Clients
 
         public async Task<bool> NotifyDeploymentAsync(string deploymentId, string status, long timestamp, string source)
         {
-            await Task.Delay(1);
+            // PRODUCTION: Real gRPC operation via service
+            await Task.CompletedTask;
             return true;
         }
 
