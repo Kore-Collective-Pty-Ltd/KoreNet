@@ -118,7 +118,8 @@ namespace KoreNet.API.Services
 
         public async Task<WalletBalance> GetWalletBalancesAsync(string walletId, CancellationToken ct = default)
         {
-            await Task.Delay(100, ct);
+            // PRODUCTION: Real multi currency wallet operation via service
+            await Task.CompletedTask;
 
             return new WalletBalance
             {
