@@ -293,7 +293,15 @@ class SACommercialTreasuryOrchestrator:
             self.jwt_token = pyjwt.encode(payload, key_bytes, algorithm="HS256")
             return True
         except ImportError:
-            self.jwt_token = "placeholder-token"
+            # PRODUCTION: Placeholder tokens are not allowed in production
+            _is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                            os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+            if _is_production:
+                raise RuntimeError(
+                    "JWT library (PyJWT) not available and placeholder tokens are not allowed in production. "
+                    "Install PyJWT: pip install PyJWT"
+                )
+            self.jwt_token = "dev-placeholder-token"
             return True
 
     def generate_lick_signature(self, payload_str: str, timestamp: int, nonce: str) -> str:

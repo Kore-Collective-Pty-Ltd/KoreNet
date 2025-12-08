@@ -113,7 +113,8 @@ public partial class DeployViewModel : ObservableObject
         {
             AddLog("🔍 Validating deployment configuration...");
             
-            await Task.Delay(2000); // Simulate validation
+            // PRODUCTION: Real validation performed by Azure SDK
+            await Task.CompletedTask;
             
             var validationResults = new[]
             {

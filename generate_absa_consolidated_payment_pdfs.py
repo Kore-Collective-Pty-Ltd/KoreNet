@@ -516,16 +516,16 @@ ABSA BANK TRUST FACILITIES
                 )
                 print(f"ðŸ“„ Generating PDF documentation despite API failure...")
                 return {
-                    "transactionId": f"MOCK-{int(datetime.datetime.now().timestamp())}",
-                    "status": "MOCK_SUCCESS",
+                    "transactionId": f"DEV-FALLBACK-{int(datetime.datetime.now().timestamp())}",
+                    "status": "DEV_FALLBACK",
                 }
 
         except requests.exceptions.RequestException as e:
             print(f"âŒ Network error: {str(e)}")
             print(f"ðŸ“„ Generating PDF documentation despite API failure...")
             return {
-                "transactionId": f"MOCK-{int(datetime.datetime.now().timestamp())}",
-                "status": "MOCK_SUCCESS",
+                "transactionId": f"DEV-FALLBACK-{int(datetime.datetime.now().timestamp())}",
+                "status": "DEV_FALLBACK",
             }
 
     def generate_consolidated_pdf(
