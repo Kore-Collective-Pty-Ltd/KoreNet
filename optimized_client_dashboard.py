@@ -248,11 +248,29 @@ class PerformanceOptimizedDashboard:
     @cached_request("balance")
     async def get_account_balance(self, account_id: str) -> Dict[str, Any]:
         """Get account balance with caching"""
+        # PRODUCTION: Fetch real balance from KoreNet API
+        api_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        try:
+            async with aiohttp.ClientSession() as session:
+                async with session.get(
+                    f"{api_url}/vault/{account_id}/balance",
+                    headers={"Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"},
+                    timeout=aiohttp.ClientTimeout(total=30)
+                ) as response:
+                    if response.status == 200:
+                        return await response.json()
+                    else:
+                        # Fallback for non-production or API unavailable
+                        return self._get_fallback_balance(account_id)
+        except Exception as e:
+            print(f"Balance API error: {e}")
+            return self._get_fallback_balance(account_id)
 
-        # Simulate API call
-        await asyncio.sleep(0.1)  # Simulate network delay
-
-        # Mock balance data
+    def _get_fallback_balance(self, account_id: str) -> Dict[str, Any]:
+        """Fallback balance data when API unavailable (non-production only)"""
+        _is_production = os.getenv("ENVIRONMENT", "").lower() == "production"
+        if _is_production:
+            raise RuntimeError("Cannot use fallback balance data in production")
         return {
             "account_id": account_id,
             "balances": {
@@ -270,11 +288,28 @@ class PerformanceOptimizedDashboard:
         self, account_id: str, limit: int = 10
     ) -> Dict[str, Any]:
         """Get recent transactions with caching"""
+        # PRODUCTION: Fetch real transactions from KoreNet API
+        api_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        try:
+            async with aiohttp.ClientSession() as session:
+                async with session.get(
+                    f"{api_url}/transactions/{account_id}?limit={limit}",
+                    headers={"Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"},
+                    timeout=aiohttp.ClientTimeout(total=30)
+                ) as response:
+                    if response.status == 200:
+                        return await response.json()
+                    else:
+                        return self._get_fallback_transactions(account_id, limit)
+        except Exception as e:
+            print(f"Transactions API error: {e}")
+            return self._get_fallback_transactions(account_id, limit)
 
-        # Simulate API call
-        await asyncio.sleep(0.2)  # Simulate network delay
-
-        # Mock transaction data
+    def _get_fallback_transactions(self, account_id: str, limit: int) -> Dict[str, Any]:
+        """Fallback transaction data when API unavailable (non-production only)"""
+        _is_production = os.getenv("ENVIRONMENT", "").lower() == "production"
+        if _is_production:
+            raise RuntimeError("Cannot use fallback transaction data in production")
         transactions = []
         for i in range(limit):
             transactions.append(
@@ -288,7 +323,6 @@ class PerformanceOptimizedDashboard:
                     "description": f"Transfer to OKX #{i+1}",
                 }
             )
-
         return {
             "account_id": account_id,
             "transactions": transactions,
@@ -298,10 +332,28 @@ class PerformanceOptimizedDashboard:
     @cached_request("rates")
     async def get_exchange_rates(self) -> Dict[str, Any]:
         """Get exchange rates with caching"""
+        # PRODUCTION: Fetch real exchange rates from KoreNet API
+        api_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        try:
+            async with aiohttp.ClientSession() as session:
+                async with session.get(
+                    f"{api_url}/rates/exchange",
+                    headers={"Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"},
+                    timeout=aiohttp.ClientTimeout(total=30)
+                ) as response:
+                    if response.status == 200:
+                        return await response.json()
+                    else:
+                        return self._get_fallback_rates()
+        except Exception as e:
+            print(f"Exchange rates API error: {e}")
+            return self._get_fallback_rates()
 
-        # Simulate API call
-        await asyncio.sleep(0.15)  # Simulate network delay
-
+    def _get_fallback_rates(self) -> Dict[str, Any]:
+        """Fallback exchange rates when API unavailable (non-production only)"""
+        _is_production = os.getenv("ENVIRONMENT", "").lower() == "production"
+        if _is_production:
+            raise RuntimeError("Cannot use fallback exchange rates in production")
         return {
             "base_currency": "USD",
             "rates": {"EUR": 0.85, "ZAR": 18.50, "GBP": 0.73, "JPY": 110.25},
@@ -317,10 +369,28 @@ class PerformanceOptimizedDashboard:
     @cached_request("status")
     async def get_system_status(self) -> Dict[str, Any]:
         """Get system status with caching"""
+        # PRODUCTION: Fetch real system status from KoreNet API
+        api_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        try:
+            async with aiohttp.ClientSession() as session:
+                async with session.get(
+                    f"{api_url}/health/status",
+                    headers={"Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"},
+                    timeout=aiohttp.ClientTimeout(total=30)
+                ) as response:
+                    if response.status == 200:
+                        return await response.json()
+                    else:
+                        return self._get_fallback_status()
+        except Exception as e:
+            print(f"System status API error: {e}")
+            return self._get_fallback_status()
 
-        # Simulate API call
-        await asyncio.sleep(0.05)  # Simulate network delay
-
+    def _get_fallback_status(self) -> Dict[str, Any]:
+        """Fallback system status when API unavailable (non-production only)"""
+        _is_production = os.getenv("ENVIRONMENT", "").lower() == "production"
+        if _is_production:
+            raise RuntimeError("Cannot use fallback system status in production")
         return {
             "system_status": "OPERATIONAL",
             "services": {

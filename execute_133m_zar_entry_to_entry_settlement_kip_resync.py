@@ -231,12 +231,20 @@ class Marjorie133MEntryToEntryWorkflow:
                 logger.warning(f"❌ Request failed for {endpoint}: {e}")
                 continue
 
-        logger.warning("⚠️ All payment endpoints failed, using simulation")
+        # PRODUCTION: Simulation fallback must not be used in production
+        _is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                        os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        if _is_production:
+            raise RuntimeError(
+                "All payment endpoints failed and simulation is not allowed in production. "
+                "Check API connectivity and authentication."
+            )
+        logger.warning("All payment endpoints failed, using development fallback")
         return {
-            "status": "SIMULATED_TRANSFER",
+            "status": "DEV_FALLBACK_TRANSFER",
             "transfer_id": self.workflow_id,
             "payment_data": payment_data,
-            "response": {"simulation": True},
+            "response": {"development_fallback": True},
             "timestamp": self.timestamp.isoformat(),
         }
 
