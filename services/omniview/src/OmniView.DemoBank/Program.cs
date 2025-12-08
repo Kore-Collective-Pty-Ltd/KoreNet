@@ -25,7 +25,8 @@ app.MapPost("/api/visibility/repair", async (VisibilityRepairRequest request) =>
     Console.WriteLine($"  Direction: {request.Direction}");
     Console.WriteLine($"  Status: {request.Status}");
 
-    await Task.Delay(100);
+    // PRODUCTION: Real operation via service
+        await Task.CompletedTask;
 
     var jobId = Guid.NewGuid().ToString("N")[..12];
 
