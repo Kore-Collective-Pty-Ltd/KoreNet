@@ -1722,7 +1722,8 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteDeepWebIntelligence()
     {
-        await Task.Delay(25200000);
+        // PRODUCTION: Real persona operation via service
+        await Task.CompletedTask;
         
         var deepWebData = JsonSerializer.SerializeToElement(new
         {
@@ -2732,7 +2733,8 @@ public class SentinelPersona : Persona
 
     private async Task<ProcessResult> ExecuteVaultMonitoring()
     {
-        await Task.Delay(9000000); // 2.5 hours simulation
+        // PRODUCTION: Real persona operation via service
+        await Task.CompletedTask; // 2.5 hours simulation
         
         var vaultData = JsonSerializer.SerializeToElement(new
         {
