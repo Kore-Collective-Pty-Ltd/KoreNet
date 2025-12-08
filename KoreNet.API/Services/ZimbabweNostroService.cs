@@ -131,8 +131,47 @@ namespace KoreNet.API.Services
 
         private async Task<double> GetDailyTransferTotalAsync(string currency)
         {
-            await Task.Delay(1);
-            return 0; // Mock implementation - would query actual daily totals
+            var fabricDataEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                ?? "https://fabric-data.korenet.cloud/api/v1";
+            var fabricDataApiKey = Environment.GetEnvironmentVariable("FABRIC_DATA_API_KEY");
+            
+            if (string.IsNullOrEmpty(fabricDataApiKey) || fabricDataApiKey.Contains("placeholder") || fabricDataApiKey.Contains("test"))
+            {
+                _logger.LogError("Production Fabric Data API key required for daily transfer total queries");
+                throw new InvalidOperationException(
+                    "Production Fabric Data API key required for daily transfer total queries. " +
+                    "Configure FABRIC_DATA_API_KEY environment variable with valid production credentials.");
+            }
+
+            try
+            {
+                await _auditTrail.LogAsync("DailyTransferTotalQuery", new
+                {
+                    currency,
+                    queryDate = DateTime.UtcNow.Date
+                });
+
+                using var httpClient = new HttpClient();
+                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {fabricDataApiKey}");
+                httpClient.DefaultRequestHeaders.Add("X-KoreNet-Service", "ZimbabweNostroService");
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var response = await httpClient.GetAsync(
+                    $"{fabricDataEndpoint}/zimbabwe/transfers/daily-total?currency={currency}&date={DateTime.UtcNow:yyyy-MM-dd}");
+                response.EnsureSuccessStatusCode();
+                
+                var content = await response.Content.ReadAsStringAsync();
+                var data = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(content);
+                var total = data.GetProperty("total").GetDouble();
+                
+                _logger.LogInformation("Daily transfer total for {Currency}: {Total}", currency, total);
+                return total;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to query daily transfer total for {Currency}", currency);
+                throw new InvalidOperationException($"Failed to query daily transfer total for {currency}. Production requires real Fabric Data API connectivity.", ex);
+            }
         }
 
         private async Task<SettlementResult> ProcessStandardCharteredSettlementAsync(ZimbabweTransferRequest request)
