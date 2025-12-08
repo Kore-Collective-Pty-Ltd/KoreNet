@@ -25,7 +25,16 @@ retry_strategy = Retry(total=3, backoff_factor=1, status_forcelist=[408, 502, 50
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 VAULT_URL = os.getenv("VAULT_URL", "https://vault.korenet.cloud")
-MOCK_MODE = os.getenv("KORENET_MOCK_MODE", "true").lower() == "true"
+# PRODUCTION: Mock mode must be explicitly disabled in production
+_IS_PRODUCTION = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+MOCK_MODE = os.getenv("KORENET_MOCK_MODE", "false" if _IS_PRODUCTION else "true").lower() == "true"
+
+if _IS_PRODUCTION and MOCK_MODE:
+    raise RuntimeError(
+        "MOCK_MODE cannot be enabled in production. "
+        "Set KORENET_MOCK_MODE=false or remove the environment variable."
+    )
 
 ESCROW_CONFIG = {
     "escrow_id": "ESCROW-7.7M-USD-20250912",
