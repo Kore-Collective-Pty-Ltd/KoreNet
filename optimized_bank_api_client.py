@@ -340,7 +340,18 @@ class OptimizedBankAPIClient:
         return False, {"error": "All retry attempts failed"}, 0.0
 
     def generate_mock_response(self, endpoint: str) -> Dict[str, Any]:
-        """Generate realistic mock responses for testing"""
+        """Generate realistic mock responses for testing - NOT ALLOWED IN PRODUCTION"""
+        
+        # PRODUCTION: Mock responses are not allowed in production deployments
+        is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                       os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        
+        if is_production:
+            raise RuntimeError(
+                "Mock responses are not allowed in production. "
+                "Configure real bank API endpoints and credentials. "
+                "Set ENVIRONMENT=development to enable mock responses for testing."
+            )
 
         if "balance" in endpoint.lower():
             return {
@@ -348,6 +359,7 @@ class OptimizedBankAPIClient:
                 "available_balance": random.uniform(8000, 95000),
                 "currency": "ZAR",
                 "last_updated": datetime.now().isoformat(),
+                "_mock": True,  # Flag indicating this is mock data
             }
 
         elif "transaction" in endpoint.lower():
@@ -357,6 +369,7 @@ class OptimizedBankAPIClient:
                 "amount": random.uniform(100, 10000),
                 "fee": random.uniform(5, 50),
                 "processing_time": f"{random.uniform(1, 5):.1f}s",
+                "_mock": True,
             }
 
         elif "transfer" in endpoint.lower():
@@ -367,6 +380,7 @@ class OptimizedBankAPIClient:
                     datetime.now() + timedelta(minutes=random.randint(5, 30))
                 ).isoformat(),
                 "tracking_reference": f"REF_{random.randint(1000, 9999)}",
+                "_mock": True,
             }
 
         else:
@@ -374,6 +388,7 @@ class OptimizedBankAPIClient:
                 "status": "success",
                 "timestamp": datetime.now().isoformat(),
                 "endpoint": endpoint,
+                "_mock": True,
             }
 
     async def parallel_bank_requests(
