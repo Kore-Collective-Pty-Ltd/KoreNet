@@ -12,7 +12,16 @@ from datetime import datetime, timedelta
 BASE_URL = "https://api.korenet.cloud"
 LOCAL_URL = "https://api.korenet.cloud/api"
 
-MOCK_MODE = False
+# PRODUCTION: Mock mode must be explicitly disabled in production
+_IS_PRODUCTION = os.getenv("ENVIRONMENT", "").lower() == "production" or \
+                os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+MOCK_MODE = os.getenv("KORENET_MOCK_MODE", "false").lower() == "true"
+
+if _IS_PRODUCTION and MOCK_MODE:
+    raise RuntimeError(
+        "MOCK_MODE cannot be enabled in production. "
+        "Set KORENET_MOCK_MODE=false or remove the environment variable."
+    )
 
 
 def get_auth_token():
