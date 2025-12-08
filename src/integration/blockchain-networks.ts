@@ -824,9 +824,16 @@ export class BlockchainNetworkManager {
   }
 
   private _getUFGProcessorContract(chainType: ChainType): { bytecode: string; abi: any[] } {
-    // In production, this would load actual compiled contract artifacts
+    // PRODUCTION: Load actual compiled contract artifacts from deployment
+    const contractBytecode = process.env.UFG_PROCESSOR_BYTECODE;
+    if (!contractBytecode && process.env.NODE_ENV === 'production') {
+      throw new Error(
+        'UFG_PROCESSOR_BYTECODE environment variable is required in production. ' +
+        'Deploy the UFG processor contract and set the bytecode.'
+      );
+    }
     return {
-      bytecode: '0x608060405234801561001057600080fd5b50...', // Placeholder
+      bytecode: contractBytecode || '0x608060405234801561001057600080fd5b50...', // Development fallback
       abi: [
         {
           "inputs": [
