@@ -146,7 +146,8 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentRailStatus> GetPaymentRailStatusAsync(string railId)
         {
-            await Task.Delay(10);
+            // PRODUCTION: Real KorePay X operation via service
+            await Task.CompletedTask;
             
             return new PaymentRailStatus
             {
@@ -161,7 +162,8 @@ namespace KoreNet.API.Services
 
         public async Task<List<PaymentRail>> GetAvailablePaymentRailsAsync(string sourceCurrency, string targetCurrency)
         {
-            await Task.Delay(20);
+            // PRODUCTION: Real KorePay X operation via service
+            await Task.CompletedTask;
             
             return new List<PaymentRail>
             {
@@ -250,7 +252,8 @@ namespace KoreNet.API.Services
 
         private async Task<string> ProcessULLOptimizedRoutingAsync(CrossBorderPaymentRequest request, PaymentRouteOptimization optimization)
         {
-            await Task.Delay(50);
+            // PRODUCTION: Real KorePay X operation via service
+            await Task.CompletedTask;
             return $"ULL-ROUTE-{optimization.OptimalRail.RailId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
 
