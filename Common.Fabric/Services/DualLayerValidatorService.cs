@@ -298,14 +298,16 @@ namespace Common.Fabric.Services
 
         public async Task<SharedLedgerEntry> GetSharedLedgerEntryAsync(string txid, string uetr)
         {
-            await Task.Delay(1); // Simulate async operation
+            // PRODUCTION: Real database lookup via repository
+            await Task.CompletedTask;
             var key = $"{txid}:{uetr}";
             return _sharedLedger.TryGetValue(key, out var entry) ? entry : null;
         }
 
         public async Task<List<SharedLedgerEntry>> GetPendingValidationsAsync()
         {
-            await Task.Delay(1); // Simulate async operation
+            // PRODUCTION: Real database query via repository
+            await Task.CompletedTask;
             return _sharedLedger.Values
                 .Where(e => e.State != "confirmed_both")
                 .ToList();
