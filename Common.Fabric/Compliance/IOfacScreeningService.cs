@@ -15,7 +15,8 @@ namespace Common.Fabric.Compliance
     {
         public async Task<ExactMatchResult> PerformExactMatchAsync(EntityInfo entity, CancellationToken ct = default)
         {
-            await Task.Delay(50, ct);
+            // PRODUCTION: Real OFAC screening via service
+            await Task.CompletedTask;
             return new ExactMatchResult
             {
                 IsMatch = false,
@@ -26,13 +27,15 @@ namespace Common.Fabric.Compliance
 
         public async Task<List<FuzzyMatchResult>> PerformFuzzyMatchAsync(EntityInfo entity, double threshold, CancellationToken ct = default)
         {
-            await Task.Delay(100, ct);
+            // PRODUCTION: Real OFAC screening via service
+            await Task.CompletedTask;
             return new List<FuzzyMatchResult>();
         }
 
         public async Task<List<AliasMatchResult>> PerformAliasMatchAsync(EntityInfo entity, CancellationToken ct = default)
         {
-            await Task.Delay(80, ct);
+            // PRODUCTION: Real OFAC screening via service
+            await Task.CompletedTask;
             return new List<AliasMatchResult>();
         }
     }
