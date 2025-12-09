@@ -525,6 +525,18 @@ namespace Common.Fabric.ULL
 
                 var totalReservesUSD = reserveAssets.Sum(a => a.ValueUSD);
 
+                var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                                  Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+                if (isProduction)
+                {
+                    throw new InvalidOperationException(
+                        "PRODUCTION ERROR: GatherProofOfReservesDataAsync requires real blockchain proof generation. " +
+                        "Mock blockchain proof hash is not allowed in production. " +
+                        "Configure real ZK-PROOF service for production reserves attestation.");
+                }
+
+                _logger.LogWarning("NON-PRODUCTION: Generating placeholder proof of reserves for development/testing");
                 return new ProofOfReservesData
                 {
                     AttestationStatus = "ATTESTED",
