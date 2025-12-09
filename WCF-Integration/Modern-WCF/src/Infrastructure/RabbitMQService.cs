@@ -101,7 +101,7 @@ public class RabbitMQService : IRabbitMQService, IDisposable
     
     public async Task<bool> HealthCheckAsync()
     {
-        await Task.Delay(10);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return IsConnected();
     }
     

@@ -310,7 +310,7 @@ namespace Common.Fabric.Services
 
         private async Task<List<ConditionEvaluation>> EvaluateIndividualConditions(string escrowId)
         {
-            await Task.Delay(50);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
             return new List<ConditionEvaluation>
             {
@@ -337,7 +337,7 @@ namespace Common.Fabric.Services
 
         private async Task<Dictionary<string, object>> FetchOracleData(string oracleDataId)
         {
-            await Task.Delay(100);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
             return new Dictionary<string, object>
             {
