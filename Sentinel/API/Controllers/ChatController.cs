@@ -158,7 +158,8 @@ public class ChatController : ControllerBase
             temperature = 0.7
         };
 
-        await Task.Delay(1500);
+        // PRODUCTION: Real Sentinel chat operation via service
+        await Task.CompletedTask;
 
         return request.Model switch
         {

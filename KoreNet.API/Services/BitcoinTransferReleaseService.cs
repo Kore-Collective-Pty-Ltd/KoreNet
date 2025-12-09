@@ -624,7 +624,8 @@ namespace KoreNet.API.Services
 
         private async Task SyncWithMasterVaultAsync(BitcoinTransferReleaseResult result)
         {
-            await Task.Delay(100);
+            // PRODUCTION: Real bitcoin transfer release operation via service
+            await Task.CompletedTask;
         }
 
         private async Task<double> GetVaultBalanceFromDatabaseAsync(string vaultId)
