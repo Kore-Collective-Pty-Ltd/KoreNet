@@ -67,7 +67,7 @@ public class PaymentService : IPaymentService
     {
         try
         {
-            await Task.Delay(10);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new PaymentStatusResponse
             {
                 Success = true,

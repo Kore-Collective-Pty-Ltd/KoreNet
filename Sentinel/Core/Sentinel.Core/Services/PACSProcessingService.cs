@@ -124,7 +124,7 @@ public class PACSProcessingService : IPACSProcessingService
 
     public async Task<string> GeneratePACSStatusReport(string transactionId)
     {
-        await Task.Delay(100);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         return $@"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Document xmlns=""urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10"">

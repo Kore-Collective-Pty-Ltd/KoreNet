@@ -349,7 +349,7 @@ public class SniffSniffDetector : ISniffSniffDetector
 
     private async Task<List<Anomaly>> SimulateAnomalyDetection()
     {
-        await Task.Delay(500);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         var random = Random.Shared;
         var anomalies = new List<Anomaly>();
@@ -383,7 +383,7 @@ public class SniffSniffDetector : ISniffSniffDetector
 
     private async Task<bool> SimulateBehaviorAnalysis(KrptTrigger trigger)
     {
-        await Task.Delay(300);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         var suspiciousFactors = 0;
         

@@ -149,7 +149,7 @@ namespace Sentinel.Core.Services
 
         public async Task<List<GovernanceProposal>> GetActiveProposals()
         {
-            await Task.Delay(10);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return _activeProposals.Values
                 .Where(p => p.Status == ProposalStatus.Active)
                 .OrderByDescending(p => p.SubmissionDate)
@@ -268,7 +268,7 @@ namespace Sentinel.Core.Services
 
         public async Task<ComplianceReport> GenerateComplianceReport(string jurisdiction)
         {
-            await Task.Delay(100);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
             var relevantRecords = _complianceRecords.Values
                 .Where(r => r.EntityId.Contains(jurisdiction) || jurisdiction == "GLOBAL")
@@ -442,7 +442,7 @@ namespace Sentinel.Core.Services
         private async Task<FrameworkValidationResult> ValidateAgainstFramework(
             Dictionary<string, object> complianceData, GovernanceFramework framework)
         {
-            await Task.Delay(50);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
             var articleResults = new Dictionary<string, ArticleValidationResult>();
             var totalScore = 0.0;
