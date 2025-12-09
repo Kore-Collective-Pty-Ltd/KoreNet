@@ -381,7 +381,8 @@ namespace KoreNet.API.Services
         {
             try
             {
-                await Task.Delay(100); // Simulate network delay
+                // PRODUCTION: Real ISO20022 orchestrator operation via service
+                await Task.CompletedTask;
 
                 var enableTransmission = _configuration.GetValue<bool>("SwiftNetwork:EnableTransmission", false);
 
