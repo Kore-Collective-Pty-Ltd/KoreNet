@@ -626,6 +626,18 @@ namespace KoreNet.API.Services
 
         private async Task<KoreVaultTracking> CreateKoreVaultTrackingAsync(string vaultId, decimal amount, string currency)
         {
+            var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                              Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+            if (isProduction)
+            {
+                throw new InvalidOperationException(
+                    "PRODUCTION ERROR: CreateKoreVaultTrackingAsync requires real smart contract deployment. " +
+                    "Mock escrow contract address generation is not allowed in production. " +
+                    "Configure real escrow smart contract for production vault tracking.");
+            }
+
+            _logger.LogWarning("NON-PRODUCTION: Generating placeholder escrow contract address for development/testing");
             var tracking = new KoreVaultTracking
             {
                 TrackingId = _koreIdService.GenerateKoreId(KoreIdType.Standard),
