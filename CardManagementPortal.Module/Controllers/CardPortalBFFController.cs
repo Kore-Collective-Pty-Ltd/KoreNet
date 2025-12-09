@@ -187,6 +187,189 @@ public class CardPortalBFFController : ControllerBase
     }
 
     /// <summary>
+    /// Anonymous access endpoint for bryan@korenet.cloud managed cards
+    /// No token required - cards are displayed based on owner email
+    /// </summary>
+    [HttpGet("bff/cards/managed/{ownerEmail}")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetManagedCards(string ownerEmail)
+    {
+        try
+        {
+            _logger.LogInformation("Fetching managed cards for {OwnerEmail}", ownerEmail);
+            
+            // Whitelist of allowed owner emails for anonymous access
+            var allowedOwners = new[] { "bryan@korenet.cloud", "bryan@korechain.cloud" };
+            if (!allowedOwners.Contains(ownerEmail.ToLower()))
+            {
+                return Unauthorized(new { error = "Anonymous access not permitted for this email" });
+            }
+
+            var client = _httpClientFactory.CreateClient("KoreCardAPI");
+            
+            // Fetch all cards and filter by owner metadata
+            var response = await client.GetAsync("/v1/cards");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("KoreCard API error: {StatusCode}", response.StatusCode);
+                return Ok(new { cards = new object[] { }, message = "No cards found" });
+            }
+
+            var content = await response.Content.ReadAsStringAsync();
+            var allCards = JsonSerializer.Deserialize<JsonElement>(content);
+            
+            // Filter cards by owner email in metadata
+            var managedCards = new List<object>();
+            if (allCards.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var card in allCards.EnumerateArray())
+                {
+                    bool isManaged = false;
+                    
+                    // Check metadata for ownerEmail or managedBy
+                    if (card.TryGetProperty("metadata", out var metadata))
+                    {
+                        if (metadata.TryGetProperty("ownerEmail", out var ownerProp) && 
+                            ownerProp.GetString()?.ToLower() == ownerEmail.ToLower())
+                        {
+                            isManaged = true;
+                        }
+                        else if (metadata.TryGetProperty("managedBy", out var managedByProp) && 
+                                 managedByProp.GetString()?.ToLower() == ownerEmail.ToLower())
+                        {
+                            isManaged = true;
+                        }
+                        else if (metadata.TryGetProperty("portalAccess", out var portalProp) && 
+                                 portalProp.GetString()?.ToLower() == ownerEmail.ToLower())
+                        {
+                            isManaged = true;
+                        }
+                    }
+                    
+                    // Also check holderKoreId
+                    if (card.TryGetProperty("holderKoreId", out var holderProp) && 
+                        holderProp.GetString()?.ToLower() == ownerEmail.ToLower())
+                    {
+                        isManaged = true;
+                    }
+                    
+                    if (isManaged)
+                    {
+                        managedCards.Add(card);
+                    }
+                }
+            }
+            
+            return Ok(new { 
+                cards = managedCards, 
+                count = managedCards.Count,
+                ownerEmail = ownerEmail,
+                accessType = "anonymous",
+                message = $"Found {managedCards.Count} cards managed by {ownerEmail}"
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching managed cards for {OwnerEmail}", ownerEmail);
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Anonymous access to specific card details with DCVV generation
+    /// </summary>
+    [HttpGet("bff/cards/managed/{ownerEmail}/{cardId}")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetManagedCardDetails(string ownerEmail, string cardId)
+    {
+        try
+        {
+            _logger.LogInformation("Fetching card {CardId} for owner {OwnerEmail}", cardId, ownerEmail);
+            
+            // Whitelist of allowed owner emails for anonymous access
+            var allowedOwners = new[] { "bryan@korenet.cloud", "bryan@korechain.cloud" };
+            if (!allowedOwners.Contains(ownerEmail.ToLower()))
+            {
+                return Unauthorized(new { error = "Anonymous access not permitted for this email" });
+            }
+
+            var client = _httpClientFactory.CreateClient("KoreCardAPI");
+            
+            // Get card details
+            var cardResponse = await client.GetAsync($"/v1/cards/{cardId}");
+            if (!cardResponse.IsSuccessStatusCode)
+            {
+                return NotFound(new { error = "Card not found" });
+            }
+
+            var cardData = await cardResponse.Content.ReadAsStringAsync();
+            var card = JsonSerializer.Deserialize<JsonElement>(cardData);
+            
+            // Verify ownership
+            bool isOwner = false;
+            if (card.TryGetProperty("metadata", out var metadata))
+            {
+                if (metadata.TryGetProperty("ownerEmail", out var ownerProp) && 
+                    ownerProp.GetString()?.ToLower() == ownerEmail.ToLower())
+                {
+                    isOwner = true;
+                }
+                else if (metadata.TryGetProperty("managedBy", out var managedByProp) && 
+                         managedByProp.GetString()?.ToLower() == ownerEmail.ToLower())
+                {
+                    isOwner = true;
+                }
+                else if (metadata.TryGetProperty("portalAccess", out var portalProp) && 
+                         portalProp.GetString()?.ToLower() == ownerEmail.ToLower())
+                {
+                    isOwner = true;
+                }
+            }
+            
+            if (!isOwner)
+            {
+                return Forbid();
+            }
+            
+            // Generate fresh DCVV
+            string? dcvv = null;
+            string? dcvvExpires = null;
+            try
+            {
+                var cvvResponse = await client.PostAsync($"/v1/cards/{cardId}/security/dcvv", 
+                    new StringContent("{}", Encoding.UTF8, "application/json"));
+                if (cvvResponse.IsSuccessStatusCode)
+                {
+                    var cvvData = await cvvResponse.Content.ReadAsStringAsync();
+                    var cvvJson = JsonSerializer.Deserialize<JsonElement>(cvvData);
+                    if (cvvJson.TryGetProperty("dcvv", out var dcvvProp))
+                        dcvv = dcvvProp.GetString();
+                    if (cvvJson.TryGetProperty("expiresAt", out var expiresProp))
+                        dcvvExpires = expiresProp.GetString();
+                }
+            }
+            catch (Exception cvvEx)
+            {
+                _logger.LogWarning(cvvEx, "Failed to generate DCVV for card {CardId}", cardId);
+            }
+            
+            return Ok(new {
+                card = card,
+                dcvv = dcvv,
+                dcvvExpiresAt = dcvvExpires,
+                ownerEmail = ownerEmail,
+                accessType = "anonymous"
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching card {CardId} for owner {OwnerEmail}", cardId, ownerEmail);
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
     /// </summary>
     [HttpGet("bff/cards")]
     [Authorize]
