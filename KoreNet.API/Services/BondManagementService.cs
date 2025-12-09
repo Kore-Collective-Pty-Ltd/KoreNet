@@ -628,6 +628,18 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                     timestamp = verificationTimestamp
                 });
 
+                var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                                  Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+                if (isProduction)
+                {
+                    throw new InvalidOperationException(
+                        "PRODUCTION ERROR: VerifyBondAsync requires real blockchain integration. " +
+                        "Mock blockchain anchor generation is not allowed in production. " +
+                        "Configure real blockchain service for production bond verification.");
+                }
+
+                _logger.LogWarning("NON-PRODUCTION: Generating placeholder blockchain anchor for development/testing");
                 return new Controllers.VerificationResult
                 {
                     IsValid = true,
@@ -657,15 +669,28 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
             {
                 _logger.LogInformation("Tokenizing bond: {BondId}", request.BondId);
 
+                var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                                  Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+                if (isProduction)
+                {
+                    throw new InvalidOperationException(
+                        "PRODUCTION ERROR: TokenizeBondAsync requires real blockchain integration. " +
+                        "Mock contract address generation is not allowed in production. " +
+                        "Configure real smart contract deployment for production tokenization.");
+                }
+
                 await _auditTrail.LogAsync("TOKENIZATION_INITIATED", new
                 {
                     bondId = request.BondId,
                     tokenSupply = request.TokenSupply,
                     tokenSymbol = request.TokenSymbol,
                     blockchainNetwork = request.BlockchainNetwork,
-                    timestamp = DateTime.UtcNow
+                    timestamp = DateTime.UtcNow,
+                    isProduction = false
                 });
 
+                _logger.LogWarning("NON-PRODUCTION: Generating placeholder contract address for development/testing");
                 var contractAddress = $"0x{Guid.NewGuid():N}".Substring(0, 42);
 
                 await _auditTrail.LogAsync("TOKENIZATION_COMPLETED", new
@@ -898,6 +923,18 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                     timestamp = DateTime.UtcNow
                 });
 
+                var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                                  Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+                if (isProduction)
+                {
+                    throw new InvalidOperationException(
+                        "PRODUCTION ERROR: CreateAcquisitionBondAsync requires real blockchain integration. " +
+                        "Mock certificate hash generation is not allowed in production. " +
+                        "Configure real blockchain anchoring for production bond creation.");
+                }
+
+                _logger.LogWarning("NON-PRODUCTION: Generating placeholder certificate hash for development/testing");
                 var bondId = string.IsNullOrEmpty(request.BondId) 
                     ? $"ACQ-{Guid.NewGuid():N}".Substring(0, 18).ToUpper() 
                     : request.BondId;
