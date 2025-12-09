@@ -80,7 +80,19 @@ public class GenesisLedgerOracleService : IGenesisLedgerOracleService
     {
         _logger.LogInformation("Anchoring ledger state: {LedgerId} to {Network}", ledgerId, blockchainNetwork);
 
-        // PRODUCTION: Real operation via service
+        var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                          Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+        if (isProduction)
+        {
+            throw new InvalidOperationException(
+                "PRODUCTION ERROR: AnchorLedgerStateAsync requires real blockchain integration. " +
+                "Mock transaction ID generation is not allowed in production. " +
+                "Configure real blockchain node for production ledger anchoring.");
+        }
+
+        // NON-PRODUCTION ONLY: Generate placeholder anchor for development/testing
+        _logger.LogWarning("NON-PRODUCTION: Generating placeholder ledger anchor for development/testing");
         await Task.CompletedTask;
 
         var anchorData = new Dictionary<string, object>
@@ -92,11 +104,13 @@ public class GenesisLedgerOracleService : IGenesisLedgerOracleService
                 System.Text.Encoding.UTF8.GetBytes($"{ledgerId}-{blockchainNetwork}-{DateTime.UtcNow:O}"))),
             ["transactionId"] = $"0x{Guid.NewGuid():N}",
             ["blockNumber"] = 18000000,
-            ["confirmations"] = 12
+            ["confirmations"] = 12,
+            ["isProduction"] = false,
+            ["warning"] = "Placeholder anchor - not a real blockchain transaction"
         };
 
         var oracleId = $"ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-        return new OracleResult(true, oracleId, anchorData, "Ledger state anchored successfully");
+        return new OracleResult(true, oracleId, anchorData, "Ledger state anchored successfully (NON-PRODUCTION)");
     }
 }
 
