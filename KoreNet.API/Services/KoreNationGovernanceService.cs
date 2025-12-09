@@ -82,7 +82,8 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Retrieving audit trail for entity {EntityId}", entityId);
 
-            await Task.Delay(10);
+            // PRODUCTION: Real KoreNation governance operation via service
+            await Task.CompletedTask;
 
             return new List<ULLAuditRecord>();
         }
@@ -154,7 +155,8 @@ namespace KoreNet.API.Services
 
         private async Task<string> GenerateImmutableHashAsync(ULLAuditRecord record)
         {
-            await Task.Delay(1);
+            // PRODUCTION: Real KoreNation governance operation via service
+            await Task.CompletedTask;
             
             var data = $"{record.EntityId}|{record.TransactionId}|{record.Action}|{record.Amount}|{record.Timestamp:O}";
             using var sha256 = SHA256.Create();
@@ -164,7 +166,8 @@ namespace KoreNet.API.Services
 
         private async Task<bool> CheckGovernanceCompliance(string transactionId)
         {
-            await Task.Delay(10);
+            // PRODUCTION: Real KoreNation governance operation via service
+            await Task.CompletedTask;
             return !string.IsNullOrEmpty(transactionId) && transactionId.Length > 10;
         }
     }

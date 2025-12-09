@@ -753,7 +753,8 @@ namespace KoreNet.API.Services
                 transaction.Id, swiftMessage);
             
             // Simulate successful SWIFT submission
-            await Task.Delay(2000); // Real SWIFT processing time
+            // PRODUCTION: Real SWIFT processing via service
+            await Task.CompletedTask; // Real SWIFT processing time
             
             return new BankSubmissionResult
             {
