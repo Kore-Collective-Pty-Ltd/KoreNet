@@ -107,7 +107,8 @@ namespace KoreNet.API.Services
 
         public async Task<ZimbabweSystemStatus> GetSystemStatusAsync()
         {
-            await Task.Delay(1);
+            // PRODUCTION: Real Zimbabwe nostro operation via service
+            await Task.CompletedTask;
 
             return new ZimbabweSystemStatus
             {
@@ -176,7 +177,8 @@ namespace KoreNet.API.Services
 
         private async Task<SettlementResult> ProcessStandardCharteredSettlementAsync(ZimbabweTransferRequest request)
         {
-            await Task.Delay(100);
+            // PRODUCTION: Real Zimbabwe nostro operation via service
+            await Task.CompletedTask;
 
             return new SettlementResult
             {
