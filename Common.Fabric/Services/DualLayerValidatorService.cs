@@ -159,7 +159,7 @@ namespace Common.Fabric.Services
 
         public async Task<BitcoinValidationResult> ValidateBitcoinLayerAsync(string txid, int requiredConfirmations = 3)
         {
-            await Task.Delay(10); // Async yield for cache lookup
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // Async yield for cache lookup
 
             if (!_bitcoinTransactions.TryGetValue(txid, out var btcTx))
             {
@@ -210,7 +210,7 @@ namespace Common.Fabric.Services
 
         public async Task<SwiftValidationResult> ValidateSwiftLayerAsync(string uetr, string swiftReference)
         {
-            await Task.Delay(10); // Async yield for cache lookup
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // Async yield for cache lookup
 
             var key = $"{uetr}:{swiftReference}";
             if (!_swiftAcknowledgments.TryGetValue(key, out var swiftAck))

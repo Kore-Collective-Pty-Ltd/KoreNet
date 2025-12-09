@@ -99,7 +99,7 @@ public class BlockchainService : IBlockchainService
     {
         try
         {
-            await Task.Delay(10);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new BlockchainStatusResponse
             {
                 Success = true,
