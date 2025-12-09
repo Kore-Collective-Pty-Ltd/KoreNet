@@ -121,7 +121,18 @@ namespace KoreChain.Validators.Types
         {
             await _auditTrail.LogAsync("EVMTransactionCreation", new { toAddress, amount, currency, contractAddress });
 
-            
+            var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                              Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+            if (isProduction)
+            {
+                throw new InvalidOperationException(
+                    "PRODUCTION ERROR: CreateStandardEVMTransaction requires real blockchain integration. " +
+                    "Mock transaction hash generation is not allowed in production. " +
+                    "Configure real EVM RPC endpoint for production transactions.");
+            }
+
+            // NON-PRODUCTION ONLY: Generate placeholder EVM transaction for development/testing
             return new ValidatorTransactionResult
             {
                 Success = true,
@@ -183,7 +194,18 @@ namespace KoreChain.Validators.Types
         {
             await _auditTrail.LogAsync("ProductionTransactionAttempt", new { toAddress, amount, currency, network = _networkId });
 
-            
+            var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                              Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+            if (isProduction)
+            {
+                throw new InvalidOperationException(
+                    $"PRODUCTION ERROR: CreateProductionTransaction for {_networkId} requires real blockchain integration. " +
+                    "Mock transaction hash generation is not allowed in production. " +
+                    $"Configure real {_networkId} node endpoint for production transactions.");
+            }
+
+            // NON-PRODUCTION ONLY: Generate placeholder transaction for development/testing
             return new ValidatorTransactionResult
             {
                 Success = true,
