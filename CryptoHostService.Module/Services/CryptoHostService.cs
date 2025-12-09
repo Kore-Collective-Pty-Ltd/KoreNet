@@ -72,6 +72,19 @@ public class CryptoHostService : ICryptoHostService
     {
         _logger.LogInformation("Sending {Amount} {Symbol} from wallet {WalletId}", request.Amount, request.Symbol, request.WalletId);
         
+        var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                          Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+        if (isProduction)
+        {
+            throw new InvalidOperationException(
+                "PRODUCTION ERROR: SendCryptoAsync requires real blockchain integration. " +
+                "Mock transaction hash generation is not allowed in production. " +
+                "Configure real crypto wallet provider for production transfers.");
+        }
+
+        // NON-PRODUCTION ONLY: Generate placeholder crypto transaction for development/testing
+        _logger.LogWarning("NON-PRODUCTION: Generating placeholder crypto transaction for development/testing");
         var transactionId = $"TX-{Guid.NewGuid():N}".Substring(0, 20);
         var txHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 66);
         var fee = request.Symbol switch

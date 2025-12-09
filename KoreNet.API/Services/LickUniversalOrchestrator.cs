@@ -477,7 +477,19 @@ namespace KoreNet.API.Services
             _logger.LogInformation("[ESCROW] Executing smart contract: {Address}, operation: {Operation}", 
                 contractAddress, operation);
             
-            // PRODUCTION: Real LICK universal orchestrator operation via service
+            var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                              Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+            if (isProduction)
+            {
+                throw new InvalidOperationException(
+                    "PRODUCTION ERROR: ExecuteEscrowContractAsync requires real smart contract integration. " +
+                    "Mock transaction hash generation is not allowed in production. " +
+                    "Configure real Ethereum/KoreChain node for production escrow operations.");
+            }
+
+            // NON-PRODUCTION ONLY: Generate placeholder escrow result for development/testing
+            _logger.LogWarning("NON-PRODUCTION: Generating placeholder escrow contract result for development/testing");
             await Task.CompletedTask;
             
             return new EscrowContractResult

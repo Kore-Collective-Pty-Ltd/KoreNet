@@ -65,25 +65,61 @@ public class StablecoinModuleService : IStablecoinService
     // Transfer Operations
     public async Task<TransferResult> TransferAsync(TransferRequest request)
     {
+        var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                          Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+        if (isProduction)
+        {
+            throw new InvalidOperationException(
+                "PRODUCTION ERROR: TransferAsync requires real blockchain integration. " +
+                "Mock transaction hash generation is not allowed in production. " +
+                "Configure real stablecoin transfer provider for production transfers.");
+        }
+
         await _structuredLogger.LogInformationAsync("Stablecoin.Transfer", new { request.Symbol, request.Amount });
+        _logger.LogWarning("NON-PRODUCTION: Generating placeholder stablecoin transfer for development/testing");
         var txId = $"TX-{Guid.NewGuid():N}";
         var txHash = $"0x{Guid.NewGuid():N}";
-        await _auditTrail.LogAsync("Stablecoin.Transfer", new { txId, request.Symbol, request.Amount });
+        await _auditTrail.LogAsync("Stablecoin.Transfer", new { txId, request.Symbol, request.Amount, isProduction = false });
         return new TransferResult(true, txId, txHash, 0.001m, "pending", DateTime.UtcNow, null);
     }
 
     public async Task<TransferResult> TransferBatchAsync(BatchTransferRequest request)
     {
+        var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                          Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+        if (isProduction)
+        {
+            throw new InvalidOperationException(
+                "PRODUCTION ERROR: TransferBatchAsync requires real blockchain integration. " +
+                "Mock transaction hash generation is not allowed in production. " +
+                "Configure real stablecoin transfer provider for production batch transfers.");
+        }
+
         await _structuredLogger.LogInformationAsync("Stablecoin.BatchTransfer", new { Count = request.Destinations.Count() });
+        _logger.LogWarning("NON-PRODUCTION: Generating placeholder stablecoin batch transfer for development/testing");
         var txId = $"BATCH-{Guid.NewGuid():N}";
         var txHash = $"0x{Guid.NewGuid():N}";
-        await _auditTrail.LogAsync("Stablecoin.BatchTransfer", new { txId, Count = request.Destinations.Count() });
+        await _auditTrail.LogAsync("Stablecoin.BatchTransfer", new { txId, Count = request.Destinations.Count(), isProduction = false });
         return new TransferResult(true, txId, txHash, 0.005m, "pending", DateTime.UtcNow, null);
     }
 
     public async Task<TransactionInfo> GetTransactionAsync(string txId)
     {
-        await _auditTrail.LogAsync("Stablecoin.GetTransaction", new { txId });
+        var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                          Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+        if (isProduction)
+        {
+            throw new InvalidOperationException(
+                "PRODUCTION ERROR: GetTransactionAsync requires real blockchain integration. " +
+                "Mock transaction data is not allowed in production. " +
+                "Configure real blockchain indexer for production transaction queries.");
+        }
+
+        await _auditTrail.LogAsync("Stablecoin.GetTransaction", new { txId, isProduction = false });
+        _logger.LogWarning("NON-PRODUCTION: Returning placeholder transaction data for development/testing");
         return new TransactionInfo(txId, $"0x{Guid.NewGuid():N}", "0xsender...", "0xrecipient...", "USDC", 1000m, 0.001m, "Ethereum", "confirmed", 12, DateTime.UtcNow.AddHours(-1));
     }
 
@@ -127,10 +163,22 @@ public class StablecoinModuleService : IStablecoinService
     // Cross-Chain Operations
     public async Task<BridgeResult> BridgeAsync(BridgeRequest request)
     {
+        var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                          Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+        if (isProduction)
+        {
+            throw new InvalidOperationException(
+                "PRODUCTION ERROR: BridgeAsync requires real cross-chain bridge integration. " +
+                "Mock bridge transaction is not allowed in production. " +
+                "Configure real bridge provider for production cross-chain transfers.");
+        }
+
         await _structuredLogger.LogInformationAsync("Stablecoin.Bridge", new { request.Symbol, request.Amount, request.DestinationChain });
+        _logger.LogWarning("NON-PRODUCTION: Generating placeholder bridge transaction for development/testing");
         var bridgeId = $"BRIDGE-{Guid.NewGuid():N}";
         var sourceTxId = $"0x{Guid.NewGuid():N}";
-        await _auditTrail.LogAsync("Stablecoin.Bridge", new { bridgeId, request.Symbol, request.DestinationChain });
+        await _auditTrail.LogAsync("Stablecoin.Bridge", new { bridgeId, request.Symbol, request.DestinationChain, isProduction = false });
         return new BridgeResult(true, bridgeId, sourceTxId, "pending", DateTime.UtcNow.AddMinutes(30), null);
     }
 
