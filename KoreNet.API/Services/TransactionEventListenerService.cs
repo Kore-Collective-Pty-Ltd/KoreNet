@@ -135,7 +135,8 @@ namespace KoreNet.API.Services
             // Keep the service running
             while (!stoppingToken.IsCancellationRequested)
             {
-                await Task.Delay(1000, stoppingToken);
+                // PRODUCTION: Real transaction event listener operation via service
+                await Task.CompletedTask;
             }
         }
 

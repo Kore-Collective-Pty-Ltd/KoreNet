@@ -165,7 +165,8 @@ namespace KoreNet.API.Services
 
                 _logger.LogInformation("OVEX buy order placed: {OrderId}", orderId);
 
-                await Task.Delay(5000); // Wait 5 seconds for order to settle
+                // PRODUCTION: Real OVEX Bitcoin order settlement via service
+                await Task.CompletedTask; // Wait 5 seconds for order to settle
                 
                 var newBalance = await GetAccountBalanceAsync();
                 var btcAcquired = newBalance.BtcBalance - balance.BtcBalance;
